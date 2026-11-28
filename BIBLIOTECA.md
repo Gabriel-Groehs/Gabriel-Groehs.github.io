@@ -6,7 +6,12 @@ A classificação descreve o tipo de material. Um guia baseado em um livro não 
 
 ## Livros e atlas de estudo
 
+- [Risk Management & Financial Institutions · Hull](01_hull_risk_management.html) — `01_hull_risk_management.html`
+- [Applied Time Series Analysis & Forecasting with Python](02_series_temporais_python.html) — `02_series_temporais_python.html`
+- [Deep Credit Risk · Machine Learning with Python](03_deep_credit_risk_python.html) — `03_deep_credit_risk_python.html`
+
 - [Macroeconomia · Olivier Blanchard | Revista Interativa de Estudo](macroeconomia_blanchard.html) — `macroeconomia_blanchard.html`
+- [Guia de Modelagem Estatística e Econometria — Baseado no Bacharelado em Estatística](guia_estatistica_econometria.html) — `guia_estatistica_econometria.html`
 - [Bank Valuation & Value-Based Management — Atlas Técnico Interativo](bank_valuation.html) — `bank_valuation.html`
 - [Análise de Sobrevivência Aplicada — Atlas interativo](book_survival.html) — `book_survival.html`
 - [Cálculo Financeiro das Tesourarias — Atlas Técnico Interativo](calculo_tesouraria.html) — `calculo_tesouraria.html`
@@ -19,6 +24,10 @@ A classificação descreve o tipo de material. Um guia baseado em um livro não 
 
 ## Laboratórios e ferramentas
 
+- [Radar de Riscos · Cooperativas e Bancos](radar_cooperativas.html) — `radar_cooperativas.html`
+
+- [Macrópolis · Laboratório Groehs de Macroeconomia](laboratorio_macroeconomia.html) — `laboratorio_macroeconomia.html`
+- [Cidade do Crédito · Dados Abertos Bacen e SCR](cidade_credito.html) — `cidade_credito.html`
 - [MacroLab Fusion — Terminal Quantitativo de Política Monetária, Banking & IFRS 9](macro_monetary.html) — `macro_monetary.html`
 - [Banking Spread Lab v10 | Unicred Light & Dark · Margem, Spread & Stress Testing](spread.html) — `spread.html`
 - [TS·Lab — Plataforma Visual de Séries Temporais: Cluster, Modelos e Benchmark](time_series.html) — `time_series.html`
@@ -29,7 +38,7 @@ A classificação descreve o tipo de material. Um guia baseado em um livro não 
 
 ## IA e engenharia
 
-- [LLM Engineer Archtetures — Gabriel Groehs](architecture_ai.html) — `architecture_ai.html`
+- [LLM Engineer Architectures — Gabriel Groehs](architecture_ai.html) — `architecture_ai.html`
 - [Arquitetura AI & Risk Engineering — Canvas Compacto | Unicred](architecture_ai_llm.html) — `architecture_ai_llm.html`
 - [Claude Code Architecture](claude_arch.html) — `claude_arch.html`
 - [Ecossistema LLM para Risco de Crédito](ecossistema_LLM.html) — `ecossistema_LLM.html`
@@ -41,6 +50,7 @@ A classificação descreve o tipo de material. Um guia baseado em um livro não 
 
 ## Aulas e aprendizado
 
+- [Cidade Bacharelado · Ciências Econômicas](cidade_bacharelado_economia.html) — `cidade_bacharelado_economia.html`
 - [Databricks Learning Lab](aula_databricks.html) — `aula_databricks.html`
 - [SQL Lakehouse Lab — Databricks para Data Product Owners](aula_sql.html) — `aula_sql.html`
 - [500 Palavras Anglo-Saxãs em Inglês](ingles_500.html) — `ingles_500.html`

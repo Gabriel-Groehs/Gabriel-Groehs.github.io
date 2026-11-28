@@ -332,7 +332,8 @@ function camelsOf(m) {
 }
 VIEWS.camels = (V, n) => {
   const m = metrics(n), C = camelsOf(m), g = Math.round(C.s);
-  head(V, 'Análises · CAMELS', 'CAMELS por indicadores públicos — ' + esc(nameOf(n)), 'Capital, qualidade dos Ativos, gestão (Management), resultados (Earnings), Liquidez e Sensibilidade a mercado. Cada indicador recebe nota de 1 (forte) a 5 (insatisfatório) por faixas; a nota composta pondera os seis componentes. Calibração ilustrativa do Radar — não é a nota supervisória.');
+  head(V, 'Análises · CAMELS', 'CAMELS por indicadores públicos — ' + esc(nameOf(n)), 'Capital, qualidade dos Ativos, gestão (Management), resultados (Earnings), Liquidez e Sensibilidade a mercado. Cada indicador recebe nota de 1 (forte) a 5 (insatisfatório) por faixas; a nota composta pondera os seis componentes. Calibração ilustrativa do Radar — não é a nota supervisória.');
+
   { const vh_ = V.querySelector('.vh'); if (vh_) vh_.insertAdjacentElement('afterend', el('div', 'take', 'CAMELS é um sistema de avaliação de supervisores; aqui é uma <b>aproximação com indicadores públicos</b>. O pilar de gestão (M) usa eficiência contábil, que não substitui a avaliação de governança e controles.')); }
   const K = el('div', 'kpis'); V.appendChild(K);
   kpi(K, { l: 'CAMELS composto', v: `<span style="font-family:var(--serif);font-size:30px;color:${CAM_COL[g] || 'var(--ink)'}">${ok(C.s) ? dec(C.s, 2) : '—'}</span>`, d: ok(g) ? `nota ${g} · ${CAM_LBL[g]}` : '', cls: 'accent', fx: 'camels' });
@@ -370,7 +371,8 @@ function pearlsOf(m) {
 }
 VIEWS.pearls = (V, n) => {
   const m = metrics(n), P = pearlsOf(m);
-  head(V, 'Análises · PEARLS', 'PEARLS adaptado — ' + esc(nameOf(n)), 'O sistema de monitoramento do Conselho Mundial de Cooperativas de Crédito (WOCCU): Proteção, Estrutura financeira Efetiva, qualidade dos Ativos, Rentabilidade e custos, Liquidez e Sinais de crescimento. Cada indicador tem uma meta; aqui as metas do WOCCU são aplicadas aos dados do Bacen (algumas por aproximação, indicadas).');
+  head(V, 'Análises · PEARLS', 'PEARLS adaptado — ' + esc(nameOf(n)), 'O sistema de monitoramento do Conselho Mundial de Cooperativas de Crédito (WOCCU): Proteção, Estrutura financeira Efetiva, qualidade dos Ativos, Rentabilidade e custos, Liquidez e Sinais de crescimento. Cada indicador tem uma meta; aqui as metas do WOCCU são aplicadas aos dados do Bacen (algumas por aproximação, indicadas).');
+
   { const vh_ = V.querySelector('.vh'); if (vh_) vh_.insertAdjacentElement('afterend', el('div', 'take', 'PEARLS (WOCCU) <b>adaptado</b>: P1 e P2 originais exigem provisão sobre atrasos de 1–12 e de mais de 12 meses, que os dados públicos não trazem — aqui usam atraso > 90 dias e ativos problemáticos (marcados com *). Metas locais quando indicadas.')); }
   const all = P.flatMap(p => p.it).filter(i => i.st !== 'na');
   const K = el('div', 'kpis'); V.appendChild(K);
@@ -409,7 +411,8 @@ function rasStatus(x, dir, a, t, c) { if (!ok(x)) return 'na'; if (dir > 0) retu
 VIEWS.ras = (V, n) => {
   const ui = ST.ui.ras || (ST.ui.ras = { prof: 'mod' });
   const m = metrics(n);
-  head(V, 'Análises · RAS', 'Limites de referência (estilo RAS) — ' + esc(nameOf(n)), 'Declaração de apetite por riscos: para cada dimensão, o <b>apetite</b> (zona-alvo), a <b>tolerância</b> (alerta) e a <b>capacidade</b> (limite que não pode ser rompido). Escolha um perfil e veja o consumo do apetite na data-base e o histórico de aderência. Limites ilustrativos do Radar, inspirados na Res. CMN 4.557/2017.');
+  head(V, 'Análises · RAS', 'Limites de referência (estilo RAS) — ' + esc(nameOf(n)), 'Declaração de apetite por riscos: para cada dimensão, o <b>apetite</b> (zona-alvo), a <b>tolerância</b> (alerta) e a <b>capacidade</b> (limite que não pode ser rompido). Escolha um perfil e veja o consumo do apetite na data-base e o histórico de aderência. Limites ilustrativos do Radar, inspirados na Res. CMN 4.557/2017.');
+
   { const vh_ = V.querySelector('.vh'); if (vh_) vh_.insertAdjacentElement('afterend', el('div', 'take', 'A RAS é um documento interno aprovado pelo conselho da própria instituição (Res. CMN 4.557). Esta tela usa <b>limites de referência externos</b>, no formato de uma RAS, para leitura comparativa.')); }
   const bar = el('div', 'ctlbar'); V.appendChild(bar);
   bar.appendChild(filt('Perfil de apetite', segCtl([['cons', 'Conservador'], ['mod', 'Moderado'], ['arr', 'Arrojado']], ui.prof, k => { ui.prof = k; render(false); }), 'sm'));

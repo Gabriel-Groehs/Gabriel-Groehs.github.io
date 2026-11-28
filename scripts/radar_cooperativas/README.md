@@ -116,3 +116,7 @@ Rode tudo de dentro desta pasta (Python 3.11; Pillow só é necessário para as 
   clique, toque ou tecla. O botão no canto inferior direito liga/desliga; a escolha fica em `localStorage`
   (`radar-music`) e a música pausa com a aba em segundo plano. Se o MP3 não carregar, o botão some.
 - Capas: Open Library (`books_ol.py`); a API do Google Books costuma estourar a cota anônima.
+
+## Bloqueio de inspeção casual
+
+O template e o HTML final bloqueiam o menu de contexto e os atalhos usuais de inspeção e visualização de código (F12, Ctrl/Cmd+U, Ctrl/Cmd+Shift+I/J/C/K e Cmd+Option+I/J/C/U). O clique esquerdo, a seleção, a cópia e os controles do Radar continuam disponíveis. Essa barreira de interface não protege o código entregue ao navegador e não substitui controle de acesso.

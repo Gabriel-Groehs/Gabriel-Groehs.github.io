@@ -50,4 +50,4 @@ A verificação cobre IDs e âncoras, recursos locais, fórmulas de referência,
 
 Os nove exemplos foram executados separadamente em Python 3.11, com NumPy 2.4.6, pandas 3.1.1, SciPy 1.17.1, statsmodels 0.15.0 e scikit-learn 1.9.1 em pasta temporária. Essas versões registram o ambiente de verificação; não são dependências das páginas.
 
-O trabalho foi salvo localmente. Não houve publicação, commit ou push, e os arquivos originais de Downloads não foram sobrescritos.
+A publicação usa o GitHub Pages do repositório após o merge do pull request. Os arquivos originais de Downloads não foram sobrescritos.

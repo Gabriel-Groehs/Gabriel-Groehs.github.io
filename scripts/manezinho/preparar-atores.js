@@ -2,7 +2,7 @@
 /* Offline glTF preparation for the MakeHuman-derived adult cast. */
 "use strict";
 globalThis.optimizeManezinhoActor = async function optimizeManezinhoActor(binary, simplifier, options = {}) {
-  
+
 
   const components = {
     5120: { Array: Int8Array, bytes: 1 },
