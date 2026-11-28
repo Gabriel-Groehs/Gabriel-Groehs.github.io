@@ -1,0 +1,68 @@
+[
+  {
+    "asset": "power8.webp",
+    "type": "photograph",
+    "title": "File:POWER8-DCM.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:POWER8-DCM.jpg",
+    "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/POWER8-DCM.jpg/960px-POWER8-DCM.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Henriok",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "Redimensionamento e conversão para WebP; sem alteração do conteúdo."
+  },
+  {
+    "asset": "sparc.webp",
+    "type": "photograph",
+    "title": "File:Sun-UltraSPARC-T1-SME-1905A-LGA-980-front.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Sun-UltraSPARC-T1-SME-1905A-LGA-980-front.webp",
+    "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Sun-UltraSPARC-T1-SME-1905A-LGA-980-front.webp/960px-Sun-UltraSPARC-T1-SME-1905A-LGA-980-front.webp?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "ZyMOS",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Redimensionamento e conversão para WebP; sem alteração do conteúdo."
+  },
+  {
+    "asset": "ryzen.webp",
+    "type": "photograph",
+    "title": "File:AMD Ryzen 5 1600 processor with Wraith Spire cooler - detail view of processor.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:AMD_Ryzen_5_1600_processor_with_Wraith_Spire_cooler_-_detail_view_of_processor.jpg",
+    "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/AMD_Ryzen_5_1600_processor_with_Wraith_Spire_cooler_-_detail_view_of_processor.jpg/960px-AMD_Ryzen_5_1600_processor_with_Wraith_Spire_cooler_-_detail_view_of_processor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "ITEagle Europe - Sebastiaan Broekhoven",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Redimensionamento e conversão para WebP; sem alteração do conteúdo."
+  },
+  {
+    "asset": "pentium.webp",
+    "type": "photograph",
+    "title": "File:Pentium 4, 3.0GHz.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Pentium_4,_3.0GHz.jpg",
+    "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Pentium_4%2C_3.0GHz.jpg/960px-Pentium_4%2C_3.0GHz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "yellowcloud from Germany",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Redimensionamento e conversão para WebP; sem alteração do conteúdo."
+  },
+  {
+    "asset": "cpu-explodida.webp",
+    "type": "generated-3d-concept",
+    "tool": "built-in image_gen",
+    "label": "Ilustração 3D conceitual, não reconstrução de produto comercial.",
+    "source_output": "exec-fa60ef94-3fc0-4cf8-bfb0-eedbcf5a3065.png",
+    "mode": "RGBA",
+    "prompt": "Use case: scientific-educational, realistic 3D product rendering. Asset: a cutout illustration for a university lecture about computer architecture. Create a physically plausible generic desktop CPU package in a three-quarter isometric perspective, with its brushed nickel heat spreader lifted above the silicon so the layers can be seen. Detailed green organic substrate, gold contacts at edges, tiny surface-mount capacitors, realistic solder connections, patterned silicon die underneath with muted blue, teal, violet and amber functional areas, metallic edges and believable microscopic circuit routing. Studio product photography quality, sharp materials and soft natural shadows, no exaggerated neon. The lifted lid and silicon must form one coherent exploded assembly. Centered object with generous margins, landscape composition. Transparent background. No text, letters, numbers, logos, trademarks, labels, arrows or UI. This is a generic conceptual CPU, not a claimed reconstruction of a commercial chip.",
+    "saved_path": "assets/apresentacoes/multithread/cpu-explodida.webp",
+    "transparent_background": true
+  },
+  {
+    "asset": "plataforma-ia.webp",
+    "type": "generated-3d-concept",
+    "tool": "built-in image_gen",
+    "label": "Ilustração 3D conceitual, não reconstrução de produto comercial.",
+    "source_output": "exec-b716cc1b-10f8-459b-bf7c-a5cee2bb0e11.png",
+    "mode": "RGB",
+    "prompt": "Use case: scientific-educational. Asset: a wide realistic 3D illustration for a university slide linking CPU multithreading, deep learning, LLM inference and runtime scheduling. Show an open, physically plausible server motherboard viewed from a slightly elevated three-quarter angle on a clean white studio background. Clearly recognizable unbranded CPU package near left-center, multiple upright DDR memory DIMMs behind it, one large AI accelerator module to the right with exposed silicon and surrounding high bandwidth memory packages, and a small NVMe storage module in the foreground. Believable physical scales, multilayer dark teal PCB with dense copper traces, connectors, screws and tiny SMD components, matte metal and silicon textures. Composition organized across a horizontal landscape, all principal components fully inside the frame with breathing room, so editable labels and animated paths can be overlaid separately in HTML. Technical product photography and premium industrial visualization, sharp focus, soft shadows, muted blue, teal and warm-metal accents. No text, logos, numbers, labels, captions, arrows, glowing fantasy wires, people or UI. A generic conceptual platform, not a photograph of a named vendor product.",
+    "saved_path": "assets/apresentacoes/multithread/plataforma-ia.webp",
+    "transparent_background": false
+  }
+]

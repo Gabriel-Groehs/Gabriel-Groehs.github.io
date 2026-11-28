@@ -34,6 +34,11 @@ window.MTAHeritage = (() => {
       node(id, x, z);
       edge(i ? roads[i - 1][0] : "ledio6", id, "sj-local", { sides: [], smooth: 5 });
     });
+    // ligações dos bairros gerados que dependem dos nós do Centro Histórico
+    for (const [a, b] of window.MTAMainlandExtra?.connections ?? []) {
+      if (!/^hist\d/.test(a) && !/^hist\d/.test(b)) continue;
+      try { edge(a, b, "sj-bairro", { smooth: 4 }); } catch (error) { console.warn("ligação histórica ignorada", a, b, error.message); }
+    }
   }
 
   function prepare(flatten, protect) {

@@ -130,6 +130,29 @@ window.MTAFleet = (() => {
       engine: .06, cam: 4.9, seat: { x: 0, y: .815, z: -.13, s: .86 },
       colors: [0x5b646a, 0x4e807b, 0x615184, 0xe2973d],
     };
+    // Plano 48h: jet ski, cruiser V-twin e viaturas de emergência.
+    catalog.jetski = {
+      ...catalog.lancha, name: "Jet ski Tainha 300 · 3 lugares", model: "jetski", customHull: "jetski",
+      speed: true, L: 3.35, Wd: 1.22, H: 1.15, yb: .62, wb: 2.1, mass: 420,
+      accel: 27, top: 37, brake: 13, grip: 1.9, steer: 1.3, engine: 2.6, tough: 1.2,
+      seat: { x: 0, y: .66, z: -.42, s: .86 }, cam: 7.2,
+      colors: [0xf2f2ee, 0xe8452c, 0x1f8fd0, 0xf2c230, 0x21252b, 0x2fb48a],
+    };
+    catalog.harley = {
+      ...catalog.gaivota, name: "Harley-Davidson Fat Boy · cruiser V-twin", sport: false, cruiser: true,
+      L: 2.42, Wd: .96, H: 1.12, yb: .72, wb: 1.66, wr: .345, mass: 317,
+      accel: 17, top: 52, brake: 27, grip: 10.5, steer: .55, engine: 1.05, tough: 1.2,
+      seat: { x: 0, y: .78, z: -.2, s: .86 }, cam: 6.4,
+      colors: [0x111214, 0x5e0d12, 0x1d2d44, 0xc9ccd1, 0x2d3a2c, 0xd9d4c7],
+    };
+    catalog.bombeiros = {
+      ...catalog.caminhao, name: "Auto Bomba dos Bombeiros", army: false, tarp: false, fire: true,
+      tough: 7, top: 34, accel: 10, colors: [0xc41d18],
+    };
+    catalog.samu = {
+      ...catalog.bernuncia, name: "Ambulância do SAMU 192", ambulance: true, tough: 2.2,
+      colors: [0xf4f4f1],
+    };
     return catalog;
   }
 
@@ -139,7 +162,7 @@ window.MTAFleet = (() => {
       ["mustang_gt", .85], ["mustang_mach", .26], ["mustang_shelby", .21],
       ["f150_raptor", .72], ["f150_monster", .24], ["ranger_raptor", 1.15],
       ["ranger_exped", .43], ["audi", .5], ["bmw", .53], ["mercedes", .23],
-      ["skyline", .35], ["urus", .22]);
+      ["skyline", .35], ["urus", .22], ["harley", .55]);
     premium.push(["camaro_ss", 4.1], ["camaro_zl1", .65], ["mustang_mach", .5],
       ["mustang_shelby", .55], ["f150_raptor", .45], ["ranger_raptor", .46],
       ["aventador", .64], ["huracan", .80], ["urus", .82], ["ferrari", .78],
@@ -769,7 +792,100 @@ window.MTAFleet = (() => {
     return { lampGeo: front.build(), tailGeo: back.build() };
   }
 
+  function buildJetSki(out, ship, paint, tools) {
+    const { hull, box, cyl8, matrix, tint, between } = tools;
+    const sph = tools.sph || box;
+    const L = ship.L, W = ship.Wd;
+    const body = tint(paint), white = tint(0xf4f5f2), dark = tint(0x1b1d21);
+    const accent = tint(paint === 0xf2f2ee ? 0xe8452c : 0xf4f5f2), chrome = tint(0xb9bec4);
+    hull(out, L, W, .3, .36, .26, body, white, dark, tint(0x2a2d33));
+    // casco superior arredondado e capô do motor
+    out.add(sph, matrix(0, .5, .5, 0, W * .74, .36, L * .52), body);
+    out.add(sph, matrix(0, .62, .92, 0, W * .46, .24, L * .26), accent);
+    // assento escalonado para 3 pessoas, estreito e baixo
+    out.add(sph, matrix(0, .6, -.45, 0, .44, .2, 1.3), dark);
+    out.add(sph, matrix(0, .66, -.62, 0, .4, .14, .66), dark);
+    for (const s of [-1, 1]) {
+      out.add(box, matrix(s * (W * .36), .5, -.35, 0, W * .22, .05, 1.55), tint(0x30343a));
+      out.add(box, matrix(s * (W * .47), .46, .15, 0, .04, .12, L * .62), accent);
+    }
+    // guidão e coluna
+    out.add(cyl8, between(0, .78, .38, 0, 1.0, .18, .06), dark);
+    out.add(cyl8, between(-.34, 1.02, .2, .34, 1.02, .2, .022), chrome);
+    for (const s of [-1, 1]) out.add(cyl8, between(s * .34, 1.02, .2, s * .42, 1.03, .2, .032), dark);
+    out.add(box, matrix(0, 1.0, .3, 0, .22, .08, .14), tint(0x0e1013));
+    // popa, bocal do jato e alça de reboque
+    out.add(box, matrix(0, .32, -L / 2 + .08, 0, W * .5, .3, .2), dark);
+    out.add(cyl8, matrix(0, .2, -L / 2 - .02, 0, .14, .22, .14, Math.PI / 2), tint(0x3b3f45));
+    out.add(box, matrix(0, .62, -L / 2 + .2, 0, .5, .05, .32), tint(0x2a2d33));
+  }
+
+  function buildShipHull(out, ship, paint, tools) {
+    if (ship.customHull === "jetski") return buildJetSki(out, ship, paint, tools);
+  }
+
+  // Cruiser V-twin no estilo Fat Boy: tanque em gota, cilindros cromados,
+  // guidão largo, para-lamas cheios e alforjes. Interpretação sem logotipo.
+  function buildCruiser(car, tools) {
+    const { Builder, box, cylinder, cyl8, sphere, matrix, tint, between, wheel } = tools;
+    const paint = new Builder(), trim = new Builder(), lamp = new Builder();
+    const fork = new Builder(), forkLamp = new Builder();
+    const m = car.wb / 2, r = car.wr;
+    const chrome = tint(0x8e959c), black = tint(0x15161a), leather = tint(0x2b1d15);
+    const rubber = tint(0x111111), steel = tint(0x5c6168);
+    // tanque em gota e para-lamas na cor da pintura
+    paint.add(sphere, matrix(0, .9, .22, 0, .38, .26, .78), [1, 1, 1]);
+    paint.add(sphere, matrix(0, r + .22, -m - .02, 0, .3, .22, .88), [1, 1, 1]);
+    paint.add(box, matrix(0, .66, -.62, 0, .34, .08, .5, -.12), [1, 1, 1]);
+    // banco baixo de dois níveis e encosto do garupa
+    trim.add(sphere, matrix(0, .8, -.22, 0, .36, .1, .62), leather);
+    trim.add(sphere, matrix(0, .86, -.56, 0, .28, .1, .32), leather);
+    trim.add(box, matrix(0, 1.06, -.78, 0, .26, .32, .04), leather);
+    for (const s of [-1, 1]) {
+      trim.add(cyl8, between(s * .13, .76, -.8, s * .13, 1.18, -.8, .014), chrome);
+      // alforjes de couro
+      trim.add(box, matrix(s * .3, .58, -.62, 0, .16, .3, .48), leather);
+      trim.add(box, matrix(s * .385, .62, -.62, 0, .02, .05, .4), chrome);
+      // cilindros em V (dianteiro e traseiro) com aletas
+      const head = s > 0 ? [0, .7, .36] : [0, .7, -.12];
+      const base = [0, .4, .12];
+      trim.add(cylinder, between(...base, ...head, .075), chrome);
+      for (let k = 1; k <= 4; k++) {
+        const t = .25 + k * .15, u = t + .035;
+        const p = base.map((v, i) => v + (head[i] - v) * t), q = base.map((v, i) => v + (head[i] - v) * u);
+        trim.add(cylinder, between(...p, ...q, .1), steel);
+      }
+      trim.add(sphere, matrix(...head, 0, .12, .07, .12), chrome);
+      // escapamentos duplos sobrepostos do lado direito
+      trim.add(cyl8, between(.2, .3 + (s > 0 ? .11 : 0), .3, .24, .3 + (s > 0 ? .11 : 0), -m - .12, .042), chrome);
+      // pedaleiras de plataforma
+      trim.add(box, matrix(s * .3, .3, .32, 0, .14, .03, .32), steel);
+    }
+    trim.add(sphere, matrix(0, .45, .16, 0, .3, .26, .32), chrome); // carter primário e cabeçote
+    trim.add(box, matrix(0, .28, -.1, 0, .26, .16, .6), black);     // transmissão
+    trim.add(cylinder, matrix(.17, .5, .26, 0, .17, .06, .17, 0, Math.PI / 2), chrome); // filtro de ar
+    trim.add(cyl8, between(0, .36, -.3, 0, r, -m, .05), black);    // balança
+    trim.add(box, matrix(0, .96, .32, 0, .18, .05, .22), chrome);  // console do painel
+    trim.add(cylinder, matrix(0, .99, .36, 0, .07, .02, .07), black);
+    lamp.add(box, matrix(0, .86, -m - .32, 0, .2, .05, .03), tint(0xff2a1a));
+    // garfo largo com farol redondo e guidão alto
+    for (const s of [-1, 1]) {
+      fork.add(cyl8, between(s * .13, .1, .1, s * .12, r - 1, .16, .05), chrome);
+      fork.add(cyl8, between(s * .12, .26, .02, s * .43, .38, -.16, .02), chrome);
+      fork.add(cyl8, between(s * .43, .38, -.16, s * .48, .38, -.2, .03), black);
+      fork.add(sphere, matrix(s * .24, .02, .22, 0, .07, .07, .07), chrome); // piscas
+    }
+    fork.add(cyl8, between(-.12, .26, .02, .12, .26, .02, .02), chrome);
+    fork.add(sphere, matrix(0, r - 1 + .16, .16, 0, .32, .2, .74), black);
+    fork.add(cylinder, matrix(0, -.02, .26, 0, .2, .14, .2, Math.PI / 2), chrome);
+    forkLamp.add(cylinder, matrix(0, -.02, .34, 0, .17, .02, .17, Math.PI / 2), tint(0xfff6dd));
+    const wheelGeo = wheel ? wheel({ ...car, wr: r }) : null;
+    return { paint: paint.build(), trim: trim.build(), lamp: lamp.build(), fork: fork.build(),
+      forkLamp: forkLamp.build(), wheel: wheelGeo };
+  }
+
   function buildPirate(out, ship, paint, tools) {
+    if (ship.customHull) return buildShipHull(out, ship, paint, tools);
     const { hull, box, cyl8, matrix, tint, between } = tools;
     const length = ship.L;
     const beam = ship.Wd;
@@ -1570,7 +1686,7 @@ window.MTAFleet = (() => {
 
 
   function attachBike(car, chassis, steering, tools) {
-    if (car.skate) return null;
+    if (car.skate || car.cruiser) return null;
     const label = car.bike ? "city-bicycle" : car.scooter ? "electric-kick-scooter"
       : car.sport ? "sport-motorcycle" : "motor-scooter";
     const source = models.get(label);
@@ -1692,5 +1808,5 @@ window.MTAFleet = (() => {
   }
 
   return Object.freeze({ register, traffic, buildRoadGeometry, loadModels, attachModel, attachRoadCabin, attachBike, attachSpecial, setEnvironment,
-    buildPirate, buildScooter, positionEspadartePlate, moorings, parked });
+    buildPirate, buildScooter, buildCruiser, positionEspadartePlate, moorings, parked });
 })();

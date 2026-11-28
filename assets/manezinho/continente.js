@@ -33,6 +33,7 @@ window.MTAMainland = (() => {
     ["Kobrasol", -904, 115],
     ["Campinas", -808, -170],
     ["São José", -923, 510],
+    ...(window.MTAMainlandExtra?.labels ?? []),
   ];
 
   function register(profiles, node, edge) {
@@ -42,6 +43,9 @@ window.MTAMainland = (() => {
     profiles["sj-local"] = {
       ...profiles.estreito, w: 8.4, speed: 8, hmin: 5, hmax: 15, style: "vila",
     };
+    // ruas locais geradas do OSM: casas vêm do casario (uma malha por quadrante),
+    // sem prédios avulsos nem postes em cada trecho, para poupar chamadas de desenho
+    profiles["sj-bairro"] = { ...profiles["sj-local"], sides: [], sparse: true };
     for (const { id, name, frame, style, samples } of streets) {
       samples.forEach(([lon, lat], index) => {
         const x = Math.round((frame.x + (lon - frame.lon) * frame.longitude) * 10) / 10;
@@ -57,9 +61,28 @@ window.MTAMainland = (() => {
       ["ledio0", "koesa2"], ["ledio2", "koesa4"], ["koesa0", "adhemar0"],
     ];
     for (const [a, b] of connections) edge(a, b, "sj-local", { smooth: 6 });
+    // Bairros gerados do OSM (continente-bairros.js): Barreiros, Jardim Atlântico,
+    // Balneário, Coqueiros, Itaguaçu, Abraão, Bom Abrigo, Praia Comprida e Ponta de Baixo.
+    const extra = window.MTAMainlandExtra;
+    if (extra) {
+      for (const { id, name, style, samples } of extra.streets) {
+        const st = style === "sj-local" ? "sj-bairro" : style;
+        samples.forEach(([x, z], index) => {
+          node(id + ":" + index, x, z);
+          if (index > 0) edge(id + ":" + (index - 1), id + ":" + index, st, { name, smooth: 4 });
+        });
+      }
+      for (const [a, b] of extra.connections) {
+        if (/^hist\d/.test(a) || /^hist\d/.test(b)) continue; // ligadas em patrimonio.js
+        try { edge(a, b, "sj-bairro", { smooth: 4 }); } catch (error) { console.warn("ligação de bairro ignorada", a, b, error.message); }
+      }
+    }
   }
 
   function zone(x, z) {
+    for (const { name, rect } of window.MTAMainlandExtra?.zones ?? []) {
+      if (x >= rect[0] && x <= rect[2] && z >= rect[1] && z <= rect[3]) return name;
+    }
     if (x < -779 && z > -325 && z < 520) {
       if (z < -36 && x > -883) return "Campinas · São José";
       if (z > 350) return "São José";

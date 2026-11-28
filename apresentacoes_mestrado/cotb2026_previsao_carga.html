@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Previsão de carga de curto prazo · COTB 2026</title>
+<style>
+
+:root{
+  --blue:#005CA9; --blue-dark:#163E64; --blue-deep:#012739; --blue-mid:#2F7FBF;
+  --cyan:#39A9DB; --pale:#EAF3F9; --pale2:#F5F9FC;
+  --ink:#17324D; --gray:#5D7081; --line:#D6E0E8; --line-soft:#E7EEF4;
+  --red:#C94C4C; --green:#278D73; --amber:#B4690E;
+  --paper:#FFFFFF;
+  /* paleta dos métodos */
+  --k-train:#8EC3EC; --k-val:#F0A81C; --k-test:#D04545; --k-ok:#278D73; --k-un:#DADDE1;
+  --stage-w:1280px; --stage-h:720px;
+  --ff:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Mono",ui-monospace,Consolas,monospace;
+  --ease:cubic-bezier(.22,.72,.24,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0; background:#0A1A28; color:var(--ink); font-family:var(--ff); overflow:hidden; -webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+
+#viewport{position:fixed; inset:0; overflow:hidden; width:100vw; height:100vh; width:100dvw; height:100dvh;
+  background:radial-gradient(120% 120% at 50% 0%, #123049 0%, #0A1A28 60%, #06121D 100%);
+  overscroll-behavior:none; touch-action:pan-y}
+#stage{position:absolute; left:0; top:0; width:var(--stage-w); height:var(--stage-h); background:var(--paper);
+  overflow:hidden; transform-origin:0 0; will-change:transform;
+  box-shadow:0 24px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06); border-radius:6px}
+.slide{position:absolute; inset:0; padding:34px 44px 56px; opacity:0; visibility:hidden;
+  transition:opacity .34s var(--ease); background:var(--paper); display:flex; flex-direction:column}
+.slide.active{opacity:1; visibility:visible; z-index:2}
+.slide.leaving{opacity:0; z-index:1}
+.slide::before{content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+  background-image:linear-gradient(var(--line-soft) 1px, transparent 1px),linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+  background-size:40px 40px; -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 82%,transparent 100%);
+          mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 82%,transparent 100%)}
+.slide>*{position:relative; z-index:1}
+.slide>.ctl{position:absolute}
+
+.eyebrow{font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--blue);
+  display:flex; align-items:center; gap:9px; margin-bottom:7px}
+.eyebrow::before{content:""; width:22px; height:2px; background:var(--cyan); border-radius:2px}
+h1.title{font-size:33px; line-height:1.12; font-weight:700; color:var(--blue-dark); margin:0 0 5px; max-width:900px}
+p.subtitle{font-size:15.3px; color:var(--gray); margin:0 0 14px; max-width:1020px; line-height:1.48}
+.head{flex:0 0 auto}
+.body{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:12px}
+.footer{position:absolute; left:44px; right:44px; bottom:16px; height:22px; display:flex; align-items:center;
+  justify-content:space-between; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:#93A5B4; z-index:3}
+.footer .sec{font-weight:600; color:var(--gray)}
+.footer .brand{display:flex; align-items:center; gap:8px}
+.footer img.logo{height:17px; width:auto; opacity:.92}
+.rail{position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--line-soft); z-index:4}
+.rail>i{display:block; height:100%; background:linear-gradient(90deg,var(--blue),var(--cyan)); width:0; transition:width .4s var(--ease)}
+
+/* ---------- blocos (iguais à referência) ---------- */
+.grid{display:grid; gap:12px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)} .g5{grid-template-columns:repeat(5,1fr)}
+.row{display:flex; gap:12px} .row.fill>*{flex:1 1 0; min-width:0}
+.fillcol{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:12px}
+.card{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:15px 17px 16px 19px; position:relative;
+  overflow:hidden; box-shadow:0 1px 2px rgba(22,62,100,.04); display:flex; flex-direction:column; justify-content:center;
+  transition:transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s var(--ease)}
+.card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--blue);
+  transform:scaleY(0); transform-origin:top; transition:transform .5s var(--ease) .12s}
+.slide.active .card::before{transform:scaleY(1)}
+.card:hover{transform:translateY(-3px); box-shadow:0 10px 26px rgba(22,62,100,.13); border-color:#C3D6E5}
+.card h4{margin:0 0 8px; font-size:11px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--blue)}
+.card p{margin:0; font-size:14px; line-height:1.5; color:var(--ink)}
+.card .big{font-size:34px; font-weight:700; color:var(--blue-dark); line-height:1; margin:2px 0 7px; font-variant-numeric:tabular-nums}
+.card.k-dark::before{background:var(--blue-dark)} .card.k-dark h4{color:var(--blue-dark)}
+.card.k-cyan::before{background:var(--cyan)} .card.k-cyan h4{color:#1E88AF}
+.card.k-green::before{background:var(--green)} .card.k-green h4{color:var(--green)}
+.card.k-red::before{background:var(--red)} .card.k-red h4{color:var(--red)}
+.card.k-amber::before{background:var(--amber)} .card.k-amber h4{color:var(--amber)}
+.card.tint{background:var(--pale2)}
+.heading{font-size:11.4px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--blue-dark); margin:2px 0 9px}
+.badge{display:inline-flex; align-items:center; gap:6px; background:var(--pale); color:var(--blue-dark); border:1px solid #CFE2EF;
+  border-radius:999px; padding:5px 12px; font-size:11.4px; font-weight:600}
+
+/* fluxo (flow-step) da referência */
+.flow{display:flex; align-items:stretch; gap:0; width:100%}
+.flow-step{flex:1 1 0; min-width:0; position:relative; border-radius:12px; padding:14px 14px 14px;
+  background:linear-gradient(180deg,#fff,var(--pale2)); border:1px solid var(--line); display:flex; flex-direction:column; gap:4px;
+  transition:transform .3s var(--ease), box-shadow .3s var(--ease)}
+.flow-step:hover{transform:translateY(-4px); box-shadow:0 12px 26px rgba(22,62,100,.15); z-index:3}
+.flow-step .n{position:absolute; top:-9px; left:11px; width:19px; height:19px; border-radius:50%; background:var(--accent,var(--blue));
+  color:#fff; font-size:10.5px; font-weight:700; display:grid; place-items:center; box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.flow-step .t{font-size:12.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--accent,var(--blue)); margin-top:4px}
+.flow-step .d{font-size:12.5px; color:var(--gray); line-height:1.42}
+.flow-step::after{content:""; position:absolute; left:0; right:0; bottom:0; height:3px; border-radius:0 0 9px 9px;
+  background:var(--accent,var(--blue)); transform:scaleX(0); transform-origin:left; transition:transform .55s var(--ease)}
+.slide.active .flow-step::after{transform:scaleX(1)}
+.flow-arrow{flex:0 0 26px; display:grid; place-items:center; color:#9FB6C7}
+.flow-arrow svg{width:24px; height:14px; overflow:visible}
+.flow-arrow path{stroke:currentColor; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-dasharray:30; stroke-dashoffset:30; transition:stroke-dashoffset .5s var(--ease)}
+.slide.active .flow-arrow path{stroke-dashoffset:0}
+.flow-arrow .head{fill:currentColor; opacity:0; transition:opacity .3s ease .35s}
+.slide.active .flow-arrow .head{opacity:1}
+
+/* fluxograma interativo (iflow) da referência */
+.iflow{display:flex; flex-direction:column; gap:10px; flex:1 1 auto; min-height:0}
+.iflow-track{display:flex; align-items:stretch; gap:0}
+.iflow-step{flex:1 1 0; min-width:0; position:relative; border-radius:10px; padding:12px 13px 13px; cursor:pointer;
+  background:linear-gradient(180deg,#fff,var(--pale2)); border:1px solid var(--line); text-align:left; display:flex; flex-direction:column; gap:3px; color:inherit;
+  transition:transform .3s var(--ease), box-shadow .3s var(--ease), border-color .25s ease, background .25s ease}
+.iflow-step .n{position:absolute; top:-9px; left:11px; width:20px; height:20px; border-radius:50%; background:var(--accent); color:#fff;
+  font-size:10.5px; font-weight:700; display:grid; place-items:center; box-shadow:0 2px 6px rgba(0,0,0,.2); transition:transform .3s var(--ease)}
+.iflow-step .t{font-size:12.4px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--accent); margin-top:5px}
+.iflow-step .d{font-size:12.4px; color:var(--gray); line-height:1.38}
+.iflow-step::after{content:""; position:absolute; left:0; right:0; bottom:0; height:3px; border-radius:0 0 9px 9px; background:var(--accent);
+  transform:scaleX(0); transform-origin:left; transition:transform .5s var(--ease)}
+.slide.active .iflow-step::after{transform:scaleX(1)}
+.iflow-step:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(22,62,100,.14)}
+.iflow-step.on{background:#fff; border-color:var(--accent); box-shadow:0 10px 30px rgba(22,62,100,.18), 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); transform:translateY(-4px)}
+.iflow-step.on .n{transform:scale(1.18)}
+.iflow-step.dim .t{color:var(--blue-dark)}
+.iflow-step.dim .n{background:#8FA6B6}
+.iflow-arrow{flex:0 0 24px; display:grid; place-items:center; color:#A8BDCD}
+.iflow-arrow svg{width:22px; height:14px}
+.iflow-arrow path{stroke:currentColor; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-dasharray:30; stroke-dashoffset:30; transition:stroke-dashoffset .5s var(--ease)}
+.slide.active .iflow-arrow path{stroke-dashoffset:0}
+.iflow-arrow polygon{fill:currentColor; opacity:0; transition:opacity .3s ease .35s}
+.slide.active .iflow-arrow polygon{opacity:1}
+.iflow-panel{flex:1 1 auto; min-height:0; max-height:190px; border-radius:10px; border:1px solid var(--line); background:linear-gradient(180deg,var(--pale2),#fff);
+  padding:13px 18px; position:relative; overflow:hidden; display:flex; flex-direction:column; gap:8px; justify-content:center}
+.iflow-panel::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--accent,var(--blue))}
+.pdots{position:absolute; right:14px; bottom:11px; display:flex; gap:5px; align-items:center}
+.pdots i{width:6px; height:6px; border-radius:50%; background:var(--line); display:block; transition:all .3s var(--ease)}
+.pdots i.on{background:var(--accent,var(--blue)); width:18px; border-radius:3px}
+.pdots span{font-size:10px; color:#93A5B4; margin-right:4px; letter-spacing:.08em}
+.iflow-panel .ph{font-size:11.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--accent,var(--blue))}
+.iflow-panel .pb{font-size:16px; line-height:1.5; color:var(--ink); max-width:1050px}
+.iflow-panel .pn{font-size:12px; color:var(--gray); font-style:italic}
+.iflow-panel>*{animation:panelIn .34s var(--ease) both}
+@keyframes panelIn{from{opacity:0; transform:translateY(7px)} to{opacity:1; transform:none}}
+.iflow-bar{display:flex; align-items:center; gap:9px}
+.play{background:var(--pale); border:1px solid #CFE2EF; color:var(--blue-dark); border-radius:999px; padding:5px 13px; font-size:11.5px;
+  font-weight:600; cursor:pointer; transition:all .2s ease; white-space:nowrap}
+.play:hover{background:var(--blue); color:#fff; border-color:var(--blue)}
+.iflow-bar .hint{font-size:11px; color:#93A5B4}
+
+/* tooltips */
+.i{width:15px; height:15px; border-radius:50%; border:1px solid #B9CBD9; background:#fff; color:#8FA6B6; font-size:9.5px; font-weight:700;
+  line-height:1; cursor:help; padding:0; display:inline-grid; place-items:center; opacity:.42; transition:all .2s ease; vertical-align:middle; margin-left:5px}
+.i:hover,.i:focus-visible{opacity:1; background:var(--blue); color:#fff; border-color:var(--blue); outline:none}
+#tip{position:fixed; z-index:120; max-width:330px; background:rgba(10,26,40,.96); color:#EAF3F9; font-size:11.8px; line-height:1.5;
+  padding:9px 12px; border-radius:8px; pointer-events:none; opacity:0; transform:translateY(4px); transition:opacity .16s ease, transform .16s ease;
+  box-shadow:0 12px 34px rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.1)}
+#tip.on{opacity:1; transform:translateY(0)}
+
+/* ---------- animações de entrada (data-anim, como na referência) ---------- */
+[data-anim]{opacity:0; transform:translateY(14px); transition:opacity .5s var(--ease), transform .5s var(--ease)}
+[data-anim="left"]{transform:translateX(-18px)}
+[data-anim="right"]{transform:translateX(18px)}
+[data-anim="scale"]{transform:scale(.94)}
+[data-anim="fade"]{transform:none}
+.slide.active [data-anim]{opacity:1; transform:none}
+.slide.settled [data-anim]{opacity:1 !important; transform:none !important; transition:none !important}
+.slide.settled .card::before,.slide.settled .flow-step::after,.slide.settled .iflow-step::after{transform:scaleX(1) scaleY(1) !important}
+
+/* ---------- revelação por passos (data-s / data-e / data-fx / data-d) ---------- */
+[data-s]{opacity:0; transition:opacity .5s var(--ease), transform .6s var(--ease), stroke-dashoffset 1s var(--ease)}
+[data-s][data-fx="up"]{transform:translateY(12px)}
+[data-s][data-fx="pop"]{transform:scale(.55); transform-box:fill-box; transform-origin:center}
+[data-s][data-fx="growx"]{opacity:1; transform:scaleX(0); transform-box:fill-box; transform-origin:left center}
+[data-s][data-fx="growy"]{opacity:1; transform:scaleY(0); transform-box:fill-box; transform-origin:center bottom}
+[data-s][data-fx="draw"]{opacity:1; stroke-dasharray:var(--len,1000); stroke-dashoffset:var(--len,1000)}
+[data-s].in{opacity:1}
+[data-s][data-fx].in{opacity:1; transform:none; stroke-dashoffset:0}
+[data-s][data-fx="draw"]:not(.in){marker-end:none}
+.noanim,.noanim *{transition:none !important}
+
+/* ---------- controles do slide ---------- */
+.ctl{right:44px; top:48px; z-index:6; display:flex; align-items:center; gap:11px}
+.ctl .dots{display:flex; gap:5px; align-items:center}
+.ctl .dots i{width:8px; height:8px; border-radius:50%; background:var(--line); transition:all .3s var(--ease)}
+.ctl .dots i.done{background:#9FC4DD}
+.ctl .dots i.on{background:var(--blue); width:22px; border-radius:4px}
+.ctl .stxt{font-size:11px; color:var(--gray); letter-spacing:.06em; font-variant-numeric:tabular-nums; min-width:62px; text-align:right}
+
+/* ---------- figuras ---------- */
+.figbox{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px}
+.legrow{display:flex; align-items:center; gap:16px; flex:0 0 auto; min-height:22px}
+.leg{display:flex; gap:18px; flex-wrap:wrap}
+.lg{display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:600; color:var(--ink)}
+.sw{width:15px; height:15px; border-radius:4px; display:inline-block; border:1px solid rgba(0,0,0,.12); flex:0 0 auto}
+.sw.k-train{background:var(--k-train)} .sw.k-val{background:var(--k-val)} .sw.k-test{background:var(--k-test)}
+.sw.k-ok{background:var(--k-ok)} .sw.k-un{background:var(--k-un)}
+svg.fig{width:100%; height:auto; display:block; flex:0 0 auto; overflow:visible}
+svg.fig{fill:var(--ink)}
+svg.fig text{font-family:var(--ff)}
+svg.fig .rl{font-size:13px; font-weight:600; fill:var(--gray)}
+svg.fig .yr{font-size:13px; font-weight:700; fill:var(--blue)}
+.mp rect{fill:var(--pale); transition:fill .5s ease}
+.mp text{fill:var(--gray); font-weight:600; font-size:12px; transition:fill .5s ease}
+.mp.ok rect{fill:#CFEBE1} .mp.ok text{fill:var(--green); font-weight:800}
+.slide.active .mp{animation:pillIn .5s var(--ease) both; animation-delay:calc(var(--i)*40ms)}
+@keyframes pillIn{from{opacity:0; transform:translateY(-8px)}to{opacity:1; transform:none}}
+
+.seg rect{stroke:#fff; stroke-width:1.5; transition:fill .6s ease}
+.seg.k-train rect{fill:var(--k-train)} .seg.k-val rect{fill:var(--k-val)} .seg.k-test rect{fill:var(--k-test)}
+.seg.k-ok rect{fill:var(--k-ok)} .seg.k-un rect{fill:var(--k-un)}
+.seg.k-hl rect{fill:rgba(39,141,115,.18); stroke:var(--green); stroke-width:2; stroke-dasharray:5 3}
+.seg.k-win rect{fill:none; stroke:var(--blue-dark); stroke-width:2.6}
+.seg.k-lens rect{fill:rgba(240,168,28,.22); stroke:var(--k-val); stroke-width:2; stroke-dasharray:5 3}
+.seg text{font-size:12.5px; font-weight:700; text-anchor:middle; dominant-baseline:central; pointer-events:none; transition:opacity .25s}
+.seg.k-train text,.seg.k-val text,.seg.k-un text{fill:var(--ink)}
+.seg.k-test text,.seg.k-ok text{fill:#fff}
+.seg.k-hl text{fill:#0F5E4A}
+.seg.pulse rect{animation:segPulse 1.1s ease-in-out infinite}
+@keyframes segPulse{0%,100%{stroke:#fff; stroke-width:1.5; fill:#DADDE1} 50%{stroke:var(--red); stroke-width:3.2; fill:#F2D2D2}}
+
+.note-txt{font-size:13.5px; font-weight:600}
+.warn .dash{fill:rgba(201,76,76,.05); stroke:var(--red); stroke-width:1.8; stroke-dasharray:6 4}
+.warn .arr{stroke:var(--red); stroke-width:3; fill:none; stroke-linecap:round}
+.warn .arrbg{stroke:#fff; stroke-width:6; fill:none; stroke-linecap:round}
+.warn.in .blk{animation:blinkR .9s ease-in-out infinite}
+.warn.in .dash{animation:blinkD .9s ease-in-out infinite}
+@keyframes blinkR{0%,100%{opacity:1} 50%{opacity:.18}}
+@keyframes blinkD{0%,100%{opacity:1} 50%{opacity:.25}}
+.pill-warn rect{fill:#FBEDED; stroke:var(--red); stroke-width:1.6}
+.pill-warn text{fill:var(--red); font-weight:800; font-size:14px}
+.pill-warn.in{animation:popPulse 1.4s ease-in-out infinite}
+@keyframes popPulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.035)}}
+.pill-warn{transform-box:fill-box; transform-origin:center}
+
+.hlspan{fill:rgba(240,168,28,.35); stroke:var(--k-val); stroke-width:2}
+.band{fill:rgba(240,168,28,.16); stroke:var(--k-val); stroke-width:1.6; stroke-dasharray:5 4}
+.refr{fill:var(--k-un)}
+.refc{fill:none; stroke:#8894A0; stroke-width:1.2}
+.lensc{fill:rgba(255,255,255,.55); stroke:var(--blue-dark); stroke-width:4}
+.lensh{stroke:var(--blue-dark); stroke-width:7; stroke-linecap:round}
+
+/* dado / dice / contador */
+.dice rect{fill:#fff; stroke:var(--blue-dark); stroke-width:2.2}
+.dice circle{fill:var(--blue-dark)}
+.dice.roll{animation:roll 1.6s var(--ease)}
+@keyframes roll{0%{transform:rotate(0) scale(1)} 25%{transform:rotate(200deg) scale(1.18)} 55%{transform:rotate(430deg) scale(.95)} 100%{transform:rotate(720deg) scale(1)}}
+.dice{transform-box:fill-box; transform-origin:center}
+
+/* legenda (caption) e quadro */
+.capzone{display:grid; flex:0 0 auto; min-height:118px; align-items:stretch}
+.capzone>*{grid-area:1/1}
+.capbar{display:flex; align-items:center; gap:18px; background:var(--pale2); border:1px solid var(--line); border-radius:12px;
+  padding:12px 24px 12px 22px; position:relative; overflow:hidden; align-self:center}
+.capbar::before{content:""; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--blue)}
+.capnum{flex:0 0 auto; width:46px; height:46px; border-radius:50%; background:var(--blue); color:#fff; font-size:22px; font-weight:700; display:grid; place-items:center;
+  box-shadow:0 4px 12px rgba(0,92,169,.28)}
+.captext{font-size:19px; line-height:1.4; color:var(--blue-dark); font-weight:500}
+.captext b{font-weight:700}
+.capbar.swap .captext,.capbar.swap .capnum{animation:panelIn .42s var(--ease) both}
+.quadro{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; align-self:stretch}
+.quadro .card{padding:12px 14px 12px 17px; justify-content:flex-start}
+.quadro .card h4{font-size:11px; margin-bottom:6px}
+.quadro .card p,.quadro .card li{font-size:13.2px; line-height:1.42; color:var(--ink); margin:0}
+.quadro .card ul{margin:0; padding-left:15px; display:flex; flex-direction:column; gap:3px}
+.quadro .card.qref p{font-size:12.6px; color:var(--gray)}
+
+/* mapa dos métodos */
+.fam{border-radius:14px; border:1.5px solid; padding:14px 20px 14px; position:relative; display:flex; flex-direction:column; gap:6px; transition:box-shadow .5s var(--ease), transform .5s var(--ease)}
+.fam.f1{border-color:rgba(0,92,169,.5); background:rgba(0,92,169,.035)}
+.fam.f2{border-color:rgba(201,76,76,.5); background:rgba(201,76,76,.035)}
+.fam h3{margin:0; font-size:23px; font-weight:700}
+.fam.f1 h3{color:var(--blue)} .fam.f2 h3{color:var(--red)}
+.fam .fs{font-size:14px; color:var(--gray); margin-bottom:8px}
+.fam.glow{box-shadow:0 0 0 3px rgba(0,92,169,.18), 0 14px 34px rgba(0,92,169,.16)}
+.mrow{display:flex; align-items:center; gap:14px; padding:4px 0; border-top:1px dashed rgba(93,112,129,.28)}
+.mrow .let{flex:0 0 32px; width:32px; height:32px; border-radius:50%; color:#fff; font-size:15px; font-weight:700; display:grid; place-items:center}
+.f1 .let{background:var(--blue)} .f2 .let{background:var(--red)}
+.mrow .nm{flex:1 1 auto; font-size:16.5px; font-weight:600; color:var(--ink)}
+svg.mini{flex:0 0 150px; width:150px; height:auto}
+.mk-ok{fill:var(--k-ok)} .mk-train{fill:var(--k-train)} .mk-test{fill:var(--k-test)} .mk-un{fill:var(--k-un)} .mk-val{fill:var(--k-val)}
+.verdict{font-size:22px; font-weight:700; color:var(--blue-dark); line-height:1.35; margin-top:auto}
+
+/* tabela comparativa */
+table.cmp{width:100%; border-collapse:separate; border-spacing:0; font-size:15px; table-layout:fixed}
+table.cmp th{background:var(--blue); color:#fff; font-size:12.5px; letter-spacing:.07em; text-transform:uppercase; font-weight:700; padding:9px 8px; text-align:center; line-height:1.25}
+table.cmp th:first-child{text-align:left; border-radius:10px 0 0 0; padding-left:16px; width:230px}
+table.cmp th:last-child{border-radius:0 10px 0 0}
+table.cmp td{padding:0; text-align:center; border-bottom:1px solid var(--line-soft); height:37px; position:relative}
+table.cmp td.mn{text-align:left; padding-left:16px; font-weight:700; color:var(--blue-dark); background:var(--pale2); font-size:14.5px}
+table.cmp td.mn b{color:var(--blue); margin-right:6px}
+table.cmp td .c{display:flex; align-items:center; justify-content:center; gap:9px; height:100%; font-weight:600; font-size:14px; transition:background .4s}
+table.cmp td .c i{width:15px; height:15px; border-radius:50%; display:inline-block; box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+table.cmp td .c.g{background:rgba(39,141,115,.10)} table.cmp td .c.g i{background:var(--green)}
+table.cmp td .c.a{background:rgba(240,168,28,.14)} table.cmp td .c.a i{background:var(--k-val)}
+table.cmp td .c.r{background:rgba(208,69,69,.10)} table.cmp td .c.r i{background:var(--k-test)}
+table.cmp td .c.n{background:#F3F5F7; color:#8A97A6} table.cmp td .c.n i{display:none}
+table.cmp td.mn,table.cmp tr td{transition:all .5s var(--ease)}
+table.cmp tr.hl td.mn{background:var(--blue); color:#fff; box-shadow:0 0 0 2px var(--blue)}
+table.cmp tr.hl td.mn b{color:#fff}
+table.cmp tr.hl td .c{box-shadow:inset 0 2px 0 var(--blue), inset 0 -2px 0 var(--blue)}
+table.cmp tr.hl{animation:rowGlow 1.6s ease-in-out 2}
+@keyframes rowGlow{0%,100%{filter:none} 50%{filter:drop-shadow(0 0 8px rgba(0,92,169,.55))}}
+.tlegend{display:flex; gap:22px; align-items:center; font-size:13px; color:var(--gray); flex-wrap:wrap}
+.tlegend i{width:13px; height:13px; border-radius:50%; display:inline-block; vertical-align:-2px; margin-right:6px}
+
+/* fluxograma de decisão */
+.q rect{fill:var(--blue); stroke:var(--blue); stroke-width:2; transition:fill .4s, stroke .4s}
+.q text{fill:#fff; font-size:15.5px; font-weight:700; text-anchor:middle}
+.q.lit rect{fill:var(--blue-dark); stroke:var(--cyan); stroke-width:4; animation:qGlow 1.2s ease-in-out infinite}
+@keyframes qGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(57,169,219,0))} 50%{filter:drop-shadow(0 0 10px rgba(57,169,219,.9))}}
+.q.done rect{fill:var(--blue)}
+.q .ck{opacity:0; transition:opacity .4s}
+.q.done .ck{opacity:1}
+.q .ck circle{fill:var(--green); stroke:#fff; stroke-width:2.2}
+.q .ck path{stroke:#fff; stroke-width:2.6; fill:none; stroke-linecap:round; stroke-linejoin:round}
+.o rect{fill:var(--k-un); stroke:#C7CCD2; stroke-width:1.5}
+.o text{font-size:13.5px; font-weight:600; fill:var(--ink); text-anchor:middle}
+.fa{fill:none; stroke-width:3; stroke-linecap:round}
+.fa.sim{stroke:var(--blue)} .fa.nao{stroke:var(--red); stroke-dasharray:7 5} .fa.fin{stroke:var(--green); stroke-width:4}
+.flab{font-size:13.5px; font-weight:800}
+.tok{transition:transform .95s var(--ease)}
+.tok rect{fill:var(--green)} .tok text{fill:#fff; font-size:12px; font-weight:800; text-anchor:middle}
+.res rect{fill:var(--green)}
+.res text{fill:#fff; text-anchor:middle}
+.res.in{animation:resGlow 1.5s ease-in-out 3}
+@keyframes resGlow{0%,100%{filter:none} 50%{filter:drop-shadow(0 0 14px rgba(39,141,115,.8))}}
+.flowdash.go{stroke-dasharray:9 7; animation:dashmove 1s linear infinite}
+@keyframes dashmove{to{stroke-dashoffset:-32}}
+
+/* conceitos: curva sintética */
+.cl-past{fill:rgba(142,195,236,.28)}
+.cl-hor{fill:rgba(208,69,69,.16); stroke:var(--k-test); stroke-width:1.6; stroke-dasharray:5 4}
+.cl-fut{fill:url(#hatch)}
+.cl-faint{fill:none; stroke:#B8C4CE; stroke-width:2.2; stroke-linejoin:round}
+.cl-dark{fill:none; stroke:var(--ink); stroke-width:2.6; stroke-linejoin:round}
+.cl-fc{fill:none; stroke:var(--blue); stroke-width:3; stroke-dasharray:7 5; stroke-linejoin:round}
+.cl-cur line{stroke:var(--ink); stroke-width:2.6}
+.cl-cur circle{fill:#fff; stroke:var(--ink); stroke-width:3}
+.cl-flag rect{fill:var(--ink)} .cl-flag text{fill:#fff; font-size:13px; font-weight:700; text-anchor:middle}
+.ilus{font-size:12px; font-style:italic; fill:var(--gray)}
+
+/* barra de conceitos II */
+.cseg rect{stroke:#fff; stroke-width:2; transition:opacity .35s, filter .35s}
+.cseg{transition:opacity .35s}
+.cseg text{font-size:22px; font-weight:800; text-anchor:middle; dominant-baseline:central}
+.cseg.k-train rect{fill:var(--k-train)} .cseg.k-val rect{fill:var(--k-val)} .cseg.k-test rect{fill:var(--k-test)} .cseg.k-un rect{fill:var(--k-un)}
+.cseg.k-train text,.cseg.k-val text{fill:var(--ink)} .cseg.k-test text{fill:#fff}
+svg.fig.focus .cseg{opacity:.28}
+svg.fig.focus .cseg.on{opacity:1; animation:cOn 1.1s ease-in-out infinite}
+@keyframes cOn{0%,100%{filter:none} 50%{filter:drop-shadow(0 0 7px rgba(0,0,0,.35))}}
+.cseg-in{transform-box:fill-box; transform-origin:left center}
+.slide.active .cseg-in{animation:segGrow 1s var(--ease) both; animation-delay:calc(var(--i)*.22s)}
+@keyframes segGrow{from{transform:scaleX(0); opacity:0}to{transform:none; opacity:1}}
+.c-origin line{stroke:var(--ink); stroke-width:3}
+.c-origin text{font-weight:700; font-size:14px}
+
+/* vazamento */
+.eye-wh{fill:#fff; stroke:var(--blue-deep); stroke-width:2}
+.pupil{fill:var(--ink); transition:transform .8s var(--ease)}
+.pupil.look{transform:translate(30px,3px)}
+.xmark{transform-box:fill-box; transform-origin:center}
+.xmark.in{animation:shake .6s var(--ease) .1s}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-7deg)}80%{transform:rotate(4deg)}}
+.gz{stroke:var(--red); stroke-width:3; stroke-dasharray:8 6; fill:none}
+.gz.in{animation:dashmove .9s linear infinite}
+
+/* gráficos de evidência */
+.chartbox{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:12px 14px 6px; display:flex; flex-direction:column; flex:1 1 0; min-width:0}
+.chartbox .cap{font-size:12.5px; font-weight:700; color:var(--blue-dark); margin-bottom:2px; letter-spacing:.02em}
+.chartbox svg{width:100%; height:auto; display:block; overflow:visible}
+.chartbox text{font-family:var(--ff); fill:var(--gray)}
+.chartbox .tk{font-size:11px} .chartbox .gl{stroke:var(--line-soft); stroke-width:1}
+.chartbox .ax{stroke:#B7C6D2; stroke-width:1.2}
+.chartbox .cat{font-size:14px; font-weight:700; fill:var(--ink)}
+.chartbox .vl{font-size:13.5px; font-weight:800; fill:var(--ink); text-anchor:middle}
+.chartbox .b90{fill:#8A97A6} .chartbox .bex{fill:var(--blue)} .chartbox .bmes{fill:var(--blue)}
+.chartbox .blk-on{fill:var(--green)} .chartbox .blk-off{fill:#D3DAE0}
+.chartbox .bandr{fill:rgba(208,69,69,.10); stroke:var(--red); stroke-width:1.8; stroke-dasharray:6 4}
+.chartbox .bandt{fill:var(--red); font-size:13px; font-weight:800; text-anchor:middle}
+.chartbox .gdash{stroke:var(--ink); stroke-width:1.4; stroke-dasharray:4 4}
+.chartbox .gtxt{font-size:12.5px; font-weight:700; fill:var(--ink)}
+.chartbox .small{font-size:12.5px; font-weight:700; fill:var(--green); text-anchor:middle}
+.callout{border-radius:10px; padding:11px 16px; font-size:15px; font-weight:700; color:var(--ink); border:1px solid; line-height:1.35}
+.callout.cg{background:rgba(39,141,115,.10); border-color:rgba(39,141,115,.5)}
+.callout.cr{background:rgba(208,69,69,.09); border-color:rgba(208,69,69,.5)}
+
+/* recomendação */
+.rec-b{background:linear-gradient(135deg,var(--blue-dark),var(--blue)); color:#fff; border-radius:16px; padding:26px 30px; position:relative; overflow:hidden}
+.rec-b .big{position:absolute; right:22px; top:-14px; font-size:150px; font-weight:800; color:rgba(255,255,255,.1); line-height:1}
+.rec-b h3{margin:0 0 20px; font-size:27px; display:flex; align-items:center; gap:14px}
+.rec-b h3 .let{width:46px; height:46px; border-radius:50%; background:#fff; color:var(--blue); display:grid; place-items:center; font-size:26px}
+.rec-b ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:16px}
+.rec-b li{font-size:19px; line-height:1.4; padding-left:34px; position:relative}
+.rec-b li::before{content:"✓"; position:absolute; left:0; top:2px; width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,.2); display:grid; place-items:center; font-size:13px; font-weight:800}
+.recflow .flow-step{min-height:92px; padding:18px 16px 14px}
+.recflow .flow-step .t{font-size:14px} .recflow .flow-step .d{font-size:14px}
+.rec-b svg.recmini{width:100%; margin-top:20px; display:block}
+.rec-s svg.recmini{width:100%; margin-top:10px; display:block}
+.rec-b .mk-un{fill:rgba(255,255,255,.28)}
+.slide.active .recmini rect{transform-box:fill-box; transform-origin:left center; animation:segGrow .7s var(--ease) both; animation-delay:calc(var(--i)*55ms + 1.4s)}
+.rec-s{border-radius:14px; padding:14px 20px; border:1.5px solid; position:relative}
+.rec-s.c{background:rgba(142,195,236,.25); border-color:#8EC3EC}
+.rec-s.a{background:rgba(218,221,225,.4); border-color:#C3C9D0}
+.rec-s h3{margin:0 0 8px; font-size:19px; color:var(--blue-dark); display:flex; align-items:center; gap:11px}
+.rec-s h3 .let{width:32px; height:32px; border-radius:50%; background:var(--blue); color:#fff; display:grid; place-items:center; font-size:16px}
+.rec-s p{margin:0; font-size:16px; line-height:1.45}
+
+/* painéis lado a lado */
+.vpanel{background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px 6px; flex:1 1 0; min-width:0; position:relative; transition:box-shadow .6s var(--ease), border-color .6s}
+.vpanel h4{margin:0 0 4px; font-size:13px; letter-spacing:.04em; color:var(--blue-dark); font-weight:700; display:flex; align-items:center; gap:10px}
+.vpanel h4 .tg{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; padding:3px 9px; border-radius:999px; background:var(--pale); color:var(--blue)}
+.vpanel.main.hot{box-shadow:0 0 0 3px rgba(0,92,169,.25), 0 14px 30px rgba(0,92,169,.15); border-color:var(--blue)}
+.vpanel.cont.hot{box-shadow:0 0 0 3px rgba(93,112,129,.22); border-color:#9AA9B6}
+.vpanel svg{width:100%; height:auto; display:block}
+.vpanel svg{fill:var(--ink)}
+.vpanel svg text{font-family:var(--ff)}
+.vpanel .rl{font-size:11.5px; font-weight:600; fill:var(--gray)}
+.vpanel .mp text{font-size:10.5px}
+.concl{border-radius:12px; padding:12px 20px; font-size:17px; font-weight:700; color:var(--blue-dark); background:var(--pale); border:1px solid #CFE2EF; display:flex; align-items:center; gap:14px}
+
+/* referências */
+.refs{display:flex; flex-direction:column; gap:7px; margin-top:2px}
+.ref{display:flex; gap:16px; align-items:flex-start; font-size:14.4px; line-height:1.45; color:var(--ink); padding:2px 0 7px; border-bottom:1px solid var(--line-soft)}
+.ref .rn{flex:0 0 28px; height:28px; border-radius:50%; background:var(--pale); color:var(--blue); font-weight:700; font-size:12.5px; display:grid; place-items:center}
+.ref b{color:var(--blue-dark)}
+
+/* série anual / implicações */
+.sgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; flex:0 0 auto}
+.scard{background:#fff; border:1px solid var(--line); border-radius:10px; padding:7px 10px 4px}
+.scard .sct{font-size:13px; color:var(--blue-dark); display:flex; align-items:center; gap:6px; margin-bottom:2px}
+.scard .sct b{font-weight:800}
+.scard .chip{margin-left:auto; font-size:10.5px; font-weight:700; color:var(--gray); background:var(--pale); border-radius:999px; padding:2px 8px}
+.scard svg{width:100%; height:auto; display:block}
+.igrid{display:grid; grid-template-columns:repeat(6,1fr); gap:12px; flex:1 1 auto; align-content:start}
+.icard{justify-content:flex-start; padding:13px 16px 10px 19px}
+.icard .itit{font-size:16px; font-weight:800; color:var(--blue-dark); margin-bottom:6px; display:flex; align-items:center; gap:9px}
+.icard .inum{width:26px; height:26px; border-radius:50%; background:var(--blue); color:#fff; font-size:12px; font-weight:800; display:grid; place-items:center; flex:0 0 auto}
+.icard p{font-size:13.6px; line-height:1.42}
+.pic .bB,.pic .mean{transition:transform 1s var(--ease) 1.2s; transform-box:fill-box}
+.pic .bB{transform-origin:center bottom}
+.pic.in .bB{transform:scaleY(.08)}
+.pic.in .mean{transform:translateY(14px)}
+.pic .bB{fill:#8EC3EC}
+.pic.in .bB{fill:#C94C4C}
+
+/* capa */
+.cover{padding:0; background:linear-gradient(135deg,#012739 0%,#0B3C63 52%,#0A5A93 100%)}
+.cover::before{opacity:.14}
+.cover .wrap{position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-start; padding:78px 66px 0}
+.cover .kicker{font-size:11.5px; letter-spacing:.3em; text-transform:uppercase; color:#7FD3F2; font-weight:700; margin-bottom:16px}
+.cover h1{font-size:41px; line-height:1.14; color:#fff; font-weight:700; margin:0 0 16px; max-width:980px; letter-spacing:-.015em}
+.cover h1 span{color:#7FD3F2}
+.cover .sub{font-size:17.5px; color:#DCEBF5; line-height:1.5; max-width:860px}
+.cover .who{font-size:15px; color:#DCEBF5; line-height:1.6; margin-top:18px}
+.cover .who b{color:#fff; font-weight:600}
+.cover .meta{margin-top:14px; font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:#8FB8D2}
+.cover .glow{position:absolute; right:-140px; top:-120px; width:560px; height:560px; border-radius:50%; background:radial-gradient(circle,rgba(57,169,219,.36),transparent 66%); pointer-events:none}
+.cover .logo-c{position:absolute; right:66px; top:60px; height:34px; opacity:.95}
+.cover svg.ctl2{position:absolute; left:66px; right:66px; bottom:56px; width:calc(100% - 132px); height:auto; overflow:visible}
+.cover svg.ctl2 text{font-family:var(--ff)}
+.cover .cseg2 rect{transform-box:fill-box; transform-origin:left center; transform:scaleX(0)}
+.cover.active .cseg2 rect,.slide.cover.active .cseg2 rect{animation:segGrow2 .9s var(--ease) forwards; animation-delay:calc(.8s + var(--i)*.55s)}
+@keyframes segGrow2{to{transform:scaleX(1)}}
+.cover .cseg2 text{opacity:0; font-size:15px; font-weight:800; text-anchor:middle}
+.slide.cover.active .cseg2 text{animation:fadeIn .5s ease forwards; animation-delay:calc(1.2s + var(--i)*.55s)}
+@keyframes fadeIn{to{opacity:1}}
+.cover .pulse path{fill:none; stroke:#7FD3F2; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:var(--len); stroke-dashoffset:var(--len)}
+.slide.cover.active .pulse path{animation:draw 3.2s var(--ease) .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.cover .axl{font-size:12px; fill:#8FB8D2; letter-spacing:.06em}
+
+/* overview / notas / ajuda / hud */
+#overview{position:fixed; inset:0; background:rgba(6,18,29,.97); z-index:100; overflow:auto; padding:26px 30px; display:none; backdrop-filter:blur(3px)}
+#overview.on{display:block}
+#overview h2{color:#fff; font-size:15px; font-weight:600; margin:0 0 16px; letter-spacing:.04em}
+#overview h2 span{color:#7FD3F2}
+.ovgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(178px,1fr)); gap:11px}
+.ovitem{background:#12324B; border:1px solid #1E4A6B; border-radius:8px; padding:9px 10px; cursor:pointer; color:#CFE2EF; text-align:left;
+  transition:all .18s ease; min-height:74px; display:flex; flex-direction:column; gap:3px}
+.ovitem:hover{background:#1A4665; border-color:#39A9DB; transform:translateY(-2px)}
+.ovitem.cur{border-color:#7FD3F2; background:#1A4665; box-shadow:0 0 0 2px rgba(127,211,242,.28)}
+.ovitem .n{font-size:9.5px; color:#7FA9C6; letter-spacing:.1em; text-transform:uppercase; font-weight:700}
+.ovitem .t{font-size:11.5px; line-height:1.34; color:#fff}
+.ovitem .s{font-size:9.5px; color:#6E9BB8; margin-top:auto}
+#notes{position:fixed; left:0; right:0; bottom:0; max-height:34vh; overflow:auto; z-index:90; background:rgba(6,18,29,.96); color:#DCEBF5;
+  padding:14px 22px; font-size:13.5px; line-height:1.6; border-top:2px solid var(--cyan); transform:translateY(101%); transition:transform .3s var(--ease)}
+#notes.on{transform:translateY(0)}
+#notes .lb{font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:#7FD3F2; font-weight:700; margin-bottom:5px}
+#help{position:fixed; inset:0; display:none; place-items:center; background:rgba(6,18,29,.9); z-index:110}
+#help.on{display:grid}
+#help .box{background:#12324B; border:1px solid #1E4A6B; border-radius:12px; padding:24px 28px; max-width:480px; color:#DCEBF5}
+#help h3{margin:0 0 14px; color:#fff; font-size:16px}
+#help dl{display:grid; grid-template-columns:auto 1fr; gap:8px 16px; margin:0; font-size:13px}
+#help dt{font-family:var(--mono); color:#7FD3F2; font-size:11.5px}
+#help dd{margin:0}
+#hud{position:fixed; right:14px; top:12px; z-index:95; display:flex; gap:7px; align-items:center}
+#hud button{background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16); color:#CFE2EF; border-radius:7px; padding:5px 9px; font-size:11px; cursor:pointer; transition:all .18s ease}
+#hud button:hover{background:rgba(57,169,219,.28); color:#fff}
+#hud .clock{font-variant-numeric:tabular-nums; font-family:var(--mono); font-size:12px; color:#8FB8D2; background:rgba(255,255,255,.06); border-radius:7px; padding:5px 9px}
+#hud .clock.run{color:#7FD3F2}
+@media (max-width:760px){
+  #hud{right:max(6px, env(safe-area-inset-right)); top:max(6px, env(safe-area-inset-top)); gap:4px}
+  #hud button{padding:4px 6px; font-size:9.5px; border-radius:6px}
+  #hud .clock{padding:4px 6px; font-size:10px}
+  #notes{max-height:46dvh; padding:11px 14px; font-size:12px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
+  .seg.pulse rect{stroke:var(--red) !important; stroke-width:3 !important}
+  .warn .blk,.warn .dash{opacity:1 !important}
+}
+@media print{ body{overflow:visible} #hud,#notes,#overview,#help{display:none} }
+
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage"></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="mkRed" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 z" fill="#C94C4C"/></marker>
+  <marker id="mkBlue" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 z" fill="#005CA9"/></marker>
+  <marker id="mkGreen" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 z" fill="#278D73"/></marker>
+  <marker id="mkInk" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 z" fill="#17324D"/></marker>
+  <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="rgba(93,112,129,.06)"/><line x1="0" y1="0" x2="0" y2="8" stroke="rgba(93,112,129,.35)" stroke-width="2.5"/></pattern>
+</defs></svg>
+<div id="tip" role="tooltip"></div>
+<div id="hud">
+  <span class="clock" id="clock">00:00</span>
+  <button id="btnNotes" title="Notas do apresentador (N)">Notas</button>
+  <button id="btnOv" title="Visão geral (O)">Slides</button>
+  <button id="btnFs" title="Tela cheia (F)">Tela cheia</button>
+  <button id="btnHelp" title="Atalhos (?)">?</button>
+</div>
+<div id="overview"><h2>Visão geral · <span id="ovcount"></span></h2><div class="ovgrid" id="ovgrid"></div></div>
+<div id="notes"><div class="lb">Nota do apresentador</div><div id="notestext"></div></div>
+<div id="help"><div class="box">
+  <h3>Atalhos</h3>
+  <dl>
+    <dt>→ ␣ PgDn</dt><dd>Avança o passo da animação; no último passo, próximo slide</dd>
+    <dt>← PgUp</dt><dd>Passo anterior; no primeiro, slide anterior</dd>
+    <dt>R</dt><dd>Reproduzir / pausar a animação do slide</dd>
+    <dt>Home / End</dt><dd>Primeiro / último slide</dd>
+    <dt>O</dt><dd>Visão geral dos slides</dd>
+    <dt>N</dt><dd>Notas do apresentador</dd>
+    <dt>T</dt><dd>Cronômetro (iniciar / pausar)</dd>
+    <dt>F</dt><dd>Tela cheia</dd>
+    <dt>1…9</dt><dd>Ir para o slide (endereço #N.K abre o passo K)</dd>
+    <dt>Esc</dt><dd>Fechar painéis</dd>
+  </dl>
+</div></div>
+<script>
+
+const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF8AAABBCAMAAACATogsAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAL3UExURQAAAP///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////xjeeXgAAAD9dFJOUwAPQ4eMj39NBzx8jVwJA1hCH2uSag1Hgo5tKByB//mXDpYIxuVeX+eoFafTSxdx8uhI0P6wNgp77feTFqbHRgVo1b9AFOsmtf3LSgFT6p8iC4rz4GXXNxAehPhmONK8Pn4jxKktSc36iwwGmySg8Fo7rYj7lQS7RNt19BEb5OISKqv2muyAys4wAm+UNLLYmd9zYrbjP8Mr8XTPLMDRUJEY3FXWtJ6k6dqqevwlr+/J4bl3yHAaLqzdE3ly9b1B3mcn1FFj7onMOp1unKVkwj1svi+xKSDmujKuomFXM3bZeBlMNVLBVrhbs05PMSGGkB2FWcVUo7eYXUVgoX1lJ9ihAAAACXBIWXMAAA7DAAAOwwHHb6hkAAAJUUlEQVRYR+2Ye1zM6R7HvyUMmkmIo/HtMirFRvzITGGiMPXT6SaFiKSU3BpTbaGMS41LuSTJpWQxjEu7FkVt7iwWUbJLErFEbI5l27N/nNdvZspvniY5e855vc7rvM77r1/PfJ73PD3PM9/f8/sB/I9gYNjOqC3ad+jIUYc7de5izOWZGHXoCqbduvcwg569/tIc6m1Ouhn4fbBtLCytmKyBNWJ7gXlftLEFu35ob+XQnxUa8AXpZnAcOIiVaQWnLmYAwB08hBo6zHm4UOTiyh8hGjlK7DaaFRrjTroZPNzGUqyQfjT+ceMlnl70BG/8q4+vn3/ARHAPZGUk4yeRboYg4wAJK6WffkZmAMGTp1hMFYdMw+mhHJOx1AzfmWEWrIxoVjjpZnCeHRHJSumn35woiJ5og3NdY+bh/AXihZ64aJxDrJSdES42Jd0MspC4KeyYXpyMOBAfhwnDfL9MjJybtMQSnQY7Gy/VySzrlUy61aQsl+vk9NGvHSStkK5cRQ9ejalpijXe8rVR69brZtIHavYwyZIMf92gHjZsVGxKwM38oBGYuZG3JQv7bvUwytbNRNiRZg1B27x1g3rIsdu+A3fugs5O8lxe3izcnQ9ue4jMV11JswaB14C2NiiVvneffP+2KEMlHkiB2Gyng76dslS6mcjuh0izBt7Mw4m6URJKemTpfGkXPn8oHp0tMCmQ5vLzRpB9AnpEkWYt3Mk2RJaAYob6dYrzNyrh1KhhxzAuTfFtizWbHk96mzHZSYZ1oShE754wYZlq73H+YszeBYYJZAYX661uak4c1vmh6MM/1yztJBaGcLZZRLYv2r6P/Jxa6VZEapuJPhVA5gks4kyDFmP2adjliWE+RX7FZEBaso60svhuPJknKP0WzhTgCMezh/HcebhAbk3ExOEOpJRF8qmLZAddImxDRuKOrrxLoouneOvGtNjPqsuTxKSUzZWhZA9dAr9frhJehVE2eM206DoxOxSizSouqdQh6Ad/da4VpMWJiN+bm97AkpuCW2S5kiCW3VaQSl1iZkk/4ackiHfSXDursk14XZVkToKFp0kfSXTXTxUJCrHAkM7PROuk8lnkh4gWLhWkrwXcgUqyG5u7B+FKJQ6557CKrAuI1I9bSJseii7p3i50KF6U7PATBrhx7rfcmtJjXp/cO00cyp1Pdm1G2UM2w7t4LSckjPwEVekPWitsBLczWr3Rp3Y7vxvvnOXsI+4piFjYw5cUtUbV9Va+QFIQdxSn5Qsm3iU/wdKH6pPXZ8GbpGd8DBKRPzVojUGVZ4s9Vv0oj7S0Cg2wznJDC4UGam+NowvZOGX11RrS8mmWPMxhn5makU47wVlD/nPCrx8LmFH9M3AMfyRurGoCHoAxeRfKnOPDI7u3jTjmm8stvkFoKXgSp9uUeOdBchtFpxXyai0HEEfGc7aC7hfZBSq77+ROn70vSaLDp867LGT7c9YsqP5YYKm7T3MftF1yPgHH/FnG0cyL8qbfg03ZSO2yq+TC3TtiZ/P/3NSw8Ai9ZV2Z3i97ikolkVBMjVZJLY7cHf1ze7u0zywIn4SWCYpS4p+fyniRFXEuIaAwMDVrfcbGZ6Fnkzh/YtfoRyGwcvW5d9NwcN2El17xnV7VO5hx/uWJaQGt4EVzomX/fvH/+Y/CdXA10y6aOKnGlwaaW1OkbaCdgz3EALLkIgFw8pYwT78afI/ncRVAO3s4NpUH2soxqHnHig1ck5o2wpbXq2xdNZeH3PxqPcDAK7aPu0DdwO36Zls4KMrXPHKH5N65Z37R9uHbGm2cKQPTCx1eXyhXt9DJzxvcms/mVbcaHjb9+lah/GmV5rIuFQ+EQ/1cCpdrHvI9XmOpHYjfKufHKpI2o3KTZlC0cSr+7R7NtS1UYfXpaKaJl1JJpb7VKuFqNQqbbjmxqNp5RXP5bjQ1/h7EXJfilF/5zB3D9Y0o4AyI7xdI5kZBg7eFfZJaX3NNlJ3hAWk/MbXuZAzTJjtxFM9tavKfssHI483+yLB7msu6y9Ss7VBhGYl4tx3zGOsRKwq0BVl+qcjFANa9x/RhzBlHsfAYDqkTQ34OdWyPdKcJ05VnPh0985v8vRPQguW/kaa57HiZ6r8VKj5ELlMKC+wEAB7tRHt+A9mEUlH3IJD1kmcfZI4J0adt5NYGUOQX6X9mW7rIkllinnklrn7X5O9RrePPeqW5rIug7LdD/TVVycPFxZ6NYnC4pB7/u1LR2iQaHofhGHMAhc8Lyc7nAPFlOO3QoZOYEyID4JXHscbfTdd/Q+t/vJpi1veaZHNVys9oXwUeGn9+6RTGH+yHQhMzcD6fifPMgR5+tzjDF/oUZx8MYtaXPT+3lGy/Rcl2zeXgkdTyE1CRoZo2Cl6ulPZKMuglT7cD2TPN+GkTG+rDOHBsJy+dCnTFYQzMp8EkAsvKSX9vXX+legsA9PSk7LdCxQqV8hkk58oTnsMPgxJ+b/bDk/E4IBTKb+DmLSCuTcDph2gI/zvur3MGXkocRqhXmvRvWoq7G9X7WnZ1EGVdD/UrVOkmQIeH4fpQ2+zC+4xfPT9QcxDlb+GmE8aaAqfXReFkDkDUQJHUL1g9/mO79Pl9XhdbjHCnAbgmY/CInQHjD3wAwLNVJr7vb7FHuz+DaABxoze6NH4pyaylIeYGZqnf5MWPxAh3UJSXYOXCJj97/uHVchT1fztp4dSnVHH/mTT4qMcPYDXDCY9gjjHI8jdo/GC6SKIcGoYHysHK7gjm8pnuwa9V0m0GYF6CfRf84hMzzryeA93Y/mh3T5GqoOzpfkn20BAFwMy5qmr1TFbMESGmPtfMv9rvbJyJiN4Tk6DcnlIPgvmnNuBXNyEmTircHGv05sPehno4w/aDuNOvY5lDR8Kl28yf9Zaqc5qdcNZFhJ4mIJug9G9vwPgVwS/kKH9/FrhvA9BaW86OZ4jGDoTjJ+dL5MXFxVKs/g7sRqP/Rz+IK/4IQIz4PU+9zPxL6Kl5RxrdmIPHvgBZ4879DZonW+4fStw/pwgcH6kiu6mLEUDUbyvxjXNQw5inm0vKpmcdHbEd8vuqCh0/+gH47vm1IdoXcwLzuk7ax3yrK7ULHYD2CG08q62c9aEd48fJQDCuoxdfW+55jqNehstkMU/WpVVVVT0ZFu4LNVe83PW/htODnqO3nqaWfFbov5x/ALRWusXmgyhXAAAAAElFTkSuQmCC';
+const NOFX = /(\?|&)nofx/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS = 'http://www.w3.org/2000/svg';
+
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const nf = (v,d=3) => Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d, maximumFractionDigits:d});
+const easeOut = p => 1-Math.pow(1-p,3);
+const easeIO = p => p<.5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2;
+const bounce = p => { const n=7.5625,d=2.75; if(p<1/d) return n*p*p; if(p<2/d) return n*(p-=1.5/d)*p+.75; if(p<2.5/d) return n*(p-=2.25/d)*p+.9375; return n*(p-=2.625/d)*p+.984375; };
+const sleep = ms => new Promise(r=>setTimeout(r, NOFX?0:ms));
+function svgEl(tag, attrs, parent, text){
+  const e = document.createElementNS(NS, tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+/** interpolação numérica com easing; resolve ao fim */
+function tw(dur, fn, ease){
+  ease = ease || easeIO;
+  return new Promise(res=>{
+    if (NOFX || dur <= 0){ fn(1); res(); return; }
+    const t0 = performance.now();
+    (function f(t){ const p = Math.min(1,(t-t0)/dur); fn(ease(p)); if (p<1) requestAnimationFrame(f); else res(); })(t0);
+  });
+}
+
+/* ---------- componentes herdados da referência ---------- */
+const info = t => `<button class="i" type="button" data-tip="${esc(t)}" aria-label="Mais informação">i</button>`;
+function card(h4, body, kind, tip, extra){
+  return `<div class="card ${kind?'k-'+kind:''} ${extra||''}" data-anim>
+    <h4>${h4}${tip?info(tip):''}</h4>${body}</div>`;
+}
+const cardT = (h4, text, kind, tip) => card(h4, `<p>${text}</p>`, kind, tip);
+function flow(steps, colors, cls){
+  const cols = colors || ['var(--blue-dark)','var(--blue)','var(--cyan)','var(--blue-mid)','var(--green)'];
+  const arrow = `<div class="flow-arrow" data-anim="fade"><svg viewBox="0 0 24 14" aria-hidden="true">
+      <path d="M1 7 H17"/><polygon class="head" points="16,3 23,7 16,11"/></svg></div>`;
+  return `<div class="flow ${cls||''}">` + steps.map((s,i)=>{
+    const c = cols[i%cols.length];
+    return `<div class="flow-step" data-anim style="--accent:${c}">
+        <span class="n">${i+1}</span><span class="t">${s[0]}${s[2]?info(s[2]):''}</span><span class="d">${s[1]}</span></div>` + (i<steps.length-1?arrow:'');
+  }).join('') + `</div>`;
+}
+const IFLOWS = {}, IFCOLS = {};
+let iflowSeq = 0;
+const DEFCOLS = ['var(--blue-deep)','var(--blue-dark)','var(--blue)','var(--blue-mid)','var(--cyan)','var(--green)'];
+function iflowNew(steps, cores){ const id = 'f' + (++iflowSeq); IFLOWS[id] = steps; IFCOLS[id] = cores || DEFCOLS; return id; }
+function iflowBar(id, titulo){
+  return `<div class="iflow-bar" data-anim="left">
+    ${titulo?`<span class="heading" style="margin:0">${titulo}</span>`:''}
+    <button type="button" class="play" data-play="${id}">▶ percorrer etapas</button>
+    <span class="hint">setas/clique percorrem as etapas; após a última, avançam o slide</span></div>`;
+}
+function iflowTrack(id){
+  const cols = IFCOLS[id];
+  const arrow = `<div class="iflow-arrow" aria-hidden="true"><svg viewBox="0 0 22 14"><path d="M1 7 H15"/><polygon points="14,3 21,7 14,11"/></svg></div>`;
+  return `<div class="iflow-track" data-anim="fade">` + IFLOWS[id].map((s,i)=>
+    `<button type="button" class="iflow-step" data-if="${id}" data-k="${i}" style="--accent:${cols[i%cols.length]}">
+       <span class="n">${i+1}</span><span class="t">${s.t}</span><span class="d">${s.d}</span></button>`).join(arrow) + `</div>`;
+}
+const iflowPanel = (id, style) => `<div class="iflow-panel" data-panel="${id}" ${style?`style="${style}"`:''}></div>`;
+function iflow(steps, cores, titulo, id0){
+  const id = iflowNew(steps, cores);
+  return `<div class="iflow">${iflowBar(id, titulo)}${iflowTrack(id)}${iflowPanel(id)}</div>`;
+}
+function selectStep(id, k){
+  const btns = document.querySelectorAll(`.iflow-step[data-if="${id}"]`);
+  const p = document.querySelector(`.iflow-panel[data-panel="${id}"]`);
+  if (!btns.length || !p) return;
+  btns.forEach(b=>{ const on = +b.dataset.k === k; b.classList.toggle('on', on); b.classList.toggle('dim', !on); });
+  const s = IFLOWS[id][k];
+  const acc = IFCOLS[id][k % IFCOLS[id].length];
+  p.style.setProperty('--accent', acc);
+  const n = IFLOWS[id].length;
+  p.innerHTML = `<div class="ph">${k+1} · ${s.t}</div><div class="pb">${s.detail}</div>${s.nota?`<div class="pn">${s.nota}</div>`:''}
+    <div class="pdots"><span>etapa ${k+1} de ${n}</span>${Array.from({length:n},(_,j)=>`<i class="${j===k?'on':''}"></i>`).join('')}</div>`;
+  const sl = p.closest('.slide');
+  if (sl){ const def = SLIDES[+sl.dataset.i]; if (def && def.onIf) def.onIf(sl, k); }
+}
+document.addEventListener('click', ev=>{
+  const b = ev.target.closest('.iflow-step');
+  if (b){ stopPlay(); selectStep(b.dataset.if, +b.dataset.k); return; }
+  const p = ev.target.closest('[data-play]');
+  if (p){ play(p.dataset.play); return; }
+  const q = ev.target.closest('[data-ps]');
+  if (q){ playSlide(); return; }
+});
+let playT = null, playRoot = null;
+function stopPlay(){ if (playT){ clearInterval(playT); playT = null;
+  if (playRoot){ const el = document.querySelector(`[data-play="${playRoot}"]`); if (el) el.textContent = '▶ percorrer etapas'; } } }
+function play(id){
+  if (playT && playRoot === id){ stopPlay(); return; }
+  stopPlay(); playRoot = id;
+  const el = document.querySelector(`[data-play="${id}"]`); if (el) el.textContent = '❚❚ pausar';
+  let k = 0; selectStep(id, 0);
+  playT = setInterval(()=>{ k++; if (k >= IFLOWS[id].length){ stopPlay(); return; } selectStep(id, k); }, 3000);
+}
+
+/* ---------- revelação por passos ---------- */
+function countEl(e, inst){
+  const to = parseFloat(e.dataset.to); if (isNaN(to)) return;
+  const dec = +e.dataset.dec||0, suf = e.dataset.suf||'';
+  const fin = v => v.toLocaleString('pt-BR',{minimumFractionDigits:dec, maximumFractionDigits:dec})+suf;
+  if (NOFX || inst){ e.textContent = fin(to); return; }
+  const t0 = performance.now();
+  (function st(t){ const p = Math.min(1,(t-t0)/900); e.textContent = fin(to*easeOut(p)); if (p<1) requestAnimationFrame(st); })(t0);
+}
+function reveal(sl, k, inst){
+  sl.querySelectorAll('[data-s]').forEach(e=>{
+    const s = +e.dataset.s, en = e.dataset.e !== undefined ? +e.dataset.e : 1e9;
+    const on = k >= s && k <= en;
+    if (on && !e.classList.contains('in')){
+      e.classList.add('in');
+      if (e.classList.contains('counter')) countEl(e, inst);
+      e.querySelectorAll('.counter[data-to]').forEach(x=>countEl(x, inst));
+    } else if (!on) e.classList.remove('in');
+  });
+}
+function initSlideDom(sl){
+  sl.querySelectorAll('[data-d]').forEach(e=>{ e.style.transitionDelay = e.dataset.d + 'ms'; });
+  sl.querySelectorAll('[data-fx="draw"]').forEach(e=>{
+    try{ e.style.setProperty('--len', Math.ceil(e.getTotalLength()) + 2); }catch(_){ e.style.setProperty('--len', 1200); }
+  });
+}
+
+/* ---------- motor de segmentos (barras de treino / validação / teste) ---------- */
+function makeTL(svg, o){
+  const layer = svgEl('g', {class:'segs'}, svg);
+  if (o.top) svg.querySelectorAll(o.top).forEach(e=>svg.appendChild(e));   /* sobreposições acima das barras */
+  const segs = new Map();
+  let raf = 0;
+  const mx = m => o.x0 + (o.x1 - o.x0) * m / (o.units || 12);
+  function paint(s){
+    const c = s.cur, x = mx(c.a), w = Math.max(0, mx(c.b) - mx(c.a));
+    s.r.setAttribute('x', x.toFixed(1)); s.r.setAttribute('width', w.toFixed(1)); s.r.setAttribute('y', c.y.toFixed(1));
+    s.g.style.opacity = Math.max(0, Math.min(1, c.op));
+    s.t.setAttribute('x', (x + w/2).toFixed(1)); s.t.setAttribute('y', (c.y + s.h/2 + 1).toFixed(1));
+    s.t.style.opacity = (w >= s.lw && c.op > .5) ? 1 : 0;
+  }
+  function finish(){ segs.forEach(s=>{ if (s.dead){ s.g.remove(); segs.delete(s.id); } }); }
+  function start(inst){
+    cancelAnimationFrame(raf);
+    segs.forEach(s=>{ s.f = Object.assign({}, s.cur); });
+    if (inst || NOFX){ segs.forEach(s=>{ s.cur = Object.assign({}, s.tgt); paint(s); }); finish(); return; }
+    const t0 = performance.now();
+    const loop = now=>{
+      let busy = false; const el = now - t0;
+      segs.forEach(s=>{
+        const p = Math.max(0, Math.min(1, (el - s.delay) / s.dur));
+        const e = s.ease(p);
+        for (const k of ['y','a','b','op']) s.cur[k] = s.f[k] + (s.tgt[k] - s.f[k]) * e;
+        paint(s);
+        if (p < 1) busy = true;
+      });
+      if (busy) raf = requestAnimationFrame(loop); else finish();
+    };
+    raf = requestAnimationFrame(loop);
+  }
+  function set(list, inst){
+    const keep = new Set(); let prev = null;
+    list.forEach(d=>{
+      keep.add(d.id);
+      let s = segs.get(d.id);
+      if (!s){
+        const g = svgEl('g', {class:'seg'}, layer);
+        const r = svgEl('rect', {rx:5}, g);
+        const t = svgEl('text', {}, g);
+        s = {id:d.id, g, r, t, h:d.h||o.h};
+        segs.set(d.id, s);
+        const f = d.from || {};
+        s.cur = {y: f.y != null ? f.y : d.y, a: f.a != null ? f.a : d.a, b: f.b != null ? f.b : d.a, op: f.op != null ? f.op : (d.from ? 0 : 0)};
+        if (d.from && d.from.op == null) s.cur.op = 0;
+      }
+      s.g.setAttribute('class', 'seg k-' + d.k + (d.cls ? ' ' + d.cls : ''));
+      s.h = d.h || o.h; s.r.setAttribute('height', s.h);
+      s.t.textContent = d.label || ''; s.lw = (d.label || '').length * 7.4 + 14;
+      s.tgt = {y:d.y, a:d.a, b:d.b, op: d.op == null ? 1 : d.op};
+      s.delay = d.delay || 0; s.dur = d.dur || o.dur || 850; s.ease = d.ease === 'bounce' ? bounce : easeIO;
+      s.dead = false;
+      if (prev && prev.nextSibling !== s.g) layer.insertBefore(s.g, prev.nextSibling);   /* ordem de pintura = ordem da lista */
+      prev = s.g;
+    });
+    segs.forEach(s=>{ if (!keep.has(s.id)){ s.tgt = {y:s.cur.y, a:s.cur.a, b:s.cur.b, op:0}; s.delay = 0; s.dur = 380; s.ease = easeOut; s.dead = true; } });
+    start(inst);
+  }
+  function clear(){ cancelAnimationFrame(raf); segs.forEach(s=>s.g.remove()); segs.clear(); }
+  return {set, clear, mx};
+}
+
+/* ---------- eixos e rótulos estáticos ---------- */
+const MES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+function axisMonths(x0, x1, o){
+  o = o || {}; const w = (x1 - x0) / 12, h = o.h || 26;
+  let s = `<text class="yr" x="${x0-10}" y="${h/2+4.5}" text-anchor="end">2011</text>`;
+  MES.forEach((m,i)=>{ s += `<g class="mp" data-m="${i}" style="--i:${i}"><rect x="${(x0+i*w+1).toFixed(1)}" y="0" width="${(w-2).toFixed(1)}" height="${h}" rx="5"/><text x="${(x0+i*w+w/2).toFixed(1)}" y="${h/2+4.5}" text-anchor="middle">${m}</text></g>`; });
+  return s;
+}
+function rowLab(x, y, t, s, e, d, cls){
+  return `<text class="${cls||'rl'}" x="${x}" y="${y}" text-anchor="end" data-s="${s}" ${e!=null?`data-e="${e}"`:''} data-d="${d||0}">${t}</text>`;
+}
+const LEG = [['train','Treino'],['val','Validação interna'],['test','Teste'],['ok','Confirmação'],['un','Dado não usado']];
+const legendHTML = `<div class="legrow"><div class="leg">${LEG.map(([k,t])=>`<span class="lg"><i class="sw k-${k}"></i>${t}</span>`).join('')}</div></div>`;
+
+/* ---------- construção de slides com figura + legenda por passo ---------- */
+function quadroHTML(q, s){
+  const ul = a => `<ul>${a.map(t=>`<li>${t}</li>`).join('')}</ul>`;
+  const C = (h, kind, body, i, extra) => `<div class="card k-${kind} ${extra||''}" data-s="${s}" data-fx="up" data-d="${i*110}"><h4>${h}</h4>${body}</div>`;
+  return `<div class="quadro">${C('Prós','green',ul(q.pros),0)}${C('Contras','red',ul(q.contras),1)}${C('Quando usar','dark',`<p>${q.quando}</p>`,2)}${C('Referência','cyan',`<p>${q.ref}</p>`,3,'qref')}</div>`;
+}
+function figHTML(o){
+  const n = o.steps, q = o.quadro;
+  const capEnd = q ? n - 2 : n - 1;
+  return `<div class="figbox">
+    ${o.legend === false ? '' : legendHTML}
+    ${o.inner}
+    <div class="capzone"${q ? '' : ' style="min-height:84px"'}>
+      <div class="capbar" data-s="0" data-e="${capEnd}"><span class="capnum">1</span><span class="captext"></span></div>
+      ${q ? quadroHTML(q, n-1) : ''}
+    </div></div>`;
+}
+const svgBox = (vb, inner) => `<svg class="fig" viewBox="0 0 ${vb[0]} ${vb[1]}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
+function fig(o){
+  o.inner = o.inner || svgBox(o.vb, o.svg);
+  return {sec:o.sec, short:o.short, title:o.title, sub:o.sub, note:o.notes, steps:o.steps, caps:o.caps,
+          dwell:o.dwell, dwells:o.dwells, scene:o.scene, html:figHTML(o)};
+}
+
+/* ================================================================
+   MOTOR DA APRESENTAÇÃO
+   ================================================================ */
+let SLIDES = [];
+let cur = 0;
+const stage = document.getElementById('stage');
+const STEP = {};   /* slide -> passo atual */
+const SC = {};     /* slide -> cena */
+const slideEl = i => stage.querySelector(`.slide[data-i="${i}"]`);
+
+function render(){
+  stage.innerHTML = SLIDES.map((s,i)=>{
+    if (s.cover) return `<section class="slide cover" data-i="${i}">${s.html}</section>`;
+    const ctl = s.steps ? `<div class="ctl"><span class="dots">${'<i></i>'.repeat(s.steps)}</span><span class="stxt"></span>
+        <button type="button" class="play" data-ps title="Reproduzir a animação (R)">▶ reproduzir</button></div>` : '';
+    return `<section class="slide" data-i="${i}">
+      <div class="head">
+        <div class="eyebrow" data-anim="left">${esc(s.sec)}</div>
+        <h1 class="title" data-anim="left">${s.title}</h1>
+        ${s.sub?`<p class="subtitle" data-anim="left">${s.sub}</p>`:''}
+      </div>
+      <div class="body">${s.html}</div>
+      ${ctl}
+      <div class="footer"><span class="sec">${esc(s.sec)}</span>
+        <span class="brand"><img class="logo" src="${LOGO}" alt="UNIVALI"><span>COTB 2026 · UNIVALI · ${String(i+1).padStart(2,'0')}/${SLIDES.length}</span></span></div>
+      <div class="rail"><i></i></div>
+    </section>`;
+  }).join('');
+  stage.querySelectorAll('.slide').forEach(sl=>{
+    sl.querySelectorAll('[data-anim]').forEach((e,k)=>{ e.style.transitionDelay = Math.min(k*52, 720)+'ms'; });
+    initSlideDom(sl);
+    const def = SLIDES[+sl.dataset.i];
+    if (def.scene) SC[+sl.dataset.i] = def.scene(sl);
+  });
+}
+
+function setCap(sl, def, k){
+  const bar = sl.querySelector('.capbar'); if (!bar || !def.caps) return;
+  const t = def.caps[Math.min(k, def.caps.length-1)];
+  if (t == null) return;
+  bar.querySelector('.captext').innerHTML = t;
+  bar.querySelector('.capnum').textContent = k + 1;
+  bar.classList.remove('swap'); void bar.offsetWidth; bar.classList.add('swap');
+}
+function applyStep(i, k, inst){
+  const def = SLIDES[i], sl = slideEl(i);
+  k = Math.max(0, Math.min(def.steps-1, k));
+  STEP[i] = k;
+  if (inst) sl.classList.add('noanim');
+  reveal(sl, k, inst);
+  if (SC[i]) SC[i].show(k, !!inst);
+  setCap(sl, def, k);
+  sl.querySelectorAll('.ctl .dots i').forEach((d,j)=>{ d.classList.toggle('on', j===k); d.classList.toggle('done', j<k); });
+  const st = sl.querySelector('.ctl .stxt'); if (st) st.textContent = `passo ${k+1} de ${def.steps}`;
+  if (inst){ void sl.offsetHeight; sl.classList.remove('noanim'); }
+  if (i === cur){ updateNote(); try{ history.replaceState(null,'', '#' + (i+1) + (k ? '.' + k : '')); }catch(_){ } }
+}
+function resetSlide(i){
+  const sl = slideEl(i); sl.classList.add('noanim');
+  reveal(sl, -1);
+  if (SC[i] && SC[i].reset) SC[i].reset();
+  void sl.offsetHeight; sl.classList.remove('noanim');
+}
+function updateNote(){
+  const def = SLIDES[cur]; let n = def.note;
+  if (Array.isArray(n)) n = n[Math.min(STEP[cur] || 0, n.length-1)];
+  document.getElementById('notestext').textContent = n || '—';
+}
+
+let settleT = null;
+function activate(i, dir, k0){
+  i = Math.max(0, Math.min(SLIDES.length-1, i));
+  const prev = stage.querySelector('.slide.active');
+  stopSlidePlay(); stopPlay();
+  if (prev){ prev.classList.remove('active','settled'); prev.classList.add('leaving'); setTimeout(()=>prev.classList.remove('leaving'), 380); }
+  clearTimeout(settleT);
+  cur = i;
+  const sl = slideEl(i), def = SLIDES[i];
+  sl.querySelectorAll('[data-anim]').forEach(e=>{ e.style.transition='none'; e.offsetHeight; e.style.transition=''; });
+  sl.classList.add('active');
+  const rail = sl.querySelector('.rail>i');
+  if (rail) requestAnimationFrame(()=>{ rail.style.width = ((cur+1)/SLIDES.length*100)+'%'; });
+  sl.querySelectorAll('[data-panel]').forEach(p=>{
+    const n = (IFLOWS[p.dataset.panel] || []).length;
+    selectStep(p.dataset.panel, dir < 0 && n ? n-1 : 0);
+  });
+  if (def.steps){
+    if (k0 != null){ resetSlide(i); applyStep(i, k0, true); }
+    else if (dir < 0){ resetSlide(i); applyStep(i, def.steps-1, true); }
+    else { resetSlide(i); STEP[i] = 0; setTimeout(()=>{ if (cur === i && STEP[i] === 0) applyStep(i, 0, false); }, NOFX ? 0 : 280); }
+  } else { STEP[i] = 0; try{ history.replaceState(null,'','#'+(i+1)); }catch(_){ } }
+  updateNote();
+  document.querySelectorAll('.ovitem').forEach(o=>o.classList.toggle('cur', +o.dataset.i===cur));
+  if (NOFX) sl.classList.add('settled'); else settleT = setTimeout(()=> sl.classList.add('settled'), 1700);
+}
+
+/* reprodução automática dos passos do slide */
+let pT = null;
+function stopSlidePlay(){
+  if (pT){ clearTimeout(pT); pT = null; }
+  document.querySelectorAll('.ctl .play').forEach(b=>b.textContent = '▶ reproduzir');
+}
+function playSlide(){
+  const def = SLIDES[cur]; if (!def.steps) return;
+  if (pT){ stopSlidePlay(); return; }
+  resetSlide(cur);
+  const btn = slideEl(cur).querySelector('.ctl .play'); if (btn) btn.textContent = '❚❚ pausar';
+  let k = 0;
+  const tick = () => {
+    applyStep(cur, k, false);
+    const d = (def.dwells && def.dwells[k]) || def.dwell || 3400;
+    k++;
+    if (k >= def.steps) pT = setTimeout(()=>{ pT = null; stopSlidePlay(); }, d);
+    else pT = setTimeout(tick, d);
+  };
+  pT = setTimeout(tick, 300);
+}
+
+const go = d => { const t = cur + d; if (t < 0 || t > SLIDES.length-1) return; activate(t, d); };
+function activeFlow(){
+  const sl = stage.querySelector('.slide.active');
+  const panel = sl && sl.querySelector('[data-panel]'); if (!panel) return null;
+  const id = panel.dataset.panel;
+  const btns = Array.from(sl.querySelectorAll(`.iflow-step[data-if="${id}"]`));
+  let k = btns.findIndex(b=>b.classList.contains('on')); if (k < 0) k = 0;
+  return {id, k, n:(IFLOWS[id] || []).length};
+}
+function stepOrGo(d){
+  stopPlay(); stopSlidePlay();
+  const def = SLIDES[cur];
+  if (def.steps){
+    const nk = (STEP[cur] || 0) + d;
+    if (nk >= 0 && nk < def.steps){ applyStep(cur, nk, false); return; }
+  } else {
+    const f = activeFlow();
+    if (f){ const next = f.k + d; if (next >= 0 && next < f.n){ selectStep(f.id, next); return; } }
+  }
+  go(d);
+}
+
+/* ---------- escala responsiva do palco ---------- */
+const STAGE_W = 1280, STAGE_H = 720;
+let fitRAF = 0;
+function fit(){
+  cancelAnimationFrame(fitRAF);
+  fitRAF = requestAnimationFrame(()=>{
+    const vp = document.getElementById('viewport'), vv = window.visualViewport;
+    const w = Math.max(1, vv ? vv.width : window.innerWidth), h = Math.max(1, vv ? vv.height : window.innerHeight);
+    const margin = Math.min(w,h) < 600 ? 4 : 10;
+    const scale = Math.min((w-margin*2)/STAGE_W, (h-margin*2)/STAGE_H);
+    vp.style.width = w + 'px'; vp.style.height = h + 'px';
+    stage.style.transform = `translate3d(${(w-STAGE_W*scale)/2}px,${(h-STAGE_H*scale)/2}px,0) scale(${scale})`;
+  });
+}
+window.addEventListener('resize', fit, {passive:true});
+window.addEventListener('orientationchange', ()=>setTimeout(fit, 80), {passive:true});
+if (window.visualViewport){ window.visualViewport.addEventListener('resize', fit, {passive:true}); window.visualViewport.addEventListener('scroll', fit, {passive:true}); }
+document.addEventListener('fullscreenchange', fit);
+
+/* ---------- tooltips ---------- */
+const tip = document.getElementById('tip');
+function showTip(el){
+  tip.innerHTML = el.dataset.tip; tip.classList.add('on');
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = r.left + r.width/2 - w/2, y = r.top - h - 9; if (y < 8) y = r.bottom + 9;
+  tip.style.left = Math.max(8, Math.min(innerWidth-w-8, x))+'px'; tip.style.top = y+'px';
+}
+document.addEventListener('mouseover', e=>{ const t=e.target.closest('[data-tip]'); if(t) showTip(t); });
+document.addEventListener('mouseout',  e=>{ if(e.target.closest('[data-tip]')) tip.classList.remove('on'); });
+
+/* ---------- navegação ---------- */
+addEventListener('keydown', e=>{
+  const k = e.key;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){ e.preventDefault(); stepOrGo(1); }
+  else if (k==='ArrowLeft'||k==='PageUp'){ e.preventDefault(); stepOrGo(-1); }
+  else if (k==='Home'){ activate(0); } else if (k==='End'){ activate(SLIDES.length-1); }
+  else if (k==='r'||k==='R'){ playSlide(); }
+  else if (k==='o'||k==='O'){ toggle('overview'); }
+  else if (k==='n'||k==='N'){ toggle('notes'); }
+  else if (k==='f'||k==='F'){ fs(); }
+  else if (k==='t'||k==='T'){ timer(); }
+  else if (k==='?'){ toggle('help'); }
+  else if (k==='Escape'){ ['overview','help','notes'].forEach(id=>document.getElementById(id).classList.remove('on')); stopPlay(); stopSlidePlay(); }
+  else if (/^[1-9]$/.test(k)){ buf += k; clearTimeout(bufT); bufT = setTimeout(()=>{ activate(+buf-1); buf=''; }, 420); }
+});
+let buf='', bufT;
+stage.addEventListener('click', e=>{
+  if (e.target.closest('button,a,.iflow,.i,.chartbox,table')) return;
+  const r = stage.getBoundingClientRect();
+  stepOrGo((e.clientX-r.left)/r.width > .34 ? 1 : -1);
+});
+let touchX=0, touchY=0, touchInteractive=false;
+stage.addEventListener('touchstart', e=>{
+  if (!e.touches || e.touches.length!==1) return;
+  touchInteractive = !!e.target.closest('button,a,.iflow,.i,table');
+  touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+}, {passive:true});
+stage.addEventListener('touchend', e=>{
+  if (touchInteractive || !e.changedTouches || e.changedTouches.length!==1) return;
+  const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)*1.25) stepOrGo(dx < 0 ? 1 : -1);
+}, {passive:true});
+const toggle = id => document.getElementById(id).classList.toggle('on');
+function fs(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+
+/* ---------- cronômetro ---------- */
+let t0=null, tAcc=0, tInt=null;
+function timer(){
+  const c = document.getElementById('clock');
+  if (tInt){ clearInterval(tInt); tInt=null; tAcc += Date.now()-t0; c.classList.remove('run'); return; }
+  t0 = Date.now(); c.classList.add('run');
+  tInt = setInterval(()=>{ const s = Math.floor((tAcc + (Date.now()-t0))/1000);
+    c.textContent = String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }, 250);
+}
+
+/* ---------- visão geral ---------- */
+function buildOverview(){
+  document.getElementById('ovcount').textContent = SLIDES.length + ' slides · previsão de carga (COTB 2026)';
+  document.getElementById('ovgrid').innerHTML = SLIDES.map((s,i)=>
+    `<button class="ovitem" data-i="${i}"><span class="n">${String(i+1).padStart(2,'0')}</span>
+      <span class="t">${s.short||s.title.replace(/<[^>]+>/g,'')}</span><span class="s">${esc(s.sec)}</span></button>`).join('');
+  document.getElementById('ovgrid').onclick = e=>{
+    const b = e.target.closest('.ovitem'); if(!b) return;
+    document.getElementById('overview').classList.remove('on'); activate(+b.dataset.i);
+  };
+}
+document.getElementById('btnOv').onclick = ()=>toggle('overview');
+document.getElementById('btnNotes').onclick = ()=>toggle('notes');
+document.getElementById('btnFs').onclick = fs;
+document.getElementById('btnHelp').onclick = ()=>toggle('help');
+document.getElementById('help').onclick = e=>{ if(e.target.id==='help') toggle('help'); };
+
+function boot(){
+  render(); buildOverview(); fit();
+  const m = /^#(\d+)(?:\.(\d+))?$/.exec(location.hash);
+  const n = m ? parseInt(m[1],10) : 0, k = m && m[2] != null ? parseInt(m[2],10) : null;
+  activate(n>0 && n<=SLIDES.length ? n-1 : 0, 1, n>0 && n<=SLIDES.length ? k : null);
+}
+
+function smoothPath(pts){ return pts.map((p,i)=>(i?'L':'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '); }
+const DATA = {"tipos": ["Contínuo Alto", "Pico Duplo", "Pico Tarde/Noite", "Comercial Estendido", "Pico Manhã", "Típico/Regular"], "q5_sarimax": {"fonte": "Quadro 5 (Seção 4.1)", "linhas": [{"mae_b": 5.9374, "mse_b": 68.9476, "rmse_b": 8.3035, "mape_b": 0.3604, "acc_b": 63.9621, "mae_e": 6.7425, "mse_e": 82.5727, "rmse_e": 9.087, "mape_e": 0.3897, "acc_e": 61.0257}, {"mae_b": 0.6281, "mse_b": 0.9767, "rmse_b": 0.9883, "mape_b": 1.3623, "acc_b": -36.2297, "mae_e": 0.635, "mse_e": 0.9968, "rmse_e": 0.9984, "mape_e": 1.4023, "acc_e": -40.2273}, {"mae_b": 1.1369, "mse_b": 1.7363, "rmse_b": 1.3177, "mape_b": 0.1705, "acc_b": 82.9541, "mae_e": 1.0875, "mse_e": 1.613, "rmse_e": 1.27, "mape_e": 0.163, "acc_e": 83.6987}, {"mae_b": 1.0101, "mse_b": 1.5831, "rmse_b": 1.2582, "mape_b": 0.2583, "acc_b": 74.1655, "mae_e": 1.0453, "mse_e": 1.6757, "rmse_e": 1.2945, "mape_e": 0.267, "acc_e": 73.3026}, {"mae_b": 1.9969, "mse_b": 8.1093, "rmse_b": 2.8477, "mape_b": 0.4837, "acc_b": 51.6285, "mae_e": 1.9856, "mse_e": 8.8105, "rmse_e": 2.9683, "mape_e": 0.5088, "acc_e": 49.1229}, {"mae_b": 1.2928, "mse_b": 2.3897, "rmse_b": 1.5459, "mape_b": 0.5968, "acc_b": 40.3243, "mae_e": 1.3016, "mse_e": 2.4366, "rmse_e": 1.5609, "mape_e": 0.6022, "acc_e": 39.7804}]}, "q6_lstm_64_32": {"fonte": "Quadro 6 (Seção 4.2)", "linhas": [{"mae_b": 6.3673, "mse_b": 72.4127, "rmse_b": 8.5096, "mape_b": 0.3219, "acc_b": 67.8052, "mae_e": 6.39, "mse_e": 68.8281, "rmse_e": 8.2963, "mape_e": 0.3168, "acc_e": 68.323}, {"mae_b": 0.5019, "mse_b": 0.5589, "rmse_b": 0.7476, "mape_b": 0.8058, "acc_b": 19.4224, "mae_e": 0.4557, "mse_e": 0.454, "rmse_e": 0.6738, "mape_e": 0.8738, "acc_e": 12.6167}, {"mae_b": 0.8761, "mse_b": 1.2113, "rmse_b": 1.1006, "mape_b": 0.1285, "acc_b": 87.1478, "mae_e": 0.8823, "mse_e": 1.2194, "rmse_e": 1.1043, "mape_e": 0.1296, "acc_e": 87.0377}, {"mae_b": 0.929, "mse_b": 1.1905, "rmse_b": 1.0911, "mape_b": 0.217, "acc_b": 78.2965, "mae_e": 0.8913, "mse_e": 1.2016, "rmse_e": 1.0962, "mape_e": 0.2262, "acc_e": 77.3817}, {"mae_b": 2.3643, "mse_b": 7.6105, "rmse_b": 2.7587, "mape_b": 0.4324, "acc_b": 56.7577, "mae_e": 2.2285, "mse_e": 7.1662, "rmse_e": 2.677, "mape_e": 0.4322, "acc_e": 56.7833}, {"mae_b": 1.0891, "mse_b": 1.5908, "rmse_b": 1.2613, "mape_b": 0.397, "acc_b": 60.3004, "mae_e": 1.0681, "mse_e": 1.5312, "rmse_e": 1.2374, "mape_e": 0.4072, "acc_e": 59.2778}]}, "q7_lstm_64_32_32": {"fonte": "Quadro 7 (Seção 4.3)", "linhas": [{"mae_b": 8.1287, "mse_b": 111.6989, "rmse_b": 10.5688, "mape_b": 0.4162, "acc_b": 58.3767, "mae_e": 5.1013, "mse_e": 51.0183, "rmse_e": 7.1427, "mape_e": 0.2905, "acc_e": 70.9457}, {"mae_b": 0.4082, "mse_b": 0.3674, "rmse_b": 0.6062, "mape_b": 1.1105, "acc_b": -11.0526, "mae_e": 0.401, "mse_e": 0.344, "rmse_e": 0.5865, "mape_e": 1.0948, "acc_e": -9.4774}, {"mae_b": 1.0788, "mse_b": 1.5987, "rmse_b": 1.2644, "mape_b": 0.1621, "acc_b": 83.7869, "mae_e": 1.3496, "mse_e": 2.3798, "rmse_e": 1.5427, "mape_e": 0.2036, "acc_e": 79.6408}, {"mae_b": 1.0449, "mse_b": 1.797, "rmse_b": 1.3405, "mape_b": 0.2756, "acc_b": 72.4372, "mae_e": 1.1011, "mse_e": 1.9779, "rmse_e": 1.4064, "mape_e": 0.2906, "acc_e": 70.9403}, {"mae_b": 1.9667, "mse_b": 7.5752, "rmse_b": 2.7523, "mape_b": 0.4746, "acc_b": 52.5393, "mae_e": 1.9558, "mse_e": 7.7059, "rmse_e": 2.7759, "mape_e": 0.481, "acc_e": 51.896}, {"mae_b": 1.0866, "mse_b": 1.8081, "rmse_b": 1.3447, "mape_b": 0.5246, "acc_b": 47.544, "mae_e": 1.0338, "mse_e": 1.6615, "rmse_e": 1.289, "mape_e": 0.5026, "acc_e": 49.7355}]}, "q3_correlacao": {"fonte": "Quadro 3 (Seção 3.3)", "colunas": ["variavel", "tipologia", "lag", "r"], "linhas": [["ipca_mensal", 5, -1, 0.94], ["selic_mensal", 4, -2, 0.97], ["cambio", 6, 2, -0.96], ["igpm", 4, -1, 0.96], ["exp_ipca_12m", 6, -2, 0.93], ["exp_selic_12m", 4, -2, 0.96], ["producao_industrial", 5, -1, 0.89], ["credito_pf", 6, 0, 0.99], ["credito_pj", 6, 0, 0.88], ["credito_total", 6, 0, 0.95], ["credito_livre", 6, 0, 0.94], ["credito_direcionado", 6, 0, 0.95], ["ipca_12m", 5, -2, 0.95], ["selic_12m", 1, -2, 0.99]]}, "q4_aic": {"fonte": "Quadro 4 (Seção 3.6.1); os AIC do PDF aparecem com separador de milhar trocado, lidos como valores decimais", "linhas": [{"tipo": 1, "ordem": "(2,1,2)", "aic": 22796.660472, "aic2": 22810.2836778224, "ordem2": "(2,1,1)"}, {"tipo": 2, "ordem": "(2,1,2)", "aic": 3832.930135, "aic2": 3855.775984568296, "ordem2": "(2,0,2)"}, {"tipo": 3, "ordem": "(2,1,2)", "aic": 4417.137758, "aic2": 4485.316032392665, "ordem2": "(1,1,1)"}, {"tipo": 4, "ordem": "(2,1,2)", "aic": 5106.907641, "aic2": 5183.640278909617, "ordem2": "(1,1,2)"}, {"tipo": 5, "ordem": "(2,1,2)", "aic": 9416.674375, "aic2": 9482.733200702187, "ordem2": "(2,1,1)"}, {"tipo": 6, "ordem": "(2,1,2)", "aic": 3051.460976, "aic2": 3168.38690093408, "ordem2": "(2,0,2)"}]}, "q8_vencedores": {"fonte": "Quadro 8 (Seção 4.4)", "modelo": ["LSTM Profunda", "LSTM Intermediária", "LSTM Profunda", "LSTM Intermediária", "LSTM Intermediária", "LSTM Profunda"], "obs": ["Captura melhor a tendência e variação intra-dia", "Melhor sensibilidade em múltiplos picos", "Melhor ajuste estrutural", "Erros muito menores que SARIMAX", "SARIMAX falha ao modelar amplitude", "Melhor estabilidade"]}};
+/* ================================================================
+   ROTEIRO · COTB 2026
+   "Previsão de carga elétrica de curto prazo considerando métodos estatísticos
+   tradicionais e de aprendizado profundo" (Groehs e Teive).
+   Os números vêm do artigo (DATA, gerado por export_data.py). Curvas rotuladas como
+   "esquema" são ilustrações, não dados.
+   ================================================================ */
+(function(){
+const SEC1 = 'Abertura', SEC2 = 'Dados e método', SEC3 = 'Modelos', SEC4 = 'Resultados', SEC5 = 'Discussão';
+const STK = '#17324D';
+const CS = '#E08A3C', CI = '#39A9DB', CD = '#005CA9';           /* SARIMAX, LSTM intermediária, LSTM profunda */
+const CST = [CS, CI, CD];
+const TINT = {[CS]:'#F2C9A0', [CI]:'#A8DAEF', [CD]:'#7FB0DB'};
+const TN = DATA.tipos;
+const MODELS = [['SARIMAX', DATA.q5_sarimax.linhas], ['LSTM 64–32 tanh', DATA.q6_lstm_64_32.linhas], ['LSTM 64–32–32', DATA.q7_lstm_64_32_32.linhas]];
+
+/* ---------- utilitários de SVG ---------- */
+function tlines(x, y, text, o){
+  o = o || {};
+  const ls = String(text).split('\n'), fs = o.fs || 13, lh = o.lh || fs * 1.22;
+  const y0 = y - (ls.length - 1) * lh / 2;
+  return ls.map((l,i)=>`<text x="${x}" y="${(y0 + i*lh).toFixed(1)}" text-anchor="${o.anchor||'middle'}" dominant-baseline="central"
+    font-size="${fs}" font-weight="${o.fw||600}" fill="${o.fill||STK}" style="fill:${o.fill||STK}">${l}</text>`).join('');
+}
+function sbox(x, y, w, h, text, fill, s, d, o){
+  o = o || {};
+  return `<g data-s="${s}" data-fx="${o.fx||'up'}" data-d="${d||0}">
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx==null?9:o.rx}" fill="${fill}" stroke="${o.stroke||'#9FB2C2'}" stroke-width="${o.sw||1.3}" ${o.dash?`stroke-dasharray="${o.dash}"`:''}/>
+    ${tlines(x + w/2, y + h/2 + (o.dy||0), text, o)}</g>`;
+}
+function sarr(d, s, dl, o){
+  o = o || {};
+  return `<path d="${d}" fill="none" stroke="${o.c||'#5D7081'}" stroke-width="${o.w||2}" ${o.dash?`stroke-dasharray="${o.dash}"`:''} marker-end="url(#${o.mk||'mkInk'})" data-s="${s}" data-fx="draw" data-d="${dl||0}"/>`;
+}
+const slab = (x, y, t, s, d, o) => `<g data-s="${s}" data-fx="up" data-d="${d||0}">${tlines(x, y, t, Object.assign({fs:12, fw:700, fill:'#5D7081'}, o||{}))}</g>`;
+const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+/* curva por pontos-chave (hora, valor) com interpolação suave */
+function curve(pts, h){
+  if (h <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (h <= pts[i][0]){
+    const [h0,v0] = pts[i-1], [h1,v1] = pts[i], p = (h - h0)/(h1 - h0), q = (1 - Math.cos(Math.PI*p))/2;
+    return v0 + (v1 - v0)*q; }
+  return pts[pts.length-1][1];
+}
+const SHAPES = [
+  [[0,.92],[3,.88],[6,.82],[8,.9],[10,.93],[12,.83],[14,.9],[16,.88],[17,.8],[18,.4],[19,.02],[20,.01],[21,.1],[22,.25],[23,.9],[24,.92]],
+  [[0,0],[5,0],[6,.2],[7,.65],[9,.95],[10,.9],[12,.32],[13,.8],[14,.92],[16,.8],[17,.5],[18,.08],[20,.02],[24,0]],
+  [[0,.17],[2,.03],[3,.01],[4,.05],[5,.33],[7,.65],[8,.82],[9,.65],[10,.8],[11,.9],[13,.85],[14,.97],[15,1],[17,.88],[19,.65],[20,.74],[21,.72],[22,.35],[24,.2]],
+  [[0,.38],[3,.45],[4,.55],[5,.7],[6,.87],[8,.95],[10,.98],[12,.8],[14,.92],[16,.85],[17,.7],[18,.35],[19,.1],[21,.08],[22,.38],[24,.4]],
+  [[0,.65],[2,.85],[4,.95],[6,.92],[8,.8],[10,.65],[12,.57],[15,.45],[17,.3],[18,.05],[20,.01],[21,.15],[22,.55],[24,.72]],
+  [[0,.08],[4,.06],[5,.15],[6,.4],[8,.85],[10,.99],[12,.77],[13,.9],[15,.85],[17,.4],[18,.15],[19,.08],[21,.08],[24,.1]]];
+function pathOf(fn, x0, y0, w, h, n, tmax){
+  let d = ''; for (let i = 0; i <= n; i++){ const t = i/n*tmax; d += (i?'L':'M') + (x0 + i/n*w).toFixed(1) + ',' + (y0 + h - fn(t)*h).toFixed(1); } return d;
+}
+const lowestIdx = a => a.indexOf(Math.min.apply(null, a));
+const MATHCSS = `<style>math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",serif; font-size:27px; color:var(--ink)}
+  .eqbox{background:var(--pale2); border:1px solid var(--line); border-radius:12px; padding:12px 18px; display:flex; align-items:center; justify-content:center; text-align:center}
+  .eqbox math{margin:0} .eqbox.big math{font-size:31px} .eqbox.xl math{font-size:33px} .tag{display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:7px; vertical-align:-1px}</style>`;
+const mi = (t, c) => `<mi${c?` mathcolor="${c}"`:''}>${t}</mi>`;
+const mo = t => `<mo>${t}</mo>`;
+const msub = (a, b, c) => `<msub>${mi(a,c)}${typeof b === 'string' && b.startsWith('<') ? b : mi(b,c)}</msub>`;
+const msup = (a, b) => `<msup>${a}${b}</msup>`;
+const poly = (name, sub, arg, c) => `<mrow${c?` mathcolor="${c}"`:''}>${msub(name, sub)}${mo('(')}${arg}${mo(')')}</mrow>`;
+
+/* ---------------- 01 · CAPA ---------------- */
+function coverSlide(){
+  const W = 1148, segs = [['Dados', .15, '#8EC3EC', STK], ['Tipologias', .19, '#5FA8DC', '#fff'], ['STL e janelas', .2, '#2F7FBF', '#fff'], ['SARIMAX e LSTM', .27, '#163E64', '#fff'], ['Avaliação', .19, '#278D73', '#fff']];
+  let x = 0, bars = '';
+  segs.forEach(([t,f,c,tc],i)=>{ const w = W*f; bars += `<g class="cseg2" style="--i:${i}"><rect x="${x.toFixed(1)}" y="64" width="${(w-3).toFixed(1)}" height="40" rx="6" fill="${c}"/><text x="${(x+w/2).toFixed(1)}" y="89" fill="${tc}">${t}</text></g>`; x += w; });
+  const pts = []; for (let i = 0; i <= 168; i++){ const h = i % 24, wk = Math.floor(i/24) >= 5 ? .45 : 1; pts.push([i/168*W, 52 - (curve(SHAPES[1], h)*.8*wk + .06*Math.sin(i*1.7))*44]); }
+  return {sec:SEC1, short:'Capa', cover:true, steps:0,
+    note:'Abertura. O trabalho compara um modelo estatístico clássico, o SARIMAX, com redes LSTM na previsão intradiária de consumo industrial, usando dados horários reais de uma distribuidora brasileira. Antes de prever, os consumidores são agrupados em seis tipologias; depois, cada tipologia é modelada em separado, com e sem variáveis macroeconômicas. A barra mostra as etapas que percorremos nos próximos minutos.',
+    html:`<div class="glow"></div>
+      <div class="wrap">
+        <div class="kicker">Computer on the Beach 2026 · Applied Artificial Intelligence Laboratory · UNIVALI</div>
+        <h1>Previsão de carga elétrica de <span>curto prazo</span>: métodos estatísticos tradicionais e aprendizado profundo</h1>
+        <div class="sub">SARIMAX e LSTM aplicados a séries horárias de consumo industrial, segmentadas por tipologia</div>
+        <div class="who"><b>Gabriel Alberto Groehs</b> e <b>Raimundo C. G. Teive</b><br>Universidade do Vale do Itajaí (UNIVALI) · São José, SC</div>
+        <div class="meta">COTB 2026</div>
+      </div>
+      <img class="logo-c" src="${LOGO}" alt="UNIVALI">
+      <svg class="ctl2" viewBox="0 0 ${W} 150" aria-hidden="true">
+        <g class="pulse"><path id="coverPulse" d="${smoothPath(pts)}"/></g>
+        ${bars}
+        <text class="axl" x="0" y="130">consumo industrial horário</text><text class="axl" x="${W}" y="130" text-anchor="end">previsão intradiária</text>
+      </svg>`};
+}
+
+/* ---------------- 02 · MOTIVAÇÃO ---------------- */
+function motivSlide(){
+  const C = [['Carga industrial é difícil', 'Múltiplas sazonalidades, picos abruptos, ciclos irregulares e alta não linearidade, por causa da diversidade dos processos produtivos.', 'red'],
+    ['Modelos clássicos têm limites', 'ARIMA e extensões sazonais (Box e Jenkins, 1970) são interpretáveis, mas assumem linearidade e estacionaridade, que raramente valem no consumo horário.', 'amber'],
+    ['Aprendizado profundo ampliou o alcance', 'A LSTM (Hochreiter e Schmidhuber, 1997) resolveu a dissipação de gradientes e captura dependências de longo prazo e relações não lineares.', 'cyan'],
+    ['Consumidores não são iguais', 'Setores e processos diferentes geram perfis diários diferentes. Agrupar em tipologias permite avaliar cada regime de consumo.', 'dark']];
+  const html = `<div class="fillcol" style="gap:14px">
+    <div class="grid g2" style="gap:12px; flex:1 1 auto">${C.map(([h,t,k],i)=>`<div class="card k-${k}" data-s="${i<2?0:1}" data-fx="up" data-d="${(i%2)*160}" style="justify-content:center"><h4>${h}</h4><p style="font-size:16px; line-height:1.5">${t}</p></div>`).join('')}</div>
+    <div class="rec-b" data-s="2" data-fx="up" style="padding:15px 26px; flex:0 0 auto">
+      <h3 style="margin:0 0 4px; font-size:20px">Qual modelo prevê melhor o consumo industrial horário, e variáveis macroeconômicas ajudam?</h3>
+      <p style="margin:0; font-size:14.5px; color:#DCEBF5">O estudo compara SARIMAX e LSTM em seis tipologias, com e sem SELIC, câmbio e outras séries do Banco Central. O tema se liga ao ODS 11 (infraestrutura resiliente e sustentável).</p></div></div>`;
+  return {sec:SEC1, short:'Motivação', title:'Por que prever o consumo industrial hora a hora',
+    sub:'A previsão confiável sustenta o planejamento e a operação segura e sustentável dos sistemas de distribuição.',
+    note:['Dois lados do problema. De um lado, a carga industrial: várias sazonalidades, picos abruptos, ciclos irregulares e muita não linearidade. De outro, os modelos clássicos, que são interpretáveis, mas dependem de linearidade e estacionaridade.',
+      'A LSTM foi proposta para lidar justamente com dependências de longo prazo e não linearidades. E há um segundo fator: consumidores industriais diferentes têm perfis diferentes, então vale segmentá-los em tipologias.',
+      'A pergunta do estudo: entre SARIMAX e LSTM, quem prevê melhor, e variáveis macroeconômicas mensais ajudam a prever o consumo horário? O trabalho se conecta ao ODS 11.'],
+    steps:3, dwell:4000, html, caps:null};
+}
+
+/* ---------------- 03 · LACUNAS ---------------- */
+function gapSlide(){
+  const G = [['49', 49, 'artigos revisados (2015–2024) na revisão sistemática de apoio', 'dark'],
+    ['poucos', null, 'estudos tratam séries industriais segmentadas por tipologia', 'amber'],
+    ['nenhum', null, 'aplica K-Means diretamente a séries horárias para definir tipologias industriais', 'red'],
+    ['pouco', null, 'uso de indicadores macroeconômicos (juros, câmbio), com impacto limitado relatado', 'cyan']];
+  const html = `<div class="fillcol" style="gap:14px">
+    <div class="grid g4" style="gap:12px">${G.map(([t,v,l,k],i)=>`<div class="card k-${k}" data-s="0" data-fx="up" data-d="${i*150}">
+      <div class="big">${v ? `<span class="counter" data-to="${v}" data-dec="0">${t}</span>` : t}</div><p style="font-size:14px">${l}</p></div>`).join('')}</div>
+    <div class="heading" data-s="1" data-fx="up">Contribuições do trabalho</div>
+    <div class="grid g3" style="gap:12px; flex:1 1 auto">
+      <div class="card k-green tint" data-s="1" data-fx="up" style="justify-content:center"><h4>1 · Segmentação</h4><p>Seis tipologias industriais obtidas por K-Means sobre curvas médias diárias normalizadas, com avaliação separada por tipologia.</p></div>
+      <div class="card k-green tint" data-s="1" data-fx="up" data-d="150" style="justify-content:center"><h4>2 · Comparação formal</h4><p>SARIMAX contra duas arquiteturas LSTM, com mesma janela de teste e mesma reconstrução horária para todos.</p></div>
+      <div class="card k-green tint" data-s="1" data-fx="up" data-d="300" style="justify-content:center"><h4>3 · Exógenas macroeconômicas</h4><p>Teste do efeito de séries mensais do Banco Central sobre a previsão de carga horária industrial.</p></div></div>
+    <div class="concl" data-s="2" data-fx="up" style="font-size:15px">A revisão aponta ainda que as exógenas mais usadas são meteorológicas; temperatura e umidade pesam mais no consumo residencial e comercial.</div></div>`;
+  return {sec:SEC1, short:'Lacunas e contribuições', title:'Lacunas da literatura e contribuições',
+    sub:'A revisão sistemática de apoio mostra o que falta no setor industrial e orienta o desenho do estudo.',
+    note:['A revisão sistemática conduzida por nós, com 49 artigos de 2015 a 2024, mostra predomínio de modelos tradicionais em curto prazo e adoção crescente de redes neurais. Mas poucos estudos tratam o setor industrial segmentado, e nenhum, entre os revisados, usa K-Means aplicado diretamente a séries horárias para formar tipologias.',
+      'Daí as três contribuições: segmentação em seis tipologias, comparação formal entre SARIMAX e LSTM por tipologia e a avaliação do efeito de exógenas macroeconômicas em séries industriais horárias.',
+      'As variáveis exógenas mais usadas na literatura são meteorológicas; as macroeconômicas aparecem pouco e com impacto limitado.'],
+    steps:3, dwell:4200, html, caps:null};
+}
+
+/* ---------------- 04 · PIPELINE ---------------- */
+function pipelineSlide(){
+  let svg = '';
+  const Y = 40, H = 82, W = 196, G = 49, X0 = 8, xs = [0,1,2,3,4].map(i=>X0 + i*(W+G));
+  const stg = [['1 · Exploração e\npré-processamento', 'padroniza datas e horas,\nmédia de duplicidades,\nnormaliza por empresa', '#E3EEF8'],
+    ['2 · Tipologias', 'curva média de 24 pontos\npor empresa → K-Means\n(K = 6)', '#E3EEF8'],
+    ['3 · Exógenas', 'séries mensais do BCB,\ncorrelação cruzada,\nlags de 0 a 2 meses', '#E3F2E6'],
+    ['4 · STL e janelas', 'decomposição diária,\njanela de teste de 30 dias\ncom menor volatilidade', '#E3F2E6'],
+    ['5 · Modelagem', 'SARIMAX e LSTM,\ncom e sem exógenas,\npor tipologia', '#FDEFE0']];
+  stg.forEach(([t,d,f],i)=>{
+    svg += `<g data-s="0" data-fx="up" data-d="${i*170}"><rect x="${xs[i]}" y="${Y}" width="${W}" height="${H+20}" rx="11" fill="${f}" stroke="#9FB2C2" stroke-width="1.3"/>
+      ${tlines(xs[i]+W/2, Y+25, t, {fs:15, fw:800})}${tlines(xs[i]+W/2, Y+72, d, {fs:11.8, fw:500, fill:'#3E5568'})}</g>`;
+    if (i < 4) svg += sarr(`M${xs[i]+W+2} ${Y+51} H${xs[i+1]-6}`, 0, 250+i*170);
+  });
+  /* fan-out por tipologia */
+  const fy = 200, tx = i => 18 + i*194;
+  svg += `<g data-s="1" data-fx="up"><rect x="0" y="${fy-30}" width="1180" height="104" rx="14" fill="none" stroke="#005CA9" stroke-width="2" stroke-dasharray="7 5"/>
+    ${tlines(590, fy-14, 'etapas 3 a 5 repetidas separadamente em cada tipologia', {fs:13, fw:800, fill:'#005CA9'})}</g>`;
+  TN.forEach((n,i)=>{ svg += sbox(tx(i)-8, fy+4, 182, 40, `Tipo ${i+1} · ${n}`, '#fff', 1, 150+i*110, {fs:12.5, stroke:'#005CA9'}); });
+  svg += sarr(`M${xs[1]+W/2} ${Y+H+22} V${fy-34}`, 1, 0, {c:'#005CA9', mk:'mkBlue'});
+  /* saída */
+  svg += sarr(`M${tx(2)+100} ${fy+48} V${fy+84}`, 2, 0);
+  svg += sbox(250, fy+86, 340, 46, 'Previsão horária de cada tipologia\n(shape + offset + amplitude prevista)', '#FDEFE0', 2, 200, {fs:12.5});
+  svg += sbox(640, fy+86, 340, 46, 'Métricas: MAE, MSE, RMSE, MAPE,\nacurácia percentual e R² (LSTM)', '#E3F2E6', 2, 450, {fs:12.5});
+  svg += sarr(`M${592} ${fy+109} H${636}`, 2, 400);
+  const caps = ['<b>Cinco etapas:</b> exploração e pré-processamento, tipologias, exógenas, STL com janelas de teste e modelagem.',
+    '<b>Por tipologia:</b> todo o pipeline foi aplicado separadamente a cada uma das seis tipologias industriais.',
+    '<b>Saída:</b> uma previsão horária por tipologia e modelo, avaliada com as mesmas métricas.'];
+  return fig({sec:SEC2, short:'Visão geral', title:'Visão geral do pipeline',
+    sub:'Cinco etapas, aplicadas separadamente a cada tipologia de consumo industrial.',
+    notes:['A metodologia integra cinco etapas: análise exploratória e pré-processamento; segmentação por K-Means; incorporação de variáveis exógenas; decomposição STL com seleção de janelas de teste; e modelagem com SARIMAX e LSTM.',
+      'O ponto central é que as etapas de exógenas, janelas e modelagem se repetem separadamente em cada uma das seis tipologias, conforme recomendado por estudos que destacam a heterogeneidade entre consumidores.',
+      'No final, cada tipologia e cada modelo geram uma previsão horária, avaliada com as mesmas métricas.'],
+    steps:3, dwells:[4600,4200,3800], caps, vb:[1192,360], legend:false, svg});
+}
+
+/* ---------------- 05 · DADOS E PRÉ-PROCESSAMENTO ---------------- */
+function dataSlide(){
+  const S = [['Padronização', 'datas, horas e valores atípicos'], ['Duplicidades', 'corrigidas pela média horária'], ['Granularidade', 'de minuto para hora'], ['Normalização', 'intraempresa, para eliminar viés de escala']];
+  const cols = ['empresa', 'data', 'hora', 'potencia_kW'];
+  const html = `<div class="row fill" style="gap:16px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="fillcol" style="flex:1 1 0; gap:10px">
+      <div class="card k-dark" data-s="0" data-fx="up"><h4>Base</h4><p>Séries <b>horárias</b> de consumo industrial de <b>múltiplas unidades consumidoras</b>, ao longo de <b>um ano</b>, de uma distribuidora brasileira de grande porte.</p></div>
+      <div class="heading" data-s="1" data-fx="up" style="margin:4px 0 0">Pré-processamento</div>
+      ${S.map(([h,t],i)=>`<div class="card k-cyan tint" data-s="1" data-fx="up" data-d="${i*130}" style="padding:9px 14px 9px 18px; flex-direction:row; align-items:center; justify-content:flex-start; gap:12px; flex:1 1 0"><b style="color:var(--blue); font-size:19px">${i+1}</b><span style="font-size:15.5px"><b>${h}:</b> ${t}</span></div>`).join('')}
+    </div>
+    <div class="fillcol" style="flex:1 1 0; gap:10px">
+      <div class="chartbox" data-s="2" data-fx="up" style="flex:1 1 0"><div class="cap">Estrutura da base após a consolidação horária (Quadro 1 do artigo)</div>
+        <table class="cmp" style="margin-top:6px; font-size:14px"><tr>${cols.map(c=>`<th style="width:auto; text-align:center; border-radius:0">${c}</th>`).join('')}</tr>
+        ${[['unidade 1','dd/mm','0','kW normalizado'],['unidade 1','dd/mm','1','kW normalizado'],['…','…','…','…'],['unidade n','dd/mm','23','kW normalizado']].map(r=>`<tr>${r.map(c=>`<td style="height:32px; font-size:13.5px">${c}</td>`).join('')}</tr>`).join('')}</table>
+        <div style="font-size:12px; color:var(--gray); padding:6px 2px">Os identificadores das unidades consumidoras foram omitidos nesta apresentação.</div></div>
+      <div class="card k-green" data-s="3" data-fx="up" style="flex:1 1 0; justify-content:center"><h4>Curva média diária</h4><p style="font-size:15px">Para cada empresa se calcula uma curva média diária de 24 pontos (uma média por hora). Ela revela o padrão intradiário predominante e alimenta o agrupamento da etapa seguinte.</p></div>
+    </div></div>`;
+  return {sec:SEC2, short:'Dados', title:'Os dados e o pré-processamento',
+    sub:'Séries horárias reais de consumo industrial, padronizadas e normalizadas por empresa.',
+    note:['A base reúne séries horárias de várias unidades consumidoras industriais ao longo de um ano, de uma distribuidora brasileira de grande porte. Por sensibilidade, não mostramos identificadores das unidades.',
+      'Quatro ações de pré-processamento: padronizar datas, horas e valores atípicos; corrigir duplicidades pela média horária; converter de minuto para hora; e normalizar dentro de cada empresa, para eliminar viés de escala.',
+      'O Quadro 1 do artigo mostra a base consolidada: empresa, data, hora e potência em kW.',
+      'Com isso se calcula, para cada empresa, uma curva média diária de 24 pontos. É essa curva que alimenta o K-Means.'],
+    steps:4, dwell:4000, html, caps:null};
+}
+
+/* ---------------- 06 · TIPOLOGIAS ---------------- */
+function typologySlide(){
+  const PW = 372, PH = 138, GX = 392;
+  let svg = '';
+  TN.forEach((n,i)=>{
+    const c = i%3, r = Math.floor(i/3), x0 = 28 + c*GX, y0 = 34 + r*196, s = r;
+    svg += `<g data-s="${s}" data-fx="up" data-d="${c*160}"><rect x="${x0}" y="${y0}" width="${PW}" height="${PH}" rx="6" fill="#fff" stroke="#D6E0E8"/>
+      ${[0,.5,1].map(v=>`<line x1="${x0}" x2="${x0+PW}" y1="${y0+PH-v*PH}" y2="${y0+PH-v*PH}" stroke="#E7EEF4"/>`).join('')}
+      ${[0,6,12,18,24].map(h=>`<text x="${x0+h/24*PW}" y="${y0+PH+15}" text-anchor="middle" font-size="11" fill="#5D7081" style="fill:#5D7081">${h}</text>`).join('')}
+      ${tlines(x0+PW/2, y0-14, `Tipo ${i+1} · ${n}`, {fs:14, fw:800})}</g>`;
+    svg += `<path d="${pathOf(h=>curve(SHAPES[i],h), x0, y0, PW, PH, 96, 24)}" fill="none" stroke="${['#163E64','#005CA9','#278D73','#B4690E','#6A1B9A','#C94C4C'][i]}" stroke-width="3" stroke-linejoin="round" data-s="${s}" data-fx="draw" data-d="${300+c*160}"/>`;
+  });
+  svg += `<text x="596" y="408" text-anchor="middle" font-size="12.5" fill="#5D7081" style="fill:#5D7081">hora do dia (eixo x) · carga normalizada 0–1 (eixo y) · reconstrução aproximada da Figura 1 do artigo, não são os dados originais</text>`;
+  const caps = ['<b>Tipos 1 a 3:</b> contínuo alto (queda no fim da tarde), pico duplo (manhã e tarde) e pico tarde/noite.',
+    '<b>Tipos 4 a 6:</b> comercial estendido, pico de manhã e típico/regular, com plateau diurno.',
+    '<b>K-Means:</b> curvas de 24 pontos por empresa, normalizadas por MinMax; a silhueta média orientou K = 6.'];
+  return fig({sec:SEC2, short:'Tipologias', title:'Seis tipologias de consumo industrial por K-Means',
+    sub:'Perfis intradiários estruturalmente distintos justificam a modelagem separada de cada tipologia.',
+    notes:['Os três primeiros perfis. O Tipo 1, contínuo alto, opera quase o dia todo e cai no fim da tarde. O Tipo 2, pico duplo, tem um vale ao meio-dia. O Tipo 3 tem consumo crescente até o meio da tarde e noite ativa.',
+      'Os três seguintes: comercial estendido, com plateau diurno e um segundo patamar à noite; pico manhã, que decai ao longo do dia; e típico/regular, um turno diurno bem definido.',
+      'O agrupamento usa o K-Means, introduzido por MacQueen em 1967, sobre curvas médias normalizadas de 24 pontos com MinMax. A silhueta média orientou escolher K igual a 6. As curvas desenhadas aqui são uma reconstrução aproximada da Figura 1 do artigo.'],
+    steps:3, dwells:[4300,4000,4600], caps, vb:[1192,420], legend:false, svg});
+}
+
+/* ---------------- 07 · EXÓGENAS ---------------- */
+function exoSlide(){
+  const V = ['IPCA', 'SELIC', 'Câmbio', 'IGP-M', 'Expectativa IPCA 12 m', 'Expectativa SELIC 12 m', 'Produção industrial', 'Crédito PF', 'Crédito PJ', 'Crédito total', 'Crédito livre', 'Crédito direcionado'];
+  const rnd = mulberry(7); let hp = '', mp = '';
+  const NH = 240, X0 = 20, W = 520;
+  let lv = 0.5; const hv = [];
+  for (let i = 0; i < NH; i++){ const h = i % 24; lv += (rnd() - .5)*.02; hv.push(Math.max(0, Math.min(1, curve(SHAPES[1], h)*.75 + .1 + (rnd()-.5)*.08))); }
+  hp = hv.map((v,i)=>(i?'L':'M') + (X0 + i/(NH-1)*W).toFixed(1) + ',' + (150 - v*110).toFixed(1)).join('');
+  const mv = [.45,.52,.5,.62,.58,.66,.55,.7,.64,.6]; /* esquema */
+  let sp = ''; mv.forEach((v,i)=>{ const x1 = X0 + i/mv.length*W, x2 = X0 + (i+1)/mv.length*W, y = 330 - v*110; sp += (i?`L${x1.toFixed(1)},${y.toFixed(1)}`:`M${x1.toFixed(1)},${y.toFixed(1)}`) + `L${x2.toFixed(1)},${y.toFixed(1)}`; });
+  const html = `<div class="row fill" style="gap:16px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="fillcol" style="flex:0 0 400px; gap:10px">
+      <div class="card k-dark" data-s="0" data-fx="up" style="flex:0 0 auto"><h4>Séries mensais do Banco Central do Brasil</h4>
+        <div style="display:flex; flex-wrap:wrap; gap:6px 6px; margin-top:4px">${V.map((v,i)=>`<span data-s="0" data-fx="pop" data-d="${200+i*70}" style="background:var(--pale); border:1px solid #CFE2EF; border-radius:999px; padding:4px 11px; font-size:12.6px; font-weight:600; color:var(--blue-dark)">${v}</span>`).join('')}</div></div>
+      <div class="card k-cyan tint" data-s="1" data-fx="up"><h4>Alinhamento</h4><p style="font-size:13.6px">Reamostragem por <b>pad-fill</b> (repete o valor do mês nas horas seguintes). Cada tipologia recebe seu conjunto exógeno. A correlação cruzada indica defasagens ótimas de <b>0 a 2 meses</b>.</p></div>
+      <div class="card k-red tint" data-s="2" data-fx="up"><h4>Descompasso de frequência</h4><p style="font-size:13.6px">Consumo varia a cada hora; o indicador, uma vez por mês. O artigo atribui a esse descompasso a baixa sincronicidade observada.</p></div></div>
+    <div class="chartbox" data-s="1" data-fx="up" style="flex:1 1 0"><div class="cap">Esquema do descompasso: série horária × série mensal repetida (pad-fill)</div>
+      <svg viewBox="0 0 560 380">
+        <text class="cat" x="${X0}" y="24" style="font-size:13px">consumo horário (esquema)</text>
+        <line class="ax" x1="${X0}" x2="${X0+W}" y1="150" y2="150"/>
+        <path d="${hp}" fill="none" stroke="#005CA9" stroke-width="1.6" data-s="1" data-fx="draw"/>
+        <text class="cat" x="${X0}" y="206" style="font-size:13px">indicador mensal, repetido nas horas do mês (esquema)</text>
+        <line class="ax" x1="${X0}" x2="${X0+W}" y1="330" y2="330"/>
+        <path d="${sp}" fill="none" stroke="#E08A3C" stroke-width="3" data-s="1" data-fx="draw" data-d="400"/>
+        ${mv.map((v,i)=>`<line x1="${X0+(i+1)/mv.length*W}" x2="${X0+(i+1)/mv.length*W}" y1="236" y2="330" stroke="#DADDE1" stroke-dasharray="3 4" data-s="2" data-fx="up"/>`).join('')}
+        <text class="tk" x="${X0+W/2}" y="356" text-anchor="middle" data-s="2" data-fx="up">cada degrau cobre cerca de 30 dias × 24 horas de consumo</text></svg></div></div>`;
+  return {sec:SEC2, short:'Exógenas macroeconômicas', title:'Variáveis exógenas macroeconômicas',
+    sub:'IPCA, SELIC, câmbio, produção industrial e crédito: indicadores mensais contra consumo horário.',
+    note:['As exógenas são séries mensais do Banco Central: IPCA, SELIC, câmbio, IGP-M, as expectativas de IPCA e SELIC, a produção industrial e quatro indicadores de crédito: pessoa física, jurídica, livre e direcionado.',
+      'Depois de alinhar no tempo, cada valor mensal é repetido nas horas do mês, o chamado pad-fill. A correlação cruzada mostrou defasagens ótimas entre 0 e 2 meses.',
+      'Esse é o ponto sensível do trabalho: o consumo varia a cada hora e o indicador, uma vez por mês. O artigo atribui a esse descompasso de frequência a baixa sincronicidade e, adiante, a ausência de ganho. O desenho à direita é esquemático.'],
+    steps:3, dwell:4600, html, caps:null};
+}
+
+/* ---------------- 08 · CORRELAÇÃO CRUZADA (Quadro 3) ---------------- */
+function corrSlide(){
+  const L = DATA.q3_correlacao.linhas, X0 = 360, X1 = 1000, xm = v => X0 + (v + 1)/2*(X1 - X0);
+  let s = '';
+  [-1,-.5,0,.5,1].forEach(v=>{ s += `<line class="${v===0?'ax':'gl'}" x1="${xm(v)}" x2="${xm(v)}" y1="22" y2="${22+L.length*25}"/><text class="tk" x="${xm(v)}" y="${40+L.length*25}" text-anchor="middle">${nf(v,1)}</text>`; });
+  s += `<text class="tk" x="${(X0+X1)/2}" y="14" text-anchor="middle" style="font-weight:800">correlação de Pearson (r), no melhor defasamento</text>`;
+  s += `<text class="tk" x="1040" y="14" style="font-weight:800">melhor lag</text><text class="tk" x="1120" y="14" style="font-weight:800">tipologia</text>`;
+  L.forEach(([n,t,lag,r],i)=>{ const y = 30 + i*25;
+    s += `<text class="cat" x="${X0-12}" y="${y+10}" text-anchor="end" style="font-size:12.6px">${n}</text>`;
+    const x1 = Math.min(xm(0), xm(r)), w = Math.abs(xm(r) - xm(0));
+    s += `<rect x="${x1}" y="${y}" width="${w}" height="17" rx="3" fill="${r<0?'#C94C4C':[CD,CD,CD,CD,CD,CD][0]}" style="transform-origin:${r<0?'right':'left'} center" data-s="0" data-fx="growx" data-d="${i*70}"/>`;
+    s += `<text class="tk" x="${r<0 ? x1+8 : x1+w+6}" y="${y+12}" text-anchor="start" style="font-weight:700; fill:${r<0?'#fff':'#17324D'}" data-s="0" data-d="${300+i*70}">${nf(r,2)}</text>`;
+    s += `<text class="tk" x="1060" y="${y+11}" text-anchor="middle" data-s="1" data-fx="up" data-d="${i*40}">${lag>0?'+':''}${lag}</text><text class="tk" x="1140" y="${y+11}" text-anchor="middle" data-s="1" data-fx="up" data-d="${i*40}">Tipo ${t}</text>`; });
+  const html = `<div class="chartbox" data-anim style="flex:1 1 auto"><div class="cap">Correlação cruzada (lag ±2 meses) entre exógenas e tipologias · maior correlação por variável (Quadro 3)</div>
+    <svg viewBox="0 0 1192 ${52+L.length*25}">${s}</svg></div>
+    <div class="callout cr" data-s="2" data-fx="up" style="font-size:14px">O artigo conclui que, apesar dos valores de r, há <b>baixa sincronicidade</b> com a carga horária, e o teste de previsão confirma que não viram ganho de acurácia (próximos slides).</div>`;
+  return {sec:SEC2, short:'Correlação cruzada', title:'Correlação cruzada entre exógenas e tipologias',
+    sub:'Para cada variável, o Quadro 3 do artigo mostra a tipologia de maior correlação e o melhor defasamento (em meses).',
+    note:['Cada barra é a maior correlação da variável com alguma tipologia, no melhor defasamento entre menos 2 e mais 2 meses. Os valores variam de 0,88 a 0,99 em módulo; o câmbio, em vermelho, tem correlação negativa.',
+      'À direita estão o melhor lag e a tipologia. Predominam as tipologias 4, 5 e 6, e a maioria dos melhores lags fica entre menos 2 e 0.',
+      'Um cuidado de leitura: correlações altas entre séries mensais não garantem poder preditivo sobre a carga horária. O próprio artigo as descreve como fracas e defasadas em relação à série horária, e o teste de previsão confirma a ausência de ganho. A descrição exata do cálculo dessas correlações não está detalhada no artigo.'],
+    steps:3, dwell:4400, html, caps:null};
+}
+
+/* ---------------- 09 · STL E JANELAS DE TESTE ---------------- */
+function windowSlide(){
+  const N = 330, rnd = mulberry(11), g = () => (rnd() + rnd() + rnd() - 1.5);
+  const sig = t => 3.2 + 9*Math.exp(-Math.pow((t-70)/28,2)) + 8*Math.exp(-Math.pow((t-250)/22,2)) + 4*Math.exp(-Math.pow((t-170)/30,2));
+  const ser = []; for (let t = 0; t < N; t++) ser.push(100 + 10*Math.sin(2*Math.PI*t/7) + .03*t + sig(t)*g()*1.2);
+  const WN = 30, vol = []; for (let t = 0; t + WN <= N; t++){ const w = ser.slice(t, t+WN), m = w.reduce((a,b)=>a+b)/WN; vol.push(Math.sqrt(w.reduce((a,b)=>a+(b-m)*(b-m),0)/WN)); }
+  const k0 = lowestIdx(vol);
+  const X0 = 60, XW = 1100, xt = t => X0 + t/(N-1)*XW;
+  const mn = Math.min.apply(null, ser), mx = Math.max.apply(null, ser), ys = v => 200 - (v-mn)/(mx-mn)*160;
+  const vmn = Math.min.apply(null, vol), vmx = Math.max.apply(null, vol), yv = v => 350 - (v-vmn)/(vmx-vmn)*70;
+  let svg = `<text x="${X0}" y="16" font-size="13" font-weight="800" style="fill:#17324D">série diária (esquema, dados sintéticos)</text>`;
+  svg += `<rect x="${xt(0)}" y="26" width="${xt(N-1)-xt(0)}" height="190" fill="#EAF3F9" data-s="3" data-fx="up"/>`;
+  svg += `<rect x="${xt(k0)}" y="26" width="${xt(k0+WN)-xt(k0)}" height="190" fill="rgba(39,141,115,.26)" data-s="2" data-fx="up"/>`;
+  svg += `<path d="${ser.map((v,t)=>(t?'L':'M')+xt(t).toFixed(1)+','+ys(v).toFixed(1)).join('')}" fill="none" stroke="#17324D" stroke-width="1.4" data-s="0" data-fx="draw"/>`;
+  svg += `<text x="${X0}" y="262" font-size="13" font-weight="800" style="fill:#17324D" data-s="1" data-fx="up">desvio-padrão móvel de 30 dias (volatilidade)</text>`;
+  svg += `<line x1="${X0}" x2="${X0+XW}" y1="360" y2="360" stroke="#B7C6D2"/>`;
+  svg += `<path d="${vol.map((v,i)=>(i?'L':'M')+xt(i+WN/2).toFixed(1)+','+yv(v).toFixed(1)).join('')}" fill="none" stroke="#E08A3C" stroke-width="2.4" data-s="1" data-fx="draw"/>`;
+  svg += `<g data-s="2" data-fx="pop"><circle cx="${xt(k0+WN/2)}" cy="${yv(vol[k0])}" r="8" fill="#278D73"/></g>`;
+  svg += `<line x1="${xt(k0+WN/2)}" x2="${xt(k0+WN/2)}" y1="${yv(vol[k0])}" y2="216" stroke="#278D73" stroke-dasharray="4 4" data-s="2" data-fx="draw" data-d="300"/>`;
+  svg += `<g data-s="2" data-fx="up" data-d="500">${tlines(xt(k0+WN/2)-90, 238, 'janela de teste: 30 dias mais estáveis', {fs:13, fw:800, fill:'#278D73'})}</g>`;
+  svg += `<g data-s="3" data-fx="up">${tlines(xt(N*0.8), 240, 'restante da série = treinamento', {fs:13, fw:800, fill:'#005CA9'})}</g>`;
+  const caps = ['<b>Série diária</b> de cada tipologia, decomposta por STL em tendência, sazonalidade e resíduo.',
+    '<b>Volatilidade móvel:</b> a variância em janelas deslizantes de 30 dias mostra os regimes mais e menos estáveis.',
+    '<b>Escolha:</b> a janela de 30 dias de menor volatilidade vira o conjunto de teste da tipologia.',
+    '<b>Treino:</b> todo o restante da série. Assim se comparam os modelos em condições semelhantes.'];
+  return fig({sec:SEC2, short:'STL e janelas de teste', title:'Decomposição STL e escolha da janela de teste',
+    sub:'A janela de teste de cada tipologia é a de 30 dias mais estável, definida por variância móvel e decomposição STL.',
+    notes:['Primeiro, a série diária de cada tipologia, decomposta por STL em tendência, sazonalidade e resíduo. A série mostrada aqui é sintética, apenas para ilustrar o procedimento; os resultados reais estão nas Figuras 3 e 4 do artigo.',
+      'Em seguida, calcula-se a volatilidade em janelas deslizantes de 30 dias.',
+      'A janela de menor volatilidade é escolhida como teste. O objetivo é reduzir o efeito de transientes operacionais e a aleatoriedade da comparação.',
+      'O restante da série é usado como treinamento. Vale notar que a escolha da janela é feita por tipologia e favorece períodos calmos: os resultados valem para esses regimes.'],
+    steps:4, dwells:[3800,4000,4400,4400], caps, vb:[1192,390], legend:false, svg});
+}
+
+/* ---------------- 10 · SHAPE + OFFSET + AMPLITUDE ---------------- */
+function reconSlide(){
+  const sh = h => curve(SHAPES[1], h), A = [.75,1,.85,1.1,.9], O = [.08,.1,.14,.09,.12];
+  let svg = '';
+  /* (a) shape */
+  const ax = 20, aw = 300, ay = 50, ah = 190;
+  svg += `<g data-s="0" data-fx="up"><rect x="${ax}" y="${ay}" width="${aw}" height="${ah}" rx="6" fill="#fff" stroke="#D6E0E8"/>${tlines(ax+aw/2, ay-18, 'shape intradiário s(h)', {fs:15, fw:800, fill:'#005CA9'})}</g>`;
+  svg += `<path d="${pathOf(sh, ax, ay, aw, ah, 96, 24)}" fill="none" stroke="#005CA9" stroke-width="3" data-s="0" data-fx="draw" data-d="200"/>`;
+  svg += slab(ax+aw/2, ay+ah+18, 'padrão relativo de consumo na hora h (média)', 0, 500, {fs:11.5});
+  /* (b) amplitude e offset */
+  const bx = 400, bw = 300;
+  svg += `<g data-s="1" data-fx="up"><rect x="${bx}" y="${ay}" width="${bw}" height="${ah}" rx="6" fill="#fff" stroke="#D6E0E8"/>${tlines(bx+bw/2, ay-18, 'amplitude prevista Â(t)', {fs:15, fw:800, fill:'#E08A3C'})}</g>`;
+  A.forEach((a,i)=>{ const w = 36, x = bx + 18 + i*58; svg += `<rect x="${x}" y="${ay+ah-a*150}" width="${w}" height="${a*150}" rx="4" fill="#E08A3C" data-s="1" data-fx="growy" data-d="${200+i*110}"/>${tlines(x+w/2, ay+ah+12, `dia ${i+1}`, {fs:10.5, fw:600, fill:'#5D7081'})}`; });
+  svg += slab(bx+bw/2, ay+ah+32, 'prevista pelo SARIMAX ou pela LSTM (um valor por dia)', 1, 700, {fs:11.5});
+  svg += `<g data-s="2" data-fx="up"><rect x="${bx}" y="${ay+ah+54}" width="${bw}" height="36" rx="8" fill="#E6DCF3" stroke="#9FB2C2"/>${tlines(bx+bw/2, ay+ah+72, 'offset(t): deslocamento vertical diário', {fs:13, fw:700, fill:'#6A1B9A'})}</g>`;
+  /* (c) reconstrução */
+  const cx = 800, cw = 380;
+  svg += `<g data-s="3" data-fx="up"><rect x="${cx}" y="${ay}" width="${cw}" height="${ah}" rx="6" fill="#fff" stroke="#D6E0E8"/>${tlines(cx+cw/2, ay-18, 'previsão horária ŷ(t, h)', {fs:15, fw:800, fill:'#278D73'})}</g>`;
+  const rec = u => { const d = Math.min(4, Math.floor(u*5)), h = (u*5 - d)*24; return O[d] + sh(h)*A[d]*0.78; };
+  svg += `<path d="${pathOf(rec, cx, ay, cw, ah, 240, 1)}" fill="none" stroke="#278D73" stroke-width="2.6" data-s="3" data-fx="draw" data-d="200"/>`;
+  svg += slab(cx+cw/2, ay+ah+18, 'cinco dias (esquema)', 3, 500, {fs:11.5});
+  /* operadores */
+  svg += `<g data-s="1" data-fx="pop">${tlines(360, ay+ah/2, '×', {fs:40, fw:500, fill:'#5D7081'})}</g><g data-s="2" data-fx="pop">${tlines(740, ay+ah/2-10, '+', {fs:40, fw:500, fill:'#5D7081'})}</g><g data-s="3" data-fx="pop">${tlines(760, ay+ah/2+30, '=', {fs:32, fw:500, fill:'#5D7081'})}</g>`;
+  const eq = `<math display="block">${msub('ŷ','<mrow><mi>t</mi><mo>,</mo><mi>h</mi></mrow>')}<mo>=</mo>${mrow('offset','t','#6A1B9A')}<mo>+</mo>${mrow('s','h','#005CA9')}<mo>·</mo><msub><mover><mi mathcolor="#E08A3C">A</mi><mo>^</mo></mover><mi mathcolor="#E08A3C">t</mi></msub></math>`;
+  function mrow(n, sb, c){ return `<msub><mi mathcolor="${c}">${n}</mi><mi mathcolor="${c}">${sb}</mi></msub>`; }
+  const html = `${MATHCSS}<div class="chartbox" data-anim style="flex:1 1 auto; padding-bottom:10px"><div class="cap">Reconstrução da previsão horária a partir de três componentes (esquema ilustrativo)</div>
+      <svg viewBox="0 0 1192 360" style="margin-top:10px">${svg}</svg></div>
+    <div class="row" style="gap:12px; flex:0 0 auto; align-items:stretch">
+      <div class="eqbox big" data-s="3" data-fx="up" style="flex:1.2 1 0">${eq}</div>
+      <div class="card k-green tint" data-s="3" data-fx="up" data-d="150" style="flex:1.3 1 0; justify-content:center"><p style="font-size:13.4px">O modelo (SARIMAX ou LSTM) prevê <b>apenas a amplitude diária</b>. A hora a hora vem do shape médio, o que reduz a variabilidade do erro e permite comparar os modelos em pé de igualdade.</p></div></div>`;
+  return {sec:SEC3, short:'Shape, offset e amplitude', title:'A previsão horária em três componentes',
+    sub:'Equações (2) e (3) do artigo: o modelo prevê a amplitude diária; o perfil horário é reconstruído.',
+    note:['A previsão final de cada tipologia usa três componentes. O shape intradiário é o padrão relativo de consumo em cada hora do dia.',
+      'A amplitude diária estimada determina a intensidade das oscilações. É a única coisa que o SARIMAX ou a LSTM efetivamente preveem, um valor por dia.',
+      'O offset captura deslocamentos verticais da carga.',
+      'A previsão horária é offset mais shape vezes amplitude prevista. Os dois modelos usam exatamente a mesma reconstrução, o que garante comparabilidade direta e isola a contribuição de cada modelo. O desenho é esquemático.'],
+    steps:4, dwell:4200, html, caps:null};
+}
+
+/* ---------------- 11 · SARIMAX ---------------- */
+function sarimaxSlide(){
+  const B = mi('B'), BS = msup(mi('B'), mi('S'));
+  const lhs = `${poly('Φ','p',B,'#005CA9')}${poly('Φ','P',BS,'#005CA9')}<mrow mathcolor="#B4690E">${msup(`<mrow><mo>(</mo><mn>1</mn><mo>−</mo>${B}<mo>)</mo></mrow>`, mi('d'))}${msup(`<mrow><mo>(</mo><mn>1</mn><mo>−</mo>${BS}<mo>)</mo></mrow>`, mi('D'))}</mrow>${msub('y','t')}`;
+  const rhs = `${poly('Θ','q',B,'#278D73')}${poly('Θ','Q',BS,'#278D73')}${msub('ε','t')}<mo>+</mo><mrow mathcolor="#C94C4C"><mi>β</mi>${msub('X','t')}</mrow>`;
+  const eq = `<math display="block"><mrow>${lhs}</mrow><mo>=</mo><mrow>${rhs}</mrow></math>`;
+  const T = [['#005CA9', 'Autorregressão', 'Φ<sub>p</sub> e Φ<sub>P</sub>: polinômios AR regular e sazonal'], ['#B4690E', 'Diferenciação', '(1−B)<sup>d</sup> e (1−B<sup>S</sup>)<sup>D</sup> tornam a série estacionária'], ['#278D73', 'Média móvel', 'Θ<sub>q</sub> e Θ<sub>Q</sub>: polinômios MA regular e sazonal; ε<sub>t</sub> é o ruído'], ['#C94C4C', 'Exógenas', 'β X<sub>t</sub>: regressão sobre as variáveis macroeconômicas']];
+  const html = `${MATHCSS}<div class="eqbox big xl" data-s="0" data-fx="up" style="padding:30px 20px">${eq}</div>
+    <div class="grid g4" style="gap:10px">${T.map(([c,h,t],i)=>`<div class="card" data-s="1" data-fx="up" data-d="${i*140}" style="border-left:0"><h4 style="color:${c}"><span class="tag" style="background:${c}"></span>${h}</h4><p style="font-size:15px">${t}</p></div>`).join('')}</div>
+    <div class="row" style="gap:12px; flex:1 1 auto; min-height:0; align-items:stretch">
+      <div class="card k-dark" data-s="2" data-fx="up" style="flex:1 1 0; justify-content:center"><h4>Variáveis da equação (1)</h4><p style="font-size:16.5px; line-height:1.6"><b>y<sub>t</sub></b>: carga diária agregada<br><b>B</b>: operador defasagem<br><b>X<sub>t</sub></b>: variáveis exógenas<br><b>β</b>: vetor de coeficientes<br><b>S = 7</b>: sazonalidade semanal</p></div>
+      <div class="card k-cyan" data-s="3" data-fx="up" style="flex:1 1 0; justify-content:center"><h4>Configuração e papel</h4><p style="font-size:16.5px; line-height:1.6">Grade reduzida com <b>p, q ∈ {0, 1, 2}</b>, escolha pelo <b>AIC</b>.<br>O SARIMAX prevê só a <b>amplitude diária</b>; a previsão horária segue a equação (2).</p></div></div>`;
+  return {sec:SEC3, short:'SARIMAX', title:'SARIMAX: a forma geral usada no estudo',
+    sub:'Modelo de Box e Jenkins com componentes sazonais e regressão sobre variáveis exógenas.',
+    note:['A equação (1) do artigo. À esquerda, os termos autorregressivos regulares e sazonais, em azul, e as diferenciações regular e sazonal, em âmbar. À direita, as médias móveis, em verde, e a regressão sobre as exógenas, em vermelho.',
+      'Cada cartão explica um bloco: autorregressão, diferenciação, média móvel e exógenas.',
+      'Os símbolos: y é a carga diária agregada, B é o operador defasagem, X são as exógenas e beta o vetor de coeficientes.',
+      'A configuração segue uma busca restrita: p e q entre 0 e 2, sazonalidade fixada em 7 dias para capturar a estrutura semanal, escolha pelo critério de Akaike. O SARIMAX é usado só para prever a amplitude diária.'],
+    steps:4, dwell:4200, html, caps:null};
+}
+
+/* ---------------- 12 · SELEÇÃO POR AIC (Quadro 4) ---------------- */
+function aicSlide(){
+  const Q = DATA.q4_aic.linhas, dl = Q.map(q=>q.aic2 - q.aic), mx = Math.max.apply(null, dl);
+  const X0 = 250, X1 = 700, xm = v => X0 + v/130*(X1 - X0);
+  let s = '';
+  [0,25,50,75,100,125].forEach(v=>{ s += `<line class="gl" x1="${xm(v)}" x2="${xm(v)}" y1="14" y2="${22+6*50}"/><text class="tk" x="${xm(v)}" y="${40+6*50}" text-anchor="middle">${v}</text>`; });
+  Q.forEach((q,i)=>{ const y = 24 + i*50;
+    s += `<text class="cat" x="${X0-12}" y="${y+16}" text-anchor="end" style="font-size:13px">Tipo ${q.tipo} · ${TN[i]}</text>`;
+    s += `<rect x="${X0}" y="${y}" width="${xm(dl[i])-X0}" height="28" rx="5" fill="${CS}" data-s="1" data-fx="growx" data-d="${i*120}"/>`;
+    s += `<text class="vl" x="${xm(dl[i])+30}" y="${y+19}" data-s="1" data-d="${300+i*120}">${nf(dl[i],1)}</text>`; });
+  s += `<text class="tk" x="${(X0+X1)/2}" y="${64+6*50}" text-anchor="middle" style="font-weight:700">ΔAIC = AIC do 2º melhor − AIC do melhor (maior = escolha mais folgada)</text>`;
+  const rows = Q.map((q,i)=>`<tr><td class="mn" style="font-size:13px; padding-left:10px">Tipo ${q.tipo}</td><td style="font-size:13.5px"><b>${q.ordem}</b></td><td style="font-size:13px">${nf(q.aic,2)}</td><td style="font-size:13px">${q.ordem2}</td></tr>`).join('');
+  const html = `<div class="row fill" style="gap:14px; flex:1 1 auto; min-height:0">
+    <div class="chartbox" data-s="0" data-fx="up" style="flex:0 0 440px"><div class="cap">Melhor ordem (p, d, q) por AIC (Quadro 4)</div>
+      <table class="cmp" style="margin-top:6px"><tr><th style="width:80px; padding-left:10px; border-radius:0">Tipologia</th><th style="border-radius:0">Melhor</th><th style="border-radius:0">AIC</th><th style="border-radius:0">2ª melhor</th></tr>${rows}</table><div style="font-size:13.6px; color:var(--ink); line-height:1.5; padding:12px 4px 4px" data-s="2" data-fx="up"><b>AIC</b> equilibra ajuste e complexidade: quanto menor, melhor. A grade foi reduzida (p e q entre 0 e 2, sazonalidade de 7 dias).</div></div>
+    <div class="chartbox" style="flex:1 1 0"><div class="cap">Folga do AIC entre a melhor e a segunda melhor configuração</div><svg viewBox="0 0 740 ${74+6*50}">${s}</svg>
+      <div class="callout cg" data-s="2" data-fx="up" style="font-size:13.6px; margin:2px 0 6px">A ordem (2, 1, 2) venceu nas <b>seis</b> tipologias, e o limite superior da grade (p = q = 2) foi atingido.</div></div></div>`;
+  return {sec:SEC3, short:'Seleção por AIC', title:'SARIMAX: seleção de hiperparâmetros por AIC',
+    sub:'Busca em grade reduzida para cada tipologia; vence a configuração de menor AIC.',
+    note:['O Quadro 4 do artigo traz, para cada tipologia, a melhor ordem p, d, q, o AIC correspondente e as duas seguintes. A melhor ordem foi a mesma, 2, 1, 2, em todas as seis tipologias.',
+      'O gráfico mostra a diferença de AIC entre a segunda melhor e a melhor configuração. Ela varia de cerca de 14, no Tipo 1, a cerca de 117, no Tipo 6, calculada a partir dos valores do quadro.',
+      'Um detalhe: como a melhor ordem está no limite superior da grade, com p e q iguais a 2, uma busca mais ampla poderia encontrar ordens maiores. Os AIC foram transcritos do quadro, cujo PDF mostra separador de milhar no lugar do decimal.'],
+    steps:3, dwell:4300, html, caps:null};
+}
+
+/* ---------------- 13 · LSTM: ARQUITETURA ---------------- */
+function lstmArchSlide(){
+  let svg = '';
+  const Y = 60, H = 110;
+  const nodes = [[20, 150, 'Entrada', '30 dias de\namplitude diária\n(MinMaxScaler)\n+ exógenas, se houver', '#E3EEF8', 0],
+    [220, 140, 'LSTM 1', '64 unidades\nativação tanh', '#DBE8F6', 1],
+    [410, 140, 'LSTM 2', '32 unidades\nativação tanh', '#DBE8F6', 1],
+    [600, 140, 'LSTM 3', '32 unidades\nativação ReLU', '#E6DCF3', 2],
+    [790, 130, 'Densa', 'camada linear', '#E3F2E6', 1],
+    [970, 190, 'Saída', 'amplitude diária prevista Â_t', '#FDEFE0', 1]];
+  nodes.forEach(([x,w,t,d,f,s],i)=>{
+    svg += `<g data-s="${s}" data-fx="up" data-d="${i*60}"><rect x="${x}" y="${Y}" width="${w}" height="${H}" rx="11" fill="${f}" stroke="${s===2?'#6A1B9A':'#9FB2C2'}" stroke-width="${s===2?2:1.3}" ${s===2?'stroke-dasharray="6 4"':''}/>
+      ${tlines(x+w/2, Y+22, t, {fs:15, fw:800})}${tlines(x+w/2, Y+68, d, {fs:12, fw:500, fill:'#3E5568'})}</g>`;
+  });
+  [[170,220],[360,410],[550,600],[740,790],[920,970]].forEach(([a,b],i)=>{
+    const skip = i===2 ? 2 : 1;  /* seta entre LSTM 2 e LSTM 3 e daí à densa */
+    svg += sarr(`M${a+2} ${Y+55} H${b-5}`, (i===2||i===3) ? 2 : 1, 200+i*100, (i===2||i===3) ? {c:'#6A1B9A'} : {});
+  });
+  /* atalho da versão intermediária: LSTM 2 → Densa */
+  svg += sarr(`M${480} ${Y+H+2} V${Y+H+36} H${855} V${Y+H+4}`, 1, 600, {dash:'6 4', c:'#005CA9', mk:'mkBlue'});
+  svg += slab(668, Y+H+54, 'versão intermediária (64–32 tanh): a Densa recebe a saída da LSTM 2', 1, 800, {fs:12, fill:'#005CA9'});
+  svg += `<g data-s="2" data-fx="up">${tlines(670, Y-24, 'acrescenta a terceira camada: versão profunda (64–32–32 tanh/tanh/ReLU)', {fs:13, fw:800, fill:'#6A1B9A'})}</g>`;
+  /* treinamento */
+  [['Perda', 'MSE', 0], ['Otimizador', 'Adam', 1], ['Regularização', 'early stopping', 2]].forEach(([h,t,i])=>{
+    svg += `<g data-s="3" data-fx="up" data-d="${i*150}"><rect x="${250+i*250}" y="270" width="220" height="62" rx="10" fill="#fff" stroke="#9FB2C2"/>
+      ${tlines(360+i*250, 288, h, {fs:11, fw:700, fill:'#5D7081'})}${tlines(360+i*250, 313, t, {fs:17, fw:800})}</g>`;
+  });
+  const caps = ['<b>Entrada:</b> janelas deslizantes de 30 dias de amplitude diária, normalizadas com MinMaxScaler; exógenas entram como atributos adicionais.',
+    '<b>Versão intermediária (64–32 tanh):</b> duas camadas LSTM e uma camada densa linear.',
+    '<b>Versão profunda (64–32–32):</b> terceira camada LSTM de 32 unidades com ReLU, que aumenta a sensibilidade a picos.',
+    '<b>Treinamento:</b> perda MSE, otimizador Adam e early stopping contra sobreajuste.'];
+  return fig({sec:SEC3, short:'LSTM: arquitetura', title:'LSTM: duas arquiteturas comparadas',
+    sub:'A rede modela a amplitude diária, a componente estrutural da variação do consumo; o perfil horário é reconstruído.',
+    notes:['A entrada é uma janela deslizante de 30 dias de amplitude diária, normalizada com MinMaxScaler. Quando há exógenas, entram como atributos adicionais.',
+      'A versão intermediária tem duas camadas LSTM, de 64 e 32 unidades com ativação tanh, e uma camada densa linear de saída.',
+      'A versão profunda acrescenta uma terceira camada LSTM de 32 unidades com ReLU. As tanh preservam suavidade e estabilidade numérica; a ReLU final aumenta a sensibilidade a picos e transientes.',
+      'O treinamento usa perda MSE, otimizador Adam e early stopping para evitar sobreajuste. O artigo não relata outros hiperparâmetros, como taxa de aprendizado ou número de épocas.'],
+    steps:4, dwells:[3600,3800,4200,4200], caps, vb:[1192,350], legend:false, svg});
+}
+
+/* ---------------- 14 · LSTM: A CÉLULA ---------------- */
+function lstmCellSlide(){
+  let svg = '';
+  const X0 = 330, X1 = 910, CY = 66;
+  svg += `<rect x="${X0-40}" y="26" width="${X1-X0+80}" height="260" rx="16" fill="#F5F9FC" stroke="#9FB2C2" stroke-width="1.5" data-s="0" data-fx="up"/>`;
+  svg += `<path d="M${X0-290} ${CY} H${X1+90}" fill="none" stroke="#005CA9" stroke-width="5" marker-end="url(#mkBlue)" data-s="0" data-fx="draw" data-d="200"/>`;
+  svg += `<g data-s="0" data-fx="up" data-d="500">${tlines(X0-290, CY-22, 'estado da célula (memória)', {fs:13, fw:800, fill:'#005CA9', anchor:'start'})}</g>`;
+  const G = [['Porta de\nesquecimento', X0+30, '#F6D0D0', 1, 'o que descartar da memória'], ['Porta de\nentrada', X0+250, '#DCEFDC', 2, 'o que acrescentar'], ['Porta de\nsaída', X0+470, '#E6DCF3', 3, 'o que expor como saída']];
+  G.forEach(([t,x,f,s,d],i)=>{
+    svg += `<g data-s="${s}" data-fx="up"><rect x="${x}" y="150" width="130" height="74" rx="12" fill="${f}" stroke="#9FB2C2" stroke-width="1.4"/>${tlines(x+65, 172, t, {fs:13, fw:800})}${tlines(x+65, 208, 'σ', {fs:18, fw:700, fill:'#5D7081'})}</g>`;
+    svg += sarr(`M${x+65} 148 V${CY+8}`, s, 150, {c:'#5D7081'});
+    svg += `<g data-s="${s}" data-fx="pop" data-d="300"><circle cx="${x+65}" cy="${CY}" r="14" fill="#fff" stroke="${STK}" stroke-width="1.6"/>${tlines(x+65, CY, i===1 ? '×+' : '×', {fs:i===1?11:15, fw:800})}</g>`;
+    svg += slab(x+65, 252, d, s, 300, {fs:11.5});
+  });
+  svg += `<g data-s="4" data-fx="up">${tlines(20, 186, 'entrada x(t)\n+ saída anterior h(t−1)', {fs:13, fw:800, anchor:'start'})}</g>`;
+  svg += sarr(`M${X0-100} 188 H${X0+26}`, 4, 100);
+  svg += sarr(`M${X1+20} 190 H${X1+90}`, 4, 200, {c:'#278D73', mk:'mkGreen'});
+  svg += `<g data-s="4" data-fx="up" data-d="200">${tlines(X1+100, 190, 'saída\nh(t)', {fs:13, fw:800, anchor:'start', fill:'#278D73'})}</g>`;
+  const caps = ['<b>Estado da célula:</b> uma linha de memória que atravessa a sequência e permite dependências de longo prazo.',
+    '<b>Porta de esquecimento:</b> decide o que descartar da memória.',
+    '<b>Porta de entrada:</b> decide o que acrescentar a ela.',
+    '<b>Porta de saída:</b> decide o que sai para a próxima camada.',
+    '<b>Resultado:</b> o gradiente se mantém estável ao longo de muitos passos, o problema que a LSTM de Hochreiter e Schmidhuber (1997) resolveu.'];
+  return fig({sec:SEC3, short:'LSTM: a célula', title:'Como a LSTM guarda e esquece informação',
+    sub:'Esquema conceitual (Hochreiter e Schmidhuber, 1997): três portas controlam um estado de memória.',
+    notes:['O esquema conceitual de uma célula LSTM. A linha azul de cima é o estado da célula: a memória que atravessa a sequência.',
+      'A porta de esquecimento decide o que descartar da memória.',
+      'A porta de entrada decide que informação nova é acrescentada.',
+      'A porta de saída decide o que é exposto como saída da célula, para a próxima camada ou para a camada densa.',
+      'Essa estrutura resolve a dissipação de gradientes e permite capturar dependências de longo prazo. O artigo não apresenta as equações das portas; este slide é uma explicação conceitual do modelo original.'],
+    steps:5, dwells:[3600,3200,3200,3400,4200], caps, vb:[1192,300], legend:false, svg});
+}
+
+/* ---------------- 15 · DESENHO EXPERIMENTAL ---------------- */
+function designSlide(){
+  const cfg = [['SARIMAX', CS, 'regressão linear sazonal'], ['LSTM 64–32 tanh', CI, 'intermediária'], ['LSTM 64–32–32', CD, 'profunda']];
+  const sc = [['Base', 'apenas a série alvo'], ['Exógenas', 'série alvo + variáveis macroeconômicas']];
+  const html = `<div class="row fill" style="gap:16px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="fillcol" style="flex:1.25 1 0; gap:10px">
+      <div class="heading" data-s="0" data-fx="up" style="margin:0">Três modelos × dois cenários, em cada tipologia</div>
+      <div style="display:grid; grid-template-columns:200px 1fr 1fr; gap:10px; flex:0 0 auto">
+        <div></div>${sc.map(([h,t],j)=>`<div class="card k-dark tint" data-s="0" data-fx="up" data-d="${j*150}" style="padding:10px 14px 10px 18px; align-items:center; text-align:center"><h4 style="margin-bottom:3px">${h}</h4><p style="font-size:12.6px">${t}</p></div>`).join('')}
+        ${cfg.map(([m,c,d],i)=>`<div class="card" data-s="1" data-fx="up" data-d="${i*140}" style="padding:12px 14px 12px 18px; justify-content:center; border-left:6px solid ${c}"><b style="font-size:15px">${m}</b><span style="font-size:12.4px; color:var(--gray)">${d}</span></div>
+          ${[0,1].map(j=>`<div data-s="2" data-fx="pop" data-d="${i*150+j*100}" style="background:${j?TINT[c]:c}; border-radius:12px; display:grid; place-items:center; color:${j?'#17324D':'#fff'}; font-weight:800; font-size:15px">6 previsões</div>`).join('')}`).join('')}
+      </div>
+      <div class="concl" data-s="3" data-fx="up" style="font-size:15px; padding:11px 18px">3 modelos × 2 cenários × 6 tipologias = <b class="counter" data-to="36" data-dec="0">36</b> séries de previsão avaliadas.</div>
+    </div>
+    <div class="fillcol" style="flex:1 1 0; gap:10px">
+      <div class="card k-green" data-s="1" data-fx="up"><h4>Igualdade de condições</h4><p style="font-size:13.8px">Mesma janela de teste por tipologia, mesmas exógenas e <b>mesma reconstrução horária</b> (shape, offset e amplitude) para os três modelos.</p></div>
+      <div class="card k-cyan" data-s="2" data-fx="up"><h4>Métricas</h4><p style="font-size:13.8px">MAE, MSE, RMSE, MAPE, acurácia percentual e, para a LSTM, também o R².</p></div>
+      <div class="card k-amber tint" data-s="3" data-fx="up"><h4>Observação</h4><p style="font-size:13.4px">Os quadros do artigo trazem cada métrica para <b>base</b> e <b>exógenas</b>. Aqui os números aparecem exatamente como no artigo.</p></div></div></div>`;
+  return {sec:SEC3, short:'Desenho experimental', title:'Desenho experimental: o que foi comparado',
+    sub:'Três modelos, dois cenários de informação e seis tipologias; todos avaliados na mesma janela de teste.',
+    note:['O desenho é um cruzamento. Três modelos: SARIMAX, LSTM intermediária, 64–32 tanh, e LSTM profunda, 64–32–32. Dois cenários: apenas a série alvo, chamado de base, e a série alvo acrescida das exógenas macroeconômicas.',
+      'Cada combinação é avaliada nas seis tipologias.',
+      'O que mantém a justiça da comparação: a mesma janela de teste por tipologia, as mesmas exógenas e a mesma reconstrução horária para todos os modelos.',
+      'O total é de 36 séries de previsão. Adiante, os números vêm exatamente dos Quadros 5, 6 e 7 do artigo.'],
+    steps:4, dwell:4000, html, caps:null};
+}
+
+/* ---------------- 16 · MÉTRICAS ---------------- */
+function metricsSlide(){
+  const sum = (b, e) => `<munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>`;
+  const fr = (a, b) => `<mfrac>${a}${b}</mfrac>`;
+  const ab = x => `<mrow><mo>|</mo>${x}<mo>|</mo></mrow>`;
+  const e = `<mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub></mrow>`;
+  const M = [
+    ['MAE', 'erro absoluto médio', `<math display="block"><mi>MAE</mi><mo>=</mo>${fr('<mn>1</mn>','<mi>n</mi>')}${sum()}${ab(e)}</math>`],
+    ['MSE', 'penaliza grandes desvios', `<math display="block"><mi>MSE</mi><mo>=</mo>${fr('<mn>1</mn>','<mi>n</mi>')}${sum()}${msup(`<mrow><mo>(</mo>${e}<mo>)</mo></mrow>`,'<mn>2</mn>')}</math>`],
+    ['RMSE', 'na unidade da carga', `<math display="block"><mi>RMSE</mi><mo>=</mo><msqrt><mi>MSE</mi></msqrt></math>`],
+    ['MAPE', 'erro proporcional (fração nos quadros)', `<math display="block"><mi>MAPE</mi><mo>=</mo>${fr('<mn>1</mn>','<mi>n</mi>')}${sum()}${fr(ab(e), ab('<msub><mi>y</mi><mi>i</mi></msub>'))}</math>`],
+    ['Acurácia', 'relação observada nos Quadros 5 a 7', `<math display="block"><mi>Acc</mi><mo>=</mo><mn>100</mn><mo>·</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>MAPE</mi><mo>)</mo></math>`],
+    ['R²', 'aderência estrutural (LSTM)', `<math display="block">${msup('<mi>R</mi>','<mn>2</mn>')}<mo>=</mo><mn>1</mn><mo>−</mo>${fr(`<mrow><mo>∑</mo>${msup(`<mrow><mo>(</mo>${e}<mo>)</mo></mrow>`,'<mn>2</mn>')}</mrow>`, `<mrow><mo>∑</mo>${msup(`<mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo>)</mo></mrow>`,'<mn>2</mn>')}</mrow>`)}</math>`]];
+  const html = `${MATHCSS}<div class="grid g3" style="gap:12px; flex:1 1 auto">${M.map(([h,t,f],i)=>`<div class="card ${['k-dark','k-dark','k-cyan','k-green','k-amber',''][i]}" data-s="${i<3?0:1}" data-fx="up" data-d="${(i%3)*150}" style="justify-content:center; align-items:center; text-align:center">
+      <h4>${h}</h4><div style="min-height:80px; display:grid; place-items:center">${f}</div><p style="font-size:12.6px; color:var(--gray)">${t}</p></div>`).join('')}</div>
+    <div class="callout cg" data-s="2" data-fx="up" style="font-size:14px">Na acurácia, erros acima de 100% do consumo (MAPE &gt; 1) dão <b>valores negativos</b>, como no Tipo 2 do SARIMAX (−36,23%): ocorre nos vales de baixo consumo, onde o erro relativo explode.</div>`;
+  return {sec:SEC3, short:'Métricas', title:'Métricas de avaliação da acurácia',
+    sub:'Cobrem erro absoluto, penalização de grandes desvios, proporcionalidade do erro e aderência estrutural.',
+    note:['O artigo usa MAE, MSE, RMSE, MAPE, acurácia percentual e, para a LSTM, R ao quadrado. As definições mostradas são as usuais; o artigo apenas nomeia as métricas.',
+      'MAPE e acurácia merecem cuidado. Nos quadros, o MAPE aparece como fração, por exemplo 0,3604, e a acurácia é consistente com cem vezes um menos o MAPE: 63,96 para essa linha. Essa relação foi verificada nas linhas dos Quadros 5, 6 e 7, mas não está escrita no artigo.',
+      'Quando o MAPE passa de 1, a acurácia fica negativa. Isso acontece no Tipo 2, cujos vales de consumo próximo de zero tornam o erro relativo muito grande. Por isso a análise por MAE e RMSE é um complemento importante.'],
+    steps:3, dwell:4400, html, caps:null};
+}
+
+/* ---------------- 17 · RESULTADOS SARIMAX ---------------- */
+function gbarsSVG(o){
+  /* barras agrupadas verticais: o.groups = rótulos, o.series = [{c, vals:[], tint}], o.vmin, o.vmax, o.ticks */
+  const x0 = o.x0, x1 = o.x1, y0 = o.y0, y1 = o.y1, ng = o.groups.length, ns = o.series.length;
+  const gw = (x1 - x0)/ng, bw = Math.min(26, (gw - 14)/ns), yv = v => y1 - (v - o.vmin)/(o.vmax - o.vmin)*(y1 - y0);
+  let s = '';
+  o.ticks.forEach(v=>{ s += `<line class="${v===0?'ax':'gl'}" x1="${x0}" x2="${x1}" y1="${yv(v)}" y2="${yv(v)}"/><text class="tk" x="${x0-8}" y="${yv(v)+4}" text-anchor="end">${nf(v,o.tdec||0)}</text>`; });
+  o.groups.forEach((g,i)=>{
+    s += `<text class="tk" x="${x0+gw*i+gw/2}" y="${y1+18}" text-anchor="middle" style="font-weight:700; fill:#17324D">${g}</text>`;
+    o.series.forEach((se,j)=>{
+      const v = se.vals[i], bx = x0 + gw*i + (gw - ns*bw)/2 + j*bw, top = yv(Math.max(v,0)), h = Math.abs(yv(v) - yv(0));
+      s += `<rect x="${bx.toFixed(1)}" y="${top.toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${Math.max(h,1).toFixed(1)}" rx="3" fill="${se.tint?TINT[se.c]:se.c}" style="transform-origin:center ${v<0?'top':'bottom'}" data-s="${o.s}" data-fx="growy" data-d="${i*90+j*50}"/>`;
+      if (o.labels) s += `<text class="tk" x="${(bx+bw/2-1).toFixed(1)}" y="${(v<0 ? yv(v)+12 : top-4).toFixed(1)}" text-anchor="middle" style="font-size:${o.lfs||9.5}px; fill:#17324D; font-weight:700" data-s="${o.s}" data-d="${400+i*90+j*50}">${nf(v,o.dec||0)}</text>`;
+    });
+  });
+  return s;
+}
+const legendBars = items => `<div class="legrow" data-anim style="gap:18px; flex-wrap:wrap">${items.map(([c,t,tint])=>`<span class="lg"><i class="sw" style="background:${tint?TINT[c]:c}; border-radius:3px"></i>${t}</span>`).join('')}</div>`;
+function sarimaxResSlide(){
+  const Q = DATA.q5_sarimax.linhas;
+  const svg = gbarsSVG({x0:60, x1:1150, y0:20, y1:290, vmin:-50, vmax:100, ticks:[-50,0,50,100], groups:TN.map((n,i)=>`Tipo ${i+1} · ${n}`), s:0, labels:true, lfs:12,
+    series:[{c:CS, vals:Q.map(q=>q.acc_b)}, {c:CS, tint:true, vals:Q.map(q=>q.acc_e)}], dec:1});
+  const html = `${legendBars([[CS,'SARIMAX · base'],[CS,'SARIMAX · com exógenas',true]])}
+    <div class="chartbox" data-anim style="flex:1 1 auto"><div class="cap">Acurácia percentual do SARIMAX por tipologia (Quadro 5; maior é melhor)</div><svg viewBox="0 0 1192 322">${svg}</svg></div>
+    <div class="grid g3" style="gap:10px">
+      <div class="card k-red tint" data-s="1" data-fx="up"><h4>Picos múltiplos</h4><p style="font-size:13.2px">Dificuldade em tipologias 2, 3 e 5; a amplitude suaviza demais a carga.</p></div>
+      <div class="card k-green tint" data-s="1" data-fx="up" data-d="150"><h4>Onde funciona</h4><p style="font-size:13.2px">O artigo aponta desempenho aceitável nas tipologias estáveis 3 e 4 (82,95% e 74,17%).</p></div>
+      <div class="card k-amber tint" data-s="1" data-fx="up" data-d="300"><h4>Exógenas</h4><p style="font-size:13.2px">Nos Tipos 1, 2 e 6 o erro piora com exógenas (MAE: 5,94→6,74; 0,628→0,635; 1,293→1,302).</p></div></div>`;
+  return {sec:SEC4, short:'Resultados: SARIMAX', title:'Resultados do SARIMAX por tipologia',
+    sub:'Acurácia percentual com e sem exógenas; valores exatos do Quadro 5 do artigo.',
+    note:['Acurácia do SARIMAX por tipologia, em cor cheia sem exógenas e clara com exógenas. A acurácia mais alta é a do Tipo 3, com 82,95%. O Tipo 2 tem acurácia negativa, menos 36,23%, porque o MAPE passa de 100%.',
+      'Leitura do artigo: o SARIMAX só funciona em tipologias estáveis, Tipos 3 e 4; falha em múltiplos picos intradiários, tipologias 2, 3 e 5; e a reconstrução pela amplitude suaviza demais a carga.',
+      'Sobre exógenas: nos Tipos 1, 2 e 6 o erro absoluto piora com elas, por exemplo de 5,94 para 6,74 no Tipo 1. Nos Tipos 3 e 5 o MAE diminui levemente. Note que o texto do artigo cita o Tipo 3 como estável e também como de múltiplos picos.'],
+    steps:2, dwell:5200, html, caps:null};
+}
+
+/* ---------------- 18 · RESULTADOS LSTM ---------------- */
+function lstmResSlide(){
+  const mk = (Q, c, s) => gbarsSVG({x0:42, x1:560, y0:16, y1:300, vmin:-20, vmax:100, ticks:[0,50,100], groups:TN.map((n,i)=>`T${i+1}`), s, labels:true, lfs:11,
+    series:[{c, vals:Q.map(q=>q.acc_b)}, {c, tint:true, vals:Q.map(q=>q.acc_e)}], dec:0});
+  const html = `${legendBars([[CI,'LSTM 64–32 tanh'],[CD,'LSTM 64–32–32'],['#8A97A6','cor escura: base · cor clara: com exógenas']])}
+    <div class="row fill" style="gap:14px; flex:1 1 auto; min-height:0">
+      <div class="chartbox" data-anim><div class="cap">LSTM 64–32 tanh · acurácia (%) (Quadro 6)</div><svg viewBox="0 0 590 336">${mk(DATA.q6_lstm_64_32.linhas, CI, 0)}</svg></div>
+      <div class="chartbox" data-anim><div class="cap">LSTM 64–32–32 · acurácia (%) (Quadro 7)</div><svg viewBox="0 0 590 336">${mk(DATA.q7_lstm_64_32_32.linhas, CD, 0)}</svg></div></div>
+    <div class="callout cg" data-s="1" data-fx="up" style="font-size:14px">T1…T6 = tipologias 1 a 6. Na LSTM intermediária a acurácia sem exógenas supera a do SARIMAX nas seis tipologias; na profunda isso vale para quatro (Tipos 2, 3, 5 e 6).</div>`;
+  return {sec:SEC4, short:'Resultados: LSTM', title:'Resultados das duas arquiteturas LSTM',
+    sub:'Acurácia percentual por tipologia, com e sem exógenas; valores exatos dos Quadros 6 e 7.',
+    note:['À esquerda, a LSTM de 64 e 32 unidades; à direita, a profunda, com três camadas. Cor cheia: sem exógenas; cor clara: com exógenas.',
+      'Comparando a acurácia sem exógenas com a do SARIMAX do slide anterior: a LSTM intermediária supera o SARIMAX nas seis tipologias. A profunda supera nas tipologias 2, 3, 5 e 6, mas fica abaixo nas tipologias 1 e 4 (58,38 contra 63,96 e 72,44 contra 74,17). O artigo afirma que a LSTM supera o SARIMAX em todas as tipologias; essa afirmação vale para a intermediária nesta métrica, e depende da métrica e do cenário nos demais casos.'],
+    steps:2, dwell:5200, html, caps:null};
+}
+
+/* ---------------- 19 · COMPARAÇÃO (base) ---------------- */
+function compareSlide(){
+  const svg = gbarsSVG({x0:60, x1:1150, y0:20, y1:290, vmin:-50, vmax:100, ticks:[-50,0,50,100], groups:TN.map((n,i)=>`Tipo ${i+1} · ${n}`), s:0, labels:true, lfs:11.5,
+    series:MODELS.map((m,i)=>({c:CST[i], vals:m[1].map(q=>q.acc_b)})), dec:1});
+  const html = `${legendBars(MODELS.map((m,i)=>[CST[i], m[0]]))}
+    <div class="chartbox" data-anim style="flex:1 1 auto"><div class="cap">Acurácia percentual por tipologia · cenário base, sem exógenas (Quadros 5, 6 e 7)</div><svg viewBox="0 0 1192 322">${svg}</svg></div>
+    <div class="grid g3" style="gap:10px">
+      <div class="card k-dark" data-s="1" data-fx="up"><h4>Múltiplos picos (2 e 5)</h4><p style="font-size:13.2px">Maior ganho relativo das LSTM; o Tipo 2 continua difícil em todos os modelos.</p></div>
+      <div class="card k-cyan" data-s="1" data-fx="up" data-d="150"><h4>Tipos 3 e 4</h4><p style="font-size:13.2px">SARIMAX é competitivo, mas a LSTM intermediária ainda tem a melhor acurácia (87,15% e 78,30%).</p></div>
+      <div class="card k-green" data-s="1" data-fx="up" data-d="300"><h4>Tipo 6</h4><p style="font-size:13.2px">Maior distância: 40,32% (SARIMAX) contra 60,30% (LSTM 64–32) e 47,54% (profunda).</p></div></div>`;
+  return {sec:SEC4, short:'Comparação por acurácia', title:'Comparação direta dos três modelos',
+    sub:'Mesmas tipologias, mesma janela de teste e mesma informação (cenário base).',
+    note:['Os três modelos lado a lado, no cenário base. A LSTM intermediária, em ciano, tem a maior acurácia em todas as seis tipologias.',
+      'Observações: os maiores ganhos relativos estão nas tipologias de múltiplos picos, 2 e 5; em 3 e 4 o SARIMAX é competitivo, mas a intermediária ainda vence; e o Tipo 6 mostra a maior distância, de 40,32 para 60,30.',
+      'A LSTM profunda, em azul, que o artigo descreve como a melhor solução global, aparece à frente do SARIMAX em quatro tipologias, e atrás dele nas tipologias 1 e 4, nesta métrica e neste cenário.'],
+    steps:2, dwell:5200, html, caps:null};
+}
+
+/* ---------------- 20 · HEATMAP MAE RELATIVO ---------------- */
+function heatSlide(){
+  const base = DATA.q5_sarimax.linhas.map(q=>q.mae_b);
+  const cfg = [['SARIMAX','base',DATA.q5_sarimax.linhas,'b'],['SARIMAX','exóg.',DATA.q5_sarimax.linhas,'e'],['LSTM 64–32','base',DATA.q6_lstm_64_32.linhas,'b'],['LSTM 64–32','exóg.',DATA.q6_lstm_64_32.linhas,'e'],['LSTM 64–32–32','base',DATA.q7_lstm_64_32_32.linhas,'b'],['LSTM 64–32–32','exóg.',DATA.q7_lstm_64_32_32.linhas,'e']];
+  const R = TN.map((_,i)=>cfg.map(([m,sc,Q,k])=>Q[i]['mae_'+k]/base[i]));
+  const col = r => { const t = Math.max(-1, Math.min(1, Math.log2(r)/.9)); return t < 0 ? `rgba(39,141,115,${(-t*.62+.08).toFixed(2)})` : `rgba(201,76,76,${(t*.6+.08).toFixed(2)})`; };
+  let cells = `<div></div>` + cfg.map(([m,sc],j)=>`<div data-s="0" data-fx="up" data-d="${j*60}" style="text-align:center; font-size:11.6px; font-weight:800; color:var(--blue-dark); line-height:1.2">${m}<br><span style="color:${sc==='base'?'var(--gray)':'var(--amber)'}; font-weight:700">${sc}</span></div>`).join('');
+  TN.forEach((n,i)=>{
+    const mn = lowestIdx(R[i]);
+    cells += `<div data-s="0" data-fx="up" data-d="${i*60}" style="display:flex; align-items:center; font-size:13.4px; font-weight:700; color:var(--blue-dark)">Tipo ${i+1} · ${n}</div>`;
+    cfg.forEach((c,j)=>{ cells += `<div data-s="1" data-fx="pop" data-d="${(i*6+j)*38}" style="background:${col(R[i][j])}; border-radius:8px; display:grid; place-items:center; font-size:15px; font-weight:${j===mn?800:600}; ${j===mn?'outline:3px solid #17324D; outline-offset:-3px':''}">${nf(R[i][j],2)}</div>`; });
+  });
+  const html = `<div class="chartbox" data-anim style="flex:1 1 auto"><div class="cap">MAE de cada configuração dividido pelo MAE do SARIMAX base · &lt; 1 (verde): menor erro que o SARIMAX base</div>
+      <div style="display:grid; grid-template-columns:230px repeat(6, 1fr); gap:6px; flex:1 1 auto; margin-top:8px; align-items:stretch">${cells}</div></div>
+    <div class="callout cg" data-s="2" data-fx="up" style="font-size:14px">Contorno escuro = menor MAE da linha entre as seis configurações. Razão calculada a partir dos Quadros 5, 6 e 7; o menor erro nem sempre está no cenário base nem na mesma arquitetura.</div>`;
+  return {sec:SEC4, short:'MAE relativo', title:'Erro absoluto relativo ao SARIMAX base',
+    sub:'Uma escala comum para tipologias com cargas muito diferentes: MAE da configuração ÷ MAE do SARIMAX base.',
+    note:['Como as tipologias têm escalas de carga muito diferentes, dividimos o MAE de cada configuração pelo MAE do SARIMAX sem exógenas na mesma tipologia. Valores abaixo de 1, em verde, indicam erro menor que o do SARIMAX base.',
+      'As células aparecem uma a uma. O contorno marca o menor MAE de cada tipologia. Cálculo próprio, a partir dos valores dos Quadros 5, 6 e 7.',
+      'Duas leituras: nas tipologias 2, 3, 4 e 5 as LSTM atingem erros menores do que o SARIMAX base, com as maiores reduções no Tipo 2 (razão de cerca de 0,64 com a profunda e exógenas). E nas tipologias 1 e 6 o menor erro vem da LSTM profunda com exógenas, enquanto a LSTM profunda sem exógenas tem MAE maior que o SARIMAX no Tipo 1. O padrão depende da tipologia.'],
+    steps:3, dwell:4600, html, caps:null};
+}
+
+/* ---------------- 21 · EFEITO DAS EXÓGENAS ---------------- */
+function exoEffectSlide(){
+  const X0 = 44, Xz = 215, sc = v => v/45*130;
+  const panel = (m, ci, Q) => {
+    const d = Q.map(q=>(q.mae_e - q.mae_b)/q.mae_b*100), nBetter = d.filter(v=>v<0).length;
+    let s = `<text x="${Xz}" y="14" text-anchor="middle" font-size="14" font-weight="800" style="fill:${CST[ci]}">${m}</text>`;
+    [-40,-20,0,20,40].forEach(v=>{ s += `<line class="${v===0?'ax':'gl'}" x1="${Xz+sc(v)}" x2="${Xz+sc(v)}" y1="26" y2="${34+6*50}"/><text class="tk" x="${Xz+sc(v)}" y="${52+6*50}" text-anchor="middle">${v>0?'+':''}${v}%</text>`; });
+    d.forEach((v,i)=>{ const y = 34 + i*50, w = Math.abs(sc(v)), x = v<0 ? Xz - w : Xz;
+      s += `<text class="cat" x="${X0-8}" y="${y+20}" text-anchor="end" style="font-size:13px">Tipo ${i+1}</text>`;
+      s += `<rect x="${x}" y="${y}" width="${Math.max(w,1.5)}" height="30" rx="3" fill="${v<0?'#278D73':'#C94C4C'}" style="transform-origin:${v<0?'right':'left'} center" data-s="${ci}" data-fx="growx" data-d="${i*80}"/>`;
+      s += `<text class="tk" x="${v<0 ? x-5 : x+w+5}" y="${y+20}" text-anchor="${v<0?'end':'start'}" style="font-weight:700; fill:#17324D; font-size:12px" data-s="${ci}" data-d="${300+i*80}">${v>0?'+':''}${nf(v,1)}%</text>`; });
+    s += `<text class="tk" x="${Xz}" y="${76+6*50}" text-anchor="middle" style="font-weight:700; fill:#17324D; font-size:12px" data-s="${ci}" data-d="700">menor MAE com exógenas em ${nBetter} de 6 tipologias</text>`;
+    return `<div class="chartbox" style="flex:1 1 0"><svg viewBox="0 0 420 ${90+6*50}">${s}</svg></div>`;
+  };
+  const html = `<div class="row fill" style="gap:12px; flex:1 1 auto; min-height:0">${MODELS.map((m,i)=>panel(m[0], i, m[1])).join('')}</div>
+    <div class="legrow" data-anim style="gap:18px"><span class="lg"><i class="sw" style="background:#278D73; border-radius:3px"></i>exógenas reduzem o MAE</span><span class="lg"><i class="sw" style="background:#C94C4C; border-radius:3px"></i>exógenas aumentam o MAE</span></div>
+    <div class="callout cr" data-s="3" data-fx="up" style="font-size:14px">O artigo conclui que as exógenas mensais <b>não trazem benefício consistente</b>: o sinal do efeito muda com a tipologia e o modelo, sem padrão estável.</div>`;
+  return {sec:SEC4, short:'Efeito das exógenas', title:'O efeito das variáveis macroeconômicas',
+    sub:'Variação percentual do MAE ao acrescentar exógenas: (MAE com exógenas − MAE base) ÷ MAE base.',
+    note:['Para cada modelo, a variação do MAE ao incluir as exógenas, tipologia por tipologia. Barras vermelhas: o erro aumentou; verdes: o erro diminuiu. O cálculo vem dos Quadros 5, 6 e 7.',
+      'No SARIMAX, o MAE piora em quatro das seis tipologias, a maior piora no Tipo 1, de cerca de 13,6%.',
+      'Nas duas LSTM, o MAE diminui em quatro tipologias e aumenta em duas; a maior melhoria é a da LSTM profunda no Tipo 1, de cerca de menos 37,2%, e a maior piora é no Tipo 3, de cerca de mais 25,1%.',
+      'O artigo resume: as exógenas não trazem benefício consistente, resultado atribuído ao descompasso de frequência entre indicadores mensais e consumo horário. Os quadros mostram efeito misto; a conclusão do artigo é uma leitura global, não um teste estatístico.'],
+    steps:4, dwell:4400, html, caps:null};
+}
+
+/* ---------------- 22 · VENCEDORES (Quadro 8) ---------------- */
+function winnersSlide(){
+  const W = DATA.q8_vencedores;
+  const rows = TN.map((n,i)=>`<tr data-s="${Math.min(i,3)}" data-fx="up" data-d="${(i%2)*120}"><td class="mn">Tipo ${i+1} · ${n}</td><td style="font-weight:800; color:${W.modelo[i]==='LSTM Profunda'?CD:CI}">${W.modelo[i]}</td><td style="font-size:15px; text-align:left; padding-left:12px">${W.obs[i]}</td></tr>`).join('');
+  const html = `<style>.wtab td{height:66px; font-size:16px}</style><table class="cmp wtab" data-anim style="margin-top:2px"><tr><th>Tipologia</th><th style="width:230px">Modelo vencedor</th><th style="width:480px">Observação do artigo</th></tr>${rows}</table>
+    <div class="row" style="gap:12px; flex:0 0 auto; align-items:stretch">
+      <div class="card k-dark" data-s="3" data-fx="up" style="flex:1 1 0"><h4>Placar do Quadro 8</h4><p style="font-size:14px">LSTM profunda em <b>3</b> tipologias (1, 3 e 6) e LSTM intermediária em <b>3</b> (2, 4 e 5). SARIMAX em nenhuma.</p></div>
+      <div class="card k-amber tint" data-s="4" data-fx="up" data-d="150" style="flex:1.2 1 0"><h4>Como ler</h4><p style="font-size:13.4px">O critério do “vencedor” não é descrito no artigo. Nos quadros, o melhor modelo muda com a métrica (MAE, RMSE, acurácia) e com o cenário (base ou exógenas).</p></div></div>`;
+  return {sec:SEC4, short:'Modelo vencedor', title:'Modelo vencedor por tipologia',
+    sub:'Quadro 8 do artigo: nenhuma tipologia é vencida pelo SARIMAX.',
+    note:['O Quadro 8 resume o vencedor em cada tipologia. A LSTM profunda vence nos Tipos 1, 3 e 6; a LSTM intermediária, nos Tipos 2, 4 e 5. O SARIMAX não vence em nenhuma.',
+      'Os comentários do artigo: a profunda captura melhor tendência e variação intradia no Tipo 1; a intermediária tem melhor sensibilidade a múltiplos picos no Tipo 2, e o SARIMAX falha em modelar a amplitude no Tipo 5.',
+      'Cuidado de leitura: o artigo não detalha o critério do vencedor. Em nossos cálculos sobre os quadros, o menor MAE de cada tipologia nem sempre coincide com o vencedor indicado, porque o resultado depende da métrica e do cenário. Vale deixar esse critério explícito em trabalhos futuros.',
+      'Em síntese: a conclusão robusta é que as LSTM, em alguma configuração, atingem os melhores resultados em todas as tipologias, e que o SARIMAX só é competitivo onde a carga é estável.'],
+    steps:5, dwell:3600, html, caps:null};
+}
+
+/* ---------------- 23 · DISCUSSÃO ---------------- */
+function discussSlide(){
+  const D = [['Estrutura não linear', 'LSTM supera o SARIMAX sobretudo com picos múltiplos; tipologias 2, 3 e 5 exigem modelos não lineares.', 'dark'],
+    ['Reconstrução pela amplitude', 'Funciona bem com a LSTM, mas não com o SARIMAX, que suaviza demais a carga e perde sensibilidade a oscilações.', 'cyan'],
+    ['Exógenas mensais', 'Não são adequadas à granularidade horária e causam ruído adicional: a frequência da exógena é o fator determinante.', 'red'],
+    ['Séries mais estáveis', 'Nas tipologias 1 e 6 a LSTM ainda supera o SARIMAX na acurácia, com a intermediária.', 'green']];
+  const html = `<div class="grid g2" style="gap:12px; flex:1 1 auto">${D.map(([h,t,k],i)=>`<div class="card k-${k}" data-s="${i<2?0:1}" data-fx="up" data-d="${(i%2)*150}" style="justify-content:center"><h4>${h}</h4><p style="font-size:16px; line-height:1.5">${t}</p></div>`).join('')}</div>
+    <div class="concl" data-s="2" data-fx="up" style="font-size:15.5px">Abordagens univariadas de aprendizado profundo são mais apropriadas quando a única exógena disponível é de baixa frequência.</div>`;
+  return {sec:SEC5, short:'Discussão', title:'Discussão dos resultados',
+    sub:'O que os resultados indicam sobre modelos e sobre informação exógena.',
+    note:['Primeiro, estrutura: os resultados indicam que as LSTM têm vantagem principalmente quando há múltiplos picos intradiários. O artigo aponta que as tipologias 2, 3 e 5 exigem modelos não lineares.',
+      'Segundo, a reconstrução pela amplitude: ela funciona bem quando a amplitude é prevista pela LSTM, mas o SARIMAX suaviza demais.',
+      'Terceiro, exógenas: a frequência é o fator determinante. Indicadores mensais, mesmo relevantes em contextos agregados, não contribuem para a previsão intradiária, e podem acrescentar ruído.',
+      'Quarto, mesmo nas séries mais estáveis, as LSTM mantêm vantagem em acurácia. A implicação prática é preferir abordagens univariadas de aprendizado profundo quando a única exógena é de baixa frequência.'],
+    steps:3, dwell:4400, html, caps:null};
+}
+
+/* ---------------- 24 · LIMITES E TRABALHOS FUTUROS ---------------- */
+function limitSlide(){
+  const L = [['Um ano de dados', 'A base cobre um único ano; não se avalia estabilidade entre anos.'],
+    ['Teste em janela calma', 'A janela de 30 dias de menor volatilidade favorece regimes estáveis e não testa choques.'],
+    ['Sem teste de significância', 'O artigo compara quadros de métricas, sem intervalos de confiança ou testes entre modelos.'],
+    ['Exógenas só mensais', 'A conclusão vale para indicadores de baixa frequência, não para exógenas horárias.']];
+  const F = ['Exógenas de alta granularidade: clima horário e indicadores operacionais', 'Arquiteturas avançadas: TCN, TFT e modelos híbridos', 'Robustez de sistemas preditivos para infraestrutura sustentável (ODS 11)'];
+  const html = `<div class="row fill" style="gap:14px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="fillcol" style="gap:10px"><div class="heading" data-anim>Limites de leitura</div>
+      ${L.map(([h,t],i)=>`<div class="card k-red tint" data-s="0" data-fx="up" data-d="${i*120}" style="padding:11px 16px 11px 19px; flex:1 1 0; justify-content:center"><h4 style="margin-bottom:4px">${h}</h4><p style="font-size:15px">${t}</p></div>`).join('')}</div>
+    <div class="fillcol" style="gap:10px"><div class="heading" data-anim>Trabalhos futuros (artigo)</div>
+      ${F.map((t,i)=>`<div class="card k-green tint" data-s="1" data-fx="up" data-d="${i*140}" style="flex-direction:row; align-items:center; justify-content:flex-start; gap:12px; padding:14px 16px 14px 19px; flex:1 1 0"><b style="color:var(--green); font-size:22px">${i+1}</b><p style="font-size:14.6px">${t}</p></div>`).join('')}</div></div>`;
+  return {sec:SEC5, short:'Limites e futuro', title:'Limites de leitura e próximos passos',
+    sub:'O que os resultados não permitem concluir e como o artigo propõe avançar.',
+    note:['Quatro limites de leitura. A base é de um único ano. A janela de teste é a de menor volatilidade, o que favorece regimes calmos. O artigo compara quadros de métricas sem testes de significância ou intervalos de confiança. E a conclusão sobre exógenas vale para indicadores mensais.',
+      'Os trabalhos futuros indicados pelo artigo: exógenas de alta granularidade, como clima horário e indicadores operacionais; arquiteturas como TCN, TFT e modelos híbridos; e a contribuição para sistemas preditivos mais robustos, alinhados ao ODS 11.'],
+    steps:2, dwell:5200, html, caps:null};
+}
+
+/* ---------------- 25 · CONCLUSÃO ---------------- */
+function conclSlide(){
+  const html = `<div class="row fill" style="gap:16px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="rec-b" style="flex:1.5 1 0; display:flex; flex-direction:column; justify-content:center"><div class="big">COTB</div>
+      <h3 data-s="0" data-fx="up" style="font-size:24px; line-height:1.3; margin-bottom:22px">Para o consumo industrial horário, a LSTM segue melhor a carga que o SARIMAX; as exógenas mensais não resolvem.</h3>
+      <ul><li data-s="1" data-fx="up">O SARIMAX só é competitivo em tipologias estáveis; falha em picos múltiplos.</li>
+        <li data-s="2" data-fx="up">As LSTM atingem os melhores resultados em todas as tipologias, em alguma configuração.</li>
+        <li data-s="3" data-fx="up">SELIC, câmbio e demais séries mensais não trazem ganho consistente: o descompasso de frequência pesa.</li></ul></div>
+    <div class="fillcol" style="flex:1 1 0; gap:10px">
+      <div class="card k-dark" data-s="1" data-fx="up"><div class="big"><span class="counter" data-to="6" data-dec="0">6</span></div><p>tipologias por K-Means</p></div>
+      <div class="card k-cyan" data-s="2" data-fx="up"><div class="big"><span class="counter" data-to="3" data-dec="0">3</span></div><p>modelos: SARIMAX e duas LSTM</p></div>
+      <div class="card k-green" data-s="3" data-fx="up"><div class="big"><span class="counter" data-to="36" data-dec="0">36</span></div><p>séries de previsão avaliadas (modelo × cenário × tipologia)</p></div></div></div>`;
+  return {sec:SEC5, short:'Conclusão', title:'Conclusão',
+    sub:'Evidência de apoio ao uso de aprendizado de máquina na previsão de demanda industrial.',
+    note:['Em uma frase: para o consumo industrial horário, a LSTM acompanha melhor a carga que o SARIMAX, e as exógenas macroeconômicas mensais não resolvem o problema.',
+      'O SARIMAX é competitivo apenas onde a carga é estável. As LSTM obtêm os melhores resultados em todas as tipologias, em alguma configuração, com a arquitetura profunda como melhor solução global segundo o artigo.',
+      'As exógenas mensais não trazem ganho consistente por causa do descompasso de frequência; o caminho é usar exógenas de alta granularidade e arquiteturas mais avançadas.',
+      'Obrigado. Perguntas?'],
+    steps:4, dwell:4600, html, caps:null};
+}
+
+/* ---------------- 26 · REFERÊNCIAS ---------------- */
+function refsSlide(){
+  const refs = [
+    ['BOX, G. E. P.; JENKINS, G. M. ', 'Time series analysis: forecasting and control', '. San Francisco: Holden-Day, 1970.'],
+    ['HOCHREITER, S.; SCHMIDHUBER, J. Long short-term memory. ', 'Neural Computation', ', v. 9, n. 8, p. 1735–1780, 1997.'],
+    ['MACQUEEN, J. Some methods for classification and analysis of multivariate observations. In: ', 'Proc. 5th Berkeley Symp. on Math. Statistics and Probability', ', p. 281–297, 1967.'],
+    ['GASPARIN, H. L. et al. Deep learning for time series forecasting: the electric load case. ', 'Applied Energy', ', v. 301, 2022.'],
+    ['LARA-BENÍTEZ, M.; CARRANZA-GARCÍA, J.; PÉREZ, A. R. Temporal convolutional networks applied to energy-related time series forecasting. ', 'Applied Energy', ', v. 261, 2020.'],
+    ['HONG, T.; FAN, S. Probabilistic electric load forecasting: a review. ', 'IEEE Transactions on Smart Grid', ', v. 7, n. 5, p. 2434–2455, 2016.'],
+    ['LIM, B. et al. Temporal fusion transformers for interpretable multi-horizon time-series forecasting. ', 'NeurIPS', ', 2021.'],
+    ['ORESHKIN, B. N. et al. N-BEATS: neural basis expansion analysis for interpretable time series forecasting. ', 'ICLR', ', 2020.'],
+    ['WU, J. et al. Spatial–temporal short-term load forecasting framework via K-shape time series clustering method and graph convolutional networks. ', 'Applied Energy', ', v. 318, 2022.'],
+    ['GROEHS, G. A.; TEIVE, R. C. G. Electricity load forecasting: a systematic literature mapping. ', 'SEPOC', ', 2025.']];
+  const html = `<div class="refs" style="gap:6px">${refs.map((r,i)=>`<div class="ref" data-anim style="font-size:13.4px; padding-bottom:6px"><span class="rn">${i+1}</span><span>${r[0]}<b>${r[1]}</b>${r[2]}</span></div>`).join('')}</div>
+    <div style="font-size:12.5px; color:var(--gray)" data-anim>Seleção das referências do artigo. Números e quadros: GROEHS, G. A.; TEIVE, R. C. G. Previsão de carga elétrica de curto prazo considerando métodos estatísticos tradicionais e de aprendizado profundo. COTB 2026.</div>`;
+  return {sec:SEC5, short:'Referências', title:'Referências principais', sub:'Seleção das fontes citadas no artigo e nesta apresentação.', note:'Referências principais em formato ABNT simplificado, extraídas da lista do artigo.', html};
+}
+
+SLIDES = [coverSlide(), motivSlide(), gapSlide(), pipelineSlide(), dataSlide(), typologySlide(), exoSlide(), corrSlide(), windowSlide(), reconSlide(),
+  sarimaxSlide(), aicSlide(), lstmArchSlide(), lstmCellSlide(), designSlide(), metricsSlide(), sarimaxResSlide(), lstmResSlide(), compareSlide(),
+  heatSlide(), exoEffectSlide(), winnersSlide(), discussSlide(), limitSlide(), conclSlide(), refsSlide()];
+})();
+
+boot();
+if (/[?&]play/.test(location.search)) setTimeout(playSlide, 400);
+const cpEl = document.getElementById('coverPulse'); if (cpEl) cpEl.style.setProperty('--len', Math.ceil(cpEl.getTotalLength()) + 2);
+
+/* autoteste: ?selftest percorre todos os slides e passos, relatando erros e estouros de layout */
+if (/[?&]selftest/.test(location.search)){
+  (async () => {
+    const out = [];
+    window.addEventListener('error', e => out.push('ERRO ' + e.message));
+    for (let i = 0; i < SLIDES.length; i++){
+      try{ activate(i, 1, 0); }catch(e){ out.push(`slide ${i+1}: ${e.message}`); continue; }
+      const sl = slideEl(i), n = SLIDES[i].steps || 1;
+      for (let k = 0; k < n; k++){
+        try{ if (SLIDES[i].steps) applyStep(i, k, true); }catch(e){ out.push(`slide ${i+1} passo ${k}: ${e.message}`); }
+        const b = sl.querySelector('.body');
+        if (b && b.scrollHeight > b.clientHeight + 2) out.push(`slide ${i+1} passo ${k}: corpo estoura ${b.scrollHeight - b.clientHeight}px`);
+        sl.querySelectorAll('.card,.callout,.capbar,.concl,.rec-b,.rec-s,.fam').forEach(c=>{ if (c.scrollHeight > c.clientHeight + 2 && getComputedStyle(c).visibility !== 'hidden') out.push(`slide ${i+1} passo ${k}: ${c.className.split(' ')[0]} corta texto (${c.scrollHeight}>${c.clientHeight})`); });
+      }
+    }
+    document.body.insertAdjacentHTML('beforeend', '<pre id="selftest" style="position:fixed;left:0;top:0;background:#fff;color:#000;z-index:999;font-size:12px">' + (out.join('\n') || 'SEM ERROS') + '\nDONE</pre>');
+  })();
+}
+
+</script>
+</body>
+</html>

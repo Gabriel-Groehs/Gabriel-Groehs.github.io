@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapeamento sistemático · SEPOC 2025</title>
+<style>
+
+:root{
+  --blue:#005CA9; --blue-dark:#163E64; --blue-deep:#012739; --blue-mid:#2F7FBF;
+  --cyan:#39A9DB; --pale:#EAF3F9; --pale2:#F5F9FC;
+  --ink:#17324D; --gray:#5D7081; --line:#D6E0E8; --line-soft:#E7EEF4;
+  --red:#C94C4C; --green:#278D73; --amber:#B4690E;
+  --paper:#FFFFFF;
+  /* paleta dos métodos */
+  --k-train:#8EC3EC; --k-val:#F0A81C; --k-test:#D04545; --k-ok:#278D73; --k-un:#DADDE1;
+  --stage-w:1280px; --stage-h:720px;
+  --ff:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Mono",ui-monospace,Consolas,monospace;
+  --ease:cubic-bezier(.22,.72,.24,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0; background:#0A1A28; color:var(--ink); font-family:var(--ff); overflow:hidden; -webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+
+#viewport{position:fixed; inset:0; overflow:hidden; width:100vw; height:100vh; width:100dvw; height:100dvh;
+  background:radial-gradient(120% 120% at 50% 0%, #123049 0%, #0A1A28 60%, #06121D 100%);
+  overscroll-behavior:none; touch-action:pan-y}
+#stage{position:absolute; left:0; top:0; width:var(--stage-w); height:var(--stage-h); background:var(--paper);
+  overflow:hidden; transform-origin:0 0; will-change:transform;
+  box-shadow:0 24px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06); border-radius:6px}
+.slide{position:absolute; inset:0; padding:34px 44px 56px; opacity:0; visibility:hidden;
+  transition:opacity .34s var(--ease); background:var(--paper); display:flex; flex-direction:column}
+.slide.active{opacity:1; visibility:visible; z-index:2}
+.slide.leaving{opacity:0; z-index:1}
+.slide::before{content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+  background-image:linear-gradient(var(--line-soft) 1px, transparent 1px),linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+  background-size:40px 40px; -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 82%,transparent 100%);
+          mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 82%,transparent 100%)}
+.slide>*{position:relative; z-index:1}
+.slide>.ctl{position:absolute}
+
+.eyebrow{font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--blue);
+  display:flex; align-items:center; gap:9px; margin-bottom:7px}
+.eyebrow::before{content:""; width:22px; height:2px; background:var(--cyan); border-radius:2px}
+h1.title{font-size:33px; line-height:1.12; font-weight:700; color:var(--blue-dark); margin:0 0 5px; max-width:900px}
+p.subtitle{font-size:15.3px; color:var(--gray); margin:0 0 14px; max-width:1020px; line-height:1.48}
+.head{flex:0 0 auto}
+.body{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:12px}
+.footer{position:absolute; left:44px; right:44px; bottom:16px; height:22px; display:flex; align-items:center;
+  justify-content:space-between; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:#93A5B4; z-index:3}
+.footer .sec{font-weight:600; color:var(--gray)}
+.footer .brand{display:flex; align-items:center; gap:8px}
+.footer img.logo{height:17px; width:auto; opacity:.92}
+.rail{position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--line-soft); z-index:4}
+.rail>i{display:block; height:100%; background:linear-gradient(90deg,var(--blue),var(--cyan)); width:0; transition:width .4s var(--ease)}
+
+/* ---------- blocos (iguais à referência) ---------- */
+.grid{display:grid; gap:12px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)} .g5{grid-template-columns:repeat(5,1fr)}
+.row{display:flex; gap:12px} .row.fill>*{flex:1 1 0; min-width:0}
+.fillcol{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:12px}
+.card{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:15px 17px 16px 19px; position:relative;
+  overflow:hidden; box-shadow:0 1px 2px rgba(22,62,100,.04); display:flex; flex-direction:column; justify-content:center;
+  transition:transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s var(--ease)}
+.card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--blue);
+  transform:scaleY(0); transform-origin:top; transition:transform .5s var(--ease) .12s}
+.slide.active .card::before{transform:scaleY(1)}
+.card:hover{transform:translateY(-3px); box-shadow:0 10px 26px rgba(22,62,100,.13); border-color:#C3D6E5}
+.card h4{margin:0 0 8px; font-size:11px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--blue)}
+.card p{margin:0; font-size:14px; line-height:1.5; color:var(--ink)}
+.card .big{font-size:34px; font-weight:700; color:var(--blue-dark); line-height:1; margin:2px 0 7px; font-variant-numeric:tabular-nums}
+.card.k-dark::before{background:var(--blue-dark)} .card.k-dark h4{color:var(--blue-dark)}
+.card.k-cyan::before{background:var(--cyan)} .card.k-cyan h4{color:#1E88AF}
+.card.k-green::before{background:var(--green)} .card.k-green h4{color:var(--green)}
+.card.k-red::before{background:var(--red)} .card.k-red h4{color:var(--red)}
+.card.k-amber::before{background:var(--amber)} .card.k-amber h4{color:var(--amber)}
+.card.tint{background:var(--pale2)}
+.heading{font-size:11.4px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--blue-dark); margin:2px 0 9px}
+.badge{display:inline-flex; align-items:center; gap:6px; background:var(--pale); color:var(--blue-dark); border:1px solid #CFE2EF;
+  border-radius:999px; padding:5px 12px; font-size:11.4px; font-weight:600}
+
+/* fluxo (flow-step) da referência */
+.flow{display:flex; align-items:stretch; gap:0; width:100%}
+.flow-step{flex:1 1 0; min-width:0; position:relative; border-radius:12px; padding:14px 14px 14px;
+  background:linear-gradient(180deg,#fff,var(--pale2)); border:1px solid var(--line); display:flex; flex-direction:column; gap:4px;
+  transition:transform .3s var(--ease), box-shadow .3s var(--ease)}
+.flow-step:hover{transform:translateY(-4px); box-shadow:0 12px 26px rgba(22,62,100,.15); z-index:3}
+.flow-step .n{position:absolute; top:-9px; left:11px; width:19px; height:19px; border-radius:50%; background:var(--accent,var(--blue));
+  color:#fff; font-size:10.5px; font-weight:700; display:grid; place-items:center; box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.flow-step .t{font-size:12.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--accent,var(--blue)); margin-top:4px}
+.flow-step .d{font-size:12.5px; color:var(--gray); line-height:1.42}
+.flow-step::after{content:""; position:absolute; left:0; right:0; bottom:0; height:3px; border-radius:0 0 9px 9px;
+  background:var(--accent,var(--blue)); transform:scaleX(0); transform-origin:left; transition:transform .55s var(--ease)}
+.slide.active .flow-step::after{transform:scaleX(1)}
+.flow-arrow{flex:0 0 26px; display:grid; place-items:center; color:#9FB6C7}
+.flow-arrow svg{width:24px; height:14px; overflow:visible}
+.flow-arrow path{stroke:currentColor; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-dasharray:30; stroke-dashoffset:30; transition:stroke-dashoffset .5s var(--ease)}
+.slide.active .flow-arrow path{stroke-dashoffset:0}
+.flow-arrow .head{fill:currentColor; opacity:0; transition:opacity .3s ease .35s}
+.slide.active .flow-arrow .head{opacity:1}
+
+/* fluxograma interativo (iflow) da referência */
+.iflow{display:flex; flex-direction:column; gap:10px; flex:1 1 auto; min-height:0}
+.iflow-track{display:flex; align-items:stretch; gap:0}
+.iflow-step{flex:1 1 0; min-width:0; position:relative; border-radius:10px; padding:12px 13px 13px; cursor:pointer;
+  background:linear-gradient(180deg,#fff,var(--pale2)); border:1px solid var(--line); text-align:left; display:flex; flex-direction:column; gap:3px; color:inherit;
+  transition:transform .3s var(--ease), box-shadow .3s var(--ease), border-color .25s ease, background .25s ease}
+.iflow-step .n{position:absolute; top:-9px; left:11px; width:20px; height:20px; border-radius:50%; background:var(--accent); color:#fff;
+  font-size:10.5px; font-weight:700; display:grid; place-items:center; box-shadow:0 2px 6px rgba(0,0,0,.2); transition:transform .3s var(--ease)}
+.iflow-step .t{font-size:12.4px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--accent); margin-top:5px}
+.iflow-step .d{font-size:12.4px; color:var(--gray); line-height:1.38}
+.iflow-step::after{content:""; position:absolute; left:0; right:0; bottom:0; height:3px; border-radius:0 0 9px 9px; background:var(--accent);
+  transform:scaleX(0); transform-origin:left; transition:transform .5s var(--ease)}
+.slide.active .iflow-step::after{transform:scaleX(1)}
+.iflow-step:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(22,62,100,.14)}
+.iflow-step.on{background:#fff; border-color:var(--accent); box-shadow:0 10px 30px rgba(22,62,100,.18), 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); transform:translateY(-4px)}
+.iflow-step.on .n{transform:scale(1.18)}
+.iflow-step.dim .t{color:var(--blue-dark)}
+.iflow-step.dim .n{background:#8FA6B6}
+.iflow-arrow{flex:0 0 24px; display:grid; place-items:center; color:#A8BDCD}
+.iflow-arrow svg{width:22px; height:14px}
+.iflow-arrow path{stroke:currentColor; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-dasharray:30; stroke-dashoffset:30; transition:stroke-dashoffset .5s var(--ease)}
+.slide.active .iflow-arrow path{stroke-dashoffset:0}
+.iflow-arrow polygon{fill:currentColor; opacity:0; transition:opacity .3s ease .35s}
+.slide.active .iflow-arrow polygon{opacity:1}
+.iflow-panel{flex:1 1 auto; min-height:0; max-height:190px; border-radius:10px; border:1px solid var(--line); background:linear-gradient(180deg,var(--pale2),#fff);
+  padding:13px 18px; position:relative; overflow:hidden; display:flex; flex-direction:column; gap:8px; justify-content:center}
+.iflow-panel::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--accent,var(--blue))}
+.pdots{position:absolute; right:14px; bottom:11px; display:flex; gap:5px; align-items:center}
+.pdots i{width:6px; height:6px; border-radius:50%; background:var(--line); display:block; transition:all .3s var(--ease)}
+.pdots i.on{background:var(--accent,var(--blue)); width:18px; border-radius:3px}
+.pdots span{font-size:10px; color:#93A5B4; margin-right:4px; letter-spacing:.08em}
+.iflow-panel .ph{font-size:11.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--accent,var(--blue))}
+.iflow-panel .pb{font-size:16px; line-height:1.5; color:var(--ink); max-width:1050px}
+.iflow-panel .pn{font-size:12px; color:var(--gray); font-style:italic}
+.iflow-panel>*{animation:panelIn .34s var(--ease) both}
+@keyframes panelIn{from{opacity:0; transform:translateY(7px)} to{opacity:1; transform:none}}
+.iflow-bar{display:flex; align-items:center; gap:9px}
+.play{background:var(--pale); border:1px solid #CFE2EF; color:var(--blue-dark); border-radius:999px; padding:5px 13px; font-size:11.5px;
+  font-weight:600; cursor:pointer; transition:all .2s ease; white-space:nowrap}
+.play:hover{background:var(--blue); color:#fff; border-color:var(--blue)}
+.iflow-bar .hint{font-size:11px; color:#93A5B4}
+
+/* tooltips */
+.i{width:15px; height:15px; border-radius:50%; border:1px solid #B9CBD9; background:#fff; color:#8FA6B6; font-size:9.5px; font-weight:700;
+  line-height:1; cursor:help; padding:0; display:inline-grid; place-items:center; opacity:.42; transition:all .2s ease; vertical-align:middle; margin-left:5px}
+.i:hover,.i:focus-visible{opacity:1; background:var(--blue); color:#fff; border-color:var(--blue); outline:none}
+#tip{position:fixed; z-index:120; max-width:330px; background:rgba(10,26,40,.96); color:#EAF3F9; font-size:11.8px; line-height:1.5;
+  padding:9px 12px; border-radius:8px; pointer-events:none; opacity:0; transform:translateY(4px); transition:opacity .16s ease, transform .16s ease;
+  box-shadow:0 12px 34px rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.1)}
+#tip.on{opacity:1; transform:translateY(0)}
+
+/* ---------- animações de entrada (data-anim, como na referência) ---------- */
+[data-anim]{opacity:0; transform:translateY(14px); transition:opacity .5s var(--ease), transform .5s var(--ease)}
+[data-anim="left"]{transform:translateX(-18px)}
+[data-anim="right"]{transform:translateX(18px)}
+[data-anim="scale"]{transform:scale(.94)}
+[data-anim="fade"]{transform:none}
+.slide.active [data-anim]{opacity:1; transform:none}
+.slide.settled [data-anim]{opacity:1 !important; transform:none !important; transition:none !important}
+.slide.settled .card::before,.slide.settled .flow-step::after,.slide.settled .iflow-step::after{transform:scaleX(1) scaleY(1) !important}
+
+/* ---------- revelação por passos (data-s / data-e / data-fx / data-d) ---------- */
+[data-s]{opacity:0; transition:opacity .5s var(--ease), transform .6s var(--ease), stroke-dashoffset 1s var(--ease)}
+[data-s][data-fx="up"]{transform:translateY(12px)}
+[data-s][data-fx="pop"]{transform:scale(.55); transform-box:fill-box; transform-origin:center}
+[data-s][data-fx="growx"]{opacity:1; transform:scaleX(0); transform-box:fill-box; transform-origin:left center}
+[data-s][data-fx="growy"]{opacity:1; transform:scaleY(0); transform-box:fill-box; transform-origin:center bottom}
+[data-s][data-fx="draw"]{opacity:1; stroke-dasharray:var(--len,1000); stroke-dashoffset:var(--len,1000)}
+[data-s].in{opacity:1}
+[data-s][data-fx].in{opacity:1; transform:none; stroke-dashoffset:0}
+[data-s][data-fx="draw"]:not(.in){marker-end:none}
+.noanim,.noanim *{transition:none !important}
+
+/* ---------- controles do slide ---------- */
+.ctl{right:44px; top:48px; z-index:6; display:flex; align-items:center; gap:11px}
+.ctl .dots{display:flex; gap:5px; align-items:center}
+.ctl .dots i{width:8px; height:8px; border-radius:50%; background:var(--line); transition:all .3s var(--ease)}
+.ctl .dots i.done{background:#9FC4DD}
+.ctl .dots i.on{background:var(--blue); width:22px; border-radius:4px}
+.ctl .stxt{font-size:11px; color:var(--gray); letter-spacing:.06em; font-variant-numeric:tabular-nums; min-width:62px; text-align:right}
+
+/* ---------- figuras ---------- */
+.figbox{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px}
+.legrow{display:flex; align-items:center; gap:16px; flex:0 0 auto; min-height:22px}
+.leg{display:flex; gap:18px; flex-wrap:wrap}
+.lg{display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:600; color:var(--ink)}
+.sw{width:15px; height:15px; border-radius:4px; display:inline-block; border:1px solid rgba(0,0,0,.12); flex:0 0 auto}
+.sw.k-train{background:var(--k-train)} .sw.k-val{background:var(--k-val)} .sw.k-test{background:var(--k-test)}
+.sw.k-ok{background:var(--k-ok)} .sw.k-un{background:var(--k-un)}
+svg.fig{width:100%; height:auto; display:block; flex:0 0 auto; overflow:visible}
+svg.fig{fill:var(--ink)}
+svg.fig text{font-family:var(--ff)}
+svg.fig .rl{font-size:13px; font-weight:600; fill:var(--gray)}
+svg.fig .yr{font-size:13px; font-weight:700; fill:var(--blue)}
+.mp rect{fill:var(--pale); transition:fill .5s ease}
+.mp text{fill:var(--gray); font-weight:600; font-size:12px; transition:fill .5s ease}
+.mp.ok rect{fill:#CFEBE1} .mp.ok text{fill:var(--green); font-weight:800}
+.slide.active .mp{animation:pillIn .5s var(--ease) both; animation-delay:calc(var(--i)*40ms)}
+@keyframes pillIn{from{opacity:0; transform:translateY(-8px)}to{opacity:1; transform:none}}
+
+.seg rect{stroke:#fff; stroke-width:1.5; transition:fill .6s ease}
+.seg.k-train rect{fill:var(--k-train)} .seg.k-val rect{fill:var(--k-val)} .seg.k-test rect{fill:var(--k-test)}
+.seg.k-ok rect{fill:var(--k-ok)} .seg.k-un rect{fill:var(--k-un)}
+.seg.k-hl rect{fill:rgba(39,141,115,.18); stroke:var(--green); stroke-width:2; stroke-dasharray:5 3}
+.seg.k-win rect{fill:none; stroke:var(--blue-dark); stroke-width:2.6}
+.seg.k-lens rect{fill:rgba(240,168,28,.22); stroke:var(--k-val); stroke-width:2; stroke-dasharray:5 3}
+.seg text{font-size:12.5px; font-weight:700; text-anchor:middle; dominant-baseline:central; pointer-events:none; transition:opacity .25s}
+.seg.k-train text,.seg.k-val text,.seg.k-un text{fill:var(--ink)}
+.seg.k-test text,.seg.k-ok text{fill:#fff}
+.seg.k-hl text{fill:#0F5E4A}
+.seg.pulse rect{animation:segPulse 1.1s ease-in-out infinite}
+@keyframes segPulse{0%,100%{stroke:#fff; stroke-width:1.5; fill:#DADDE1} 50%{stroke:var(--red); stroke-width:3.2; fill:#F2D2D2}}
+
+.note-txt{font-size:13.5px; font-weight:600}
+.warn .dash{fill:rgba(201,76,76,.05); stroke:var(--red); stroke-width:1.8; stroke-dasharray:6 4}
+.warn .arr{stroke:var(--red); stroke-width:3; fill:none; stroke-linecap:round}
+.warn .arrbg{stroke:#fff; stroke-width:6; fill:none; stroke-linecap:round}
+.warn.in .blk{animation:blinkR .9s ease-in-out infinite}
+.warn.in .dash{animation:blinkD .9s ease-in-out infinite}
+@keyframes blinkR{0%,100%{opacity:1} 50%{opacity:.18}}
+@keyframes blinkD{0%,100%{opacity:1} 50%{opacity:.25}}
+.pill-warn rect{fill:#FBEDED; stroke:var(--red); stroke-width:1.6}
+.pill-warn text{fill:var(--red); font-weight:800; font-size:14px}
+.pill-warn.in{animation:popPulse 1.4s ease-in-out infinite}
+@keyframes popPulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.035)}}
+.pill-warn{transform-box:fill-box; transform-origin:center}
+
+.hlspan{fill:rgba(240,168,28,.35); stroke:var(--k-val); stroke-width:2}
+.band{fill:rgba(240,168,28,.16); stroke:var(--k-val); stroke-width:1.6; stroke-dasharray:5 4}
+.refr{fill:var(--k-un)}
+.refc{fill:none; stroke:#8894A0; stroke-width:1.2}
+.lensc{fill:rgba(255,255,255,.55); stroke:var(--blue-dark); stroke-width:4}
+.lensh{stroke:var(--blue-dark); stroke-width:7; stroke-linecap:round}
+
+/* dado / dice / contador */
+.dice rect{fill:#fff; stroke:var(--blue-dark); stroke-width:2.2}
+.dice circle{fill:var(--blue-dark)}
+.dice.roll{animation:roll 1.6s var(--ease)}
+@keyframes roll{0%{transform:rotate(0) scale(1)} 25%{transform:rotate(200deg) scale(1.18)} 55%{transform:rotate(430deg) scale(.95)} 100%{transform:rotate(720deg) scale(1)}}
+.dice{transform-box:fill-box; transform-origin:center}
+
+/* legenda (caption) e quadro */
+.capzone{display:grid; flex:0 0 auto; min-height:118px; align-items:stretch}
+.capzone>*{grid-area:1/1}
+.capbar{display:flex; align-items:center; gap:18px; background:var(--pale2); border:1px solid var(--line); border-radius:12px;
+  padding:12px 24px 12px 22px; position:relative; overflow:hidden; align-self:center}
+.capbar::before{content:""; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--blue)}
+.capnum{flex:0 0 auto; width:46px; height:46px; border-radius:50%; background:var(--blue); color:#fff; font-size:22px; font-weight:700; display:grid; place-items:center;
+  box-shadow:0 4px 12px rgba(0,92,169,.28)}
+.captext{font-size:19px; line-height:1.4; color:var(--blue-dark); font-weight:500}
+.captext b{font-weight:700}
+.capbar.swap .captext,.capbar.swap .capnum{animation:panelIn .42s var(--ease) both}
+.quadro{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; align-self:stretch}
+.quadro .card{padding:12px 14px 12px 17px; justify-content:flex-start}
+.quadro .card h4{font-size:11px; margin-bottom:6px}
+.quadro .card p,.quadro .card li{font-size:13.2px; line-height:1.42; color:var(--ink); margin:0}
+.quadro .card ul{margin:0; padding-left:15px; display:flex; flex-direction:column; gap:3px}
+.quadro .card.qref p{font-size:12.6px; color:var(--gray)}
+
+/* mapa dos métodos */
+.fam{border-radius:14px; border:1.5px solid; padding:14px 20px 14px; position:relative; display:flex; flex-direction:column; gap:6px; transition:box-shadow .5s var(--ease), transform .5s var(--ease)}
+.fam.f1{border-color:rgba(0,92,169,.5); background:rgba(0,92,169,.035)}
+.fam.f2{border-color:rgba(201,76,76,.5); background:rgba(201,76,76,.035)}
+.fam h3{margin:0; font-size:23px; font-weight:700}
+.fam.f1 h3{color:var(--blue)} .fam.f2 h3{color:var(--red)}
+.fam .fs{font-size:14px; color:var(--gray); margin-bottom:8px}
+.fam.glow{box-shadow:0 0 0 3px rgba(0,92,169,.18), 0 14px 34px rgba(0,92,169,.16)}
+.mrow{display:flex; align-items:center; gap:14px; padding:4px 0; border-top:1px dashed rgba(93,112,129,.28)}
+.mrow .let{flex:0 0 32px; width:32px; height:32px; border-radius:50%; color:#fff; font-size:15px; font-weight:700; display:grid; place-items:center}
+.f1 .let{background:var(--blue)} .f2 .let{background:var(--red)}
+.mrow .nm{flex:1 1 auto; font-size:16.5px; font-weight:600; color:var(--ink)}
+svg.mini{flex:0 0 150px; width:150px; height:auto}
+.mk-ok{fill:var(--k-ok)} .mk-train{fill:var(--k-train)} .mk-test{fill:var(--k-test)} .mk-un{fill:var(--k-un)} .mk-val{fill:var(--k-val)}
+.verdict{font-size:22px; font-weight:700; color:var(--blue-dark); line-height:1.35; margin-top:auto}
+
+/* tabela comparativa */
+table.cmp{width:100%; border-collapse:separate; border-spacing:0; font-size:15px; table-layout:fixed}
+table.cmp th{background:var(--blue); color:#fff; font-size:12.5px; letter-spacing:.07em; text-transform:uppercase; font-weight:700; padding:9px 8px; text-align:center; line-height:1.25}
+table.cmp th:first-child{text-align:left; border-radius:10px 0 0 0; padding-left:16px; width:230px}
+table.cmp th:last-child{border-radius:0 10px 0 0}
+table.cmp td{padding:0; text-align:center; border-bottom:1px solid var(--line-soft); height:37px; position:relative}
+table.cmp td.mn{text-align:left; padding-left:16px; font-weight:700; color:var(--blue-dark); background:var(--pale2); font-size:14.5px}
+table.cmp td.mn b{color:var(--blue); margin-right:6px}
+table.cmp td .c{display:flex; align-items:center; justify-content:center; gap:9px; height:100%; font-weight:600; font-size:14px; transition:background .4s}
+table.cmp td .c i{width:15px; height:15px; border-radius:50%; display:inline-block; box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+table.cmp td .c.g{background:rgba(39,141,115,.10)} table.cmp td .c.g i{background:var(--green)}
+table.cmp td .c.a{background:rgba(240,168,28,.14)} table.cmp td .c.a i{background:var(--k-val)}
+table.cmp td .c.r{background:rgba(208,69,69,.10)} table.cmp td .c.r i{background:var(--k-test)}
+table.cmp td .c.n{background:#F3F5F7; color:#8A97A6} table.cmp td .c.n i{display:none}
+table.cmp td.mn,table.cmp tr td{transition:all .5s var(--ease)}
+table.cmp tr.hl td.mn{background:var(--blue); color:#fff; box-shadow:0 0 0 2px var(--blue)}
+table.cmp tr.hl td.mn b{color:#fff}
+table.cmp tr.hl td .c{box-shadow:inset 0 2px 0 var(--blue), inset 0 -2px 0 var(--blue)}
+table.cmp tr.hl{animation:rowGlow 1.6s ease-in-out 2}
+@keyframes rowGlow{0%,100%{filter:none} 50%{filter:drop-shadow(0 0 8px rgba(0,92,169,.55))}}
+.tlegend{display:flex; gap:22px; align-items:center; font-size:13px; color:var(--gray); flex-wrap:wrap}
+.tlegend i{width:13px; height:13px; border-radius:50%; display:inline-block; vertical-align:-2px; margin-right:6px}
+
+/* fluxograma de decisão */
+.q rect{fill:var(--blue); stroke:var(--blue); stroke-width:2; transition:fill .4s, stroke .4s}
+.q text{fill:#fff; font-size:15.5px; font-weight:700; text-anchor:middle}
+.q.lit rect{fill:var(--blue-dark); stroke:var(--cyan); stroke-width:4; animation:qGlow 1.2s ease-in-out infinite}
+@keyframes qGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(57,169,219,0))} 50%{filter:drop-shadow(0 0 10px rgba(57,169,219,.9))}}
+.q.done rect{fill:var(--blue)}
+.q .ck{opacity:0; transition:opacity .4s}
+.q.done .ck{opacity:1}
+.q .ck circle{fill:var(--green); stroke:#fff; stroke-width:2.2}
+.q .ck path{stroke:#fff; stroke-width:2.6; fill:none; stroke-linecap:round; stroke-linejoin:round}
+.o rect{fill:var(--k-un); stroke:#C7CCD2; stroke-width:1.5}
+.o text{font-size:13.5px; font-weight:600; fill:var(--ink); text-anchor:middle}
+.fa{fill:none; stroke-width:3; stroke-linecap:round}
+.fa.sim{stroke:var(--blue)} .fa.nao{stroke:var(--red); stroke-dasharray:7 5} .fa.fin{stroke:var(--green); stroke-width:4}
+.flab{font-size:13.5px; font-weight:800}
+.tok{transition:transform .95s var(--ease)}
+.tok rect{fill:var(--green)} .tok text{fill:#fff; font-size:12px; font-weight:800; text-anchor:middle}
+.res rect{fill:var(--green)}
+.res text{fill:#fff; text-anchor:middle}
+.res.in{animation:resGlow 1.5s ease-in-out 3}
+@keyframes resGlow{0%,100%{filter:none} 50%{filter:drop-shadow(0 0 14px rgba(39,141,115,.8))}}
+.flowdash.go{stroke-dasharray:9 7; animation:dashmove 1s linear infinite}
+@keyframes dashmove{to{stroke-dashoffset:-32}}
+
+/* conceitos: curva sintética */
+.cl-past{fill:rgba(142,195,236,.28)}
+.cl-hor{fill:rgba(208,69,69,.16); stroke:var(--k-test); stroke-width:1.6; stroke-dasharray:5 4}
+.cl-fut{fill:url(#hatch)}
+.cl-faint{fill:none; stroke:#B8C4CE; stroke-width:2.2; stroke-linejoin:round}
+.cl-dark{fill:none; stroke:var(--ink); stroke-width:2.6; stroke-linejoin:round}
+.cl-fc{fill:none; stroke:var(--blue); stroke-width:3; stroke-dasharray:7 5; stroke-linejoin:round}
+.cl-cur line{stroke:var(--ink); stroke-width:2.6}
+.cl-cur circle{fill:#fff; stroke:var(--ink); stroke-width:3}
+.cl-flag rect{fill:var(--ink)} .cl-flag text{fill:#fff; font-size:13px; font-weight:700; text-anchor:middle}
+.ilus{font-size:12px; font-style:italic; fill:var(--gray)}
+
+/* barra de conceitos II */
+.cseg rect{stroke:#fff; stroke-width:2; transition:opacity .35s, filter .35s}
+.cseg{transition:opacity .35s}
+.cseg text{font-size:22px; font-weight:800; text-anchor:middle; dominant-baseline:central}
+.cseg.k-train rect{fill:var(--k-train)} .cseg.k-val rect{fill:var(--k-val)} .cseg.k-test rect{fill:var(--k-test)} .cseg.k-un rect{fill:var(--k-un)}
+.cseg.k-train text,.cseg.k-val text{fill:var(--ink)} .cseg.k-test text{fill:#fff}
+svg.fig.focus .cseg{opacity:.28}
+svg.fig.focus .cseg.on{opacity:1; animation:cOn 1.1s ease-in-out infinite}
+@keyframes cOn{0%,100%{filter:none} 50%{filter:drop-shadow(0 0 7px rgba(0,0,0,.35))}}
+.cseg-in{transform-box:fill-box; transform-origin:left center}
+.slide.active .cseg-in{animation:segGrow 1s var(--ease) both; animation-delay:calc(var(--i)*.22s)}
+@keyframes segGrow{from{transform:scaleX(0); opacity:0}to{transform:none; opacity:1}}
+.c-origin line{stroke:var(--ink); stroke-width:3}
+.c-origin text{font-weight:700; font-size:14px}
+
+/* vazamento */
+.eye-wh{fill:#fff; stroke:var(--blue-deep); stroke-width:2}
+.pupil{fill:var(--ink); transition:transform .8s var(--ease)}
+.pupil.look{transform:translate(30px,3px)}
+.xmark{transform-box:fill-box; transform-origin:center}
+.xmark.in{animation:shake .6s var(--ease) .1s}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-7deg)}80%{transform:rotate(4deg)}}
+.gz{stroke:var(--red); stroke-width:3; stroke-dasharray:8 6; fill:none}
+.gz.in{animation:dashmove .9s linear infinite}
+
+/* gráficos de evidência */
+.chartbox{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:12px 14px 6px; display:flex; flex-direction:column; flex:1 1 0; min-width:0}
+.chartbox .cap{font-size:12.5px; font-weight:700; color:var(--blue-dark); margin-bottom:2px; letter-spacing:.02em}
+.chartbox svg{width:100%; height:auto; display:block; overflow:visible}
+.chartbox text{font-family:var(--ff); fill:var(--gray)}
+.chartbox .tk{font-size:11px} .chartbox .gl{stroke:var(--line-soft); stroke-width:1}
+.chartbox .ax{stroke:#B7C6D2; stroke-width:1.2}
+.chartbox .cat{font-size:14px; font-weight:700; fill:var(--ink)}
+.chartbox .vl{font-size:13.5px; font-weight:800; fill:var(--ink); text-anchor:middle}
+.chartbox .b90{fill:#8A97A6} .chartbox .bex{fill:var(--blue)} .chartbox .bmes{fill:var(--blue)}
+.chartbox .blk-on{fill:var(--green)} .chartbox .blk-off{fill:#D3DAE0}
+.chartbox .bandr{fill:rgba(208,69,69,.10); stroke:var(--red); stroke-width:1.8; stroke-dasharray:6 4}
+.chartbox .bandt{fill:var(--red); font-size:13px; font-weight:800; text-anchor:middle}
+.chartbox .gdash{stroke:var(--ink); stroke-width:1.4; stroke-dasharray:4 4}
+.chartbox .gtxt{font-size:12.5px; font-weight:700; fill:var(--ink)}
+.chartbox .small{font-size:12.5px; font-weight:700; fill:var(--green); text-anchor:middle}
+.callout{border-radius:10px; padding:11px 16px; font-size:15px; font-weight:700; color:var(--ink); border:1px solid; line-height:1.35}
+.callout.cg{background:rgba(39,141,115,.10); border-color:rgba(39,141,115,.5)}
+.callout.cr{background:rgba(208,69,69,.09); border-color:rgba(208,69,69,.5)}
+
+/* recomendação */
+.rec-b{background:linear-gradient(135deg,var(--blue-dark),var(--blue)); color:#fff; border-radius:16px; padding:26px 30px; position:relative; overflow:hidden}
+.rec-b .big{position:absolute; right:22px; top:-14px; font-size:150px; font-weight:800; color:rgba(255,255,255,.1); line-height:1}
+.rec-b h3{margin:0 0 20px; font-size:27px; display:flex; align-items:center; gap:14px}
+.rec-b h3 .let{width:46px; height:46px; border-radius:50%; background:#fff; color:var(--blue); display:grid; place-items:center; font-size:26px}
+.rec-b ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:16px}
+.rec-b li{font-size:19px; line-height:1.4; padding-left:34px; position:relative}
+.rec-b li::before{content:"✓"; position:absolute; left:0; top:2px; width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,.2); display:grid; place-items:center; font-size:13px; font-weight:800}
+.recflow .flow-step{min-height:92px; padding:18px 16px 14px}
+.recflow .flow-step .t{font-size:14px} .recflow .flow-step .d{font-size:14px}
+.rec-b svg.recmini{width:100%; margin-top:20px; display:block}
+.rec-s svg.recmini{width:100%; margin-top:10px; display:block}
+.rec-b .mk-un{fill:rgba(255,255,255,.28)}
+.slide.active .recmini rect{transform-box:fill-box; transform-origin:left center; animation:segGrow .7s var(--ease) both; animation-delay:calc(var(--i)*55ms + 1.4s)}
+.rec-s{border-radius:14px; padding:14px 20px; border:1.5px solid; position:relative}
+.rec-s.c{background:rgba(142,195,236,.25); border-color:#8EC3EC}
+.rec-s.a{background:rgba(218,221,225,.4); border-color:#C3C9D0}
+.rec-s h3{margin:0 0 8px; font-size:19px; color:var(--blue-dark); display:flex; align-items:center; gap:11px}
+.rec-s h3 .let{width:32px; height:32px; border-radius:50%; background:var(--blue); color:#fff; display:grid; place-items:center; font-size:16px}
+.rec-s p{margin:0; font-size:16px; line-height:1.45}
+
+/* painéis lado a lado */
+.vpanel{background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px 6px; flex:1 1 0; min-width:0; position:relative; transition:box-shadow .6s var(--ease), border-color .6s}
+.vpanel h4{margin:0 0 4px; font-size:13px; letter-spacing:.04em; color:var(--blue-dark); font-weight:700; display:flex; align-items:center; gap:10px}
+.vpanel h4 .tg{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; padding:3px 9px; border-radius:999px; background:var(--pale); color:var(--blue)}
+.vpanel.main.hot{box-shadow:0 0 0 3px rgba(0,92,169,.25), 0 14px 30px rgba(0,92,169,.15); border-color:var(--blue)}
+.vpanel.cont.hot{box-shadow:0 0 0 3px rgba(93,112,129,.22); border-color:#9AA9B6}
+.vpanel svg{width:100%; height:auto; display:block}
+.vpanel svg{fill:var(--ink)}
+.vpanel svg text{font-family:var(--ff)}
+.vpanel .rl{font-size:11.5px; font-weight:600; fill:var(--gray)}
+.vpanel .mp text{font-size:10.5px}
+.concl{border-radius:12px; padding:12px 20px; font-size:17px; font-weight:700; color:var(--blue-dark); background:var(--pale); border:1px solid #CFE2EF; display:flex; align-items:center; gap:14px}
+
+/* referências */
+.refs{display:flex; flex-direction:column; gap:7px; margin-top:2px}
+.ref{display:flex; gap:16px; align-items:flex-start; font-size:14.4px; line-height:1.45; color:var(--ink); padding:2px 0 7px; border-bottom:1px solid var(--line-soft)}
+.ref .rn{flex:0 0 28px; height:28px; border-radius:50%; background:var(--pale); color:var(--blue); font-weight:700; font-size:12.5px; display:grid; place-items:center}
+.ref b{color:var(--blue-dark)}
+
+/* série anual / implicações */
+.sgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; flex:0 0 auto}
+.scard{background:#fff; border:1px solid var(--line); border-radius:10px; padding:7px 10px 4px}
+.scard .sct{font-size:13px; color:var(--blue-dark); display:flex; align-items:center; gap:6px; margin-bottom:2px}
+.scard .sct b{font-weight:800}
+.scard .chip{margin-left:auto; font-size:10.5px; font-weight:700; color:var(--gray); background:var(--pale); border-radius:999px; padding:2px 8px}
+.scard svg{width:100%; height:auto; display:block}
+.igrid{display:grid; grid-template-columns:repeat(6,1fr); gap:12px; flex:1 1 auto; align-content:start}
+.icard{justify-content:flex-start; padding:13px 16px 10px 19px}
+.icard .itit{font-size:16px; font-weight:800; color:var(--blue-dark); margin-bottom:6px; display:flex; align-items:center; gap:9px}
+.icard .inum{width:26px; height:26px; border-radius:50%; background:var(--blue); color:#fff; font-size:12px; font-weight:800; display:grid; place-items:center; flex:0 0 auto}
+.icard p{font-size:13.6px; line-height:1.42}
+.pic .bB,.pic .mean{transition:transform 1s var(--ease) 1.2s; transform-box:fill-box}
+.pic .bB{transform-origin:center bottom}
+.pic.in .bB{transform:scaleY(.08)}
+.pic.in .mean{transform:translateY(14px)}
+.pic .bB{fill:#8EC3EC}
+.pic.in .bB{fill:#C94C4C}
+
+/* capa */
+.cover{padding:0; background:linear-gradient(135deg,#012739 0%,#0B3C63 52%,#0A5A93 100%)}
+.cover::before{opacity:.14}
+.cover .wrap{position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-start; padding:78px 66px 0}
+.cover .kicker{font-size:11.5px; letter-spacing:.3em; text-transform:uppercase; color:#7FD3F2; font-weight:700; margin-bottom:16px}
+.cover h1{font-size:41px; line-height:1.14; color:#fff; font-weight:700; margin:0 0 16px; max-width:980px; letter-spacing:-.015em}
+.cover h1 span{color:#7FD3F2}
+.cover .sub{font-size:17.5px; color:#DCEBF5; line-height:1.5; max-width:860px}
+.cover .who{font-size:15px; color:#DCEBF5; line-height:1.6; margin-top:18px}
+.cover .who b{color:#fff; font-weight:600}
+.cover .meta{margin-top:14px; font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:#8FB8D2}
+.cover .glow{position:absolute; right:-140px; top:-120px; width:560px; height:560px; border-radius:50%; background:radial-gradient(circle,rgba(57,169,219,.36),transparent 66%); pointer-events:none}
+.cover .logo-c{position:absolute; right:66px; top:60px; height:34px; opacity:.95}
+.cover svg.ctl2{position:absolute; left:66px; right:66px; bottom:56px; width:calc(100% - 132px); height:auto; overflow:visible}
+.cover svg.ctl2 text{font-family:var(--ff)}
+.cover .cseg2 rect{transform-box:fill-box; transform-origin:left center; transform:scaleX(0)}
+.cover.active .cseg2 rect,.slide.cover.active .cseg2 rect{animation:segGrow2 .9s var(--ease) forwards; animation-delay:calc(.8s + var(--i)*.55s)}
+@keyframes segGrow2{to{transform:scaleX(1)}}
+.cover .cseg2 text{opacity:0; font-size:15px; font-weight:800; text-anchor:middle}
+.slide.cover.active .cseg2 text{animation:fadeIn .5s ease forwards; animation-delay:calc(1.2s + var(--i)*.55s)}
+@keyframes fadeIn{to{opacity:1}}
+.cover .pulse path{fill:none; stroke:#7FD3F2; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:var(--len); stroke-dashoffset:var(--len)}
+.slide.cover.active .pulse path{animation:draw 3.2s var(--ease) .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.cover .axl{font-size:12px; fill:#8FB8D2; letter-spacing:.06em}
+
+/* overview / notas / ajuda / hud */
+#overview{position:fixed; inset:0; background:rgba(6,18,29,.97); z-index:100; overflow:auto; padding:26px 30px; display:none; backdrop-filter:blur(3px)}
+#overview.on{display:block}
+#overview h2{color:#fff; font-size:15px; font-weight:600; margin:0 0 16px; letter-spacing:.04em}
+#overview h2 span{color:#7FD3F2}
+.ovgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(178px,1fr)); gap:11px}
+.ovitem{background:#12324B; border:1px solid #1E4A6B; border-radius:8px; padding:9px 10px; cursor:pointer; color:#CFE2EF; text-align:left;
+  transition:all .18s ease; min-height:74px; display:flex; flex-direction:column; gap:3px}
+.ovitem:hover{background:#1A4665; border-color:#39A9DB; transform:translateY(-2px)}
+.ovitem.cur{border-color:#7FD3F2; background:#1A4665; box-shadow:0 0 0 2px rgba(127,211,242,.28)}
+.ovitem .n{font-size:9.5px; color:#7FA9C6; letter-spacing:.1em; text-transform:uppercase; font-weight:700}
+.ovitem .t{font-size:11.5px; line-height:1.34; color:#fff}
+.ovitem .s{font-size:9.5px; color:#6E9BB8; margin-top:auto}
+#notes{position:fixed; left:0; right:0; bottom:0; max-height:34vh; overflow:auto; z-index:90; background:rgba(6,18,29,.96); color:#DCEBF5;
+  padding:14px 22px; font-size:13.5px; line-height:1.6; border-top:2px solid var(--cyan); transform:translateY(101%); transition:transform .3s var(--ease)}
+#notes.on{transform:translateY(0)}
+#notes .lb{font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:#7FD3F2; font-weight:700; margin-bottom:5px}
+#help{position:fixed; inset:0; display:none; place-items:center; background:rgba(6,18,29,.9); z-index:110}
+#help.on{display:grid}
+#help .box{background:#12324B; border:1px solid #1E4A6B; border-radius:12px; padding:24px 28px; max-width:480px; color:#DCEBF5}
+#help h3{margin:0 0 14px; color:#fff; font-size:16px}
+#help dl{display:grid; grid-template-columns:auto 1fr; gap:8px 16px; margin:0; font-size:13px}
+#help dt{font-family:var(--mono); color:#7FD3F2; font-size:11.5px}
+#help dd{margin:0}
+#hud{position:fixed; right:14px; top:12px; z-index:95; display:flex; gap:7px; align-items:center}
+#hud button{background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16); color:#CFE2EF; border-radius:7px; padding:5px 9px; font-size:11px; cursor:pointer; transition:all .18s ease}
+#hud button:hover{background:rgba(57,169,219,.28); color:#fff}
+#hud .clock{font-variant-numeric:tabular-nums; font-family:var(--mono); font-size:12px; color:#8FB8D2; background:rgba(255,255,255,.06); border-radius:7px; padding:5px 9px}
+#hud .clock.run{color:#7FD3F2}
+@media (max-width:760px){
+  #hud{right:max(6px, env(safe-area-inset-right)); top:max(6px, env(safe-area-inset-top)); gap:4px}
+  #hud button{padding:4px 6px; font-size:9.5px; border-radius:6px}
+  #hud .clock{padding:4px 6px; font-size:10px}
+  #notes{max-height:46dvh; padding:11px 14px; font-size:12px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
+  .seg.pulse rect{stroke:var(--red) !important; stroke-width:3 !important}
+  .warn .blk,.warn .dash{opacity:1 !important}
+}
+@media print{ body{overflow:visible} #hud,#notes,#overview,#help{display:none} }
+
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage"></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="mkRed" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 z" fill="#C94C4C"/></marker>
+  <marker id="mkBlue" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 z" fill="#005CA9"/></marker>
+  <marker id="mkGreen" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 z" fill="#278D73"/></marker>
+  <marker id="mkInk" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 z" fill="#17324D"/></marker>
+  <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="rgba(93,112,129,.06)"/><line x1="0" y1="0" x2="0" y2="8" stroke="rgba(93,112,129,.35)" stroke-width="2.5"/></pattern>
+</defs></svg>
+<div id="tip" role="tooltip"></div>
+<div id="hud">
+  <span class="clock" id="clock">00:00</span>
+  <button id="btnNotes" title="Notas do apresentador (N)">Notas</button>
+  <button id="btnOv" title="Visão geral (O)">Slides</button>
+  <button id="btnFs" title="Tela cheia (F)">Tela cheia</button>
+  <button id="btnHelp" title="Atalhos (?)">?</button>
+</div>
+<div id="overview"><h2>Visão geral · <span id="ovcount"></span></h2><div class="ovgrid" id="ovgrid"></div></div>
+<div id="notes"><div class="lb">Nota do apresentador</div><div id="notestext"></div></div>
+<div id="help"><div class="box">
+  <h3>Atalhos</h3>
+  <dl>
+    <dt>→ ␣ PgDn</dt><dd>Avança o passo da animação; no último passo, próximo slide</dd>
+    <dt>← PgUp</dt><dd>Passo anterior; no primeiro, slide anterior</dd>
+    <dt>R</dt><dd>Reproduzir / pausar a animação do slide</dd>
+    <dt>Home / End</dt><dd>Primeiro / último slide</dd>
+    <dt>O</dt><dd>Visão geral dos slides</dd>
+    <dt>N</dt><dd>Notas do apresentador</dd>
+    <dt>T</dt><dd>Cronômetro (iniciar / pausar)</dd>
+    <dt>F</dt><dd>Tela cheia</dd>
+    <dt>1…9</dt><dd>Ir para o slide (endereço #N.K abre o passo K)</dd>
+    <dt>Esc</dt><dd>Fechar painéis</dd>
+  </dl>
+</div></div>
+<script>
+
+const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF8AAABBCAMAAACATogsAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAL3UExURQAAAP///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////xjeeXgAAAD9dFJOUwAPQ4eMj39NBzx8jVwJA1hCH2uSag1Hgo5tKByB//mXDpYIxuVeX+eoFafTSxdx8uhI0P6wNgp77feTFqbHRgVo1b9AFOsmtf3LSgFT6p8iC4rz4GXXNxAehPhmONK8Pn4jxKktSc36iwwGmySg8Fo7rYj7lQS7RNt19BEb5OISKqv2muyAys4wAm+UNLLYmd9zYrbjP8Mr8XTPLMDRUJEY3FXWtJ6k6dqqevwlr+/J4bl3yHAaLqzdE3ly9b1B3mcn1FFj7onMOp1unKVkwj1svi+xKSDmujKuomFXM3bZeBlMNVLBVrhbs05PMSGGkB2FWcVUo7eYXUVgoX1lJ9ihAAAACXBIWXMAAA7DAAAOwwHHb6hkAAAJUUlEQVRYR+2Ye1zM6R7HvyUMmkmIo/HtMirFRvzITGGiMPXT6SaFiKSU3BpTbaGMS41LuSTJpWQxjEu7FkVt7iwWUbJLErFEbI5l27N/nNdvZspvniY5e855vc7rvM77r1/PfJ73PD3PM9/f8/sB/I9gYNjOqC3ad+jIUYc7de5izOWZGHXoCqbduvcwg569/tIc6m1Ouhn4fbBtLCytmKyBNWJ7gXlftLEFu35ob+XQnxUa8AXpZnAcOIiVaQWnLmYAwB08hBo6zHm4UOTiyh8hGjlK7DaaFRrjTroZPNzGUqyQfjT+ceMlnl70BG/8q4+vn3/ARHAPZGUk4yeRboYg4wAJK6WffkZmAMGTp1hMFYdMw+mhHJOx1AzfmWEWrIxoVjjpZnCeHRHJSumn35woiJ5og3NdY+bh/AXihZ64aJxDrJSdES42Jd0MspC4KeyYXpyMOBAfhwnDfL9MjJybtMQSnQY7Gy/VySzrlUy61aQsl+vk9NGvHSStkK5cRQ9ejalpijXe8rVR69brZtIHavYwyZIMf92gHjZsVGxKwM38oBGYuZG3JQv7bvUwytbNRNiRZg1B27x1g3rIsdu+A3fugs5O8lxe3izcnQ9ue4jMV11JswaB14C2NiiVvneffP+2KEMlHkiB2Gyng76dslS6mcjuh0izBt7Mw4m6URJKemTpfGkXPn8oHp0tMCmQ5vLzRpB9AnpEkWYt3Mk2RJaAYob6dYrzNyrh1KhhxzAuTfFtizWbHk96mzHZSYZ1oShE754wYZlq73H+YszeBYYJZAYX661uak4c1vmh6MM/1yztJBaGcLZZRLYv2r6P/Jxa6VZEapuJPhVA5gks4kyDFmP2adjliWE+RX7FZEBaso60svhuPJknKP0WzhTgCMezh/HcebhAbk3ExOEOpJRF8qmLZAddImxDRuKOrrxLoouneOvGtNjPqsuTxKSUzZWhZA9dAr9frhJehVE2eM206DoxOxSizSouqdQh6Ad/da4VpMWJiN+bm97AkpuCW2S5kiCW3VaQSl1iZkk/4ackiHfSXDursk14XZVkToKFp0kfSXTXTxUJCrHAkM7PROuk8lnkh4gWLhWkrwXcgUqyG5u7B+FKJQ6557CKrAuI1I9bSJseii7p3i50KF6U7PATBrhx7rfcmtJjXp/cO00cyp1Pdm1G2UM2w7t4LSckjPwEVekPWitsBLczWr3Rp3Y7vxvvnOXsI+4piFjYw5cUtUbV9Va+QFIQdxSn5Qsm3iU/wdKH6pPXZ8GbpGd8DBKRPzVojUGVZ4s9Vv0oj7S0Cg2wznJDC4UGam+NowvZOGX11RrS8mmWPMxhn5makU47wVlD/nPCrx8LmFH9M3AMfyRurGoCHoAxeRfKnOPDI7u3jTjmm8stvkFoKXgSp9uUeOdBchtFpxXyai0HEEfGc7aC7hfZBSq77+ROn70vSaLDp867LGT7c9YsqP5YYKm7T3MftF1yPgHH/FnG0cyL8qbfg03ZSO2yq+TC3TtiZ/P/3NSw8Ai9ZV2Z3i97ikolkVBMjVZJLY7cHf1ze7u0zywIn4SWCYpS4p+fyniRFXEuIaAwMDVrfcbGZ6Fnkzh/YtfoRyGwcvW5d9NwcN2El17xnV7VO5hx/uWJaQGt4EVzomX/fvH/+Y/CdXA10y6aOKnGlwaaW1OkbaCdgz3EALLkIgFw8pYwT78afI/ncRVAO3s4NpUH2soxqHnHig1ck5o2wpbXq2xdNZeH3PxqPcDAK7aPu0DdwO36Zls4KMrXPHKH5N65Z37R9uHbGm2cKQPTCx1eXyhXt9DJzxvcms/mVbcaHjb9+lah/GmV5rIuFQ+EQ/1cCpdrHvI9XmOpHYjfKufHKpI2o3KTZlC0cSr+7R7NtS1UYfXpaKaJl1JJpb7VKuFqNQqbbjmxqNp5RXP5bjQ1/h7EXJfilF/5zB3D9Y0o4AyI7xdI5kZBg7eFfZJaX3NNlJ3hAWk/MbXuZAzTJjtxFM9tavKfssHI483+yLB7msu6y9Ss7VBhGYl4tx3zGOsRKwq0BVl+qcjFANa9x/RhzBlHsfAYDqkTQ34OdWyPdKcJ05VnPh0985v8vRPQguW/kaa57HiZ6r8VKj5ELlMKC+wEAB7tRHt+A9mEUlH3IJD1kmcfZI4J0adt5NYGUOQX6X9mW7rIkllinnklrn7X5O9RrePPeqW5rIug7LdD/TVVycPFxZ6NYnC4pB7/u1LR2iQaHofhGHMAhc8Lyc7nAPFlOO3QoZOYEyID4JXHscbfTdd/Q+t/vJpi1veaZHNVys9oXwUeGn9+6RTGH+yHQhMzcD6fifPMgR5+tzjDF/oUZx8MYtaXPT+3lGy/Rcl2zeXgkdTyE1CRoZo2Cl6ulPZKMuglT7cD2TPN+GkTG+rDOHBsJy+dCnTFYQzMp8EkAsvKSX9vXX+legsA9PSk7LdCxQqV8hkk58oTnsMPgxJ+b/bDk/E4IBTKb+DmLSCuTcDph2gI/zvur3MGXkocRqhXmvRvWoq7G9X7WnZ1EGVdD/UrVOkmQIeH4fpQ2+zC+4xfPT9QcxDlb+GmE8aaAqfXReFkDkDUQJHUL1g9/mO79Pl9XhdbjHCnAbgmY/CInQHjD3wAwLNVJr7vb7FHuz+DaABxoze6NH4pyaylIeYGZqnf5MWPxAh3UJSXYOXCJj97/uHVchT1fztp4dSnVHH/mTT4qMcPYDXDCY9gjjHI8jdo/GC6SKIcGoYHysHK7gjm8pnuwa9V0m0GYF6CfRf84hMzzryeA93Y/mh3T5GqoOzpfkn20BAFwMy5qmr1TFbMESGmPtfMv9rvbJyJiN4Tk6DcnlIPgvmnNuBXNyEmTircHGv05sPehno4w/aDuNOvY5lDR8Kl28yf9Zaqc5qdcNZFhJ4mIJug9G9vwPgVwS/kKH9/FrhvA9BaW86OZ4jGDoTjJ+dL5MXFxVKs/g7sRqP/Rz+IK/4IQIz4PU+9zPxL6Kl5RxrdmIPHvgBZ4879DZonW+4fStw/pwgcH6kiu6mLEUDUbyvxjXNQw5inm0vKpmcdHbEd8vuqCh0/+gH47vm1IdoXcwLzuk7ax3yrK7ULHYD2CG08q62c9aEd48fJQDCuoxdfW+55jqNehstkMU/WpVVVVT0ZFu4LNVe83PW/htODnqO3nqaWfFbov5x/ALRWusXmgyhXAAAAAElFTkSuQmCC';
+const NOFX = /(\?|&)nofx/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS = 'http://www.w3.org/2000/svg';
+
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const nf = (v,d=3) => Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d, maximumFractionDigits:d});
+const easeOut = p => 1-Math.pow(1-p,3);
+const easeIO = p => p<.5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2;
+const bounce = p => { const n=7.5625,d=2.75; if(p<1/d) return n*p*p; if(p<2/d) return n*(p-=1.5/d)*p+.75; if(p<2.5/d) return n*(p-=2.25/d)*p+.9375; return n*(p-=2.625/d)*p+.984375; };
+const sleep = ms => new Promise(r=>setTimeout(r, NOFX?0:ms));
+function svgEl(tag, attrs, parent, text){
+  const e = document.createElementNS(NS, tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+/** interpolação numérica com easing; resolve ao fim */
+function tw(dur, fn, ease){
+  ease = ease || easeIO;
+  return new Promise(res=>{
+    if (NOFX || dur <= 0){ fn(1); res(); return; }
+    const t0 = performance.now();
+    (function f(t){ const p = Math.min(1,(t-t0)/dur); fn(ease(p)); if (p<1) requestAnimationFrame(f); else res(); })(t0);
+  });
+}
+
+/* ---------- componentes herdados da referência ---------- */
+const info = t => `<button class="i" type="button" data-tip="${esc(t)}" aria-label="Mais informação">i</button>`;
+function card(h4, body, kind, tip, extra){
+  return `<div class="card ${kind?'k-'+kind:''} ${extra||''}" data-anim>
+    <h4>${h4}${tip?info(tip):''}</h4>${body}</div>`;
+}
+const cardT = (h4, text, kind, tip) => card(h4, `<p>${text}</p>`, kind, tip);
+function flow(steps, colors, cls){
+  const cols = colors || ['var(--blue-dark)','var(--blue)','var(--cyan)','var(--blue-mid)','var(--green)'];
+  const arrow = `<div class="flow-arrow" data-anim="fade"><svg viewBox="0 0 24 14" aria-hidden="true">
+      <path d="M1 7 H17"/><polygon class="head" points="16,3 23,7 16,11"/></svg></div>`;
+  return `<div class="flow ${cls||''}">` + steps.map((s,i)=>{
+    const c = cols[i%cols.length];
+    return `<div class="flow-step" data-anim style="--accent:${c}">
+        <span class="n">${i+1}</span><span class="t">${s[0]}${s[2]?info(s[2]):''}</span><span class="d">${s[1]}</span></div>` + (i<steps.length-1?arrow:'');
+  }).join('') + `</div>`;
+}
+const IFLOWS = {}, IFCOLS = {};
+let iflowSeq = 0;
+const DEFCOLS = ['var(--blue-deep)','var(--blue-dark)','var(--blue)','var(--blue-mid)','var(--cyan)','var(--green)'];
+function iflowNew(steps, cores){ const id = 'f' + (++iflowSeq); IFLOWS[id] = steps; IFCOLS[id] = cores || DEFCOLS; return id; }
+function iflowBar(id, titulo){
+  return `<div class="iflow-bar" data-anim="left">
+    ${titulo?`<span class="heading" style="margin:0">${titulo}</span>`:''}
+    <button type="button" class="play" data-play="${id}">▶ percorrer etapas</button>
+    <span class="hint">setas/clique percorrem as etapas; após a última, avançam o slide</span></div>`;
+}
+function iflowTrack(id){
+  const cols = IFCOLS[id];
+  const arrow = `<div class="iflow-arrow" aria-hidden="true"><svg viewBox="0 0 22 14"><path d="M1 7 H15"/><polygon points="14,3 21,7 14,11"/></svg></div>`;
+  return `<div class="iflow-track" data-anim="fade">` + IFLOWS[id].map((s,i)=>
+    `<button type="button" class="iflow-step" data-if="${id}" data-k="${i}" style="--accent:${cols[i%cols.length]}">
+       <span class="n">${i+1}</span><span class="t">${s.t}</span><span class="d">${s.d}</span></button>`).join(arrow) + `</div>`;
+}
+const iflowPanel = (id, style) => `<div class="iflow-panel" data-panel="${id}" ${style?`style="${style}"`:''}></div>`;
+function iflow(steps, cores, titulo, id0){
+  const id = iflowNew(steps, cores);
+  return `<div class="iflow">${iflowBar(id, titulo)}${iflowTrack(id)}${iflowPanel(id)}</div>`;
+}
+function selectStep(id, k){
+  const btns = document.querySelectorAll(`.iflow-step[data-if="${id}"]`);
+  const p = document.querySelector(`.iflow-panel[data-panel="${id}"]`);
+  if (!btns.length || !p) return;
+  btns.forEach(b=>{ const on = +b.dataset.k === k; b.classList.toggle('on', on); b.classList.toggle('dim', !on); });
+  const s = IFLOWS[id][k];
+  const acc = IFCOLS[id][k % IFCOLS[id].length];
+  p.style.setProperty('--accent', acc);
+  const n = IFLOWS[id].length;
+  p.innerHTML = `<div class="ph">${k+1} · ${s.t}</div><div class="pb">${s.detail}</div>${s.nota?`<div class="pn">${s.nota}</div>`:''}
+    <div class="pdots"><span>etapa ${k+1} de ${n}</span>${Array.from({length:n},(_,j)=>`<i class="${j===k?'on':''}"></i>`).join('')}</div>`;
+  const sl = p.closest('.slide');
+  if (sl){ const def = SLIDES[+sl.dataset.i]; if (def && def.onIf) def.onIf(sl, k); }
+}
+document.addEventListener('click', ev=>{
+  const b = ev.target.closest('.iflow-step');
+  if (b){ stopPlay(); selectStep(b.dataset.if, +b.dataset.k); return; }
+  const p = ev.target.closest('[data-play]');
+  if (p){ play(p.dataset.play); return; }
+  const q = ev.target.closest('[data-ps]');
+  if (q){ playSlide(); return; }
+});
+let playT = null, playRoot = null;
+function stopPlay(){ if (playT){ clearInterval(playT); playT = null;
+  if (playRoot){ const el = document.querySelector(`[data-play="${playRoot}"]`); if (el) el.textContent = '▶ percorrer etapas'; } } }
+function play(id){
+  if (playT && playRoot === id){ stopPlay(); return; }
+  stopPlay(); playRoot = id;
+  const el = document.querySelector(`[data-play="${id}"]`); if (el) el.textContent = '❚❚ pausar';
+  let k = 0; selectStep(id, 0);
+  playT = setInterval(()=>{ k++; if (k >= IFLOWS[id].length){ stopPlay(); return; } selectStep(id, k); }, 3000);
+}
+
+/* ---------- revelação por passos ---------- */
+function countEl(e, inst){
+  const to = parseFloat(e.dataset.to); if (isNaN(to)) return;
+  const dec = +e.dataset.dec||0, suf = e.dataset.suf||'';
+  const fin = v => v.toLocaleString('pt-BR',{minimumFractionDigits:dec, maximumFractionDigits:dec})+suf;
+  if (NOFX || inst){ e.textContent = fin(to); return; }
+  const t0 = performance.now();
+  (function st(t){ const p = Math.min(1,(t-t0)/900); e.textContent = fin(to*easeOut(p)); if (p<1) requestAnimationFrame(st); })(t0);
+}
+function reveal(sl, k, inst){
+  sl.querySelectorAll('[data-s]').forEach(e=>{
+    const s = +e.dataset.s, en = e.dataset.e !== undefined ? +e.dataset.e : 1e9;
+    const on = k >= s && k <= en;
+    if (on && !e.classList.contains('in')){
+      e.classList.add('in');
+      if (e.classList.contains('counter')) countEl(e, inst);
+      e.querySelectorAll('.counter[data-to]').forEach(x=>countEl(x, inst));
+    } else if (!on) e.classList.remove('in');
+  });
+}
+function initSlideDom(sl){
+  sl.querySelectorAll('[data-d]').forEach(e=>{ e.style.transitionDelay = e.dataset.d + 'ms'; });
+  sl.querySelectorAll('[data-fx="draw"]').forEach(e=>{
+    try{ e.style.setProperty('--len', Math.ceil(e.getTotalLength()) + 2); }catch(_){ e.style.setProperty('--len', 1200); }
+  });
+}
+
+/* ---------- motor de segmentos (barras de treino / validação / teste) ---------- */
+function makeTL(svg, o){
+  const layer = svgEl('g', {class:'segs'}, svg);
+  if (o.top) svg.querySelectorAll(o.top).forEach(e=>svg.appendChild(e));   /* sobreposições acima das barras */
+  const segs = new Map();
+  let raf = 0;
+  const mx = m => o.x0 + (o.x1 - o.x0) * m / (o.units || 12);
+  function paint(s){
+    const c = s.cur, x = mx(c.a), w = Math.max(0, mx(c.b) - mx(c.a));
+    s.r.setAttribute('x', x.toFixed(1)); s.r.setAttribute('width', w.toFixed(1)); s.r.setAttribute('y', c.y.toFixed(1));
+    s.g.style.opacity = Math.max(0, Math.min(1, c.op));
+    s.t.setAttribute('x', (x + w/2).toFixed(1)); s.t.setAttribute('y', (c.y + s.h/2 + 1).toFixed(1));
+    s.t.style.opacity = (w >= s.lw && c.op > .5) ? 1 : 0;
+  }
+  function finish(){ segs.forEach(s=>{ if (s.dead){ s.g.remove(); segs.delete(s.id); } }); }
+  function start(inst){
+    cancelAnimationFrame(raf);
+    segs.forEach(s=>{ s.f = Object.assign({}, s.cur); });
+    if (inst || NOFX){ segs.forEach(s=>{ s.cur = Object.assign({}, s.tgt); paint(s); }); finish(); return; }
+    const t0 = performance.now();
+    const loop = now=>{
+      let busy = false; const el = now - t0;
+      segs.forEach(s=>{
+        const p = Math.max(0, Math.min(1, (el - s.delay) / s.dur));
+        const e = s.ease(p);
+        for (const k of ['y','a','b','op']) s.cur[k] = s.f[k] + (s.tgt[k] - s.f[k]) * e;
+        paint(s);
+        if (p < 1) busy = true;
+      });
+      if (busy) raf = requestAnimationFrame(loop); else finish();
+    };
+    raf = requestAnimationFrame(loop);
+  }
+  function set(list, inst){
+    const keep = new Set(); let prev = null;
+    list.forEach(d=>{
+      keep.add(d.id);
+      let s = segs.get(d.id);
+      if (!s){
+        const g = svgEl('g', {class:'seg'}, layer);
+        const r = svgEl('rect', {rx:5}, g);
+        const t = svgEl('text', {}, g);
+        s = {id:d.id, g, r, t, h:d.h||o.h};
+        segs.set(d.id, s);
+        const f = d.from || {};
+        s.cur = {y: f.y != null ? f.y : d.y, a: f.a != null ? f.a : d.a, b: f.b != null ? f.b : d.a, op: f.op != null ? f.op : (d.from ? 0 : 0)};
+        if (d.from && d.from.op == null) s.cur.op = 0;
+      }
+      s.g.setAttribute('class', 'seg k-' + d.k + (d.cls ? ' ' + d.cls : ''));
+      s.h = d.h || o.h; s.r.setAttribute('height', s.h);
+      s.t.textContent = d.label || ''; s.lw = (d.label || '').length * 7.4 + 14;
+      s.tgt = {y:d.y, a:d.a, b:d.b, op: d.op == null ? 1 : d.op};
+      s.delay = d.delay || 0; s.dur = d.dur || o.dur || 850; s.ease = d.ease === 'bounce' ? bounce : easeIO;
+      s.dead = false;
+      if (prev && prev.nextSibling !== s.g) layer.insertBefore(s.g, prev.nextSibling);   /* ordem de pintura = ordem da lista */
+      prev = s.g;
+    });
+    segs.forEach(s=>{ if (!keep.has(s.id)){ s.tgt = {y:s.cur.y, a:s.cur.a, b:s.cur.b, op:0}; s.delay = 0; s.dur = 380; s.ease = easeOut; s.dead = true; } });
+    start(inst);
+  }
+  function clear(){ cancelAnimationFrame(raf); segs.forEach(s=>s.g.remove()); segs.clear(); }
+  return {set, clear, mx};
+}
+
+/* ---------- eixos e rótulos estáticos ---------- */
+const MES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+function axisMonths(x0, x1, o){
+  o = o || {}; const w = (x1 - x0) / 12, h = o.h || 26;
+  let s = `<text class="yr" x="${x0-10}" y="${h/2+4.5}" text-anchor="end">2011</text>`;
+  MES.forEach((m,i)=>{ s += `<g class="mp" data-m="${i}" style="--i:${i}"><rect x="${(x0+i*w+1).toFixed(1)}" y="0" width="${(w-2).toFixed(1)}" height="${h}" rx="5"/><text x="${(x0+i*w+w/2).toFixed(1)}" y="${h/2+4.5}" text-anchor="middle">${m}</text></g>`; });
+  return s;
+}
+function rowLab(x, y, t, s, e, d, cls){
+  return `<text class="${cls||'rl'}" x="${x}" y="${y}" text-anchor="end" data-s="${s}" ${e!=null?`data-e="${e}"`:''} data-d="${d||0}">${t}</text>`;
+}
+const LEG = [['train','Treino'],['val','Validação interna'],['test','Teste'],['ok','Confirmação'],['un','Dado não usado']];
+const legendHTML = `<div class="legrow"><div class="leg">${LEG.map(([k,t])=>`<span class="lg"><i class="sw k-${k}"></i>${t}</span>`).join('')}</div></div>`;
+
+/* ---------- construção de slides com figura + legenda por passo ---------- */
+function quadroHTML(q, s){
+  const ul = a => `<ul>${a.map(t=>`<li>${t}</li>`).join('')}</ul>`;
+  const C = (h, kind, body, i, extra) => `<div class="card k-${kind} ${extra||''}" data-s="${s}" data-fx="up" data-d="${i*110}"><h4>${h}</h4>${body}</div>`;
+  return `<div class="quadro">${C('Prós','green',ul(q.pros),0)}${C('Contras','red',ul(q.contras),1)}${C('Quando usar','dark',`<p>${q.quando}</p>`,2)}${C('Referência','cyan',`<p>${q.ref}</p>`,3,'qref')}</div>`;
+}
+function figHTML(o){
+  const n = o.steps, q = o.quadro;
+  const capEnd = q ? n - 2 : n - 1;
+  return `<div class="figbox">
+    ${o.legend === false ? '' : legendHTML}
+    ${o.inner}
+    <div class="capzone"${q ? '' : ' style="min-height:84px"'}>
+      <div class="capbar" data-s="0" data-e="${capEnd}"><span class="capnum">1</span><span class="captext"></span></div>
+      ${q ? quadroHTML(q, n-1) : ''}
+    </div></div>`;
+}
+const svgBox = (vb, inner) => `<svg class="fig" viewBox="0 0 ${vb[0]} ${vb[1]}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
+function fig(o){
+  o.inner = o.inner || svgBox(o.vb, o.svg);
+  return {sec:o.sec, short:o.short, title:o.title, sub:o.sub, note:o.notes, steps:o.steps, caps:o.caps,
+          dwell:o.dwell, dwells:o.dwells, scene:o.scene, html:figHTML(o)};
+}
+
+/* ================================================================
+   MOTOR DA APRESENTAÇÃO
+   ================================================================ */
+let SLIDES = [];
+let cur = 0;
+const stage = document.getElementById('stage');
+const STEP = {};   /* slide -> passo atual */
+const SC = {};     /* slide -> cena */
+const slideEl = i => stage.querySelector(`.slide[data-i="${i}"]`);
+
+function render(){
+  stage.innerHTML = SLIDES.map((s,i)=>{
+    if (s.cover) return `<section class="slide cover" data-i="${i}">${s.html}</section>`;
+    const ctl = s.steps ? `<div class="ctl"><span class="dots">${'<i></i>'.repeat(s.steps)}</span><span class="stxt"></span>
+        <button type="button" class="play" data-ps title="Reproduzir a animação (R)">▶ reproduzir</button></div>` : '';
+    return `<section class="slide" data-i="${i}">
+      <div class="head">
+        <div class="eyebrow" data-anim="left">${esc(s.sec)}</div>
+        <h1 class="title" data-anim="left">${s.title}</h1>
+        ${s.sub?`<p class="subtitle" data-anim="left">${s.sub}</p>`:''}
+      </div>
+      <div class="body">${s.html}</div>
+      ${ctl}
+      <div class="footer"><span class="sec">${esc(s.sec)}</span>
+        <span class="brand"><img class="logo" src="${LOGO}" alt="UNIVALI"><span>SEPOC 2025 · UNIVALI · ${String(i+1).padStart(2,'0')}/${SLIDES.length}</span></span></div>
+      <div class="rail"><i></i></div>
+    </section>`;
+  }).join('');
+  stage.querySelectorAll('.slide').forEach(sl=>{
+    sl.querySelectorAll('[data-anim]').forEach((e,k)=>{ e.style.transitionDelay = Math.min(k*52, 720)+'ms'; });
+    initSlideDom(sl);
+    const def = SLIDES[+sl.dataset.i];
+    if (def.scene) SC[+sl.dataset.i] = def.scene(sl);
+  });
+}
+
+function setCap(sl, def, k){
+  const bar = sl.querySelector('.capbar'); if (!bar || !def.caps) return;
+  const t = def.caps[Math.min(k, def.caps.length-1)];
+  if (t == null) return;
+  bar.querySelector('.captext').innerHTML = t;
+  bar.querySelector('.capnum').textContent = k + 1;
+  bar.classList.remove('swap'); void bar.offsetWidth; bar.classList.add('swap');
+}
+function applyStep(i, k, inst){
+  const def = SLIDES[i], sl = slideEl(i);
+  k = Math.max(0, Math.min(def.steps-1, k));
+  STEP[i] = k;
+  if (inst) sl.classList.add('noanim');
+  reveal(sl, k, inst);
+  if (SC[i]) SC[i].show(k, !!inst);
+  setCap(sl, def, k);
+  sl.querySelectorAll('.ctl .dots i').forEach((d,j)=>{ d.classList.toggle('on', j===k); d.classList.toggle('done', j<k); });
+  const st = sl.querySelector('.ctl .stxt'); if (st) st.textContent = `passo ${k+1} de ${def.steps}`;
+  if (inst){ void sl.offsetHeight; sl.classList.remove('noanim'); }
+  if (i === cur){ updateNote(); try{ history.replaceState(null,'', '#' + (i+1) + (k ? '.' + k : '')); }catch(_){ } }
+}
+function resetSlide(i){
+  const sl = slideEl(i); sl.classList.add('noanim');
+  reveal(sl, -1);
+  if (SC[i] && SC[i].reset) SC[i].reset();
+  void sl.offsetHeight; sl.classList.remove('noanim');
+}
+function updateNote(){
+  const def = SLIDES[cur]; let n = def.note;
+  if (Array.isArray(n)) n = n[Math.min(STEP[cur] || 0, n.length-1)];
+  document.getElementById('notestext').textContent = n || '—';
+}
+
+let settleT = null;
+function activate(i, dir, k0){
+  i = Math.max(0, Math.min(SLIDES.length-1, i));
+  const prev = stage.querySelector('.slide.active');
+  stopSlidePlay(); stopPlay();
+  if (prev){ prev.classList.remove('active','settled'); prev.classList.add('leaving'); setTimeout(()=>prev.classList.remove('leaving'), 380); }
+  clearTimeout(settleT);
+  cur = i;
+  const sl = slideEl(i), def = SLIDES[i];
+  sl.querySelectorAll('[data-anim]').forEach(e=>{ e.style.transition='none'; e.offsetHeight; e.style.transition=''; });
+  sl.classList.add('active');
+  const rail = sl.querySelector('.rail>i');
+  if (rail) requestAnimationFrame(()=>{ rail.style.width = ((cur+1)/SLIDES.length*100)+'%'; });
+  sl.querySelectorAll('[data-panel]').forEach(p=>{
+    const n = (IFLOWS[p.dataset.panel] || []).length;
+    selectStep(p.dataset.panel, dir < 0 && n ? n-1 : 0);
+  });
+  if (def.steps){
+    if (k0 != null){ resetSlide(i); applyStep(i, k0, true); }
+    else if (dir < 0){ resetSlide(i); applyStep(i, def.steps-1, true); }
+    else { resetSlide(i); STEP[i] = 0; setTimeout(()=>{ if (cur === i && STEP[i] === 0) applyStep(i, 0, false); }, NOFX ? 0 : 280); }
+  } else { STEP[i] = 0; try{ history.replaceState(null,'','#'+(i+1)); }catch(_){ } }
+  updateNote();
+  document.querySelectorAll('.ovitem').forEach(o=>o.classList.toggle('cur', +o.dataset.i===cur));
+  if (NOFX) sl.classList.add('settled'); else settleT = setTimeout(()=> sl.classList.add('settled'), 1700);
+}
+
+/* reprodução automática dos passos do slide */
+let pT = null;
+function stopSlidePlay(){
+  if (pT){ clearTimeout(pT); pT = null; }
+  document.querySelectorAll('.ctl .play').forEach(b=>b.textContent = '▶ reproduzir');
+}
+function playSlide(){
+  const def = SLIDES[cur]; if (!def.steps) return;
+  if (pT){ stopSlidePlay(); return; }
+  resetSlide(cur);
+  const btn = slideEl(cur).querySelector('.ctl .play'); if (btn) btn.textContent = '❚❚ pausar';
+  let k = 0;
+  const tick = () => {
+    applyStep(cur, k, false);
+    const d = (def.dwells && def.dwells[k]) || def.dwell || 3400;
+    k++;
+    if (k >= def.steps) pT = setTimeout(()=>{ pT = null; stopSlidePlay(); }, d);
+    else pT = setTimeout(tick, d);
+  };
+  pT = setTimeout(tick, 300);
+}
+
+const go = d => { const t = cur + d; if (t < 0 || t > SLIDES.length-1) return; activate(t, d); };
+function activeFlow(){
+  const sl = stage.querySelector('.slide.active');
+  const panel = sl && sl.querySelector('[data-panel]'); if (!panel) return null;
+  const id = panel.dataset.panel;
+  const btns = Array.from(sl.querySelectorAll(`.iflow-step[data-if="${id}"]`));
+  let k = btns.findIndex(b=>b.classList.contains('on')); if (k < 0) k = 0;
+  return {id, k, n:(IFLOWS[id] || []).length};
+}
+function stepOrGo(d){
+  stopPlay(); stopSlidePlay();
+  const def = SLIDES[cur];
+  if (def.steps){
+    const nk = (STEP[cur] || 0) + d;
+    if (nk >= 0 && nk < def.steps){ applyStep(cur, nk, false); return; }
+  } else {
+    const f = activeFlow();
+    if (f){ const next = f.k + d; if (next >= 0 && next < f.n){ selectStep(f.id, next); return; } }
+  }
+  go(d);
+}
+
+/* ---------- escala responsiva do palco ---------- */
+const STAGE_W = 1280, STAGE_H = 720;
+let fitRAF = 0;
+function fit(){
+  cancelAnimationFrame(fitRAF);
+  fitRAF = requestAnimationFrame(()=>{
+    const vp = document.getElementById('viewport'), vv = window.visualViewport;
+    const w = Math.max(1, vv ? vv.width : window.innerWidth), h = Math.max(1, vv ? vv.height : window.innerHeight);
+    const margin = Math.min(w,h) < 600 ? 4 : 10;
+    const scale = Math.min((w-margin*2)/STAGE_W, (h-margin*2)/STAGE_H);
+    vp.style.width = w + 'px'; vp.style.height = h + 'px';
+    stage.style.transform = `translate3d(${(w-STAGE_W*scale)/2}px,${(h-STAGE_H*scale)/2}px,0) scale(${scale})`;
+  });
+}
+window.addEventListener('resize', fit, {passive:true});
+window.addEventListener('orientationchange', ()=>setTimeout(fit, 80), {passive:true});
+if (window.visualViewport){ window.visualViewport.addEventListener('resize', fit, {passive:true}); window.visualViewport.addEventListener('scroll', fit, {passive:true}); }
+document.addEventListener('fullscreenchange', fit);
+
+/* ---------- tooltips ---------- */
+const tip = document.getElementById('tip');
+function showTip(el){
+  tip.innerHTML = el.dataset.tip; tip.classList.add('on');
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = r.left + r.width/2 - w/2, y = r.top - h - 9; if (y < 8) y = r.bottom + 9;
+  tip.style.left = Math.max(8, Math.min(innerWidth-w-8, x))+'px'; tip.style.top = y+'px';
+}
+document.addEventListener('mouseover', e=>{ const t=e.target.closest('[data-tip]'); if(t) showTip(t); });
+document.addEventListener('mouseout',  e=>{ if(e.target.closest('[data-tip]')) tip.classList.remove('on'); });
+
+/* ---------- navegação ---------- */
+addEventListener('keydown', e=>{
+  const k = e.key;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){ e.preventDefault(); stepOrGo(1); }
+  else if (k==='ArrowLeft'||k==='PageUp'){ e.preventDefault(); stepOrGo(-1); }
+  else if (k==='Home'){ activate(0); } else if (k==='End'){ activate(SLIDES.length-1); }
+  else if (k==='r'||k==='R'){ playSlide(); }
+  else if (k==='o'||k==='O'){ toggle('overview'); }
+  else if (k==='n'||k==='N'){ toggle('notes'); }
+  else if (k==='f'||k==='F'){ fs(); }
+  else if (k==='t'||k==='T'){ timer(); }
+  else if (k==='?'){ toggle('help'); }
+  else if (k==='Escape'){ ['overview','help','notes'].forEach(id=>document.getElementById(id).classList.remove('on')); stopPlay(); stopSlidePlay(); }
+  else if (/^[1-9]$/.test(k)){ buf += k; clearTimeout(bufT); bufT = setTimeout(()=>{ activate(+buf-1); buf=''; }, 420); }
+});
+let buf='', bufT;
+stage.addEventListener('click', e=>{
+  if (e.target.closest('button,a,.iflow,.i,.chartbox,table')) return;
+  const r = stage.getBoundingClientRect();
+  stepOrGo((e.clientX-r.left)/r.width > .34 ? 1 : -1);
+});
+let touchX=0, touchY=0, touchInteractive=false;
+stage.addEventListener('touchstart', e=>{
+  if (!e.touches || e.touches.length!==1) return;
+  touchInteractive = !!e.target.closest('button,a,.iflow,.i,table');
+  touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+}, {passive:true});
+stage.addEventListener('touchend', e=>{
+  if (touchInteractive || !e.changedTouches || e.changedTouches.length!==1) return;
+  const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)*1.25) stepOrGo(dx < 0 ? 1 : -1);
+}, {passive:true});
+const toggle = id => document.getElementById(id).classList.toggle('on');
+function fs(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+
+/* ---------- cronômetro ---------- */
+let t0=null, tAcc=0, tInt=null;
+function timer(){
+  const c = document.getElementById('clock');
+  if (tInt){ clearInterval(tInt); tInt=null; tAcc += Date.now()-t0; c.classList.remove('run'); return; }
+  t0 = Date.now(); c.classList.add('run');
+  tInt = setInterval(()=>{ const s = Math.floor((tAcc + (Date.now()-t0))/1000);
+    c.textContent = String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }, 250);
+}
+
+/* ---------- visão geral ---------- */
+function buildOverview(){
+  document.getElementById('ovcount').textContent = SLIDES.length + ' slides · mapeamento sistemático (SEPOC 2025)';
+  document.getElementById('ovgrid').innerHTML = SLIDES.map((s,i)=>
+    `<button class="ovitem" data-i="${i}"><span class="n">${String(i+1).padStart(2,'0')}</span>
+      <span class="t">${s.short||s.title.replace(/<[^>]+>/g,'')}</span><span class="s">${esc(s.sec)}</span></button>`).join('');
+  document.getElementById('ovgrid').onclick = e=>{
+    const b = e.target.closest('.ovitem'); if(!b) return;
+    document.getElementById('overview').classList.remove('on'); activate(+b.dataset.i);
+  };
+}
+document.getElementById('btnOv').onclick = ()=>toggle('overview');
+document.getElementById('btnNotes').onclick = ()=>toggle('notes');
+document.getElementById('btnFs').onclick = fs;
+document.getElementById('btnHelp').onclick = ()=>toggle('help');
+document.getElementById('help').onclick = e=>{ if(e.target.id==='help') toggle('help'); };
+
+function boot(){
+  render(); buildOverview(); fit();
+  const m = /^#(\d+)(?:\.(\d+))?$/.exec(location.hash);
+  const n = m ? parseInt(m[1],10) : 0, k = m && m[2] != null ? parseInt(m[2],10) : null;
+  activate(n>0 && n<=SLIDES.length ? n-1 : 0, 1, n>0 && n<=SLIDES.length ? k : null);
+}
+
+function smoothPath(pts){ return pts.map((p,i)=>(i?'L':'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '); }
+const DATA = {"bases": ["IEEE Xplore", "Springer", "Scopus", "ScienceDirect", "IET"], "heat": {"fonte": "Tabela II", "rows": [["Busca primária", [228, 320, 747, 1383, 26], 2704], ["CI1 · data 2015 a 2025", [169, 262, 383, 1045, 26], 1885], ["CI2 · inglês ou português", [169, 262, 364, 1045, 26], 1866], ["CI3 · disponível para download", [20, 74, 208, 306, 20], 628], ["CE1 · revisados por pares", [20, 63, 208, 306, 20], 617], ["CE2 · título, resumo e palavras-chave", [20, 63, 48, 66, 20], 217], ["CE3 · duplicados", [20, 62, 36, 66, 20], 204], ["CE4 · fora de carga elétrica", [18, 11, 35, 38, 15], 117], ["CE5 · apenas teóricos", [18, 11, 35, 38, 15], 117], ["CE6 · artigos curtos", [18, 3, 35, 37, 15], 108], ["CE7 · conferência sem revisão", [18, 3, 35, 37, 15], 108], ["CE8 · resumo curto ou sem aplicação", [18, 3, 35, 37, 15], 108], ["CE9 · string de busca", [11, 3, 29, 4, 2], 49]]}, "tabela1": {"fonte": "Tabela I", "rows": [["IEEE Xplore", 228, 11, 4.8], ["Springer", 320, 3, 0.9], ["Scopus", 747, 29, 3.9], ["ScienceDirect", 1383, 4, 0.3], ["IET Digital Library", 26, 2, 7.7]], "total": [2704, 49, 1.8]}, "anos": {"fonte": "Fig. 12 (Q11)", "v": [["2015", 3], ["2016", 3], ["2017", 2], ["2018", 3], ["2019", 1], ["2020", 6], ["2021", 5], ["2022", 7], ["2023", 8], ["2024", 9], ["2025", 2]]}, "horizonte": {"fonte": "Fig. 9 (Q8)", "v": [["Curtíssimo prazo", 18, 36.73], ["Curto prazo", 26, 53.06], ["Médio prazo", 3, 6.12], ["Longo prazo", 1, 2.04], ["Não especificado", 1, null]]}, "consumidor": {"fonte": "Fig. 3 (Q2)", "v": [["Residencial", 18, 36.73], ["Industrial", 11, 22.45], ["Comercial", 6, 12.24], ["Setor misto", 5, 10.2], ["Não especificado", 4, 8.16], ["Edifícios públicos", 3, null], ["Campus universitários", 3, null], ["Microgrids e comunidades", 2, null], ["Sociocultural", 1, 2.04], ["Classificação industrial (CNAE)", 1, 2.04]]}, "tecnicas": {"fonte": "Fig. 2 (Q1)", "v": [["LSTM", 33], ["CNN", 17], ["GRU / BiGRU", 13], ["SVM / SVR / LS-SVM", 11], ["ARIMA / SARIMA / ARIMAX", 10], ["XGBoost / Random Forest", 6], ["Transformers / atenção", 6], ["Wavelet + redes neurais", 5], ["GARCH / DMD / ajuste de curvas", 4], ["Echo State Networks", 3], ["Extreme Learning Machines", 2], ["Redes feedforward", 2], ["Fuzzy / ANFIS / neuro-fuzzy", 2], ["Modelos baseados em Grey", 2], ["Autoencoders / Deep Belief", 1]]}, "algoritmos": {"fonte": "Fig. 4 (Q3)", "dl": [["LSTM (puro ou híbrido)", 33, 67.35], ["CNN (isolado ou híbrido)", 17, 34.69], ["GRU / BiGRU", 13, 26.53], ["MLP / ANN / FFNN", 11, 22.45], ["BiLSTM", 4, null], ["Transformers", 4, 8.16], ["Autoencoder / DBN / DAE", 3, 6.12]], "ml": [["SVM / SVR / LS-SVM", 11, 22.45], ["Random Forest", 9, 18.37], ["XGBoost / LightGBM", 6, 12.24], ["Decision Trees", 5, 10.2], ["kNN", 2, 4.08]], "cl": [["ARIMA / SARIMA / ARIMAX", 10, 20.4], ["Ridge / regressão linear", 4, 8.16], ["Echo State Networks", 3, 6.12]]}, "metricas": {"fonte": "Fig. 5 (Q4)", "v": [["RMSE", 39, 79.59], ["MAE", 34, 69.39], ["MAPE", 31, 63.26], ["R²", 15, 30.61], ["MSE", 11, 22.45], ["sMAPE", 4, 8.16], ["NMAE", 2, null], ["NRMSE", 2, null], ["NMSE", 1, null], ["MSLE", 2, null], ["DS", 2, null], ["Índice de concordância", 2, null], ["Theil's U", 2, null], ["DW / NSE / outros", 1, null]]}, "limites": {"fonte": "Fig. 6 (Q5)", "v": [["Disponibilidade e qualidade dos dados", 21, 42.86], ["Generalização e overfitting", 17, 34.69], ["Poucas variáveis exógenas", 15, 30.61], ["Baixa interpretabilidade", 13, 26.53], ["Validação cruzada fraca", 11, 22.45], ["Foco excessivo no curto prazo", 9, 18.37], ["Métricas não padronizadas", 7, 14.29], ["Ausência de benchmarks", 6, 12.24], ["Sub-representação de setores", 5, 10.2], ["Falta de replicabilidade", 4, 8.16]]}, "entradas": {"fonte": "Fig. 13 (Q12)", "v": [["Histórico de carga", 49, 100.0], ["Variáveis temporais explícitas", 39, 79.59], ["Climáticas / meteorológicas", 33, 67.35], ["Calendário / sazonalidade social", 21, 42.86], ["Categóricas / tipo de consumidor", 10, 20.41], ["Econômicas / produtivas", 7, 14.29], ["Sem exógenas (univariado)", 6, 12.24], ["Espaciais / geográficas", 5, 10.2], ["Preço da energia / mercado", 4, 8.16], ["Infraestrutura energética", 3, 6.12]]}, "bases_dados": {"fonte": "Fig. 7 (Q6)", "v": [["Real", 42, 85.71], ["Simulado", 4, 8.16], ["Misto", 2, 4.08], ["Sintético", 1, 2.04]]}, "citacoes": {"fonte": "Fig. 8 (Q7)", "v": [["0–5", 14], ["6–10", 5], ["11–20", 9], ["21–50", 10], ["51–100", 4], ["101–200", 4], ["201–500", 2], [">500", 1]]}, "editoras": {"fonte": "Fig. 10 (Q9)", "v": [["IEEE Xplore", 14], ["Elsevier", 11], ["Springer", 6], ["MDPI", 5], ["Wiley / Hindawi", 3], ["Conferências revisadas", 3], ["Outras fontes", 3], ["ScienceDirect (via)", 2], ["Taylor & Francis", 2]]}, "paises": {"fonte": "Fig. 11 (Q10)", "v": [["Colaboração multinacional", 28, 57.14], ["China", 11, 22.45], ["Espanha", 3, 6.12], ["Índia", 2, 4.08]], "outros": "Estados Unidos, Paquistão, Arábia Saudita, Coreia do Sul, Polônia, Turquia, Grécia, Dinamarca, Gana, Nigéria e Japão: 1 artigo cada"}};
+/* ================================================================
+   ROTEIRO · SEPOC 2025 · "Electricity Load Forecasting: A Systematic Literature Mapping"
+   (Groehs e Teive). Todos os números vêm do PDF do artigo (ver export_data.py / data.json).
+   Slides de modelos (LSTM, CNN, GRU, ARIMA, SVR, decomposição, atenção) usam fórmulas
+   canônicas como apoio didático; elas não constam no artigo e estão marcadas como tal.
+   ================================================================ */
+(function(){
+const SEC1 = 'Abertura', SEC2 = 'Método', SEC3 = 'Panorama da literatura', SEC4 = 'Modelos mais frequentes', SEC5 = 'Discussão';
+const STK = '#17324D', BL = '#005CA9', BD = '#163E64', LB = '#8EB6D6', GRY = '#C3CDD6', GN = '#278D73', AM = '#B4690E', RD = '#C94C4C';
+const D = DATA;
+const fp = p => p === 100 ? '100' : nf(p, 2);
+
+/* ---------- utilitários de SVG por passo (mesmo padrão dos demais roteiros) ---------- */
+function tlines(x, y, text, o){
+  o = o || {};
+  const ls = String(text).split('\n'), fs = o.fs || 13, lh = o.lh || fs * 1.22;
+  const y0 = y - (ls.length - 1) * lh / 2;
+  return ls.map((l,i)=>`<text x="${x}" y="${(y0 + i*lh).toFixed(1)}" text-anchor="${o.anchor||'middle'}" dominant-baseline="central"
+    font-size="${fs}" font-weight="${o.fw||600}" fill="${o.fill||STK}" style="fill:${o.fill||STK}">${l}</text>`).join('');
+}
+function sbox(x, y, w, h, text, fill, s, d, o){
+  o = o || {};
+  return `<g data-s="${s}" data-fx="${o.fx||'up'}" data-d="${d||0}">
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx==null?9:o.rx}" fill="${fill}" stroke="${o.stroke||'#9FB2C2'}" stroke-width="${o.sw||1.3}" ${o.dash?`stroke-dasharray="${o.dash}"`:''}/>
+    ${tlines(x + w/2, y + h/2 + (o.dy||0), text, o)}</g>`;
+}
+function sarr(d, s, dl, o){
+  o = o || {};
+  return `<path d="${d}" fill="none" stroke="${o.c||'#5D7081'}" stroke-width="${o.w||2}" ${o.dash?`stroke-dasharray="${o.dash}"`:''} marker-end="url(#${o.mk||'mkInk'})" data-s="${s}" data-fx="draw" data-d="${dl||0}"/>`;
+}
+const sline = (d, s, dl, o) => { o = o || {}; return `<path d="${d}" fill="none" stroke="${o.c||'#5D7081'}" stroke-width="${o.w||2}" ${o.dash?`stroke-dasharray="${o.dash}"`:''} data-s="${s}" data-fx="draw" data-d="${dl||0}"/>`; };
+const slab = (x, y, t, s, d, o) => `<g data-s="${s}" data-fx="up" data-d="${d||0}">${tlines(x, y, t, Object.assign({fs:12, fw:700, fill:'#5D7081'}, o||{}))}</g>`;
+const SB = (a,b) => `${a}<tspan dy="4" style="font-size:10px">${b}</tspan><tspan dy="-4" style="font-size:10px">&#8203;</tspan>`;
+const node = (cx, cy, t, s, d, c) => `<g data-s="${s}" data-fx="pop" data-d="${d||0}"><circle cx="${cx}" cy="${cy}" r="15" fill="#fff" stroke="${c||STK}" stroke-width="1.8"/>${tlines(cx, cy+.5, t, {fs:17, fw:700, fill:c||STK})}</g>`;
+
+/* ---------- gráficos de barras ---------- */
+function hbars(items, o){
+  const W = o.W || 760, lw = o.lw || 260, rh = o.rh || 30, vw = o.vw || 120;
+  const mx = o.max || Math.max.apply(null, items.map(i=>i[1])), bw = W - lw - vw;
+  let s = '';
+  items.forEach((it,i)=>{
+    const y = i*rh, st = typeof o.s === 'function' ? o.s(i,it) : (o.s || 0);
+    const c = o.color ? o.color(i,it) : (i < (o.top||0) ? BL : LB);
+    const w = Math.max(3, it[1]/mx*bw);
+    s += `<text class="cat" x="${lw-10}" y="${y+rh*.5}" text-anchor="end" dominant-baseline="central" style="font-size:${o.fs||13}px; font-weight:600" data-s="${st}" data-fx="up" data-d="${i*55}">${it[0]}</text>`;
+    s += `<rect x="${lw}" y="${(y+rh*.15).toFixed(1)}" width="${w.toFixed(1)}" height="${(rh*.7).toFixed(1)}" rx="4" fill="${c}" data-s="${st}" data-fx="growx" data-d="${i*55}"/>`;
+    s += `<text class="vl" x="${(lw+w+8).toFixed(1)}" y="${y+rh*.5}" dominant-baseline="central" style="text-anchor:start; font-size:${o.vfs||13}px" data-s="${st}" data-d="${250+i*55}">${it[1]}${it[2]!=null?` · ${fp(it[2])}%`:''}</text>`;
+  });
+  s += `<line class="ax" x1="${lw}" x2="${lw}" y1="0" y2="${items.length*rh}"/>`;
+  return `<svg viewBox="0 0 ${W} ${items.length*rh+4}">${s}</svg>`;
+}
+function vbars(items, o){
+  const W = o.W || 600, H = o.H || 300, pad = 20, n = items.length, gap = o.gap || 14, labH = o.labH || 44, top = o.top || 34;
+  const bw = (W - pad*2 - gap*(n-1))/n, mx = o.max || Math.max.apply(null, items.map(i=>i[1])), base = H - labH, hm = base - top;
+  let s = `<line class="ax" x1="${pad-6}" x2="${W-pad+6}" y1="${base}" y2="${base}"/>`;
+  items.forEach((it,i)=>{
+    const x = pad + i*(bw+gap), h = Math.max(3, it[1]/mx*hm), st = typeof o.s === 'function' ? o.s(i,it) : (o.s||0);
+    const c = o.color ? o.color(i,it) : BL;
+    s += `<rect x="${x.toFixed(1)}" y="${(base-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${c}" data-s="${st}" data-fx="growy" data-d="${i*70}"/>`;
+    s += `<text class="vl" x="${(x+bw/2).toFixed(1)}" y="${(base-h-9).toFixed(1)}" data-s="${st}" data-d="${300+i*70}">${it[1]}</text>`;
+    s += tlines((x+bw/2).toFixed(1), base+20, it[0], {fs:o.fs||13, fw:700, fill:STK});
+    if (it[2] != null) s += `<text class="tk" x="${(x+bw/2).toFixed(1)}" y="${(base-h-24).toFixed(1)}" text-anchor="middle" style="font-size:11.5px; font-weight:700" data-s="${st}" data-d="${400+i*70}">${fp(it[2])}%</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+}
+const box = (cap, svg, st, d) => `<div class="chartbox" ${st!=null?`data-s="${st}" data-fx="up" data-d="${d||0}"`:'data-anim'} style="flex:1 1 0"><div class="cap">${cap}</div>${svg}</div>`;
+const tag = t => `<span class="badge" style="margin-bottom:2px">${t}</span>`;
+
+/* ---------- MathML (apoio didático) ---------- */
+const mi = x=>`<mi>${x}</mi>`, mo = x=>`<mo>${x}</mo>`, mn = x=>`<mn>${x}</mn>`;
+const sb = (a,b)=>`<msub>${a}${b}</msub>`, sp = (a,b)=>`<msup>${a}${b}</msup>`;
+const rw = (...a)=>`<mrow>${a.join('')}</mrow>`, fr = (a,b)=>`<mfrac>${a}${b}</mfrac>`;
+const col = (c,x)=>`<mrow style="color:${c}">${x}</mrow>`, mth = x=>`<math display="block">${x}</math>`;
+const V = (a,b)=>sb(mi(a), b.length>1 ? rw(...b.split('').map(ch=>/\d/.test(ch)?mn(ch):mi(ch))) : mi(b));
+const T1 = rw(mi('t'), mo('−'), mn('1'));
+const LP = '<mo stretchy="false">(</mo>', RP = '<mo stretchy="false">)</mo>', LK = '<mo stretchy="false">[</mo>', RK = '<mo stretchy="false">]</mo>';
+const hx = rw(sb(mi('h'), T1), mo(','), V('x','t'));
+const gate = (W,b)=>rw(V('W',W), mo('⋅'), LK, hx, RK, mo('+'), V('b',b));
+const tilde = (a,b)=>sb(`<mover accent="true">${mi(a)}<mo>˜</mo></mover>`, mi(b));
+const sum = (lo,hi)=>`<munderover><mo>∑</mo>${lo}${hi}</munderover>`;
+const eq = (m, s, c, d, label, cls) => `<div class="eq ${cls||''}" data-s="${s}" data-fx="up" data-d="${d||0}" style="border-left-color:${c||BL}">${label?`<span class="eql" style="color:${c||BL}">${label}</span>`:''}${mth(m)}</div>`;
+const MATHCSS = `<style>
+math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",serif; font-size:22px; color:var(--ink)}
+.eq{background:var(--pale2); border:1px solid var(--line); border-left:5px solid var(--blue); border-radius:10px; padding:5px 14px; display:flex; align-items:center; gap:12px; min-height:54px}
+.eq .eql{flex:0 0 122px; font-size:10.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase}
+.eq math{flex:1 1 auto}
+.eqbig math{font-size:26px}
+.eqm math{font-size:27px}
+.eqmath-s math{font-size:18px}
+</style>`;
+
+/* ================= 01 · CAPA ================= */
+function coverSlide(){
+  const W = 1148, segs = [['Protocolo', .16, '#8EC3EC', STK], ['Busca', .20, '#5FA8DC', '#fff'], ['Triagem', .22, '#2F7FBF', '#fff'], ['Extração', .20, '#163E64', '#fff'], ['Síntese', .22, '#278D73', '#fff']];
+  let x = 0, bars = '';
+  segs.forEach(([t,f,c,tc],i)=>{ const w = W*f; bars += `<g class="cseg2" style="--i:${i}"><rect x="${x.toFixed(1)}" y="64" width="${(w-3).toFixed(1)}" height="40" rx="6" fill="${c}"/><text x="${(x+w/2).toFixed(1)}" y="89" fill="${tc}">${t}</text></g>`; x += w; });
+  let pts = []; for (let i = 0; i <= 60; i++){ const t = i/60; pts.push([t*W, 46 - 26*Math.pow(t, .7) + 5*Math.sin(t*19)]); }
+  return {sec:SEC1, short:'Capa', cover:true, steps:0,
+    note:'Abertura. Este trabalho é um mapeamento sistemático da literatura sobre previsão de carga elétrica: 49 artigos revisados por pares, publicados entre 2015 e 2025, escolhidos entre 2.704 registros em cinco bases científicas. A barra mostra o caminho do estudo: protocolo, busca, triagem, extração dos dados e síntese. Ao final, vamos ver o que a literatura mais usa, o que ela deixa de fazer e onde estão as lacunas.',
+    html:`${MATHCSS}<div class="glow"></div>
+      <div class="wrap">
+        <div class="kicker">SEPOC 2025 · Laboratório de Inteligência Artificial Aplicada · UNIVALI</div>
+        <h1>Previsão de carga elétrica: um <span>mapeamento sistemático</span> da literatura</h1>
+        <div class="sub">49 artigos revisados por pares, de 2015 a 2025, em cinco bases científicas</div>
+        <div class="who"><b>Gabriel Alberto Groehs</b> e Raimundo C. G. Teive<br>Universidade do Vale do Itajaí (UNIVALI) · São José e Florianópolis, SC</div>
+        <div class="meta">Electricity Load Forecasting: A Systematic Literature Mapping</div>
+      </div>
+      <img class="logo-c" src="${LOGO}" alt="UNIVALI">
+      <svg class="ctl2" viewBox="0 0 ${W} 150" aria-hidden="true">
+        <g class="pulse"><path id="coverPulse" d="${smoothPath(pts)}"/></g>
+        ${bars}
+        <text class="axl" x="0" y="130">2.704 registros</text><text class="axl" x="${W}" y="130" text-anchor="end">49 artigos analisados</text>
+      </svg>`};
+}
+
+/* ================= 02 · MOTIVAÇÃO ================= */
+function motivSlide(){
+  const reasons = [['Operação', 'Despacho da geração, manutenção de equipamentos e compra de energia dependem da demanda futura.'],
+    ['Regulação', 'No Brasil, a ANEEL exige continuidade do serviço e qualidade da energia entregue (PRODIST, módulo 8).'],
+    ['Variabilidade', 'Geração distribuída solar e eólica e variações climáticas tornam o planejamento da rede mais difícil.']];
+  const fam = [['Estatísticos', 'ARIMA: só a série histórica;\nassume linearidade e\nestacionariedade', '#D6E6F7'],
+    ['Aprendizado de máquina', 'SVM e árvores de\ndecisão em conjunto', '#DCEFDC'],
+    ['Aprendizado profundo', 'CNN, RNN, LSTM e GRU:\nnão linearidade e\ndependências longas', '#E6DCF3'],
+    ['Híbridos e decomposição', 'EMD, wavelet, PCA,\nalgoritmos evolutivos\ne atenção', '#FDE3C8']];
+  let s = '';
+  fam.forEach(([t,d,c],i)=>{
+    const x = 20 + i*232;
+    s += sbox(x, 20, 200, 52, t, c, 1+i, 0, {fs:13.5, fw:800});
+    s += `<g data-s="${1+i}" data-fx="up" data-d="250">${tlines(x+100, 118, d, {fs:12.4, fw:600, fill:'#5D7081', lh:16})}</g>`;
+    if (i < 3) s += sarr(`M${x+204} 46 H${x+228}`, 2+i, 100);
+  });
+  const html = `<div class="fillcol" style="gap:14px">
+    <div class="heading" data-s="0" data-fx="up">Por que prever a carga</div>
+    <div class="grid g3" style="gap:12px">${reasons.map(([h,t],i)=>`<div class="card k-dark" data-s="0" data-fx="up" data-d="${i*150}"><h4>${h}</h4><p>${t}</p></div>`).join('')}</div>
+    <div class="heading" data-s="1" data-fx="up" style="margin-top:6px">Como a literatura respondeu</div>
+    <div class="chartbox" style="flex:0 0 auto; padding:10px 12px 6px"><svg viewBox="0 0 940 150" style="max-width:1100px; margin:0 auto">${s}</svg></div>
+  </div>`;
+  return {sec:SEC1, short:'Motivação', title:'Prever a carga sustenta a operação da rede',
+    sub:'A previsão apoia o despacho, a manutenção e a compra de energia, e cresce em importância com a geração renovável.',
+    note:['Três motivos aparecem na introdução: a operação do sistema, a exigência regulatória de continuidade e qualidade e a variabilidade trazida pela geração distribuída renovável e pelo clima.',
+      'Historicamente, modelos autorregressivos como o ARIMA dominaram, porque exigem só a série histórica. Mas assumem linearidade e estacionariedade.',
+      'Com mais capacidade computacional, entraram SVM e árvores em conjunto.',
+      'Depois vieram CNN, RNN, LSTM e GRU, que capturam não linearidade e dependências longas.',
+      'Por fim, híbridos e decomposição: EMD, wavelet e PCA combinados a redes profundas, além de algoritmos evolutivos e mecanismos de atenção.'],
+    steps:5, dwells:[3600,3600,3200,3200,3600], html, caps:null};
+}
+
+/* ================= 03 · OBJETIVO E QUESTÕES ================= */
+function rqSlide(){
+  const Q = ['Técnicas mais usadas', 'Tipos de consumidor', 'Algoritmos de ML e DL', 'Métricas de desempenho', 'Limitações e desafios', 'Tipos de base de dados',
+    'Faixas de citações', 'Horizontes de previsão', 'Editoras e periódicos', 'Países de origem', 'Ano de publicação', 'Variáveis de entrada'];
+  const html = `<div class="fillcol" style="gap:14px">
+    <div class="grid g2" style="gap:12px">
+      <div class="card k-dark tint" data-s="0" data-fx="up"><h4>Pergunta guia 1</h4><p style="font-size:17px">Quais técnicas foram mais aplicadas ao problema de previsão de carga elétrica?</p></div>
+      <div class="card k-red tint" data-s="0" data-fx="up" data-d="150"><h4>Pergunta guia 2</h4><p style="font-size:17px">Quais são as principais limitações e lacunas dos estudos atuais?</p></div></div>
+    <div class="heading" data-s="1" data-fx="up">Doze questões de mapeamento (Q1 a Q12), respondidas na seção de resultados</div>
+    <div class="grid g4" style="gap:10px">${Q.map((q,i)=>`<div class="card tint" data-s="1" data-fx="up" data-d="${i*70}" style="flex-direction:row; align-items:center; gap:12px; padding:11px 14px 11px 18px">
+      <span style="flex:0 0 46px; height:36px; border-radius:9px; background:var(--blue-dark); color:#fff; font-size:14px; font-weight:800; display:grid; place-items:center">Q${i+1}</span>
+      <span style="font-size:14px; line-height:1.3; font-weight:600">${q}</span></div>`).join('')}</div>
+    <div class="rec-b" data-s="2" data-fx="up" style="padding:14px 26px; flex:0 0 auto"><p style="margin:0; font-size:15.5px; color:#fff">Cada questão vira um gráfico: contagem de artigos entre os 49 selecionados.</p></div>
+  </div>`;
+  return {sec:SEC1, short:'Objetivo e questões', title:'Objetivo: mapear técnicas, dados e lacunas',
+    sub:'O artigo sintetiza estudos de 2015 a 2025 sobre modelos estatísticos, de aprendizado de máquina, profundos e híbridos.',
+    note:['O objetivo é uma revisão sistemática de 49 artigos revisados por pares sobre previsão de carga elétrica, analisando abordagens, horizontes, tipos de consumidor, variáveis exógenas e métricas.',
+      'A metodologia declara duas perguntas guia: quais técnicas são mais aplicadas e quais são as limitações e lacunas. Na seção de resultados, essas perguntas se desdobram em doze questões, de Q1 a Q12. Note que a numeração da metodologia e a dos resultados não coincide: as duas perguntas guia são respondidas pelo conjunto das doze.',
+      'Cada questão é respondida com a contagem de artigos entre os 49 selecionados, que é o que vamos ver nos próximos slides.'],
+    steps:3, dwell:3800, html, caps:null};
+}
+
+/* ================= 04 · PROTOCOLO (FLUXOGRAMA) ================= */
+function protoSlide(){
+  const TE = '#DDF1EF', OR = '#FDE6D2', PU = '#EBDDF2', GR = '#DDEFD9', ST1 = '#2E9C94', ST2 = '#D9772B', ST3 = '#8A4FA3';
+  const bw = 250, bh = 54;
+  const X1 = 60, X2 = 470, X3 = 880;
+  let s = '';
+  const L = ['Definição do tema', 'Definição das perguntas\nde pesquisa', 'Definição das bases\nde dados', 'Protocolo de busca'];
+  L.forEach((t,i)=>{ s += sbox(X1, 18 + i*108, bw, bh, t, TE, 0, i*180, {stroke:ST1, fs:13.5}); if (i < 3) s += sarr(`M${X1+bw/2} ${18+i*108+bh+2} V${18+(i+1)*108-4}`, 0, i*180+120, {c:ST1}); });
+  const M = ['Critérios de inclusão', 'Critérios de exclusão', 'Busca na base de dados', 'Análise das\npalavras-chave', 'Enquadramento nos critérios\nde inclusão e exclusão'];
+  M.forEach((t,i)=>{ const y = 342 - i*81; s += sbox(X2, y, bw, bh, t, OR, 1, i*200, {stroke:ST2, fs:13.5}); if (i < 4) s += sarr(`M${X2+bw/2} ${y-2} V${y-81+bh+4}`, 1, i*200+140, {c:ST2}); });
+  s += sarr(`M${X1+bw+4} ${18+3*108+bh/2} H${X2-6}`, 1, 0, {c:ST1});
+  s += sarr(`M${X2+bw-30} ${342-2*81+bh/2} H${X2+bw+40} V${342-3*81+bh/2+6} H${X2+bw+4}`, 1, 700, {c:RD, dash:'6 4', w:1.8});
+  s += slab(X2+bw+62, 342-2*81-6, 'refinar\nas palavras', 1, 900, {fs:11, fill:RD});
+  const R = ['Adições externas', 'Seleção de artigos', 'Filtro por título', 'Filtro por resumo', 'Resultados das perguntas\nde pesquisa'];
+  const ry = [18, 120, 214, 308, 394];
+  R.forEach((t,i)=>{ const y = ry[i], h = i===4 ? 56 : bh; s += sbox(X3, y, bw, h, t, i===0 ? GR : PU, 2, i*200, {stroke:i===0?GN:ST3, fs:13.5}); if (i > 0 && i < 4) s += sarr(`M${X3+bw/2} ${y+h+2} V${ry[i+1]-4}`, 2, i*200+140, {c:ST3}); });
+  s += sarr(`M${X3+bw/2} ${18+bh+2} V${120-4}`, 2, 0, {c:GN});
+  s += sarr(`M${X2+bw+4} ${342-4*81+bh/2} H${X3-40} V${120+bh/2} H${X3-6}`, 2, 0, {c:ST2});
+  s += slab(X1+bw/2, 466, 'Planejamento', 0, 600, {fs:13, fill:ST1}) + slab(X2+bw/2, 466, 'Busca e critérios', 1, 600, {fs:13, fill:ST2}) + slab(X3+bw/2, 466, 'Seleção', 2, 600, {fs:13, fill:ST3});
+  const html = `<div class="chartbox" data-anim style="flex:1 1 auto"><div class="cap">Processo de busca e filtragem (Fig. 1 do artigo, traduzida) · linha tracejada vermelha: ajuste iterativo da busca</div>
+    <svg viewBox="0 0 1192 480" style="flex:1 1 auto; max-height:100%">${s}</svg></div>`;
+  return {sec:SEC2, short:'Protocolo de busca', title:'O protocolo vai do tema à resposta das perguntas',
+    sub:'Três blocos: planejamento, busca com critérios e seleção em dois filtros.',
+    note:['Primeiro bloco, planejamento: define-se o tema, as perguntas de pesquisa, as bases de dados e o protocolo de busca.',
+      'Segundo bloco: critérios de inclusão e exclusão, busca na base, análise das palavras-chave e enquadramento nos critérios. A seta vermelha tracejada indica o ciclo de ajuste: a análise das palavras-chave pode levar a refazer a busca.',
+      'Terceiro bloco: a seleção de artigos, que também recebe adições externas, passa por um filtro de título e um filtro de resumo, e só então vem a leitura para responder às perguntas.'],
+    steps:3, dwell:4200, html, caps:null};
+}
+
+/* ================= 05 · BASES, STRING E CRITÉRIOS ================= */
+function criteriaSlide(){
+  const IC = ['IC1 · publicados de 2015 a 2025', 'IC2 · inglês ou português', 'IC3 · texto completo disponível para download', 'IC4 · modelos estatísticos, de ML, DL ou híbridos aplicados a carga elétrica'];
+  const EC = ['EC1 · não revisados por pares, resumos estendidos ou relatórios técnicos', 'EC2 · duplicados', 'EC3 · sem foco direto em previsão de carga', 'EC4 · puramente teóricos, sem validação aplicada', 'EC5 · apenas preço de energia ou previsão de geração'];
+  const html = `<div class="row fill" style="gap:16px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="fillcol" style="gap:12px; flex:1.05 1 0">
+      <div class="card k-dark" data-s="0" data-fx="up"><h4>Cinco bases</h4>
+        <div style="display:flex; flex-wrap:wrap; gap:8px">${D.bases.map((b,i)=>`<span class="badge" data-s="0" data-fx="pop" data-d="${i*110}" style="font-size:15px; padding:7px 15px">${b}</span>`).join('')}</div></div>
+      <div class="card k-cyan" data-s="1" data-fx="up"><h4>String de busca adaptada a cada base</h4>
+        <p style="font-family:var(--mono); font-size:14.2px; line-height:1.6; background:var(--pale2); border-radius:8px; padding:9px 12px">("electric load forecasting" OR "energy demand prediction" OR "electricity demand prediction")<br><b style="color:var(--blue)">AND</b><br>("time series" OR "short-term forecast" OR "long-term forecast")</p></div>
+      <div class="card k-amber" data-s="1" data-fx="up" data-d="200"><h4>Janela da busca</h4><p style="font-size:15px">Artigos completos, revisados por pares, de janeiro de 2015 a abril de 2025.</p></div>
+    </div>
+    <div class="fillcol" style="gap:12px; flex:1 1 0">
+      <div class="card k-green tint" data-s="2" data-fx="up"><h4>Inclusão</h4><div style="display:flex; flex-direction:column; gap:5px">${IC.map((t,i)=>`<p style="font-size:15px; line-height:1.4" data-s="2" data-fx="up" data-d="${i*110}">${t}</p>`).join('')}</div></div>
+      <div class="card k-red tint" data-s="3" data-fx="up"><h4>Exclusão</h4><div style="display:flex; flex-direction:column; gap:5px">${EC.map((t,i)=>`<p style="font-size:15px; line-height:1.4" data-s="3" data-fx="up" data-d="${i*110}">${t}</p>`).join('')}</div></div>
+    </div></div>`;
+  return {sec:SEC2, short:'Bases e critérios', title:'Cinco bases, uma string e nove critérios',
+    sub:'Busca booleana adaptada a cada repositório; seleção por critérios de inclusão (IC) e exclusão (EC).',
+    note:['A busca cobriu cinco bases relevantes para engenharia e computação aplicada: IEEE Xplore, ScienceDirect, SpringerLink, Scopus e IET Digital Library.',
+      'A mesma string booleana foi adaptada para cada base: termos de previsão de carga ou demanda combinados com séries temporais e previsão de curto ou longo prazo. Só entraram artigos completos, revisados por pares, entre janeiro de 2015 e abril de 2025.',
+      'Critérios de inclusão: período, idioma, texto completo e aplicação de modelos estatísticos, de aprendizado de máquina, profundos ou híbridos.',
+      'Critérios de exclusão no texto: trabalhos não revisados, duplicados, sem foco em carga, puramente teóricos e os que tratam só de preço ou geração. Observação: a Tabela II usa uma numeração mais detalhada, de CE1 a CE9, diferente destes cinco itens do texto. O funil dos próximos slides segue a Tabela II.'],
+    steps:4, dwells:[3200,4600,3800,4400], html, caps:null};
+}
+
+/* ================= 06 · FUNIL ================= */
+function funnelSlide(){
+  const rows = D.heat.rows, cx = 700, MW = 560, rh = 35;
+  const stepOf = i => i === 0 ? 0 : i <= 3 ? 1 : i <= 6 ? 2 : i <= 11 ? 3 : 4;
+  let s = '';
+  rows.forEach((r,i)=>{
+    const v = r[2], w = MW*Math.sqrt(v/2704), y = i*rh, st = stepOf(i), last = i === rows.length-1;
+    const fill = last ? GN : (i === 0 ? BD : i < 4 ? BL : i < 7 ? '#2F7FBF' : '#5FA8DC');
+    const prev = i ? rows[i-1][2] : null;
+    s += `<text class="cat" x="${cx-MW/2-18}" y="${y+rh/2}" text-anchor="end" dominant-baseline="central" style="font-size:14px; font-weight:600" data-s="${st}" data-fx="up" data-d="${(i%5)*90}">${r[0]}</text>`;
+    s += `<rect x="${(cx-w/2).toFixed(1)}" y="${y+3}" width="${w.toFixed(1)}" height="${rh-6}" rx="6" fill="${fill}" data-s="${st}" data-fx="growx" data-d="${(i%5)*90}" style="transform-origin:center"/>`;
+    s += `<text x="${cx}" y="${y+rh/2+.5}" text-anchor="middle" dominant-baseline="central" style="font-size:14px; font-weight:800; fill:#fff" data-s="${st}" data-d="${300+(i%5)*90}">${nf(v,0)}</text>`;
+    if (prev != null && prev - v > 0) s += `<text x="${cx+MW/2+30}" y="${y+rh/2}" dominant-baseline="central" style="font-size:12.5px; font-weight:700; fill:${RD}" data-s="${st}" data-d="${400+(i%5)*90}">−${nf(prev-v,0)}</text>`;
+  });
+  const html = `<div class="row fill" style="gap:14px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="chartbox" data-anim style="flex:1 1 auto"><div class="cap">Artigos restantes após cada critério · soma das cinco bases (Tabela II) · largura proporcional à raiz quadrada da contagem</div>
+      <svg viewBox="0 0 1192 ${rows.length*rh+4}">${s}</svg></div></div>`;
+  return {sec:SEC2, short:'Funil de seleção', title:'De 2.704 registros a 49 artigos',
+    sub:'Funil de triagem em estilo PRISMA, com a contagem após cada critério da Tabela II.',
+    note:['Identificação: a busca primária nas cinco bases retornou 2.704 registros.',
+      'Critérios de inclusão: o recorte de datas elimina 819 e o de idioma, mais 19. O maior corte vem da exigência de texto completo disponível para download: de 1.866 para 628.',
+      'Critérios de exclusão iniciais: revisão por pares reduz pouco, de 628 para 617; a análise de título, resumo e palavras-chave leva a 217; a remoção de duplicados, a 204.',
+      'Depois, 87 saem por não tratarem de previsão de carga elétrica, ficando 117. Os critérios seguintes (teóricos, curtos, conferências sem revisão, resumo curto) deixam 108.',
+      'O último critério aplica a string de busca no texto e fecha em 49 artigos, ou 1,8% do total inicial. Os números negativos em vermelho são as diferenças entre linhas consecutivas, calculadas a partir da Tabela II.'],
+    steps:5, dwells:[3200,4200,4200,4200,4200], html, caps:null};
+}
+
+/* ================= 07 · MAPA DE CALOR ================= */
+function heatSlide(){
+  const rows = D.heat.rows, bases = D.bases, x0 = 330, cw = 128, rh = 27, y0 = 34;
+  const mix = f => { const a = [234,243,249], b = [0,92,169], t = Math.pow(f, .5); return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`; };
+  let s = '';
+  bases.forEach((b,j)=>{ s += `<text x="${x0+j*cw+cw/2}" y="18" text-anchor="middle" style="font-size:12.5px; font-weight:800; fill:${BD}" data-s="0" data-fx="up">${b}</text>`; });
+  s += `<text x="${x0+5*cw+cw/2+4}" y="18" text-anchor="middle" style="font-size:12.5px; font-weight:800; fill:${BD}" data-s="0" data-fx="up">Total</text>`;
+  rows.forEach((r,i)=>{
+    const st = i < 4 ? 0 : i < 12 ? 1 : 2, y = y0 + i*rh;
+    s += `<text class="cat" x="${x0-12}" y="${y+rh/2}" text-anchor="end" dominant-baseline="central" style="font-size:12.5px; font-weight:600" data-s="${st}" data-fx="up" data-d="${(i%4)*80}">${r[0]}</text>`;
+    r[1].forEach((v,j)=>{
+      const f = v / rows[0][1][j];
+      s += `<g data-s="${st}" data-fx="pop" data-d="${(i%4)*80+j*45}"><rect x="${x0+j*cw+2}" y="${y+1}" width="${cw-4}" height="${rh-2}" rx="4" fill="${mix(f)}"/>
+        <text x="${x0+j*cw+cw/2}" y="${y+rh/2+.5}" text-anchor="middle" dominant-baseline="central" style="font-size:13px; font-weight:700; fill:${f>.5?'#fff':STK}">${nf(v,0)}</text></g>`;
+    });
+    s += `<g data-s="${st}" data-fx="up" data-d="${(i%4)*80+250}"><text x="${x0+5*cw+cw/2+4}" y="${y+rh/2+.5}" text-anchor="middle" dominant-baseline="central" style="font-size:13px; font-weight:800; fill:${BD}">${nf(r[2],0)}</text></g>`;
+  });
+  const fy = y0 + rows.length*rh + 8;
+  s += `<g data-s="2" data-fx="pop"><rect x="${x0-2}" y="${y0+12*rh-1}" width="${5*cw+4}" height="${rh+2}" rx="6" fill="none" stroke="${GN}" stroke-width="2.4"/></g>`;
+  s += `<text x="${x0-12}" y="${fy+13}" text-anchor="end" dominant-baseline="central" style="font-size:12.5px; font-weight:800; fill:${AM}" data-s="2" data-fx="up">Taxa de seleção (Tabela I)</text>`;
+  D.tabela1.rows.forEach((r,j)=>{ s += `<g data-s="2" data-fx="up" data-d="${j*90}"><text x="${x0+j*cw+cw/2}" y="${fy+13}" text-anchor="middle" dominant-baseline="central" style="font-size:14px; font-weight:800; fill:${AM}">${nf(r[3],1)}%</text></g>`; });
+  s += `<g data-s="2" data-fx="up" data-d="500"><text x="${x0+5*cw+cw/2+4}" y="${fy+13}" text-anchor="middle" dominant-baseline="central" style="font-size:14px; font-weight:800; fill:${AM}">${nf(D.tabela1.total[2],1)}%</text></g>`;
+  const html = `<div class="chartbox" data-anim style="flex:1 1 auto"><div class="cap">Artigos restantes por base e critério (Tabela II) · cor = fração da busca primária da própria base que sobrou</div>
+    <svg viewBox="0 0 1192 ${fy+30}">${s}</svg></div>`;
+  return {sec:SEC2, short:'Mapa de calor por base', title:'Cada base perde artigos em pontos diferentes',
+    sub:'A Scopus fornece 29 dos 49 artigos; a ScienceDirect, com a maior busca primária, entrega apenas 4.',
+    note:['O mapa de calor cruza as cinco bases com os critérios da Tabela II. Quanto mais escura a célula, maior a fração da busca primária da base que ainda resta.',
+      'A IEEE Xplore e a IET cortam cedo, na exigência de texto completo disponível: de 169 para 20 e de 26 para 20. A Springer cai de 262 para 74 nesse critério e, de novo, de 62 para 11 ao descartar trabalhos fora de previsão de carga.',
+      'O corte final, que aplica a string de busca ao conteúdo, é decisivo na ScienceDirect (de 37 para 4) e na IET (de 15 para 2). Resultado: 11 da IEEE Xplore, 3 da Springer, 29 da Scopus, 4 da ScienceDirect e 2 da IET. A taxa de seleção (Tabela I) vai de 0,3% na ScienceDirect a 7,7% na IET, com 1,8% no total.'],
+    steps:3, dwells:[4000,4200,5200], html, caps:null};
+}
+
+/* ================= 08 · TAXONOMIA (ORGANOGRAMA) ================= */
+function taxoSlide(){
+  const A = D.algoritmos, T = D.tecnicas.v;
+  const fams = [
+    ['Estatísticos e clássicos', '#D6E6F7', '#2F7FBF', [['ARIMA / SARIMA / ARIMAX', 10], ['Ridge / regressão linear', 4], ['GARCH / DMD / ajuste de curvas', 4], ['Echo State Networks', 3], ['Modelos Grey', 2]]],
+    ['Aprendizado de máquina', '#DCEFDC', GN, [['SVM / SVR / LS-SVM', 11], ['Random Forest', 9], ['XGBoost / LightGBM', 6], ['Decision Trees', 5], ['kNN', 2], ['Extreme Learning Machines', 2]]],
+    ['Aprendizado profundo', '#E6DCF3', '#6A1B9A', [['LSTM', 33], ['CNN', 17], ['GRU / BiGRU', 13], ['MLP / ANN / FFNN', 11], ['BiLSTM', 4], ['Transformers', 4], ['Autoencoder / DBN / DAE', 3]]],
+    ['Híbridos e decomposição', '#FDE3C8', AM, [['Wavelet + redes neurais', 5], ['EMD + redes profundas', null], ['CNN–LSTM', null], ['PCA + redes profundas', null], ['Algoritmos evolutivos', null], ['Mecanismos de atenção', null]]]];
+  const cw = 282, gap = 16, xs = i => 6 + i*(cw+gap);
+  let s = sbox(446, 4, 300, 44, 'Previsão de carga · 49 artigos', '#163E64', 0, 0, {fs:15, fw:800, fill:'#fff', stroke:'#163E64'});
+  fams.forEach(([t,f,c,leaves],i)=>{
+    const x = xs(i), st = 1+i;
+    s += sline(`M596 50 V76 H${x+cw/2} V98`, 0, 150+i*100, {c:'#8FA6B6'});
+    s += sbox(x, 100, cw, 52, t, f, st, 0, {fs:14, fw:800, stroke:c, sw:2});
+    leaves.forEach(([n,v],k)=>{
+      const y = 168 + k*36;
+      s += `<g data-s="${st}" data-fx="up" data-d="${150+k*90}"><rect x="${x+14}" y="${y}" width="${cw-28}" height="30" rx="7" fill="#fff" stroke="${f}" stroke-width="1.6"/>
+        <rect x="${x+14}" y="${y}" width="5" height="30" rx="2" fill="${c}"/>
+        ${tlines(x+28, y+15, n, {fs:12.4, fw:600, anchor:'start'})}
+        ${tlines(x+cw-26, y+15, v==null?'texto':String(v), {fs:v==null?10.5:13.5, fw:800, fill:v==null?'#8A97A6':c, anchor:'end'})}</g>`;
+    });
+  });
+  const html = `<div class="chartbox" data-anim style="flex:1 1 auto"><div class="cap">Famílias de modelos e contagem de artigos (Fig. 2 e Fig. 4) · LSTM e CNN incluem usos híbridos · "texto" = citado no artigo, sem contagem própria</div>
+    <svg viewBox="0 0 1192 428">${s}</svg></div>`;
+  return {sec:SEC3, short:'Taxonomia de modelos', title:'Taxonomia: quatro famílias de modelos',
+    sub:'Organização dos modelos extraídos dos 49 artigos; os números são artigos que usam a técnica.',
+    note:['O artigo extrai o tipo de modelo de cada estudo: estatístico, aprendizado de máquina, aprendizado profundo e híbrido. O organograma reúne as técnicas contadas nas figuras 2 e 4.',
+      'Estatísticos e clássicos: ARIMA e variantes em 10 artigos; regressões, GARCH, DMD, ajuste de curvas, ESN e modelos Grey aparecem em poucos. A Fig. 4 do artigo classifica ESN junto aos modelos clássicos; seguimos essa classificação.',
+      'Aprendizado de máquina: SVM em 11, Random Forest em 9, XGBoost e LightGBM em 6, árvores de decisão em 5 e kNN em 2.',
+      'Aprendizado profundo: LSTM em 33, CNN em 17, GRU em 13, MLP em 11, BiLSTM e Transformers em 4 cada e autoencoders em 3. Os números de LSTM e CNN incluem seu uso em modelos híbridos.',
+      'Híbridos e decomposição: apenas wavelet com redes neurais tem contagem própria, com 5 artigos. EMD, PCA, CNN–LSTM, algoritmos evolutivos e atenção aparecem no texto, sem contagem separada.'],
+    steps:5, dwells:[3200,4200,3800,4200,4200], html, caps:null};
+}
+
+/* ================= 09 · ANOS ================= */
+function yearSlide(){
+  const Y = D.anos.v;
+  const st = i => i < 5 ? 0 : i < 7 ? 1 : i < 10 ? 2 : 3;
+  const col = i => i >= 7 && i < 10 ? GN : i === 10 ? GRY : i >= 5 ? BL : LB;
+  let svg = vbars(Y, {W:1100, H:360, top:80, gap:18, s:(i)=>st(i), color:(i)=>col(i), fs:15});
+  svg = svg.replace('</svg>', `<g data-s="2" data-fx="up" data-d="500"><path d="M${20+7*(1060/11)+4} 46 H${20+10*(1060/11)-14}" stroke="${GN}" stroke-width="2.5" fill="none"/>
+    <text x="${20+8.5*(1060/11)}" y="30" text-anchor="middle" style="font-size:15px; font-weight:800; fill:${GN}">24 artigos · 48,98%</text></g></svg>`);
+  const html = `<div class="fillcol" style="gap:12px"><div class="chartbox" data-anim style="flex:1 1 auto"><div class="cap">Artigos por ano de publicação (Fig. 12, Q11) · 2025 inclui apenas até abril</div>${svg}</div>
+    <div class="grid g3" style="gap:12px">
+      <div class="card k-dark" data-s="1" data-fx="up"><div class="big counter" data-to="6" data-dec="0">6</div><p>artigos em 2020, ante 1 em 2019</p></div>
+      <div class="card k-green" data-s="2" data-fx="up"><div class="big counter" data-to="24" data-dec="0">24</div><p>artigos de 2022 a 2024 (48,98%)</p></div>
+      <div class="card" data-s="2" data-fx="up" data-d="150"><div class="big counter" data-to="9" data-dec="0">9</div><p>artigos em 2024, o pico</p></div></div></div>`;
+  return {sec:SEC3, short:'Linha do tempo', title:'O interesse acelera depois de 2020',
+    sub:'Quase metade dos estudos é de 2022 a 2024, com pico em 2024.',
+    note:['De 2015 a 2019, a produção selecionada é baixa e estável: de 1 a 3 artigos por ano.',
+      'Em 2020 há um salto para 6 artigos, e 2021 tem 5.',
+      'De 2022 a 2024 a tendência acelera: 7, 8 e 9 artigos, somando 24, ou 48,98% do total. O artigo associa isso ao crescimento do interesse em aprendizado profundo e modelos híbridos depois da pandemia.',
+      '2025 aparece com 2 artigos porque a busca vai só até abril. Não se deve ler essa barra como queda.'],
+    steps:4, dwells:[3400,3400,4800,3600], html, caps:null};
+}
+
+/* ================= 10 · HORIZONTE E CONSUMIDOR ================= */
+function horizonSlide(){
+  const H = D.horizonte.v.map(r=>[r[0].replace(' prazo','\nprazo').replace('Não especificado','Não\nespecificado'), r[1], r[2]]);
+  const C = D.consumidor.v;
+  const hs = vbars(H, {W:560, H:400, top:60, gap:16, s:0, color:(i)=>i===1?GN:i===0?BL:LB, fs:12.5});
+  const cs = hbars(C, {W:560, lw:200, rh:42, vw:95, s:1, color:(i)=>i===1?AM:i===0?BL:LB, fs:13, vfs:13, max:18});
+  const html = `<div class="row fill" style="gap:14px; flex:1 1 auto; min-height:0; align-items:stretch">
+    ${box('Horizontes de previsão (Fig. 9, Q8) · curtíssimo: minutos a 7 dias · curto: 1 semana a 1 ano', hs, null)}
+    ${box('Tipos de consumidor (Fig. 3, Q2) · industrial em âmbar', cs, null)}</div>`;
+  return {sec:SEC3, short:'Horizonte e consumidor', title:'Curto prazo e consumo residencial predominam',
+    sub:'Horizontes longos e consumidores industriais são minoria no conjunto.',
+    note:['Horizontes (Q8): o curto prazo, de uma semana a um ano, concentra 26 artigos, ou 53,06%. O curtíssimo prazo, de minutos a 7 dias, tem 18, ou 36,73%. Médio prazo, de 1 a 5 anos, tem 3 (6,12%) e longo prazo, acima de 5 anos, apenas 1 (2,04%).',
+      'Consumidores (Q2): residencial lidera com 18 artigos (36,73%), seguido de industrial, com 11 (22,45%), e comercial, com 6 (12,24%). Setor misto tem 5 e casos não especificados, 4. Edifícios públicos, campi e microgrids ficam entre 4% e 6%; setores como CNAE e sociocultural, com 1 artigo cada.',
+      'Atenção: as contagens de consumidor somam 54, mais que os 49 artigos; o artigo não explica, e a leitura natural é que alguns estudos cobrem mais de um tipo. Aqui os valores seguem a figura.'],
+    steps:2, dwell:4600, html, caps:null};
+}
+
+/* ================= 11 · TÉCNICAS (Q1) ================= */
+function techSlide(){
+  const T = D.tecnicas.v;
+  const svg = hbars(T, {W:740, lw:250, rh:32, vw:60, s:(i)=>i<5?0:1, color:(i)=>i<5?'#0F9D94':GRY, fs:12.5, max:33});
+  const html = `<div class="row fill" style="gap:14px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="chartbox" data-anim style="flex:1.7 1 0"><div class="cap">Técnicas mais aplicadas (Fig. 2, Q1) · artigos por grupo de técnica · verde-água: as cinco mais frequentes</div>${svg}</div>
+    <div class="fillcol" style="flex:1 1 0; gap:10px">
+      <div class="card k-green" data-s="0" data-fx="up"><div class="big counter" data-to="67.35" data-dec="2" data-suf="%">67,35%</div><p>dos estudos usam LSTM (33 artigos)</p></div>
+      <div class="card k-dark" data-s="0" data-fx="up" data-d="150"><div class="big counter" data-to="34.69" data-dec="2" data-suf="%">34,69%</div><p>usam CNN, muitas vezes em híbridos CNN–LSTM</p></div>
+      <div class="card k-cyan" data-s="1" data-fx="up"><h4>Em seguida</h4><p>SVM (22,45%), família ARIMA (20,40%), árvores em conjunto (12,24%), Transformers (12,24%) e híbridos com wavelet (10,20%).</p></div>
+      <div class="card" data-s="1" data-fx="up" data-d="150"><h4>Menos frequentes</h4><p>GARCH, DMD, regressões, ESN, ELM, MLP/RBF, fuzzy, Grey, autoencoders e DBN (2 a 8%).</p></div>
+    </div></div>`;
+  return {sec:SEC3, short:'Técnicas (Q1)', title:'Q1: aprendizado profundo domina, com a LSTM à frente',
+    sub:'Contagem de artigos por técnica, entre os 49 selecionados.',
+    note:['Resposta à Q1: modelos de aprendizado profundo dominam. A LSTM aparece em 33 dos 49 estudos, ou 67,35%, a CNN em 17 e a GRU ou BiGRU em 13. Na sequência, SVM em 11 e a família ARIMA em 10.',
+      'As demais técnicas aparecem em poucos estudos: árvores em conjunto e Transformers com 6 cada neste agrupamento, wavelet com redes com 5 e GARCH, DMD e ajuste de curvas com 4. Ressalva: neste gráfico, Transformers inclui mecanismos de atenção (6 artigos, 12,24%); no gráfico da Q3, Transformers puros somam 4 (8,16%).'],
+    steps:2, dwell:4800, html, caps:null};
+}
+
+/* ================= 12 · ALGORITMOS POR FAMÍLIA (Q3) ================= */
+function algoSlide(){
+  const A = D.algoritmos;
+  const mk = (arr, c, st, cap) => box(cap, hbars(arr, {W:400, lw:175, rh:54, vw:92, s:st, color:()=>c, fs:13.4, vfs:13, max:33}), null);
+  const html = `<div class="fillcol" style="gap:12px"><div class="row fill" style="gap:12px; align-items:stretch; flex:1 1 auto">
+    <div style="display:contents">${mk(A.dl, '#6A1B9A', 0, 'Aprendizado profundo')}</div>
+    <div style="display:contents">${mk(A.ml, GN, 1, 'Aprendizado de máquina')}</div>
+    <div style="display:contents">${mk(A.cl, '#2F7FBF', 2, 'Modelos clássicos')}</div></div>
+    <div class="concl" data-s="3" data-fx="up" style="font-size:15.5px; padding:10px 18px">Valores: artigos (percentual impresso no artigo, quando existe). O mesmo artigo pode usar mais de uma técnica.</div></div>`;
+  return {sec:SEC3, short:'Algoritmos (Q3)', title:'Q3: algoritmos por família',
+    sub:'Mesma escala de 0 a 33 artigos nos três painéis para comparação direta.',
+    note:['Resposta à Q3, família por família. Aprendizado profundo: LSTM em 33 artigos (67,35%), CNN em 17 (34,69%), GRU em 13 (26,53%) e MLP em 11 (22,45%). Transformers aparecem em 4 estudos (8,16%) e autoencoders em 3 (6,12%).',
+      'Aprendizado de máquina tradicional: SVM e SVR em 11 (22,45%), Random Forest em 9 (18,37%), XGBoost e LightGBM em 6 (12,24%), árvores de decisão em 5 (10,20%) e kNN em 2 (4,08%).',
+      'Modelos clássicos: ARIMA e variantes em 10 (20,40%, valor impresso no artigo), regressões em 4 (8,16%) e ESN em 3 (6,12%). Os painéis usam a mesma escala; só o profundo passa de 20 artigos.',
+      'Lembrete: a Fig. 4 do artigo conta LSTM e CNN tanto em uso puro quanto híbrido.'],
+    steps:4, dwells:[4200,4000,4000,3000], html, caps:null};
+}
+
+/* ================= 13 · MÉTRICAS (Q4) ================= */
+function metricSlide(){
+  const M = D.metricas.v;
+  const svg = hbars(M, {W:720, lw:150, rh:34, vw:130, s:(i)=>i<3?0:i<5?1:2, color:(i)=>i<3?BL:i<5?LB:GRY, fs:13.5, max:39});
+  const html = `<div class="row fill" style="gap:14px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="chartbox" data-anim style="flex:1.6 1 0"><div class="cap">Métricas de desempenho (Fig. 5, Q4) · artigos que reportam a métrica</div>${svg}</div>
+    <div class="fillcol" style="flex:1 1 0; gap:10px">
+      <div class="card k-dark" data-s="0" data-fx="up"><h4>As três mais usadas</h4><p>RMSE em 79,59%, MAE em 69,39% e MAPE em 63,26% dos estudos.</p></div>
+      <div class="card k-cyan" data-s="1" data-fx="up"><h4>Secundárias</h4><p>R² em 30,61% e MSE em 22,45%.</p></div>
+      <div class="card" data-s="2" data-fx="up"><h4>Raras</h4><p>sMAPE em 8,16%, erros normalizados em 6,12% e indicadores especializados em 4,08%; Durbin-Watson e Nash-Sutcliffe em 2,04%.</p></div>
+      <div class="card k-red tint" data-s="2" data-fx="up" data-d="150"><h4>Consequência</h4><p>Sem padrão único de métrica, comparar estudos fica difícil (não padronização em 14,29% dos artigos).</p></div>
+    </div></div>`;
+  return {sec:SEC3, short:'Métricas (Q4)', title:'Q4: RMSE, MAE e MAPE concentram o uso',
+    sub:'As métricas de erro absoluto e percentual dominam; as normalizadas e específicas são raras.',
+    note:['Resposta à Q4: RMSE aparece em 39 artigos (79,59%), MAE em 34 (69,39%) e MAPE em 31 (63,26%).',
+      'R² está em 15 (30,61%) e MSE em 11 (22,45%).',
+      'O restante é de cauda longa: sMAPE em 4, erros normalizados como NMAE, NRMSE e NMSE, MSLE, Theil U, Durbin-Watson e Nash-Sutcliffe, quase sempre em 1 ou 2 artigos. Esse espalhamento é a base da lacuna de padronização que aparece no slide de limitações: 14,29% dos artigos apontam métricas não padronizadas.'],
+    steps:3, dwells:[4600,3400,5400], html, caps:null};
+}
+
+/* ================= 14 · FÓRMULAS DAS MÉTRICAS ================= */
+function metricFormulaSlide(){
+  const yh = rw(sb(`<mover accent="true">${mi('y')}<mo>^</mo></mover>`, mi('t')));
+  const e = rw(sb(mi('y'), mi('t')), mo('−'), yh);
+  const abs = x => rw('<mo stretchy="false">|</mo>', x, '<mo stretchy="false">|</mo>');
+  const n1 = fr(mn('1'), mi('n'));
+  const S = (body) => rw(sum(rw(mi('t'), mo('='), mn('1')), mi('n')), body);
+  const F = [
+    ['MSE', 'erro quadrático médio · 22,45%', BL, rw(mi('MSE'), mo('='), n1, S(sp(rw(LP, e, RP), mn('2'))))],
+    ['RMSE', 'mesma unidade da carga · 79,59%', BL, rw(mi('RMSE'), mo('='), `<msqrt>${rw(n1, S(sp(rw(LP, e, RP), mn('2'))))}</msqrt>`)],
+    ['MAE', 'erro absoluto médio · 69,39%', BL, rw(mi('MAE'), mo('='), n1, S(abs(e)))],
+    ['MAPE', 'erro percentual · 63,26%', AM, rw(mi('MAPE'), mo('='), fr(mn('100'), mi('n')), S(abs(rw(fr(e, sb(mi('y'), mi('t')))))), mo('%'))],
+    ['sMAPE', 'percentual simétrico · 8,16%', AM, rw(mi('sMAPE'), mo('='), fr(mn('100'), mi('n')), S(fr(rw(mn('2'), abs(e)), rw(abs(sb(mi('y'), mi('t'))), mo('+'), abs(yh)))), mo('%'))],
+    ['R²', 'variância explicada · 30,61%', GN, rw(sp(mi('R'), mn('2')), mo('='), mn('1'), mo('−'), fr(S(sp(rw(LP, e, RP), mn('2'))), rw(sum(rw(mi('t'), mo('='), mn('1')), mi('n')), sp(rw(LP, sb(mi('y'), mi('t')), mo('−'), `<mover accent="true">${mi('y')}<mo>¯</mo></mover>`, RP), mn('2')))))]];
+  const html = `<div class="fillcol" style="gap:10px"><div style="display:flex; gap:10px; align-items:center" data-anim>${tag('Apoio didático · definições canônicas; o artigo apenas lista as métricas')}<span style="font-size:13px; color:var(--gray)">y<sub>t</sub> = carga observada · ŷ<sub>t</sub> = previsão · n = número de pontos</span></div>
+    <div class="grid g2 eqm" style="gap:10px; flex:1 1 auto; align-content:stretch">${F.map(([n,d,c,m],i)=>`<div class="eq" data-s="${i<2?0:i<4?1:2}" data-fx="up" data-d="${(i%2)*140}" style="border-left-color:${c}; flex-direction:column; align-items:flex-start; gap:2px; padding:8px 16px">
+      <div style="display:flex; gap:10px; align-items:baseline"><b style="font-size:16px; color:${c}">${n}</b><span style="font-size:12.5px; color:var(--gray)">${d}</span></div>${mth(m)}</div>`).join('')}</div></div>`;
+  return {sec:SEC3, short:'Fórmulas das métricas', title:'As métricas mais usadas, em fórmulas',
+    sub:'Percentuais: fração dos 49 artigos que reportam cada métrica (Q4).',
+    note:['Estas fórmulas são definições canônicas, incluídas como apoio; o artigo só lista as métricas e a frequência de uso.',
+      'MSE e RMSE penalizam mais os erros grandes porque elevam ao quadrado; o RMSE volta à unidade da carga. O MAE é o erro absoluto médio, menos sensível a picos isolados.',
+      'MAPE e sMAPE são percentuais e facilitam comparar séries de escalas diferentes. Cuidado: o MAPE explode quando a carga observada é zero ou muito baixa, o que importa em cargas industriais com paradas. O sMAPE reduz esse problema, mas não o elimina.',
+      'R² compara o erro do modelo com o de prever sempre a média da série. Como cada estudo usa métricas, escalas e bases diferentes, os valores numéricos de erro não são diretamente comparáveis entre artigos, ponto que o mapeamento destaca.'],
+    steps:3, dwells:[4200,5400,5000], html, caps:null};
+}
+
+/* ================= 15 · ENTRADAS E DADOS (Q12, Q6) ================= */
+function inputsSlide(){
+  const I = D.entradas.v, B = D.bases_dados.v;
+  const si = hbars(I, {W:690, lw:250, rh:33, vw:120, s:0, color:(i)=>i===5?AM:i<4?BL:LB, fs:12.8, max:49});
+  const sd = vbars(B, {W:420, H:330, top:60, gap:16, s:1, color:(i)=>i===0?BL:LB, fs:13});
+  const html = `<div class="row fill" style="gap:14px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="chartbox" data-anim style="flex:1.7 1 0"><div class="cap">Variáveis de entrada (Fig. 13, Q12) · econômicas em âmbar</div>${si}</div>
+    <div class="fillcol" style="flex:1 1 0; gap:10px"><div class="chartbox" data-anim style="flex:1 1 auto"><div class="cap">Origem dos dados (Fig. 7, Q6)</div>${sd}</div>
+      <div class="callout cr" data-s="2" data-fx="up">Só 14,29% usam variáveis econômicas; 85,71% usam dados reais, quase sempre de concessionárias e operadores.</div></div></div>`;
+  return {sec:SEC3, short:'Entradas e dados', title:'Q12 e Q6: poucas variáveis econômicas nas entradas',
+    sub:'A carga histórica é universal; o clima é frequente; o contexto econômico é raro.',
+    note:['Q12: todos os 49 estudos usam o histórico de carga. Variáveis temporais explícitas aparecem em 79,59%, clima em 67,35% e calendário ou sazonalidade social em 42,86%.',
+      'Categorias de consumidor, em 20,41%, e variáveis econômicas ou produtivas, em 14,29%, são minoria. Espaciais, 10,20%, preço de energia, 8,16%, e infraestrutura, 6,12%. Abordagens univariadas somam 12,24%.',
+      'Q6: 85,71% dos estudos usam dados reais, 8,16% simulados, 4,08% mistos e 2,04% sintéticos. Repositórios públicos são escassos; a maior parte dos dados vem de concessionárias e operadores do sistema.',
+      'A baixa presença de variáveis econômicas é a lacuna mais relevante para quem trabalha com carga industrial, em que a produção e a atividade econômica movem a demanda.'],
+    steps:3, dwells:[5000,4400,4400], html, caps:null};
+}
+
+/* ================= 16 · LIMITAÇÕES (Q5) ================= */
+function limitSlide(){
+  const L = D.limites.v;
+  const svg = hbars(L, {W:900, lw:300, rh:46, vw:130, s:(i)=>i<3?0:i<5?1:2, color:(i)=>i<5?'#8A2B6B':GRY, fs:14, vfs:13.5, max:21});
+  const html = `<div class="row fill" style="gap:14px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="chartbox" data-anim style="flex:1.8 1 0"><div class="cap">Limitações e desafios relatados (Fig. 6, Q5) · percentual de artigos que apontam o problema</div>${svg}</div>
+    <div class="fillcol" style="flex:1 1 0; gap:10px; justify-content:center">
+      <div class="card k-red" data-s="0" data-fx="up"><h4>Dados</h4><p>Qualidade e disponibilidade (42,86%) lideram. Faltam bases abertas e padronizadas.</p></div>
+      <div class="card k-amber" data-s="1" data-fx="up"><h4>Modelo</h4><p>Overfitting (34,69%), interpretabilidade baixa (26,53%) e validação cruzada fraca (22,45%).</p></div>
+      <div class="card k-dark" data-s="2" data-fx="up"><h4>Ciência aberta</h4><p>Métricas sem padrão (14,29%), poucos benchmarks (12,24%) e pouca replicabilidade (8,16%).</p></div></div></div>`;
+  return {sec:SEC3, short:'Limitações (Q5)', title:'Q5: os maiores problemas são dados e generalização',
+    sub:'Dez limitações extraídas dos artigos, com a fração de estudos que cita cada uma.',
+    note:['Resposta à Q5, a segunda pergunta guia. Qualidade e disponibilidade de dados é a limitação mais citada: 21 artigos, 42,86%.',
+      'Em seguida, problemas do modelo: overfitting e generalização em 17 artigos (34,69%), poucas variáveis exógenas em 15 (30,61%), baixa interpretabilidade em 13 (26,53%) e validação cruzada fraca em 11 (22,45%).',
+      'Cauda: foco excessivo no curto prazo em 9 (18,37%), métricas sem padrão em 7 (14,29%), ausência de benchmarks em 6 (12,24%), sub-representação de setores em 5 (10,20%) e falta de replicabilidade em 4 (8,16%). Juntas, essas últimas apontam um problema de ciência aberta e comparabilidade.'],
+    steps:3, dwells:[4600,4600,5200], html, caps:null};
+}
+
+/* ================= 17 · ORIGEM: PAÍSES, EDITORAS, CITAÇÕES ================= */
+function originSlide(){
+  const P = D.paises.v, E = D.editoras.v, Ci = D.citacoes.v;
+  const sp_ = hbars(P, {W:400, lw:150, rh:62, vw:110, s:0, color:(i)=>i===1?RD:i===0?'#0F9D94':LB, fs:13.8, vfs:13.5, max:28});
+  const se = hbars(E, {W:400, lw:150, rh:50, vw:50, s:1, color:(i)=>i===0?BL:i===1?'#E8710A':i===2?'#0F9D94':GRY, fs:13.6, vfs:13.5, max:14});
+  const sc = vbars(Ci, {W:420, H:400, gap:8, s:2, color:(i)=>i>=4?AM:LB, fs:11, labH:34});
+  const html = `<div class="row fill" style="gap:12px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="chartbox" data-anim style="flex:1 1 0"><div class="cap">Países (Fig. 11, Q10)</div>${sp_}
+      <div style="font-size:13.5px; color:var(--gray); margin:4px 0 6px; line-height:1.45" data-s="0" data-fx="up" data-d="500">Mais 11 países com 1 artigo cada (EUA, Paquistão, Arábia Saudita, Coreia do Sul, Polônia, Turquia, Grécia, Dinamarca, Gana, Nigéria, Japão). <b style="color:${RD}">Brasil: ausente.</b></div></div>
+    <div class="chartbox" data-anim style="flex:1 1 0"><div class="cap">Editoras e fontes (Fig. 10, Q9)</div>${se}</div>
+    <div class="chartbox" data-anim style="flex:1 1 0"><div class="cap">Faixas de citações (Fig. 8, Q7) · 7 artigos acima de 100 em âmbar</div>${sc}
+      <div style="font-size:13.5px; color:var(--gray); margin:2px 0 6px; line-height:1.45" data-s="2" data-fx="up" data-d="500">14 artigos (28,57%) têm até 5 citações; 1 passa de 500. Campo ainda em maturação.</div></div></div>`;
+  return {sec:SEC3, short:'Países, editoras, citações', title:'Q10, Q9 e Q7: quem publica e quanto é citado',
+    sub:'A China lidera entre os países individuais; o Brasil não aparece no conjunto.',
+    note:['Q10, países: 28 artigos (57,14%) são colaborações multinacionais. Entre países individuais, China lidera com 11 (22,45%), seguida da Espanha, com 3 (6,12%), e da Índia, com 2 (4,08%). Outros 11 países têm um artigo cada. Notavelmente, o Brasil está ausente. As contagens somam mais de 49 porque colaborações multinacionais também envolvem países individuais.',
+      'Q9, editoras: IEEE concentra 14 artigos (28,57%), Elsevier 11 (22,45%), Springer 6 (12,24%) e MDPI 5 (10,20%). Wiley, Hindawi, Taylor & Francis e conferências somam de 4% a 6% cada.',
+      'Q7, citações: 14 artigos (28,57%) têm de 0 a 5 citações, 10 (20,41%) estão na faixa de 21 a 50 e 7 (14,28%) passam de 100; um passa de 500. O artigo lê essa distribuição como um campo ainda em maturação, em parte porque muitos estudos são recentes.'],
+    steps:3, dwells:[5200,4200,4600], html, caps:null};
+}
+
+/* ================= 18 · LSTM ================= */
+function lstmSlide(){
+  const cR = RD, cG = GN, cA = AM, cB = BL, cS = BD;
+  let s = `<g data-s="0" data-fx="pop"><rect x="50" y="26" width="420" height="270" rx="16" fill="#F5F9FC" stroke="#9FB2C2" stroke-width="1.6"/></g>`;
+  s += sarr('M8 76 H512', 0, 100, {c:cS, w:3.2});
+  s += slab(26, 58, SB('c','t−1'), 0, 300, {fs:14, fill:cS}) + slab(498, 58, SB('c','t'), 0, 300, {fs:14, fill:cS});
+  s += sline('M60 292 H420', 0, 200, {c:'#8A97A6', w:1.8});
+  s += slab(130, 312, SB('x','t')+', '+SB('h','t−1'), 0, 400, {fs:13, fill:'#5D7081', anchor:'middle'});
+  const gb = (x, lbl, name, c, st, d) => `<g data-s="${st}" data-fx="up" data-d="${d||0}"><rect x="${x-25}" y="212" width="50" height="34" rx="7" fill="#fff" stroke="${c}" stroke-width="2"/>${tlines(x, 229, lbl, {fs:13.5, fw:800, fill:c})}${tlines(x, 262, name, {fs:11, fw:700, fill:c})}</g>`;
+  s += gb(115, 'σ', 'esquecer', cR, 1) + gb(190, 'σ', 'entrada', cG, 2) + gb(262, 'tanh', 'candidato', cA, 2, 120) + gb(395, 'σ', 'saída', cB, 3);
+  [115, 190, 262, 395].forEach((x,i)=>{ s += sline(`M${x} 292 V248`, i===0?1:i===3?3:2, 0, {c:'#8A97A6', w:1.6}); });
+  s += sline('M115 212 V92', 1, 150, {c:cR, w:2.4}) + node(115, 76, '×', 1, 300, cR);
+  s += sline('M190 212 V150 H210', 2, 150, {c:cG, w:2.4}) + sline('M262 212 V150 H242', 2, 250, {c:cA, w:2.4});
+  s += node(226, 150, '×', 2, 400, cG) + sline('M226 134 V93', 2, 500, {c:cG, w:2.4}) + node(226, 76, '+', 2, 600, cS);
+  s += sline('M340 76 V118', 3, 0, {c:cS, w:2.4}) + `<g data-s="3" data-fx="up"><rect x="316" y="118" width="48" height="30" rx="7" fill="#fff" stroke="${cS}" stroke-width="2"/>${tlines(340, 133, 'tanh', {fs:12.5, fw:800, fill:cS})}</g>`;
+  s += sline('M340 148 V176 H378', 3, 150, {c:cS, w:2.4}) + node(394, 176, '×', 3, 300, cB) + sline('M395 212 V193', 3, 250, {c:cB, w:2.4});
+  s += sarr('M410 176 H500', 3, 450, {c:cB, w:2.8}) + slab(504, 160, SB('h','t'), 3, 600, {fs:14, fill:cB});
+  const html = `<div class="row fill" style="gap:14px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="vpanel" style="flex:0 0 650px"><h4>Célula LSTM <span class="tg">diagrama</span></h4><svg viewBox="0 0 520 326">${s}</svg></div>
+    <div class="fillcol" style="gap:7px">${tag('Apoio didático · fórmulas canônicas (Hochreiter e Schmidhuber, 1997)')}
+      <div class="eq" data-s="0" data-fx="up" style="border-left-color:${cS}; min-height:50px"><span class="eql" style="color:${cS}">estado</span><span style="font-size:13.5px">A memória de longo prazo <b>c<sub>t</sub></b> atravessa a célula com poucas alterações.</span></div>
+      ${eq(rw(V('f','t'), mo('='), mi('σ'), LP, gate('f','f'), RP), 1, cR, 0, 'esquecer')}
+      ${eq(rw(V('i','t'), mo('='), mi('σ'), LP, gate('i','i'), RP), 2, cG, 0, 'entrada')}
+      ${eq(rw(tilde('c','t'), mo('='), mi('tanh'), LP, gate('c','c'), RP), 2, cA, 100, 'candidato')}
+      ${eq(rw(V('c','t'), mo('='), col(cR, rw(V('f','t'), mo('⊙'), sb(mi('c'), T1))), mo('+'), col(cG, rw(V('i','t'), mo('⊙'), tilde('c','t')))), 2, cS, 200, 'novo estado')}
+      ${eq(rw(V('o','t'), mo('='), mi('σ'), LP, gate('o','o'), RP), 3, cB, 0, 'saída')}
+      ${eq(rw(V('h','t'), mo('='), V('o','t'), mo('⊙'), mi('tanh'), LP, V('c','t'), RP), 3, cB, 100, 'previsão')}
+    </div></div>`;
+  return {sec:SEC4, short:'LSTM', title:'LSTM: a técnica mais usada, 33 de 49 artigos',
+    sub:'Portas controlam o que a célula esquece, grava e entrega, o que permite capturar dependências longas na série.',
+    note:['A LSTM está em 67,35% dos estudos. Ela foi proposta para lidar com dependências de longo prazo em sequências. O estado da célula, a linha escura no topo, carrega a memória com poucas alterações.',
+      'Porta de esquecimento, em vermelho: um sigmoide entre 0 e 1 decide quanto de cada componente do estado anterior é mantido.',
+      'Porta de entrada, em verde, e candidato, em âmbar: decidem o que de novo informação gravar. O novo estado soma o que foi mantido ao que foi gravado.',
+      'Porta de saída, em azul: filtra o estado, passado por tanh, para produzir o estado oculto h_t, que alimenta a camada seguinte e a previsão. As fórmulas são o apoio didático canônico; o artigo cita a LSTM, mas não as detalha.'],
+    steps:4, dwells:[3800,4200,5000,4800], html, caps:null};
+}
+
+/* ================= 19 · CNN E GRU ================= */
+function cnnGruSlide(){
+  let s = '', bars = [];
+  for (let i = 0; i < 24; i++) bars.push(56 + 26*Math.sin(i/24*2*Math.PI*2 - .8) + 10*Math.sin(i*1.7));
+  const bx = i => 20 + i*15;
+  bars.forEach((h,i)=>{ s += `<rect x="${bx(i)}" y="${112-h}" width="10" height="${h}" rx="2" fill="${LB}" data-s="0" data-fx="growy" data-d="${i*25}"/>`; });
+  s += slab(190, 128, 'janela da série de carga (24 passos)', 0, 400, {fs:12.4, fill:'#5D7081'});
+  [[2,'#E8710A'],[9,'#B4690E'],[16,'#8A4A0A']].forEach(([k,c],j)=>{ s += `<g data-s="1" data-fx="pop" data-d="${j*250}"><rect x="${bx(k)-3}" y="14" width="${3*15+2}" height="104" rx="6" fill="rgba(232,113,10,.14)" stroke="${c}" stroke-width="2.2"/></g>`; });
+  s += slab(100, 6, 'filtro 1D desliza pela janela', 1, 600, {fs:12, fill:AM});
+  s += sbox(20, 160, 118, 50, 'Convolução 1D\n+ ReLU', '#FDE3C8', 1, 200, {stroke:AM, fs:12.5});
+  s += sbox(160, 160, 100, 50, 'Pooling', '#FDE3C8', 2, 0, {stroke:AM, fs:12.5});
+  s += sbox(282, 160, 108, 50, 'LSTM ou GRU', '#E6DCF3', 3, 0, {stroke:'#6A1B9A', fs:12.5});
+  s += sbox(412, 160, 90, 50, 'Camada\ndensa', '#DCEFDC', 3, 150, {stroke:GN, fs:12.5});
+  s += sbox(524, 160, 98, 50, 'Previsão\nŷ(t+h)', '#D6E6F7', 3, 300, {stroke:BL, fs:12.5, fw:800});
+  s += sarr('M139 185 H156', 2, 0) + sarr('M261 185 H278', 3, 0) + sarr('M391 185 H408', 3, 100) + sarr('M503 185 H520', 3, 200);
+  s += sarr('M79 130 V156', 1, 400);
+  const html = `<div class="row fill" style="gap:14px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="vpanel" style="flex:1.15 1 0"><h4>CNN–LSTM <span class="tg">arquitetura híbrida</span></h4><svg viewBox="0 0 640 240">${s}</svg>
+      <div class="grid g3" style="gap:8px; padding:6px 2px 8px">
+        <div class="card k-cyan tint" data-s="1" data-fx="up" style="padding:10px 12px 11px 16px"><h4 style="color:${AM}">Convolução</h4><p style="font-size:13px">Extrai padrões locais, como rampas e picos, em cada trecho da janela.</p></div>
+        <div class="card k-cyan tint" data-s="2" data-fx="up" style="padding:10px 12px 11px 16px"><h4 style="color:${AM}">Pooling</h4><p style="font-size:13px">Resume os atributos e reduz o tamanho da sequência.</p></div>
+        <div class="card k-cyan tint" data-s="3" data-fx="up" style="padding:10px 12px 11px 16px"><h4 style="color:#6A1B9A">Recorrente</h4><p style="font-size:13px">LSTM ou GRU leem a ordem no tempo e a camada densa gera ŷ.</p></div></div>
+      <div style="font-size:12px; color:var(--gray); padding:0 4px 8px">Série desenhada: ilustrativa, não são dados do artigo.</div></div>
+    <div class="fillcol" style="flex:1 1 0; gap:7px">${tag('Apoio didático · fórmulas canônicas')}
+      ${eq(rw(sb(mi('z'), mi('j')), mo('='), mi('ReLU'), LP, sum(rw(mi('k'), mo('='), mn('0')), rw(mi('K'), mo('−'), mn('1'))), rw(sb(mi('w'), mi('k')), sb(mi('x'), rw(mi('j'), mo('+'), mi('k')))), mo('+'), mi('b'), RP), 1, AM, 0, 'conv. 1D')}
+      ${eq(rw(V('z','t'), mo('='), mi('σ'), LP, gate('z','z'), RP), 3, '#6A1B9A', 0, 'GRU · atualização')}
+      ${eq(rw(V('r','t'), mo('='), mi('σ'), LP, gate('r','r'), RP), 3, '#6A1B9A', 100, 'GRU · reinício')}
+      ${eq(rw(tilde('h','t'), mo('='), mi('tanh'), LP, rw(mi('W'), mo('⋅'), LK, V('r','t'), mo('⊙'), sb(mi('h'), T1), mo(','), V('x','t'), RK), RP), 3, '#6A1B9A', 200, 'GRU · candidato')}
+      ${eq(rw(V('h','t'), mo('='), LP, mn('1'), mo('−'), V('z','t'), RP, mo('⊙'), sb(mi('h'), T1), mo('+'), V('z','t'), mo('⊙'), tilde('h','t')), 3, '#6A1B9A', 300, 'GRU · saída')}
+      <div class="callout cg" data-s="3" data-fx="up" style="font-size:13.5px; padding:8px 14px">CNN em 17 artigos (34,69%), GRU ou BiGRU em 13 (26,53%). A GRU tem menos portas que a LSTM.</div>
+    </div></div>`;
+  return {sec:SEC4, short:'CNN e GRU', title:'CNN e GRU: padrões locais e memória mais enxuta',
+    sub:'A CNN aparece em 17 artigos, muitas vezes combinada à LSTM; a GRU, em 13.',
+    note:['A CNN, citada em 34,69% dos artigos, detecta padrões locais em séries multivariadas. Na previsão de carga, é frequente combiná-la a uma rede recorrente em arquiteturas CNN–LSTM, como destaca o artigo.',
+      'Primeiro passo: uma janela da série de carga entra no modelo. Segundo: um filtro 1D desliza sobre a janela e extrai atributos locais. A ReLU mantém só a parte positiva.',
+      'Terceiro: o pooling resume a informação e reduz o tamanho.',
+      'Quarto: uma camada recorrente, LSTM ou GRU, lê a sequência de atributos e uma camada densa produz a previsão. A GRU, em 26,53% dos estudos, funde as portas de esquecimento e entrada em uma porta de atualização e dispensa o estado separado, com menos parâmetros. Fórmulas canônicas, como apoio.'],
+    steps:4, dwells:[3200,4600,3400,5400], html, caps:null};
+}
+
+/* ================= 20 · ARIMA E SVR ================= */
+function arimaSvrSlide2(){
+  const B = mi('B');
+  const phi = col(BL, rw(mi('φ'), LP, B, RP)), dd = col(GN, rw(sp(rw(LP, mn('1'), mo('−'), B, RP), mi('d')))), th = col(AM, rw(mi('θ'), LP, B, RP));
+  const sar = col('#6A1B9A', rw(sp(rw(LP, mn('1'), mo('−'), sp(B, mi('s')), RP), mi('D'))));
+  let a = '';
+  const BX = [['AR(p)', 'φ(B)', 'passado da\npróprria série', '#D6E6F7', BL], ['I(d)', '(1 − B)^d', 'diferenças para\nestacionar', '#DCEFDC', GN], ['MA(q)', 'θ(B)', 'choques\npassados', '#FDE3C8', AM], ['Sazonal', '(P, D, Q)_s', 'repetição a\ncada s passos', '#E6DCF3', '#6A1B9A']];
+  BX.forEach(([t,f,d,c,st],i)=>{ const x = 6 + i*134, sp_ = i < 3 ? 0 : 1;
+    a += sbox(x, 10, 124, 62, `${t}\n${f}`, c, sp_, i*140, {stroke:st, fs:13.2, fw:800});
+    a += `<g data-s="${sp_}" data-fx="up" data-d="${i*140+200}">${tlines(x+62, 92, d, {fs:11, fw:600, fill:'#5D7081', lh:13})}</g>`; });
+  const seed = i => { const v = Math.sin(i*12.9898)*43758.5453; return v - Math.floor(v); };
+  const fy = x => 120 - (8 + (x-24)/13*3.3), eps = 17; let sv = '';
+  sv += `<g data-s="2" data-fx="pop"><polygon points="20,${fy(20)-eps} 348,${fy(348)-eps} 348,${fy(348)+eps} 20,${fy(20)+eps}" fill="rgba(0,92,169,.10)" stroke="${BL}" stroke-width="1.2" stroke-dasharray="5 4"/></g>`;
+  sv += sline(`M20 ${fy(20)} L348 ${fy(348)}`, 2, 150, {c:BL, w:2.6});
+  for (let i = 0; i < 26; i++){ const x = 24 + i*12.6, y = fy(x) + (seed(i)-.5)*54, out = Math.abs(y - fy(x)) > eps;
+    sv += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${out?5:3.6}" fill="${out?RD:'#5D7081'}" stroke="${out?'#fff':'none'}" stroke-width="1.2" data-s="2" data-fx="pop" data-d="${i*40}"/>`; }
+  sv += slab(184, 8, 'tubo ε: erros dentro dele não são penalizados', 2, 600, {fs:11.6, fill:BL});
+  sv += slab(184, 152, 'vermelho: vetores de suporte, fora do tubo', 2, 700, {fs:11.4, fill:RD});
+  const html = `<div class="row fill" style="gap:14px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="vpanel"><h4>ARIMA / SARIMA <span class="tg">10 artigos · 20,40%</span></h4><svg viewBox="0 0 548 112">${a}</svg>
+      <div style="display:flex; flex-direction:column; gap:7px; padding:6px 2px 8px">
+        ${eq(rw(phi, dd, sb(mi('y'), mi('t')), mo('='), th, sb(mi('ε'), mi('t'))), 1, BL, 0, 'ARIMA(p,d,q)')}
+        ${eq(rw(col('#6A1B9A', rw(mi('Φ'), LP, sp(B, mi('s')), RP)), phi, dd, sar, sb(mi('y'), mi('t')), mo('='), col('#6A1B9A', rw(mi('Θ'), LP, sp(B, mi('s')), RP)), th, sb(mi('ε'), mi('t'))), 1, '#6A1B9A', 150, 'SARIMA', 'eqmath-s')}
+        <div style="font-size:12.8px; color:var(--gray); line-height:1.45" data-s="1" data-fx="up" data-d="300">B é o operador de defasagem: B·y<sub>t</sub> = y<sub>t−1</sub>. ε<sub>t</sub> é o ruído branco. Usa só a série histórica.</div>
+        <div class="grid g2" style="gap:8px; margin-top:4px">
+          <div class="card k-amber tint" data-s="1" data-fx="up" data-d="450" style="padding:10px 12px 11px 16px"><h4>Limite</h4><p style="font-size:13.4px">Assume linearidade e estacionariedade, o que restringe o desempenho em contextos não lineares (artigo).</p></div>
+          <div class="card k-cyan tint" data-s="1" data-fx="up" data-d="600" style="padding:10px 12px 11px 16px"><h4>Sazonalidade</h4><p style="font-size:13.4px">Em carga horária, s = 24 captura o ciclo diário (exemplo).</p></div></div>
+      </div></div>
+    <div class="vpanel"><h4>SVR / LS-SVM <span class="tg">11 artigos · 22,45%</span></h4><svg viewBox="0 0 370 162" style="max-height:178px">${sv}</svg>
+      <div style="display:flex; flex-direction:column; gap:7px; padding:4px 2px 8px">
+        ${eq(rw(mi('f'), LP, mi('x'), RP, mo('='), '<mo stretchy="false">⟨</mo>', mi('w'), mo(','), mi('φ'), LP, mi('x'), RP, '<mo stretchy="false">⟩</mo>', mo('+'), mi('b')), 3, BL, 0, 'função')}
+        ${eq(rw(mo('min'), fr(mn('1'), mn('2')), sp(rw('<mo>‖</mo>', mi('w'), '<mo>‖</mo>'), mn('2')), mo('+'), mi('C'), sum(rw(mi('i'), mo('='), mn('1')), mi('n')), LP, sb(mi('ξ'), mi('i')), mo('+'), sb(sp(mi('ξ'), mo('*')), mi('i')), RP), 3, RD, 120, 'objetivo')}
+        <div style="font-size:12.8px; color:var(--gray); line-height:1.45" data-s="3" data-fx="up" data-d="300">Sujeito a |y<sub>i</sub> − f(x<sub>i</sub>)| ≤ ε + ξ<sub>i</sub>. O núcleo φ permite ajustes não lineares. Dados do gráfico: ilustrativos.</div>
+        <div class="card k-cyan tint" data-s="3" data-fx="up" data-d="450" style="padding:10px 12px 11px 16px; margin-top:4px"><h4>Variante LS-SVM</h4><p style="font-size:13.4px">Troca as restrições de desigualdade por igualdades (mínimos quadrados), o que simplifica a otimização.</p></div>
+      </div></div></div>`;
+  return {sec:SEC4, short:'ARIMA e SVR', title:'ARIMA e SVR: as linhas de base mais frequentes',
+    sub:'Estatístico linear e aprendizado de máquina com margem: aparecem em 10 e 11 artigos.',
+    note:['O ARIMA aparece em 20,40% dos estudos, incluindo SARIMA e ARIMAX. Seus três blocos são a parte autorregressiva, a diferenciação, que torna a série estacionária, e a média móvel dos choques passados. A versão sazonal acrescenta termos que se repetem a cada s passos, como 24 horas.',
+      'A fórmula usa o operador de defasagem B. Ele só usa a série histórica, o que o fez atrativo nos primeiros estudos, e assume linearidade e estacionariedade, o limite que o artigo aponta.',
+      'O SVR, em 22,45% dos artigos, ajusta uma função com um tubo de largura ε: erros dentro do tubo não custam nada, e só os pontos fora dele, os vetores de suporte, definem o modelo.',
+      'O objetivo equilibra a suavidade da função, a norma de w, e as violações do tubo, ponderadas por C. O núcleo permite relações não lineares. Fórmulas canônicas, como apoio; o artigo só conta o uso.'],
+    steps:4, dwells:[3600,5000,4200,5400], html, caps:null};
+}
+
+/* ================= 21 · HÍBRIDOS E DECOMPOSIÇÃO ================= */
+function hybridSlide(){
+  const wave = (x0, y0, w, a, k, ph) => { const p = []; for (let i = 0; i <= 50; i++){ const t = i/50; p.push([x0 + t*w, y0 - a*Math.sin(t*k*2*Math.PI + ph)]); } return smoothPath(p); };
+  const comp = [['IMF₁ (alta frequência)', 7, 11, '#E8710A'], ['IMF₂', 12, 5, '#2F7FBF'], ['IMF₃', 16, 2.2, GN], ['resíduo r(t)', 10, .55, '#6A1B9A']];
+  let s = '';
+  s += `<path d="${wave(20, 130, 150, 24, 2.2, 0.3).replace(/^M/, 'M')}" fill="none" stroke="${BD}" stroke-width="2.6" data-s="0" data-fx="draw"/>`;
+  s += slab(95, 188, 'série de carga x(t)', 0, 400, {fs:12.5, fill:BD});
+  s += sbox(205, 82, 118, 96, 'Decomposição\nEMD · wavelet\nPCA', '#FDE3C8', 1, 0, {stroke:AM, fs:12.5, fw:800});
+  s += sarr('M172 130 H202', 1, 0);
+  comp.forEach(([t,a,k,c],i)=>{ const y = 34 + i*64;
+    s += sarr(`M324 130 C345 130 346 ${y} 366 ${y}`, 1, 300+i*150, {c, w:1.8});
+    s += `<path d="${wave(372, y, 120, a, k, .5*i)}" fill="none" stroke="${c}" stroke-width="2.2" data-s="1" data-fx="draw" data-d="${400+i*150}"/>`;
+    s += slab(432, y+(i===3?20:26), t, 1, 700+i*100, {fs:10.8, fill:c});
+    s += sbox(512, y-18, 120, 36, i<3 ? 'LSTM / GRU / CNN' : 'modelo simples', '#E6DCF3', 2, i*150, {stroke:'#6A1B9A', fs:11.5});
+    s += sarr(`M494 ${y} H508`, 2, i*150, {c, w:1.6});
+    s += sarr(`M634 ${y} C660 ${y} 660 130 684 130`, 3, i*150, {c, w:1.8});
+  });
+  s += node(700, 130, '+', 3, 500, BD);
+  s += sarr('M716 130 H758', 3, 700, {c:BD, w:2.4}) + sbox(760, 108, 112, 44, 'Previsão\nŷ(t+h)', '#D6E6F7', 3, 800, {stroke:BL, fs:12.5, fw:800});
+  const html = `<div class="fillcol" style="gap:12px"><div class="vpanel" style="flex:0 0 auto"><h4>Previsão por componentes <span class="tg">decomposição + modelo</span></h4><svg viewBox="0 0 890 270" style="max-height:290px">${s}</svg></div>
+    <div class="grid g2" style="gap:10px; flex:0 0 auto">
+      ${eq(rw(mi('x'), LP, mi('t'), RP, mo('='), sum(rw(mi('k'), mo('='), mn('1')), mi('K')), rw(sb(mi('IMF'), mi('k')), LP, mi('t'), RP), mo('+'), mi('r'), LP, mi('t'), RP), 1, AM, 0, 'decomposição')}
+      ${eq(rw(`<mover accent="true">${mi('y')}<mo>^</mo></mover>`, mo('='), sum(rw(mi('k'), mo('='), mn('1')), mi('K')), rw(sb(mi('f'), mi('k')), LP, sb(mi('IMF'), mi('k')), RP), mo('+'), sb(mi('f'), mi('r')), LP, mi('r'), RP), 3, BD, 0, 'recomposição')}</div>
+    <div style="display:flex; gap:10px; align-items:center" data-s="3" data-fx="up">${tag('Apoio didático · esquema ilustrativo')}<span style="font-size:13px; color:var(--gray)">Wavelet com redes neurais: 5 artigos (Fig. 2). EMD (Huang et al., 1998) e wavelet (Mallat, 1989) são citados na introdução do artigo.</span></div></div>`;
+  return {sec:SEC4, short:'Híbridos e decomposição', title:'Híbridos: decompor a série antes de prever',
+    sub:'A decomposição separa a carga em partes mais simples; cada parte recebe um modelo e as previsões são somadas.',
+    note:['Modelos híbridos e baseados em decomposição combinam técnicas como EMD, wavelet e PCA com redes profundas. O artigo informa que eles melhoram a acurácia em contextos específicos.',
+      'Passo 1: a série de carga é decomposta, por EMD ou wavelet, em componentes: modos de alta frequência, modos mais lentos e um resíduo que carrega a tendência.',
+      'Passo 2: cada componente alimenta um modelo, em geral LSTM, GRU ou CNN; os componentes mais suaves aceitam modelos simples.',
+      'Passo 3: as previsões por componente são somadas e formam a previsão final. Algoritmos evolutivos também aparecem nos estudos para ajustar hiperparâmetros. Na contagem do artigo, wavelet com redes neurais está em 5 artigos; o esquema é ilustrativo e as fórmulas são apoio.'],
+    steps:4, dwells:[3000,5000,3600,5600], html, caps:null};
+}
+
+/* ================= 22 · ATENÇÃO / TRANSFORMERS ================= */
+function attentionSlide(){
+  const n = 7, cs = 54, ox = 70, oy = 54;
+  const seed = i => { const v = Math.sin(i*78.233)*43758.5453; return v - Math.floor(v); };
+  const sc = []; for (let i = 0; i < n; i++){ const r = []; for (let j = 0; j < n; j++) r.push(Math.exp(2.2*seed(i*n+j) + (j === i ? .7 : 0) + (j === i-1 ? .6 : 0) + ((i-j) % 24 === 0 ? 1 : 0))); const t = r.reduce((a,b)=>a+b); sc.push(r.map(v=>v/t)); }
+  let s = '';
+  for (let j = 0; j < n; j++){ s += tlines(ox + j*cs + cs/2, oy - 16, j === n-1 ? 't' : `t−${n-1-j}`, {fs:11.5, fw:700, fill:'#5D7081'}); s += tlines(ox - 22, oy + j*cs + cs/2, j === n-1 ? 't' : `t−${n-1-j}`, {fs:11.5, fw:700, fill:'#5D7081'}); }
+  sc.forEach((r,i)=>r.forEach((v,j)=>{ const t = Math.min(1, v/.34), a = [234,243,249], b = [0,92,169];
+    const c = `rgb(${a.map((x,k)=>Math.round(x+(b[k]-x)*t)).join(',')})`;
+    s += `<g data-s="1" data-fx="pop" data-d="${i*60+j*18}"><rect x="${ox+j*cs+1.5}" y="${oy+i*cs+1.5}" width="${cs-3}" height="${cs-3}" rx="5" fill="${c}"/>${tlines(ox+j*cs+cs/2, oy+i*cs+cs/2, nf(v,2), {fs:10.4, fw:700, fill:t>.55?'#fff':STK})}</g>`; }));
+  s += slab(ox + n*cs/2, oy + n*cs + 20, 'colunas: passos observados (chaves)', 1, 700, {fs:11.6, fill:'#5D7081'});
+  s += slab(ox + n*cs/2, oy + n*cs + 40, 'linhas: passo que pergunta (consulta)', 1, 800, {fs:11.6, fill:'#5D7081'});
+  const html = `<div class="row fill" style="gap:14px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="vpanel" style="flex:0 0 470px"><h4>Pesos de atenção <span class="tg">ilustrativo</span></h4><svg viewBox="0 0 480 ${oy+n*cs+56}"><g data-s="0" data-fx="up">${tlines(220, 12, 'cada linha soma 1', {fs:11.6, fw:700, fill:'#5D7081'})}</g>${s}</svg></div>
+    <div class="fillcol" style="gap:9px">${tag('Apoio didático · formulação canônica (atenção por produto escalar)')}
+      <div class="eqbig" data-s="0" data-fx="up">${eq(rw(mi('Atenção'), LP, col(BL, mi('Q')), mo(','), col(AM, mi('K')), mo(','), col(GN, mi('V')), RP, mo('='), mi('softmax'), LP, fr(rw(col(BL, mi('Q')), sp(col(AM, mi('K')), mi('T'))), `<msqrt>${sb(mi('d'), mi('k'))}</msqrt>`), RP, col(GN, mi('V'))), 0, BD, 0, '')}</div>
+      <div class="grid g3" style="gap:8px"><div class="card k-dark" data-s="0" data-fx="up" data-d="150" style="padding:9px 12px 10px 16px"><h4 style="color:${BL}">Q · consulta</h4><p style="font-size:12.6px">O que o passo atual procura.</p></div>
+        <div class="card k-amber" data-s="0" data-fx="up" data-d="250" style="padding:9px 12px 10px 16px"><h4>K · chave</h4><p style="font-size:12.6px">O que cada passo passado oferece.</p></div>
+        <div class="card k-green" data-s="0" data-fx="up" data-d="350" style="padding:9px 12px 10px 16px"><h4>V · valor</h4><p style="font-size:12.6px">A informação que é combinada.</p></div></div>
+      <div class="card k-cyan tint" data-s="2" data-fx="up"><h4>No artigo</h4><p style="font-size:13.6px">Transformers: 4 estudos (8,16%) na Q3 e 6 (12,24%) quando agrupados à atenção na Q1. O artigo diz que modelos baseados em atenção começam a ganhar espaço, com adoção ainda incipiente.</p></div>
+      <div class="callout cg" data-s="2" data-fx="up" data-d="150" style="font-size:13.2px; padding:8px 14px">Exemplos na lista de referências: LSTM com atenção dupla, EMD-Att-LSTM, FMLP-iTransformer e TimesNet-Crossformer-LSTM.</div>
+    </div></div>`;
+  return {sec:SEC4, short:'Atenção e Transformers', title:'Atenção: cada passo decide para onde olhar',
+    sub:'Mecanismo ainda emergente na previsão de carga, mas presente em arquiteturas recentes.',
+    note:['Mecanismos de atenção e Transformers ainda são minoria: 4 estudos (8,16%) na Q3 e 6 (12,24%) no agrupamento da Q1, que inclui atenção. O artigo os descreve como emergentes, com adoção incipiente.',
+      'A fórmula mostra a ideia: cada passo gera uma consulta Q. Ela é comparada às chaves K de todos os passos, o produto escalar passa por um softmax e vira pesos, e os pesos combinam os valores V.',
+      'A matriz mostra pesos ilustrativos, não resultados do artigo: cada linha é um passo da série e as colunas são os passos observados; as células mais escuras indicam onde o modelo mais "olha". Todas as linhas somam 1.',
+      'Na prática, isso permite ao modelo dar mais peso a, por exemplo, o mesmo horário de dias anteriores, sem o caminho sequencial de uma rede recorrente.'],
+    steps:3, dwells:[4600,6200,4800], html, caps:null};
+}
+
+/* ================= 23 · AMEAÇAS À VALIDADE ================= */
+function threatsSlide(){
+  const T = [
+    ['Cobertura', 'Cinco bases, só inglês e português e só até abril de 2025. Estudos fora desse recorte não entram.', 'amber'],
+    ['Seleção muito estreita', '49 de 2.704 registros (1,8%). A string final reduziu a ScienceDirect de 37 para 4 artigos: a escolha dos termos pesa.', 'amber'],
+    ['Acesso ao texto completo', 'A exigência de download reduziu 1.866 registros para 628: estudos sem acesso aberto ficaram de fora.', 'amber'],
+    ['Categorias que se sobrepõem', 'As contagens de consumidor (54) e país (55) superam 49. Estudos têm várias marcas; porcentagens não somam 100.', 'red'],
+    ['Rótulos inconsistentes', 'Transformers: 4 artigos na Q3 e 6 na Q1 (agrupa atenção). Critérios EC1–EC5 no texto, CE1–CE9 na Tabela II.', 'red'],
+    ['Frequência não é desempenho', 'O mapeamento conta usos. Estudos usam bases e métricas diferentes, então não se conclui que a LSTM é a mais acurada.', 'red']];
+  const html = `<div class="fillcol" style="gap:12px"><div class="grid g3" style="gap:12px; flex:1 1 auto; align-content:stretch">${T.map(([h,t,k],i)=>`<div class="card k-${k}" data-s="${i<3?0:1}" data-fx="up" data-d="${(i%3)*150}"><h4>${h}</h4><p style="font-size:14.2px">${t}</p></div>`).join('')}</div>
+    <div class="concl" data-s="2" data-fx="up" style="font-size:14.5px; padding:10px 18px">Leitura crítica feita a partir dos números do próprio artigo, que não traz uma seção formal de ameaças à validade.</div></div>`;
+  return {sec:SEC5, short:'Ameaças à validade', title:'Ameaças à validade do mapeamento',
+    sub:'Cobertura e seleção (âmbar); consistência e interpretação dos números (vermelho).',
+    note:['O artigo não tem uma seção dedicada a ameaças à validade; este slide é uma leitura crítica a partir dos próprios números, e é assim que deve ser apresentado.',
+      'Cobertura e seleção: apenas cinco bases, inglês e português, até abril de 2025; seleção de 1,8% dos registros, sensível à string final (ScienceDirect: de 37 para 4); e a exigência de texto completo, que corta de 1.866 para 628.',
+      'Consistência e interpretação: categorias com marcas múltiplas, que fazem as contagens passarem de 49 em consumidores e países; rótulos que variam entre texto, tabela e figuras; e, principalmente, o fato de que frequência de uso não é desempenho. O mapeamento diz o que a literatura faz, não o que funciona melhor.'],
+    steps:3, dwells:[5200,5600,4200], html, caps:null};
+}
+
+/* ================= 24 · LACUNAS E AGENDA ================= */
+function gapsSlide(){
+  const G = [['14,29%', 'usam variáveis econômicas', 14.29, 'red'], ['22,45%', 'apontam validação cruzada fraca', 22.45, 'amber'], ['26,53%', 'apontam baixa interpretabilidade', 26.53, 'amber'], ['0', 'estudos do Brasil entre os 49', 0, 'red']];
+  const R = ['Incorporar mais variáveis exógenas, incluindo dados econômicos e setoriais', 'Padronizar métricas de desempenho e bases de referência', 'Ampliar a interpretabilidade com técnicas de inteligência artificial explicável', 'Fortalecer a reprodutibilidade, compartilhando dados e código'];
+  const html = `<div class="row fill" style="gap:16px; flex:1 1 auto; min-height:0; align-items:stretch">
+    <div class="fillcol" style="flex:1 1 0; gap:10px"><div class="heading" data-s="0" data-fx="up">O que falta na literatura</div>
+      <div class="grid g2" style="gap:10px">${G.map(([v,l,n,k],i)=>`<div class="card k-${k}" data-s="0" data-fx="up" data-d="${i*140}"><div class="big counter" data-to="${n}" data-dec="${n%1?2:0}" data-suf="${v.indexOf('%')>0?'%':''}">${v}</div><p>${l}</p></div>`).join('')}</div>
+      <div class="card k-dark tint" data-s="1" data-fx="up"><h4>Cargas industriais</h4><p>11 artigos (22,45%) tratam de consumo industrial; segmentação industrial e informação geográfica seguem pouco exploradas, o que limita a captura de mudanças estruturais da demanda.</p></div></div>
+    <div class="fillcol" style="flex:1 1 0; gap:10px"><div class="heading" data-s="2" data-fx="up">O que o artigo recomenda</div>
+      ${R.map((t,i)=>`<div class="card k-green tint" data-s="2" data-fx="up" data-d="${i*150}" style="flex-direction:row; align-items:center; gap:14px; padding:12px 16px 12px 20px"><span style="flex:0 0 34px; height:34px; border-radius:50%; background:var(--green); color:#fff; font-weight:800; display:grid; place-items:center">${i+1}</span><span style="font-size:15px; line-height:1.4; font-weight:600">${t}</span></div>`).join('')}</div></div>`;
+  return {sec:SEC5, short:'Lacunas e agenda', title:'Lacunas e caminhos propostos',
+    sub:'Entradas econômicas, padronização, interpretabilidade e reprodutibilidade são as frentes abertas.',
+    note:['Lacunas identificadas pelos números: só 14,29% dos estudos usam variáveis econômicas; 22,45% apontam validação cruzada fraca; 26,53% reclamam de baixa interpretabilidade; e nenhum dos 49 estudos é do Brasil.',
+      'Para cargas industriais, o artigo conclui que indicadores econômicos, segmentação industrial e informação geográfica são pouco explorados, e que essa falta de integração limita a captura de mudanças estruturais na demanda.',
+      'Quatro direções propostas pelo artigo: ampliar o conjunto de variáveis exógenas, com dados econômicos e setoriais; padronizar métricas e bases de referência; melhorar a interpretabilidade com inteligência artificial explicável; e fortalecer a reprodutibilidade com dados e código compartilhados.'],
+    steps:3, dwells:[4600,4400,5400], html, caps:null};
+}
+
+/* ================= 25 · CONCLUSÃO ================= */
+function conclSlide(){
+  const K = [['49', 'artigos de 2015 a 2025', ''], ['67.35', 'usam LSTM', '%'], ['85.71', 'usam dados reais', '%'], ['14.29', 'usam variáveis econômicas', '%']];
+  const html = `<div class="fillcol" style="gap:14px; justify-content:center">
+    <div class="grid g4" style="gap:12px">${K.map(([v,l,suf],i)=>`<div class="card ${i===3?'k-red':i===0?'k-dark':''}" data-s="0" data-fx="up" data-d="${i*150}"><div class="big counter" data-to="${v}" data-dec="${v.indexOf('.')>0?2:0}" data-suf="${suf}">${v}</div><p>${l}</p></div>`).join('')}</div>
+    <div class="rec-b" data-s="1" data-fx="up" style="padding:24px 30px"><div class="big">49</div>
+      <h3 style="margin:0 0 10px; font-size:24px">O que a literatura mostra</h3>
+      <p style="margin:0; font-size:17px; line-height:1.5; color:#E6F1F8">Aprendizado profundo, sobretudo LSTM, domina a previsão de curto prazo com dados reais. Faltam variáveis econômicas, bases abertas e padronizadas, interpretabilidade e reprodutibilidade.</p></div>
+    <div class="grid g3" style="gap:12px">
+      <div class="card k-cyan" data-s="2" data-fx="up"><h4>Emergente</h4><p>Transformers e híbridos com decomposição: adoção ainda incipiente.</p></div>
+      <div class="card k-amber" data-s="2" data-fx="up" data-d="150"><h4>Subexplorado</h4><p>Indicadores econômicos, segmentação industrial e informação geográfica.</p></div>
+      <div class="card k-green" data-s="2" data-fx="up" data-d="300"><h4>Próximo passo</h4><p>Métricas e bases padronizadas, modelos explicáveis, dados e código compartilhados.</p></div></div></div>`;
+  return {sec:SEC5, short:'Conclusão', title:'Conclusão',
+    sub:'Um panorama estruturado da previsão de carga elétrica e das lacunas para estudos futuros.',
+    note:['Em resumo: o mapeamento de 49 artigos confirma o predomínio do aprendizado profundo, em especial da LSTM, no curto prazo, com 85,71% de dados reais e forte dependência de variáveis temporais e climáticas.',
+      'A faixa azul resume a mensagem: o campo avança, mas faltam variáveis econômicas, bases abertas e padronizadas, interpretabilidade e reprodutibilidade, o que compromete a comparabilidade dos resultados e a transferência para o planejamento real.',
+      'Os próximos passos apontados: adotar métricas e bases de referência comuns, explicar os modelos (inteligência artificial explicável) e compartilhar dados e código. Transformers e híbridos com decomposição são promissores, mas ainda incipientes. Obrigado.'],
+    steps:3, dwell:5000, html, caps:null};
+}
+
+/* ================= 26 · REFERÊNCIAS ================= */
+function refsSlide(){
+  const refs = [
+    ['BOX, G. E. P.; JENKINS, G. M. ', 'Time series analysis: forecasting and control', '. San Francisco: Holden-Day, 1976.'],
+    ['HOCHREITER, S.; SCHMIDHUBER, J. Long short-term memory. ', 'Neural Computation', ', v. 9, n. 8, p. 1735–1780, 1997.'],
+    ['HUANG, N. E. et al. The empirical mode decomposition and the Hilbert spectrum for nonlinear and non-stationary time series analysis. ', 'Proc. Royal Society A', ', v. 454, n. 1971, p. 903–995, 1998.'],
+    ['MALLAT, S. A theory for multiresolution signal decomposition: the wavelet representation. ', 'IEEE TPAMI', ', v. 11, n. 7, p. 674–693, 1989.'],
+    ['LECUN, Y.; BOTTOU, L.; BENGIO, Y.; HAFFNER, P. Gradient-based learning applied to document recognition. ', 'Proceedings of the IEEE', ', v. 86, n. 11, p. 2278–2324, 1998.'],
+    ['ANEEL. ', 'Procedimentos de Distribuição de Energia Elétrica no Sistema Elétrico Nacional (PRODIST), Módulo 8', '. Brasília, 2021.'],
+    ['GASPARIN, A.; BISCHOF, S.; THURNER, L. Deep learning for time series forecasting: the electric load case. ', 'Applied Energy', ', v. 304, p. 117695, 2022.'],
+    ['BOUKTIF, S. et al. Optimal deep learning LSTM model for electric load forecasting using feature selection and genetic algorithm. ', 'Science of Computer Programming', ', v. 177, p. 93–105, 2019.'],
+    ['BEDI, J.; TOSHNIWAL, D. Empirical mode decomposition based deep learning for electricity demand forecasting. ', 'IEEE Access', ', v. 6, p. 49144–49156, 2018.'],
+    ['NEERAJ, N. et al. EMD-Att-LSTM: a data-driven strategy combined with deep learning for short-term load forecasting. ', 'Energies', ', v. 15, n. 21, p. 7881, 2022.'],
+    ['FANG, X. et al. A method for short-term electric load forecasting based on the FMLP-iTransformer model. ', 'Energy', ', v. 291, p. 126212, 2024.'],
+    ['GROEHS, G. A.; TEIVE, R. C. G. ', 'Electricity load forecasting: a systematic literature mapping', '. SEPOC 2025.']];
+  const html = `<div class="refs" style="gap:3px">${refs.map((r,i)=>`<div class="ref" data-anim style="font-size:12.6px; padding-bottom:4px; line-height:1.32"><span class="rn" style="flex:0 0 24px; height:24px; font-size:11.5px">${i+1}</span><span>${r[0]}<b>${r[1]}</b>${r[2]}</span></div>`).join('')}</div>
+    <div style="font-size:12px; color:var(--gray); margin-top:4px" data-anim>Lista completa: 58 referências no artigo. Todos os números desta apresentação vêm do artigo (Tabelas I e II, Figs. 2 a 13 e texto).</div>`;
+  return {sec:SEC5, short:'Referências', title:'Referências principais', sub:'Fontes citadas na apresentação, em formato ABNT simplificado.',
+    note:'Referências principais em formato ABNT simplificado: obras clássicas de ARIMA, LSTM, EMD, wavelet e CNN, a norma da ANEEL citada na motivação, e estudos de aprendizado profundo, decomposição e Transformers da lista do artigo. A lista completa, com 58 entradas, está no artigo.',
+    html};
+}
+
+SLIDES = [coverSlide(), motivSlide(), rqSlide(), protoSlide(), criteriaSlide(), funnelSlide(), heatSlide(), taxoSlide(), yearSlide(), horizonSlide(),
+  techSlide(), algoSlide(), metricSlide(), metricFormulaSlide(), inputsSlide(), limitSlide(), originSlide(), lstmSlide(), cnnGruSlide(), arimaSvrSlide2(),
+  hybridSlide(), attentionSlide(), threatsSlide(), gapsSlide(), conclSlide(), refsSlide()];
+})();
+
+boot();
+if (/[?&]play/.test(location.search)) setTimeout(playSlide, 400);
+const cpEl = document.getElementById('coverPulse'); if (cpEl) cpEl.style.setProperty('--len', Math.ceil(cpEl.getTotalLength()) + 2);
+
+/* autoteste: ?selftest percorre todos os slides e passos, relatando erros e estouros de layout */
+if (/[?&]selftest/.test(location.search)){
+  (async () => {
+    const out = [];
+    window.addEventListener('error', e => out.push('ERRO ' + e.message));
+    for (let i = 0; i < SLIDES.length; i++){
+      try{ activate(i, 1, 0); }catch(e){ out.push(`slide ${i+1}: ${e.message}`); continue; }
+      const sl = slideEl(i), n = SLIDES[i].steps || 1;
+      for (let k = 0; k < n; k++){
+        try{ if (SLIDES[i].steps) applyStep(i, k, true); }catch(e){ out.push(`slide ${i+1} passo ${k}: ${e.message}`); }
+        const b = sl.querySelector('.body');
+        if (b && b.scrollHeight > b.clientHeight + 2) out.push(`slide ${i+1} passo ${k}: corpo estoura ${b.scrollHeight - b.clientHeight}px`);
+        sl.querySelectorAll('.card,.callout,.capbar,.concl,.rec-b,.rec-s,.fam').forEach(c=>{ if (c.scrollHeight > c.clientHeight + 2 && getComputedStyle(c).visibility !== 'hidden') out.push(`slide ${i+1} passo ${k}: ${c.className.split(' ')[0]} corta texto (${c.scrollHeight}>${c.clientHeight})`); });
+      }
+    }
+    document.body.insertAdjacentHTML('beforeend', '<pre id="selftest" style="position:fixed;left:0;top:0;background:#fff;color:#000;z-index:999;font-size:12px">' + (out.join('\n') || 'SEM ERROS') + '\nDONE</pre>');
+  })();
+}
+
+</script>
+</body>
+</html>
