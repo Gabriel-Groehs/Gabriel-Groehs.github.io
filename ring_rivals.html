@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ring Rivals | Arcade Boxing</title>
+<meta name="description" content="Ring Rivals — jogo de boxe arcade no navegador: 8 lutadores pintados, rounds, juízes, knockdowns com contagem e câmera dinâmica.">
+<style>
+:root{--bg:#070b14;--panel:#111a29;--line:#2a3750;--gold:#e6b96b;--red:#ff4758;--ink:#f5f6fa;--mute:#a0acc2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:manipulation}
+main{max-width:1260px;margin:auto;padding:14px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+h1{margin:0;font-size:clamp(24px,4vw,40px);font-style:italic;font-weight:950;letter-spacing:-1.5px;line-height:1}
+h1 span{color:var(--red)}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:3px;color:var(--gold);margin-bottom:4px}
+.sign{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:15px;background:linear-gradient(90deg,#f7dc96,#c9963c 60%,#f3d58a);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:3px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+button,select{background:#1c2638;color:#fff;border:1px solid #3d4b61;border-radius:7px;padding:8px 12px;cursor:pointer;font:inherit;font-weight:750}
+button:hover{background:#2c3a52}button:active,button.pressed{background:var(--gold);color:#10151f}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:linear-gradient(#d0303f,#9c1826);border-color:#f45162;font-weight:900;letter-spacing:.5px}
+button.primary:hover{background:linear-gradient(#e23a4a,#ab1d2c)}
+#arena{position:relative;border:1px solid #3a4862;border-radius:12px;overflow:hidden;box-shadow:0 18px 60px #000a;background:#0b1120;aspect-ratio:16/9;user-select:none}
+#arena:fullscreen{border-radius:0;border:0;width:100vw;height:100vh;aspect-ratio:auto;display:flex;align-items:center;justify-content:center;background:#000}
+#arena:fullscreen canvas{width:min(100vw,177.78vh);height:auto}
+canvas#game{width:100%;height:100%;display:block}
+/* HUD */
+#hud{position:absolute;inset:0 0 auto;display:grid;grid-template-columns:1fr 92px 1fr;gap:12px;padding:clamp(8px,1.8vw,20px) clamp(8px,2vw,24px);background:linear-gradient(#030710f0,#03071000);pointer-events:none}
+.fighter{min-width:0}.fighter.right{text-align:right}
+.nm{display:flex;gap:8px;align-items:baseline}.right .nm{flex-direction:row-reverse}
+.name{font-size:clamp(12px,2vw,23px);font-weight:950;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 4px #000}
+.kd{color:#ffcf5a;font-size:clamp(8px,1.1vw,12px);letter-spacing:2px}
+.sub{color:#b8c4d6;font-size:clamp(8px,1vw,10px);letter-spacing:1.5px}
+.bar{position:relative;height:clamp(10px,1.9vw,19px);border:2px solid #d2d9e6;border-radius:3px;background:#2a1a22;overflow:hidden;margin:5px 0;box-shadow:0 2px 8px #0008}
+.bar i{position:absolute;top:0;bottom:0;left:0;display:block}
+.right .bar i{left:auto;right:0}
+.bar .tr{background:#fff3e0;transition:none}
+.bar .hp{background:linear-gradient(#eaff9b,#77c636 50%,#348719)}
+.bar .hp.mid{background:linear-gradient(#fff3a0,#e6c02e 50%,#a87d10)}
+.bar .hp.low{background:linear-gradient(#ffb4a0,#e5432e 50%,#9a1d10)}
+.bar .cap{left:auto;right:0;background:repeating-linear-gradient(135deg,#0b0d14 0 5px,#1b1f2c 5px 10px)}
+.right .bar .cap{right:auto;left:0}
+.stam{position:relative;height:5px;background:#252c3c;border-radius:2px;overflow:hidden}
+.stam i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#4d8fe0,#8fd0ff)}
+.right .stam i{left:auto;right:0}
+.clock{text-align:center;font-size:clamp(22px,3.8vw,46px);font-weight:950;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px #000;line-height:1}
+.clock small{display:block;font-size:clamp(7px,.9vw,10px);letter-spacing:2px;margin-top:5px;color:var(--gold)}
+/* sobreposições */
+.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at center,#0a1224d9,#03060ef2);padding:clamp(8px,2vw,22px);overflow:auto}
+.overlay[hidden]{display:none}
+.overlay h2{font-size:clamp(26px,5.5vw,64px);font-style:italic;font-weight:950;margin:0;color:#ffe2a6;text-shadow:0 4px #8d351c;letter-spacing:-1px}
+.overlay h2.win{color:#c9ff9b;text-shadow:0 4px #2c6a1a}.overlay h2.lose{color:#ff9a8f;text-shadow:0 4px #6a1a1a}
+.overlay p{margin:8px auto 14px;max-width:560px;color:#cfd8e6}
+.btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btnrow button{padding:11px 22px}
+#title .logo{font-size:clamp(36px,8vw,96px);font-weight:950;font-style:italic;letter-spacing:-3px;line-height:.9;background:linear-gradient(#fff6dc,#f2c46b 55%,#a5571f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #4a1408)}
+#title .tag{letter-spacing:5px;font-weight:800;color:var(--red);font-size:clamp(10px,1.4vw,14px)}
+#title .keys{font-size:12px;color:var(--mute);max-width:640px}
+#title kbd,.hint kbd{background:#1f2a3d;border:1px solid #3d4b61;border-bottom-width:2px;border-radius:4px;padding:0 5px;font:700 11px system-ui;color:#fff}
+/* seleção */
+#select{place-items:stretch;text-align:left}
+.sel{display:grid;grid-template-columns:minmax(210px,.85fr) 1.6fr;gap:clamp(8px,1.6vw,18px);width:100%;max-width:1150px;margin:auto;align-self:center}
+.show{background:#0c1424cc;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;align-items:center}
+.show canvas{width:100%;max-width:300px;height:auto;aspect-ratio:300/340}
+#bigname{font-weight:950;font-style:italic;font-size:clamp(15px,2vw,22px);margin-top:4px;text-align:center}
+#bignick{color:var(--gold);font-size:11px;text-align:center}
+#bigbio{color:#b8c4d6;font-size:11.5px;margin:6px 0;text-align:center}
+#bigstats{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:10.5px}
+#bigstats div{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:6px}
+#bigstats i{display:block;height:6px;background:#222c3e;border-radius:3px;overflow:hidden}
+#bigstats b{display:block;height:100%;background:linear-gradient(90deg,#c9963c,#f7dc96)}
+#bigstats .tag{grid-column:span 1;margin:4px 0 0;font-weight:800;color:#8fd0ff;letter-spacing:1.5px;font-size:10px}
+.pickside h3{margin:0 0 6px;font-size:clamp(13px,1.6vw,18px);font-style:italic;letter-spacing:1px;color:#ffe2a6}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(5px,.9vw,9px)}
+.card{position:relative;padding:4px 4px 6px;background:linear-gradient(#18223a,#0d1424);border:2px solid #2b3852;border-radius:9px;display:flex;flex-direction:column;align-items:center;gap:1px;overflow:hidden}
+.card canvas{width:100%;height:auto;aspect-ratio:150/170}
+.card b{font-style:italic;font-weight:950;font-size:clamp(10px,1.3vw,14px);letter-spacing:.5px}
+.card small{color:var(--mute);font-size:clamp(8px,.95vw,10px)}
+.card:hover,.card:focus-visible{border-color:var(--c);background:linear-gradient(#22304d,#111a2e);outline:none}
+.card.p1{border-color:#5fb4ff;box-shadow:0 0 0 2px #5fb4ff55 inset}.card.p1::after{content:"P1";position:absolute;top:4px;left:6px;font:900 11px system-ui;color:#5fb4ff}
+.card.p2{border-color:#ff5a68;box-shadow:0 0 0 2px #ff5a6855 inset}.card.p2::before{content:"P2";position:absolute;top:4px;right:6px;font:900 11px system-ui;color:#ff5a68}
+.card.p1.p2::before{content:"P2";}
+.vsline{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:12px;font-weight:800}
+.vsline span{flex:1;padding:6px 8px;border-radius:6px;background:#0f1828;border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsline span:first-child{color:#8fcaff}.vsline span:last-child{color:#ff97a0;text-align:right}
+.setup{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--mute);margin:6px 0}
+.setup label{display:flex;gap:5px;align-items:center}
+.setup select{padding:5px 7px;font-size:12px}
+/* tabelas de fim de round/luta */
+.boxed{background:#0c1424e6;border:1px solid var(--line);border-radius:12px;padding:clamp(10px,2vw,22px);max-width:760px;width:100%}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:8px 0}
+th,td{padding:4px 6px;border-bottom:1px solid #1f2a3e}
+.cards th{color:var(--gold);font-weight:800}.cards td:first-child{text-align:left;color:var(--mute)}
+.fstats td{font-weight:800;font-variant-numeric:tabular-nums}.fstats td:first-child{text-align:right;color:#8fcaff}.fstats td:last-child{text-align:left;color:#ff97a0}
+.fstats th{color:var(--mute);font-weight:600}
+.fstats thead th:first-child{text-align:right;color:#8fcaff}.fstats thead th:last-child{text-align:left;color:#ff97a0}
+/* rodapé e controles */
+.foot{display:flex;justify-content:space-between;gap:10px;margin:8px 0;color:var(--mute);font-size:12px}
+.controls{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;margin-top:8px}
+.panel{background:var(--panel);border:1px solid #263247;border-radius:9px;padding:11px}
+.panel h3{margin:0 0 8px;color:var(--gold);font-size:11px;letter-spacing:1.8px}
+.dpad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.punches{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.controls button{min-height:52px;padding:6px 3px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;font-size:11px;touch-action:none}
+.controls b{font-size:19px;line-height:1.1}
+.controls button span{font-size:10px;color:#bfcbe0}.controls button.pressed span{color:#252525}
+.hint{font-size:12px;color:var(--mute);margin:8px 0 0}
+.hint b{font-size:inherit;color:#dfe6f2}
+@media(max-width:820px){#arena.menu{aspect-ratio:auto;min-height:min(640px,92vh)}#arena.menu canvas#game{position:absolute;inset:0;object-fit:cover}}
+.mini{display:flex;gap:6px;margin-top:6px}.mini button{min-height:30px;flex-direction:row;padding:4px 10px}
+.stats{margin-top:10px;display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.stats strong{color:#fff}
+details{margin-top:14px;border:1px solid #283449;padding:10px;border-radius:8px}
+summary{cursor:pointer;font-weight:bold}
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.gallery img{display:block;width:100%;border-radius:6px}.gallery figure{margin:0}.gallery figcaption{margin:4px 0 8px;color:#b8c4d6}
+.about{font-size:12px;color:var(--mute);line-height:1.55}
+.about h4{color:var(--gold);margin:10px 0 4px;font-size:12px;letter-spacing:1px}
+@media(max-width:820px){.sel{grid-template-columns:1fr}.show{flex-direction:row;gap:10px;align-items:flex-start;text-align:left}.show canvas{max-width:130px}#bigname,#bignick,#bigbio{text-align:left}#bigstats{grid-template-columns:1fr}}
+@media(max-width:650px){main{padding:8px}#hud{gap:5px;grid-template-columns:1fr 54px 1fr}.controls{gap:6px;grid-template-columns:1fr}.panel{padding:7px}.controls button{min-height:44px}.foot{font-size:10px}.gallery{grid-template-columns:1fr}.actions button{padding:6px 8px;font-size:11px}#grid{grid-template-columns:repeat(4,1fr)}.card small{display:none}.show{display:none}}
+@media(orientation:landscape) and (max-height:560px){main{max-width:calc((100dvh - 120px)*1.78);min-width:60vw;padding:4px}header{margin-bottom:4px}.eyebrow,.sign,.foot,.hint,.stats,details,.about{display:none}h1{font-size:18px}.controls{grid-template-columns:1fr 1.5fr;margin-top:4px;gap:5px}.panel{padding:4px}.panel h3{display:none}.controls button{min-height:34px}.controls b{font-size:15px}.actions button{padding:4px;font-size:10px}.show{display:none}.sel{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="eyebrow">RING RIVALS • ARCADE BOXING • V3</div>
+      <h1>RING <span>RIVALS</span></h1>
+      <div class="sign">Gabriel Groehs</div>
+    </div>
+    <div class="actions">
+      <button id="mute">Som: desligado</button>
+      <button id="pause">Pausa</button>
+      <button id="full">Tela cheia</button>
+    </div>
+  </header>
+
+  <section id="arena">
+    <canvas id="game" width="1280" height="720" aria-label="Ringue de boxe"></canvas>
+    <div id="hud">
+      <div class="fighter">
+        <div class="nm"><div class="name" id="pname">—</div><div class="kd" id="kd1">○○○</div></div>
+        <div class="sub" id="psub">JOGADOR</div>
+        <div class="bar"><i class="tr" id="tr1"></i><i class="hp" id="hp1"></i><i class="cap" id="cap1"></i></div>
+        <div class="stam"><i id="st1"></i></div>
+      </div>
+      <div class="clock"><span id="time">60</span><small id="rnd">ROUND 1/3</small></div>
+      <div class="fighter right">
+        <div class="nm"><div class="name" id="ename">—</div><div class="kd" id="kd2">○○○</div></div>
+        <div class="sub" id="esub">CPU</div>
+        <div class="bar"><i class="tr" id="tr2"></i><i class="hp" id="hp2"></i><i class="cap" id="cap2"></i></div>
+        <div class="stam"><i id="st2"></i></div>
+      </div>
+    </div>
+
+    <div id="title" class="overlay">
+      <div>
+        <div class="tag">ARCADE BOXING</div>
+        <div class="logo">RING RIVALS</div>
+        <p>Oito lutadores, rounds com juízes, knockdowns com contagem do árbitro e câmera de transmissão. Ache a distância, esquive e contra-ataque.</p>
+        <div class="btnrow"><button id="play" class="primary">LUTAR CONTRA A CPU</button><button id="watch">ASSISTIR CPU × CPU</button></div>
+        <p class="keys"><kbd>←</kbd><kbd>→</kbd> mover · <kbd>↓</kbd> esquiva baixa · <kbd>↑</kbd> pêndulo para trás · <kbd>Espaço</kbd> guarda (no tempo certo = bloqueio perfeito) · <kbd>A</kbd> jab · <kbd>S</kbd> direto · <kbd>D</kbd> hook · <kbd>F</kbd> swing · <kbd>W</kbd> uppercut · <kbd>↓</kbd>+golpe = no corpo · <kbd>Shift</kbd> mão oposta · <kbd>P</kbd> pausa · controle (gamepad) suportado</p>
+      </div>
+    </div>
+
+    <div id="select" class="overlay" hidden>
+      <div class="sel">
+        <div class="show">
+          <canvas id="big" width="300" height="340"></canvas>
+          <div style="width:100%">
+            <div id="bigname" data-id="">—</div>
+            <div id="bignick"></div>
+            <div id="bigbio"></div>
+            <div id="bigstats"></div>
+          </div>
+        </div>
+        <div class="pickside">
+          <h3 id="selstep">ESCOLHA SEU LUTADOR</h3>
+          <div id="grid"></div>
+          <div class="vsline"><span id="selp1">—</span><b>VS</b><span id="selp2">—</span></div>
+          <div class="setup">
+            <label>Dificuldade <select id="diff"><option value="easy">Fácil</option><option value="normal">Normal</option><option value="hard">Difícil</option></select></label>
+            <label>Rounds <select id="rounds"><option value="1">1</option><option value="3">3</option><option value="5">5</option></select></label>
+            <label>Duração <select id="rtime"><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></label>
+          </div>
+          <div class="btnrow" style="justify-content:flex-start"><button id="back">Voltar</button><button id="random">Aleatório</button><button id="go" class="primary" disabled>LUTAR!</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="between" class="overlay" hidden>
+      <div class="boxed">
+        <h2 id="btitle">FIM DO ROUND</h2>
+        <div id="bcards"></div>
+        <div id="bstats"></div>
+        <div class="btnrow"><button id="bnext" class="primary">PRÓXIMO ROUND</button></div>
+      </div>
+    </div>
+
+    <div id="results" class="overlay" hidden>
+      <div class="boxed">
+        <h2 id="rtitle">VITÓRIA</h2>
+        <p id="rmethod"></p>
+        <div id="rcards"></div>
+        <div id="rstats"></div>
+        <div class="btnrow"><button id="again" class="primary">REVANCHE</button><button id="change">TROCAR LUTADORES</button></div>
+      </div>
+    </div>
+
+    <div id="pausebox" class="overlay" hidden>
+      <div><h2>PAUSA</h2><p>A luta está parada.</p><div class="btnrow"><button id="resume" class="primary">CONTINUAR</button><button id="quit">MENU</button></div></div>
+    </div>
+  </section>
+
+  <div class="foot"><span id="status" role="status">Pronto para lutar</span><span>Vida (verde) • dano acumulado (listrado) • fôlego (azul) • ● knockdowns no round</span></div>
+
+  <section class="controls">
+    <div class="panel">
+      <h3>MOVIMENTO E DEFESA</h3>
+      <div class="dpad">
+        <button data-key="ArrowLeft"><b>←</b><span>Esquerda</span></button>
+        <button data-key="ArrowRight"><b>→</b><span>Direita</span></button>
+        <button data-key="ArrowDown"><b>↓</b><span>Esquiva / corpo</span></button>
+        <button data-key="ArrowUp"><b>↑</b><span>Pêndulo</span></button>
+      </div>
+      <div class="mini"><button data-key=" ">Guarda ⛨</button><button data-key="Shift">Mão oposta</button></div>
+    </div>
+    <div class="panel">
+      <h3>GOLPES • ↓ + GOLPE = NO CORPO • SHIFT = OUTRA MÃO</h3>
+      <div class="punches">
+        <button data-key="a"><b>A</b><span>Jab</span></button>
+        <button data-key="s"><b>S</b><span>Direto</span></button>
+        <button data-key="d"><b>D</b><span>Hook</span></button>
+        <button data-key="f"><b>F</b><span>Swing</span></button>
+        <button data-key="w"><b>W</b><span>Upper</span></button>
+      </div>
+      <p class="hint">Guarda apertada no instante do golpe = <b>bloqueio perfeito</b> (o rival fica aberto). Esquivar e responder em seguida = <b>contra-golpe</b> (+35% de dano). Golpes no corpo atravessam parte da guarda e tiram fôlego. No chão, aperte os golpes sem parar para levantar. Gamepad: X/Y/B/RB/A = golpes, LB = guarda, RT = mão oposta.</p>
+    </div>
+  </section>
+
+  <div class="stats">
+    <span>Golpes conectados: <strong id="hits">0</strong></span>
+    <span>Precisão: <strong id="acc">0%</strong></span>
+    <span>Esquivas: <strong id="dodges">0</strong></span>
+    <span>Melhor combo: <strong id="combo">0</strong></span>
+  </div>
+
+  <details class="about">
+    <summary>Sobre o jogo e o elenco</summary>
+    <h4>LUTADORES</h4>
+    <p>Mike Tyson e Evander Holyfield usam os sprites pintados originais. Os outros seis são personagens fictícios feitos como paletas desses mesmos frames, no esquema dos jogos de luta estilo Mugen: pele, calção, luvas, botas e proporções próprias, com os mesmos 12 quadros de golpe e 8 de rotação.</p>
+    <h4>REGRAS</h4>
+    <p>Pontuação de 10 pontos por round com três juízes. Quem cai perde um ponto. Três quedas no mesmo round encerram a luta por nocaute técnico. O dano acumulado (faixa listrada) limita quanto da vida volta entre os rounds.</p>
+  </details>
+
+  <details id="galdet">
+    <summary>Biblioteca de sprites • vistas e frames originais</summary>
+    <p class="hint">Folhas de referência de Tyson e Holyfield: vistas laterais, frontais, traseiras e de rotação.</p>
+    <div class="gallery" id="gallery"></div>
+  </details>
+</main>
+<script src="assets/ring-rivals/sprites.js"></script>
+<script src="assets/ring-rivals/game.js"></script>
+</body>
+</html>
