@@ -4,7 +4,22 @@ window.MTAFleet = (() => {
 
   const colors = {
     street: [0x972c31, 0x48515d, 0x223e5c, 0xd4d8dc, 0x17191e],
-    ltz: [0xf6f4f1],
+    ltz: [0xf6f4f1, 0xaebcc4, 0x282e35, 0x155a78, 0x8e273c, 0xa48758, 0x3c695e, 0x675386, 0x236293, 0xb6a9a2],
+    ferrari458: [0xad151c, 0xf3ad2b, 0xecebea, 0x292b37, 0x115983, 0xd8742c, 0x632840, 0x438074, 0x8b949d, 0xca603d, 0x363963, 0xbfac82],
+    gt3: [0xe8eaed, 0x1d5c92, 0xcc3343, 0x9fa72c, 0xd8aa31, 0x46576e, 0x42444a],
+    skyline: [0x175ba5, 0xd4d9db, 0x3e2c60, 0xa7b4bf, 0x23272e, 0x526a64],
+    regera: [0x26786e, 0x7f233f, 0x163f72, 0xc9d1da, 0xc18f42, 0x24262b],
+    mintMuscle: [0xb9bdc2],
+    muscleCoupe: [0xe46624, 0x9d292c, 0x326186, 0x252831, 0x7f813b, 0xcdd1d5],
+    grandTourer: [0x6e2439, 0x254760, 0x397767, 0x262931, 0xbca488, 0xceced3],
+    sportSedan: [
+      0x858d97, 0x215575, 0xdad7d2, 0x932e36, 0x23262d, 0x396159,
+      0xc5cbd2, 0x174b87, 0x63293d, 0x58a4a8, 0x977762, 0x514664,
+    ],
+    midSupercar: [
+      0xf3c329, 0xc2262e, 0xef6c22, 0x236ba1, 0xc6ccd3, 0x442b62,
+      0xf3f0ed, 0x212229, 0x62ae3c, 0x167c75, 0x933560, 0xd3a569,
+    ],
     muscle: [0xf8ae25, 0xc83732, 0x212329, 0x414b60, 0xd8dbe2, 0x71846a],
     super: [0x95a93d, 0xf27729, 0xe4ba36, 0xa02731, 0x292b37, 0xe6e5df],
     truck: [0x65746a, 0x29485d, 0xddd9cb, 0x9f5532, 0x4e5057, 0x262b2f],
@@ -24,7 +39,9 @@ window.MTAFleet = (() => {
     urus: { nose: .87, tail: .89, grille: .79, lamp: "fork", rear: "line" },
     ferrari: { nose: .77, tail: .88, grille: .58, lamp: "swept", rear: "round" },
     ferrari_458: { nose: .77, tail: .88, grille: .58, lamp: "swept", rear: "round" },
-    porsche: { nose: .79, tail: .86, grille: .64, lamp: "round", rear: "line" },
+    regera: { nose: .80, tail: .89, grille: .64, lamp: "swept", rear: "line" },
+    porsche: { nose: .81, tail: .88, grille: .64, lamp: "round", rear: "line" },
+    porsche_cayman: { nose: .83, tail: .85, grille: .62, lamp: "round", rear: "swept" },
     skyline: { nose: .94, tail: .93, grille: .62, lamp: "square", rear: "round" },
     audi: { nose: .92, tail: .9, grille: .72, lamp: "swept", rear: "line" },
     bmw: { nose: .91, tail: .91, grille: .52, slots: 2, lamp: "bracket", rear: "swept" },
@@ -35,10 +52,15 @@ window.MTAFleet = (() => {
     // key, badge shown in-game, base physics class, fascia, length, width, height,
     // wheelbase, wheel radius, kg, acceleration, top speed (m/s), paint, rear wing.
     ["cruze", "Chevrolet Cruze · sedã", "garoupa", "cruze", 4.60, 1.79, 1.48, 2.68, .322, 1390, 12.5, 48, "street"],
-    ["cruze_ltz_2014", "Chevrolet Cruze LTZ 2014 · branco com faixas", "garoupa", "cruze", 4.60, 1.797, 1.475, 2.685, .3285, 1427, 12.5, 54, "ltz"],
+    ["cruze_ltz_2014", "Chevrolet Cruze LTZ 2014 · com faixas", "garoupa", "cruze", 4.60, 1.797, 1.475, 2.685, .3285, 1427, 12.5, 54, "ltz"],
     ["equinox", "Chevrolet Equinox · SUV", "marlim", "eq", 4.65, 1.84, 1.66, 2.73, .36, 1640, 13.6, 51, "street"],
     ["compass", "Jeep Compass · SUV", "marlim", "compass", 4.40, 1.82, 1.64, 2.64, .35, 1570, 13.2, 49, "truck"],
     ["camaro_ss", "Chevrolet Camaro SS · V8", "tubarao", "camaro", 4.84, 1.92, 1.38, 2.85, .365, 1760, 20, 72, "muscle"],
+    ["mint_muscle", "Modern Muscle Car", "tubarao", "camaro", 4.90, 1.98, 1.46, 2.86, .345, 1660, 19, 73, "mintMuscle"],
+    ["muscle_coupe", "Muscle Coupe", "tubarao", "camaro", 4.87, 1.96, 1.37, 2.79, .355, 1700, 21, 76, "muscleCoupe"],
+    ["grand_tourer", "Grand Tourer", "tubarao", "mercedes", 4.78, 1.94, 1.33, 2.80, .360, 1630, 21, 78, "grandTourer"],
+    ["vinish_sport_sedan", "Sport Sedan", "garoupa", "audi", 4.81, 1.94, 1.45, 2.86, .345, 1640, 16.5, 64, "sportSedan"],
+    ["vinish_supercar", "Mid-Engine Supercar", "espadarte", "ferrari", 4.46, 1.98, 1.16, 2.64, .343, 1470, 25, 86, "midSupercar", .22],
     ["camaro_z28", "Chevrolet Camaro Z/28 · pista", "tubarao", "camaro", 4.85, 1.94, 1.36, 2.85, .35, 1740, 22, 77, "muscle", .09],
     ["camaro_zl1", "Chevrolet Camaro ZL1 · V8", "tubarao", "camaro", 4.81, 1.91, 1.34, 2.81, .355, 1770, 24, 82, "muscle", .24],
     ["mustang_gt", "Ford Mustang GT · V8", "tubarao", "mustang", 4.79, 1.92, 1.39, 2.72, .348, 1760, 20, 71, "muscle"],
@@ -52,9 +74,12 @@ window.MTAFleet = (() => {
     ["huracan", "Lamborghini Huracán · V10", "espadarte", "huracan", 4.57, 1.93, 1.17, 2.62, .354, 1500, 27, 87, "super", .07],
     ["urus", "Lamborghini Urus SE · SUV", "marlim", "urus", 5.123, 2.022, 1.638, 3.003, .39, 2500, 21, 81, "super"],
     ["ferrari", "Ferrari 488 · GT", "arraia", "ferrari", 4.57, 1.95, 1.21, 2.65, .356, 1475, 27, 88, "super"],
-    ["ferrari_458", "Ferrari 458 · conversível", "espadarte", "ferrari_458", 4.527, 1.937, 1.213, 2.65, .35, 1485, 25, 87, "super"],
-    ["porsche", "Porsche 911 GT3 · flat-six", "anchova", "porsche", 4.57, 1.85, 1.28, 2.46, .351, 1450, 25, 84, "super", .26],
-    ["skyline", "Nissan Skyline GT-R · cupê", "moreia", "skyline", 4.60, 1.79, 1.36, 2.67, .334, 1560, 21, 70, "street", .25],
+    ["ferrari_458", "Ferrari 458 · conversível", "espadarte", "ferrari_458", 4.527, 1.937, 1.213, 2.65, .35, 1485, 25, 87, "ferrari458"],
+    ["regera", "Koenigsegg Regera · híbrido V8", "espadarte", "regera", 4.56, 2.05, 1.11, 2.662, .349, 1590, 27, 96, "regera"],
+    ["porsche", "Porsche 911 GT3 · flat-six", "anchova", "porsche", 4.57, 1.85, 1.28, 2.46, .351, 1450, 25, 84, "gt3", .26],
+    ["porsche_cayman", "Porsche 718 Cayman · cupê", "anchova", "porsche_cayman", 4.38, 1.80, 1.295, 2.475, .335, 1410, 21.3, 77, "super"],
+    ["porsche_touring", "Porsche 911 Touring · flat-six", "anchova", "porsche", 4.57, 1.85, 1.28, 2.46, .348, 1440, 24.5, 83, "super"],
+    ["skyline", "Nissan Skyline GT-R · cupê", "moreia", "skyline", 4.60, 1.79, 1.36, 2.67, .334, 1560, 21, 70, "skyline", .25],
     ["audi", "Audi RS 5 · cupê", "anchova", "audi", 4.72, 1.87, 1.37, 2.77, .353, 1740, 22, 74, "street"],
     ["bmw", "BMW M4 · cupê", "anchova", "bmw", 4.79, 1.89, 1.39, 2.86, .353, 1750, 23, 76, "street"],
     ["mercedes", "Mercedes-AMG GT · cupê", "anchova", "mercedes", 4.73, 1.98, 1.35, 2.70, .36, 1860, 24, 82, "street", .09],
@@ -93,9 +118,17 @@ window.MTAFleet = (() => {
     };
     catalog.cruze_ltz_2014.mirrorWidth = 2.098;
     catalog.cruze_ltz_2014.headlightGlow = .80;
-    catalog.cruze_ltz_2014.detailRange = 15;
+    catalog.cruze_ltz_2014.detailRange = 20;
     Object.assign(catalog.ferrari_458, {
       seat: { x:.365, y:.265, z:-.055, s:.590 }, detailRange: 9, headlightGlow: .79,
+    });
+    catalog.regera.seat = { x: .345, y: .295, z: -.074, s: .60 };
+    Object.assign(catalog.mint_muscle, { mirrorWidth: 2.12, detailRange: 17 });
+    Object.assign(catalog.muscle_coupe, { mirrorWidth: 2.11, detailRange: 17 });
+    Object.assign(catalog.grand_tourer, { mirrorWidth: 2.08, detailRange: 17 });
+    Object.assign(catalog.vinish_sport_sedan, { mirrorWidth: 2.10, detailRange: 17 });
+    Object.assign(catalog.vinish_supercar, {
+      mirrorWidth: 2.15, detailRange: 17, seat: { x: .35, y: .265, z: .02, s: .59 },
     });
     catalog.boeing_737 = {
       ...catalog.tecoteco, name: "Boeing 737 · jato comercial", prop: false, airliner: true,
@@ -104,6 +137,12 @@ window.MTAFleet = (() => {
       stall: 28, vr: 35, cam: 35,
       seat: { x: .62, y: 4.15, z: 12.3, s: .78 },
       colors: [0xf7f5f0],
+    };
+    catalog.jumbo_ilha = {
+      ...catalog.boeing_737, name: "Jumbo da Ilha · quadrimotor", jumbo: true,
+      L: 48.3, Wd: 5.25, H: 13.6, wb: 16.1, wr: .655,
+      mass: 71600, accel: 8.8, top: 102, brake: 17, steer: .37, cam: 45,
+      seat: { x: .85, y: 5.72, z: 16.97, s: .78 },
     };
     catalog.pirata_escuna = {
       ...catalog.traineira, name: "Escuna Pirata da Ilha", model: "pirata_escuna",
@@ -156,36 +195,78 @@ window.MTAFleet = (() => {
     return catalog;
   }
 
+  const preferredTraffic = [
+    "grand_tourer", "muscle_coupe", "mint_muscle", "ferrari_458", "cruze_ltz_2014",
+    "vinish_sport_sedan", "vinish_supercar",
+  ];
+  const secondaryTraffic = {
+    camaro_ss: 30, porsche: 10,
+    arraia: 15, cruze: 15, golfinho: 15, huracan: 20, aventador: 20, ferrari: 15,
+    robalo: 15, tubarao: 10, moreia: 10, mustang_shelby: 15, camaro_zl1: 10,
+    mustang_gt: 10, mustang_mach: 10, bernuncia: 5, berbigao: 5, garoupa: 5,
+    taxi: 5, skyline: 5, onibus: 5, marlim: 5, equinox: 5, viatura_classica: 5,
+  };
+
+  function normalizeTraffic(pool) {
+    const total = pool.reduce((sum, [, weight]) => sum + weight, 0);
+    return pool.map(([key, weight]) => [key, weight / total]);
+  }
+
   function traffic(regular, premium) {
-    regular.push(["cruze", 3.4], ["equinox", 1.05], ["compass", 1.25],
-      ["camaro_ss", 8.2], ["camaro_z28", .23], ["camaro_zl1", .30],
-      ["mustang_gt", .85], ["mustang_mach", .26], ["mustang_shelby", .21],
-      ["f150_raptor", .72], ["f150_monster", .24], ["ranger_raptor", 1.15],
-      ["ranger_exped", .43], ["audi", .5], ["bmw", .53], ["mercedes", .23],
-      ["skyline", .35], ["urus", .22], ["harley", .55]);
-    premium.push(["camaro_ss", 4.1], ["camaro_zl1", .65], ["mustang_mach", .5],
-      ["mustang_shelby", .55], ["f150_raptor", .45], ["ranger_raptor", .46],
-      ["aventador", .64], ["huracan", .80], ["urus", .82], ["ferrari", .78],
-      ["porsche", .90], ["audi", .85], ["bmw", .80], ["mercedes", .70], ["skyline", .48]);
-    for (const pool of [regular,premium]) {
-      // Keep the relative weights of the remaining vehicles as a single share.
-      const other = pool.reduce((sum,[,weight]) => sum+weight,0);
-      pool.push(["ferrari_458",25*other],["cruze_ltz_2014",15*other]);
-    }
+    regular.push(["compass", 1.25], ["camaro_z28", .23], ["f150_raptor", .72],
+      ["f150_monster", .24], ["ranger_raptor", 1.15], ["ranger_exped", .43],
+      ["audi", .50], ["bmw", .53], ["mercedes", .23], ["urus", .22], ["harley", .55],
+      ["porsche_cayman", 1.8], ["porsche_touring", .9]);
+    premium.push(["f150_raptor", .45], ["ranger_raptor", .46], ["urus", .82],
+      ["audi", .85], ["bmw", .80], ["mercedes", .70], ["porsche_cayman", 4.4],
+      ["porsche_touring", 2.9], ["regera", 1.9]);
+    const favorites = preferredTraffic.map(key => [key, 60]);
+    return [regular, premium].map(pool => {
+      const extras = pool.filter(([key]) =>
+        !preferredTraffic.includes(key) && !Object.hasOwn(secondaryTraffic, key));
+      const others = [...Object.entries(secondaryTraffic), ...normalizeTraffic(extras)];
+      // Cada favorito vale 60, e todos os demais dividem uma ocorrência.
+      pool.splice(0, pool.length, ...favorites, ...normalizeTraffic(others));
+      return [...favorites, ...normalizeTraffic(others.filter(([key]) => key !== "onibus"))];
+    });
   }
 
 
   // Stations describe the body from tail to nose: length, width, shoulder and crown.
   const sportBodies = {
     porsche: {
-      cabin: [ .45, .08, -.36, -.83 ], glass: [.76, .72, .75, .65], round: .146,
-      stations: [[-1,.76,.548,.025],[-.88,.89,.584,.086],[-.59,1.025,.63,.037],
-        [-.2,.958,.615,.036],[.26,.927,.60,.051],[.60,.991,.597,-.034],[.84,.944,.560,-.056],[1,.758,.443,.041]],
+      cabin: [.43,.028,-.30,-.79], glass: [.77,.73,.79,.62], round: .186, porsche: true,
+      stations: [[-1,.826,.542,.014],[-.89,.947,.589,.050],[-.65,1.029,.649,.040],
+        [-.20,.977,.629,.028],[.24,.932,.615,.026],[.53,1.004,.644,-.049],[.76,1.003,.593,-.078],[1,.815,.456,.012]],
+    },
+    porsche_cayman: {
+      cabin: [.36,.010,-.41,-.805], glass: [.745,.70,.75,.57], round: .213, porsche: true,
+      stations: [[-1,.782,.535,.018],[-.865,.908,.597,.041],[-.59,1.032,.640,.035],
+        [-.25,.924,.613,.039],[.20,.932,.608,.032],[.55,1.015,.625,-.038],[.80,.956,.565,-.053],[1,.822,.451,.024]],
+      intake: [[-.23,.43],[-.426,.91],[-.462,.88],[-.443,.20],[-.37,.16],[-.29,.29]],
+    },
+    regera: {
+      cabin: [.434,.146,-.265,-.715], glass: [.784,.706,.865,.638], round: .276, canopy: true,
+      stations: [[-1,.857,.553,.024],[-.86,.991,.618,.035],[-.58,1.035,.676,.035],
+        [-.23,.944,.643,.062],[.24,.940,.619,.029],[.54,1.031,.683,-.042],[.78,.967,.593,-.048],[1,.806,.425,.025]],
+      intake: [[-.18,.495],[-.375,.889],[-.437,.884],[-.486,.335],[-.401,.222],[-.27,.278]],
+    },
+    aventador: {
+      cabin: [.49,.17,-.22,-.75], glass: [.67,.71,.80,.66], round: .248,
+      stations: [[-1,.83,.55,.026],[-.86,.98,.61,.042],[-.57,1.022,.694,.024],
+        [-.21,.936,.650,.028],[.26,.926,.613,.037],[.55,1.023,.666,-.019],[.78,.976,.566,-.019],[1,.758,.421,.022]],
+      intake: [[-.22,.54],[-.45,.91],[-.491,.89],[-.475,.25],[-.29,.26]],
+    },
+    ferrari: {
+      cabin: [.39,.04,-.31,-.80], glass: [.74,.705,.80,.59], round: .228,
+      stations: [[-1,.782,.564,.037],[-.845,.932,.644,.068],[-.57,1.026,.693,.035],
+        [-.20,.921,.615,.052],[.24,.919,.605,.060],[.58,1.017,.646,-.010],[.82,.939,.566,-.028],[1,.767,.459,.029]],
+      intake: [[-.12,.58],[-.37,.89],[-.48,.88],[-.47,.47],[-.31,.36]],
     },
     skyline: {
-      cabin: [ .43, .015, -.45, -.75 ], glass: [.79, .77, .82, .71], round: .067,
-      stations: [[-1,.885,.630,.023],[-.87,.945,.655,.031],[-.57,1.014,.651,.032],
-        [-.16,.962,.643,.028],[.28,.957,.636,.033],[.59,1.006,.611,.034],[.83,.958,.580,.029],[1,.855,.544,.025]],
+      cabin: [.395,.034,-.415,-.748], glass: [.805,.769,.835,.698], round: .111, skyline: true,
+      stations: [[-1,.908,.608,.020],[-.88,.981,.644,.036],[-.62,1.030,.664,.030],[-.24,.973,.648,.031],
+        [.22,.955,.630,.046],[.56,1.018,.635,.039],[.815,.989,.603,.029],[1,.900,.542,.022]],
     },
     audi: {
       cabin: [ .46, .09, -.35, -.82 ], glass: [.80, .73, .80, .65], round: .113,
@@ -218,6 +299,21 @@ window.MTAFleet = (() => {
       + t * (2 * (a[field] - b[field]) + m0 + m1)));
   }
 
+  function surfacePolygon(builder, points, project, color, steps = 4) {
+    const [origin, ...rim] = points;
+    for (let i = 1; i < rim.length; i++) {
+      const a = rim[i - 1], b = rim[i];
+      const pointAt = (u, v) => project(
+        origin[0] + ((a[0] - origin[0]) * u + (b[0] - origin[0]) * v) / steps,
+        origin[1] + ((a[1] - origin[1]) * u + (b[1] - origin[1]) * v) / steps);
+      for (let u = 0; u < steps; u++) for (let v = 0; v < steps - u; v++) {
+        const first = pointAt(u, v), second = pointAt(u + 1, v), third = pointAt(u, v + 1);
+        builder.tri(first, second, third, color);
+        if (u + v < steps - 1) builder.tri(second, pointAt(u + 1, v + 1), third, color);
+      }
+    }
+  }
+
   function buildRoadGeometry(car, tools) {
     const { Builder, box, cyl8, cyl12, cyl16, matrix, tint } = tools;
     const paint = new Builder(), glass = new Builder(), trim = new Builder(), wheel = new Builder();
@@ -225,6 +321,10 @@ window.MTAFleet = (() => {
     const roof = car.H, belt = car.yb, tire = car.wr, arch = tire + .061;
     const design = car.customBody;
     const sport = sportBodies[design.design];
+    const porsche = sport?.porsche;
+    const canopy = porsche || sport?.canopy;
+    const refined = canopy || sport?.skyline;
+    const gt3 = porsche && design.wing > 0;
     if (sport) {
       const [zFB, zFT, zRT, zRB] = sport.cabin.map(value => value * half);
       car.cab = { zFB, zFT, zRT, zRB, yr: roof };
@@ -247,9 +347,10 @@ window.MTAFleet = (() => {
       const flare = .011 * Math.exp(-((nearest / .34) ** 2));
       const width = beam * .5 * (sport ? sampleBody(sport.stations, p, 1)
         : 1 - (1 - (p > 0 ? design.nose : design.tail)) * f ** 2 + flare);
-      const shoulder = sport ? roof * sampleBody(sport.stations, p, 2)
+      const gt3Fender = gt3 ? .061 * Math.exp(-(((p - .665) / .184) ** 2)) : 0;
+      const shoulder = sport ? roof * sampleBody(sport.stations, p, 2) + gt3Fender
         : belt - (p > 0 ? (low ? .18 : .1) : .067) * f ** 1.6;
-      const crown = sport ? roof * sampleBody(sport.stations, p, 3) : .064 * (low ? 1.1 : 1);
+      const crown = sport ? roof * sampleBody(sport.stations, p, 3) - gt3Fender * 1.16 : .064 * (low ? 1.1 : 1);
       const sill = Math.max(.18, tire * (pickup ? .79 : .68));
       const entry = nearest < arch ? tire + Math.sqrt(arch ** 2 - nearest ** 2) : sill;
       return { width, shoulder, sill, crown, archY: clamp(entry, sill, shoulder - .031) };
@@ -350,15 +451,29 @@ window.MTAFleet = (() => {
       const t = (z - rRoof) / (fRoof - rRoof);
       const width = sport ? mix(roofWidth * sport.glass[1] / sport.glass[0], roofWidth, t) : roofWidth;
       const shape = sport ? f ** 2 * mix(-.038, -.060, t) : 0;
+      if (canopy) {
+        const arch = Math.sin(Math.PI * t);
+        return [f * width * (1 + .038 * arch),
+          roof - .093 + .065 * (1 - f * f) + .028 * arch * (1 - .70 * f * f),
+          z + f * f * mix(-.065, -.089, t)];
+      }
       return [f * width, glassY + .058 * (1 - f ** 2) + shape * .21, z + shape];
     };
     const topCorner = (sign, z) => roofPoint(z, sign);
-    const baseCorner = (sign, z, width) =>
-      [sign * width, sport ? section(z).shoulder + .014 : baseY, z];
-    for (let k = 1; k <= 8; k++) {
-      const a = (k - 1) / 4 - 1, b = k / 4 - 1;
-      paint.quad(roofPoint(rRoof, a), roofPoint(fRoof, a),
-        roofPoint(fRoof, b), roofPoint(rRoof, b), warmWhite);
+    const baseCorner = (sign, z, width) => {
+      if (!canopy) return [sign * width, sport ? section(z).shoulder + .014 : baseY, z];
+      const point = deckPoint(z, sign * width / sidePoint(z, 1, 1)[0]);
+      point[1] += .011;
+      return point;
+    };
+    const roofRows = canopy ? 9 : 1;
+    for (let row = 0; row < roofRows; row++) {
+      const back = mix(rRoof, fRoof, row / roofRows);
+      const front = mix(rRoof, fRoof, (row + 1) / roofRows);
+      for (let k = 1; k <= 8; k++) {
+        const a = (k - 1) / 4 - 1, b = k / 4 - 1;
+        paint.quad(roofPoint(back, a), roofPoint(front, a), roofPoint(front, b), roofPoint(back, b), warmWhite);
+      }
     }
 
     const bottomFrontL = baseCorner(-1, fg, innerFront), bottomFrontR = baseCorner(1, fg, innerFront);
@@ -367,8 +482,9 @@ window.MTAFleet = (() => {
       const at = (f, t) => {
         const top = roofPoint(roofEdge, f), base = baseCorner(f, edge, width);
         const curve = sport ? (1 - f * f) * .072 : 0;
-        return [mix(base[0], top[0], t), mix(base[1], top[1], t) + curve * .38,
-          mix(base[2], top[2], t) + direction * curve];
+        const swell = canopy ? Math.sin(Math.PI * t) * curve : curve;
+        return [mix(base[0], top[0], t), mix(base[1], top[1], t) + swell * (canopy ? .55 : .38),
+          mix(base[2], top[2], t) + direction * swell];
       };
       const span = sport ? 10 : 1, rows = sport ? 4 : 1;
       for (let j = 0; j < span; j++) {
@@ -385,24 +501,51 @@ window.MTAFleet = (() => {
 
     const bar = (a, b, radius, color) =>
       trim.add(cyl8, tools.between(...a, ...b, radius), color);
+    const lowerSide = (side, t) => baseCorner(side, mix(rg, fg, t), mix(innerRear, innerFront, t));
+    const upperSide = (side, t) => roofPoint(mix(rRoof, fRoof, t), side);
     for (const sign of [-1, 1]) {
       const frontCorner = baseCorner(sign, fg, innerFront);
       const rearCorner = baseCorner(sign, rg, innerRear);
       const topFront = topCorner(sign, fRoof);
       const topRear = topCorner(sign, rRoof);
-      const points = [frontCorner, topFront, topRear, rearCorner];
-      glass.quad(...(sign === 1 ? points : points.slice().reverse()), warmWhite);
-      bar(frontCorner, topFront, pickup ? .042 : .026, soft);
-      bar(rearCorner, topRear, .031, soft);
-      bar(frontCorner, rearCorner, .014, dark);
-      bar(topFront, topRear, .016, soft);
-      const pillarBottom = frontCorner.map((value, axis) => mix(value, rearCorner[axis], .53));
-      const pillarTop = topFront.map((value, axis) => mix(value, topRear[axis], .47));
-      bar(pillarBottom, pillarTop, .019, dark);
+      if (canopy) {
+        for (let i = 0; i < 8; i++) {
+          const back = i / 8, front = (i + 1) / 8;
+          const lowA = lowerSide(sign, back), lowB = lowerSide(sign, front);
+          const highA = upperSide(sign, back), highB = upperSide(sign, front);
+          const points = [lowB, highB, highA, lowA];
+          if (sign < 0) points.reverse();
+          glass.quad(points[0], points[1], points[2], points[3], warmWhite);
+          bar(lowA, lowB, .010, dark);
+          bar(highA, highB, .009, dark);
+        }
+        paint.add(cyl8, tools.between(...frontCorner, ...topFront, .025), warmWhite);
+        paint.add(cyl8, tools.between(...rearCorner, ...topRear, .042), warmWhite);
+        const divider = design.design === "regera" ? .24 : design.design === "porsche_cayman" ? .30 : .35;
+        bar(lowerSide(sign, divider), upperSide(sign, divider + .045), .018, dark);
+      } else {
+        const points = [frontCorner, topFront, topRear, rearCorner];
+        glass.quad(...(sign === 1 ? points : points.slice().reverse()), warmWhite);
+        bar(frontCorner, topFront, pickup ? .042 : .026, soft);
+        bar(rearCorner, topRear, .031, soft);
+        bar(frontCorner, rearCorner, .014, dark);
+        bar(topFront, topRear, .016, soft);
+        const pillarBottom = frontCorner.map((value, axis) => mix(value, rearCorner[axis], .53));
+        const pillarTop = topFront.map((value, axis) => mix(value, topRear[axis], .47));
+        bar(pillarBottom, pillarTop, .019, dark);
+      }
       const mirrorX = innerFront * sign;
       const mirrorY = frontCorner[1] + .087;
-      trim.add(box, matrix(mirrorX * 1.15, mirrorY, fg - .14, sign * .22, .17, .083, .12), soft);
-      trim.add(box, matrix(mirrorX * 1.15, mirrorY, fg - .201, sign * .22, .128, .052, .016), chrome);
+      if (sport?.intake || refined) {
+        const mirror = [mirrorX + sign * .157, mirrorY, fg - .22];
+        bar([mirrorX, mirrorY - .057, fg - .158], mirror, .015, dark);
+        trim.add(cyl16, matrix(...mirror, sign * .24, .164, .097, .068, Math.PI / 2), soft);
+        trim.add(cyl16, matrix(mirror[0], mirror[1], mirror[2] - .046,
+          sign * .24, .133, .009, .048, Math.PI / 2), chrome);
+      } else {
+        trim.add(box, matrix(mirrorX * 1.15, mirrorY, fg - .14, sign * .22, .17, .083, .12), soft);
+        trim.add(box, matrix(mirrorX * 1.15, mirrorY, fg - .201, sign * .22, .128, .052, .016), chrome);
+      }
 
       const seatX = sign * beam * .20, seatZ = car.seat.z - .12;
       trim.add(box, matrix(seatX, car.seat.y - .01, seatZ, 0, beam * .236, .105, .47), soft);
@@ -452,23 +595,27 @@ window.MTAFleet = (() => {
       trim.add(box, matrix(0, y, sign * (half + .036), 0, .40, .092, .022), plate);
       trim.add(box, matrix(0, y + .04, sign * (half + .048), 0, .39, .017, .004), tint(0x244873));
     }
-    const rim = tire * .695;
-    const tw = pickup || low ? .29 : .227;
-    const wheelPart = (r, h, color) =>
-      wheel.add(cyl16, matrix(0, 0, 0, 0, 2 * r, h, 2 * r, 0, Math.PI / 2), color);
-    wheelPart(tire, tw, tint(0x1c1f23));
-    wheelPart(rim, tw + .014, chrome);
-    wheelPart(rim * .83, tw + .029, soft);
-    const sportSpokes = { porsche: 10, skyline: 6, audi: 5, bmw: 10, mercedes: 7 };
-    const spokes = sportSpokes[design.design] ?? (pickup ? 6 : design.design === "mustang" ? 5 : 9);
-    for (let j = 0; j < spokes; j++) {
-      const angle = j / spokes * Math.PI * 2;
-      wheel.add(box, matrix(0, rim * .53 * Math.cos(angle), rim * .53 * Math.sin(angle),
-        0, tw + .045, rim * .81, .027, angle), chrome);
+    const tw = refined ? (sport.canopy ? .298 : gt3 ? .293 : .272) : pickup || low || sport?.intake ? .29 : .227;
+    if (refined) {
+      buildSportAlloy(wheel, car, tw, tools, 32);
+    } else {
+      const rim = tire * .695;
+      const wheelPart = (r, h, color) =>
+        wheel.add(cyl16, matrix(0, 0, 0, 0, 2 * r, h, 2 * r, 0, Math.PI / 2), color);
+      wheelPart(tire, tw, tint(0x1c1f23));
+      wheelPart(rim, tw + .014, chrome);
+      wheelPart(rim * .83, tw + .029, soft);
+      const sportSpokes = { aventador: 10, huracan: 5, ferrari: 5, audi: 5, bmw: 10, mercedes: 7 };
+      const spokes = sportSpokes[design.design] ?? (pickup ? 6 : design.design === "mustang" ? 5 : 9);
+      for (let j = 0; j < spokes; j++) {
+        const angle = j / spokes * Math.PI * 2;
+        wheel.add(box, matrix(0, rim * .53 * Math.cos(angle), rim * .53 * Math.sin(angle),
+          0, tw + .045, rim * .81, .027, angle), chrome);
+      }
+      wheelPart(rim * .26, tw + .053, soft);
     }
-    wheelPart(rim * .26, tw + .053, soft);
     if (sport) {
-      addSportDetails(trim, car, { box, cyl8, cyl16, matrix, tint, between: tools.between }, section, sidePoint);
+      addSportDetails(trim, paint, car, sport, { box, cyl8, cyl16, matrix, tint, between: tools.between }, section, sidePoint);
     } else {
       addRoadTrim(trim, car, { box, cyl8, matrix, tint });
     }
@@ -499,20 +646,98 @@ window.MTAFleet = (() => {
     }
     const lights = sport ? sportLights(trim, car, { Builder, box, cyl16, matrix, tint }, endPoint, deckPoint)
       : buildLights(car, { Builder, box, cyl16, matrix, tint });
-    return {
-      paintGeo: geometry, glassGeo: glass.build(), trimGeo: trim.build(), ...lights,
+    const activeWing = sport?.canopy ? buildRegeraWing(car, tools, section) : null;
+    const assembly = {
+      paintGeo: geometry, glassGeo: glass.build(), trimGeo: trim.build(), ...lights, activeWing,
       wheelGeo: wheel.build(), tw, steeringGeo, steeringPivot,
+      matteTrim: Boolean(sport?.intake || refined), curvedGlass: Boolean(refined),
     };
+    if (!refined) return assembly;
+    const distantWheel = new Builder();
+    buildSportAlloy(distantWheel, car, tw, tools, 14);
+    const wheelGeo = distantWheel.build();
+    const reduce = (geometry, error, fraction) => {
+      if (!roadSimplifier) return geometry;
+      const reduced = geometry.clone();
+      simplifyRoadBatch(reduced, error, tools, true, fraction);
+      if (reduced.index.count >= geometry.index.count) {
+        reduced.dispose();
+        return geometry;
+      }
+      reduced.computeBoundingSphere();
+      return reduced;
+    };
+    const middle = {
+      ...assembly, wheelGeo,
+      paintGeo: reduce(assembly.paintGeo, .020, .73),
+      trimGeo: reduce(assembly.trimGeo, .026, .61),
+    };
+    const far = {
+      ...middle,
+      paintGeo: reduce(middle.paintGeo, .033, .66),
+      trimGeo: reduce(middle.trimGeo, .043, .65),
+    };
+    return { ...assembly, lods: [assembly, middle, far] };
   }
 
-  function addSportDetails(out, car, tools, section, sidePoint) {
+  function buildSportAlloy(out, car, width, { cyl16, matrix, tint }, segments) {
+    const radius = car.wr, rim = radius * .752;
+    const skyline = car.customBody.design === "skyline";
+    const regera = car.customBody.design === "regera";
+    const track = car.customBody.wing > 0;
+    const cayman = car.customBody.design === "porsche_cayman";
+    const rubber = tint(0x181b1f), tread = tint(0x24272a), edge = tint(0x30373d);
+    const alloy = tint(regera ? 0x838992 : skyline ? 0x9da7b0 : track ? 0x8e795b : cayman ? 0xabb4bd : 0xc3b7a1);
+    const tau = Math.PI * 2;
+    const point = (x, r, angle) => [x, r * Math.cos(angle), r * Math.sin(angle)];
+    function ring(x0, r0, x1, r1, color) {
+      for (let i = 0; i < segments; i++) {
+        const a = i * tau / segments, b = (i + 1) * tau / segments;
+        out.quad(point(x0, r0, a), point(x0, r0, b), point(x1, r1, b), point(x1, r1, a), color);
+      }
+    }
+
+    const profile = segments >= 24
+      ? [[-.45,.75],[-.52,.86],[-.494,.955],[-.349,1],[.349,1],[.494,.955],[.52,.86],[.45,.75]]
+      : [[-.49,.75],[-.49,.947],[-.349,1],[.349,1],[.49,.947],[.49,.75]];
+    for (let i = 1; i < profile.length; i++) {
+      const [x0, r0] = profile[i - 1], [x1, r1] = profile[i];
+      ring(width * x0, radius * r0, width * x1, radius * r1, r0 === 1 && r1 === 1 ? tread : rubber);
+    }
+    out.add(cyl16, matrix(0, 0, 0, 0, rim * 1.7, width * .51, rim * 1.7, Math.PI / 2), edge);
+    out.add(cyl16, matrix(0, 0, 0, 0, rim * .48, width * 1.04, rim * .48, Math.PI / 2), alloy);
+
+    const spokes = regera ? 9 : track ? 6 : 5;
+    for (const side of [-1, 1]) {
+      const face = width * .51 * side;
+      if (side > 0) ring(face, rim * 1.04, face, rim * .89, alloy);
+      else ring(face, rim * .89, face, rim * 1.04, alloy);
+      const forks = skyline || regera ? [0] : [-1, 1];
+      for (let i = 0; i < spokes; i++) for (const fork of forks) {
+        const base = i * tau / spokes;
+        const a = base + fork * .071, b = base + fork * .207 + (regera ? .118 : 0);
+        const innerSpan = regera ? .141 : skyline ? .166 : .153;
+        const outerSpan = regera ? .045 : skyline ? .078 : .052;
+        const q = [
+          point(face, rim * .23, a - innerSpan), point(face, rim * .93, b - outerSpan),
+          point(face, rim * .93, b + outerSpan), point(face, rim * .23, a + innerSpan),
+        ];
+        if (side < 0) q.reverse();
+        out.quad(q[0], q[1], q[2], q[3], alloy);
+      }
+    }
+  }
+
+  function addSportDetails(out, paint, car, sport, tools, section, sidePoint) {
     const { box, cyl8, cyl16, matrix, tint, between } = tools;
     const { design, wing } = car.customBody;
     const edge = car.L * .5;
     const beam = car.Wd;
     const satin = tint(0x525962), rubber = tint(0x191d22), silver = tint(0x9fa7b1);
     const exhausts = {
-      porsche: [-.09, .09], skyline: [.51], audi: [-.62, .62],
+      porsche: [-.09, .09], porsche_cayman: [-.065, .065],
+      aventador: [-.08,.08], huracan: [-.65,-.49,.49,.65],
+      ferrari: [-.56,.56], regera: [-.24,.24], skyline: [.51], audi: [-.62, .62],
       bmw: [-.62, -.49, .49, .62], mercedes: [-.63, -.50, .50, .63],
     };
     for (const sign of [-1, 1]) {
@@ -531,6 +756,14 @@ window.MTAFleet = (() => {
           out.add(cyl8, between(...shape[i - 1], ...shape[i], .0039), rubber);
         }
       }
+      if (sport.intake) {
+        const outline = sign > 0 ? sport.intake.slice().reverse() : sport.intake;
+        surfacePolygon(out, outline, (z, height) => {
+          const p = sidePoint(z * edge, sign, height);
+          p[0] += sign * .028;
+          return p;
+        }, rubber, 3);
+      }
       const trimAt = section(doorEnd);
       const rockerY = car.wr * .71;
       out.add(box, matrix(sign * trimAt.width * .934, rockerY, 0, 0, .092, .056,
@@ -542,7 +775,34 @@ window.MTAFleet = (() => {
         out.add(box, matrix(vent[0] + .018 * sign, vent[1] - .012, z, sign * .085, .01, .009, .144), silver);
       }
     }
-    if (wing) {
+    if (wing && sport.porsche) {
+      const z = -edge + .244, base = section(z + .17).shoulder;
+      const height = base + wing + .068;
+      for (const side of [-1, 1]) {
+        const x = side * beam * .255;
+        const foot = [x, base - .016, z + .245];
+        const bend = [x, height + .062, z + .15];
+        const end = [x, height + .019, z - .034];
+        for (const [a, b] of [[foot, bend], [bend, end]]) {
+          out.add(cyl8, between(...a, ...b, .019), rubber);
+        }
+        out.add(box, matrix(side * beam * .44, height + .013, z - .037,
+          side * .09, .037, .087, .267, -.10), satin);
+      }
+      out.add(box, matrix(0, height, z - .035, 0, beam * .894, .027, .258, -.145), rubber);
+      paint.add(box, matrix(0, height + .018, z - .04, 0, beam * .872, .012, .231, -.145), [1, 1, 1]);
+    } else if (wing && sport.skyline) {
+      const z = -edge + .257, base = section(z).shoulder;
+      const height = base + wing + .037;
+      for (const side of [-1, 1]) {
+        const x = side * beam * .32;
+        paint.add(box, matrix(x, base + wing * .37, z + .029, 0, .076, wing * .92, .153, -.21), [1, 1, 1]);
+        paint.add(box, matrix(side * beam * .416, height + .012, z - .008, side * .11,
+          .041, .093, .293, -.13), [1, 1, 1]);
+      }
+      paint.add(box, matrix(0, height, z, 0, beam * .86, .038, .241, -.10), [1, 1, 1]);
+      out.add(box, matrix(0, height - .014, z + .011, 0, beam * .80, .013, .162, -.11), rubber);
+    } else if (wing) {
       const z = -edge + .25, supportY = section(z).shoulder;
       for (const sign of [-1, 1]) {
         const x = sign * beam * .26;
@@ -559,20 +819,87 @@ window.MTAFleet = (() => {
     for (const offset of exhausts[design]) {
       const x = offset * beam * .5;
       const y = section(-edge).sill + .032;
-      const diameter = design === "audi" ? .113 : .085;
+      const diameter = sport.skyline ? .139 : design === "audi" ? .113 : .085;
       out.add(cyl16, matrix(x, y, -edge + .013, 0, diameter, .115, diameter * .79, Math.PI / 2), silver);
       out.add(cyl16, matrix(x, y, -edge - .048, 0, diameter * .79, .006, diameter * .68, Math.PI / 2), rubber);
     }
   }
 
-  function sportLights(trim, car, tools, endPoint, deckPoint) {
-    const { Builder, cyl16, matrix, tint } = tools;
+  function buildRegeraWing(car, { Builder, cyl8, tint, between }, section) {
+    const out = new Builder();
+    const carbon = tint(0x232930), edge = tint(0x4c565b);
+    const beam = car.Wd, z = -car.L * .5 + .237;
+    const blade = (span, trailing, bottom) => [
+      span * beam * .438,
+      .017 * span * span + (trailing ? -.012 : .010) - (bottom ? .022 : 0),
+      (trailing ? -.127 : .106) + .049 * span * span,
+    ];
+    for (let i = 0; i < 10; i++) {
+      const a = i / 5 - 1, b = (i + 1) / 5 - 1;
+      out.quad(blade(a, true, false), blade(a, false, false), blade(b, false, false), blade(b, true, false), carbon);
+      out.quad(blade(a, true, true), blade(b, true, true), blade(b, false, true), blade(a, false, true), carbon);
+      out.quad(blade(a, true, false), blade(b, true, false), blade(b, true, true), blade(a, true, true), edge);
+      out.quad(blade(a, false, false), blade(a, false, true), blade(b, false, true), blade(b, false, false), carbon);
+    }
+    for (const side of [-1, 1]) {
+      const x = side * beam * .237;
+      out.add(cyl8, between(x, -.305, .114, x, -.006, -.035, .016), carbon);
+    }
+    return { geometry: out.build(), y: section(z).shoulder + .035, z };
+  }
+
+  // Faróis seguem o capô em profundidade e largura. As outras formas seguem os para-choques.
+  const supercarFascia = {
+    regera: {
+      housing: [[.438,.912],[.572,.967],[.796,.895],[.919,.671],[.804,.624],[.603,.786]],
+      beams: [
+        [[.501,.896],[.569,.905],[.629,.854],[.573,.868]],
+        [[.649,.877],[.688,.881],[.71,.851],[.672,.847]],
+        [[.717,.827],[.744,.828],[.767,.798],[.741,.795]],
+        [[.770,.775],[.799,.774],[.812,.742],[.784,.743]],
+        [[.812,.726],[.839,.722],[.852,.692],[.822,.695]],
+        [[.645,.810],[.779,.742],[.798,.704],[.679,.774]],
+      ],
+      inlet: [[.365,.155],[.874,.151],[.951,.444],[.807,.642],[.486,.497]],
+      rear: [
+        [[.326,.762],[.615,.833],[.932,.893],[.95,.845],[.644,.763],[.354,.713]],
+        [[.617,.769],[.904,.830],[.898,.799],[.645,.738]],
+      ],
+    },
+    aventador: {
+      housing: [[.51,.91],[.82,.92],[.95,.68],[.76,.62]],
+      beams: [
+        [[.57,.896],[.69,.859],[.833,.722],[.871,.738],[.72,.891],[.594,.924]],
+        [[.676,.862],[.796,.90],[.829,.881],[.713,.837]],
+      ],
+      inlet: [[.47,.15],[.88,.13],[.96,.51],[.66,.64],[.49,.47]],
+      rear: [
+        [[.44,.74],[.57,.83],[.70,.755],[.69,.70],[.57,.775],[.45,.69]],
+        [[.68,.74],[.80,.84],[.94,.79],[.93,.73],[.81,.78],[.70,.69]],
+      ],
+    },
+    ferrari: {
+      housing: [[.496,.94],[.788,.92],[.943,.706],[.834,.68],[.59,.804]],
+      beams: [
+        [[.548,.916],[.767,.883],[.9,.745],[.891,.715],[.751,.843],[.572,.880]],
+        [[.809,.816],[.869,.759],[.902,.785],[.85,.838]],
+      ],
+      inlet: [[.41,.16],[.87,.14],[.92,.44],[.73,.59],[.48,.52]],
+      rear: [
+        [[.55,.763],[.60,.852],[.71,.897],[.826,.865],[.882,.781],[.847,.686],[.728,.641],[.612,.669]],
+      ],
+    },
+  };
+
+  function sportLights(trim, car, { Builder, tint }, endPoint, deckPoint) {
     const front = new Builder(), back = new Builder();
     const dark = tint(0x15191d), frame = tint(0x333940), silver = tint(0x66707a);
     const white = tint(0xeaf3ff), red = tint(0xc9232f);
     const style = car.customBody.design;
+    const signature = supercarFascia[style];
+    const porsche = sportBodies[style]?.porsche;
+    const skyline = style === "skyline";
     const lampOutlines = {
-      skyline: [[.35,.76],[.45,.94],[.95,.93],[.98,.72],[.76,.65],[.37,.66]],
       audi: [[.56,.91],[.95,.96],[.99,.73],[.80,.66],[.60,.79]],
       bmw: [[.49,.89],[.89,.97],[.98,.81],[.91,.72],[.64,.67],[.50,.73]],
       mercedes: [[.51,.88],[.77,.98],[.97,.89],[.97,.72],[.68,.70],[.50,.79]],
@@ -588,6 +915,11 @@ window.MTAFleet = (() => {
         const n = points[(i + 1) % points.length];
         return sum + p[0] * n[1] - p[1] * n[0];
       }, 0);
+      if (signature || porsche || skyline) {
+        const outline = Math.sign(area) === sign ? points : points.slice().reverse();
+        surfacePolygon(builder, outline, (x, y) => endPoint(sign, x, y, lift), paint, 3);
+        return;
+      }
       const nodes = points.map(([x, y]) => endPoint(sign, x, y, lift));
       if (Math.sign(area) !== sign) nodes.reverse();
       const center = nodes.reduce((sum, p) => sum.map((n, i) => n + p[i] / nodes.length), [0, 0, 0]);
@@ -600,29 +932,178 @@ window.MTAFleet = (() => {
       shape(builder, sign, [[left,y],[right,y],[right,y+thick],[left,y+thick]], paint, lift);
     }
 
-    if (style === "porsche") {
-      shape(trim, 1, [[-.69,.13],[.69,.13],[.77,.38],[.42,.51],[-.42,.51],[-.77,.38]], dark);
-      for (let y = .22; y < .46; y += .07) strip(trim, 1, -.64, .64, y, .015, frame, .027);
-      const half = car.L / 2;
-      for (const sign of [-1, 1]) {
-        const points = [];
-        const center = deckPoint(half * .77, sign * .79);
-        const at = angle => {
-          const p = deckPoint(half * .77 + .26 * Math.cos(angle), sign * .79 + .161 * Math.sin(angle));
-          p[1] += .022;
+    if (signature) {
+      function hood(builder, side, outline, color, offset) {
+        const [a, b, c] = outline;
+        const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+        const points = area * side > 0 ? outline : outline.slice().reverse();
+        surfacePolygon(builder, points, (z, x) => {
+          const p = deckPoint(z * car.L * .5, x * side);
+          p[1] += offset;
           return p;
-        };
-        center[1] += .028;
-        for (let i = 0; i < 20; i++) points.push(at(i * Math.PI / 10));
-        for (let i = 0; i < points.length; i++) {
-          const p = points[i], q = points[(i + 1) % points.length];
-          trim.tri(center, p, q, silver);
-          const inner = point => point.map((value, axis) => center[axis] + (value - center[axis]) * .83 + (axis === 1 ? .007 : 0));
-          front.tri([center[0],center[1]+.007,center[2]], inner(p), inner(q), white);
+        }, color);
+      }
+      for (const side of [-1, 1]) {
+        hood(trim, side, signature.housing, dark, .014);
+        for (const beam of signature.beams) hood(front, side, beam, white, .025);
+        for (let i = 0; i < 4; i++) {
+          const z = -.82 - i * .027;
+          hood(trim, side, [[z, .27],[z - .015, .28],[z - .019, .64],[z - .004, .67]], dark, .014);
         }
       }
-      strip(trim, -1, -.94, .94, .72, .15, dark, .013);
-      strip(back, -1, -.84, .84, .78, .058, red, .026);
+
+      shape(trim, 1, [[-.40,.09],[.40,.09],[.46,.31],[.31,.39],[-.31,.39],[-.46,.31]], dark, .022);
+      two(trim, 1, signature.inlet, dark, .024);
+      for (let y = .16; y < .30; y += .065) strip(trim, 1, -.33, .33, y, .014, frame, .032);
+      strip(trim, 1, -.56, .56, .058, .018, dark, .023);
+      if (style === "regera") {
+        two(trim, 1, [[.467,.244],[.864,.235],[.881,.283],[.487,.301]], frame, .037);
+        two(trim, 1, [[.527,.364],[.916,.363],[.902,.400],[.536,.401]], frame, .039);
+        shape(trim, -1, [[-.88,.103],[.88,.103],[.94,.367],[.64,.493],[-.64,.493],[-.94,.367]], dark, .027);
+        for (const x of [-.66,-.46,-.24,.24,.46,.66]) {
+          const tip = endPoint(-1,x,.097,.103);
+          const base = endPoint(-1,x,.097,.034);
+          const backEdge = endPoint(-1,x,.292,.043);
+          trim.tri(base, backEdge, tip, frame);
+          trim.tri(base, tip, backEdge, frame);
+        }
+        two(trim, -1, [[.301,.698],[.637,.764],[.947,.829],[.97,.900],[.666,.889],[.326,.773]], dark, .026);
+      } else {
+        strip(trim, -1, -.88, .88, .21, .18, dark, .018);
+      }
+      const lampTint = style === "regera" ? tint(0xffa1a2) : red;
+      for (const tail of signature.rear) two(back, -1, tail, lampTint, .037);
+      strip(trim, -1, -.17, .17, .44, .11, tint(0xd5d6cf), .041);
+      return { lampGeo: front.build(), tailGeo: back.build() };
+    }
+    if (skyline) {
+      const reflector = tint(0x8597a8), coldWhite = tint(0xd8e9f7);
+      const lamp = [[.37,.718],[.43,.913],[.94,.942],[.98,.818],[.873,.674],[.45,.682]];
+      two(trim, 1, lamp, dark, .019);
+      two(trim, 1, [[.42,.725],[.469,.882],[.925,.907],[.943,.814],[.846,.713]], reflector, .034);
+      two(front, 1, [[.47,.764],[.555,.765],[.604,.854],[.498,.854]], coldWhite, .045);
+      two(front, 1, [[.647,.751],[.816,.772],[.875,.846],[.627,.864]], white, .047);
+      two(trim, 1, [[.859,.723],[.934,.794],[.914,.836],[.835,.755]], tint(0x8f5b28), .049);
+      shape(trim, 1, [[-.352,.702],[.352,.702],[.365,.897],[-.365,.897]], dark, .023);
+      strip(trim, 1, -.325, .325, .746, .018, frame, .034);
+      strip(trim, 1, -.318, .318, .823, .014, frame, .036);
+      strip(trim, 1, .08, .136, .769, .047, tint(0xbb2f32), .044);
+      shape(trim, 1, [[-.62,.13],[.62,.13],[.61,.47],[.5,.58],[-.5,.58],[-.61,.47]], dark, .023);
+      for (const y of [.235,.298,.361,.424,.487]) strip(trim, 1, -.489,.489,y,.014,frame,.034);
+      two(trim, 1, [[.69,.176],[.94,.207],[.96,.463],[.71,.507]], dark, .025);
+      two(trim, 1, [[.72,.248],[.917,.265],[.918,.289],[.72,.275]], frame, .037);
+      strip(trim, 1, -.81,.81,.091,.033,dark,.026);
+      strip(trim, -1, -.95,.95,.57,.324,dark,.022);
+      const tailLens = tint(0xff8b89);
+      for (const side of [-1, 1]) for (const [x, radius] of [[.452,.117],[.769,.148]]) {
+        const circle = (w,h) => Array.from({length:20},(_,i)=>{
+          const angle=i*Math.PI/10;
+          return [side*(x+w*Math.cos(angle)),.734+h*Math.sin(angle)];
+        });
+        shape(trim, -1, circle(radius,.161), frame, .033);
+        shape(back, -1, circle(radius*.80,.128), tailLens, .043);
+        shape(trim, -1, circle(radius*.27,.048), tint(0x67282b), .051);
+      }
+      strip(trim, -1, -.30,.30,.376,.163,tint(0xc8cdd0),.026);
+      strip(trim, -1, -.275,.275,.504,.024,tint(0x304666),.034);
+      strip(trim, -1, -.86,.86,.115,.105,dark,.021);
+      return { lampGeo: front.build(), tailGeo: back.build() };
+    }
+    if (porsche) {
+      const cayman = style === "porsche_cayman";
+      const track = car.customBody.wing > 0;
+      const lensColor = tint(0x263545), projector = tint(0x8499a5);
+      const tailLens = tint(0xffa7a5);
+      const half = car.L * .5;
+      function deckOval(builder, side, z, x, length, width, height, color, segments = 20, dome = 0) {
+        const points = Array.from({ length: segments }, (_, index) => {
+          const angle = side * index * 2 * Math.PI / segments;
+          return [z + length * Math.cos(angle), x + width * Math.sin(angle)];
+        });
+        surfacePolygon(builder, points, (along, across) => {
+          const p = deckPoint(along * half, across * side);
+          const inside = 1 - ((along-z)/length) ** 2 - ((across-x)/width) ** 2;
+          p[1] += height + dome * Math.max(0, inside);
+          return p;
+        }, color, 2);
+      }
+      function deckSlat(z, left, right, width, color) {
+        const corners = [[z,left],[z+width,left],[z+width,right],[z,right]];
+        surfacePolygon(trim, corners, (along, across) => {
+          const p = deckPoint(along * half, across);
+          p[1] += .022;
+          return p;
+        }, color, 3);
+      }
+      for (const side of [-1, 1]) {
+        const z = track ? .716 : .733, x = cayman ? .794 : track ? .755 : .764;
+        const length = cayman ? .122 : track ? .117 : .103;
+        const width = cayman ? .144 : track ? .173 : .166;
+        const dome = track ? .025 : 0;
+        deckOval(trim, side, z, x, length, width, .017, dark);
+        deckOval(trim, side, z, x, length * .91, width * .89, .023, projector, 20, dome);
+        deckOval(trim, side, z, x, length * .83, width * .80, .031, lensColor, 20, dome);
+        deckOval(trim, side, z, x, length * .36, width * .34, .039 + dome, silver, 12);
+        for (const row of [-1, 1]) for (const col of [-1, 1]) {
+          deckOval(front, side, z + row * length * .46, x + col * width * .46,
+            length * .136, width * .123, .047 + dome * .54, white, 8);
+        }
+        if (track) {
+          const contour = [[.473,.571],[.579,.541],[.716,.489],[.809,.443],[.926,.389]];
+          for (let i = 1; i < contour.length; i++) {
+            const [a, b] = [contour[i - 1], contour[i]];
+            const outline = [a,b,[b[0],b[1]+.008],[a[0],a[1]+.008]];
+            if (side < 0) outline.reverse();
+            surfacePolygon(trim, outline, (along, across) => {
+              const p = deckPoint(along * half, across * side);
+              p[1] += .011;
+              return p;
+            }, frame, 3);
+          }
+          deckOval(trim, side, .856, .299, .052, .093, .016, dark, 16);
+          deckOval(trim, side, .849, .299, .038, .073, .021, frame, 12);
+        }
+      }
+
+      if (track) deckSlat(.927,-.026,.026,.021,tint(0xaa7932));
+      const center = cayman ? .37 : track ? .456 : .41;
+      shape(trim, 1, [[-center,.105],[center,.105],[center+.053,.41],
+        [center-.029,.49],[-center+.029,.49],[-center-.053,.41]], dark, .027);
+      for (const y of [.197,.266,.335,.404]) strip(trim, 1, -center*.91, center*.91, y, .022, frame, .037);
+      const inlet = cayman
+        ? [[.45,.19],[.90,.20],[.94,.43],[.66,.59],[.52,.48]]
+        : track
+          ? [[.526,.148],[.918,.162],[.957,.477],[.723,.653],[.555,.485]]
+          : [[.50,.15],[.91,.19],[.94,.47],[.67,.58],[.55,.45]];
+      two(trim, 1, inlet, dark, .027);
+      two(trim, 1, [[.56,.335],[.89,.355],[.88,.387],[.57,.369]], frame, .038);
+      strip(trim, 1, -.69, .69, .056, .026, dark, .023);
+
+      strip(trim, -1, -.87, .87, .18, .215, dark, .027);
+      for (const x of [-.67,-.52,-.38,.38,.52,.67]) {
+        strip(trim, -1, x - .016, x + .016, .14, .142, frame, .041);
+        if (!track) continue;
+        const bottom = endPoint(-1,x,.105,.038), top = endPoint(-1,x,.30,.039);
+        const tip = [top[0], bottom[1] + .02, bottom[2] - .081];
+        trim.tri(bottom,top,tip,dark);
+        trim.tri(bottom,tip,top,dark);
+      }
+      strip(trim, -1, -.19, .19, .458, .13, tint(0xc7cdd0), .037);
+      if (cayman) {
+        strip(trim, -1, -.58, .58, .728, .102, dark, .021);
+        two(trim, -1, [[.40,.725],[.94,.77],[.97,.871],[.65,.897],[.45,.851]], dark, .032);
+        two(back, -1, [[.46,.771],[.925,.810],[.909,.851],[.54,.840]], tailLens, .043);
+        deckSlat(-.845,-.67,.67,.014,frame);
+      } else {
+        strip(trim, -1, -.971, .971, .739, .131, dark, .027);
+        strip(back, -1, -.929, .929, .796, .038, tailLens, .040);
+        two(back, -1, [[.64,.777],[.933,.77],[.917,.818],[.66,.820]], tailLens, .044);
+        for (let row = 0; row < 4; row++) {
+          const z = -.846 - row * .018;
+          deckSlat(z, -.53 - row * .025, .53 + row * .025, .011, dark);
+        }
+      }
+      return { lampGeo: front.build(), tailGeo: back.build() };
     } else {
       const lights = lampOutlines[style];
       two(trim, 1, lights, dark, .018);
@@ -653,26 +1134,11 @@ window.MTAFleet = (() => {
           const x = j * .09;
           shape(trim, 1, [[x-.008,.21],[x+.008,.21],[x*1.27+.010,.70],[x*1.27-.010,.70]], silver, .034);
         }
-      } else {
-        strip(trim, 1, -.36, .36, .722, .15, dark, .017);
-        strip(trim, 1, -.35, .35, .76, .021, silver, .027);
-        shape(trim, 1, [[-.68,.16],[.68,.16],[.59,.54],[-.59,.54]], dark);
-        for (let y = .24; y <= .46; y += .075) strip(trim, 1, -.56, .56, y, .015, frame, .026);
       }
 
-      if (style === "skyline") {
-        strip(trim, -1, -.93, .93, .56, .31, dark, .014);
-        for (const sign of [-1, 1]) for (const x of [.54, .77]) {
-          const p = endPoint(-1, x * sign, .737, .024);
-          const radius = x > .65 ? .148 : .119;
-          trim.add(cyl16, matrix(p[0],p[1],p[2],0,radius+.020,.026,radius+.020,Math.PI/2), frame);
-          back.add(cyl16, matrix(p[0],p[1],p[2]-.019,0,radius,.015,radius,Math.PI/2), red);
-        }
-      } else {
-        const outline = rearOutlines[style];
-        two(trim, -1, outline, dark, .015);
-        two(back, -1, outline.map(([x,y]) => [.64 + (x-.64) * .93, .78 + (y-.78) * .65]), red, .024);
-      }
+      const outline = rearOutlines[style];
+      two(trim, -1, outline, dark, .015);
+      two(back, -1, outline.map(([x,y]) => [.64 + (x-.64) * .93, .78 + (y-.78) * .65]), red, .024);
     }
     two(trim, 1, [[.70,.20],[.92,.20],[.96,.52],[.74,.56]], dark, .018);
     two(trim, -1, [[.23,.10],[.84,.11],[.87,.29],[.25,.27]], dark, .018);
@@ -1004,6 +1470,17 @@ window.MTAFleet = (() => {
 
   const parked = [
     ["boeing_737", 142, 485, 0, 0xf7f5f0],
+    ["jumbo_ilha", 235, 489, 0, 0xf7f5f0, 260],
+    ["porsche_cayman", 23.1, 99.6, 0, 0x275e75, 220],
+    ["regera", 23.1, 106.8, 0, 0x26786e, 240],
+    ["mint_muscle", 23.1, 114, 0, 0xb9bdc2, 245],
+    ["muscle_coupe", 23.1, 121.2, 0, 0xe46624, 250],
+    ["grand_tourer", 23.1, 128.4, 0, 0x6e2439, 260],
+    ["vinish_sport_sedan", 23.1, 135.6, 0, 0x858d97, 260],
+    ["vinish_supercar", 23.1, 142.8, 0, 0xf3c329, 260],
+    ["porsche_touring", -546, 103.4, 0, 0x33384b, 220],
+    ["porsche", 605, -1400, Math.PI / 2, 0xd0a73c, 220],
+    ["porsche_cayman", 887, 61.2, 0, 0xbbd3df, 180],
     ["bicicleta_urbana", 24.4, 13, 0, 0x4b746d],
     ["patinete", 24.4, 22, Math.PI, 0x4e807b],
     ["patinete", -529, 26, 0, 0xe2973d],
@@ -1071,18 +1548,28 @@ window.MTAFleet = (() => {
   ];
 
 
+  for (const [key, palette] of [["cruze_ltz_2014", colors.ltz], ["ferrari_458", colors.ferrari458]]) {
+    let index = 0;
+    for (const spot of parked) {
+      if (spot[0] === key) spot[4] = palette[index++ % palette.length];
+    }
+  }
+
   const visualKeys = {
     cruze: "family-sedan",
     cruze_ltz_2014: "cruze-ltz-2014",
     camaro_ss: "camaro-modern",
+    mint_muscle: "mint-modern-muscle",
+    muscle_coupe: "vinish-muscle-coupe",
+    grand_tourer: "vinish-grand-tourer",
+    vinish_sport_sedan: "vinish-sport-sedan",
+    vinish_supercar: "vinish-supercar",
     mustang_mach: "muscle-car",
     f150_raptor: "pickup-truck",
     f150_monster: "pickup-truck",
     ranger_raptor: "pickup-truck",
     ranger_exped: "pickup-truck",
-    aventador: "supercar",
     huracan: "supercar",
-    ferrari: "supercar",
     ferrari_458: "ferrari-458-italia",
     equinox: "suv",
     compass: "suv",
@@ -1097,6 +1584,10 @@ window.MTAFleet = (() => {
     mustang_gt: "classic-coupe",
     mustang_shelby: "muscle-car",
   };
+  const originalShapeModels = new Set([
+    "cruze-ltz-2014", "mint-modern-muscle", "vinish-muscle-coupe", "vinish-grand-tourer",
+    "vinish-sport-sedan", "vinish-supercar",
+  ]);
   const models = new Map();
   const paints = new WeakMap();
   const reflective = new Set();
@@ -1123,7 +1614,9 @@ window.MTAFleet = (() => {
 
   async function loadModels(loader, payload, diagnostics, bytesFromBase64) {
     const simplifyReady = prepareRoadSimplifier();
-    await Promise.all(Object.entries(payload || {}).map(async ([key, source]) => {
+    const used = new Set([...Object.values(visualKeys), ...twoWheeled, ...Object.values(specialKeys)]);
+    const sources = Object.entries(payload || {}).filter(([key]) => used.has(key));
+    await Promise.all(sources.map(async ([key, source]) => {
       try {
         const { scene } = await loader.parseAsync(bytesFromBase64(source).buffer, "");
         const slots = twoWheeled.has(key) ? ["F", "R"] : ["FL", "FR", "RL", "RR"];
@@ -1156,9 +1649,7 @@ window.MTAFleet = (() => {
     mustang: { roof: -.025, rear: .065, nose: .021, fender: .013 },
     raptor: { roof: -.03, rear: -.021, nose: -.026, fender: .049 },
     ranger: { roof: .015, rear: .011, nose: .019, fender: .023 },
-    aventador: { roof: .065, rear: .066, nose: .072, fender: .026 },
     huracan: { roof: .026, rear: .041, nose: .049, fender: .014 },
-    ferrari: { roof: -.036, rear: .093, nose: .068, fender: .024 },
   };
   const camaroSSProfile = { roof: .013, rear: .043, nose: .024, fender: .041,
     cabinForward: .018, noseTaper: .046, sculptedHood: true };
@@ -1347,6 +1838,25 @@ window.MTAFleet = (() => {
     chassis.add(column);
     chassis.updateWorldMatrix(true, true);
     return cabinControls(column, tools);
+  }
+
+  function attachRoadAero(assembly, chassis, material, Mesh) {
+    const wing = assembly.activeWing;
+    if (!wing) return null;
+    const mesh = new Mesh(wing.geometry, material);
+    mesh.name = "aerofólio ativo";
+    mesh.position.set(0, wing.y, wing.z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    chassis.add(mesh);
+    return {
+      set(speed, braking) {
+        const progress = Math.max(0, Math.min(1, (speed - 18) / 21));
+        const extension = progress * progress * (3 - 2 * progress);
+        mesh.position.y = wing.y + .235 * extension;
+        mesh.rotation.x = -.072 - extension * (braking ? .32 : .11);
+      },
+    };
   }
 
   const roadBatches = new Map();
@@ -1582,7 +2092,7 @@ window.MTAFleet = (() => {
     const size = bounds.getSize(new Vector());
     const center = bounds.getCenter(new Vector());
     if (![size.x, size.y, size.z].every(v => Number.isFinite(v) && v > .05)) return null;
-    if (label !== "cruze-ltz-2014") adaptSheetMetal(original, label, car, bounds, size, center, tools);
+    if (!originalShapeModels.has(label)) adaptSheetMetal(original, label, car, bounds, size, center, tools);
     adjustment.position.set(-center.x, -bounds.min.y, -center.z);
     holder.scale.set((car.mirrorWidth ?? car.Wd) / size.x, car.H / size.y, car.L / size.z);
 
@@ -1611,14 +2121,18 @@ window.MTAFleet = (() => {
           }
           return brakes.get(material);
         }
-        if (!/^paint(_body)?(\.\d+)?$/i.test(material.name)) return material;
+        const stripe = label === "cruze-ltz-2014" && material.name === "faixa-preta-LTZ";
+        if (!stripe && !/^paint(_body)?(\.\d+)?$/i.test(material.name)) return material;
         if (!paints.has(material)) paints.set(material, new Map());
         const variants = paints.get(material);
         const isFamilySedan = label === "family-sedan";
-        const tintKey = isFamilySedan ? "sedan/" + color : color;
+        const rgb = color & 0xffffff;
+        const lightness = (rgb >> 16) * .2126 + (rgb >> 8 & 255) * .7152 + (rgb & 255) * .0722;
+        const tint = stripe ? (lightness < 92 ? 0xe8e7df : 0x191b20) : color;
+        const tintKey = isFamilySedan ? "sedan/" + tint : tint;
         if (!variants.has(tintKey)) {
           const copy = material.clone();
-          copy.color.setHex(color);
+          copy.color.setHex(tint);
           if (isFamilySedan) {
             // The source sedan's base-color image already contains deep blue paint.
             copy.map = null;
@@ -1807,6 +2321,84 @@ window.MTAFleet = (() => {
     }
   }
 
-  return Object.freeze({ register, traffic, buildRoadGeometry, loadModels, attachModel, attachRoadCabin, attachBike, attachSpecial, setEnvironment,
+  function addFireBody(paint, trim, vehicle, { box, cylinder, matrix, tint }) {
+    const { L, H, Wd, cab } = vehicle;
+    const rear = -L / 2 + .055, front = L / 2;
+    const equipmentFront = cab.zRB - .14;
+    const bay = (rear + equipmentFront) / 2, length = equipmentFront - rear;
+    const steel = tint(0xc0c4c5), dark = tint(0x272c30), rubber = tint(0x181d20);
+    const shadow = tint(0x63302a), reflector = tint(0xf4c54d), pale = tint(0xffefe0);
+    const red = tint(0x9c2024), redLens = tint(0xce2429);
+    const boxAt = (target, x, y, z, sx, sy, sz, color) =>
+      target.add(box, matrix(x, y, z, 0, sx, sy, sz), color);
+    const panel = (...args) => boxAt(trim, ...args);
+    const painted = (...args) => boxAt(paint, ...args, [1, 1, 1]);
+
+    painted(0, (H + 1.08) / 2, bay, Wd - .055, H - 1.08, length);
+    painted(0, H + .035, bay, Wd - .11, .10, length - .075);
+    panel(0, H + .1, bay, Wd - .18, .045, length - .17, steel);
+    panel(0, .91, rear - .036, Wd + .12, .25, .25, steel);
+    panel(0, .72, front + .10, Wd + .03, .25, .20, steel);
+    panel(0, 1.19, front + .16, Wd * .55, .65, .085, dark);
+    for (let j = 0; j < 7; j++) panel(0, .924 + j * .081, front + .207, Wd * .53, .015, .027, steel);
+    panel(0, 1.24, front + .223, Wd * .09, .10, .022, shadow);
+    for (const side of [-1, 1]) {
+      const x = side * (Wd / 2 + .006);
+      panel(x, 1.15, bay, .047, .11, length + .04, reflector);
+      panel(x, 1.24, bay, .048, .035, length + .04, pale);
+      panel(x, H - .17, bay, .049, .15, length - .10, shadow);
+      for (let j = 0; j < 3; j++) {
+        const z = rear + (j + .5) * length / 3;
+        const width = length / 3 - .14;
+        panel(x, 1.96, z, .045, 1.18, width, dark);
+        panel(x + side * .025, 1.96, z, .030, 1.10, width - .075, steel);
+        for (let rib = 0; rib < 15; rib++) {
+          panel(x + side * .046, 1.45 + rib * .069, z, .012, .017, width - .095, tint(rib % 2 ? 0x838d94 : 0x9da5a9));
+        }
+        panel(x + side * .071, 1.49, z, .039, .060, .29, dark);
+      }
+      const doorZ = (cab.zFB + cab.zRB) / 2;
+      panel(x - side * .04, 1.47, doorZ, .06, .045, 1.18, shadow);
+      panel(x, 1.35, doorZ - .43, .06, .12, .30, rubber);
+      panel(x, .89, doorZ, .14, .083, 1.28, steel);
+      panel(x, .66, doorZ, .14, .075, .93, steel);
+      panel(side * (Wd / 2 + .14), 1.83, cab.zFB + .08, .31, .062, .065, dark);
+      panel(side * (Wd / 2 + .28), 1.87, cab.zFB + .07, .13, .37, .14, rubber);
+      panel(side * (Wd / 2 + .28), 1.87, cab.zFB - .009, .10, .31, .019, steel);
+      panel(side * (Wd / 2 - .27), 1.06, front + .16, .38, .23, .083, rubber);
+      panel(side * (Wd / 2 - .27), 1.08, front + .205, .29, .11, .030, pale);
+      panel(side * (Wd / 2 - .19), 1.22, front + .20, .13, .085, .030, reflector);
+      panel(side * (Wd / 2 - .16), 1.40, rear - .045, .25, .37, .050, dark);
+      panel(side * (Wd / 2 - .16), 1.49, rear - .075, .19, .12, .024, redLens);
+      panel(side * (Wd / 2 - .16), 1.34, rear - .076, .19, .083, .024, reflector);
+      panel(side * .39, H + .22, bay, .057, .09, length * .96, steel);
+      panel(side * .24, H + .35, bay + .18, .045, .06, length * .76, steel);
+      panel(side * (Wd / 2 - .15), H + .15, bay, .10, .10, length - .17, dark);
+    }
+    for (let j = 0; j < 13; j++) panel(0, H + .21, rear + .19 + j * (length - .39) / 12, .80, .038, .055, steel);
+
+    const rearFace = rear - .083;
+    const stripeHeight = .13;
+    for (let j = 0; j < 8; j++) {
+      const y = 1.47 + j * stripeHeight;
+      const color = j % 2 ? red : reflector;
+      for (const side of [-1, 1]) {
+        const end = side * (Wd / 2 - .32);
+        trim.quad([0, y, rearFace], [end, y + .23, rearFace], [end, y + .23 + stripeHeight, rearFace], [0, y + stripeHeight, rearFace],
+          color, undefined, [0, 0, -1]);
+      }
+    }
+    const cap = (x, y, z, radius, depth, color) =>
+      trim.add(cylinder, matrix(x, y, z, 0, radius * 2, depth, radius * 2, Math.PI / 2), color);
+    panel(0, 1.79, rearFace - .041, .88, .38, .11, dark);
+    for (const x of [-.29, 0, .29]) {
+      cap(x, 1.79, rearFace - .125, .082, .076, steel);
+      cap(x, 1.79, rearFace - .172, .049, .027, x === 0 ? redLens : dark);
+    }
+    panel(0, H + .01, cab.zFT - .24, Wd * .79, .103, .29, rubber);
+    panel(0, H + .078, cab.zFT - .24, Wd * .75, .070, .238, red);
+  }
+
+  return Object.freeze({ register, traffic, buildRoadGeometry, addFireBody, loadModels, attachModel, attachRoadCabin, attachRoadAero, attachBike, attachSpecial, setEnvironment,
     buildPirate, buildScooter, buildCruiser, positionEspadartePlate, moorings, parked });
 })();

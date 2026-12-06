@@ -156,7 +156,7 @@ float mtaHairNoise(vec3 p) {
   float mtaHairDetail = 1.0 - smoothstep(0.32,0.94,length(fwidth(mtaHairPosition)));
   float mtaCoatGrain = mix(0.5,mtaHairNoise(mtaHairPosition),mtaHairDetail);
   float mtaDapples = mtaHairNoise(vMtaCoat * vec3(12.0,14.0,13.0));
-  diffuseColor.rgb *= mix(1.0, 0.76 + 0.31*mtaCoatGrain + 0.20*mtaDapples,mtaFurMask);
+  diffuseColor.rgb *= mix(1.0, 0.72 + 0.38*mtaCoatGrain + 0.21*mtaDapples,mtaFurMask);
 `).replace("#include <emissivemap_fragment>", `
   #include <emissivemap_fragment>
   totalEmissiveRadiance += diffuseColor.rgb * 0.15;
@@ -180,15 +180,36 @@ float mtaHairNoise(vec3 p) {
 
     if (capybara) {
       pieces.push(colorize(shapeAnimalTorso(Sphere, true), fur));
-      ellipsoid(pieces, [0, .667, .67], [.38, .43, .55], 0x93704e, -.13);
-      ellipsoid(pieces, [0, .612, .895], [.306, .283, .335], 0x81694d);
-      ellipsoid(pieces, [0, .678, .997], [.179, .082, .08], dark);
-      ellipsoid(pieces, [0, .506, .889], [.258, .15, .273], 0x6d4d37);
-      for (const s of [-1, 1]) {
-        ellipsoid(pieces, [s * .134, .83, .582], [.108, .15, .075], dark, .10, -s * .23);
-        ellipsoid(pieces, [s * .142, .834, .608], [.061, .097, .035], 0x9a7262, .08, -s * .23);
-        ellipsoid(pieces, [s * .165, .728, .775], [.052, .037, .054], 0x292821);
-        ellipsoid(pieces, [s * .184, .743, .789], [.012, .012, .012], 0xae9879);
+      ellipsoid(pieces, [0, .640, .516], [.384, .43, .43], 0x8c6848, -.35);
+      const head = new Sphere(.5, 32, 22);
+      const position = head.getAttribute("position");
+      for (let i = 0; i < position.count; i++) {
+        const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+        const snout = Math.max(0, z * 2);
+        const blunt = Math.sign(z) * Math.pow(Math.abs(z * 2), .66) / 2;
+        const jaw = .94 - .20 * snout + .10 * gauss(z + .15, .23);
+        position.setXYZ(i, x * .423 * jaw, .698 + y * (.37 - .060 * snout) - .071 * snout, .772 + blunt * .64);
+      }
+      head.computeVertexNormals();
+      pieces.push(colorize(head, 0x8d694b));
+      ellipsoid(pieces, [0, .549, .953], [.241, .095, .218], 0x7b5c42, .12);
+      ellipsoid(pieces, [0, .636, 1.056], [.218, .121, .084], 0x745844, -.16);
+      for (const side of [-1, 1]) {
+        ellipsoid(pieces, [side * .126, .842, .590], [.101, .136, .074], 0x735541, -.04, -side * .24);
+        ellipsoid(pieces, [side * .141, .850, .619], [.055, .091, .035], 0xa17a6a, .04, -side * .22);
+        ellipsoid(pieces, [side * .167, .767, .814], [.073, .071, .111], 0x9c7651, .06);
+        ellipsoid(pieces, [side * .192, .769, .832], [.032, .034, .042], 0x2d241b);
+        ellipsoid(pieces, [side * .207, .773, .836], [.012, .016, .019], 0x171713);
+        ellipsoid(pieces, [side * .213, .780, .846], [.005, .006, .006], 0xe5d1a9);
+        ellipsoid(pieces, [side * .081, .666, 1.085], [.051, .024, .019], 0x302924, -.20, -side * .28);
+        ellipsoid(pieces, [side * .091, .667, 1.074], [.071, .029, .032], 0x88634a, -.16, -side * .27);
+        ellipsoid(pieces, [side * .121, .561, 1.010], [.022, .013, .15], 0x3e2d23, -.1);
+        for (let j = 0; j < 3; j++) {
+          const whisker = new Cylinder(.0008, .0019, .10 + j * .022, 4);
+          whisker.rotateZ(-side * (1.52 + j * .13)).rotateY(side * .2);
+          whisker.translate(side * (.144 + j * .011), .603 - j * .013, 1.026 - j * .012);
+          pieces.push(colorize(whisker, 0x866c58));
+        }
       }
     } else {
       pieces.push(colorize(shapeAnimalTorso(Sphere, false), fur));
@@ -269,5 +290,100 @@ float mtaHairNoise(vec3 p) {
     }
   }
 
-  return Object.freeze({ addFace, addHand, buildAnimal, coatMaterial, poseAnimalLimbs });
+  function furTuft(Sphere) {
+    const geometry = new Sphere(.5, 22, 13);
+    const position = geometry.getAttribute("position");
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+      const angle = Math.atan2(z, x);
+      const spread = .90 + .13 * Math.cos(angle * 7 + y * 2.9) + .048 * Math.sin(angle * 14 - 4 * y);
+      const fall = Math.max(0, -2 * y);
+      position.setXYZ(i, x * spread, y - fall ** 2 * (.05 + .068 * Math.sin(angle * 7)), z * spread);
+    }
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+
+  function dressSkirt(Lathe, Vector2, style) {
+    const hems = [.565, .49, .45];
+    const hem = hems[style];
+    const profile = [[.249, hem], [.255, hem + .026], [.241, hem + .073],
+      [.218, .69], [.185, .79], [.179, .86], [.178, .91]];
+    const geometry = new Lathe(profile.map(([r, y]) => new Vector2(r, y)), 28);
+    const points = geometry.getAttribute("position");
+    for (let i = 0; i < points.count; i++) {
+      const x = points.getX(i), y = points.getY(i), z = points.getZ(i);
+      const angle = Math.atan2(z, x);
+      const drape = Math.max(0, (.90 - y) / (.90 - hem));
+      const fold = Math.cos(angle * (style + 6) + y * 5) * .069 + Math.sin(angle * 3 - y * 5) * .051;
+      const width = 1 + drape * fold;
+      points.setXYZ(i, x * width, y + drape * .012 * Math.cos(angle * 3 + style), z * width * .87);
+    }
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+
+  function dressColor(color, style) {
+    return (point, y) => {
+      const angle = Math.atan2(point.z, point.x);
+      const fold = .92 + .08 * Math.cos(angle * (style + 6) + y * 5);
+      const weave = style === 1 && Math.sin(y * 32 + Math.cos(angle * 4) * .55) > .78 ? 1.15 : 1;
+      return color.map(channel => Math.min(1, channel * fold * weave * (y < .58 && style === 0 ? .72 : 1)));
+    };
+  }
+
+  function addBikini(builder, torso, sx, sz, cloth, style) {
+    const segments = 32;
+    const tau = Math.PI * 2;
+    const radiusAt = y => {
+      for (let i = 1; i < torso.length; i++) {
+        const [r, top] = torso[i];
+        if (y > top) continue;
+        const [previous, bottom] = torso[i - 1];
+        return previous + (r - previous) * (y - bottom) / (top - bottom);
+      }
+      return torso[torso.length - 1][0];
+    };
+    const surface = (angle, y, rise = 0) => {
+      const r = radiusAt(y) + .0055 + rise;
+      const front = Math.sin(angle);
+      const depth = front > 0 ? .68 * (1 + .42 * gauss(y - 1.24, .07)) : y < .98 ? .7344 : .68;
+      return [Math.cos(angle) * r * sx, y, front * r * sz * depth];
+    };
+    const binding = cloth.map(value => Math.min(1, value * 1.26 + .024));
+    function panels(low, high) {
+      const at = (angle, u) => low(angle) + u * (high(angle) - low(angle));
+      for (let i = 0; i < segments; i++) {
+        const a = tau * i / segments, b = tau * (i + 1) / segments;
+        const cuts = [0, .1, .48, .9, 1];
+        for (let row = 1; row < cuts.length; row++) {
+          const lo = cuts[row - 1], hi = cuts[row];
+          const tone = row === 1 || row === 4 ? binding : cloth;
+          builder.quad(surface(b, at(b, lo)), surface(a, at(a, lo)), surface(a, at(a, hi)), surface(b, at(b, hi)), tone);
+        }
+      }
+    }
+    panels(
+      angle => 1.146 - .016 * Math.max(0, Math.sin(angle)),
+      angle => 1.256 + .026 * Math.max(0, Math.sin(angle)) + .019 * Math.abs(Math.cos(angle)) ** 2,
+    );
+    panels(
+      angle => .848 + .052 * Math.abs(Math.cos(angle)) ** 3,
+      angle => .947 + (style === 1 ? .027 : .012) * Math.abs(Math.cos(angle)),
+    );
+    for (const sign of [-1, 1]) {
+      // Pontos da alça sobre a frente, o ombro e as costas, em metros.
+      const strap = [[.091,1.265,.118],[.107,1.34,.086],[.106,1.405,.067],[.097,1.438,.039],
+        [.094,1.441,-.024],[.102,1.404,-.061],[.097,1.337,-.087],[.093,1.259,-.090]];
+      const point = ([x, y, z], edge) => [sign * (x + edge * (style === 0 ? .009 : .014)) * sx, y, z * sz];
+      for (let i = 1; i < strap.length; i++) {
+        const a = strap[i - 1], b = strap[i];
+        const q = [point(a,-1), point(a,1), point(b,1), point(b,-1)];
+        if (sign < 0) q.reverse();
+        builder.quad(...q, binding);
+      }
+    }
+  }
+
+  return Object.freeze({ addFace, addHand, buildAnimal, coatMaterial, poseAnimalLimbs, furTuft, dressSkirt, dressColor, addBikini });
 })();

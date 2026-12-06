@@ -347,6 +347,7 @@ window.MTAHeroes = (() => {
     const materials = new Set();
     const skeletons = new Set();
     const prints = [];
+    const clothing = { top: [], bottom: [], print: prints };
     figure.traverse(node => {
       if (!node.isMesh) return;
       node.castShadow = true;
@@ -374,6 +375,7 @@ window.MTAHeroes = (() => {
         copy.roughness = .89;
         node.material = copy;
         materials.add(copy);
+        if (fisherman) clothing[/original top/i.test(material.name) ? "top" : "bottom"].push(wardrobeSlot(copy));
         if (/original top/i.test(material.name)) {
           const stamp = makeShirtPrint(node, tools);
           if (stamp) prints.push([node.parent, stamp]);
@@ -437,6 +439,7 @@ window.MTAHeroes = (() => {
     };
     actor.heroVisual = shell;
     actor.rideBones = rideBones;
+    if (fisherman) actor.maneWardrobe = clothing;
     return actor;
   }
 
@@ -557,6 +560,45 @@ window.MTAHeroes = (() => {
     return actor;
   }
 
+  const maneOutfits = Object.freeze({
+    original: { hat: true },
+    orla: { top: 0x287b83, bottom: 0xcab18a, sleeve: 0x2b656d, hat: false },
+    centro: { top: 0x9c4234, bottom: 0x29384a, sleeve: 0x75433e, hat: false },
+    tralha: { top: 0x455c3e, bottom: 0x665943, sleeve: 0x344635, hat: true },
+  });
+
+  function wardrobeSlot(material) {
+    return { material, baseColor: material.color.clone(), baseMap: material.map };
+  }
+
+  function applyManeOutfit(actor, key) {
+    if (!actor?.parts?.hat) return "original";
+    key = Object.hasOwn(maneOutfits, key) ? key : "original";
+    const setting = maneOutfits[key];
+    if (!actor.maneWardrobe) {
+      const { shirt, shorts, red } = actor.materials;
+      actor.maneWardrobe = {
+        top: [wardrobeSlot(shirt)], bottom: [wardrobeSlot(shorts)], sleeve: [wardrobeSlot(red)], print: [],
+      };
+    }
+    const { top, bottom, sleeve = [], print } = actor.maneWardrobe;
+    for (const [slots, tone] of [[top, setting.top], [bottom, setting.bottom], [sleeve, setting.sleeve]]) {
+      for (const { material, baseColor, baseMap } of slots) {
+        if (tone === undefined) material.color.copy(baseColor);
+        else material.color.setHex(tone);
+        const map = key === "original" || actor.heroVisual ? baseMap : null;
+        if (material.map !== map) {
+          material.map = map;
+          material.needsUpdate = true;
+        }
+      }
+    }
+    for (const [, stamp] of print) stamp.visible = key === "original";
+    actor.parts.hat.visible = setting.hat;
+    actor.outfitId = key;
+    return key;
+  }
+
   function attach(actor, name, tools) {
     const detailed = attachHumanoid(actor, name, tools);
     if (detailed.heroVisual || name === "mane") return detailed;
@@ -565,5 +607,5 @@ window.MTAHeroes = (() => {
     return actor;
   }
 
-  return Object.freeze({ attach, alignVehicleHands, beginCabinEntry, advanceCabinEntry, mapSeatedPose, followBodyPose });
+  return Object.freeze({ attach, applyManeOutfit, alignVehicleHands, beginCabinEntry, advanceCabinEntry, mapSeatedPose, followBodyPose });
 })();

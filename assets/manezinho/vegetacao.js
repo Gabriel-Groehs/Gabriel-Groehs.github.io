@@ -162,16 +162,101 @@ window.MTAFlora = (() => {
       `);
       shader.fragmentShader="varying vec3 vMtaLeaves;\n"+shader.fragmentShader.replace("#include <color_fragment>",`
         #include <color_fragment>
-        vec3 leaves = vMtaLeaves * 7.0;
+        vec3 leaves = vMtaLeaves * 9.8;
         float relief = sin(leaves.x + cos(leaves.y*.87 + leaves.z*.38)*1.19)
           * cos(leaves.z*.91 + sin(leaves.y*1.15)*1.06);
         float spread = sin(dot(vMtaLeaves, vec3(2.83,2.14,1.57))) * cos(vMtaLeaves.y*3.97);
-        float reach = 1.0-smoothstep(.20,.82,length(fwidth(leaves)));
-        diffuseColor.rgb *= 0.93 + 0.10*spread + 0.115*reach*relief;
+        float reach = 1.0-smoothstep(.20,.92,length(fwidth(leaves)));
+        float sunlit = smoothstep(-.55,.78,normalize(vNormal).y) * .06;
+        diffuseColor.rgb *= 0.90 + 0.12*spread + 0.21*reach*relief + sunlit;
       `);
     };
     return material;
   }
 
-  return Object.freeze({ populate, shapeCrown, leafLighting });
+  function broadleaf(Builder, Cylinder, Icosahedron, matrix, color, low) {
+    const trunk = new Builder();
+    const limb = (from, to, base, tip, shade) => {
+      const dx = to[0] - from[0], dy = to[1] - from[1], dz = to[2] - from[2];
+      const angle = Math.atan2(dz, dx);
+      trunk.add(new Cylinder(tip, base, Math.hypot(dx, dy, dz) + .06, 7),
+        matrix((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2,
+          -angle, 1, 1, 1, 0, -Math.atan2(Math.hypot(dx, dz), dy)), color(shade));
+    };
+    limb([0, 0, 0], [.04, 1.6, 0], .35, .23, 0x6d5744);
+    limb([.04, 1.55, 0], [-.13, 3.32, 0], .24, .13, 0x66513e);
+    limb([-.13, 3.25, 0], [.33, 5.19, 0], .13, .04, 0x735d45);
+    limb([-.04, 2.45, 0], [-1.47, 4.22, .55], .132, .038, 0x6f5943);
+    if (!low) {
+      limb([-.10, 3.12, 0], [1.37, 4.64, -.58], .107, .035, 0x685542);
+      limb([0, 3.68, 0], [.12, 4.42, 1.16], .083, .026, 0x725d47);
+    }
+    const crown = new Builder();
+    const lobes = low
+      ? [[0, 4.6, 0, 2.44, 1.95, 0xf5f7e7], [-1.15, 4.24, .3, 1.44, 1.43, 0xc2d5b4]]
+      : [[.07, 5.21, -.20, 1.88, 1.71, 0xf3f7df], [-1.34, 4.25, .42, 1.63, 1.36, 0xc1d5ac],
+         [1.37, 4.58, -.57, 1.55, 1.32, 0xdce8c1], [.29, 4.57, 1.07, 1.66, 1.37, 0xd5e2be]];
+    for (const [i, [x, y, z, width, height, tint]] of lobes.entries()) {
+      const geometry = new Icosahedron(1, low && i > 0 ? 0 : 1);
+      shapeCrown(geometry, width, height, 0, .28);
+      crown.add(geometry, matrix(x, y, z, i * 1.9, 1, 1, .88 + i * .08), color(tint));
+    }
+    return { trunk: trunk.build(), crown: crown.build() };
+  }
+
+  function palmFrond() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 128;
+    const ctx = canvas.getContext("2d");
+    const center = 63;
+    for (let i = 0; i < 46; i++) {
+      const t = (i + 2) / 49, x = t * 482 - 4;
+      const length = 7 + 53 * Math.sin(Math.pow(t, .74) * Math.PI);
+      for (const side of [-1, 1]) {
+        const tip = x + 26 - t * 6 + side * Math.sin(i * 4.6) * 3;
+        const y = center + side * length * (.91 + .09 * Math.sin(i * 3.1 + side));
+        const blade = ctx.createLinearGradient(x, center, tip, y);
+        const base = 27 + 3 * Math.sin(i * 1.7) + (side > 0 ? 3 : 0);
+        blade.addColorStop(0, "hsl(91, 42%, " + base + "%)");
+        blade.addColorStop(.46, "hsl(88, 49%, " + (base + 10) + "%)");
+        blade.addColorStop(1, "hsl(73, 47%, " + (base + 6) + "%)");
+        ctx.fillStyle = blade;
+        ctx.beginPath();
+        ctx.moveTo(x - 2, center);
+        ctx.bezierCurveTo(x + 2, center + side * length * .58, tip - 8, y, tip, y);
+        ctx.quadraticCurveTo(x + 12, center + side * length * .42, x + 4, center);
+        ctx.fill();
+      }
+    }
+    ctx.fillStyle = "#88904a";
+    ctx.beginPath();
+    ctx.moveTo(0, center - 2.5);
+    ctx.lineTo(511, center + .1);
+    ctx.lineTo(0, center + 2.5);
+    ctx.fill();
+    return canvas;
+  }
+
+  function barkLighting(material, palm = false) {
+    const prior = material.onBeforeCompile;
+    material.customProgramCacheKey = () => palm ? "mta-palm-bark" : "mta-broadleaf-bark";
+    material.onBeforeCompile = function(shader, renderer) {
+      prior.call(this, shader, renderer);
+      shader.vertexShader = "varying vec3 vMtaBark;\n" + shader.vertexShader.replace(
+        "#include <begin_vertex>", "#include <begin_vertex>\nvMtaBark = position;");
+      const pattern = palm
+        ? "float grain = .5 + .5*sin(vMtaBark.y*55.0 + sin(vMtaBark.z*20.0)*.8);"
+        : "float grain = .5 + .5*sin(vMtaBark.x*71.0 + vMtaBark.z*56.0 + sin(vMtaBark.y*2.9)*2.2);";
+      shader.fragmentShader = "varying vec3 vMtaBark;\n" + shader.fragmentShader.replace(
+        "#include <color_fragment>", "#include <color_fragment>\n" + pattern + `
+          float fade = 1.0-smoothstep(.015,.065,length(fwidth(vMtaBark)));
+          float patches = sin(vMtaBark.y * 6.8 + vMtaBark.x * 11.0) * sin(vMtaBark.z * 14.0);
+          diffuseColor.rgb *= .94 + .11 * patches + fade * (.22 * grain - .09);
+        `);
+    };
+    return material;
+  }
+
+  return Object.freeze({ populate, shapeCrown, leafLighting, broadleaf, palmFrond, barkLighting });
 })();

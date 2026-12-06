@@ -37,8 +37,8 @@ window.MTAActors = (() => {
     diagnostics.ok.push("pessoa-lod:" + profile);
   }
 
-  async function load(loader, payload, diagnostics, bytesFromBase64) {
-    runtime ??= { loader, diagnostics, bytesFromBase64 };
+  async function load(loader, payload, diagnostics, bytesFromBase64, clone) {
+    runtime ??= { loader, diagnostics, bytesFromBase64, clone };
     await Promise.all(Object.entries(payload || {}).map(async ([key, data]) => {
       try {
         const model = await loader.parseAsync(bytesFromBase64(data).buffer, "");
@@ -92,6 +92,207 @@ window.MTAActors = (() => {
     return regionalTask;
   }
 
+  const extraProfiles = new Set(["cao-beagle", "cao-labrador", "cao-pastor", "cao-dachshund", "cao-lulu", "cao-maltes", "vestido-verao", "praia-biquini", "fauna-cavalo", "fauna-tigre", "soldado-uniforme", "policial-uniforme"]);
+  const extraTasks = new Map();
+  let extraQueue = Promise.resolve();
+
+  function extraPayload(profile) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = "assets/manezinho/modelos-extras/" + profile + ".js";
+      script.onload = () => {
+        const data = window.MTAExtraModelData?.[profile];
+        if (data) delete window.MTAExtraModelData[profile];
+        script.remove();
+        if (data) resolve(data);
+        else reject(new Error("Dados do modelo ausentes"));
+      };
+      script.onerror = () => {
+        script.remove();
+        reject(new Error("Arquivo do modelo indisponível"));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  function demand(profile) {
+    if (!runtime || !extraProfiles.has(profile)) return Promise.resolve();
+    if (extraTasks.has(profile)) return extraTasks.get(profile);
+    const { loader, diagnostics, bytesFromBase64 } = runtime;
+    const task = extraQueue.then(async () => {
+      try {
+        const payload = await extraPayload(profile);
+        const model = await loader.parseAsync(bytesFromBase64(payload).buffer, "");
+        const meshes = renderMeshes(model.scene);
+        if (!meshes.length) throw new Error("Malha vazia");
+        if (profile === "praia-biquini") prepareBeachModel(meshes);
+        for (const mesh of meshes) {
+          if (!mesh.isSkinnedMesh) continue;
+          mesh.geometry.computeBoundingSphere();
+          mesh.geometry.boundingSphere.radius *= 1.65;
+        }
+        models.set(profile, model);
+        diagnostics.ok.push("visual:" + profile);
+        return model;
+      } catch (error) {
+        diagnostics.fail.push(profile + ": " + error.message);
+      }
+    });
+    extraTasks.set(profile, task);
+    extraQueue = task;
+    return task;
+  }
+
+  function prepareBeachModel(meshes) {
+    const skin = meshes.find(mesh => mesh.material.name === "Skin_2")?.material;
+    const suit = meshes.find(mesh => mesh.material.name === "Lycra_Navy")?.material;
+    if (!skin || !suit) throw new Error("Materiais da roupa de praia ausentes");
+    for (const mesh of meshes) {
+      const material = mesh.material;
+      if (material.name === "Lens_Dark" || material.name === "Frame_Black") mesh.visible = false;
+      if (material.name === "Cap_Silicone") {
+        material.color.setHex(0x281e1a);
+        material.roughness = .89;
+        material.onBeforeCompile = shader => {
+          shader.vertexShader = "varying vec3 vMtaCabelo;\n" + shader.vertexShader.replace(
+            "#include <begin_vertex>", "#include <begin_vertex>\nvMtaCabelo = position;");
+          shader.fragmentShader = "varying vec3 vMtaCabelo;\n" + shader.fragmentShader.replace("#include <color_fragment>", `
+            #include <color_fragment>
+            float groove = sin(vMtaCabelo.x*1140.0 + sin(vMtaCabelo.z*38.0)*4.1 + vMtaCabelo.y*27.0);
+            diffuseColor.rgb *= .98 + .26*groove*(1.0-smoothstep(.0004,.004,length(fwidth(vMtaCabelo))));
+          `);
+        };
+      }
+    }
+    suit.color.setHex(0x286c70);
+    suit.onBeforeCompile = shader => {
+      shader.uniforms.uMtaBeachSkin = { value: skin.color };
+      shader.vertexShader = "varying vec3 vMtaBeach;\n" + shader.vertexShader.replace(
+        "#include <begin_vertex>", "#include <begin_vertex>\nvMtaBeach = position;");
+      shader.fragmentShader = "uniform vec3 uMtaBeachSkin; varying vec3 vMtaBeach;\n" + shader.fragmentShader.replace(
+        "#include <map_fragment>", `
+        #include <map_fragment>
+        float lowerHem = 1.001 + .022*smoothstep(.055,.175,abs(vMtaBeach.x));
+        float upperHem = 1.203 + .018*smoothstep(.020,.093,abs(vMtaBeach.x));
+        float hems = max(1.0-smoothstep(lowerHem-.002,lowerHem+.002,vMtaBeach.y),
+                         smoothstep(upperHem-.002,upperHem+.002,vMtaBeach.y));
+        float stitching = max(1.0-smoothstep(.001,.009,abs(vMtaBeach.y-lowerHem)),
+                              1.0-smoothstep(.001,.008,abs(vMtaBeach.y-upperHem)));
+        float shade = .97 + .025*sin(vMtaBeach.x*22.0+vMtaBeach.z*17.0);
+        diffuseColor.rgb = mix(uMtaBeachSkin*shade, diffuseColor.rgb + vec3(.12,.30,.29)*stitching*.24, hems);
+        `).replace("#include <roughnessmap_fragment>", `
+        #include <roughnessmap_fragment>
+        roughnessFactor = mix(.65,roughnessFactor,hems);
+        `);
+    };
+  }
+
+  async function animalVisual(profile) {
+    const source = await demand(profile);
+    if (!source) return;
+    const root = runtime.clone(source.scene);
+    const meshes = renderMeshes(root);
+    const skeletons = new Set();
+    root.name = "animal-texturizado";
+    root.userData.profile = profile;
+    for (const mesh of meshes) {
+      mesh.receiveShadow = true;
+      mesh.castShadow = !mesh.isSkinnedMesh || /fur|coat/i.test(mesh.material.name);
+      if (mesh.isSkinnedMesh) {
+        skeletons.add(mesh.skeleton);
+        mesh.frustumCulled = false;
+      }
+    }
+    if (!source.animations.length) return texturedSmallDog(root, meshes[0], profile);
+
+    const clips = clipMap(source.animations);
+    const clipsByMode = bind(root, clips);
+    let active = null, clock = 0, transition = 0;
+    return {
+      root,
+      update(dt, speed, state) {
+        const rest = clipsByMode[state];
+        const desired = speed <= .17 ? (rest?.clip ? rest : clipsByMode.idle) :
+          speed > 2 ? clipsByMode.run : clipsByMode.walk;
+        if (!desired?.clip) return;
+        if (desired !== active) {
+          active = desired;
+          clock = 0;
+          transition = 0;
+          for (const { node, prop, previous } of active.links) previous.copy(node[prop]);
+        }
+        const rate = speed > .17 ? Math.max(.63, Math.min(1.35, speed / (speed > 2 ? 3.5 : 1))) : 1;
+        clock = (clock + dt * rate) % active.clip.duration;
+        transition = Math.min(1, transition + dt * 7);
+        for (const { node, prop, previous, sample } of active.links) {
+          const value = node[prop];
+          const a = sample.evaluate(clock);
+          if (transition < 1) {
+            value.fromArray(a);
+            if (prop === "quaternion") value.slerp(previous, 1-transition);
+            else value.lerp(previous, 1-transition);
+          } else value.fromArray(a);
+        }
+      },
+      dispose() {
+        root.removeFromParent();
+        for (const skeleton of skeletons) skeleton.dispose();
+      },
+    };
+  }
+
+  function texturedSmallDog(root, mesh, profile) {
+    const geometry = mesh.geometry;
+    geometry.computeBoundingBox();
+    const { min, max } = geometry.boundingBox;
+    const height = max.y - min.y;
+    const size = (profile === "cao-lulu" ? .388 : .31) / height;
+    const gait = { value: 0 }, intensity = { value: 0 };
+    const ground = { value: min.y }, mid = { value: (min.z + max.z) / 2 };
+    const material = mesh.material.clone();
+    material.metalness = 0;
+    material.metalnessMap = null;
+    mesh.material = material;
+    material.onBeforeCompile = shader => {
+      shader.uniforms.uMtaPetGait = gait;
+      shader.uniforms.uMtaPetMotion = intensity;
+      shader.uniforms.uMtaPetGround = ground;
+      shader.uniforms.uMtaPetMid = mid;
+      shader.vertexShader = `
+        uniform float uMtaPetGait;
+        uniform float uMtaPetMotion;
+        uniform float uMtaPetGround;
+        uniform float uMtaPetMid;
+      ` + shader.vertexShader.replace("#include <begin_vertex>", `
+        #include <begin_vertex>
+        float polarity = step(0.0,position.x) == step(uMtaPetMid,position.z) ? 1.0 : -1.0;
+        float lift = sin(uMtaPetGait) * polarity;
+        float paw = 1.0-smoothstep(.05,.56,position.y-uMtaPetGround);
+        transformed.z += .15*uMtaPetMotion*lift*paw;
+        transformed.y += .14*uMtaPetMotion*max(lift,0.0)*paw;
+      `);
+    };
+    root.scale.setScalar(size);
+    root.position.y = -min.y * size;
+    let phase = 0;
+    return {
+      root,
+      update(dt, speed) {
+        intensity.value = Math.min(1, speed * .77);
+        phase += dt * (5 + speed * 6);
+        gait.value = phase;
+        root.rotation.x = Math.sin(phase * 2) * intensity.value * .022;
+        root.position.y = -min.y * size + Math.abs(Math.sin(phase)) * intensity.value * .013;
+      },
+      dispose() {
+        root.removeFromParent();
+        material.dispose();
+      },
+    };
+  }
+
+
   function clipMap(clips) {
     const find = (...names) => {
       for (const name of names) {
@@ -105,10 +306,12 @@ window.MTAActors = (() => {
     return {
       idle,
       walk,
-      run: find("run", "jog", "walk_brisk") || walk,
+      run: find("run", "gallop", "jog", "walk_brisk") || walk,
       talk: find("look_around") || idle,
       wave: find("wave", "look_around") || idle,
       air: find("jump") || idle,
+      sit: find("sit"),
+      graze: find("graze"),
     };
   }
 
@@ -175,15 +378,64 @@ window.MTAActors = (() => {
   }
 
   function attach(actor, seed, options, tools) {
-    if (actor.actorVisual || options.prop || (options.dress && !options.old) || (options.army && actor.female)) return actor;
+    if (actor.actorVisual || options.prop || options.army && actor.female) return actor;
+
     const cast = actor.female ? femaleStreet : maleStreet;
     let profile = cast[seed % cast.length];
-    if (options.army) profile = "guarda-ilha";
+    if (options.police) profile = "policial-uniforme";
+    else if (options.army) profile = "soldado-uniforme";
     else if (options.old) profile = actor.female ? "moradora-ilha" : "dog-walker";
-    else if (options.swim) profile = actor.female ? "praia-moradora" : "praia-ilha";
+    else if (options.swim) profile = actor.female ? "praia-biquini" : "praia-ilha";
     else if (options.jog) profile = actor.female ? "corredora-ilha" : "sam";
+    else if (actor.outfit === "dress") profile = "vestido-verao";
     const source = models.get(profile);
     if (!source) {
+      if (extraProfiles.has(profile)) {
+        if (actor.pendingMtaAppearance) return actor;
+        const pending = actor.pendingMtaAppearance = { distance: Infinity, loading: false, failed: false };
+        const originalDispose = actor.dispose;
+        const originalPose = actor.pose;
+        const activationDistance = () => window.__mtaDebug?.quality === "baixa" ? 28 : 48;
+        const install = () => {
+          if (actor.pendingMtaAppearance !== pending || pending.distance >= activationDistance()) return;
+          actor.pendingMtaAppearance = null;
+          actor.pose = originalPose;
+          actor.dispose = originalDispose;
+          attach(actor, seed, options, tools);
+          actor.setVisualDistance?.(pending.distance);
+        };
+        actor.dispose = () => {
+          actor.pendingMtaAppearance = null;
+          originalDispose();
+        };
+        actor.setVisualDistance = distance => {
+          pending.distance = distance;
+          if (!runtime || distance >= activationDistance() || pending.loading || pending.failed ||
+              actor.pendingMtaAppearance !== pending) return;
+          if (models.has(profile)) {
+            install();
+            return;
+          }
+          pending.loading = true;
+          demand(profile).then(model => {
+            pending.loading = false;
+            pending.failed = !model;
+            if (model) install();
+          }).catch(error => {
+            pending.failed = true;
+            runtime?.diagnostics.fail.push(profile + ": " + error.message);
+          });
+        };
+        actor.pose = (...args) => {
+          const player = window.__mtaDebug?.player;
+          if (player && actor.root.parent) {
+            const { x, z } = actor.root.position;
+            actor.setVisualDistance(Math.hypot(x - player.pos.x, z - player.pos.z));
+          }
+          originalPose(...args);
+        };
+        return actor;
+      }
       if (!regionalFinished && regionalProfiles.has(profile) && !awaitingRegion.has(actor)) {
         awaitingRegion.set(actor, { seed, options, tools });
         const dispose = actor.dispose;
@@ -304,5 +556,5 @@ window.MTAActors = (() => {
     return actor;
   }
 
-  return Object.freeze({ load, loadRegional, attach, model: name => models.get(name) });
+  return Object.freeze({ load, loadRegional, attach, animalVisual, model: name => models.get(name) });
 })();
