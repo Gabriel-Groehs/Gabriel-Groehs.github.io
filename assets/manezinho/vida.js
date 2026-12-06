@@ -530,38 +530,27 @@ window.MTAVida = (() => {
     function lightBar(car, colors) {
       lightMats.r ??= new T.StandardMaterial({ color: 0x400000, emissive: 0xff1010, emissiveIntensity: 2.5 });
       lightMats.b ??= new T.StandardMaterial({ color: 0x000040, emissive: 0x2050ff, emissiveIntensity: 2.5 });
-      const g = new T.Box(.42, .14, .2);
+      const fire = car.t.fire;
+      const g = new T.Box(fire ? .237 : .42, fire ? .077 : .14, fire ? .208 : .2);
       const bars = [];
       const H = car.t.H, L = car.t.L;
       for (const [i, c] of colors.entries()) {
         const m = new T.Mesh(g, c === "r" ? lightMats.r.clone() : lightMats.b.clone());
-        m.position.set((i - (colors.length - 1) / 2) * .46, H + .08, L * (car.t.fire ? .36 : .12));
+        m.position.set((i - (colors.length - 1) / 2) * (fire ? .251 : .46), H + (fire ? .128 : .08), fire ? car.t.cab.zFT - .24 : L * .12);
         car.chassis.add(m);
         bars.push(m);
       }
       return bars;
     }
-    function decorate(car, kind) {
+    function decorateAmbulance(car) {
       const M = Merger();
       const L = car.t.L, Wd = car.t.Wd, H = car.t.H;
-      if (kind === "fogo") {
-        // escada sobre o teto, faixas refletivas e mangotes laterais
-        const steel = lin(0xb8bdc2), yel = lin(0xf2d21b), white = lin(0xf2f2ee);
-        for (const s of [-1, 1]) M.box(s * .45, H + .32, -L * .05, .08, .08, L * .78, steel);
-        for (let k = 0; k < 10; k++) M.box(0, H + .32, -L * .05 - L * .36 + k * L * .08, .9, .05, .05, steel);
-        for (const s of [-1, 1]) {
-          M.box(s * (Wd / 2 + .015), H * .38, 0, .02, .12, L * .9, yel);
-          M.box(s * (Wd / 2 + .02), H * .52, -L * .2, .03, .5, L * .3, white);
-          for (let k = 0; k < 3; k++) M.box(s * (Wd / 2 + .06), H * .6, -L * .32 + k * .55, .1, .5, .5, lin(0x7d1210));
-        }
-      } else {
-        const red = lin(0xd8261f), org = lin(0xf28c1c);
-        for (const s of [-1, 1]) {
-          M.box(s * (Wd / 2 + .012), H * .5, 0, .02, .16, L * .92, red);
-          M.box(s * (Wd / 2 + .014), H * .38, 0, .02, .06, L * .92, org);
-          M.box(s * (Wd / 2 + .016), H * .7, -L * .12, .02, .42, .12, red);
-          M.box(s * (Wd / 2 + .016), H * .7, -L * .12, .02, .12, .42, red);
-        }
+      const red = lin(0xd8261f), org = lin(0xf28c1c);
+      for (const s of [-1, 1]) {
+        M.box(s * (Wd / 2 + .012), H * .5, 0, .02, .16, L * .92, red);
+        M.box(s * (Wd / 2 + .014), H * .38, 0, .02, .06, L * .92, org);
+        M.box(s * (Wd / 2 + .016), H * .7, -L * .12, .02, .42, .12, red);
+        M.box(s * (Wd / 2 + .016), H * .7, -L * .12, .02, .12, .42, red);
       }
       const deco = new T.Mesh(M.build(), vcMat("vc-emerg", { roughness: .5 }));
       deco.position.y = 0;
@@ -596,8 +585,8 @@ window.MTAVida = (() => {
       car.pos.y = ground(spawn.p.x, spawn.p.z) + .5;
       car.driver = "npc";
       car.ai = { e: plan.e, dir: plan.dir, s: plan.s + 20, off: lane(plan.e), path: plan.path, cruise: 14, stuck: 0, rev: 0, honk: 0, wait: 0, angry: 0 };
-      decorate(car, kind);
-      const bars = lightBar(car, kind === "fogo" ? ["r", "r", "r"] : ["r", "b", "r"]);
+      if (kind === "samu") decorateAmbulance(car);
+      const bars = lightBar(car, kind === "fogo" ? Array(7).fill("r") : ["r", "b", "r"]);
       const u = { kind, car, bars, tx: x, tz: z, info, state: "go", t: 0, crew: [], siren: null, goal: plan.goal };
       units.push(u);
       msg(kind === "fogo" ? "🚒 <b>Bombeiros</b> a caminho!" : "🚑 <b>SAMU 192</b> a caminho!", 2.5);
@@ -958,38 +947,86 @@ window.MTAVida = (() => {
     const list = [];
     const geos = {};
     function g(key, make) { return geos[key] ??= make(); }
-    const furs = {
-      // tons claros: o tone mapping do jogo satura e escurece as cores
-      cat: [[0xe8ad6c, 0xf6e6cf], [0x2c2c2f, 0x2c2c2f], [0xaeb0b4, 0xe8e8e6], [0xf4f1ea, 0xf4f1ea], [0x333335, 0xf4f4f2], [0xb08a64, 0x4a3a2c]],
-      dog: [[0xdcae7c, 0xf2e1c7], [0xd2a06c, 0xf4e6d2], [0x5a4638, 0xd8b48a], [0xeee8dc, 0xeee8dc], [0x8f735d, 0xe6d6bf], [0x2e2a27, 0xd9b892], [0xc99a68, 0x3a3029]],
+    const catCoats = [[0xe8ad6c, 0xf6e6cf], [0x2c2c2f, 0x2c2c2f], [0xaeb0b4, 0xe8e8e6], [0xf4f1ea, 0xf4f1ea], [0x333335, 0xf4f4f2], [0xb08a64, 0x4a3a2c]];
+    const breeds = [
+      { name: "Vira-lata caramelo", shoulder: .48, length: .52, width: .98, head: .96, muzzle: .94, ears: "fold", tail: .32, coat: [0xad6a35, 0xe8b67b, 0x774726] },
+      { name: "Labrador", shoulder: .56, length: .62, width: 1.28, head: 1.18, muzzle: .95, ears: "drop", tail: .40, coat: [0xd7a668, 0xf0d6a4, 0xb88445] },
+      { name: "Pastor-alemão", shoulder: .62, length: .65, width: 1.04, head: 1.06, muzzle: 1.25, ears: "point", tail: .43, saddle: true, coat: [0xb78351, 0xd6a374, 0x302924] },
+      { name: "Beagle", shoulder: .36, length: .46, width: .94, head: .88, muzzle: .72, ears: "long", tail: .25, saddle: true, whiteTip: true, coat: [0xa85f32, 0xf4e8d4, 0x342921] },
+      { name: "Dachshund", shoulder: .23, length: .59, width: .74, head: .76, muzzle: 1.0, ears: "long", tail: .30, coat: [0x66351f, 0xa9663b, 0x40241a] },
+      { name: "Lulu da Pomerânia", shoulder: .254, length: .312, width: .82, head: .73, muzzle: .58, ears: "point", tail: .28, groom: "ruff", coat: [0xc77738, 0xf1c593, 0x9a542c] },
+      { name: "Maltês", shoulder: .222, length: .318, width: .69, head: .67, muzzle: .57, ears: "long", tail: .255, groom: "silky", coat: [0xf1ece1, 0xfff9ed, 0xded2c1] },
+    ];
+    let nextBreed = Math.floor(rnd(breeds.length));
+    const detailedBreeds = {
+      "Labrador": "cao-labrador", "Pastor-alemão": "cao-pastor", "Beagle": "cao-beagle",
+      "Dachshund": "cao-dachshund", "Lulu da Pomerânia": "cao-lulu", "Maltês": "cao-maltes",
     };
+
     function build(kind) {
       const cat = kind === "cat";
-      const s = cat ? rnd(.95, 1.08) : rnd(.92, 1.15);
-      const [main, light] = pick(furs[kind]);
-      const mMain = mat(kind + main, { color: main, roughness: .92 }), mLight = mat(kind + "l" + light, { color: light, roughness: .92 });
-      const mDark = mat("pet-dark", { color: 0x121212, roughness: .35 }), mNose = mat(cat ? "cat-nose" : "dog-nose", { color: cat ? 0xd99a9a : 0x1c1717, roughness: .4 });
-      const root = new T.Group();
-      const body = new T.Group(); root.add(body);
-      const sph = g("sph", () => new T.Sphere(.5, 14, 10));
-      const cyl = g("cyl", () => new T.Cylinder(.5, .38, 1, 9));
-      const cone = g("cone", () => new T.Cone(.5, 1, 8));
-      const add = (parent, geo, m, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) => {
-        const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.set(rx, ry, rz); o.castShadow = true; parent.add(o); return o;
+      const breed = cat ? null : breeds[nextBreed++ % breeds.length];
+      const s = cat ? rnd(.95, 1.08) : rnd(.94, 1.07);
+      const [main, light, accent = main] = cat ? pick(catCoats) : breed.coat;
+      const fur = color => {
+        const key = "pet-coat-" + color;
+        if (!matCache.has(key)) {
+          const material = mat(key, { color, roughness: .93 });
+          if (window.MTAPeople) window.MTAPeople.coatMaterial(material);
+        }
+        return matCache.get(key);
       };
-      // medidas em metros: vira-lata médio (ombro ~48 cm) e gato doméstico (~24 cm)
-      const k = cat ? .52 : 1;
-      const H = cat ? .25 : .48, len = cat ? .27 : .5;
+      const mMain = fur(main), mLight = fur(light), mAccent = fur(accent);
+      const mDark = mat("pet-dark", { color: 0x121212, roughness: .35 });
+      const mNose = mat(cat ? "cat-nose" : "dog-nose", { color: cat ? 0xd99a9a : 0x241b19, roughness: .45 });
+      const root = new T.Group();
+      const body = new T.Group();
+      root.name = breed?.name ?? "Gato";
+      root.add(body);
+      const sph = g("sph", () => new T.Sphere(.5, 14, 10));
+      const cyl = g("cyl", () => new T.Cylinder(.42, .5, 1, 9));
+      const cone = g("cone", () => new T.Cone(.5, 1, 8));
+      const detail = [];
+      const coat = g("fur-tuft", () => window.MTAPeople?.furTuft(T.Sphere) ?? sph);
+      const add = (parent, geo, material, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) => {
+        const mesh = new T.Mesh(geo, material);
+        mesh.position.set(x, y, z);
+        mesh.scale.set(sx, sy, sz);
+        mesh.rotation.set(rx, ry, rz);
+        mesh.castShadow = true;
+        parent.add(mesh);
+        return mesh;
+      };
+      const k = cat ? .52 : breed.width;
+      const H = cat ? .25 : breed.shoulder, len = cat ? .27 : breed.length;
+      const chest = cat ? .33 * k : Math.min(.34 * k, H * .91);
+      const neck = cat ? .26 * k : H * .47;
       body.position.y = H;
-      // tronco: peito fundo, cintura fina e quadril
-      add(body, sph, mMain, 0, .01, len * .32, .27 * k, .33 * k, .36 * k);
-      add(body, sph, mMain, 0, .02, 0, .23 * k, .25 * k, .62 * k);
-      add(body, sph, mMain, 0, .03, -len * .34, .25 * k, .26 * k, .3 * k);
-      add(body, sph, mLight, 0, -.08 * k, len * .25, .2 * k, .2 * k, .3 * k);
-      add(body, sph, mLight, 0, -.06 * k, -.02, .15 * k, .12 * k, .4 * k);
-      // pescoço
-      add(body, cyl, mMain, 0, .13 * k, len * .52, .14 * k, .26 * k, .15 * k, -.85);
-      const head = new T.Group(); head.position.set(0, cat ? .14 : .25, len * (cat ? .66 : .7)); body.add(head);
+      add(body, sph, mMain, 0, .01, len * .28, .27 * k, chest, len * .69);
+      add(body, sph, breed?.saddle ? mAccent : mMain, 0, .035, -len * .1, .235 * k, chest * .82, len * 1.13);
+      add(body, sph, mMain, 0, .02, -len * .38, .245 * k, chest * .81, len * .57);
+      add(body, sph, mLight, 0, -chest * .24, len * .29, .205 * k, chest * .65, len * .65);
+      add(body, sph, mMain, 0, neck * .45, len * .52, .20 * k, neck * 1.35, .20 * k, -.7);
+      const head = new T.Group();
+      head.position.set(0, neck * .96, len * .68);
+      body.add(head);
+      if (breed?.groom === "ruff") {
+        add(body, coat, mMain, 0, .038, -.015, .226, .226, .34, Math.PI / 2);
+        add(body, coat, mLight, 0, .094, len * .48, .235, .253, .212, -.40);
+        for (const side of [-1, 1]) {
+          add(body, coat, mMain, side * .083, .04, .115, .115, .245, .188, -.32, 0, -side * .19);
+          add(head, coat, mLight, side * .062, -.006, .012, .100, .129, .127, -.21, 0, side * .22);
+        }
+      } else if (breed?.groom === "silky") {
+        add(body, coat, mMain, 0, -.014, -.03, .192, .165, .38, Math.PI / 2);
+        for (const side of [-1, 1]) {
+          for (let i = 0; i < 4; i++) {
+            add(body, coat, i % 2 ? mMain : mLight, side * (.067 + i % 2 * .006), -.046,
+              -.149 + i * .098, .084, .186 - i * .011, .127, -.14, 0, side * .17);
+          }
+          add(head, coat, mLight, side * .068, -.032, .083, .099, .166, .123, -.12, 0, side * .20);
+        }
+      }
       if (cat) {
         add(head, sph, mMain, 0, 0, 0, .105, .095, .1);
         add(head, sph, mMain, 0, -.012, .035, .085, .06, .06);
@@ -1002,44 +1039,60 @@ window.MTAVida = (() => {
           add(head, sph, mDark, sd * .026, .012, .049, .006, .013, .005);
         }
       } else {
-        add(head, sph, mMain, 0, 0, 0, .19, .17, .2);
-        // focinho afunilado
-        add(head, cyl, mMain, 0, -.045, .13, .11, .17, .1, Math.PI / 2);
-        add(head, cyl, mLight, 0, -.075, .13, .085, .15, .06, Math.PI / 2);
-        add(head, sph, mNose, 0, -.03, .225, .05, .038, .035);
-        add(head, sph, mDark, 0, -.09, .16, .06, .012, .08); // boca
-        const ears = Math.random();
-        for (const sd of [-1, 1]) {
-          if (ears < .45) add(head, sph, mMain, sd * .085, .03, -.02, .035, .13, .085, .1, 0, sd * .5);            // orelhas caídas
-          else if (ears < .8) add(head, cone, mMain, sd * .06, .1, -.02, .075, .13, .03, -.15, 0, sd * -.25);       // em pé
-          else add(head, cone, mMain, sd * .07, .08, .0, .07, .1, .03, .7, 0, sd * -.5);                           // semi-dobradas
-          add(head, sph, mDark, sd * .055, .03, .085, .028, .026, .018);
-          add(head, sph, mLight, sd * .055, .055, .08, .03, .012, .02); // sobrancelha clara
+        head.scale.setScalar(breed.head);
+        const muzzle = breed.muzzle;
+        const mask = breed.ears === "point" && breed.saddle ? mAccent : mMain;
+        const iris = mat("dog-iris", { color: 0x65432a, roughness: .28 });
+        add(head, sph, mMain, 0, .014, 0, .189, .177, .201);
+        add(head, sph, mask, 0, -.031, .104 * muzzle, .114, .102, .21 * muzzle);
+        add(head, sph, mLight, 0, -.077, .117 * muzzle, .092, .035, .157 * muzzle);
+        add(head, sph, mNose, 0, -.019, .208 * muzzle, .062, .039, .023);
+        for (const side of [-1, 1]) {
+          if (breed.ears === "point") {
+            add(head, cone, mAccent, side * .067, .122, -.036, .081, .136, .039, -.11, 0, side * -.24);
+            detail.push(add(head, cone, mLight, side * .067, .118, -.019, .047, .091, .012, -.11, 0, side * -.24));
+          } else {
+            const silky = breed.groom === "silky";
+            const earLength = silky ? .208 : breed.ears === "long" ? .185 : breed.ears === "drop" ? .137 : .091;
+            add(head, silky ? coat : sph, silky ? mMain : mAccent, side * .09, .063 - earLength * .35, -.006, silky ? .080 : .05, earLength, .085, .14, 0, -side * .16);
+          }
+          add(head, sph, mDark, side * .058, .033, .078, .028, .023, .020, 0, side * .34);
+          detail.push(add(head, sph, iris, side * .059, .033, .087, .017, .015, .007));
+          detail.push(add(head, sph, mDark, side * .059, .033, .090, .008, .011, .004));
+          detail.push(add(head, sph, mAccent, side * .046, -.065, .132 * muzzle, .01, .012, .067 * muzzle, -.1, -side * .14));
         }
       }
-      // pernas: coxa, canela e pata, com cotovelo e jarrete
+
       const legs = [];
       for (const [lx, lz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
         const hip = new T.Group();
         const front = lz > 0;
-        hip.position.set(lx * .085 * k, -.03 * k, lz * len * .36);
+        hip.position.set(lx * .087 * k, -.029 * k, lz * len * .38);
         body.add(hip);
-        if (!front) add(hip, sph, mMain, 0, -.02, 0, .12 * k, .2 * k, .17 * k); // coxa traseira
-        add(hip, cyl, mMain, 0, -H * .3, front ? 0 : -.02 * k, .08 * k, H * .55, .085 * k, front ? 0 : .18);
-        add(hip, cyl, front ? mLight : mMain, 0, -H * .74, front ? .01 : -.03 * k, .055 * k, H * .48, .055 * k, front ? 0 : -.12);
-        add(hip, sph, mLight, 0, -H + .02 * k, .025 * k, .07 * k, .04 * k, .1 * k);
+        if (!front) add(hip, sph, mMain, 0, -.05 * k, 0, .122 * k, Math.min(H * .55, .21 * k), .18 * k, -.35);
+        add(hip, cyl, mMain, 0, -H * .28, front ? 0 : .018 * k, .077 * k, H * .52, .081 * k, front ? 0 : -.16);
+        add(hip, cyl, cat || breed?.whiteTip ? mLight : mMain, 0, -H * .70, front ? .009 : -.015 * k, .052 * k, H * .49, .055 * k, front ? 0 : .14);
+        add(hip, sph, cat || breed?.whiteTip ? mLight : mMain, 0, -H + .045 * k, .029 * k, .069 * k, .065 * k, .112 * k);
         legs.push({ hip, lz, lx });
       }
-      // rabo em dois segmentos: o do vira-lata curva para cima, o do gato fica alto
-      const tail = new T.Group(); tail.position.set(0, .07 * k, -len * .52); body.add(tail);
-      const t1 = cat ? .17 : .17;
-      add(tail, cyl, mMain, 0, t1 / 2, 0, .05 * k + .01, t1, .05 * k + .01);
-      const tip = new T.Group(); tip.position.y = t1; tail.add(tip);
-      add(tip, cyl, cat ? mMain : mLight, 0, t1 / 2, 0, .04 * k + .008, t1, .04 * k + .008);
-      tip.rotation.x = cat ? .5 : -.7;
-      tail.rotation.x = cat ? -.25 : -.75;
+      const tail = new T.Group();
+      tail.position.set(0, .072 * k, -len * .55);
+      body.add(tail);
+      const segment = cat ? .17 : breed.tail * .50;
+      add(tail, cyl, mMain, 0, segment / 2, 0, .051 * k + .009, segment, .054 * k + .009);
+      const tip = new T.Group();
+      tip.position.y = segment;
+      tail.add(tip);
+      if (breed?.groom) {
+        const fluffy = breed.groom === "ruff";
+        add(tip, coat, mLight, 0, segment * .24, 0, fluffy ? .118 : .074, segment * 1.59, fluffy ? .124 : .068);
+        add(tip, coat, mMain, 0, segment * .72, -.025, fluffy ? .101 : .048, segment, fluffy ? .100 : .065, -.50);
+      } else add(tip, cyl, breed?.whiteTip ? mLight : mMain, 0, segment * .46, 0, .037 * k + .006, segment, .039 * k + .006);
+      tip.rotation.x = cat ? .5 : breed.groom ? 1.58 : .41;
+      tail.rotation.x = cat ? -.25 : breed.groom ? -.19 : breed.whiteTip ? -.36 : -1.85;
       root.scale.setScalar(s);
-      return { root, body, head, legs, tail, cat, H: H * s };
+      if (breed) root.userData.breed = breed.name;
+      return { root, body, head, legs, tail, cat, detail, addedDetail: true, visualProfile: detailedBreeds[breed?.name], H: H * s };
     }
     function spawnPoint() {
       const edges = D.EDGES.filter(e => e.walk && e.len > 15);
@@ -1051,8 +1104,10 @@ window.MTAVida = (() => {
         const d2 = dist2(x, z, P().x, P().z);
         if (d2 < 30 * 30 || d2 > 130 * 130) continue;
         if (inView(x, ground(x, z) + .3, z) && d2 < 70 * 70) continue;
-        if (sea(x, z) < .1) continue;
-        return { x, z, e };
+        const terrain = sea(x, z);
+        const y = ground(x, z, terrain + 1.5);
+        if (terrain < .1 || D.col.pointBlocked(x, z, y + .34)) continue;
+        return { x, z, y, e };
       }
       return null;
     }
@@ -1060,7 +1115,7 @@ window.MTAVida = (() => {
       const sp = spawnPoint(); if (!sp) return;
       const kind = Math.random() < .55 ? "cat" : "dog";
       const a = build(kind);
-      const p = { ...a, kind, x: sp.x, z: sp.z, y: ground(sp.x, sp.z), yaw: rnd(TAU), state: "idle", t: 0, wt: rnd(1, 4), speed: 0, phase: 0, hx: sp.x, hz: sp.z };
+      const p = { ...a, kind, x: sp.x, z: sp.z, y: sp.y, yaw: rnd(TAU), state: "idle", t: 0, wt: rnd(1, 4), speed: 0, phase: 0, hx: sp.x, hz: sp.z };
       a.root.position.set(p.x, p.y, p.z);
       scene.add(a.root);
       list.push(p);
@@ -1077,12 +1132,35 @@ window.MTAVida = (() => {
       spawnT -= dt;
       if (spawnT <= 0) { spawnT = .6; if (list.length < want) spawn(); }
       const px = P().x, pz = P().z;
+      let detailBudget = D.quality === "baixa" ? 1 : D.quality === "media" ? 2 : 4;
       for (let i = list.length - 1; i >= 0; i--) {
         const p = list[i];
         const d2 = dist2(p.x, p.z, px, pz);
-        if (d2 > 170 * 170 || list.length > want + 2 && d2 > 60 * 60) { scene.remove(p.root); list.splice(i, 1); continue; }
+        if (d2 > 170 * 170 || list.length > want + 2 && d2 > 60 * 60) {
+          p.visual?.dispose();
+          scene.remove(p.root); list.splice(i, 1); continue;
+        }
         if (d2 > 110 * 110) { p.root.visible = false; continue; }
         p.root.visible = true;
+        const showDetail = d2 < 23 * 23;
+        if (showDetail && p.visualProfile && !p.visualTask && window.MTAActors) {
+          p.visualTask = window.MTAActors.animalVisual(p.visualProfile).then(visual => {
+            if (!visual) return;
+            if (!list.includes(p)) { visual.dispose(); return; }
+            p.visual = visual;
+            visual.root.visible = false;
+            p.root.add(visual.root);
+          }).catch(error => console.warn("Cão texturizado:", p.visualProfile, error.message));
+        }
+        const showTextured = !!p.visual && showDetail && detailBudget > 0;
+        p.body.visible = !showTextured;
+        if (p.visual) p.visual.root.visible = showTextured;
+        if (showTextured) detailBudget--;
+        if (showDetail !== p.addedDetail) {
+          p.addedDetail = showDetail;
+          for (const mesh of p.detail) mesh.visible = showDetail;
+          p.body.traverse(node => { if (node.isMesh) node.castShadow = showDetail; });
+        }
         p.t += dt; p.wt -= dt;
         const scared = d2 < (p.cat ? 6 * 6 : 3.5 * 3.5) || (D.player.mode === "car" && d2 < 12 * 12 && Math.abs(D.player.car?.speed || 0) > 3);
         if (scared && p.state !== "flee") { p.state = "flee"; p.wt = rnd(2, 3.5); p.yaw = Math.atan2(p.x - px, p.z - pz) + rnd(-.5, .5); if (!p.cat && Math.random() < .5) say({ x: p.x, y: p.y + 1, z: p.z }, "Au! Au!", 1.2); else if (p.cat && Math.random() < .3) say({ x: p.x, y: p.y + .6, z: p.z }, "Miau!", 1); }
@@ -1116,6 +1194,7 @@ window.MTAVida = (() => {
         p.head.rotation.x = p.state === "sniff" ? .55 + Math.sin(p.t * 7) * .08 : sitK ? .45 : Math.sin(p.t * 1.7) * .05;
         p.head.rotation.y = Math.sin(p.t * .7 + p.x) * (p.state === "idle" ? .5 : .12);
         p.tail.rotation.z = Math.sin(p.t * (p.cat ? 2.2 : 11)) * (p.cat ? .35 : .55 + (p.state === "idle" ? .25 : 0));
+        if (showTextured) p.visual.update(dt, p.speed, p.state);
         if (p.state === "flee" && p.wt < .1) p.state = "idle";
       }
     }
@@ -1612,6 +1691,72 @@ window.MTAVida = (() => {
   /* =====================================================================
      9. Governador de quadro: densidade e resolução reagem ao FPS
      ===================================================================== */
+  function Wildlife() {
+    const spots = [
+      { key: "fauna-cavalo", name: "Cavalo · Ribeirão da Ilha", x: 412, z: 1118, period: 34, walk: 12, radius: 6.1, orient: .8, rest: "graze" },
+      { key: "fauna-tigre", name: "Tigre · reserva fictícia do Campeche", x: 825, z: 877, period: 33, walk: 16, radius: 7.0, orient: 2.1, rest: "sit" },
+    ];
+    for (const [x, z, yaw] of [[99, 94, -.25], [688, -1390, Math.PI], [891, 852, Math.PI],
+      [602, 30, Math.PI], [-509, 28, -Math.PI / 2]]) {
+      W.locals?.add({ x, z, yaw, kind: "policial", pose: "idle", r: 8 });
+    }
+    function update(dt) {
+      for (const spot of spots) {
+        const distance = dist2(spot.x, spot.z, P().x, P().z);
+        if (distance > 180 * 180) {
+          if (spot.visual) spot.visual.root.visible = false;
+          if (spot.fence) spot.fence.visible = false;
+          continue;
+        }
+        if (!spot.visual && !spot.task && window.MTAActors) {
+          spot.task = window.MTAActors.animalVisual(spot.key).then(visual => {
+            if (!visual) return;
+            spot.visual = visual;
+            visual.root.name = spot.name;
+            visual.root.visible = false;
+            scene.add(visual.root);
+            if (spot.key === "fauna-tigre") {
+              const fence = Merger(), wood = lin(0x735744), metal = lin(0x58666a);
+              for (const [dx, dz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+                for (let offset = -9; offset < 10; offset += 3) {
+                  const x = spot.x + dx * 9 + dz * offset;
+                  const z = spot.z + dz * 9 + dx * offset;
+                  const h = ground(x, z, sea(x, z) + 1.7);
+                  fence.box(x, h + .78, z, .17, 1.56, .17, wood);
+                  if (offset < 9) for (const height of [.52,1.12]) fence.box(x + dz * 1.5, h + height, z + dx * 1.5, dz ? 3 : .065, .077, dx ? 3 : .065, metal);
+                }
+              }
+              const outline = new T.Mesh(fence.build(), vcMat("vc-reserva", { roughness: .88 }));
+              outline.name = "Reserva fictícia do Campeche";
+              outline.receiveShadow = true;
+              scene.add(outline);
+              spot.fence = outline;
+            }
+          }).catch(error => console.warn("Fauna:", spot.key, error.message));
+        }
+        if (!spot.visual) continue;
+        const { root } = spot.visual;
+        root.visible = distance < 130 * 130;
+        if (spot.fence) spot.fence.visible = root.visible;
+        if (!root.visible) continue;
+        spot.clock = ((spot.clock ?? 0) + dt) % spot.period;
+        if (spot.clock < spot.walk) spot.angle = ((spot.angle ?? spot.orient) + dt * .18) % TAU;
+        const angle = spot.angle ?? spot.orient;
+        const px = spot.x + Math.cos(angle) * spot.radius, pz = spot.z + Math.sin(angle) * spot.radius;
+        const py = ground(px, pz, sea(px, pz) + 1.6);
+        const open = !D.col.pointBlocked(px, pz, py + .48);
+        const walking = open && spot.clock < spot.walk;
+        if (open || !root.userData.placed) {
+          root.position.set(open ? px : spot.x, open ? py : ground(spot.x, spot.z, sea(spot.x, spot.z) + 1.6), open ? pz : spot.z);
+          root.rotation.y = -angle;
+          root.userData.placed = true;
+        }
+        spot.visual.update(dt, walking ? spot.radius * .18 : 0, walking ? "walk" : spot.rest);
+      }
+    }
+    return { name: "cavalo-e-tigre", update, spots };
+  }
+
   function Governor() {
     let slow = 0, fast = 0;
     const base = D.traffic.lodK || 1;
@@ -1640,7 +1785,7 @@ window.MTAVida = (() => {
   function init() {
     D = window.__mtaDebug; W = D.world; T = D.T3; scene = D.scene;
     B = BUDGET[D.quality] || BUDGET.media;
-    const make = [["destruction", Destruction], ["glass", GlassSystem], ["emergency", EmergencySystem], ["birds", Birds], ["pets", Pets], ["sea", SeaLife], ["street", Street], ["gangs", Gangs], ["platoon", Platoon], ["governor", Governor]];
+    const make = [["destruction", Destruction], ["glass", GlassSystem], ["emergency", EmergencySystem], ["birds", Birds], ["pets", Pets], ["sea", SeaLife], ["street", Street], ["gangs", Gangs], ["platoon", Platoon], ["wildlife", Wildlife], ["governor", Governor]];
     for (const [key, fn] of make) {
       try { const s = fn(); s.key = key; Vida[key] = s; systems.push(s); }
       catch (e) { console.warn("Vida: sistema indisponível", key, e); failures.add(key + ": " + e.message); }
