@@ -87,6 +87,135 @@ window.MTASurfaces = (() => {
     geometry.setAttribute("uv1", new Attribute(coordinates, 2));
   }
 
+  function clipAcross(points, limit, direction) {
+    if (!points.length) return points;
+    const clipped = [];
+    let previous = points.at(-1);
+    for (const point of points) {
+      const inside = direction * (point[1] - limit) >= 0;
+      const wasInside = direction * (previous[1] - limit) >= 0;
+      if (inside !== wasInside) {
+        const mix = (limit - previous[1]) / (point[1] - previous[1]);
+        clipped.push([previous[0] + mix * (point[0] - previous[0]), limit]);
+      }
+      if (inside) clipped.push(point);
+      previous = point;
+    }
+    return clipped;
+  }
+
+  function roadPoint(edge, along, across) {
+    return [edge.a.x + edge.dx * along - edge.dz * across,
+      edge.a.z + edge.dz * along + edge.dx * across];
+  }
+
+  function streetLayout(edges, junctionSize) {
+    const cells = new Map(), cellSize = 40;
+    const junctions = new Set(), medians = new Map();
+    function visitBounds(points, margin, visit) {
+      const xs = points.map(point => point[0]), zs = points.map(point => point[1]);
+      const minX = Math.floor((Math.min(...xs) - margin) / cellSize);
+      const minZ = Math.floor((Math.min(...zs) - margin) / cellSize);
+      const maxX = Math.floor((Math.max(...xs) + margin) / cellSize);
+      const maxZ = Math.floor((Math.max(...zs) + margin) / cellSize);
+      for (let x = minX; x <= maxX; x++) for (let z = minZ; z <= maxZ; z++) visit(x + "," + z);
+    }
+    function index(footprint) {
+      visitBounds(footprint.points, 0, cell => {
+        if (!cells.has(cell)) cells.set(cell, []);
+        cells.get(cell).push(footprint);
+      });
+    }
+    function nearby(points, margin) {
+      const found = new Set();
+      visitBounds(points, margin, cell => {
+        for (const footprint of cells.get(cell) ?? []) found.add(footprint);
+      });
+      return found;
+    }
+    const local = (edge, x, z) => {
+      const dx = x - edge.a.x, dz = z - edge.a.z;
+      return [dx * edge.dx + dz * edge.dz, dz * edge.dx - dx * edge.dz];
+    };
+    for (const edge of edges) {
+      junctions.add(edge.a);
+      junctions.add(edge.b);
+      const half = edge.w / 2;
+      const points = [roadPoint(edge, 0, -half), roadPoint(edge, 0, half),
+        roadPoint(edge, edge.len, half), roadPoint(edge, edge.len, -half)];
+      index({ edge, points, contains(x, z, margin) {
+        const [along, across] = local(edge, x, z);
+        return along >= -margin && along <= edge.len + margin && Math.abs(across) <= half + margin;
+      } });
+    }
+    for (const junction of junctions) {
+      if (junction.edges.length < 2) continue;
+      const radius = junctionSize(junction) + .8;
+      const points = Array.from({ length: 22 }, (_, i) => {
+        const angle = i / 22 * 2 * Math.PI;
+        return [junction.x + Math.cos(angle) * radius, junction.z + Math.sin(angle) * radius];
+      });
+      index({ junction, points, contains(x, z, margin) {
+        return Math.hypot(x - junction.x, z - junction.z) <= radius + margin;
+      } });
+    }
+
+    function sections(edge, left, right, start, end) {
+      if (end - start <= .5) return [];
+      const low = Math.min(left, right), high = Math.max(left, right), gap = .15;
+      const corners = [roadPoint(edge, start, low), roadPoint(edge, start, high),
+        roadPoint(edge, end, low), roadPoint(edge, end, high)];
+      const blocked = [];
+      for (const footprint of nearby(corners, gap)) {
+        if (footprint.edge === edge) continue;
+        const connected = footprint.junction === edge.a || footprint.junction === edge.b
+          || (footprint.edge && [edge.a, edge.b].some(node => node === footprint.edge.a || node === footprint.edge.b));
+        const sameDeck = footprint.edge ? !!footprint.edge.bridge === !!edge.bridge
+          : footprint.junction.edges.some(road => !!road.bridge === !!edge.bridge);
+        const projected = footprint.points.map(([x, z]) => local(edge, x, z));
+        const overlap = clipAcross(clipAcross(projected, low + .04, 1), high - .04, -1);
+        if (!overlap.length) continue;
+        if (!connected && !sameDeck) {
+          const bridge = edge.bridge ? edge : footprint.edge;
+          if (!bridge) continue;
+          const approach = bridge.w / 2 + 6;
+          const joinsRoad = overlap.some(([along, across]) => {
+            const position = local(bridge, ...roadPoint(edge, along, across))[0];
+            return position <= approach || position >= bridge.len - approach;
+          });
+          if (!joinsRoad) continue;
+        }
+        const along = overlap.map(point => point[0]);
+        const from = Math.max(start, Math.min(...along) - gap);
+        const to = Math.min(end, Math.max(...along) + gap);
+        if (to > from) blocked.push([from, to]);
+      }
+      blocked.sort((a, b) => a[0] - b[0]);
+      const result = [];
+      let cursor = start;
+      for (const [from, to] of blocked) {
+        if (from - cursor > .5) result.push([cursor, from]);
+        cursor = Math.max(cursor, to);
+      }
+      if (end - cursor > .5) result.push([cursor, end]);
+      return result;
+    }
+
+    function clear(x, z, margin, medianEdge) {
+      if (medianEdge) {
+        const [along] = local(medianEdge, x, z);
+        if (!medians.get(medianEdge)?.some(([from, to]) => along - margin >= from && along + margin <= to)) return false;
+      }
+      for (const footprint of nearby([[x, z]], margin)) {
+        if (medianEdge && footprint.edge === medianEdge) continue;
+        if (footprint.contains(x, z, margin)) return false;
+      }
+      return true;
+    }
+
+    return { sections, clear, setMedian: (edge, ranges) => medians.set(edge, ranges) };
+  }
+
   function addCrosswalks(edges, builder, groundAt, junctionSize, paint) {
     for (const edge of edges) {
       if (!edge.urban || !edge.walk || edge.calcadao || edge.median || edge.bridge || edge.len < 29) continue;
@@ -144,5 +273,5 @@ window.MTASurfaces = (() => {
     return Math.sqrt(7.2*distance);
   }
 
-  return Object.freeze({ load, paintRoad, terrain, textures, addDetailUV, addCrosswalks, crossingIsClear, crossingSpeedLimit });
+  return Object.freeze({ load, paintRoad, terrain, textures, addDetailUV, streetLayout, addCrosswalks, crossingIsClear, crossingSpeedLimit });
 })();
