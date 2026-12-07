@@ -91,7 +91,7 @@ window.MTAHeroes = (() => {
   }
 
   function beginCabinEntry(driver, car, seat) {
-    const cabin=car.special.detailed;
+    const cabin=car.special.detailed??car.special.approved?.control;
     driver.cabinEntry=null;
     if(!cabin?.door || driver.enter?.car!==car) {
       cabin?.finishDoor(false);
@@ -100,7 +100,7 @@ window.MTAHeroes = (() => {
     car.chassis.updateWorldMatrix(true,false);
     const from=car.chassis.worldToLocal(driver.pos.clone());
     const to=from.clone().set(seat.x,seat.y-.78*seat.s,seat.z);
-    driver.cabinEntry={ car,from,to,time:0 };
+    driver.cabinEntry={ car,from,to,cabin,time:0 };
   }
 
   function advanceCabinEntry(driver, car, delta) {
@@ -115,7 +115,7 @@ window.MTAHeroes = (() => {
     root.rotation.set(.13*Math.sin(Math.PI*progress),-.34*(1-move)*Math.sign(entry.from.x),0);
     if(progress>=1) {
       driver.cabinEntry=null;
-      car.special.detailed.finishDoor(false);
+      entry.cabin.finishDoor(false);
     }
     return progress>=.79;
   }

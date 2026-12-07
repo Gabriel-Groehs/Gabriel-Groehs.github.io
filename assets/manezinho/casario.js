@@ -88,13 +88,6 @@ window.MTABuildingFinishes = (() => {
   let placed = 0;
 
   const az = (x, z) => x > 180 && z > 780 || x < -760 && z > 640 || x > -140 && x < 140 && z < -1250;
-  const PAL = {
-    acor: [0xf1d36b, 0x8fb7d6, 0xf3b5a0, 0xa9cf9a, 0xf6f1e4, 0xe9a25b, 0xd6e3ee, 0xf0c3c8, 0x7fa7c9, 0xf2e2a8],
-    casa: [0xf2e7d4, 0xe8d2b4, 0xf4dccb, 0xdedad2, 0xf6efe2, 0xcfd9c8, 0xe9c9a3, 0xd9cbbb, 0xf1f1ec, 0xc9d6df],
-    roof: [0xb4553a, 0xa84a33, 0xc0663f, 0x9b4430],
-    roofGray: [0x8e9094, 0x6f7276, 0xa1a29f],
-    trim: 0xf8f6ef, shutter: [0x2e6b4a, 0x2a5a86, 0x7a3b2a, 0x3f7f86, 0x6b4a2a], door: [0x5a3a24, 0x704a2c, 0x2e5c46, 0x2d4f7c],
-  };
   const C = hex => lin(hex);
 
   function segDist(px, pz, e) {
@@ -130,75 +123,23 @@ window.MTABuildingFinishes = (() => {
     return chunks.get(k);
   }
 
-  // casa em coordenadas locais (frente para +z), transformada para o mundo
-  function house(M, accents, cx, cy, cz, ry, w, d, floors, style) {
+  function house(M, cx, cy, cz, ry, w, d, floors) {
     const c = Math.cos(ry), s = Math.sin(ry);
-    const P = (x, y, z) => [cx + x * c + z * s, cy + y, cz - x * s + z * c];
-    const box = (x, y, z, sx, sy, sz, col) => { const p = P(x, y, z); M.box(p[0], p[1], p[2], sx, sy, sz, col, ry); };
-    const acor = style === "acor";
-    const fh = acor ? 3.2 : 2.85;
-    const H = floors * fh;
-    const wall = C(pick(acor ? PAL.acor : PAL.casa));
-    const trim = C(PAL.trim);
-    // paredes sobre embasamento
-    box(0, -.6 + (H + .6) / 2, 0, w, H + .6, d, wall);
-    box(0, .18, d / 2 + .02, w + .04, .36, .05, C(acor ? 0x8c8a84 : 0xb9b2a6));
-    if (acor) {
-      for (const sx of [-1, 1]) box(sx * (w / 2 - .12), H / 2, d / 2 + .03, .26, H, .06, trim);   // cunhais
-      box(0, H - .1, d / 2 + .06, w + .2, .26, .14, trim);                                         // cimalha
-    }
-    // janelas e porta na fachada
-    const shutter = C(pick(PAL.shutter)), glass = C(0x2b3540), door = C(pick(PAL.door));
-    const nWin = Math.max(1, Math.floor((w - 1.6) / (acor ? 2.1 : 2.6)));
-    for (let f = 0; f < floors; f++) {
-      const y = f * fh + (acor ? 1.75 : 1.55);
-      for (let i = 0; i < nWin; i++) {
-        const x = -w / 2 + (i + .5) * w / nWin;
-        if (f === 0 && i === Math.floor(nWin / 2)) {
-          box(x, (acor ? 1.25 : 1.1), d / 2 + .04, acor ? 1.1 : 1, acor ? 2.5 : 2.2, .06, door);
-          box(x, (acor ? 2.62 : 2.32), d / 2 + .05, (acor ? 1.1 : 1) + .2, .14, .07, trim);
-          continue;
-        }
-        const ww = acor ? .95 : 1.25, wh = acor ? 1.45 : 1.15;
-        box(x, y, d / 2 + .035, ww, wh, .05, glass);
-        box(x, y, d / 2 + .07, .042, wh, .026, trim);
-        if (acor) box(x, y + wh * .16, d / 2 + .069, ww, .037, .025, trim);
-        box(x, y + wh / 2 + .07, d / 2 + .05, ww + .22, .12, .08, trim);
-        box(x, y - wh / 2 - .06, d / 2 + .06, ww + .26, .1, .12, trim);
-        if (acor) for (const sx of [-1, 1]) box(x + sx * (ww / 2 + .22), y, d / 2 + .05, .42, wh, .04, shutter);
-      }
-      if (!acor && f === 0) { box(w / 2 - .5, 1.5, 0, .05, 1.1, 1.2, glass); box(-w / 2 + .5, 1.5, -d / 4, .05, 1.1, 1.2, glass); }
-    }
-    // telhado de duas águas (cumeeira paralela à rua) com beiral
-    const roof = C(acor || Math.random() < .8 ? pick(PAL.roof) : pick(PAL.roofGray));
-    const rh = acor ? 1.9 : 1.6, ov = acor ? .45 : .55, hw = w / 2 + ov * .5, hd = d / 2 + ov;
-    const r0 = P(-hw, H, -hd), r1 = P(hw, H, -hd), r2 = P(hw, H + rh, 0), r3 = P(-hw, H + rh, 0);
-    const r4 = P(-hw, H, hd), r5 = P(hw, H, hd);
-    M.quad(r0, r3, r2, r1, roof); M.quad(r4, r5, r2, r3, roof);
-    M.tri(P(-w / 2, H, -d / 2), P(-w / 2, H, d / 2), P(-w / 2, H + rh * .98, 0), wall);
-    M.tri(P(w / 2, H, d / 2), P(w / 2, H, -d / 2), P(w / 2, H + rh * .98, 0), wall);
-    if (acor) M.quad(P(-hw, H - .05, hd), P(hw, H - .05, hd), P(hw, H + .1, hd + .02), P(-hw, H + .1, hd + .02), trim);
-    if (accents) {
-      const gutter = C(acor ? 0x6f523d : 0x838477);
-      const [gx, gy, gz] = P(w / 2 - .29, H * .52, d / 2 + .085);
-      accents.box(gx, gy, gz, .079, H * .95, .079, gutter, ry);
-      if (!acor) {
-        const [px, py, pz] = P(-w / 2 + .48, .84, d / 2 + .088);
-        accents.box(px, py, pz, .28, .43, .13, C(0x727976), ry);
-      }
-    }
-    box(0, H + rh + .037, 0, hw * 2 + .04, .11, .17, roof);
-    for (const side of [-1, 1]) box(0, H - .055, side * hd, hw * 2, .12, .14, C(acor ? 0x765341 : 0x726b60));
+    const box = (x, y, z, sx, sy, sz, color) =>
+      M.box(cx + x*c + z*s, cy+y, cz - x*s + z*c, sx, sy, sz, C(color), ry);
+    const variant=Math.abs(Math.floor(cx*.7+cz*.31))%4;
+    window.MTAArchitecture.drawHouse(box,w,d,2.86,floors,variant);
   }
+
   function apartment(M, accents, cx, cy, cz, ry, w, d, floors) {
     const c = Math.cos(ry), s = Math.sin(ry);
     const P = (x, y, z) => [cx + x * c + z * s, cy + y, cz - x * s + z * c];
     const box = (x, y, z, sx, sy, sz, col) => { const p = P(x, y, z); M.box(p[0], p[1], p[2], sx, sy, sz, col, ry); };
     const H = floors * 2.9, trim = C(0xdedbd2), recess = C(0x3d4146);
     const [wall, accent, rail] = [
-      [0xded5c6, 0x9b604d, 0x363b3d],
-      [0xe0ded2, 0x899797, 0x374444],
-      [0xd3c7b5, 0x746957, 0x46403b],
+      [0xe9e8e4, 0x555c64, 0x363b3d],
+      [0xf0efea, 0x6c7378, 0x374444],
+      [0xe0e1df, 0x666361, 0x46403b],
     ][Math.floor(Math.abs(cx * 3 + cz * 5)) % 3].map(C);
     const glazing = [0x344955, 0x50646d, 0x76848a, 0x777768].map(C);
     box(0, -.6 + (H + .6) / 2, 0, w, H + .6, d, wall);
@@ -304,16 +245,20 @@ window.MTABuildingFinishes = (() => {
           }
           if (wet || gmax - gmin > 2.4) continue;
           const r = Math.hypot(w, d) / 2;
+          if (window.MTAHeritage?.reserved(cx, cz, r + setback, Boolean(window.MTAMainland)) ||
+              window.MTALocations?.trackReserved(cx, cz, r + setback) ||
+              window.MTAArchitecture?.reserved(cx, cz, r + setback)) continue;
           if (!clearOfRoads(cx, cz, Math.max(w, d) / 2 * .9)) continue;
           if (occupied(cx, cz, r * .9)) continue;
           if (!clearOfBuildings(cx, cz, w / 2, d / 2, gmin)) continue;
           const ch = chunkFor(cx, cz);
           const floors = tall ? 3 + Math.floor(rnd(2)) : acor ? (Math.random() < .3 ? 2 : 1) : (Math.random() < .35 ? 2 : 1);
           if (tall) apartment(ch.M, ch.accents, cx, gmin, cz, ry, w, d, floors);
-          else house(ch.M, ch.accents, cx, gmin, cz, ry, w, d, floors, acor ? "acor" : "casa");
+          else house(ch.M, cx, gmin, cz, ry, w, d, floors);
           if (!acor && !row) frontWall(ch.M, cx, gmin, cz, ry, w, setback, d);
           const key = occKey(cx, cz); if (!occ.has(key)) occ.set(key, []); occ.get(key).push([cx, cz, r]);
-          ch.collisions.push([cx, cz, w / 2, d / 2, -ry, gmin - 1, gmin + floors * 3.2 + 2]);
+          const top = tall ? floors * 2.9 + 2.21 : floors * 2.86 + .60;
+          ch.collisions.push([cx, cz, w / 2, d / 2, -ry, gmin - 1, gmin + top]);
           ch.n++; placed++;
         }
         s += advance || 8;

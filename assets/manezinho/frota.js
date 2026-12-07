@@ -62,27 +62,10 @@ window.MTAFleet = (() => {
     ["vinish_sport_sedan", "Sport Sedan", "garoupa", "audi", 4.81, 1.94, 1.45, 2.86, .345, 1640, 16.5, 64, "sportSedan"],
     ["vinish_supercar", "Mid-Engine Supercar", "espadarte", "ferrari", 4.46, 1.98, 1.16, 2.64, .343, 1470, 25, 86, "midSupercar", .22],
     ["camaro_z28", "Chevrolet Camaro Z/28 · pista", "tubarao", "camaro", 4.85, 1.94, 1.36, 2.85, .35, 1740, 22, 77, "muscle", .09],
-    ["camaro_zl1", "Chevrolet Camaro ZL1 · V8", "tubarao", "camaro", 4.81, 1.91, 1.34, 2.81, .355, 1770, 24, 82, "muscle", .24],
-    ["mustang_gt", "Ford Mustang GT · V8", "tubarao", "mustang", 4.79, 1.92, 1.39, 2.72, .348, 1760, 20, 71, "muscle"],
-    ["mustang_mach", "Ford Mustang Mach 1 · pista", "tubarao", "mustang", 4.78, 1.92, 1.38, 2.72, .35, 1790, 22, 74, "muscle", .10],
-    ["mustang_shelby", "Ford Mustang Shelby GT500 · V8", "tubarao", "mustang", 4.83, 1.94, 1.38, 2.72, .36, 1900, 24, 82, "muscle", .29],
     ["f150_raptor", "Ford F-150 Raptor · 4×4", "siri", "raptor", 5.91, 2.20, 2.03, 3.70, .444, 2680, 15, 47, "truck"],
-    ["f150_monster", "Ford F-150 Raptor R · off-road elevado", "siri", "raptor", 5.93, 2.24, 2.22, 3.70, .50, 2780, 18, 46, "truck"],
-    ["ranger_raptor", "Ford Ranger Raptor · 4×4", "siri", "ranger", 5.36, 2.03, 1.93, 3.27, .419, 2440, 14.5, 46, "truck"],
-    ["ranger_exped", "Ford Ranger Raptor · expedição", "siri", "ranger", 5.38, 2.06, 2.05, 3.27, .449, 2510, 14, 44, "truck"],
-    ["aventador", "Lamborghini Aventador SVJ · V12", "espadarte", "aventador", 4.94, 2.10, 1.14, 2.70, .359, 1590, 29, 91, "super", .23],
     ["huracan", "Lamborghini Huracán · V10", "espadarte", "huracan", 4.57, 1.93, 1.17, 2.62, .354, 1500, 27, 87, "super", .07],
     ["urus", "Lamborghini Urus SE · SUV", "marlim", "urus", 5.123, 2.022, 1.638, 3.003, .39, 2500, 21, 81, "super"],
-    ["ferrari", "Ferrari 488 · GT", "arraia", "ferrari", 4.57, 1.95, 1.21, 2.65, .356, 1475, 27, 88, "super"],
     ["ferrari_458", "Ferrari 458 · conversível", "espadarte", "ferrari_458", 4.527, 1.937, 1.213, 2.65, .35, 1485, 25, 87, "ferrari458"],
-    ["regera", "Koenigsegg Regera · híbrido V8", "espadarte", "regera", 4.56, 2.05, 1.11, 2.662, .349, 1590, 27, 96, "regera"],
-    ["porsche", "Porsche 911 GT3 · flat-six", "anchova", "porsche", 4.57, 1.85, 1.28, 2.46, .351, 1450, 25, 84, "gt3", .26],
-    ["porsche_cayman", "Porsche 718 Cayman · cupê", "anchova", "porsche_cayman", 4.38, 1.80, 1.295, 2.475, .335, 1410, 21.3, 77, "super"],
-    ["porsche_touring", "Porsche 911 Touring · flat-six", "anchova", "porsche", 4.57, 1.85, 1.28, 2.46, .348, 1440, 24.5, 83, "super"],
-    ["skyline", "Nissan Skyline GT-R · cupê", "moreia", "skyline", 4.60, 1.79, 1.36, 2.67, .334, 1560, 21, 70, "skyline", .25],
-    ["audi", "Audi RS 5 · cupê", "anchova", "audi", 4.72, 1.87, 1.37, 2.77, .353, 1740, 22, 74, "street"],
-    ["bmw", "BMW M4 · cupê", "anchova", "bmw", 4.79, 1.89, 1.39, 2.86, .353, 1750, 23, 76, "street"],
-    ["mercedes", "Mercedes-AMG GT · cupê", "anchova", "mercedes", 4.73, 1.98, 1.35, 2.70, .36, 1860, 24, 82, "street", .09],
   ];
 
   const moorings = [
@@ -111,6 +94,11 @@ window.MTAFleet = (() => {
     for (const key of ["tubarao", "marlim", "bernuncia", "taxi", "berbigao"]) {
       catalog[key].legacyPaint = true;
     }
+    catalog.formula_ilha = {
+      ...catalog.espadarte, name: "Fórmula da Ilha · monoposto", formula: true,
+      L:5.5, Wd:2.01, H:.95, wb:3.6, wr:.36, mass:800, accel:23, brake:28, top:80, steer:.53,
+      seat:{x:0,y:.44,z:.36,s:.65}, colors:[0x1d51a0], detailRange:18,
+    };
     catalog.viatura_classica = {
       ...catalog.viatura,
       name: "Viatura da Polícia da Ilha · clássica",
@@ -122,7 +110,6 @@ window.MTAFleet = (() => {
     Object.assign(catalog.ferrari_458, {
       seat: { x:.365, y:.265, z:-.055, s:.590 }, detailRange: 9, headlightGlow: .79,
     });
-    catalog.regera.seat = { x: .345, y: .295, z: -.074, s: .60 };
     Object.assign(catalog.mint_muscle, { mirrorWidth: 2.12, detailRange: 17 });
     Object.assign(catalog.muscle_coupe, { mirrorWidth: 2.11, detailRange: 17 });
     Object.assign(catalog.grand_tourer, { mirrorWidth: 2.08, detailRange: 17 });
@@ -192,19 +179,36 @@ window.MTAFleet = (() => {
       ...catalog.bernuncia, name: "Ambulância do SAMU 192", ambulance: true, tough: 2.2,
       colors: [0xf4f4f1],
     };
+    // The selected F-150 and supercars have already copied these base physics classes.
+    delete catalog.siri;
+    delete catalog.espadarte;
+    window.MTAExpansion?.register(catalog);
     return catalog;
   }
 
-  const preferredTraffic = [
-    "grand_tourer", "muscle_coupe", "mint_muscle", "ferrari_458", "cruze_ltz_2014",
-    "vinish_sport_sedan", "vinish_supercar",
-  ];
+  const preferredTraffic = {
+    grand_tourer: 60, muscle_coupe: 70, mint_muscle: 60, ferrari_458: 70,
+    cruze_ltz_2014: 60, vinish_sport_sedan: 60, vinish_supercar: 60,
+    ...Object.fromEntries((window.MTAExpansion?.featured??[]).map(key=>[key,60])),
+  };
+  const featuredPaint = {
+    grand_tourer: 0x6e2439, muscle_coupe: 0xe46624, mint_muscle: 0xb9bdc2,
+    ferrari_458: 0xad151c, cruze_ltz_2014: 0xf6f4f1,
+    vinish_sport_sedan: 0x858d97, vinish_supercar: 0xf3c329,
+  };
+
+  function choosePaint(key, palette, random) {
+    const featured = palette.indexOf(featuredPaint[key]);
+    if (featured < 0 || palette.length < 2) return palette[Math.floor(random * palette.length)];
+    const probability = .72;
+    if (random < probability) return palette[featured];
+    const other = Math.min(palette.length - 2, Math.floor((random - probability) / (1 - probability) * (palette.length - 1)));
+    return palette[other < featured ? other : other + 1];
+  }
   const secondaryTraffic = {
-    camaro_ss: 30, porsche: 10,
-    arraia: 15, cruze: 15, golfinho: 15, huracan: 20, aventador: 20, ferrari: 15,
-    robalo: 15, tubarao: 10, moreia: 10, mustang_shelby: 15, camaro_zl1: 10,
-    mustang_gt: 10, mustang_mach: 10, bernuncia: 5, berbigao: 5, garoupa: 5,
-    taxi: 5, skyline: 5, onibus: 5, marlim: 5, equinox: 5, viatura_classica: 5,
+    camaro_ss: 30, cruze: 15, golfinho: 15, huracan: 20,
+    robalo: 15, tubarao: 10, moreia: 10, bernuncia: 5, berbigao: 5, garoupa: 5,
+    taxi: 5, onibus: 5, marlim: 5, equinox: 5, viatura_classica: 5,
   };
 
   function normalizeTraffic(pool) {
@@ -214,18 +218,18 @@ window.MTAFleet = (() => {
 
   function traffic(regular, premium) {
     regular.push(["compass", 1.25], ["camaro_z28", .23], ["f150_raptor", .72],
-      ["f150_monster", .24], ["ranger_raptor", 1.15], ["ranger_exped", .43],
-      ["audi", .50], ["bmw", .53], ["mercedes", .23], ["urus", .22], ["harley", .55],
-      ["porsche_cayman", 1.8], ["porsche_touring", .9]);
-    premium.push(["f150_raptor", .45], ["ranger_raptor", .46], ["urus", .82],
-      ["audi", .85], ["bmw", .80], ["mercedes", .70], ["porsche_cayman", 4.4],
-      ["porsche_touring", 2.9], ["regera", 1.9]);
-    const favorites = preferredTraffic.map(key => [key, 60]);
+      ["urus", .22], ["harley", .55]);
+    premium.push(["f150_raptor", .45], ["urus", .82]);
+    for (const key of window.MTAExpansion?.publicRoad??[]) {
+      regular.push([key, .7]);
+      premium.push([key, .45]);
+    }
+    const favorites = Object.entries(preferredTraffic);
     return [regular, premium].map(pool => {
       const extras = pool.filter(([key]) =>
-        !preferredTraffic.includes(key) && !Object.hasOwn(secondaryTraffic, key));
+        !Object.hasOwn(preferredTraffic, key) && !Object.hasOwn(secondaryTraffic, key));
       const others = [...Object.entries(secondaryTraffic), ...normalizeTraffic(extras)];
-      // Cada favorito vale 60, e todos os demais dividem uma ocorrência.
+      // Todos os demais veículos dividem uma ocorrência.
       pool.splice(0, pool.length, ...favorites, ...normalizeTraffic(others));
       return [...favorites, ...normalizeTraffic(others.filter(([key]) => key !== "onibus"))];
     });
@@ -1469,33 +1473,27 @@ window.MTAFleet = (() => {
   }
 
   const parked = [
+    ...(window.MTAExpansion?.parked??[]),
     ["boeing_737", 142, 485, 0, 0xf7f5f0],
     ["jumbo_ilha", 235, 489, 0, 0xf7f5f0, 260],
-    ["porsche_cayman", 23.1, 99.6, 0, 0x275e75, 220],
-    ["regera", 23.1, 106.8, 0, 0x26786e, 240],
     ["mint_muscle", 23.1, 114, 0, 0xb9bdc2, 245],
     ["muscle_coupe", 23.1, 121.2, 0, 0xe46624, 250],
     ["grand_tourer", 23.1, 128.4, 0, 0x6e2439, 260],
+    ["ferrari_458", 23.1, 99.6, 0, 0xad151c, 260],
+    ["ferrari_458", 23.1, 106.8, 0, 0xad151c, 260],
     ["vinish_sport_sedan", 23.1, 135.6, 0, 0x858d97, 260],
     ["vinish_supercar", 23.1, 142.8, 0, 0xf3c329, 260],
-    ["porsche_touring", -546, 103.4, 0, 0x33384b, 220],
-    ["porsche", 605, -1400, Math.PI / 2, 0xd0a73c, 220],
-    ["porsche_cayman", 887, 61.2, 0, 0xbbd3df, 180],
     ["bicicleta_urbana", 24.4, 13, 0, 0x4b746d],
     ["patinete", 24.4, 22, Math.PI, 0x4e807b],
     ["patinete", -529, 26, 0, 0xe2973d],
     ["camaro_ss", 16.9, 31, Math.PI, 0xf8ae25],
-    ["mustang_gt", 23.1, 28, 0, 0x294c77],
-    ["ranger_raptor", 23.1, 38, 0, 0x5c6452],
     ["cruze", 23.1, 49, 0, 0x9c2931],
     ["cruze_ltz_2014", 23.1, 56.4, 0, 0xf6f4f1],
     ["cruze_ltz_2014", 170, 726, Math.PI / 2, 0xf6f4f1],
     ["cruze_ltz_2014", -546, 46.5, 0, 0xf6f4f1],
     ["cruze_ltz_2014", 638, -1400, 0, 0xf6f4f1],
     ["cruze_ltz_2014", 878, 37, 0, 0xf6f4f1],
-    ["aventador", 300, -1390, Math.PI / 2, 0x9aa238],
     ["urus", 380, -1343, -Math.PI / 2, 0x292b37],
-    ["f150_monster", -546, 53, 0, 0x454a51],
     ["ferrari_458", 174, 719, Math.PI / 2, 0xad151c],
     // Vagas adicionais perto dos pontos onde estes carros já aparecem.
     ["ferrari_458", 23.1, 63.6, 0, 0xad151c],
@@ -1551,7 +1549,9 @@ window.MTAFleet = (() => {
   for (const [key, palette] of [["cruze_ltz_2014", colors.ltz], ["ferrari_458", colors.ferrari458]]) {
     let index = 0;
     for (const spot of parked) {
-      if (spot[0] === key) spot[4] = palette[index++ % palette.length];
+      if (spot[0] !== key) continue;
+      spot[4] = index % 4 === 3 ? palette[1 + Math.floor(index / 4) % (palette.length - 1)] : featuredPaint[key];
+      index++;
     }
   }
 
@@ -1564,31 +1564,35 @@ window.MTAFleet = (() => {
     grand_tourer: "vinish-grand-tourer",
     vinish_sport_sedan: "vinish-sport-sedan",
     vinish_supercar: "vinish-supercar",
-    mustang_mach: "muscle-car",
     f150_raptor: "pickup-truck",
-    f150_monster: "pickup-truck",
-    ranger_raptor: "pickup-truck",
-    ranger_exped: "pickup-truck",
     huracan: "supercar",
     ferrari_458: "ferrari-458-italia",
     equinox: "suv",
     compass: "suv",
     urus: "suv",
     onibus: "city-bus",
-    baiacu: "rally-car",
     viatura: "police-car",
     garoupa: "family-sedan",
-    siri: "pickup-truck",
     camaro_z28: "muscle-car",
-    camaro_zl1: "muscle-car",
-    mustang_gt: "classic-coupe",
-    mustang_shelby: "muscle-car",
   };
   const originalShapeModels = new Set([
     "cruze-ltz-2014", "mint-modern-muscle", "vinish-muscle-coupe", "vinish-grand-tourer",
     "vinish-sport-sedan", "vinish-supercar",
   ]);
   const models = new Map();
+  const formulaWheels = ["wheel_FL","wheel_FR","wheel_RL","wheel_RR"];
+  let formulaLods=null;
+
+  async function loadFormula() {
+    const levels=await window.MTALocalModels?.load("formula-pista");
+    if(!levels?.every(model=>formulaWheels.every(wheel=>model.getObjectByName(wheel))))return false;
+    formulaLods=levels;
+    for(const model of levels)model.traverse(node=>{
+      if(!node.isMesh)return;
+      for(const material of Array.isArray(node.material)?node.material:[node.material])addReflection(material);
+    });
+    return true;
+  }
   const paints = new WeakMap();
   const reflective = new Set();
   let environment = null;
@@ -1741,6 +1745,7 @@ window.MTAFleet = (() => {
     const home = steering?.rotation.z ?? 0;
     let doorAmount = 0;
     let doorAnimation = 0;
+    let timeline = null;
     let grips = null;
     if (steering) {
       const span = new Box().setFromObject(steering);
@@ -1766,6 +1771,7 @@ window.MTAFleet = (() => {
     function setDoor(amount) {
       if (!door) return;
       doorAnimation++;
+      timeline = null;
       poseDoor(amount);
     }
     function finishDoor(openForExit) {
@@ -1776,20 +1782,26 @@ window.MTAFleet = (() => {
       const hold = openForExit ? .27 : 0;
       const from = doorAmount;
       const close = .30;
-      function frame(now) {
-        if (motion !== doorAnimation) return;
-        const elapsed = (now - started) / 1000;
+      function apply(elapsed) {
         const open = elapsed < opening
           ? from + (1 - from) * elapsed / opening
           : elapsed < opening + hold ? 1
           : Math.max(0, 1 - (elapsed - opening - hold) / close) * (openForExit ? 1 : from);
         poseDoor(open);
-        if (elapsed < opening + hold + close) requestAnimationFrame(frame);
+        return elapsed < opening + hold + close;
+      }
+      if(tools.simulatedDoor){
+        timeline={elapsed:0,apply};
+        return;
+      }
+      function frame(now) {
+        if (motion === doorAnimation && apply((now-started)/1000)) requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
     }
     return {
       grips, door, setDoor, finishDoor,
+      advanceDoor(dt){if(timeline&&!timeline.apply(timeline.elapsed+=dt))timeline=null;},
       steer(value) { if (steering) steering.rotation.z = home - value * 3.25; },
     };
   }
@@ -2070,7 +2082,57 @@ window.MTAFleet = (() => {
     return shell;
   }
 
+  const formulaPaints=new WeakMap();
+
+  function attachFormula(car, color, root, chassis, {Group,Box,Vector}) {
+    if(!formulaLods)return null;
+    const holder=new Group();
+    holder.name="carroceria-glb:tevy-formula";
+    const bodies=formulaLods.map(source=>source.clone(true));
+    const bounds=new Box().setFromObject(bodies[0]);
+    const size=bounds.getSize(new Vector()),center=bounds.getCenter(new Vector());
+    holder.scale.set(car.Wd/size.x,car.H/size.y,car.L/size.z);
+    holder.position.set(-center.x*holder.scale.x,-bounds.min.y*holder.scale.y,-center.z*holder.scale.z);
+    for(const body of bodies){
+      holder.add(body);
+      body.traverse(node=>{
+        if(!node.isMesh)return;
+        node.castShadow=true;node.receiveShadow=true;
+        const base=node.material;
+        if(color===0x1d51a0||!/^paint_primary(?:_body)?$/.test(base.name))return;
+        let palette=formulaPaints.get(base);
+        if(!palette)formulaPaints.set(base,palette=new Map());
+        if(!palette.has(color)){
+          const tinted=base.clone();tinted.color.setHex(color);
+          palette.set(color,tinted);
+        }
+        node.material=palette.get(color);
+      });
+    }
+    chassis.add(holder);
+    root.updateMatrixWorld(true);
+    const wheels=formulaWheels.map((name,index)=>{
+      const joint=new Group();
+      joint.rotation.order="YXZ";
+      joint.userData.front=index<2;
+      joint.position.copy(root.worldToLocal(bodies[0].getObjectByName(name).getWorldPosition(new Vector())));
+      root.add(joint);root.updateMatrixWorld(true);
+      for(const body of bodies)joint.attach(body.getObjectByName(name));
+      return joint;
+    });
+    const controls=bodies.map(body=>body.getObjectByName("steering_wheel"));
+    const level=selected=>{
+      bodies.forEach((body,index)=>{body.visible=index===selected;});
+      for(const joint of wheels)joint.children.forEach((wheel,index)=>{wheel.visible=index===selected;});
+      holder.userData.lod=selected;
+    };
+    level(0);
+    return {holder,wheels,formula:true,level,brakes:[],headlights:[],setDoor(){},finishDoor(){},
+      steer(value){for(const control of controls)if(control)control.rotation.z=-value*2.5;}};
+  }
+
   function attachModel(key, car, color, root, chassis, tools) {
+    if(car.formula)return attachFormula(car,color,root,chassis,tools);
     const label = visualKeys[key];
     const source = models.get(label);
     if (!source) return null;
@@ -2399,6 +2461,6 @@ window.MTAFleet = (() => {
     panel(0, H + .078, cab.zFT - .24, Wd * .75, .070, .238, red);
   }
 
-  return Object.freeze({ register, traffic, buildRoadGeometry, addFireBody, loadModels, attachModel, attachRoadCabin, attachRoadAero, attachBike, attachSpecial, setEnvironment,
+  return Object.freeze({ register, traffic, choosePaint, buildRoadGeometry, addFireBody, loadModels, loadFormula, attachModel, cabinControls, attachRoadCabin, attachRoadAero, attachBike, attachSpecial, setEnvironment,
     buildPirate, buildScooter, buildCruiser, positionEspadartePlate, moorings, parked });
 })();

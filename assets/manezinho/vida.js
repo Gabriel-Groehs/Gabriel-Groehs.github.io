@@ -592,20 +592,25 @@ window.MTAVida = (() => {
       msg(kind === "fogo" ? "🚒 <b>Bombeiros</b> a caminho!" : "🚑 <b>SAMU 192</b> a caminho!", 2.5);
       return u;
     }
-    function siren(u, on) {
-      const a = audioOut();
-      if (!a) return;
-      if (on && !u.siren) {
+    function siren(u, volume) {
+      const a = volume > 0 ? audioOut() : null;
+      if (!a) {
+        if (!u.siren) return;
+        const { o, g, lfo, lg, f } = u.siren;
+        o.stop(); lfo.stop();
+        for (const node of [o, g, lfo, lg, f]) node.disconnect();
+        u.siren = null;
+        return;
+      }
+      if (!u.siren) {
         const o = a.ctx.createOscillator(), g = a.ctx.createGain(), lfo = a.ctx.createOscillator(), lg = a.ctx.createGain();
         o.type = "sawtooth"; o.frequency.value = 900; lfo.frequency.value = u.kind === "fogo" ? .35 : 1.6; lg.gain.value = u.kind === "fogo" ? 380 : 260;
         const f = a.ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 1800;
         lfo.connect(lg); lg.connect(o.frequency); o.connect(f); f.connect(g); g.connect(a.out); g.gain.value = 0;
         o.start(); lfo.start();
-        u.siren = { o, g, lfo };
-      } else if (!on && u.siren) {
-        try { u.siren.o.stop(); u.siren.lfo.stop(); } catch {}
-        u.siren = null;
+        u.siren = { o, g, lfo, lg, f };
       }
+      u.siren.g.gain.setTargetAtTime(volume, a.ctx.currentTime, .07);
     }
     function deployCrew(u) {
       const car = u.car;
@@ -636,12 +641,10 @@ window.MTAVida = (() => {
       for (let i = units.length - 1; i >= 0; i--) {
         const u = units[i], car = u.car;
         u.t += dt;
-        if (!D.traffic.cars.includes(car)) { siren(u, false); for (const c of u.crew) { scene.remove(c.H.root); c.H.dispose?.(); } units.splice(i, 1); continue; }
+        if (!D.traffic.cars.includes(car)) { siren(u, 0); for (const c of u.crew) { scene.remove(c.H.root); c.H.dispose?.(); } units.splice(i, 1); continue; }
         for (const [k, m] of u.bars.entries()) m.material.emissiveIntensity = (k % 2 === 0) === flash ? 3.2 : .15;
         const d = Math.sqrt(dist2(car.pos.x, car.pos.z, u.tx, u.tz));
-        if (u.siren) u.siren.g.gain.value = .05 * distGain(car.pos.x, car.pos.z, 170);
         if (u.state === "go") {
-          siren(u, true);
           const dg = u.goal ? Math.sqrt(dist2(car.pos.x, car.pos.z, u.goal.x, u.goal.z)) : 1e9;
           u.stuckT = Math.abs(car.speed || 0) < .6 && u.t > 4 ? (u.stuckT || 0) + dt : 0;
           // travado atrás de carros: ultrapassa pela faixa contrária com a sirene ligada
@@ -695,7 +698,6 @@ window.MTAVida = (() => {
             u.crew = [];
           }
         } else if (u.state === "leave") {
-          siren(u, false);
           if (!car.ai && car.driver !== "player") {
             const ne = nearestEdge(car.pos.x, car.pos.z);
             if (ne) {
@@ -706,6 +708,10 @@ window.MTAVida = (() => {
           }
           car.persistent = false;
         }
+        const range = u.kind === "samu" ? 65 : 105;
+        const gain = u.kind === "samu" ? .034 : .05;
+        const falloff = u.state === "go" ? distGain(car.pos.x, car.pos.z, range) : 0;
+        siren(u, gain * falloff * falloff);
       }
       // atropelamento de pedestres chama o SAMU
       for (const p of D.traffic.peds) {
@@ -1588,13 +1594,181 @@ window.MTAVida = (() => {
     };
   }
 
+  function StreetPolice() {
+    const officers = [], arrested = new Map();
+    const posts = [
+      [43,49], [88,153], [20,-156], [35,-303], [-542,103], [-704,144],
+      [-814,64], [-885,719], [588,29], [892,835], [686,-1380],
+    ];
+    const maxOfficers = D.quality === "baixa" ? 3 : D.quality === "media" ? 5 : 6;
+    const Vec = D.player.pos.constructor;
+    let spawnTime = 0, captureTime = 0, shotCount = 0, arrestCount = 0;
+    const traffic = D.traffic;
+    const distance = (a,b) => Math.hypot(a.x-b.x,a.z-b.z);
+    const visible = (a,b) => Math.abs(a.y-b.y)<2.8 && D.police.clearLine(a,b);
+
+    function streetPoint(x,z) {
+      let best=null, range=Infinity;
+      for(const edge of D.EDGES){
+        if(!edge.walk||edge.bridge||edge.len<11)continue;
+        const along=clamp((x-edge.a.x)*edge.dx+(z-edge.a.z)*edge.dz,4,edge.len-4);
+        for(const side of edge.calcadao?[-1]:[-1,1]){
+          const off=side*(edge.w/2+1.9);
+          const px=edge.a.x+edge.dx*along-edge.dz*off, pz=edge.a.z+edge.dz*along+edge.dx*off;
+          const d=Math.hypot(px-x,pz-z);
+          if(d>=range||W.streetLayout?.clear(px,pz,.3)===false)continue;
+          const y=ground(px,pz);
+          if(y<.2||D.col.pointBlocked(px,pz,y+1))continue;
+          best={x:px,y,z:pz,edge,along,off};range=d;
+        }
+      }
+      return best;
+    }
+
+    function spawn(point,post=null) {
+      const H=D.makeActor(47200+Math.floor(rnd(16000)),{police:true,female:officers.length%3===2,hat:"cap",athletic:true});
+      const pos=new Vec(point.x,point.y,point.z);
+      const edge=point.edge;
+      const officer={H,pos,vel:new Vec(),yaw:Math.atan2(edge.dx,edge.dz),e:edge,dir:1,s:point.along,
+        off:point.off,path:[],speed:1.5,state:"walk",t:0,talkT:1e9,flee:0,streetOfficer:true,
+        post,fireAfter:time+.1,aimUntil:0,target:null};
+      H.root.position.copy(pos);scene.add(H.root);
+      const pose=H.pose.bind(H);
+      H.pose=(dt,options)=>{
+        if(officer.state==="walk"&&officer.aimUntil>time){
+          return pose(dt,{...options,hold:"revolver",aim:true,action:{kind:"shoot",p:clamp(1-(officer.aimUntil-time)/.22,0,1)}});
+        }
+        return pose(dt,options);
+      };
+      traffic.extendPedPath(officer);
+      traffic.peds.push(officer);officers.push(officer);
+      return officer;
+    }
+
+    function patrol(officer) {
+      if(!officer.target)return;
+      officer.target=null;
+      officer.speed=1.5;
+      officer.H.setWeapon?.("punho");
+      const point=streetPoint(officer.pos.x,officer.pos.z);
+      if(!point)return;
+      officer.e=point.edge;officer.s=point.along;officer.off=point.off;
+      officer.path.length=0;traffic.extendPedPath(officer);
+    }
+
+    function approach(officer,target,pace) {
+      officer.target=target;
+      officer.path.length=0;
+      for(let index=0;index<4;index++)officer.path.push({x:target.pos.x,z:target.pos.z});
+      officer.speed=pace;officer.state="walk";officer.activeCrosswalk=null;
+      officer.yaw=Math.atan2(target.pos.x-officer.pos.x,target.pos.z-officer.pos.z);
+    }
+
+    function suspectFor(officer) {
+      let result=null, range=38;
+      for(const gang of Vida.gangs?.gangs??[]){
+        if(gang.hostile<=0)continue;
+        for(const member of gang.members){
+          if(member.state==="detained"||arrested.has(member)||!traffic.peds.includes(member))continue;
+          const d=distance(officer.pos,member.pos);
+          if(d<range&&visible(officer.pos,member.pos)){result=member;range=d;}
+        }
+      }
+      return result;
+    }
+
+    function fireAt(officer,suspect) {
+      const origin=officer.pos.clone();origin.y+=1.27;
+      const direction=suspect.pos.clone();direction.y+=1.08;direction.sub(origin).normalize();
+      const hit=D.combat.castRay(origin,direction,39,null);
+      if(hit.p!==suspect)return;
+      officer.fireAfter=time+1.3+rnd(.45);
+      officer.aimUntil=time+.22;officer.H.setWeapon?.("revolver");
+      officer.yaw=Math.atan2(direction.x,direction.z);
+      traffic.knock(suspect,direction.x*3.2,direction.z*3.2,3.2,{down:6,silent:true});
+      if(distance(officer.pos,P())<47)D.audio.gunshot?.();
+      shotCount++;
+    }
+
+    function cuff(officer,suspect) {
+      suspect.state="detained";suspect.vel.set(0,0,0);suspect.t=0;
+      arrested.set(suspect,{officer,until:time+2.4});
+      say(officer.pos,"Imobilizado. Mãos onde eu possa ver!",2);
+      arrestCount++;
+    }
+
+    function arrestPlayer(officer,dt) {
+      const player=D.player;
+      if(player.detainedBy!==officer){
+        player.detainedBy=officer;captureTime=0;
+        say(officer.pos,"Parado. Mãos onde eu possa ver!",2);
+      }
+      player.vel.set(0,0,0);
+      captureTime+=dt;D.hud().bustBar(Math.min(1,captureTime/1.2));
+      if(captureTime<1.2)return;
+      const fine=Math.min(D.save.money,100+D.police.level*120);
+      D.police.clear(false);D.police.cool=6;W.onBusted?.(fine);
+      player.detainedBy=null;captureTime=0;
+    }
+
+    function update(dt) {
+      const player=D.player;
+      for(let i=officers.length-1;i>=0;i--) if(!traffic.peds.includes(officers[i]))officers.splice(i,1);
+      spawnTime-=dt;
+      if(spawnTime<=0&&officers.length<maxOfficers){
+        spawnTime=.65;
+        const wanted=player.mode==="foot"&&D.police.level>0;
+        const cruiser=wanted&&!officers.some(p=>distance(p.pos,player.pos)<20)
+          &&D.police.cops.find(car=>car.speed<3.2&&distance(car.pos,player.pos)<26&&!car.footOfficer);
+        if(cruiser){
+          const door=cruiser.doorPos(1),point=streetPoint(door.x,door.z);
+          if(point){cruiser.footOfficer=spawn(point);}
+        }else{
+          const post=posts.find(p=>near(p[0],p[1],155)&&!near(p[0],p[1],17)&&!officers.some(o=>o.post===p));
+          const point=post&&streetPoint(...post);
+          if(point)spawn(point,post);
+        }
+      }
+
+      let captor=null;
+      const wanted=player.mode==="foot"&&D.police.level>0;
+      for(const officer of officers){
+        if(officer.state==="down"||officer.state==="detained"||officer.state==="dive")continue;
+        const dist=distance(officer.pos,player.pos);
+        if(wanted&&dist<38&&visible(officer.pos,player.pos)){
+          approach(officer,player,dist<1.6?0:4.3);
+          if(!captor&&dist<1.55&&(player.detainedBy===officer||Math.hypot(player.vel.x,player.vel.z)<2.9))captor=officer;
+          continue;
+        }
+        const member=suspectFor(officer);
+        if(!member){patrol(officer);continue;}
+        const gap=distance(officer.pos,member.pos);
+        if(gap<1.7){approach(officer,member,0);cuff(officer,member);}
+        else if(member.state==="down"||gap>25){approach(officer,member,3.8);}
+        else{approach(officer,member,0);if(time>=officer.fireAfter)fireAt(officer,member);}
+      }
+      if(captor)arrestPlayer(captor,dt);
+      else if(player.detainedBy){
+        player.detainedBy=null;captureTime=0;D.hud().bustBar(0);
+      }
+      for(const [member,record] of arrested){
+        if(time<record.until&&traffic.peds.includes(record.officer)&&record.officer.state!=="down")continue;
+        arrested.delete(member);
+        if(!traffic.peds.includes(member))continue;
+        if(time>=record.until)traffic.removePed(member);
+        else{member.state="flee";member.flee=3;}
+      }
+    }
+    return {name:"patrulha a pé",update,officers,get shots(){return shotCount},get arrests(){return arrestCount}};
+  }
+
   /* =====================================================================
      8. Gangues fictícias com território, carros e hostilidade
      ===================================================================== */
   function Gangs() {
     const defs = [
       { name: "Bonde do Berbigão", color: 0x1f8f5a, car: "moreia", carColor: 0x1f8f5a, at: [-706, 120], lines: ["Aqui é Capoeiras, mermão!", "Tá olhando o quê, ó?", "Some daqui, tainha!", "Bonde do Berbigão na área!"] },
-      { name: "Turma da Tainha", color: 0x6a2fb3, car: "baiacu", carColor: 0x6a2fb3, at: [-540, 75], lines: ["A Turma da Tainha manda no Estreito!", "Vaza, mané!", "Tás tolo de entrar aqui?", "Ó o forasteiro!"] },
+      { name: "Turma da Tainha", color: 0x6a2fb3, car: "moreia", carColor: 0x6a2fb3, at: [-540, 75], lines: ["A Turma da Tainha manda no Estreito!", "Vaza, mané!", "Tás tolo de entrar aqui?", "Ó o forasteiro!"] },
       { name: "Crew da Bernúncia", color: 0xd36b13, car: "tubarao", carColor: 0xd36b13, at: [-820, 30], lines: ["Campinas é da Crew!", "Aqui não, parceiro!", "Bernúncia te pega, ó!", "Circulando, circulando!"] },
     ];
     const gangs = defs.map(d => ({ ...d, members: [], hostile: 0, announced: false, car: null, x: d.at[0], z: d.at[1] }));
@@ -1669,7 +1843,7 @@ window.MTAVida = (() => {
               m.chase = 0;
               if (m.punchT <= 0) {
                 m.punchT = 1.1 + rnd(.4);
-                if (D.player.mode === "foot" || D.player.mode === "surf") { D.hurtPlayer(rnd(5, 9)); W.shake = Math.min(1, (W.shake || 0) + .3); }
+                if (D.player.mode === "foot" || D.player.mode === "surf") { D.hurtPlayer(rnd(5, 9)); W.shake?.(.3); }
                 else if (D.player.car) D.player.car.addDamage?.(.03, 5);
                 if (Math.random() < .4) say(m.pos, pick(g.lines), 1.6);
               }
@@ -1785,7 +1959,7 @@ window.MTAVida = (() => {
   function init() {
     D = window.__mtaDebug; W = D.world; T = D.T3; scene = D.scene;
     B = BUDGET[D.quality] || BUDGET.media;
-    const make = [["destruction", Destruction], ["glass", GlassSystem], ["emergency", EmergencySystem], ["birds", Birds], ["pets", Pets], ["sea", SeaLife], ["street", Street], ["gangs", Gangs], ["platoon", Platoon], ["wildlife", Wildlife], ["governor", Governor]];
+    const make = [["destruction", Destruction], ["glass", GlassSystem], ["emergency", EmergencySystem], ["birds", Birds], ["pets", Pets], ["sea", SeaLife], ["street", Street], ["gangs", Gangs], ["streetPolice", StreetPolice], ["platoon", Platoon], ["wildlife", Wildlife], ["governor", Governor]];
     for (const [key, fn] of make) {
       try { const s = fn(); s.key = key; Vida[key] = s; systems.push(s); }
       catch (e) { console.warn("Vida: sistema indisponível", key, e); failures.add(key + ": " + e.message); }

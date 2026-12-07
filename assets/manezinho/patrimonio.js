@@ -4,6 +4,21 @@
 window.MTAHeritage = (() => {
   "use strict";
 
+  const otherChurches = [
+    ["catedral", "Catedral do Centro", 125, 39, 0, 16, 34, 13, 0xf3e6ca, 0xb29a72],
+    ["matriz", "Igreja Matriz da Lagoa", 613, -150, Math.PI / 2, 9.6, 18, 7.2, 0xf6eadd, 0x527278],
+    ["igreja-ribeirao", "Igreja do Ribeirão da Ilha", 345, 1005, Math.PI / 2, 9, 14, 6.4, 0xf2eee5, 0xc1955b],
+    ["igreja-armacao", "Capela da Armação", 862, 1236, -Math.PI / 2, 8, 10, 5, 0xfbf0dc, 0x557181],
+    ["igreja-jurere", "Capela de Nossa Senhora da Paz · Jurerê", 314, -1367, Math.PI, 11, 14, 6, 0xf2e9da, 0x77938c],
+    ["igreja-canasvieiras", "Igreja de São Francisco · Canasvieiras", 674, -1375, Math.PI, 11.5, 16, 7, 0xf0e7d9, 0xb58650],
+    ["igreja-campeche", "Capela de Nossa Senhora da Luz · Campeche", 921, 840, Math.PI / 2, 10.5, 14, 5.8, 0xf3efe1, 0x67849c],
+    ["igreja-pantano", "Capela de São Pedro · Pântano do Sul", 723.5, 1335.9, 2.6682, 9, 13, 5.5, 0xf3eadb, 0x708881],
+    ["igreja-kobrasol", "Igreja do Sagrado Coração · Kobrasol", -862.9, 122.3, -1.3689, 11.5, 16, 7.4, 0xe8e5dd, 0x756253],
+    ["igreja-coqueiros", "Capela de Nossa Senhora da Esperança · Coqueiros", -561.8, 354.1, 2.8415, 10, 14, 6.0, 0xf3eadc, 0x61837e],
+    ["igreja-estreito", "Igreja de Santo Antônio · Estreito", -554, 149, 0, 11.5, 16, 7.1, 0xece4d8, 0x916d5c],
+  ].map(([id, name, x, z, angle, w, d, h, color, accent]) =>
+    ({ id, name, type: "igreja", x, z, angle, front: 1, w, d, h, color, accent }));
+
   const sites = [
     { id: "loja-roupas", name: "Loja de Roupa do Kobrasol", type: "roupas", x: -840, z: 205,
       angle: Math.PI / 2, front: -1, w: 13, d: 12, h: 4.4, color: 0xa38e77 },
@@ -14,7 +29,7 @@ window.MTAHeritage = (() => {
     { id: "padaria-historica", name: "Padaria da Freguesia", type: "padaria", x: -933, z: 712,
       angle: Math.PI / 2, front: -1, w: 13, d: 14, h: 4.6, color: 0xc8af8a },
     { id: "igreja-matriz-sj", name: "Igreja Matriz de São José", type: "igreja", x: -877, z: 703,
-      angle: 0, front: 1, w: 16, d: 26, h: 8.3, color: 0xebe5d8 },
+      angle: 0, front: 1, w: 16, d: 26, h: 8.3, color: 0xebe5d8, accent: 0xc89946 },
     { id: "theatro-adolpho", name: "Theatro Adolpho Mello", type: "teatro", x: -848, z: 774,
       angle: 0, front: -1, w: 19, d: 22, h: 7.8, color: 0xe2b84f },
     { id: "museu-historico-sj", name: "Museu Histórico de São José", type: "museu", x: -814, z: 773,
@@ -22,6 +37,25 @@ window.MTAHeritage = (() => {
     { id: "farmacia-freguesia", name: "Farmácia da Freguesia", type: "farmacia", x: -806, z: 725,
       angle: 0, front: 1, w: 13, d: 12, h: 4.4, color: 0xaeb9ab },
   ];
+
+  const churches = [sites.find(site => site.id === "igreja-matriz-sj"), ...otherChurches];
+  const lots = churches.map(site => ({
+    site, c: Math.cos(site.angle), s: Math.sin(site.angle),
+    side: site.w / 2 + 2.4, back: site.d / 2 + 2.1,
+    front: site.d / 2 + (site.id === "igreja-matriz-sj" ? 12 : 7),
+  }));
+
+  function reserved(x, z, radius, mainland = true) {
+    for (const {site, c, s, side, back, front} of lots) {
+      if (!mainland && site.x < -400) continue;
+      const dx = x - site.x, dz = z - site.z;
+      if (Math.abs(dx) > side + front + radius || Math.abs(dz) > side + front + radius) continue;
+      const u = Math.abs(dx * c + dz * s), v = (-dx * s + dz * c) * site.front;
+      const gapU = Math.max(0, u - side), gapV = Math.max(0, v - front, -back - v);
+      if (gapU * gapU + gapV * gapV <= radius * radius) return true;
+    }
+    return false;
+  }
 
   const roads = [
     ["hist0", -946, 511], ["hist1", -956, 596],
@@ -42,8 +76,10 @@ window.MTAHeritage = (() => {
   }
 
   function prepare(flatten, protect) {
-    for (const site of sites) {
-      flatten({ name: site.id, cx: site.x, cz: site.z, ang: site.angle,
+    const plan = window.MTAMainland ? [...sites, ...otherChurches] : otherChurches.filter(site => site.x >= -400);
+    for (const site of plan) {
+      // Catedral e Matriz da Lagoa já têm plataformas e acessos no mapa.
+      if (site.id !== "catedral" && site.id !== "matriz") flatten({ name: site.id, cx: site.x, cz: site.z, ang: site.angle,
         hl: site.w / 2 + 1, hw: site.d / 2 + 1, blend: 5 });
       protect.push([site.x, site.z, Math.hypot(site.w, site.d) * .55]);
     }
@@ -56,23 +92,17 @@ window.MTAHeritage = (() => {
 
     const furniture = (x, z, sizeX, sizeZ, height, color, y = 0) =>
       box(x - sizeX / 2, x + sizeX / 2, z - sizeZ / 2, z + sizeZ / 2, y, height + y, color);
-    if (type === "igreja" || type === "teatro") {
+    if (type === "teatro") {
       for (let z = 4; z < d - 5; z += 2) {
         for (const side of [-1, 1]) {
           const x = side * (w / 2 + .40);
-          furniture(x, z, w - 2.5, .50, .11, type === "igreja" ? wood : cloth, .43);
-          furniture(x, z - .27, w - 2.5, .085, .47, type === "igreja" ? wood : cloth, .44);
+          furniture(x, z, w - 2.5, .50, .11, cloth, .43);
+          furniture(x, z - .27, w - 2.5, .085, .47, cloth, .44);
           for (const end of [-1, 1]) furniture(x + end * (w - 2.7) * .5, z, .095, .46, .43, wood);
         }
       }
       furniture(0, d - 1.3, width * .76, 2.75, .25, stone);
-      if (type === "igreja") {
-        furniture(0, d - 1.25, 2.9, 1.10, .76, stone, .25);
-        furniture(0, d + .02, .17, .15, 2.55, wood, .80);
-        furniture(0, d + .02, 1.36, .15, .16, wood, 2.58);
-      } else {
-        for (const x of [-w + .85, w - .85]) furniture(x, d - 1.63, 1.1, .42, 3.85, cloth, .27);
-      }
+      for (const x of [-w + .85, w - .85]) furniture(x, d - 1.63, 1.1, .42, 3.85, cloth, .27);
       return;
     }
 
@@ -116,10 +146,132 @@ window.MTAHeritage = (() => {
       type === "padaria" ? wood : dark);
   }
 
+  function furnishChurch(site, pose, batch, room, y, tint, shapes, world, scene, makeSign, signTexture, tools) {
+    const end = site.d, half = site.w / 2;
+    const wood = tint(0x6f4a32), stone = tint(0xd4c3a9), brass = tint(0xc6a366), step = tint(0xa48e70);
+    const depthToZ = depth => site.front * (end / 2 - depth);
+    const box = (x, z, y0, width, depth, height, color, builder = batch.inner) =>
+      room.bx(builder, x - width / 2, x + width / 2, z - depth / 2, z + depth / 2, y0, y0 + height, color);
+    const newBenches=tools && window.MTAArchitecture?.hasFurniture("banco");
+    const newAltar=tools && window.MTAArchitecture?.hasFurniture("altar");
+    const benches=[];
+    const placement=(x,depth,w,h,d,yaw)=> {
+      const [px,pz]=pose.P(x,depthToZ(depth));
+      return {x:px,y:y+.03,z:pz,yaw,w,h,d};
+    };
+    for (const side of [-1, 1]) {
+      const w = half - 1.8, x = side * (1.22 + w / 2);
+      for (let z = 3; z < end - 4.6; z += 1.82) {
+        if(newBenches)benches.push(placement(x,z,w,.99,.59,-site.angle+Math.PI));
+        else {
+          box(x, z, .46, w, .46, .12, wood);
+          box(x, z + .24, .48, w, .11, .52, wood);
+          box(x, z + .23, .93, w + .09, .16, .09, wood);
+          for (const rail of [-1, 1]) box(x + rail * (w / 2 - .09), z, .03, .18, .44, .49, wood);
+        }
+        room.cl(x - w / 2, x + w / 2, z - .22, z + .29, 0, .98);
+      }
+    }
+    const altar = end - 2.50;
+    box(0, end - 1.63, .03, site.w - 1.50, 2.6, .19, step);
+    if(newBenches)window.MTAArchitecture.furnish("banco",benches,scene,tools);
+    if(newAltar){
+      const table=placement(0,altar,2.83,.85,1.03,-site.angle);
+      table.y=y+.22;
+      window.MTAArchitecture.furnish("altar",[table],scene,tools);
+    }else{
+      box(0, altar, .22, 2.53, .83, .72, stone);
+      box(0, altar, .94, 2.83, 1.03, .13, stone);
+      box(0, altar - .51, .99, 1.40, .055, .10, brass);
+    }
+    room.cl(-1.40, 1.40, altar - .47, altar + .47, .18, 1.11);
+    box(0, end - .64, .64, .15, .16, 2.65, wood);
+    box(0, end - .64, 2.53, 1.63, .16, .15, wood);
+    for (const x of [-.99, -.69, .69, .99]) {
+      box(x, altar + .17, 1.07, .12, .12, .24, brass);
+      box(x, altar + .17, 1.31, .06, .06, .08, tint(0xffc075), batch.lit);
+    }
+
+    function statue(x, depth, mary) {
+      const z = depthToZ(depth);
+      const base = .78;
+      const robe = tint(mary ? 0xe5e6dc : 0xeadbc4);
+      const mantle = tint(mary ? 0x4778a1 : 0x975c51);
+      const fringe = tint(mary ? 0xa3b8cb : 0xc09170);
+      const skin = tint(0xd4aa84), hair = tint(0x685046);
+      const oval = (dx, height, dz, w, h, d, color, roll = 0) =>
+        pose.geo(batch.inner, shapes.sph16, x + dx, z + site.front * dz, y + base + height, w, h, d, color, 0, 0, roll);
+      function drape(profile, color, back = 0) {
+        const segments = 16;
+        const point = ([height, width, thickness], index) => {
+          const a = index * Math.PI * 2 / segments;
+          const fold = 1 + .105 * Math.cos(a * 5 + height * 2.1);
+          const [px, pz] = pose.P(x + Math.cos(a) * width * fold, z + site.front * back + Math.sin(a) * thickness * fold);
+          return [px, y + base + height, pz];
+        };
+        for (let row = 1; row < profile.length; row++) for (let j = 0; j < segments; j++) {
+          const lo = profile[row - 1], hi = profile[row];
+          batch.inner.quad(point(lo,j), point(hi,j), point(hi,j+1), point(lo,j+1), color);
+        }
+      }
+      box(x, depth, .10, .94, .92, .68, stone);
+      box(x, depth, .73, 1.02, 1.00, .055, brass);
+      drape([[.02,.31,.23],[.18,.29,.21],[.63,.24,.18],[1.03,.20,.145],[1.32,.25,.15],[1.45,.13,.10]], robe);
+      drape([[.10,.26,.12],[.38,.28,.14],[.88,.235,.16],[1.28,.245,.14],[1.41,.19,.10]], mantle, -.115);
+      oval(0,1.40,0,.49,.32,.31,robe);
+      oval(0,1.68,-.045,.32,.40,.285,mary ? mantle : hair);
+      oval(0,1.65,.027,.244,.31,.216,skin);
+      oval(0,1.66,.139,.061,.084,.066,skin);
+      if (mary) {
+        oval(-.13,1.52,-.020,.113,.38,.23,mantle,-.19);
+        oval(.13,1.52,-.020,.113,.38,.23,mantle,.19);
+      } else {
+        oval(0,1.55,.056,.193,.14,.21,hair);
+      }
+      for (const side of [-1,1]) {
+        oval(side*.053,1.699,.117,.053,.019,.020,hair);
+        oval(side*.195,1.24,.072,.17,.39,.20,robe,side*(mary ? -.13 : .60));
+        oval(side*(mary?.134:.34),1.14,.178,.133,.32,.14,mantle,side*(mary ? -.67 : 1.07));
+        oval(side*(mary?.038:.48),mary ? 1.27 : 1.19,.218,.087,.146,.076,skin,side*(mary ? -.2 : 1.07));
+        oval(side*.12,.04,.12,.14,.09,.21,fringe);
+      }
+      for (let j=0;j<18;j++) {
+        const a = j * Math.PI / 9;
+        pose.box(batch.inner, x + Math.cos(a)*.225, z - site.front*.102, y + base + 1.722 + Math.sin(a)*.225,
+          .083,.014,.019,brass,0,0,a + Math.PI/2);
+      }
+      const [sx,sz] = pose.P(x, depthToZ(depth-.48));
+      makeSign(world,scene,signTexture([mary ? "NOSSA SENHORA" : "JESUS"],{bg:"#514133",fg:"#ffe6b0"}),
+        .84,.16,sx,y+.53,sz,-site.angle,{always:true,far:33});
+    }
+    const statues = half * .57;
+    statue(-statues, end - 1.61, true);
+    statue(statues, end - 1.61, false);
+
+    for (const side of [-1,1]) {
+      for (let depth=3.5;depth<end-3.4;depth+=3.95) {
+        const edge = side * (half-.39), z = depthToZ(depth);
+        const level = Math.min(3.63,site.h*.60);
+        pose.box(batch.inner,edge,z,y+level,.06,2.06,1.22,wood);
+        const glass=[0x557ca0,0xc48a55,0x8d6586,0x78a5aa,0xb6a075,0x66759c];
+        for(let col=0;col<3;col++)for(let row=0;row<3;row++) {
+          pose.box(batch.inner,edge-side*.044,z+(col-1)*.354,y+level+(row-1)*.60,
+            .04,.55,.30,tint(glass[(col*2+row)%glass.length]));
+          if ((col+row)%2===0) pose.box(batch.lit,edge-side*.069,z+(col-1)*.354,y+level+(row-1)*.60,
+            .010,.47,.24,tint(glass[(col*2+row)%glass.length]));
+        }
+        pose.box(batch.inner,edge-side*.09,z,y+level-1.07,.23,.11,1.47,stone);
+      }
+    }
+    const aisleEnd = end - 4.4;
+    box(0, (aisleEnd+1.3)/2, .032, 1.51, aisleEnd-1.3, .012, tint(0x996f52));
+    for (const side of [-1,1]) box(side*.77,(aisleEnd+1.3)/2,.033,.04,aisleEnd-1.3,.013,brass);
+  }
+
   function historicFacade(site,pose,batch,y,tint) {
     const facade=site.front*site.d/2, outer=site.w/2;
     const builder=batch.vc;
-    const ocher=tint(0xc89946), lime=tint(0xece4d4), stone=tint(0xc2b6a1);
+    const ocher=tint(site.accent ?? 0xc89946), lime=tint(0xece4d4), stone=tint(0xc2b6a1);
     const ocherShadow=tint(0xa97935), deep=tint(0x263839), blue=tint(0x6a858c);
     const plaster=tint(site.color);
     const point=(x,level,depth)=> {
@@ -180,7 +332,8 @@ window.MTAHeritage = (() => {
       frame(0,peak+.56,.13,1.21,.15,ocher);
       frame(0,peak+.61,.65,.13,.15,ocher);
 
-      const tower=-outer*.62, towerBase=site.h-.75, towerTop=site.h+3.84;
+      if(site.id==="catedral")return;
+      const tower=-outer*(site.w>12?.44:.55), towerBase=site.h-.75, towerTop=site.h+3.84;
       const coreZ=facade-site.front*1.31;
       pose.box(builder,tower,coreZ,y+towerBase+.99,3.10,2.25,3.08,plaster);
       pose.box(builder,tower,coreZ,y+towerTop-.49,3.10,1.0,3.08,plaster);
@@ -286,8 +439,8 @@ window.MTAHeritage = (() => {
   }
 
   function drawForecourt(site,pose,builder,groundAt,tint) {
-    const lengths={igreja:12,teatro:6.65,museu:5.8};
-    const length=lengths[site.type];
+    const lengths={igreja:site.id==="igreja-matriz-sj"?12:6,teatro:6.65,museu:5.8};
+    const length=site.id==="catedral"?0:lengths[site.type];
     if(!length)return;
     const half=site.w*.5+(site.type==="igreja"?3.52:1.2);
     const edge=site.front*site.d*.5;
@@ -339,24 +492,74 @@ window.MTAHeritage = (() => {
     if (delta > 0 && travel > .002) visit.speed = Math.min(speed,travel/delta);
   }
 
+  function mountChurches(player, mapPoints, notify) {
+    const open = churches.filter(church => church.path);
+    let prayer = null;
+    const stop = { label: "Encerrar oração", use: () => { prayer = null; } };
+    const points = open.map(church => {
+      const {approach, altar, y, yaw} = church.path;
+      mapPoints.push({id:church.id, x:approach[0], z:approach[1], color:"#aa78d7", icon:"✝", label:church.name, group:"igreja"});
+      return {
+        x:altar[0], z:altar[1], y,
+        label:"Rezar",
+        use(){
+          player.yaw = yaw;
+          prayer = {point:this, remaining:7};
+          notify("Momento de oração", 2.4);
+        },
+      };
+    });
+    const near = point => Math.abs(player.pos.y - point.y) < 1.2 &&
+      Math.hypot(player.pos.x - point.x, player.pos.z - point.z) < 1.65;
+    return {
+      get praying(){return Boolean(prayer);},
+      onFoot(){return prayer ? stop : points.find(near);},
+      pose(dt, moving){
+        if (!prayer) return false;
+        if (player.mode !== "foot" || player.detainedBy || moving || !near(prayer.point)) {
+          prayer = null;
+          return false;
+        }
+        prayer.remaining -= dt;
+        if (prayer.remaining <= 0) {
+          prayer = null;
+          return false;
+        }
+        player.vel.set(0,0,0);
+        player.H.setWeapon("punho");
+        player.H.root.position.copy(player.pos);
+        player.H.root.rotation.set(0,player.yaw,0);
+        player.H.pose(dt,{mode:"pray",speed:0});
+        return true;
+      },
+    };
+  }
+
   function draw(scene, textures, col, locals, world, tools) {
     const { tile, transform, openBuilding, materials, attach, makeSign, signTexture, groundAt, tint,
-      Builder, Mesh, Material, surface } = tools;
+      Builder, Mesh, Material, surface, shapes } = tools;
     const shared = materials(textures, world);
+    const litNave = shared.inner.clone();
+    litNave.emissive.setHex(0x837361);
+    litNave.emissiveIntensity = .32;
+    const churchMaterials = { ...shared, inner:litNave };
     const court=new Builder();
-    for (const s of sites) {
+    const plan = window.MTAMainland ? [...sites, ...otherChurches] : otherChurches.filter(site => site.x >= -400);
+    for (const [slot,s] of plan.entries()) {
+      const isChurch=s.type==="igreja", isTheater=s.type==="teatro", isMuseum=s.type==="museu";
       const batch = new tile(s.x, s.z, 870, 175);
       const pose = transform(s.x, s.z, s.angle);
       const style = tint(s.color);
       const historic = ["igreja", "teatro", "museu", "casa"].includes(s.type);
       const y = groundAt(s.x, s.z) + .06;
       const room = openBuilding(batch, batch.inner, col, pose, s.front, y, s.w, s.d, s.h, {
-        name: s.name, wall: style, front: style, floor: tint(s.type === "igreja" ? 0x9b8b73 : 0x8c7b66),
-        inWall: tint(historic ? 0xe4dcca : 0xd5d0c9), door: s.type === "igreja" ? 3.1 : 2.65,
+        name: s.name, wall: style, front: style, floor: tint(isChurch ? 0xb8aa91 : 0x8c7b66),
+        inWall: tint(historic ? 0xe4dcca : 0xd5d0c9), door: isChurch ? 3.1 : 2.65,
         solidFront: historic,
         doors: s.type==="teatro" ? [-5.15,0,5.15] : null,
       });
-      fill(s.type, (x0,x1,z0,z1,y0,y1,color) =>
+      if(isChurch)furnishChurch(s,pose,batch,room,y,tint,shapes,world,scene,makeSign,signTexture,tools.furniture);
+      else fill(s.type, (x0,x1,z0,z1,y0,y1,color) =>
         room.bx(batch.inner,x0,x1,z0,z1,y0,y1,color), s.w,s.d,tint);
       drawForecourt(s,pose,court,groundAt,tint);
       if(s.type==="museu")buildMuseum(s,pose,batch,room,y,tint,surface);
@@ -364,12 +567,22 @@ window.MTAHeritage = (() => {
       const frontage = s.front * s.d / 2;
       const portal = pose.P(0, frontage);
       const approach = pose.P(0, frontage + s.front * 2.8);
+      if(s.id==="catedral"){
+        const depth=frontage+s.front*1.55;
+        for(const offset of [-2.19,-.73,.73,2.19]){
+          const [x,z]=pose.P(offset,depth);
+          const floor=groundAt(x,z,y+1);
+          pose.box(batch.vc,offset,depth,floor+.32,.25,.64,.25,tint(0x59534a));
+          pose.box(batch.vc,offset,depth,floor+.59,.27,.08,.27,tint(0x9e927d));
+          col.addCircle(x,z,.21,floor-.1,floor+.67,"baliza da Catedral");
+        }
+      }
       const inside = pose.P(0, frontage - s.front * 3.0);
-      s.path = { portal, approach, inside, y };
-      if (locals) {
-        const slot = sites.indexOf(s);
-        const yaw = Math.atan2(portal[0]-approach[0],portal[1]-approach[1]);
-        locals.add({ x:approach[0],z:approach[1],y:groundAt(...approach),yaw,
+      const entryYaw = Math.atan2(portal[0]-approach[0],portal[1]-approach[1]);
+      const altar = pose.P(0, -frontage + s.front * 3.8);
+      s.path = { portal, approach, inside, altar, yaw:entryYaw, y };
+      if (locals && (!isChurch || s.w >= 11)) {
+        locals.add({ x:approach[0],z:approach[1],y:groundAt(...approach),yaw:entryYaw,
           kind:"visitante",pose:"idle",female:slot%2===0,seed:7120+slot*17,destination:s.id,
           visit:[[...approach,1.5],[...portal,0],[...inside,2+slot%3],[...portal,0]] });
       }
@@ -377,14 +590,14 @@ window.MTAHeritage = (() => {
       for (const side of [-1, 1]) {
         pose.box(batch.vc, side * 1.62, frontage + s.front * .075, y + 1.58, .21, 3.16, .18, frame);
       }
-      const isChurch=s.type==="igreja", isTheater=s.type==="teatro", isMuseum=s.type==="museu";
-      const sign = pose.P(isChurch?5.03:isMuseum?5.32:0, frontage + s.front * (isChurch || isTheater ? .48 : .22));
+      const churchSignWidth = Math.min(s.w - .8, 11.8);
+      const sign = pose.P(isMuseum?5.32:0, frontage + s.front * (isChurch || isTheater ? .60 : .22));
       const yaw = -s.angle + (s.front > 0 ? 0 : Math.PI);
       const texture = signTexture([isTheater ? "THEATRO MUNICIPAL" : s.name.toUpperCase()], {
         bg:isTheater?"#d8b965":historic?"#453c32":"#26363c",fg:isTheater?"#30332f":"#fff1d3",
       });
-      makeSign(world,scene,texture,isChurch?4.12:isMuseum?5.30:Math.min(s.w-1,11),.68,
-        sign[0],y+(isChurch?1.31:isTheater?6.08:isMuseum?1.60:3.73),sign[1],yaw,{always:true,far:450});
+      makeSign(world,scene,texture,isChurch?churchSignWidth:isMuseum?5.30:Math.min(s.w-1,11),.68,
+        sign[0],y+(isChurch?Math.min(s.h-.37,5.17):isTheater?6.08:isMuseum?1.60:3.73),sign[1],yaw,{always:true,far:450});
 
 
       if (historic) {
@@ -406,24 +619,7 @@ window.MTAHeritage = (() => {
         pose.box(batch.vc,0,frontage+s.front*.12,y+s.h*.79,s.w+.25,.29,.32,frame);
       }
 
-      if (s.type === "igreja") {
-
-        // Window recess and amber-blue glazing on the nave walls.
-        for (const q of [-1,1]) for (const depth of [5.1,9.4,13.7,18.0,22.3]) {
-          const edge=q*(s.w/2-.49);
-          const z=s.front*(s.d/2-depth);
-          const glassColors=[0x6d7a9e,0xae8356,0x6b8594,0x92746e];
-          pose.box(batch.inner,edge,z,y+3.74,.055,2.21,1.19,tint(0x4f5868));
-          for (let col=0;col<2;col++) for (let row=0;row<3;row++) {
-            pose.box(batch.inner,edge-q*.04,z+(col-.5)*.50,y+3.03+row*.635,
-              .034,.57,.455,tint(glassColors[(col+row)%glassColors.length]));
-          }
-          pose.box(batch.inner,edge-q*.10,z,y+2.55,.21,.105,1.48,tint(0xbfb19b));
-        }
-
-        historicFacade(s,pose,batch,y,tint);
-      }
-      if (s.type === "teatro") historicFacade(s,pose,batch,y,tint);
+      if (isChurch || isTheater) historicFacade(s,pose,batch,y,tint);
       if (s.type === "posto") {
         const canopyZ = frontage + s.front * 6.2;
         pose.box(batch.vc,0,canopyZ,y+3.95,s.w-1,.30,5.4,tint(0x74736a));
@@ -438,8 +634,8 @@ window.MTAHeritage = (() => {
         locals.add({x:p[0],z:p[1],y,kind:"vendor",pose:"idle",yaw,
           name:s.name,lines:["Pode entrar e olhar à vontade."],r:11});
       }
-      attach(scene,batch,shared);
-      world.markers[s.id]={x:s.x,z:s.z};
+      attach(scene,batch,isChurch?churchMaterials:shared);
+      world.markers[s.id]=isChurch?{x:approach[0],z:approach[1]}:{x:s.x,z:s.z};
     }
     if(!court.empty){
       const floor=new Material({map:textures.streetDetail?.walk??textures.paving,vertexColors:true,
@@ -451,5 +647,5 @@ window.MTAHeritage = (() => {
     }
   }
 
-  return Object.freeze({ register, prepare, draw, stepVisitor, sites });
+  return Object.freeze({ register, prepare, reserved, draw, stepVisitor, sites, churches, mountChurches });
 })();

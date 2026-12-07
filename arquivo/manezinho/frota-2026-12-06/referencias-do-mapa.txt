@@ -1,0 +1,37 @@
+Definições Qo anteriores
+siri:{name:"Siri 4x4",kind:"pickup",L:5.1,Wd:1.95,H:1.92,yb:1.22,wb:3.05,wr:.43,mass:1800,accel:16,top:42,brake:28,grip:8.5,steer:.55,engine:.75,tough:1.6,seat:{x:.4,y:.75,z:.35,s:.72},cam:8.6,colors:[7041116,10855821,12339017,2829634,16316922,3696193,8344889]},
+arraia:{name:"Arraia Rossa",kind:"super",L:4.6,Wd:2.05,H:1.12,yb:.78,wb:2.7,wr:.35,mass:1400,accel:37,top:86,brake:42,grip:13,steer:.52,engine:.82,tough:.9,seat:{x:.42,y:.18,z:-.3,s:.58},cam:7.6,lux:!0,colors:[12653087,12653087,12653087,12653087,16766474,1118481,16119285]},
+espadarte:{name:"Espadarte LP",kind:"super",wedge:!0,L:4.75,Wd:2.1,H:1.06,yb:.74,wb:2.75,wr:.36,mass:1500,accel:39,top:90,brake:44,grip:13.5,steer:.5,engine:.75,tough:.95,seat:{x:.43,y:.16,z:-.25,s:.56},cam:7.8,lux:!0,colors:[8115081,16743168,8072383,16766474,1118481,16119285]},
+baiacu:{name:"Baiacu Turbo",kind:"sport",jdm:!0,L:4.4,Wd:1.8,H:1.28,yb:.88,wb:2.6,wr:.33,mass:1250,accel:29,top:72,brake:38,grip:12,steer:.6,engine:.95,tough:1,seat:{x:.4,y:.27,z:-.3,s:.62},cam:7.4,lux:!0,colors:[16119285,1920728,16738816,8072383,16766474,1118481,42662]},
+
+Vagas e pesos anteriores
+["baiacu",d.x-70,d.z-8,Math.PI/2,null]
+["arraia",m.x+70,m.z+12,-Math.PI/2,null]
+["siri",1.1]
+["arraia",1.1]
+["espadarte",.4]
+["baiacu",.7]
+["arraia",2.2]
+["espadarte",1.2]
+["baiacu",.6]
+["arraia",20,-575,.8]
+["baiacu",140,-690,1.4]
+["espadarte",660,-1430,0]
+["baiacu",-560,120,0]
+["arraia",880,120,0]
+["espadarte",250,-1340,0]
+["arraia",110,120,0,12653087]
+["arraia",600,-200,0,12653087]
+["arraia",300,-1370,0,12653087]
+["arraia",895,40,0,12653087]
+["arraia",-500,500,0,12653087]
+["arraia",70,-190,0,12653087]
+["siri",98.6,112,0,3696193]
+["siri",872,52,-1.2,12339017]
+["siri",893,900,Math.PI,3696193]
+
+Vagas de esportivos anteriores
+function L8(i){let A=["robalo","arraia","espadarte","marlim","tubarao","moreia","golfinho","baiacu","anchova","arraia","espadarte","tubarao"],e=0;for(let t=0;t<i.length&&e<12;t+=3,e++){let s=i[t];_M.push({key:A[e%A.length],x:s.x,z:s.z,yaw:s.yaw,color:null,v:null,near:320})}}
+
+Veículo anterior da Turma da Tainha
+      { name: "Turma da Tainha", color: 0x6a2fb3, car: "baiacu", carColor: 0x6a2fb3, at: [-540, 75], lines: ["A Turma da Tainha manda no Estreito!", "Vaza, mané!", "Tás tolo de entrar aqui?", "Ó o forasteiro!"] },

@@ -86,7 +86,7 @@ window.MTAFlora = (() => {
 
   function populate(scene,collisions,mode,tools) {
     const { Builder, Material, side, seed, tint, matrix, groundAt, coastHeight,
-      habitat, road, wind, instances }=tools;
+      habitat, road, clearRoad = () => true, wind, instances }=tools;
     const rng=seed(603177);
     const types=[
       { geometry:grass(Builder,tint,rng), data:[], wind:.036 },
@@ -97,7 +97,7 @@ window.MTAFlora = (() => {
     const summary=[];
     function viable(x,z) {
       const shore=coastHeight(x,z);
-      return shore>1.45 && shore<13.8 && habitat(x,z)>.24 && road(x,z)<.018
+      return shore>1.45 && shore<13.8 && habitat(x,z)>.24 && road(x,z)<.018 && clearRoad(x,z)
         && !collisions.pointBlocked(x,z,groundAt(x,z)+.46);
     }
 
