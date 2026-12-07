@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Uma jornada em 10 laboratórios interativos, do cálculo à econometria e à modelagem de risco, baseada no guia de Gabriel Groehs.">
+  <title>Jornada da Modelagem Estatística Econométrica</title>
+  <link rel="stylesheet" href="jornada_modelagem/estilo.css">
+  <script src="jornada_modelagem/expedicoes.js" defer></script>
+  <script src="jornada_modelagem/personagem.js" defer></script>
+  <script src="jornada_modelagem/pranchas.js" defer></script>
+  <script src="jornada_modelagem/diagramas.js" defer></script>
+  <script src="jornada_modelagem/jornada.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#laboratorio">Ir ao laboratório</a>
+  <header class="topo">
+    <a class="marca" href="#inicio"><span aria-hidden="true">◇</span> Jornada da Modelagem</a>
+    <nav aria-label="Seções da jornada">
+      <a href="#mapa">Mapa</a>
+      <a href="#laboratorio">Laboratório</a>
+      <a href="#grade">Grade</a>
+    </nav>
+    <a class="guia" href="guia_estatistica_econometria.html">Guia original <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="inicio">
+    <section class="capa" aria-labelledby="titulo">
+      <div class="paisagem" aria-hidden="true">
+        <div class="lua"></div>
+        <div class="montanha distante"></div>
+        <div class="montanha proxima"></div>
+        <div class="nevoa"></div>
+      </div>
+      <div class="capa-interna">
+        <div class="capa-texto">
+          <p class="sobretitulo"><span aria-hidden="true">✧</span> Estatística aplicada a riscos financeiros</p>
+          <h1 id="titulo">Jornada da Modelagem <em>Estatística Econométrica</em></h1>
+          <p class="introducao">Atravesse dez expedições com Íris, a espadachim da jornada. Abra as fórmulas, siga o fluxo dos cálculos e mude os parâmetros para ver o que acontece.</p>
+          <div class="capa-acoes">
+            <a class="botao principal" href="#laboratorio" id="comecar">Começar a jornada <span aria-hidden="true">↓</span></a>
+            <a class="botao secundario" href="#mapa">Explorar o mapa</a>
+          </div>
+        </div>
+        <figure class="retrato">
+          <canvas id="iris" width="640" height="530" role="img" aria-label="Íris, espadachim medieval 3D de capa azul-petróleo, com armadura leve e espada erguida.">Íris, a espadachim da jornada.</canvas>
+          <figcaption><strong>Íris</strong><span>Espadachim da jornada</span></figcaption>
+          <div class="controles-iris" aria-label="Rotação da personagem">
+            <button type="button" id="girar-esq" aria-label="Girar Íris para a esquerda">↶</button>
+            <button type="button" id="girar-dir" aria-label="Girar Íris para a direita">↷</button>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="secao" id="mapa" aria-labelledby="titulo-mapa">
+      <div class="secao-cabecalho">
+        <div><p class="sobretitulo">Do cálculo ao risco</p><h2 id="titulo-mapa">Mapa da jornada</h2></div>
+        <div class="progresso">
+          <label for="progresso">Expedições concluídas <output id="contagem">0 / 10</output></label>
+          <progress id="progresso" value="0" max="10"></progress>
+        </div>
+      </div>
+      <ol class="mapa" id="expedicoes"></ol>
+    </section>
+
+    <section class="secao laboratorio" id="laboratorio" aria-labelledby="titulo-lab">
+      <div class="secao-cabecalho lab-cabecalho">
+        <div><p class="sobretitulo" id="modulo-lab"></p><h2 id="titulo-lab">Laboratório</h2><p class="muted" id="descricao-lab"></p></div>
+        <a class="guia" id="leitura" href="guia_estatistica_econometria.html">Ler no guia original <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <div class="painel oficina">
+        <div class="painel-cabecalho">
+          <h3>Desenho técnico do modelo</h3>
+          <div class="controles-etapa">
+            <output id="etapa-atual"></output>
+            <button type="button" class="controle" id="etapa-voltar" aria-label="Etapa anterior">←</button>
+            <button type="button" class="controle" id="etapa-avancar" aria-label="Próxima etapa">→</button>
+            <button type="button" class="controle" id="reproduzir">Reproduzir etapas</button>
+          </div>
+        </div>
+        <ol class="fluxo" id="fluxo" aria-label="Etapas do modelo"></ol>
+        <div class="ajuste ajuste-modelo">
+          <label for="parametro" id="rotulo-parametro"></label><output id="valor-parametro" for="parametro"></output>
+          <input id="parametro" type="range">
+        </div>
+        <div class="mesa-de-modelagem">
+          <div class="prancha-wrap">
+            <p class="deslize-prancha">Deslize a prancha para acompanhar o fluxo completo.</p>
+            <div class="diagrama" id="diagrama" role="region" tabindex="0" aria-label="Prancha técnica do modelo"></div>
+          </div>
+          <aside class="companheira" aria-label="Orientação da Íris">
+            <canvas id="iris-lab" width="330" height="280" aria-hidden="true"></canvas>
+            <div class="voz-iris"><strong>Íris</strong><p id="dica" aria-live="polite"></p></div>
+          </aside>
+        </div>
+      </div>
+      <div class="estacao">
+        <div class="painel esquema">
+          <div class="painel-cabecalho"><h3>Equações e hipóteses</h3></div>
+          <div class="formula" id="formula" role="group" aria-label="Fórmula em etapas"></div>
+          <p class="nota-etapa" id="nota-etapa"></p>
+        </div>
+        <div class="painel simulacao">
+          <div class="painel-cabecalho"><h3 id="titulo-grafico">Simulação</h3><output id="metrica"></output></div>
+          <div id="grafico"></div>
+          <p class="legenda" id="legenda"></p>
+          <p id="leitura-grafico" class="leitura-grafico" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="painel desafio">
+        <div><h3>Desafio da expedição</h3><p id="pergunta"></p></div>
+        <div><div class="alternativas" id="alternativas"></div><p class="feedback" id="feedback" role="status"></p></div>
+      </div>
+      <div class="paginacao" aria-label="Navegação entre expedições">
+        <button type="button" class="controle" id="anterior">← Anterior</button>
+        <button type="button" class="controle" id="proxima">Próxima →</button>
+      </div>
+    </section>
+
+    <section class="secao" id="grade" aria-labelledby="titulo-grade">
+      <div class="secao-cabecalho"><div><p class="sobretitulo">Leituras por módulo</p><h2 id="titulo-grade">Grade completa do guia</h2></div><p class="muted">45 disciplinas em 10 módulos</p></div>
+      <div class="grade" id="grade-modulos"></div>
+    </section>
+    <noscript><p class="secao">Ative o JavaScript para usar os laboratórios. <a href="guia_estatistica_econometria.html">Abra o guia original</a> para consultar as disciplinas.</p></noscript>
+  </main>
+  <footer><a href="biblioteca.html">Biblioteca Gabriel Groehs</a><a href="guia_estatistica_econometria.html">Guia de referência ↗</a></footer>
+</body>
+</html>
