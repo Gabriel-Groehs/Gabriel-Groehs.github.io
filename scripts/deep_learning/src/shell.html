@@ -1,0 +1,72 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 100 100"><g fill="currentColor"><g transform="translate(50 50) rotate(45) translate(-50 -50)"><rect x="12" y="21.5" width="76" height="8"/><rect x="12" y="70.5" width="76" height="8"/><rect x="21.5" y="12" width="8" height="76"/><rect x="70.5" y="12" width="8" height="76"/></g><g transform="translate(50 50) rotate(-20) scale(1.04)"><path d="M0,-19 A19,19 0 0 1 16.45,9.5 A13.5,13.5 0 0 0 3.6,-6.3 A6.6,6.6 0 1 1 0,-19 Z"/><path transform="rotate(120)" d="M0,-19 A19,19 0 0 1 16.45,9.5 A13.5,13.5 0 0 0 3.6,-6.3 A6.6,6.6 0 1 1 0,-19 Z"/><path transform="rotate(240)" d="M0,-19 A19,19 0 0 1 16.45,9.5 A13.5,13.5 0 0 0 3.6,-6.3 A6.6,6.6 0 1 1 0,-19 Z"/></g></g></symbol></svg>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="cover">
+    <div class="coverTop"><span>Deep Learning · Atlas técnico</span><span>Ed. 2026</span></div>
+    <svg class="coverArt" id="coverArt" viewBox="0 0 260 92" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <div class="coverBand"><h1>Deep Learning <em>Models</em> Atlas</h1><p class="subtitle">Diagramas técnicos, fórmulas termo a termo e resultados animados dos principais modelos</p></div>
+    <div class="coverFoot"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="author">Gabriel Groehs</span><span class="coverCount" id="modelCount"></span></div>
+  </div>
+  <div class="sideBtns">
+    <a class="portfolioBtn" href="https://gabriel-groehs.github.io/portfolio.html" target="_blank" rel="noopener noreferrer">Acessar portfólio <span>↗</span></a>
+    <button type="button" class="sideBtn" id="tlBtn">Linha do tempo</button>
+    <button type="button" class="sideBtn" id="randBtn">Modelo ao acaso</button>
+  </div>
+  <p class="intro">Escolha um modelo no sumário. O <b>diagrama técnico</b> se monta peça a peça; cada passo acende, na mesma cor, o <b>termo da fórmula</b> e o <b>resultado</b>. Setas ← → percorrem os passos; ↑ ↓ trocam de modelo.</p>
+  <button type="button" class="shelfBtn" id="shelfBtn"><span class="shelfStack" id="shelfStack"></span><span><b>Estante de referência</b><small id="shelfCount">livros</small></span></button>
+  <div class="tocHead">Sumário <small id="tocMode">por família</small></div>
+  <div class="groupBy" role="tablist" aria-label="Organizar o sumário"><button type="button" data-g="fam" class="on">Família</button><button type="button" data-g="tipo">Tipo</button><button type="button" data-g="app">Aplicação</button></div>
+  <input class="search" id="search" type="search" placeholder="Buscar modelo, autor ou ano…" aria-label="Buscar modelo">
+  <nav class="menu" id="menu" aria-label="Sumário de modelos"></nav>
+</aside>
+<main class="stage" id="stage">
+<section class="paper" id="paper">
+  <button class="sbToggle" id="sbToggle" title="Recolher/expandir sumário" aria-label="Recolher ou expandir o sumário">‹</button>
+  <header class="topbar">
+    <div>
+      <div class="metaRow" id="metaRow"></div>
+      <div class="titleRow"><h2 id="title">Modelo</h2><span class="full" id="full"></span></div>
+      <p class="byline" id="byline"></p>
+      <p class="summary" id="summary"></p>
+    </div>
+    <div class="controls">
+      <button class="control primary" id="play">▶ Animar</button>
+      <button class="control" id="replay" title="Recomeçar do primeiro passo" aria-label="Recomeçar">↻</button>
+      <button class="control" id="prev" title="Passo anterior (←)" aria-label="Passo anterior">←</button>
+      <button class="control" id="next" title="Próximo passo (→)" aria-label="Próximo passo">→</button>
+    </div>
+  </header>
+  <div class="track" id="track"></div>
+  <div class="labGrid">
+    <figure class="panel dia" id="diaPanel" style="margin:0">
+      <div class="pHead"><span class="k" id="diaKick">Diagrama técnico</span><span class="sp"></span><span class="pill" id="stepPill">passo 1 / 1</span><button type="button" class="mini" id="fullBtn" title="Ampliar o diagrama (tela cheia)">⤢ ampliar</button></div>
+      <div class="svgWrap"><svg class="dsvg" id="dsvg" viewBox="0 0 960 440" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Diagrama técnico do modelo"></svg></div>
+      <div class="legendRow" id="legendRow"></div>
+      <div class="capBar" id="capBar"><span class="ct" id="capT"></span><span class="cb" id="capB"></span></div>
+    </figure>
+    <div class="side">
+      <section class="panel fm" aria-label="Fórmula termo a termo">
+        <div class="pHead"><span class="k">Fórmula · termo a termo</span><span class="sp"></span></div>
+        <div class="fmBody" id="fmBody"></div>
+        <div class="symRow" id="symRow"></div>
+        <div class="exRow" id="exRow"></div>
+      </section>
+      <section class="panel res" aria-label="Resultado">
+        <div class="pHead"><span class="k">Resultado</span><span class="prov" id="prov"></span><span class="sp"></span><button type="button" class="mini" id="tblBtn" title="Ver os dados em tabela">ver dados</button><span class="resTabs" id="resTabs"></span></div>
+        <div class="resBody" id="resBody"><canvas id="resCanvas"></canvas><div class="ctip" id="ctip"></div><div class="tblWrap" id="tblWrap"></div></div>
+        <div class="resLegend" id="resLegend"></div>
+        <div class="resNote" id="resNote"></div>
+      </section>
+    </div>
+  </div>
+  <div class="sectionH"><span>Ficha do modelo</span><h3>Ideia, uso e limites</h3></div>
+  <div class="cards" id="cards"></div>
+  <div class="tags" id="tags"></div>
+  <div class="sectionH"><span>Bibliografia</span><h3>Artigos originais, leituras e livros</h3></div>
+  <div class="refGrid"><ol class="refList" id="refList"></ol><div class="bookRow" id="bookRow"></div></div>
+  <figcaption class="figCaption"><span id="figCaption"></span><span class="hint">← → passos · ↑ ↓ modelos · espaço anima · passe o mouse no gráfico</span></figcaption>
+</section>
+</main>
+</div>
+<div class="overlay" id="shelf" role="dialog" aria-modal="true" aria-label="Estante de referência"><div class="ovPanel"><button class="close" data-close aria-label="Fechar">×</button><span class="kick">Bibliografia</span><h2>Estante de referência</h2><p class="lead">Os livros que sustentam o atlas. Cada ficha diz por que ler e em quais modelos o livro é usado; clique num modelo para abri-lo. Capas via Open Library.</p><div class="shelfGrid" id="shelfGrid"></div></div></div>
+<div class="overlay" id="timeline" role="dialog" aria-modal="true" aria-label="Linha do tempo"><div class="ovPanel"><button class="close" data-close aria-label="Fechar">×</button><span class="kick">Mapa do atlas</span><h2>Linha do tempo do Deep Learning</h2><p class="lead">Cada ponto é um modelo do atlas, na faixa da sua família e no ano do artigo original. As linhas ligam um modelo àquele que ele estende. Clique num ponto para abrir o modelo.</p><svg class="tl" id="tlSvg"></svg></div></div>

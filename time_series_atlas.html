@@ -459,13 +459,14 @@ body{overflow:hidden}button{font:inherit;color:inherit}
   :root{--canvasMin:440px}
   .topbar{padding:12px 14px}
 }
-</style></head>
+</style>
+<link rel="stylesheet" href="assets/ts-atlas-lab/lab.css"></head>
 <body><div class="app"><aside class="sidebar"><div class="cover"><div class="coverTop"><span>Forecasting Storytelling</span><span>Ed. 2026</span></div><svg class="coverArt" viewBox="0 0 240 84" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#14202b" stroke-width=".8"/></pattern></defs><path class="ca-hatch" d="M152 40 L234 12 L234 70 Z" style="stroke-width:.8"/><path class="ca-line" d="M6 77 H234"/><path class="ca-line" d="M152 4 V77" style="stroke-dasharray:3 3"/><polyline class="ca-line" style="stroke-width:1.6" points="6,60 13,51 20,56 27,45 34,50 41,39 48,47 55,37 62,43 69,31 76,41 83,34 90,39 97,27 104,35 111,30 118,37 125,28 132,36 139,30 146,38 152,40"/><polyline class="ca-line" style="stroke:var(--accent);stroke-width:2.4" points="152,40 162,34 172,39 182,31 192,36 202,29 212,34 222,27 234,31"/><circle class="ca-red" cx="152" cy="40" r="3.2"/><path class="ca-line" d="M14 77 V71 M24 77 V73 M34 77 V74 M44 77 V75" style="stroke:var(--accent);stroke-width:2"/></svg><div class="coverBand"><h1>Time Series Atlas</h1><p class="subtitle">Estatística, econometria, machine learning e deep learning para previsão, com ativações, métricas e janelas</p></div><div class="coverFoot"><span class="authorName">Gabriel Groehs</span><span class="coverCount" id="archCount"></span></div></div><a class="portfolioBtn" href="https://gabriel-groehs.github.io/portfolio.html" target="_blank" rel="noopener noreferrer">Acessar portfólio <span class="arrowOut">↗</span></a><p class="intro">Escolha um diagrama no sumário e clique em qualquer bloco para abrir o aprofundamento: teoria, fórmulas, gráficos interativos, código Python, bibliotecas e livros de referência.</p><button type="button" class="shelfBtn" id="shelfBtn"><span class="shelfStack" id="shelfStack"></span><span><b>Estante de referência</b><small id="shelfCount">livros</small></span></button><div class="tocHead">Sumário</div><nav class="menu" id="menu" aria-label="Sumário de diagramas"></nav></aside>
 <main class="stage"><section class="paper"><header class="topbar"><div class="titleWrap"><div class="metaRow"><span class="meta" id="basisBadge">Livro</span><span class="meta" id="chapter">Capítulo</span><span class="meta" id="tag">Tipo</span></div><h2 id="title">Diagrama</h2><p id="summary"></p></div><div class="controls"><button class="control primary" id="togglePlay">Animar fluxo</button><button class="control" id="replay" title="Animar novamente desde o início" aria-label="Reiniciar animação">↻</button><button class="control" id="prev" title="Etapa anterior" aria-label="Etapa anterior">←</button><button class="control" id="next" title="Próxima etapa" aria-label="Próxima etapa">→</button></div></header>
 <div class="explainRow"><div class="box"><div class="stepTop"><span class="stepBadge">Leitura guiada</span><span class="stepCount" id="storyStep">1 / 1</span></div><h3 id="storyTitle"></h3><p id="storyBody"></p><div class="progress"><i id="progress"></i></div></div><div class="box ref"><h4 class="refTitle">Livros e referências</h4><div id="pageInfo"></div><p id="sourceNote"></p><ul id="refList"></ul></div></div>
 <div class="canvasArea"><div class="zoomTools"><button class="zoomBtn" id="zoomOut" title="Diminuir zoom" aria-label="Diminuir zoom">−</button><span class="zoomPct" id="zoomPct">100%</span><button class="zoomBtn" id="zoomIn" title="Aumentar zoom" aria-label="Aumentar zoom">+</button><button class="zoomBtn" id="zoomFit" title="Ajustar ao espaço">Fit</button><button class="zoomBtn" id="zoomReset" title="Zoom 100%">100%</button><button class="zoomBtn" id="focusToggle" title="Zoom automático opcional na etapa atual">Foco etapa: OFF</button></div><svg id="svg" viewBox="0 0 1500 820" preserveAspectRatio="xMidYMid meet" aria-label="Diagrama animado"></svg></div>
 <figcaption class="figCaption"><span class="figText" id="figCaption"></span><span class="figHint">clique em um bloco para o aprofundamento · roda = zoom · arraste = mover</span></figcaption>
-</section></main></div>
+</section><section class="labPage" id="labPage" aria-label="Laboratório: modelos em execução"></section></main></div>
 <div class="onboardingGuide" id="onboardingGuide" aria-live="polite"><div class="hand">☜</div><div class="guideKicker">Primeira navegação</div><strong>Comece pela Anatomia de uma série temporal</strong><p>Escolha um diagrama no sumário. Depois, clique em qualquer bloco para abrir o aprofundamento com teoria, fórmulas, gráficos interativos e livros.</p><div class="guideActions"><button id="guideStart">Abrir a primeira</button><button id="guideDismiss">Entendi</button></div></div>
 <div class="shelf" id="shelf" role="dialog" aria-modal="true" aria-label="Estante de referência"><div class="shelfPanel"><button class="close" id="shelfClose" aria-label="Fechar estante">×</button><div class="shelfHead"><span class="drawerBadge">Bibliografia</span><h2>Estante de referência</h2><p>Os livros que sustentam os modelos deste atlas, com o motivo de cada leitura e onde cada um é usado. Clique em um diagrama para abri-lo. Capas via Open Library.</p></div><div id="shelfGrid"></div></div></div>
 <aside class="drawer" id="drawer" aria-label="Detalhes do componente"><button class="close" id="close" aria-label="Fechar painel">×</button><span class="drawerBadge" id="drawerBadge">Componente</span><h2 id="drawerTitle">Elemento</h2><div class="archname" id="drawerArch"></div><nav class="ddNav" id="ddNav" aria-label="Seções"></nav><div id="ddBody"></div></aside><div class="tooltip" id="tooltip"></div>
@@ -11175,11 +11176,22 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeShelf();});
 if(/^#estante/.test(location.hash))setTimeout(()=>openShelf(),400);
 if(window.DD&&DD.books){const nb=Object.keys(DD.books).length;document.getElementById('shelfCount').textContent=nb+' livros · capas e onde ler';document.getElementById('shelfStack').innerHTML=['fpp3','hamilton','dl'].map(k=>DD.cover(k,26)).join('');}
 window.addEventListener('resize',()=>{if(fitLocked){clearTimeout(window.__fitTimer);window.__fitTimer=setTimeout(()=>fitToContent(false),90);}});
-renderMenu(); const hashParts=decodeURIComponent(location.hash.slice(1)).split('/'); const hashArch=ARCHS.find(a=>a.id===hashParts[0]); const firstArch=hashArch||orderedArchs()[0]; setMenuActive(firstArch.id); loadArch(firstArch.id); if(hashArch){if(hashParts[1]&&window.DD)setTimeout(()=>DD.openNode(hashParts[1]),150);} else setTimeout(startOnboarding,700);
+window.__initHash=location.hash; renderMenu(); const hashParts=decodeURIComponent(location.hash.slice(1)).split('/'); const hashArch=ARCHS.find(a=>a.id===hashParts[0]); const firstArch=hashArch||orderedArchs()[0]; setMenuActive(firstArch.id); loadArch(firstArch.id); if(hashArch){if(hashParts[1]&&window.DD)setTimeout(()=>DD.openNode(hashParts[1]),150);} else if(hashParts[0]!=='lab') setTimeout(startOnboarding,700);
 </script>
 <script>
 document.addEventListener('contextmenu', function (event) {
   event.preventDefault();
 });
 </script>
+<!-- Laboratório "Modelos em execução": motor + modelos por tipo (assets/ts-atlas-lab) -->
+<script src="assets/ts-atlas-lab/lab.js"></script>
+<script src="assets/ts-atlas-lab/labs-estat.js"></script>
+<script src="assets/ts-atlas-lab/labs-estat-es.js"></script>
+<script src="assets/ts-atlas-lab/labs-econ.js"></script>
+<script src="assets/ts-atlas-lab/labs-estados.js"></script>
+<script src="assets/ts-atlas-lab/labs-regdin.js"></script>
+<script src="assets/ts-atlas-lab/labs-ml.js"></script>
+<script src="assets/ts-atlas-lab/labs-dl-seq.js"></script>
+<script src="assets/ts-atlas-lab/labs-dl-mlp.js"></script>
+<script src="assets/ts-atlas-lab/labs-dl-trf.js"></script>
 </body></html>
