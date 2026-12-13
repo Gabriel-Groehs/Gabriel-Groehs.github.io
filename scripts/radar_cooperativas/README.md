@@ -6,30 +6,34 @@ O nome do arquivo continua o mesmo para não quebrar links.
 ## Ordem de execução
 
 Rode tudo de dentro desta pasta (Python 3.11; Pillow só é necessário para as capas). Os downloads brutos
-(~300 MB) ficam em `data/`, `b4010/` e `sgs/`, que não devem ser versionados.
+ficam nos diretórios ignorados pelo Git `data/`, `b4010/`, `sgs/` e `scr/`.
 
-1. `python fetch_ifdata.py data AAAAMM` — IF.data (Olinda) do trimestre mais recente: cadastro e relatórios
-   1, 2, 3, 4, 5, 7, 10, 11, 13 e 16 (tipo 1 = conglomerados prudenciais e instituições independentes).
-2. `python fetch_hist.py` — cinco trimestres anteriores do IF.data e 12 meses de balancetes COSIF
+1. Atualize `QS` em `periods.py` e rode `python fetch_ifdata.py data AAAAMM` para coletar o IF.data do trimestre
+   mais recente. O Radar usa o cadastro e os relatórios 1, 2, 3, 4, 5, 7, 10, 11, 13 e 16 do tipo 1
+   (conglomerados prudenciais e instituições independentes).
+2. `python fetch_hist.py` — trimestres anteriores do IF.data e balancetes COSIF dos períodos em `periods.py`
    (4010 cooperativas, 4060 conglomerados prudenciais, combinados cooperativos 4413/4423/4433).
-   Ajuste as listas de trimestres/meses no topo do script e em `build_v2.py` (`QS`, `MS`).
 3. `python fetch_more.py` — relatórios 7, 10, 11 e 13 (indexador, clientes, prazos PF/PJ) dos trimestres
-   anteriores e os balancetes do primeiro trimestre da série. Se o Olinda falhar, o build usa o perfil do
-   trimestre mais próximo e a tela avisa.
+   anteriores. Se o Olinda falhar, o build usa o perfil de outro trimestre e a tela informa a data de origem.
 4. Relação de cooperativas (filiação às centrais):
    `https://olinda.bcb.gov.br/olinda/servico/Instituicoes_em_funcionamento/versao/v1/odata/SedesCooperativas?$top=10000&$format=json`
    salvo como `data/coops_reg.json`.
-5. `python fetch_sgs.py` — séries do SGS.
-6. `RADAR_MAXLVL=4 python build_v2.py <raiz-do-site>` — monta `data/radar2.json` e `radar2.json.gz`
-   (base completa por trimestre para a data-base selecionável; lê também o agregado SCR.data embutido em
-   `cidade_credito.html`).
-7. `python assemble2.py <raiz-do-site>/radar_cooperativas.html` — embute a base em gzip+base64
+5. `python fetch_sgs.py` — séries do SGS, incluindo o CDI mensal anualizado (4392).
+6. Salve os ZIPs anuais do [SCR.data v2](https://dadosabertos.bcb.gov.br/dataset/scr_data) em
+   `scr/scrdata_AAAA.zip`. O build agrega os CSVs mensais diretamente, em R$ milhões.
+7. Salve em `data/focus_selic.json` a resposta de `ExpectativasMercadoAnuais` no Olinda, com filtro por
+   `Indicador eq 'Selic'`, `baseCalculo eq 0` e `Data eq 'AAAA-MM-DD'` para a data de referência do último
+   [relatório Focus](https://www.bcb.gov.br/publicacoes/focus). Use os campos `Data,DataReferencia,Mediana`.
+8. `python build_v2.py` — monta `data/radar2.json` e `data/radar2.json.gz`.
+9. `python assemble2.py <raiz-do-site>/radar_cooperativas.html` — embute a base em gzip+base64
    (descompactada no navegador com `DecompressionStream`), as capas (`covers/*.webp`) e o app
    (`app/tpl.html` + `core.js`, `ui.js`, `views_a.js` … `views_d.js`, `fx2.js`).
 
 ## URLs úteis
 
 - IF.data: `https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata/`
+- SCR.data v2: `https://www.bcb.gov.br/pda/desig/scrdata_AAAA.zip`
+- Focus: `https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais`
 - Balancetes: `https://www.bcb.gov.br/content/estabilidadefinanceira/cosif/{Cooperativas-de-credito|Conglomerados-prudenciais|Combinados-cooperativos}/AAAAMM{COOPERATIVAS|BLOPRUDENCIAL|COMBINADOS}.csv.zip`
   (combinados só existem em meses de fim de trimestre).
 
@@ -53,6 +57,13 @@ Rode tudo de dentro desta pasta (Python 3.11; Pillow só é necessário para as 
   meses ÷ saldo médio do período (uma aproximação da divisão pela soma dos saldos mensais).
 
 ## Integridade dos números (Onda 0)
+
+- Na atualização de 12/12/2026, as séries institucionais chegam a set/26 e o SCR.data agregado chega a out/26.
+  Como a API do SGS estava indisponível, a atualização macroeconômica usou as
+  [tabelas de Estatísticas Monetárias e de Crédito](https://bcb.gov.br/estatisticas/historicomonetariascredito?ano=2026),
+  a [publicação do IPCA do IBGE](https://ftp.ibge.gov.br/Precos_Indices_de_Precos_ao_Consumidor/IPCA/Fasciculo_Indicadores_IBGE/ipca-inpc_202611caderno.pdf)
+  e os registros do SGS replicados no [Observatório BR](https://www.observatoriobr.com.br/credito) e na
+  [Quantilica](https://quantilica.com/bcb-sgs/series?active=true).
 
 - **Páginas repetidas no Olinda.** Os relatórios de set/25 vieram com cada linha triplicada; `load()` no
   `build_v2.py` descarta linhas idênticas. Os carregadores gravam por chave (não somam), então não houve

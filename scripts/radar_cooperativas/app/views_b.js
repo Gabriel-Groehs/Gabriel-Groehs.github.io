@@ -63,7 +63,7 @@ VIEWS.credito = (V, n) => {
   // histórico e SCR
   const hi = card(G, { cls: 'c6', title: 'Inadimplência × pares (trimestral)', sub: 'Inadimplência 90d ÷ carteira SCR · mediana das ' + peerLbl(n) });
   lineChart(chartEl(hi.b, 210), { cats: qcats(), series: [{ name: n.name, color: 'var(--s8)', values: m.q.inad }, { name: 'Mediana dos pares', color: 'var(--ink-3)', values: peerQ(n, 'inad'), dash: '5 4' }, { name: 'Ativos problemáticos', color: 'var(--s2)', values: m.q.prob }], h: 210, fmt: x => pct(x, 1) });
-  const sc = card(G, { cls: 'c6', title: 'SCR.data · cooperativas × bancos (mensal)', sub: 'Inadimplência e ativo problemático do SFN por segmento — o mesmo agregado da Cidade do Crédito', src: [['SCR.data', 'r']] });
+  const sc = card(G, { cls: 'c6', title: 'SCR.data · cooperativas × bancos (mensal)', sub: `Inadimplência e ativo problemático por segmento · dados até ${mlab(D.SCR.meses.at(-1))}`, src: [['SCR.data v2', 'r']] });
   const MS = D.SCR.meses.map(String), seg = D.SCR.seg;
   const rate = (s, j) => MS.map(mm => { const a = seg[s][mm]; return a ? a[j] / a[0] : NaN; });
   lineChart(chartEl(sc.b, 210), { cats: MS.map(mlab), series: [{ name: 'Cooperativas · inadimplência', color: 'var(--s1)', values: rate('Cooperativa', 1) }, { name: 'Bancos · inadimplência', color: 'var(--gold)', values: rate('Banco', 1) }, { name: 'Cooperativas · problemático', color: 'var(--s1)', values: rate('Cooperativa', 2), dash: '5 4' }, { name: 'Bancos · problemático', color: 'var(--gold)', values: rate('Banco', 2), dash: '5 4' }], h: 210, fmt: x => pct(x, 1) });
@@ -242,12 +242,12 @@ VIEWS.mercado = (V, n) => {
   }
   run();
   // juros
-  const jc = card(G, { cls: 'c12', title: 'Ambiente de juros', sub: 'Selic meta, CDI mensal anualizado e IPCA 12 meses (SGS) · expectativas Focus para a Selic', src: [['SGS 432 · 4189 · 13522', ''], ['Focus', '']] });
+  const jc = card(G, { cls: 'c12', title: 'Ambiente de juros', sub: 'Selic meta, CDI mensal anualizado e IPCA 12 meses (SGS) · expectativas Focus para a Selic', src: [['SGS 432 · 4392 · 13522', ''], ['Focus', '']] });
   const i0 = SG.meses.indexOf('202101');
   const ms = SG.meses.slice(i0);
   lineChart(chartEl(jc.b, 220), { cats: ms.map(mlab), series: [{ name: 'Selic meta', color: 'var(--s7)', values: ms.map(x => sgv('selic', x)) }, { name: 'CDI (anualizado)', color: 'var(--s1)', values: ms.map(x => sgv('cdi', x)) }, { name: 'IPCA 12m', color: 'var(--s2)', values: ms.map(x => sgv('ipca12', x)) }], h: 220 });
-  const fc = D.SCR.focus && D.SCR.focus.Selic ? D.SCR.focus.Selic.ref : null;
-  if (fc) jc.b.appendChild(el('div', 'take', 'Focus (mediana da Selic no fim do ano): ' + Object.entries(fc).map(([y, v]) => `<b>${y}</b> ${nf(2).format(v)}%`).join(' · ') + '. Juro real ex-ante elevado amplia o custo de carregar ativos prefixados e eleva o valor econômico de depósitos estáveis.'));
+  const fc = D.SCR.focus?.Selic;
+  if (fc) jc.b.appendChild(el('div', 'take', `Focus de ${fc.data.split('-').reverse().join('/')} (mediana da Selic no fim do ano): ` + Object.entries(fc.ref).map(([y, v]) => `<b>${y}</b> ${nf(2).format(v)}%`).join(' · ') + '. Juro real ex-ante elevado amplia o custo de carregar ativos prefixados e eleva o valor econômico de depósitos estáveis.'));
 };
 
 /* ---------------- ALM & IRRBB ---------------- */
