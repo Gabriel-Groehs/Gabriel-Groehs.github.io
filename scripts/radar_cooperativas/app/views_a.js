@@ -262,8 +262,9 @@ function execBullets(n, m) {
   const sIb = status('ib', m.ib, m.capMin); const med = peerMed(n, 'ib');
   B.push([sIb === 'good' ? 'g' : sIb === 'warn' ? 'w' : 'c', `<b>Capital:</b> Basileia de ${pct(m.ib)} (mediana dos pares ${pct(med)}); folga de ${brl(m.buf)} sobre ${capMinTxt(m)} — permitiria ${brl(m.buf / m.capMin / Math.max(.3, m.rwaD))} adicionais de ativos com a densidade atual de RWA${m.cap.below ? `; ${m.cap.below} ${m.cap.below > 1 ? 'instituições estão' : 'instituição está'} abaixo do próprio mínimo` : ''}.`]);
   const sIn = status('inadR', m.inadR);
-  const tr = m.q.inad[NQ - 1] - m.q.inad[1];
-  B.push([sIn === 'good' ? 'g' : sIn === 'warn' ? 'w' : 'c', `<b>Crédito:</b> inadimplência (90d, SCR) de ${pct(m.inadR)} ${tr > 0.002 ? `subindo ${pp(tr)} em 12 meses` : tr < -0.002 ? `caindo ${pp(-tr)} em 12 meses` : 'estável em 12 meses'}; ativos problemáticos ${pct(m.probR)}${ok(m.pbR) ? `, problema de recuperação em ${pct(m.pbR)} dos ativos financeiros (estágio 3 + simplificada)` : ''} e cobertura de ${pct(m.cob, 0)}.`]);
+  const tr = m.inadR - m.q.inad[m.qi - 4];
+  const trend = !ok(tr) ? '' : tr > 0.002 ? `, subindo ${pp(tr)} em 12 meses` : tr < -0.002 ? `, caindo ${pp(-tr)} em 12 meses` : ', estável em 12 meses';
+  B.push([sIn === 'good' ? 'g' : sIn === 'warn' ? 'w' : 'c', `<b>Crédito:</b> inadimplência (90d, SCR) de ${pct(m.inadR)}${trend}; ativos problemáticos ${pct(m.probR)}${ok(m.pbR) ? `, problema de recuperação em ${pct(m.pbR)} dos ativos financeiros (estágio 3 + simplificada)` : ''} e cobertura de ${pct(m.cob, 0)}.`]);
   const sRoe = status('roe', m.roe);
   B.push([sRoe === 'good' ? 'g' : sRoe === 'warn' ? 'w' : 'c', `<b>Resultado:</b> ${lucroLbl(n).toLowerCase()} de ${brl(m.ll)} em 12 meses; ROE ${pct(m.roe)} e ROA ${pct(m.roa, 2)}; margem financeira (NIM) de ${pct(m.nim)} do ativo e eficiência de ${pct(m.eff, 0)}.`]);
   const sL = status('ltdC', m.ltdC);
@@ -366,7 +367,11 @@ VIEWS.balancete = (V, n) => {
   stack100(chartEl(vis.b, 90), [{ label: 'Ativo', parts: fold2(at2, palB) }], { rh: 40, lw: 92 });
   stack100(chartEl(vis.b, 90), [{ label: 'Passivo + PL', parts: fold2(ps2, palG) }], { rh: 40, lw: 92 });
   vis.b.appendChild(el('p', 'note', 'Cada faixa é uma conta de nível 2 do COSIF. Passe o mouse para ver saldos; a soma das duas barras é igual (equação patrimonial).'));
-  const res = card(G, { cls: 'c7', title: 'Maiores contas de resultado no semestre', sub: 'Receitas (7) e despesas (8) de nível 3 · 1º semestre de 2026' });
+  const yearMonth = D.Q[QI];
+  const month = +yearMonth.slice(4);
+  const semestre = month <= 6 ? 1 : 2;
+  const res = card(G, { cls: 'c7', title: 'Maiores contas de resultado no semestre', sub: `Receitas (7) e despesas (8) de nível 3 · ${semestre}º semestre de ${yearMonth.slice(0, 4)}` });
+  const resultPeriod = `RESULTADO DO SEMESTRE (acumulado ${semestre === 1 ? 'jan' : 'jul'}–${MES[month - 1]})`;
   const r3 = ACC.map((a, i) => [a, i]).filter(([a, i]) => a[2] === 3 && (a[0][0] === '7' || a[0][0] === '8') && map.has(i)).map(([a, i]) => ({ label: a[1].replace(/^\(-\)\s*/, ''), value: map.get(i)[0], color: a[0][0] === '7' ? 'var(--s1)' : 'var(--s8)' })).filter(x => x.value).sort((a, b) => Math.abs(b.value) - Math.abs(a.value)).slice(0, 10);
   hbars(chartEl(res.b, 270), r3, { lw: 250 });
 
@@ -396,7 +401,7 @@ VIEWS.balancete = (V, n) => {
     let sec = '';
     for (const it of items) {
       if (!visible(it)) continue;
-      const s = it.code[0] === '1' || it.code[0] === '2' ? 'ATIVO' : it.code[0] === '4' || it.code[0] === '6' ? 'PASSIVO E PATRIMÔNIO LÍQUIDO' : 'RESULTADO DO SEMESTRE (acumulado jan–jun)';
+      const s = it.code[0] === '1' || it.code[0] === '2' ? 'ATIVO' : it.code[0] === '4' || it.code[0] === '6' ? 'PASSIVO E PATRIMÔNIO LÍQUIDO' : resultPeriod;
       if (s !== sec && !qq) { h += `<tr><td colspan="7" style="text-align:left;font:700 10px var(--mono);letter-spacing:.14em;color:var(--gold-ink);background:var(--surface);padding-top:14px">${s}</td></tr>`; sec = s; }
       const av = div(it.a, base(it)), ah = it.b ? div(it.a, it.b) - 1 : NaN;
       const w = Math.min(110, Math.abs(it.a) / mx * 110);

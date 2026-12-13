@@ -1,18 +1,18 @@
 """Monta a base compacta do Radar Prudencial (cooperativas e bancos) a partir de:
 IF.data (Olinda), balancetes COSIF 4010 (cooperativas), 4060 (conglomerados prudenciais),
-combinados cooperativos 4413/4423/4433, SGS e o agregado SCR.data já usado na Cidade do Crédito.
-Saída: data/radar.json (valores monetários em R$ mil, inteiros)."""
-import json, os, re, sys, zipfile, collections, unicodedata
+combinados cooperativos 4413/4423/4433, SGS, Focus e SCR.data v2.
+Saída: data/radar2.json (valores institucionais em R$ mil, inteiros)."""
+import json, os, re, zipfile, collections, unicodedata
+from datetime import date
+from pathlib import Path
+
+from build_scr import aggregate_scr
+from periods import LAST, MS, QS
 
 SP = os.path.dirname(os.path.abspath(__file__))
 D = os.path.join(SP, "data")
 B = os.path.join(SP, "b4010")
 G = os.path.join(SP, "sgs")
-REPO = sys.argv[1]
-
-QS = ["202503", "202506", "202509", "202512", "202603", "202606"]
-LAST = QS[-1]
-MS = ["202507", "202508", "202509", "202510", "202511", "202512", "202601", "202602", "202603", "202604", "202605", "202606"]
 
 def load(am, rel, tipo=1):
     p = os.path.join(D, "v_%s_t%d_r%s.json" % (am, tipo, rel))
@@ -289,8 +289,6 @@ def monthly(series):
         prev = s
     return res
 
-MS0 = ["202506"] + MS
-
 # =====================================================================
 # v2: base completa por trimestre (data-base selecionável)
 # =====================================================================
@@ -379,12 +377,12 @@ for e in ents:
         e["PJ"] = [x if x else [0] * 63 for x in e["PJ"]]
 
 # ---------- COSIF por trimestre ----------
-MS0 = ["202506"] + MS
-coopM = {m: read_cosif(os.path.join(B, "%sC.zip" % m), ("4010",)) for m in ["202503"] + MS0}
-pruM = {m: read_cosif(os.path.join(B, "%sPRU.zip" % m), ("4060",)) for m in ["202503"] + MS0}
-QC = [m for m in ["202503", "202506", "202509", "202512", "202603", "202606"] if os.path.exists(os.path.join(B, "%sCOMB.zip" % m))]
+cosif_months = sorted(set(QS + MS))
+coopM = {m: read_cosif(os.path.join(B, "%sC.zip" % m), ("4010",)) for m in cosif_months}
+pruM = {m: read_cosif(os.path.join(B, "%sPRU.zip" % m), ("4060",)) for m in cosif_months}
+QC = [m for m in QS if os.path.exists(os.path.join(B, "%sCOMB.zip" % m))]
 combM = {m: read_cosif(os.path.join(B, "%sCOMB.zip" % m), ("4413", "4423", "4433")) for m in QC}
-print("cosif", {m: (len(coopM.get(m, {})), len(pruM.get(m, {}))) for m in ["202503"] + MS0}, "comb", QC)
+print("cosif", {m: (len(coopM[m]), len(pruM[m])) for m in cosif_months}, "comb", QC)
 
 BC_MIN = 50  # R$ mil
 def balancete6(series):
@@ -501,12 +499,14 @@ for d_, n_ in DESCF.values():
     codes_ref.update(re.findall(r"\[(\d{10})\]", d_))
 CN = {c: ACCN.get(c) for c in sorted(codes_ref) if ACCN.get(c)}
 
-# ---------- SCR (agregado por segmento, Cidade do Crédito) ----------
-html = open(os.path.join(REPO, "cidade_credito.html"), encoding="utf-8").read()
-snap = json.loads(re.search(r'<script id="snap" type="application/json">(.*?)</script>', html, re.S).group(1))
-scr = {"meses": snap["scr"]["meses"], "tot": snap["scr"]["tot"],
-       "seg": {s: snap["scr"]["dims"]["segmento"][s] for s in ("Banco", "Cooperativa", "Financeira", "Fintech")},
-       "mod": snap["scr"]["dims"]["modalidade"], "focus": snap.get("focus", {})}
+# ---------- SCR.data (agregado mensal) e Focus ----------
+scr = aggregate_scr(sorted(Path(SP, "scr").glob("scrdata_????.zip")))
+with open(os.path.join(D, "focus_selic.json"), encoding="utf-8") as f:
+    focus = json.load(f)["value"]
+focus_date = max(r["Data"] for r in focus)
+scr["focus"] = {"Selic": {"data": focus_date, "ref": {
+    r["DataReferencia"]: r["Mediana"] for r in focus if r["Data"] == focus_date
+}}}
 
 # ---------- SGS ----------
 def sgs(code, last_of_month=False):
@@ -517,7 +517,7 @@ def sgs(code, last_of_month=False):
         out[yy + mm] = float(r["valor"])
     return out
 
-SG = {"selic": 432, "cdi": 4189, "ipca12": 13522, "base": 1788, "pmpp": 27789, "dv": 27790, "m1": 27791, "m2": 27810,
+SG = {"selic": 432, "cdi": 4392, "ipca12": 13522, "base": 1788, "pmpp": 27789, "dv": 27790, "m1": 27791, "m2": 27810,
       "m3": 27813, "m4": 27815, "res": 1787, "pme": 1786, "cv": 1849, "cp": 1848, "cz": 1850, "spread": 20783,
       "taxa": 20714, "inad": 21082, "icc": 25351, "saldo": 20539}
 sgsd = {}
@@ -546,7 +546,7 @@ for holder in ents + systems:
     if "BC" in holder:
         holder["BC"] = [x for r in holder["BC"] for x in ([cidx[r[0]]] + r[1:])]
 CNn = {c: nice(n) for c, n in CN.items()}
-out = {"v": 2, "gerado": "2026-11-20", "base": LAST, "Q": QS, "M": MS, "QC": QC, "F": F, "DREF": DREF, "IDX": [i[0] for i in IDX],
+out = {"v": 2, "gerado": date.today().isoformat(), "base": LAST, "Q": QS, "M": MS, "QC": QC, "F": F, "DREF": DREF, "IDX": [i[0] for i in IDX],
        "PFM": PFM, "PJM": PJM, "BKT": BKT, "CLF": CLF, "MF": MF, "ACC": ACC, "E": ents, "SYS": systems, "CEN": centrais,
        "SCR": scr, "SGS": sgs_out, "DESC": {f: list(v) for f, v in DESCF.items()}, "CN": CNn, "AVQ": AVQ}
 js = json.dumps(out, ensure_ascii=False, separators=(",", ":"))

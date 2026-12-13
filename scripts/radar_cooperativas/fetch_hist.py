@@ -3,11 +3,13 @@
 import json, os, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fetch_ifdata import valores, cadastro
+from periods import MS, QS
 
 SP = os.path.dirname(os.path.abspath(__file__))
 D = os.path.join(SP, "data")
 B = os.path.join(SP, "b4010")
 COSIF = "https://www.bcb.gov.br/content/estabilidadefinanceira/cosif/"
+os.makedirs(B, exist_ok=True)
 
 def dl(url, path):
     if os.path.exists(path) and os.path.getsize(path) > 10000:
@@ -23,7 +25,7 @@ def dl(url, path):
             time.sleep(3 + 3 * i)
     return False
 
-for am in ["202603", "202512", "202509", "202506", "202503"]:
+for am in reversed(QS[:-1]):
     p = os.path.join(D, "cad_%s.json" % am)
     if not os.path.exists(p):
         json.dump(cadastro(am), open(p, "w", encoding="utf-8"), ensure_ascii=False)
@@ -38,9 +40,8 @@ for am in ["202603", "202512", "202509", "202506", "202503"]:
         json.dump(v, open(p, "w", encoding="utf-8"), ensure_ascii=False)
         print("ifdata", am, rel, len(v), flush=True)
 
-months = ["202507", "202508", "202509", "202510", "202511", "202512", "202601", "202602", "202603", "202604", "202605", "202606"]
-for m in months:
+for m in sorted(set(QS + MS)):
     ok1 = dl(COSIF + "Cooperativas-de-credito/%sCOOPERATIVAS.csv.zip" % m, os.path.join(B, "%sC.zip" % m))
-    ok2 = dl(COSIF + "Combinados-cooperativos/%sCOMBINADOS.csv.zip" % m, os.path.join(B, "%sCOMB.zip" % m))
+    ok2 = m in QS and dl(COSIF + "Combinados-cooperativos/%sCOMBINADOS.csv.zip" % m, os.path.join(B, "%sCOMB.zip" % m))
     ok3 = dl(COSIF + "Conglomerados-prudenciais/%sBLOPRUDENCIAL.csv.zip" % m, os.path.join(B, "%sPRU.zip" % m))
     print("cosif", m, ok1, ok2, ok3, flush=True)
