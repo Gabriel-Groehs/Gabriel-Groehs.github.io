@@ -13,6 +13,10 @@ A classificação descreve o tipo de material. Um guia baseado em um livro não 
 - [Macroeconomia · Olivier Blanchard | Revista Interativa de Estudo](macroeconomia_blanchard.html) — `macroeconomia_blanchard.html`
 - [Guia de Modelagem Estatística e Econometria — Baseado no Bacharelado em Estatística](guia_estatistica_econometria.html) — `guia_estatistica_econometria.html`
 - [Jornada da Modelagem Estatística Econométrica](jornada_modelagem_estatistica_econometrica.html) — `jornada_modelagem_estatistica_econometrica.html`
+- [Atlas de FP&A](atlas_fpa.html) — `atlas_fpa.html`
+- [Atlas de M&A e Valuation](atlas_ma_valuation.html) — `atlas_ma_valuation.html`
+- [Atlas de Contabilmetria](atlas_contabilmetria.html) — `atlas_contabilmetria.html`
+- [Atlas de ALM, Liquidez e Capital](atlas_alm.html) — `atlas_alm.html`
 - [Bank Valuation & Value-Based Management — Atlas Técnico Interativo](bank_valuation.html) — `bank_valuation.html`
 - [Análise de Sobrevivência Aplicada — Atlas interativo](book_survival.html) — `book_survival.html`
 - [Cálculo Financeiro das Tesourarias — Atlas Técnico Interativo](calculo_tesouraria.html) — `calculo_tesouraria.html`
@@ -46,6 +50,7 @@ A classificação descreve o tipo de material. Um guia baseado em um livro não 
 - [Ecossistema LLM para Risco de Crédito — Unicred](ecossistemallm.html) — `ecossistemallm.html`
 - [Engineering Architecture Atlas — Gabriel Groehs](engineering.html) — `engineering.html`
 - [Time Series Atlas — Gabriel Groehs](time_series_atlas.html) — `time_series_atlas.html`
+- [Deep Learning Models Atlas](deep_learning.html) — `deep_learning.html`
 - [LLM Conceitos — by Groehs](llm_groehs.html) — `llm_groehs.html`
 - [mkdocs-storyteller — The Documentation Studio Kit](skill_storytelling.html) — `skill_storytelling.html`
 

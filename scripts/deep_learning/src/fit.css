@@ -1,0 +1,53 @@
+/* Enquadramento em uma tela (pedido do autor, 2026-12-18): título, texto, trilha, diagrama, fórmula e gráfico
+   visíveis juntos; ficha e referências ficam abaixo. A altura da grade vem de fit.js (--fitH). */
+@media (min-width:1100px) and (min-height:600px){
+  .stage{padding:8px 12px 20px}
+  .topbar{padding:9px 18px 6px 24px;gap:12px}
+  .metaRow{margin-bottom:3px}
+  .titleRow{gap:10px}
+  .titleRow h2{font-size:27px}
+  .titleRow .full{font-size:16px}
+  .byline{margin-top:2px;font-size:12.5px}
+  .summary{margin-top:3px;font-size:13.6px;line-height:1.42;max-width:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+  .summary.open{-webkit-line-clamp:unset;cursor:auto}
+  .controls .control{height:32px}
+
+  .track{padding:11px 18px 2px 24px}
+  .tStep{padding:6px 9px 5px;min-width:96px;gap:1px}
+  .tStep .n{top:-8px;width:17px;height:17px;font-size:9px}
+  .tStep .t{font-size:10.2px;margin-top:2px}
+  .tStep .d{font-size:10.6px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tStep.on{transform:translateY(-2px)}
+
+  .labGrid{height:var(--fitH,auto);padding:8px 18px 0 24px;gap:10px;align-items:stretch;grid-template-columns:minmax(0,1.85fr) minmax(360px,1fr)}
+  .labGrid .dia{display:flex;flex-direction:column;min-height:0}
+  .labGrid .dia .svgWrap{flex:1 1 auto;min-height:0}
+  .labGrid .dia svg.dsvg{height:100%;aspect-ratio:auto}
+  .labGrid .dia:not(.full) .pHead{padding-top:6px}
+  .labGrid .pHead .k{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .labGrid .mini{white-space:nowrap}
+
+  /* fórmula e gráfico como um conjunto: a cor do termo aceso tinge o topo dos dois painéis e o gráfico pulsa na troca */
+  .side{--hotc:var(--accent)}
+  .side>.panel{border-top:3px solid var(--hotc);transition:border-color .45s var(--ease)}
+  .side .res.pulse{animation:fitPulse .9s var(--ease)}
+  .side .res .pHead .k{color:var(--hotc);transition:color .45s}
+  .legendRow{padding:0 12px 4px;font-size:10.2px}
+  .capBar{margin:0 8px 8px;padding:7px 13px}
+  .capBar .cb{font-size:13.4px;line-height:1.45}
+
+  .side{min-height:0;gap:10px}
+  .side .fm{flex:0 1 auto;min-height:0;max-height:57%;overflow-y:auto;scrollbar-width:thin;scroll-behavior:smooth}
+  .side .fm>.pHead{position:sticky;top:0;background:#fff;z-index:2;padding-bottom:4px}
+  .fmBody{padding:2px 8px 0;gap:1px}
+  .fmLine{padding:3px 6px}
+  .fmLine .eq{font-size:14.2px}
+  .fmLine.hot .lbl{max-height:42px;margin-top:2px}
+  .symRow{padding:5px 10px 0;min-height:0}
+  .exRow{margin:5px 10px 0;padding:4px 9px;font-size:12.4px}
+  .side .res{flex:1 1 0;min-height:240px}
+  .res .pHead{row-gap:4px}
+  .resBody{min-height:140px;margin-top:4px}
+  .resNote{max-height:3.9em;overflow-y:auto;scrollbar-width:thin;padding-bottom:6px}
+}
+@keyframes fitPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hotc) 40%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
