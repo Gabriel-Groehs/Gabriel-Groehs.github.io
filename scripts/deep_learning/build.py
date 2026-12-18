@@ -1,7 +1,8 @@
 """Monta deep_learning.html (arquivo único) a partir de scripts/deep_learning/src.
 
 Uso:  python scripts/deep_learning/build.py
-Ordem: estilo -> casca HTML -> KaTeX -> books.js -> engine.js -> models/*.js (ordem alfabética) -> init.
+Ordem: estilo -> casca HTML -> KaTeX -> books.js -> engine.js -> models/*.js (ordem alfabética) -> init -> fit.js.
+fit.css/fit.js (enquadramento numa tela) também são usados pelos atlas de finanças (scripts/fin_atlas).
 """
 import pathlib, re, sys
 
@@ -19,7 +20,7 @@ def main():
     ap.add_argument('--models', default='*.js', help='glob dos modelos a incluir (ex.: "20_cnn_*.js")')
     args = ap.parse_args()
     out = pathlib.Path(args.out)
-    css = read('style.css')
+    css = read('style.css') + '\n' + read('fit.css')   # fit: diagrama, fórmulas e gráfico numa tela só
     shell = read('shell.html')
     js = [read('books.js'), read('engine.js')]
     models = sorted((SRC / 'models').glob(args.models))
@@ -49,7 +50,8 @@ def main():
 '''
     body = shell + '\n<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>\n'
     body += '<script>\n' + '\n'.join(js) + '\n'
-    body += "if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', ()=>DL.init()); else DL.init();\n</script>\n</body></html>\n"
+    body += "if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', ()=>DL.init()); else DL.init();\n"
+    body += read('fit.js') + '\n</script>\n</body></html>\n'
     html = head + body
     out.write_text(html, encoding='utf-8', newline='\n')
     n = len(re.findall(r'DL\.model\(\{', html))
