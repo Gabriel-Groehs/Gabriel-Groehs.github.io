@@ -64,6 +64,7 @@ A classificação descreve o tipo de material. Um guia baseado em um livro não 
 ## Artigos e pesquisa acadêmica
 
 - [Short-Term Load Forecasting in AMI Networks | Interactive Article](artigo_ed_iii.html) — `artigo_ed_iii.html`
+- [Cérebro da dissertação · grafo animado das 423 referências, Gabriel Alberto Groehs](cerebro_dissertacao.html) — `cerebro_dissertacao.html`
 - [Previsão de Carga Elétrica | SARIMAX vs LSTM | Computer 2026](forecast_computer2026.html) — `forecast_computer2026.html`
 - [Previsão de Séries Temporais de Consumo Industrial — SARIMAX vs LSTM vs Bi-GRU](previsao_lstm2025.html) — `previsao_lstm2025.html`
 - [Qualificação · Previsão horária do consumo industrial de energia elétrica, Gabriel Alberto Groehs](qualificacao.html) — `qualificacao.html`
