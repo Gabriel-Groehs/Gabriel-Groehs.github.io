@@ -1141,7 +1141,7 @@ let cur = null, playing = false, timer = null, groupMode = 'fam', chartIdx = 0, 
 
 function ordered(){
   const fi = k => DL.FAMS.findIndex(f=>f.k===k);
-  return DL.models.map((m,i)=>({m,i})).sort((a,b)=>(fi(a.m.fam)-fi(b.m.fam)) || (a.m.year-b.m.year) || (a.i-b.i)).map(x=>x.m);
+  return DL.models.map((m,i)=>({m,i})).sort((a,b)=>(fi(a.m.fam)-fi(b.m.fam)) || (a.m.ord!=null&&b.m.ord!=null ? a.m.ord-b.m.ord : 0) || (a.m.year-b.m.year) || (a.i-b.i)).map(x=>x.m);
 }
 function bookCover(k, w){
   const b = DL.books[k]; if (!b) return '';
@@ -1239,6 +1239,7 @@ function load(id){
   if (QS.has('k')) apply(QS.get('k')==='last' ? m.steps.length-1 : +QS.get('k'));
   else if (!STILL) setTimeout(()=>{ if (cur===m && STEP.k===0) play(); }, 900);
   else apply(m.steps.length-1);
+  if (DL.onModel) try { DL.onModel(m); } catch(e){ console.error(e); }   /* gancho opcional de cada atlas (ex.: fluxograma do LLM Atlas) */
 }
 /* texto da trilha: trechos entre $…$ viram KaTeX, o resto é texto simples */
 function katexInline(s){ return String(s).split(/(\$[^$]+\$)/).map(p=>p.length>2&&p[0]==='$'&&p[p.length-1]==='$' ? katexHtml(p.slice(1,-1)) : esc(p)).join(''); }

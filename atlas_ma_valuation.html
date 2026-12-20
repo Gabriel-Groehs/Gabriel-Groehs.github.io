@@ -1126,7 +1126,7 @@ let cur = null, playing = false, timer = null, groupMode = 'fam', chartIdx = 0, 
 
 function ordered(){
   const fi = k => DL.FAMS.findIndex(f=>f.k===k);
-  return DL.models.map((m,i)=>({m,i})).sort((a,b)=>(fi(a.m.fam)-fi(b.m.fam)) || (a.m.year-b.m.year) || (a.i-b.i)).map(x=>x.m);
+  return DL.models.map((m,i)=>({m,i})).sort((a,b)=>(fi(a.m.fam)-fi(b.m.fam)) || (a.m.ord!=null&&b.m.ord!=null ? a.m.ord-b.m.ord : 0) || (a.m.year-b.m.year) || (a.i-b.i)).map(x=>x.m);
 }
 function bookCover(k, w){
   const b = DL.books[k]; if (!b) return '';
@@ -1224,6 +1224,7 @@ function load(id){
   if (QS.has('k')) apply(QS.get('k')==='last' ? m.steps.length-1 : +QS.get('k'));
   else if (!STILL) setTimeout(()=>{ if (cur===m && STEP.k===0) play(); }, 900);
   else apply(m.steps.length-1);
+  if (DL.onModel) try { DL.onModel(m); } catch(e){ console.error(e); }   /* gancho opcional de cada atlas (ex.: fluxograma do LLM Atlas) */
 }
 /* texto da trilha: trechos entre $…$ viram KaTeX, o resto é texto simples */
 function katexInline(s){ return String(s).split(/(\$[^$]+\$)/).map(p=>p.length>2&&p[0]==='$'&&p[p.length-1]==='$' ? katexHtml(p.slice(1,-1)) : esc(p)).join(''); }
@@ -1932,7 +1933,7 @@ DL.model({
       sym:[['V_u','valor da empresa sem dívida'],['\\rho','custo do capital desalavancado (CAPM)'],['g','crescimento perpétuo do FCFF']], ex:`V_u=\\dfrac{${tx(P.fcf)}}{${tx(BASE.rho*100)}\\%-3{,}0\\%}=${tx(BASE.Vu)}`},
     {t:'Benefício fiscal', d:'$PV(TS)=\\tau\\,D$', cap:`Os juros reduzem o imposto. Com dívida perpétua D e alíquota τ = 34%, o <b>valor presente do escudo fiscal</b> é τ·D, descontado à taxa da própria dívida. Numa proposta de ${nf(P.levP,1)}× o EBITDA, D = ${nf(PR.D)} e o benefício é <b>${nf(PR.ts)}</b>. Ele cresce em linha reta com a dívida: sozinho, mandaria endividar sem limite.`,
       sym:[['\\tau','alíquota de imposto (34%)'],['D','dívida perpétua (alavancagem × EBITDA)'],['PV(TS)','valor presente do escudo fiscal']], ex:`0{,}34\\times${tx(PR.D)}=${tx(PR.ts)}`},
-    {t:'Custo de distress', d:'$E[CD]=PD(D)\\cdot c\\,V_u$', cap:`Mais dívida eleva a chance de quebra. A PD acumulada em cinco anos sobe com a alavancagem (${nf(BASE.grid[100].p*100)}% em 2,0×, ${nf(PR.p*100)}% em 4,0×, ${nf(BASE.grid[120].p*100)}% em 6,0×; curva ilustrativa). Se a quebra destrói <b>c = 35%</b> do valor (${nf(BASE.CD)}), o <b>custo esperado</b> em 4,0× é ${nf(PR.p*100)}% × ${nf(BASE.CD)} = <b>${nf(PR.cd)}</b>.`,
+    {t:'Custo de distress', d:'$E[CD]=PD(D)\\cdot c\\,V_u$', cap:`Mais dívida eleva a chance de quebra. A PD acumulada em cinco anos sobe com a alavancagem (${nf(BASE.grid[40].p*100)}% em 2,0×, ${nf(PR.p*100)}% em 4,0×, ${nf(BASE.grid[120].p*100)}% em 6,0×; curva ilustrativa). Se a quebra destrói <b>c = 35%</b> do valor (${nf(BASE.CD)}), o <b>custo esperado</b> em 4,0× é ${nf(PR.p*100)}% × ${nf(BASE.CD)} = <b>${nf(PR.cd)}</b>.`,
       sym:[['PD(D)','probabilidade de dificuldade em 5 anos'],['c','custo de quebra (% de Vu): 35%'],['E[CD]','custo esperado de distress']], ex:`E[CD]=${tx(PR.p*100)}\\%\\times${tx(BASE.CD)}=${tx(PR.cd)}`, ms:4800},
     {t:'APV total', d:'$APV=V_u+PV(TS)-E[CD]$', cap:`Somando as três peças na proposta de 4,0×: Vu ${nf(BASE.Vu)} + escudo ${nf(PR.ts)} − distress ${nf(PR.cd)} = <b>APV de ${nf(PR.apv)}</b>. Diferente do WACC, cada efeito do financiamento entra separado, com a sua taxa e o seu risco. O ganho líquido da dívida é ${nf(PR.net)}, ${nf(PR.net/BASE.Vu*100)}% de Vu.`,
       sym:[['APV','valor presente ajustado'],['PV(TS)','valor do escudo fiscal'],['E[CD]','custo esperado de distress']], ex:`APV=${tx(BASE.Vu)}+${tx(PR.ts)}-${tx(PR.cd)}=${tx(PR.apv)}`},
