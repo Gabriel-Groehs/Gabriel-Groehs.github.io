@@ -1,0 +1,52 @@
+{
+  "name": "The agent turn",
+  "full": "Reason, decide, act: the ReAct loop and output classification",
+  "diaTitle": "context c_t, model policy, output classification, observation and turn budget",
+  "summary": "An agent is an LLM in a loop: each turn it reads the context and emits one of three things, a final answer, a tool call or a handoff. The runtime classifies the output and returns the observation.",
+  "summary_pt": "Um agente é um LLM em loop: a cada turno lê o contexto e emite resposta final, chamada de ferramenta ou handoff. O runtime classifica a saída e devolve a observação.",
+  "steps": [
+    {
+      "t": "Context c_t",
+      "d": "instructions + history",
+      "cap": "Every turn starts from the <b>context c_t</b>: system instructions, tool schemas and the user message. At the start that is 284 tokens, and the model rereads all of it every turn.",
+      "pt": "Todo turno começa pelo contexto c_t: instruções do sistema, esquemas das ferramentas e a mensagem do usuário. No início são 284 tokens, e o modelo relê tudo a cada turno."
+    },
+    {
+      "t": "Model emits a_t",
+      "d": "$a_t\\sim\\pi_\\theta(\\cdot\\mid c_t)$",
+      "cap": "The LLM is the policy π: given c_t it samples the next output. Here <b>89%</b> of the probability lands on tool_calls: the model decides it must look up the SLA and emits a 38-token structured call.",
+      "pt": "O LLM é a política π: dado c_t, ele amostra a próxima saída. Aqui 89% da probabilidade cai em tool_calls: o modelo conclui que precisa buscar o SLA e emite uma chamada de 38 tokens."
+    },
+    {
+      "t": "Runtime classifies",
+      "d": "final · tool_calls · handoff",
+      "cap": "The runtime does not guess: it inspects the typed output. Is there a <b>tool_calls</b>? A handoff? Does it satisfy the output_type? Every model output falls in exactly one of three classes.",
+      "pt": "O runtime não adivinha: inspeciona a saída tipada. Há tool_calls? Há handoff? A saída satisfaz o output_type? Cada resposta cai em exatamente uma de três classes."
+    },
+    {
+      "t": "Tool and obs.",
+      "d": "$o_t=\\mathrm{env}(a_t)$",
+      "cap": "The search_docs call runs in the environment and returns three passages: observation o₁, <b>620 tokens</b>, goes back into the context. It grows from 284 to 942 tokens.",
+      "pt": "A chamada search_docs roda no ambiente e devolve três trechos: a observação o₁, de 620 tokens, volta ao contexto. Ele cresce de 284 para 942 tokens."
+    },
+    {
+      "t": "Turn 2: final",
+      "d": "$c_{t+1}=c_t\\oplus a_t\\oplus o_t$",
+      "cap": "With the evidence in context, turn 2 emits a <b>final answer</b> of 42 tokens: the SLA is 99% of answers under 4 s. The runtime validates the output_type and stops.",
+      "pt": "Com a evidência no contexto, o segundo turno emite uma resposta final de 42 tokens: o SLA é 99% das respostas em menos de 4 s. O runtime valida o output_type e encerra."
+    },
+    {
+      "t": "Turn budget",
+      "d": "$t<T_{max}$ and $|c_t|<W$",
+      "cap": "Every turn the runtime checks the budget: 2 of 10 turns and 984 of 128k tokens. Without a final output, or past the limit, the run stops with a <b>recorded stop reason</b>.",
+      "pt": "Em todo turno o runtime confere o orçamento: 2 de 10 turnos e 984 de 128 mil tokens. Sem saída final ou com o limite estourado, o run para com um motivo registrado."
+    }
+  ],
+  "chart": {
+    "name": "Tokens read × turns",
+    "note": "Each turn rereads the whole context, so cumulative input tokens grow almost as T². With 658 new tokens per turn (action 38 + observation 620), 20 turns read 130,700 tokens; with 120-token observations, 35,700. In the example, 2 turns read 1,226.",
+    "pt": "Cada turno relê todo o contexto: os tokens lidos crescem quase com T². Com 658 tokens novos por turno, 20 turnos leem 130.700; com observações de 120, 35.700."
+  },
+  "intuicao": "It is an assistant that each round decides to answer, ask a colleague (tool) or pass the case on, and notes what it learned before the next round.",
+  "intuicao_pt": "É um assistente que, a cada rodada, decide entre responder, consultar um colega ou passar o caso adiante, e anota o que descobriu."
+}

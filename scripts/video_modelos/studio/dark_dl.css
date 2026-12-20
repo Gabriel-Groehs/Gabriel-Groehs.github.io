@@ -1,0 +1,65 @@
+/* Tema escuro das peças do diagrama do Deep Learning Atlas (sobrepõe style.css). */
+.v{--ink:#eef2f7;--ink2:#c9d3de;--muted:#9aa8b8;--faint:#6f7d8f;--navy:#1d4774;--sbg:#0f1928}
+.v .dsvg text{fill:var(--ink)}
+.v .dsvg .t2{fill:var(--muted)}
+.v .dsvg .tm{fill:var(--muted)}
+.v .dsvg .tmb{fill:var(--ink2)}
+.v .dsvg .tk{fill:#8796a8}
+.v .dsvg .bx>rect,.v .dsvg .bx>circle,.v .dsvg .bx>ellipse,.v .dsvg .bx>path.sh{fill:url(#gBox);stroke:#3e526a}
+.v .dsvg .bx{filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+.v .dsvg .bx.soft>rect{fill:#132032}
+.v .dsvg .bx.dark>rect,.v .dsvg .bx.dark>circle{fill:#1d4774;stroke:#3a6ea6}
+.v .dsvg .bx.dark text{fill:#fff}
+.v .dsvg .bx.dark .t2{fill:#bcd0e4}
+.v .dsvg .bx.gold>rect{fill:#2a2412;stroke:#b8902f}
+.v .dsvg .bx.ghost>rect{fill:#0d1622;stroke-dasharray:4 3}
+.v .dsvg .bx.hot>rect,.v .dsvg .bx.hot>circle,.v .dsvg .bx.hot>ellipse,.v .dsvg .bx.hot>path.sh{stroke:var(--bc);stroke-width:2.4;fill:color-mix(in srgb,var(--bc) 24%,#0e1826)}
+.v .dsvg .bx.dark.hot>rect,.v .dsvg .bx.dark.hot>circle{fill:color-mix(in srgb,var(--bc) 30%,#16365a);stroke:var(--bc)}
+.v .dsvg .bx.hot{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--bc) 75%,transparent))}
+.v .dsvg .bx.hot>.t1{fill:#fff}
+.v .dsvg .bx.hot>.t2{fill:color-mix(in srgb,var(--bc) 35%,#fff)}
+.v .dsvg .nbg,.v .dsvg .bx>circle.nbg,.v .dsvg .nu circle.nbg{fill:var(--bc);stroke:#0b1320;stroke-width:1.6}
+.v .dsvg .nbt{fill:#fff!important}
+.v .dsvg .ed .ln{stroke:#4f6680}
+.v .dsvg .ed .ah{fill:#4f6680}
+.v .dsvg .ed.hot .ln{stroke:var(--bc);stroke-width:2.8}
+.v .dsvg .ed.hot .ah{fill:var(--bc)}
+.v .dsvg .ed.hot{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--bc) 80%,transparent))}
+.v .dsvg .ed.grad .ln{stroke:#b56a86}
+.v .dsvg .ed .el{fill:var(--muted)}
+.v .dsvg .ed.hot .el{fill:color-mix(in srgb,var(--bc) 40%,#fff)}
+.v .dsvg .pt{stroke:#fff;stroke-width:1.2;filter:drop-shadow(0 0 4px var(--bc))}
+.v .dsvg text.lbl.hot,.v .dsvg .lbl.hot text{fill:color-mix(in srgb,var(--bc) 40%,#fff)}
+.v .dsvg .plate>rect.pf{fill:rgba(255,255,255,.025);stroke:#2c3d52}
+.v .dsvg .plate>rect.ph{fill:#111c2b;stroke:#33465e}
+.v .dsvg .plate>text{fill:#c9d3de}
+.v .dsvg .plate.hot>rect.pf{stroke:var(--bc);fill:color-mix(in srgb,var(--bc) 7%,transparent)}
+.v .dsvg .plate.hot>rect.ph{fill:var(--bc);stroke:var(--bc)}
+.v .dsvg .plate.hot>text{fill:#fff}
+.v .dsvg .plate.navy>rect.ph{fill:#1d4774;stroke:#1d4774}
+.v .dsvg .ten .f{fill:color-mix(in srgb,var(--bc) 30%,#0e1826);stroke:color-mix(in srgb,var(--bc) 70%,#cfd8e3)}
+.v .dsvg .ten .tp{fill:color-mix(in srgb,var(--bc) 20%,#0e1826);stroke:color-mix(in srgb,var(--bc) 70%,#cfd8e3)}
+.v .dsvg .ten .sd{fill:color-mix(in srgb,var(--bc) 44%,#0e1826);stroke:color-mix(in srgb,var(--bc) 70%,#cfd8e3)}
+.v .dsvg .ten .sl{stroke:color-mix(in srgb,var(--bc) 55%,#0e1826)}
+.v .dsvg .ten.hot .f{fill:color-mix(in srgb,var(--bc) 50%,#0e1826)}
+.v .dsvg .ten.hot .tp{fill:color-mix(in srgb,var(--bc) 34%,#0e1826)}
+.v .dsvg .ten.hot .sd{fill:color-mix(in srgb,var(--bc) 66%,#0e1826)}
+.v .dsvg .ten.hot{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--bc) 65%,transparent))}
+.v .dsvg .dims,.v .dsvg .ten .dims{fill:var(--muted)}
+.v .dsvg .gc{stroke:#0b1320}
+.v .dsvg .grd.hot .gc{stroke:#0b1320}
+.v .dsvg .grd .gf{stroke:#41566e}
+.v .dsvg .gv{fill:#dfe6ee}
+.v .dsvg .nu circle{fill:#101b2a;stroke:#5d7591}
+.v .dsvg .nu.hot circle:not(.dots){animation-name:nuPulseD}
+@keyframes nuPulseD{0%,100%{fill:#101b2a}45%{fill:color-mix(in srgb,var(--bc) 70%,#101b2a)}}
+.v .dsvg .nu .dots{fill:#6f86a0}
+.v .dsvg .dn line{stroke:#2e4058}
+.v .dsvg .dn.hot line{stroke:var(--bc);stroke-opacity:.75}
+.v .dsvg .tok rect{fill:#111c2b;stroke:#3a4f68}
+.v .dsvg .tok text{fill:#d6dee8}
+.v .dsvg .tok.hot rect{stroke:var(--bc);fill:color-mix(in srgb,var(--bc) 26%,#0e1826)}
+.v .dsvg .tok.mask rect{fill:#3a3320;stroke:#b8902f}
+.v .dsvg .tok.mask text{fill:#f3d586}
+.v .dsvg .brc{stroke:#7d8b9b}
+.v .dsvg .glow{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--bc) 80%,transparent))}

@@ -1,0 +1,52 @@
+{
+  "name": "Parallelism",
+  "full": "Data, tensor and pipeline: three cuts of the same model",
+  "diaTitle": "why split, replicas, cut matrix, all-reduce, pipeline bubble and 3D grid",
+  "summary": "When the model or the traffic does not fit on one GPU, work is split: replicas scale throughput, tensor and pipeline cut the model. In practice all three are combined.",
+  "summary_pt": "Quando o modelo ou o tráfego não cabem em uma GPU, divide-se o trabalho: réplicas escalam o throughput, tensor e pipeline cortam o modelo.",
+  "steps": [
+    {
+      "t": "Why split",
+      "d": "140 GB > 80 GB",
+      "cap": "Llama 3.1 70B in FP16 takes <b>140 GB</b>, more than the 80 GB of one GPU. When the model or the traffic does not fit on one GPU, the work is split along different axes.",
+      "pt": "O Llama 3.1 70B em FP16 ocupa 140 GB, mais que os 80 GB de uma GPU. Quando o modelo ou o tráfego não cabem, divide-se o trabalho em eixos diferentes."
+    },
+    {
+      "t": "Data parallel",
+      "d": "replicas + balancer",
+      "cap": "In <b>data parallelism</b> each replica holds the whole model and serves a slice of the requests behind a balancer. It scales throughput, but does not help if the model does not fit.",
+      "pt": "No paralelismo de dados, cada réplica tem o modelo inteiro e atende uma fatia das requisições atrás de um balanceador. Escala o throughput, mas não ajuda se o modelo não cabe."
+    },
+    {
+      "t": "Tensor parallel",
+      "d": "W cut into columns",
+      "cap": "In <b>tensor parallelism</b> (Megatron) each weight matrix is cut across t GPUs. With t = 4, each one stores 1/4 of the weights and computes 1/4 of the layer's output.",
+      "pt": "No paralelismo de tensor (Megatron) cada matriz é cortada entre t GPUs. Com t = 4, cada uma guarda 1/4 dos pesos e calcula 1/4 da saída da camada."
+    },
+    {
+      "t": "All-reduce",
+      "d": "partial sum per layer",
+      "cap": "The partial outputs must be summed: one <b>all-reduce</b> per block, two per layer (attention and MLP). With 32 tokens that is 768 KiB each, which requires NVLink inside the node.",
+      "pt": "As saídas parciais precisam ser somadas: um all-reduce por bloco, dois por camada. Com 32 tokens são 768 KiB cada, o que exige NVLink dentro do nó."
+    },
+    {
+      "t": "Pipeline parallel",
+      "d": "stages and micro-batches",
+      "cap": "In <b>pipeline parallelism</b>, groups of layers sit on different GPUs and micro-batches flow between them. Stage 2 waits at the start and stage 1 idles at the end: the bubble.",
+      "pt": "No paralelismo de pipeline, grupos de camadas ficam em GPUs diferentes e micro-batches fluem entre elas. O estágio 2 espera no início e o 1 fica livre no fim: a bolha."
+    },
+    {
+      "t": "3D parallelism",
+      "d": "TP × PP × DP",
+      "cap": "In practice all three are combined: TP = 4 inside the node, PP = 2 across nodes and DP = 2 replicas, <b>16 GPUs</b> in total. Each GPU holds only 17.5 GB of weights, leaving HBM for the KV cache.",
+      "pt": "Na prática combinam-se os três: TP = 4 no nó, PP = 2 entre nós e DP = 2 réplicas, 16 GPUs. Cada GPU guarda só 17,5 GB de pesos e sobra HBM para o KV cache."
+    }
+  ],
+  "chart": {
+    "name": "Bubble × micro-batches",
+    "note": "Idle fraction of the pipeline, (p − 1)/(m + p − 1), for 2, 4 and 8 stages. With p = 2 and m = 4 it is 20%; with m = 32 it falls to 3%. More micro-batches dilute the bubble, at the cost of activation memory.",
+    "pt": "Fração ociosa do pipeline para 2, 4 e 8 estágios. Com p = 2 e m = 4 são 20%; com m = 32, 3%. Mais micro-batches diluem a bolha, com mais memória."
+  },
+  "intuicao": "A kitchen: data is opening more identical kitchens; tensor is several cooks cutting the same dish; pipeline is an assembly line, one station per step.",
+  "intuicao_pt": "Uma cozinha: dados é abrir mais cozinhas iguais; tensor é vários cozinheiros no mesmo prato; pipeline é uma linha de montagem, uma estação por etapa."
+}

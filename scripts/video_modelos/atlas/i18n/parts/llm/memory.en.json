@@ -1,0 +1,52 @@
+{
+  "name": "Agent memory",
+  "full": "Four memories, writing, score-based retrieval and forgetting",
+  "diaTitle": "four CoALA memories, write policy, retrieval score, decay, context-to-disk paging, forgetting",
+  "summary": "The LLM remembers nothing between calls: memory is an external system that decides what to write, what to bring back by recency, importance and relevance, and when to forget.",
+  "summary_pt": "O LLM não lembra nada entre chamadas: a memória é um sistema externo que decide o que gravar, o que trazer de volta e quando esquecer.",
+  "steps": [
+    {
+      "t": "Four memories",
+      "d": "CoALA, 4 types",
+      "cap": "<b>Working memory</b> is the current context. Episodic stores experiences, semantic stores facts and preferences, and procedural stores rules, skills and prompts. The LLM itself remembers nothing.",
+      "pt": "A memória de trabalho é o contexto atual. A episódica guarda experiências, a semântica fatos e preferências, a procedural regras e skills."
+    },
+    {
+      "t": "Write policy",
+      "d": "what is worth keeping",
+      "cap": "Writing is the hard problem: stable, <b>explicit</b> facts, preferences and decisions get in; conversational noise does not. Each memory is stored with source and date.",
+      "pt": "Escrever é o problema difícil: fatos estáveis e explícitos, preferências e decisões entram; ruído não. Cada memória leva fonte e data."
+    },
+    {
+      "t": "Retrieval score",
+      "d": "recency + importance + cos",
+      "cap": "Each candidate gets a score summing recency, importance and <b>relevance</b> (cosine). Ticket #4521 wins with 2.41, and the top 3 return to context, reinforced.",
+      "pt": "Cada candidata recebe um score somando recência, importância e relevância (cosseno). O chamado #4521 vence com 2,41 e as top-3 voltam ao contexto."
+    },
+    {
+      "t": "Decay",
+      "d": "$\\gamma^{\\Delta t}$ per hour",
+      "cap": "Recency decays exponentially: with γ = 0.97 per hour the half-life is <b>22.8 hours</b>. The business account opened 48 hours ago weighs only 0.23 in recency; with γ = 0.99 it would weigh more.",
+      "pt": "A recência decai de forma exponencial: com γ = 0,97 por hora a meia-vida é de 22,8 horas. A conta PJ de 48 h atrás pesa só 0,23."
+    },
+    {
+      "t": "Paging",
+      "d": "context RAM, external disk",
+      "cap": "MemGPT treats the context as RAM and external memory as <b>disk</b>: the agent pulls the 3 relevant pages of 25 and writes back those that leave, instead of fitting everything in the window.",
+      "pt": "O MemGPT trata o contexto como RAM e a memória externa como disco: o agente traz as 3 páginas relevantes das 25 e devolve as que saem."
+    },
+    {
+      "t": "Forgetting",
+      "d": "$R(t)=e^{-t/S}$",
+      "cap": "Memory is personal data: it needs TTL, review, deletion on request and per-user scope. Each access strengthens S: over 48 h, retention rises from 13.5% to <b>51.3%</b>.",
+      "pt": "Memória é dado pessoal: precisa de TTL, revisão, exclusão sob pedido e escopo por usuário. Cada acesso reforça S: a retenção sobe de 13,5% para 51,3%."
+    }
+  ],
+  "chart": {
+    "name": "Recency decay",
+    "note": "γ^Δt for three per-hour decay factors. With γ = 0.97 the half-life is 22.8 h; with 0.99, 69 h; with 0.90, 6.6 h.",
+    "pt": "γ^Δt para três fatores de decaimento por hora. Com γ = 0,97 a meia-vida é de 22,8 h; com 0,99, de 69 h."
+  },
+  "intuicao": "It is a notebook with good judgment: it only notes what matters, rereads what is recent and relevant, and tears out what expired or was asked to be forgotten.",
+  "intuicao_pt": "É um caderno com bom critério: anota o importante, relê o recente e relevante e rasga o que venceu ou foi pedido para esquecer."
+}

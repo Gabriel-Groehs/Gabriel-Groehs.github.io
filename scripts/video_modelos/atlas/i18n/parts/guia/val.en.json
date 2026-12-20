@@ -1,0 +1,34 @@
+{
+  "name": "Model Validation",
+  "full": "Discrimination, calibration, stability and governance in validating a PD model",
+  "diaTitle": "ROC curve and Gini, KS, calibration by grade, AUC interval, PSI and validation scorecard",
+  "summary": "A 7-grade PD model has AUC 0.807 (Gini 0.615) and KS of 47.8%. The aggregate calibration test passes (p = 53%), yet grade 6 understates risk: approved, with a caveat.",
+  "summary_pt": "Um modelo de PD com 7 graus tem AUC de 0,807 (Gini 0,615) e KS de 47,8%. A calibração agregada passa (p = 53%), mas o grau 6 subestima o risco: aprovado, com ressalva.",
+  "steps": [
+    {"t": "ROC curve and Gini", "d": "$AUC=\\sum\\tfrac{\\Delta f\\,(t_i+t_{i+1})}{2}$",
+     "cap": "Ranking the 12,800 loans by the 7 grades, the ROC curve shows the share of defaults (609) captured per share of good loans. The area is <b>AUC = 0.807</b>, and Gini, 2·AUC − 1, is 0.615.",
+     "pt": "Ordenando os 12.800 contratos pelos 7 graus, a curva ROC mostra a fração de maus (609) captada para cada fração de bons. A área é AUC = 0,807, e o Gini, 2·AUC − 1, é 0,615."},
+    {"t": "KS", "d": "$KS=\\max|F_{bad}-F_{good}|$",
+     "cap": "KS is the largest gap between the cumulative distributions of bad and good loans by grade. It occurs at grade 4: 76.5% of goods against 28.7% of bads, <b>KS = 47.8%</b>.",
+     "pt": "O KS é a maior distância entre as distribuições acumuladas de maus e de bons por grau. Aqui ocorre no grau 4: 76,5% dos bons contra 28,7% dos maus, KS = 47,8%."},
+    {"t": "Calibration", "d": "$HL=\\sum\\tfrac{(D-E)^2}{E(1-PD)}$",
+     "cap": "Discriminating is not getting PD right. The aggregate Hosmer–Lemeshow test passes (HL = 6.06, p = 53.2%), but grade 6 defaults at 16.5% against 14.0% assigned: <b>z = 2.28</b>, p = 1.4%.",
+     "pt": "Discriminar não é acertar a PD. O teste de Hosmer–Lemeshow agregado passa (HL = 6,06, p = 53,2%), mas o grau 6 tem 16,5% de default contra 14,0% atribuídos: z = 2,28, p = 1,4%."},
+    {"t": "AUC uncertainty", "d": "$AUC\\pm1.96\\,SE$",
+     "cap": "A sample AUC carries error. By Hanley–McNeil, SE = 0.0108 and the 95% interval is <b>0.786 to 0.828</b>: above the 0.75 floor, and the development AUC of 0.815 sits inside it.",
+     "pt": "O AUC de uma amostra tem erro. Pela fórmula de Hanley–McNeil, SE = 0,0108 e o intervalo de 95% é 0,786 a 0,828: acima do piso de 0,75, e o 0,815 do desenvolvimento cabe nele."},
+    {"t": "Stability", "d": "$\\sum(a_j-e_j)\\ln\\tfrac{a_j}{e_j}$",
+     "cap": "PSI compares today's population by grade with development. With <b>PSI = 0.039</b>, under 0.10, the population is stable, and the largest contribution comes from grade 1 (0.020).",
+     "pt": "O PSI compara a população atual por grau com a do desenvolvimento. Com PSI = 0,039, abaixo de 0,10, a população é estável, e a maior contribuição vem do grau 1 (0,020)."},
+    {"t": "Governance", "d": "scorecard rules",
+     "cap": "The decision joins the tests to policy limits: five pass and grade 6 fails on calibration. The model is <b>approved with a caveat</b>: recalibrate grade 6 and keep monthly monitoring.",
+     "pt": "A decisão junta os testes a limites de política: cinco passam e o grau 6 falha na calibração. O modelo é aprovado com ressalva: recalibrar o grau 6 e manter o monitoramento mensal."}
+  ],
+  "chart": {
+    "name": "Model ROC curve",
+    "note": "ROC curve built from the 7 grades (12,800 loans, 609 defaults) against chance. The area is 0.807 and Gini 0.615. Each point is a cutoff at one grade.",
+    "pt": "Curva ROC obtida dos 7 graus (12.800 contratos, 609 defaults), contra o acaso. A área é 0,807 e o Gini, 0,615. Cada ponto é o corte em um grau."
+  },
+  "intuicao": "Ranking well is not enough: a model can separate bad from good and still miss the PD level. So validation measures discrimination, calibration and stability together.",
+  "intuicao_pt": "Ordenar bem não basta: um modelo pode separar maus de bons e errar o nível da PD. Por isso a validação mede discriminação, calibração e estabilidade juntas."
+}

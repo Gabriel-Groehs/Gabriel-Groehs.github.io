@@ -1,0 +1,14 @@
+{
+ "_fam": {
+  "Fundamentos e ferramentas": "Foundations and tools",
+  "Probabilidade e cálculo integral": "Probability and integral calculus",
+  "Vetores aleatórios e estimação": "Random vectors and estimation",
+  "Testes, modelos lineares e não paramétricos": "Tests, linear and nonparametric models",
+  "GLM, Bayes, séries e econometria": "GLM, Bayes, time series and econometrics",
+  "Volatilidade, painel e processos": "Volatility, panels and processes",
+  "Aprendizado, sobrevivência e monitoramento": "Learning, survival and monitoring",
+  "Causalidade e riscos": "Causality and risk",
+  "Módulo avançado": "Advanced module",
+  "Laboratório de riscos": "Risk lab"
+ }
+}

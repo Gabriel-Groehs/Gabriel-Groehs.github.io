@@ -1,0 +1,52 @@
+{
+ "name": "Pipeline orchestration",
+ "full": "Step DAG, versioned artifacts and caching",
+ "diaTitle": "feature pipeline DAG with cache, artifacts and stack",
+ "summary": "The orchestrator turns Python functions into a DAG of tracked steps: versioned artifacts, a cache that skips unchanged steps, and a critical path that sets total time.",
+ "summary_pt": "O orquestrador transforma funções em um DAG de steps rastreados. Saídas viram artefatos.",
+ "steps": [
+  {
+   "t": "Typed steps",
+   "d": "@step → node",
+   "cap": "In ZenML each Python function decorated with <b>@step</b> becomes a node, and @pipeline composes the nodes into a DAG. Small, pure, typed steps make caching, testing and tracing easier.",
+   "pt": "No ZenML, cada função com @step vira um nó e o @pipeline compõe o DAG. Steps pequenos e tipados facilitam cache e testes."
+  },
+  {
+   "t": "DAG",
+   "d": "$G=(V,E)$",
+   "cap": "Edges are data dependencies: clean waits for query, while chunk + embed runs in parallel with instruction generation. In series it would take 50 min; the <b>graph</b> overlaps independent branches.",
+   "pt": "As arestas são dependências de dados; chunk + embed roda em paralelo com a geração de instruções. Em série seriam 50 min."
+  },
+  {
+   "t": "Artifacts",
+   "d": "versioned outputs",
+   "cap": "Each step output is materialized as a <b>versioned artifact</b> with an id, metadata (counts, sizes) and lineage. Any stage can be inspected, reused or rerun in isolation.",
+   "pt": "A saída de cada step vira um artefato versionado, com id, metadados e lineage. Qualquer etapa pode ser reexecutada isoladamente."
+  },
+  {
+   "t": "Cache",
+   "d": "key = hash",
+   "cap": "Before running a step, the orchestrator computes a key from the hash of the code, parameters and input artifact ids. A known key is a <b>cache hit</b>: crawl reuses its artifact at 0 min.",
+   "pt": "O orquestrador calcula uma chave com hash do código, parâmetros e ids de entrada. Chave já vista é cache hit: o crawl custa 0 min."
+  },
+  {
+   "t": "Critical path",
+   "d": "$T=\\max_\\pi\\sum t_v$",
+   "cap": "With unlimited parallelism, total time (<b>makespan</b>) is the DAG's longest path. Query, clean, gen instruct and push add up to 32 min; the other branch takes 27 and has slack.",
+   "pt": "Com paralelismo ilimitado, o makespan é o caminho mais longo: query, clean, gen instruct e push somam 32 min."
+  },
+  {
+   "t": "Stack",
+   "d": "local ⇄ cloud",
+   "cap": "The same pipeline runs locally or in the cloud by swapping only the <b>stack</b>: orchestrator (local or SageMaker) and artifact store (disk or S3). Side-effect steps must be idempotent.",
+   "pt": "A mesma pipeline roda local ou na nuvem trocando só o stack (orquestrador e artifact store). Efeitos externos exigem idempotência."
+  }
+ ],
+ "chart": {
+  "name": "DAG execution",
+  "note": "Illustrative run (page data): after clean, chunk + embed and instruction generation run in parallel; crawl comes from cache. The critical path fixes the makespan at 32 min.",
+  "pt": "Execução ilustrativa: chunk + embed e geração de instruções em paralelo, crawl vem do cache. O makespan é 32 min."
+ },
+ "intuicao": "A recipe with numbered stages and labeled jars: what is already ready in a jar is not cooked again, and two independent pots go on the fire at once.",
+ "intuicao_pt": "Receita com etapas e potes etiquetados: o que está pronto não se cozinha de novo."
+}

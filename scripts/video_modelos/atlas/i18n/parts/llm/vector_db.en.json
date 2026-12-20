@@ -1,0 +1,52 @@
+{
+  "name": "Vector DB · HNSW",
+  "full": "Approximate nearest-neighbor (ANN) search on a hierarchical graph",
+  "diaTitle": "brute force × HNSW graph, ef queue, payload and memory",
+  "summary": "Comparing a query with a million vectors costs 380 million multiplications. HNSW builds a layered graph and reaches neighbors in a few hops.",
+  "summary_pt": "Comparar a consulta com um milhão de vetores custa 380 milhões de multiplicações. O HNSW chega aos vizinhos em poucos saltos.",
+  "steps": [
+    {
+      "t": "Brute force",
+      "d": "$\\mathcal{O}(N\\cdot d)$",
+      "cap": "Comparing the query with all N vectors costs <b>O(N·d)</b>: a million 384-dimensional vectors mean 3.8·10⁸ multiplications per query. Vector DBs trade a little recall for speed.",
+      "pt": "Comparar a consulta com todos os N vetores custa O(N·d): com um milhão de vetores de 384 dimensões são 3,8·10⁸ multiplicações por consulta."
+    },
+    {
+      "t": "Layered graph",
+      "d": "level drawn per point",
+      "cap": "Each point draws a level: all sit on layer 0, and each layer above keeps <b>1/M</b> of the one below (M = 16). The sparse upper layers provide the long jumps.",
+      "pt": "Cada ponto sorteia um nível: todos estão na camada 0, e cada camada acima guarda 1/M da anterior (M = 16). As camadas altas dão os saltos longos."
+    },
+    {
+      "t": "Greedy descent",
+      "d": "$\\mathcal{O}(\\log N)$ hops",
+      "cap": "Search enters at the top point and, on each layer, hops to the neighbor <b>closest to the query</b> until it stops improving, then drops a layer. With about log N layers, cost grows slowly with N.",
+      "pt": "A busca entra pelo ponto do topo e, em cada camada, salta para o vizinho mais próximo da consulta até não melhorar; então desce uma camada e repete."
+    },
+    {
+      "t": "ef queue and recall",
+      "d": "$\\mathrm{recall@}k$",
+      "cap": "On layer 0 the search keeps a queue of the <b>ef</b> best candidates (ef = 128 is a typical operating point) and returns the top k. Recall@k compares it with exact search: here, 4 of 5.",
+      "pt": "Na camada 0 a busca mantém uma fila dos ef melhores candidatos (ef = 128 é típico) e devolve os k primeiros. O recall@k compara com a busca exata: aqui, 4 de 5."
+    },
+    {
+      "t": "Payload and filter",
+      "d": "filter inside the search",
+      "cap": "Each point carries a metadata <b>payload</b>, and the filter (here author_id = 7) is applied during graph traversal, not after. Batch upserts with deterministic IDs keep indexing idempotent.",
+      "pt": "Cada ponto carrega um payload de metadados, e o filtro (author_id = 7) vale durante a navegação no grafo. O upsert em lote com ID determinístico é idempotente."
+    },
+    {
+      "t": "Memory",
+      "d": "$N\\cdot d\\cdot4$ bytes",
+      "cap": "In float32, a million 384-dimensional vectors take <b>1.54 GB</b>, plus about 0.13 GB of graph. Scalar int8 quantization divides it by 4 and binary by 32; re-scoring restores the lost recall.",
+      "pt": "Em float32, um milhão de vetores de 384 dimensões ocupam 1,54 GB, mais ~0,13 GB do grafo. A quantização int8 divide por 4 e a binária por 32."
+    }
+  ],
+  "chart": {
+    "name": "Recall × latency (ef)",
+    "note": "Illustrative curves: recall@10 saturates while latency grows almost linearly with ef. At ef = 128 recall already exceeds 0.97 (recall = 1 − 0.42·e^(−ef/48); latency on a relative scale).",
+    "pt": "Curvas ilustrativas: o recall@10 satura e a latência cresce quase linear com ef. Em ef = 128 o recall já passa de 0,97."
+  },
+  "intuicao": "Like finding an address: first the highway (upper layers, long jumps), then the avenues, finally the street. You never scan the whole city.",
+  "intuicao_pt": "Como achar um endereço: primeiro a rodovia (saltos longos), depois as avenidas e por fim a rua. Nunca se olha a cidade inteira."
+}

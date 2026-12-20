@@ -1,0 +1,667 @@
+{
+ "_fam": {
+  "Qualidade do lucro e accruals": "Earnings quality and accruals",
+  "Manipulação, fraude e falência": "Manipulation, fraud and bankruptcy",
+  "Lucro, preço e valor": "Earnings, price and value"
+ },
+ "jones_mod": {
+  "name": "Modified Jones",
+  "full": "Discretionary accruals: the earnings that cash does not confirm",
+  "diaTitle": "earnings × cash → sector regression → residual → covenant",
+  "summary": "Earnings without cash are accruals. Modified Jones estimates normal accruals from peers; the discretionary residual shows where the borrower's earnings lose quality.",
+  "summary_pt": "Lucro sem caixa são accruals. O Jones modificado estima o normal pelos pares; o resíduo discricionário mostra onde o lucro perde qualidade.",
+  "steps": [
+   {
+    "t": "Total accruals",
+    "d": "earnings − cash",
+    "cap": "Tomadora S.A. seeks a loan near its leverage covenant. <b>Net income</b> is BRL 112 mn but <b>operating cash flow</b> is BRL 68 mn: the BRL 44 mn gap is total accruals (TA).",
+    "pt": "A Tomadora S.A. pede empréstimo perto do covenant. O lucro líquido (R$ 112 mi) supera o caixa operacional (R$ 68 mi) em R$ 44 mi: é o accrual total (TA)."
+   },
+   {
+    "t": "Scale by assets",
+    "d": "divide by $A_{t-1}$",
+    "cap": "A BRL 44 mn accrual weighs differently in small and large firms, so all is divided by lagged total assets (BRL 1,000 mn). The Borrower has TA/A = 4.4%.",
+    "pt": "Um accrual de R$ 44 mi pesa diferente em cada porte; divide-se pelo ativo total defasado (R$ 1.000 mi). A Tomadora tem TA/A = 4,4%."
+   },
+   {
+    "t": "Sector regression",
+    "d": "OLS on 30 peers",
+    "cap": "OLS on the <b>30 same-sector, same-year peers</b> (synthetic) regresses accruals on inverse assets, revenue change and PPE: α₁ = 6.44, α₂ = 0.041, α₃ = −0.058.",
+    "pt": "OLS nos 30 pares do mesmo setor e ano (sintéticos), com inverso do ativo, receita e imobilizado: α₁ = 6,44, α₂ = 0,041 e α₃ = −0,058."
+   },
+   {
+    "t": "Normal accruals",
+    "d": "adjust for $\\Delta REC$",
+    "cap": "The <b>modified</b> part: revenue change is reduced by the change in receivables (ΔREC = BRL 60 mn), the easiest channel to manipulate. Normal accrual: NDA = −1.61%.",
+    "pt": "No ajuste modificado, a receita desconta a variação das contas a receber (ΔREC = R$ 60 mi), canal mais fácil de manipular. O accrual normal é NDA = −1,61%."
+   },
+   {
+    "t": "Residual (DA)",
+    "d": "residual $DA$",
+    "cap": "What the sector does not explain is discretionary: 4.4% − (−1.61%) = <b>6.01%</b> of assets, or BRL 60 mn. Only 1 of 30 peers is above it: the 97th percentile.",
+    "pt": "O que o setor não explica é discricionário: 4,4% − (−1,61%) = 6,01% do ativo, ou R$ 60 mi. Só 1 dos 30 pares fica acima: percentil 97."
+   },
+   {
+    "t": "Credit reading",
+    "d": "covenant and PD",
+    "cap": "Accrual-based earnings tend to revert, so the analyst cuts EBITDA by the DA: net debt/EBITDA goes from 3.0× to 3.9×, above the 3.5× covenant. The Bank raises PD or cuts the limit.",
+    "pt": "O analista reduz o EBITDA pelo DA: dívida líquida/EBITDA vai de 3,0× a 3,9×, acima do covenant de 3,5×. O banco eleva a PD ou reduz o limite."
+   }
+  ],
+  "chart": {
+   "name": "Peers' DA × Tomadora",
+   "note": "The 30 peers are <b>synthetic</b> (fixed seed, accrual model plus noise): the mechanics, not a real sector. Each bin is 1 p.p. of accruals/assets. Tomadora's DA: +6.01% (97th percentile).",
+   "pt": "Os 30 pares são sintéticos e ilustram a mecânica. Cada classe tem 1 p.p. de accruals/ativos. O DA da Tomadora é +6,01% (percentil 97)."
+  },
+  "intuicao": "Earnings without cash are a promise. If they exceed cash and the sector norm for the same size and growth, part was an accounting choice.",
+  "intuicao_pt": "Lucro sem caixa é promessa. Se supera o que o setor mostraria, parte dele foi escolha contábil."
+ },
+ "llp": {
+  "name": "Discretionary LLP",
+  "full": "Loan loss provision: non-discretionary part, residual and income smoothing",
+  "diaTitle": "pre-provision profit → peers → regression → normal provision → residual → smoothing",
+  "summary": "Provisions mix expected loss and choice. The regression residual is discretionary; if it rises with profit, it is smoothing. The Bank over-provisioned by BRL 18.4 mn.",
+  "summary_pt": "A provisão mistura risco e escolha. O resíduo é discricionário; se sobe com o lucro, é alisamento. Provisão acima: R$ 18,4 mi.",
+  "steps": [
+   {
+    "t": "Provision and profit",
+    "d": "$LAIR=EBP-LLP$",
+    "cap": "The Bank has BRL 20,000 mn of assets. In year 1, <b>pre-provision profit (EBP) is BRL 520 mn</b> and loan loss provision (LLP) is BRL 150 mn (0.75% of assets), so pre-tax profit is BRL 370 mn.",
+    "pt": "O Banco tem ativo de R$ 20.000 mi. No ano 1, o lucro antes da provisão (EBP) é R$ 520 mi e a LLP, R$ 150 mi (0,75% do ativo): o LAIR fica em R$ 370 mi."
+   },
+   {
+    "t": "Sector banks",
+    "d": "$LLP_i/A_i$",
+    "cap": "To define normal, we observe <b>30 banks in the same year</b> (synthetic). LLP over assets ranges from −0.01% to 1.08%, averaging 0.59%. Part is risk; the rest is choice.",
+    "pt": "Observam-se 30 bancos do mesmo ano (sintéticos). A LLP sobre o ativo vai de −0,01% a 1,08%, com média de 0,59%. Parte é risco; o resto é escolha."
+   },
+   {
+    "t": "Regression",
+    "d": "OLS on 30 banks",
+    "cap": "LLP/assets is regressed on ΔNPL, charge-offs (NCO) and loan growth: α = 0.064%, β₁ = 0.412, β₂ = 0.475, β₃ = 0.0086, R² = 0.96. BRL 1 of write-off calls for about BRL 0.47 of provision.",
+    "pt": "Regride-se a LLP/ativo em ΔNPL, baixas (NCO) e crescimento: α = 0,064%, β₁ = 0,412, β₂ = 0,475, β₃ = 0,0086, R² = 0,96. R$ 1 de baixa pede R$ 0,47 de provisão."
+   },
+   {
+    "t": "Normal provision",
+    "d": "$NDLLP$ of the Bank",
+    "cap": "For the Bank in year 1 (ΔNPL/A = 0.30%, NCO/A = 0.90%, growth 5.00%), <b>non-discretionary provision</b> (NDLLP) is 0.658% of assets, or <b>BRL 131.6 mn</b>.",
+    "pt": "Para o Banco no ano 1, a provisão não discricionária (NDLLP) é 0,658% do ativo, ou R$ 131,6 mi: o que inadimplência, baixas e crescimento justificam."
+   },
+   {
+    "t": "Residual (DLLP)",
+    "d": "$DLLP=LLP/A-NDLLP$",
+    "cap": "The unexplained part is discretionary (DLLP): 0.750% − 0.658% = <b>+0.092%</b> of assets, or <b>BRL +18.4 mn</b>. The Bank provisioned more than normal; 29 of 30 peers are below it.",
+    "pt": "O resíduo (DLLP) é 0,750% − 0,658% = +0,092% do ativo, ou R$ +18,4 mi: o Banco provisionou mais que o normal. Entre os 30 pares, 29 ficam abaixo."
+   },
+   {
+    "t": "Smoothing",
+    "d": "$DLLP=\\gamma_0+\\gamma_1\\dfrac{EBP}{A}$",
+    "cap": "Stage two regresses the residual on pre-provision profit: γ₁ = 0.071 (R² 0.41). More profit, more provision: <b>income smoothing</b>. For the Bank's EBP/A of 2.60%, the model predicts +0.081%.",
+    "pt": "O 2º estágio regride o resíduo no lucro pré-provisão: γ₁ = 0,071 (R² 0,41). Mais lucro, mais provisão: alisamento de resultado. Para o Banco, prevê +0,081%."
+   },
+   {
+    "t": "Supervisory view",
+    "d": "$LAIR^{s/DLLP}$",
+    "cap": "In year 2, profit falls (EBP BRL 240 mn): NDLLP is 239.4 but the Bank provisions 210, DLLP of <b>−29.4 mn</b>. Reported pre-tax profit falls 340; without discretion, 387.8.",
+    "pt": "No ano 2, o EBP cai a R$ 240 mi: o NDLLP é 239,4 mas o Banco provisiona 210 (DLLP de −29,4 mi). O LAIR cai 340; sem a parte discricionária, cairia 387,8."
+   }
+  ],
+  "chart": {
+   "name": "DLLP × profit (EBP)",
+   "note": "The 30 banks are <b>synthetic</b> (risk part, smoothing of 0.071, noise), not real. The line is stage two (R² 0.41). Large dots: the Bank in year 1 (+0.092%) and year 2 (−0.147%).",
+   "pt": "Os 30 bancos são sintéticos. A reta é o 2º estágio (R² 0,41). Pontos grandes: o Banco no ano 1 (+0,092%) e no ano 2 (−0,147%)."
+  },
+  "intuicao": "Provision is the cushion built in good times and used in bad. If it rises with profit, part comes from a wish to smooth earnings, not from risk.",
+  "intuicao_pt": "A provisão é o colchão montado quando se vai bem. Se sobe com o lucro, parte vem da vontade de suavizar o resultado."
+ },
+ "sloan": {
+  "name": "Sloan accruals",
+  "full": "The accrual anomaly: cash earnings persist more than accrual earnings",
+  "diaTitle": "earnings = accrual + cash → persistence → regression → deciles → projection → coverage",
+  "summary": "Earnings split into cash and accruals, and accruals persist less: 0.52 against 0.85 in the synthetic sample. The Bank projects the borrower's earnings by part.",
+  "summary_pt": "O lucro se divide em caixa e accruals, e o accrual persiste menos: 0,52 contra 0,85 na amostra sintética. O Banco projeta o lucro por parte.",
+  "steps": [
+   {
+    "t": "Earnings = ACC+CFO",
+    "d": "the non-cash part",
+    "cap": "The Bank splits Tomadora's BRL 112 mn net income: BRL 68 mn came as cash (CFO) and BRL 44 mn are <b>accruals</b>. On BRL 1,000 mn of assets: 6.8% cash, 4.4% accruals.",
+    "pt": "O Banco divide o lucro de R$ 112 mi: R$ 68 mi vieram em caixa (CFO) e R$ 44 mi são accruals. Sobre o ativo de R$ 1.000 mi: 6,8% de caixa e 4,4% de accruals."
+   },
+   {
+    "t": "Persistence",
+    "d": "accruals reverse",
+    "cap": "Sloan's thesis: the parts persist differently. Cash tends to repeat; accruals, which rest on estimates, tend to <b>reverse</b>. Treating earnings as one block misforecasts.",
+    "pt": "Tese de Sloan: o caixa tende a se repetir; o accrual, que depende de estimativas, tende a reverter. Tratar o lucro como um bloco erra a projeção."
+   },
+   {
+    "t": "OLS regression",
+    "d": "100 firms (sim.)",
+    "cap": "In the <b>synthetic</b> sample of 100 firms, next-year earnings on ACC and CFO give γa = 0.515 and γc = 0.851. The naive one-block model gives γe = 0.653. This follows my simulated DGP.",
+    "pt": "Na amostra sintética de 100 empresas, o lucro seguinte em ACC e CFO dá γa = 0,515 e γc = 0,851; o modelo ingênuo dá γe = 0,653. Segue o DGP simulado."
+   },
+   {
+    "t": "Accrual deciles",
+    "d": "error by decile",
+    "cap": "Sorting by accruals, the naive model errs systematically: in high-accrual deciles realized earnings fall below forecast (decile 10: −0.7 pp of assets); in low ones, above (decile 1: 1.4 pp).",
+    "pt": "O modelo ingênuo erra por decil de accruals: nos altos o lucro realizado fica abaixo da projeção (decil 10: −0,7 pp); nos baixos, acima (decil 1: 1,4 pp)."
+   },
+   {
+    "t": "Borrower projection",
+    "d": "two models",
+    "cap": "For Tomadora (ACC = 4.4%, CFO = 6.8%), the naive model projects BRL 94.3 mn. Splitting the parts, it falls to <b>BRL 87.1 mn</b>: 39% of earnings is accrual and weighs less.",
+    "pt": "Para a Tomadora, o modelo ingênuo projeta R$ 94,3 mi. Separando as partes, cai para R$ 87,1 mi: 39% do lucro é accrual e pesa menos na previsão."
+   },
+   {
+    "t": "Coverage",
+    "d": "policy ≥ 1.15×",
+    "cap": "Tomadora owes BRL 80 mn a year; policy asks for 1.15× coverage (BRL 92 mn). The naive projection gives 1.18× and passes; the split one gives <b>1.09× and fails</b>.",
+    "pt": "A Tomadora deve R$ 80 mi por ano e a política pede cobertura de 1,15× (R$ 92 mi). A projeção ingênua dá 1,18× e passa; a separada dá 1,09× e falha."
+   }
+  ],
+  "chart": {
+   "name": "Realized × forecast",
+   "note": "Average by accrual decile in the <b>synthetic</b> sample of 100 firms (earnings/assets). The naive model (γe = 0.653) overshoots high accruals; decile 10: 12.5% realized against 13.2% projected.",
+   "pt": "Média por decil na amostra sintética de 100 empresas. O modelo ingênuo superestima accruals altos: decil 10, 12,5% contra 13,2%."
+  },
+  "intuicao": "Cash earnings have happened; an accrual is an estimate next year can correct. The larger the non-cash share, the less of today's earnings repeats.",
+  "intuicao_pt": "Lucro em caixa já aconteceu; accrual é estimativa. Quanto maior a fatia sem caixa, menos do lucro se repete."
+ },
+ "dechow_dichev": {
+  "name": "Dechow-Dichev",
+  "full": "Accrual quality: the residual between working capital and three years of cash flows",
+  "diaTitle": "ΔWC × cash (t−1, t, t+1) → residual → standard deviation (AQ) → PD and expected loss",
+  "summary": "Working capital accruals should become cash in t−1 or t+1; a volatile residual means low quality. Tomadora's AQ is 3.58% against 2.20% for peers, so PD rises to 3.0%.",
+  "summary_pt": "Accruals de giro viram caixa em t−1 ou t+1; resíduo instável é má qualidade. AQ de 3,58% contra 2,20% dos pares: PD de 2,0% a 3,0%.",
+  "steps": [
+   {
+    "t": "Cash and WC",
+    "d": "$\\Delta CG_t$ e $CFO_t$",
+    "cap": "Tomadora S.A. (assets BRL 1,000 mn) asks for <b>BRL 400 mn</b>. The analyst has nine years of operating cash flow and seven of <b>working capital change</b> (receivables + inventory − payables).",
+    "pt": "A Tomadora (ativo de R$ 1.000 mi) pede R$ 400 mi. O analista tem nove anos de CFO e sete de variação do capital de giro (ΔCG), caixa adiado."
+   },
+   {
+    "t": "3-year regression",
+    "d": "$\\Delta CG_t\\sim CFO_{t-1},CFO_t,CFO_{t+1}$",
+    "cap": "Dechow and Dichev (2002) regress ΔWC on cash in t−1, t and t+1. On 30 synthetic peers (210 observations): b₁ = 0.243, b₂ = −0.803, b₃ = 0.278 (R² 0.37).",
+    "pt": "Dechow e Dichev (2002) regridem ΔCG nos caixas de t−1, t e t+1. Nos 30 pares sintéticos: b₁ = 0,243, b₂ = −0,803 e b₃ = 0,278 (R² 0,37)."
+   },
+   {
+    "t": "Residuals",
+    "d": "$\\varepsilon_t=\\Delta CG_t/A-\\widehat{\\Delta CG_t}/A$",
+    "cap": "For Tomadora in year 2, the regression predicts ΔWC of BRL −14.0 mn against 20 observed: a residual of <b>+3.4 p.p.</b> of assets. The seven residuals range from −3.3 to +5.2 p.p.",
+    "pt": "No ano 2 da Tomadora, a regressão prevê ΔCG de R$ −14,0 mi e o observado foi 20: resíduo de +3,4 p.p. do ativo. Os sete resíduos vão de −3,3 a +5,2 p.p."
+   },
+   {
+    "t": "AQ and peers",
+    "d": "$AQ=\\sigma(\\varepsilon)$",
+    "cap": "The standard deviation of residuals measures <b>accrual quality</b> (AQ): higher is worse. Tomadora's <b>AQ is 3.58%</b>; peer median is 2.20% and P75 is 2.91%: the 87th percentile.",
+    "pt": "O desvio-padrão dos resíduos mede a qualidade dos accruals (AQ): maior é pior. A Tomadora tem AQ de 3,58%; a mediana dos pares é 2,20% e o P75, 2,91%."
+   },
+   {
+    "t": "Credit reading",
+    "d": "$PD\\uparrow$ if $AQ>P75$",
+    "cap": "Under the Bank's illustrative rule (not the paper's), AQ above P75 multiplies PD by 1.50: from <b>2.00% to 3.00%</b>. Between median and P75 it would be ×1.25.",
+    "pt": "Pela regra ilustrativa do Banco (não é do artigo), AQ acima do P75 multiplica a PD por 1,50: de 2,00% para 3,00%. Entre a mediana e o P75, ×1,25."
+   },
+   {
+    "t": "Price of risk",
+    "d": "$EL=PD\\times LGD\\times EAD$",
+    "cap": "With EAD of BRL 400 mn and LGD of 45%, expected loss goes from BRL 3.60 mn (0.90%) to <b>BRL 5.40 mn (1.35%)</b>. The 45 bp difference is the cost of poor accrual quality.",
+    "pt": "Com EAD de R$ 400 mi e LGD de 45%, a perda esperada passa de R$ 3,60 mi (0,90%) a R$ 5,40 mi (1,35%). Os 45 pb são o custo da má qualidade dos accruals."
+   }
+  ],
+  "chart": {
+   "name": "Peers' AQ × Tomadora",
+   "note": "The 30 peers are <b>synthetic</b> (fixed seed; working capital reacts to three years of cash plus firm noise), not a real sector. Each bin is 0.5 p.p. of AQ. Tomadora: 3.58%, 87th percentile.",
+   "pt": "Os 30 pares são sintéticos e ilustram a mecânica. Cada classe tem 0,5 p.p. de AQ. O AQ da Tomadora (3,58%) é o percentil 87, acima do P75 (2,91%)."
+  },
+  "intuicao": "A credit sale is deferred cash: if it turns into cash next year, the accrual was well estimated. Large, unstable residuals mean misjudged collections.",
+  "intuicao_pt": "Venda a prazo é caixa adiado. Se vira caixa depois, o accrual foi bem estimado. Resíduos instáveis indicam erro."
+ },
+ "benford": {
+  "name": "Benford",
+  "full": "Benford's law: the first digit of entries against P(d) = log₁₀(1 + 1/d)",
+  "diaTitle": "entries → observed first digit × Benford → χ², MAD and z per digit → audit targets",
+  "summary": "In values spanning orders of magnitude, digit 1 opens 30.1% of numbers. The Bank's ledger has 177 entries starting with 4 (expected 96.9): MAD of 0.0178, nonconformity.",
+  "summary_pt": "Em valores que cruzam ordens de grandeza, o 1 abre 30,1% dos números. No livro do Banco, 177 lançamentos começam com 4 (esperado 96,9).",
+  "steps": [
+   {
+    "t": "Ledger and sample",
+    "d": "$x_i,\\;i=1,\\dots,n$",
+    "cap": "Internal audit tests a branch ledger: <b>1,000 entries</b>, BRL 100 to 99,999 (synthetic). 910 are genuine; 90 were inserted at BRL 4,000 to 4,999, just under the BRL 5,000 approval limit.",
+    "pt": "Auditoria testa 1.000 lançamentos (sintéticos): 910 genuínos e 90 inseridos entre R$ 4.000 e 4.999, logo abaixo da alçada de R$ 5.000."
+   },
+   {
+    "t": "First digit",
+    "d": "$D_1(x)$ e $O_d$",
+    "cap": "Digit 1 opens <b>268</b> entries (26.8%) and digit 4 opens <b>177</b> (17.7%): 4 appears nearly as often as 2, when it should be under half as often.",
+    "pt": "O dígito 1 abre 268 lançamentos (26,8%) e o 4 abre 177 (17,7%): o 4 aparece quase tanto quanto o 2, quando deveria ser menos da metade."
+   },
+   {
+    "t": "Benford's law",
+    "d": "$P(d)=\\log_{10}(1+1/d)$",
+    "cap": "Benford (1938), Nigrini (1996): P(d) = log₁₀(1 + 1/d), 30.1% for 1 and 4.6% for 9. With n = 1,000, E₄ = <b>96.9</b> entries start with 4; there are 177, an excess of 80.1.",
+    "pt": "P(d) = log₁₀(1 + 1/d): 30,1% para o 1 e 4,6% para o 9. Com n = 1.000, esperam-se 96,9 lançamentos com 4; há 177, um excesso de 80,1."
+   },
+   {
+    "t": "Chi-square",
+    "d": "$\\chi^2=\\sum\\frac{(O_d-E_d)^2}{E_d}$",
+    "cap": "<b>χ² = 75.66</b> with 8 degrees of freedom, against critical values of 15.51 (5%) and 20.09 (1%): conformity is rejected. Digit 4 alone contributes 66.2, 87% of the total.",
+    "pt": "χ² = 75,66 com 8 graus de liberdade, contra críticos de 15,51 (5%) e 20,09 (1%): a conformidade é rejeitada. O dígito 4 sozinho dá 87% do total."
+   },
+   {
+    "t": "Nigrini's MAD",
+    "d": "$MAD=\\frac19\\sum|\\hat p_d-P(d)|$",
+    "cap": "MAD is the mean absolute deviation between observed and expected proportions and <b>does not grow with n</b>. Here MAD = <b>0.0178</b>, above 0.015 (Nigrini, 2012): <b>nonconformity</b>.",
+    "pt": "O MAD é a média dos desvios absolutos entre proporção observada e esperada e não cresce com n. Aqui é 0,0178, acima de 0,015 (Nigrini, 2012): não conformidade."
+   },
+   {
+    "t": "z per digit",
+    "d": "$z_d$ contra 1,96 e 2,58",
+    "cap": "The z-test shows <b>which digits</b> deviate. Digit 4 has <b>z = 8.51</b>, far above 2.58 (1%). Digit 1 (z = 2.24) passes 1.96 only by dilution.",
+    "pt": "O teste z mostra quais dígitos desviam. O dígito 4 tem z = 8,51, muito acima de 2,58 (1%). O dígito 1 (z = 2,24) passa de 1,96 só por diluição."
+   },
+   {
+    "t": "Audit targets",
+    "d": "$e_d=O_d-E_d$",
+    "cap": "Digit 4 becomes the review queue: <b>115 entries</b> of BRL 4,000 to 4,999; 90 were planted (78.3% of the queue against 9.0% of the ledger). Benford shows where to look, not proof of fraud.",
+    "pt": "O dígito 4 vira a fila de revisão: 115 lançamentos, dos quais 90 inseridos (78,3% da fila contra 9,0% do livro). Benford indica onde olhar, não prova fraude."
+   }
+  ],
+  "chart": {
+   "name": "Observed × Benford",
+   "note": "<b>Synthetic</b> entries (fixed seed): 910 log-uniform from BRL 100 to 99,999, plus 90 at BRL 4,000 to 4,999. Blue: observed; orange: expected, E_d = n·P(d). The peak at 4 is the planted deviation.",
+   "pt": "Lançamentos sintéticos: 910 log-uniformes e 90 entre R$ 4.000 e 4.999. Azul: observado; laranja: esperado. O pico no 4 é o desvio plantado."
+  },
+  "intuicao": "Numbers that grow by multiplication start with 1 more often than with 9. Whoever invents values spreads digits evenly or clusters them under a limit.",
+  "intuicao_pt": "Números que crescem por multiplicação começam mais com 1 que com 9. Quem inventa valores foge dessa regra."
+ },
+ "ohlson_o": {
+  "name": "Ohlson O-score",
+  "full": "Bankruptcy logit with nine accounting variables",
+  "diaTitle": "balance sheet and P&L → 9 variables → weighted sum O → logit P → rating band → expected loss",
+  "summary": "Nine balance sheet ratios enter a logit: O = −3.10 for Tomadora S.A. gives P = 4.3%, Bank band C and expected loss of BRL 5.83 mn on BRL 300 mn.",
+  "summary_pt": "Nove razões do balanço entram num logit: O = −3,10 dá P = 4,3%, faixa C e perda esperada de R$ 5,83 mi sobre R$ 300 mi.",
+  "steps": [
+   {
+    "t": "Balance sheet, P&L",
+    "d": "$A,\\ PT,\\ LL,\\ FFO$",
+    "cap": "Tomadora S.A. asks for <b>BRL 300 mn</b>. The statements give assets (BRL 850 mn), liabilities (470), working capital (90), profits of 22 and 24 and funds from operations (38).",
+    "pt": "A Tomadora pede R$ 300 mi. Balanço e DRE dão ativo (R$ 850 mi), passivo (470), capital de giro (90), lucros de 22 e 24 e FFO (38)."
+   },
+   {
+    "t": "Nine variables",
+    "d": "$x_1\\ldots x_9$",
+    "cap": "Ohlson (1980) uses nine variables, including two flags. Tomadora: TLTA 0.553, WCTA 0.106, CLCA 0.700, NITA 0.026, FUTL 0.081, CHIN −0.043; both flags are 0.",
+    "pt": "Ohlson (1980) usa nove variáveis. Na Tomadora: TLTA 0,553, WCTA 0,106, CLCA 0,700, NITA 0,026, FUTL 0,081 e CHIN −0,043; as duas sinalizações valem 0."
+   },
+   {
+    "t": "Weighted sum",
+    "d": "$O=-1{,}32+\\sum_j\\beta_j x_j$",
+    "cap": "Each variable times its coefficient (Ohlson's Model 1): leverage weighs +3.33, size −4.83, the rest −0.29. With the −1.32 intercept, <b>O = −3.10</b>. The SIZE scale (index 600) is an assumption.",
+    "pt": "Cada variável vezes seu coeficiente (Modelo 1): alavancagem +3,33, tamanho −4,83, demais −0,29. Com o intercepto de −1,32: O = −3,10."
+   },
+   {
+    "t": "Logit to PD",
+    "d": "$P=1/(1+e^{-O})$",
+    "cap": "The logistic function turns O into P = 4.32%. Estimated on 1970s firms, it works as a ranking score for the Bank's portfolio; actual PD must be calibrated to observed defaults.",
+    "pt": "A função logística converte O em P = 4,32%, estimada em firmas dos anos 1970. Para o Banco serve como escore de ordenação; a PD deve ser calibrada."
+   },
+   {
+    "t": "Rating band",
+    "d": "$P\\to$ band A to E",
+    "cap": "The committee maps P into five bands (illustrative cutoffs: 1%, 3%, 8%, 20%). With P = 4.32%, Tomadora falls in band <b>C</b>: covenants and a higher spread. The cutoffs are the Bank's rule.",
+    "pt": "O comitê mapeia P em cinco faixas (cortes ilustrativos: 1%, 3%, 8% e 20%). Com P = 4,32%, a Tomadora cai na faixa C: covenants e spread maior."
+   },
+   {
+    "t": "Expected loss",
+    "d": "$EL=P\\,LGD\\,EAD$",
+    "cap": "With EAD of BRL 300 mn and an assumed LGD of 45%, expected loss is <b>BRL 5.83 mn a year</b>, or 1.94% of the exposure: about 194 bp of risk spread before costs and capital.",
+    "pt": "Com EAD de R$ 300 mi e LGD de 45% (suposta), a perda esperada é R$ 5,83 mi ao ano, ou 1,94% da exposição: cerca de 194 pb de spread de risco."
+   },
+   {
+    "t": "Sensitivity",
+    "d": "$PD(PT/A)$",
+    "cap": "Holding assets fixed, liabilities move the score. At liabilities/assets of 45%, P = 2.3% (band B); at 75%, P = 13.3% (band D). P crosses 8% at 65.8%: a basis for a 65% covenant.",
+    "pt": "Mantido o ativo, o passivo move o escore. Com passivo/ativo de 45%, P = 2,3% (faixa B); com 75%, 13,3% (D). P cruza 8% em 65,8%: base para um covenant de 65%."
+   }
+  ],
+  "chart": {
+   "name": "Logistic curve",
+   "note": "Exact: P = 1/(1 + e^(−O)). The dot is Tomadora: O = −3.10, P = 4.32%. Coefficients are those of Ohlson's Model 1; the SIZE scale (index 600) is assumed.",
+   "pt": "Contas exatas: P = 1/(1 + e^(−O)). O ponto é a Tomadora: O = −3,10, P = 4,32%. Coeficientes do Modelo 1; a escala de SIZE é suposta."
+  },
+  "intuicao": "High debt, low profit and weak cash flow push the score up; size and cash generation lower it. The logistic curve turns the sum into a probability.",
+  "intuicao_pt": "Dívida alta e lucro baixo elevam o escore; tamanho e caixa o reduzem. A curva logística o vira probabilidade."
+ },
+ "beneish": {
+  "name": "Beneish M-score",
+  "full": "Detecting earnings manipulation: eight indices and a probit",
+  "diaTitle": "statements → 8 indices → M-score → what drives it → threshold → committee",
+  "summary": "The M-score condenses eight indices into a probit score. Tomadora S.A. scores M = −1.29, above the −1.78 threshold, driven by receivables (DSRI = 1.67): an alert.",
+  "summary_pt": "O M-score resume oito índices num probit. A Tomadora marca M = −1,29, acima do limiar de −1,78, puxada pelas contas a receber (DSRI = 1,67).",
+  "steps": [
+   {
+    "t": "Statements",
+    "d": "t−1 and t",
+    "cap": "The committee reads two statements, t−1 and t. Revenue grew 30% (BRL 1,000 to 1,300 mn), but receivables more than doubled (BRL 120 to 260 mn). Figures are <b>illustrative</b>.",
+    "pt": "O comitê olha duas demonstrações, t−1 e t. A receita cresceu 30% (R$ 1.000 para 1.300 mi), mas as contas a receber mais que dobraram (R$ 120 para 260 mi)."
+   },
+   {
+    "t": "Eight indices",
+    "d": "t vs t−1",
+    "cap": "Each index compares year t with t−1: DSRI (receivables/sales) 1.667, GMI 1.143, AQI 1.184, SGI 1.300, plus DEPI, SGAI, LVGI and TATA 0.0352. Neutral is 1, except TATA (0).",
+    "pt": "Cada índice compara t com t−1: DSRI 1,667, GMI 1,143, AQI 1,184, SGI 1,300, além de DEPI, SGAI, LVGI e TATA = 0,0352. O neutro é 1, exceto no TATA (0)."
+   },
+   {
+    "t": "M-score",
+    "d": "constant + Σ βX",
+    "cap": "The M-score is an eight-variable probit: M = −4.84 + 0.920·DSRI + 0.528·GMI + 0.404·AQI + ... For Tomadora, <b>M = −1.29</b>. A neutral firm would score −2.48.",
+    "pt": "O M-score é um probit de oito variáveis: M = −4,84 + 0,920·DSRI + 0,528·GMI + ... Para a Tomadora, M = −1,29. Uma empresa neutra teria M = −2,48."
+   },
+   {
+    "t": "What drives it",
+    "d": "contribution to M",
+    "cap": "Against the neutral firm, 1.19 points of M come from Tomadora's deviations. The largest is DSRI (0.613), then SGI (0.268) and TATA (0.165): receivables, growth and earnings without cash.",
+    "pt": "Descontada a empresa neutra, 1,19 ponto de M vem dos desvios da Tomadora: DSRI (0,613), SGI (0,268) e TATA (0,165)."
+   },
+   {
+    "t": "Threshold, probit",
+    "d": "M > −1,78",
+    "cap": "The common threshold is M > −1.78; Tomadora exceeds it by 0.49. The probit gives Φ(M) = 9.9%, against 0.7% for the neutral firm: a sample-relative index, not a real probability.",
+    "pt": "O limiar corrente é M > −1,78; a Tomadora passa por 0,49. O probit dá Φ(M) = 9,9%, contra 0,7% da neutra: índice relativo à amostra, não probabilidade real."
+   },
+   {
+    "t": "Credit committee",
+    "d": "alert and PD",
+    "cap": "Above the threshold, the analyst asks for audited statements. In the example policy, PD rises from 2.0% to 3.0% and expected loss from BRL 1.8 mn to 2.7 mn. The M-score is triage, not proof.",
+    "pt": "Acima do limiar, pedem-se demonstrações auditadas. Na política do exemplo, a PD sobe de 2,0% a 3,0% e a perda esperada, de R$ 1,8 mi a 2,7 mi."
+   }
+  ],
+  "chart": {
+   "name": "Borrower's indices",
+   "note": "Seven ratios of t against t−1 (1.0 = neutral), computed exactly on <b>illustrative</b> statements; TATA (0.0352) is off scale. A DSRI of 1.67 means receivables/sales rose 67%.",
+   "pt": "Sete índices de t contra t−1 (1,0 = neutro), sobre demonstrações ilustrativas; o TATA fica fora da escala. DSRI de 1,67: recebíveis/vendas +67%."
+  },
+  "intuicao": "Whoever inflates earnings leaves marks: receivables outgrow sales, accruals dominate, margins tighten. The M-score gathers them in one number.",
+  "intuicao_pt": "Quem infla o lucro deixa marcas: recebíveis crescem mais que vendas. O M-score as junta num número."
+ },
+ "piotroski": {
+  "name": "Piotroski F-score",
+  "full": "Nine binary signals of profitability, leverage and efficiency",
+  "diaTitle": "two years of statements → 9 signals (profitability, leverage, efficiency) → F → band → PD and expected loss",
+  "summary": "Nine 0-or-1 signals show whether a balance sheet is improving. Tomadora S.A. scores F = 3 of 9 with debt at 5.0× EBITDA: weak band, PD from 2.5% to 5.0%.",
+  "summary_pt": "Nove sinais de 0 ou 1 mostram se o balanço melhora. A Tomadora soma F = 3 de 9, com dívida de 5,0× o EBITDA: faixa frágil, PD de 5,0%.",
+  "steps": [
+   {
+    "t": "Two balance sheets",
+    "d": "$LL,\\ CFO,\\ A,\\ LP,\\ AC/PC$",
+    "cap": "Tomadora S.A. asks the Bank for <b>BRL 300 mn</b>. The analyst gathers two years of statements. Total debt is BRL 390 mn against EBITDA of BRL 78 mn, or 5.0×. All figures are illustrative.",
+    "pt": "A Tomadora pede R$ 300 mi. O analista junta duas demonstrações anuais. A dívida total é R$ 390 mi para um EBITDA de R$ 78 mi, ou 5,0×."
+   },
+   {
+    "t": "Profitability",
+    "d": "$F_1\\ldots F_4$",
+    "cap": "Four signals. Positive ROA and CFO score 1 each (2.75% and BRL 18 mn). ROA fell from 3.16% (0) and earnings exceed cash by 0.50 p.p. of assets (0). Subtotal: 2 of 4.",
+    "pt": "Quatro sinais. ROA e CFO positivos valem 1 cada. O ROA caiu de 3,16% para 2,75% (0) e o lucro supera o caixa em 0,50 p.p. do ativo (0). Subtotal: 2 de 4."
+   },
+   {
+    "t": "Leverage",
+    "d": "$F_5\\ldots F_7$",
+    "cap": "Three signals. Long-term debt rose from 35.0% to 38.8% of assets (0) and the current ratio fell from 1.27 to 1.13 (0). No equity issued in the year: 1. Subtotal: 1 of 3.",
+    "pt": "Três sinais. A dívida de longo prazo subiu de 35,0% para 38,8% do ativo (0) e a liquidez corrente caiu de 1,27 a 1,13 (0). Sem emissão: 1. Subtotal: 1 de 3."
+   },
+   {
+    "t": "Efficiency",
+    "d": "$F_8,\\ F_9$",
+    "cap": "Two signals. Gross margin fell from 26.4% to 25.0% and asset turnover from 0.737 to 0.725: both score 0. Revenue rose, but gross profit did not, and assets grew faster.",
+    "pt": "Dois sinais. A margem bruta caiu de 26,4% para 25,0% e o giro do ativo, de 0,737 para 0,725: os dois valem 0. A receita subiu, mas o lucro bruto, não."
+   },
+   {
+    "t": "F-score",
+    "d": "$F=\\sum_{j=1}^{9}F_j$",
+    "cap": "Summing the nine signals: F = <b>3 of 9</b> (ROA, CFO, no issuance). Under the Bank's rule, 0 to 3 is weak, 4 to 6 neutral and 7 to 9 strong. The cutoffs are the Bank's, not the paper's.",
+    "pt": "Somados os nove sinais, F = 3 de 9 (ROA, CFO e ausência de emissão). Pela regra do Banco, 0 a 3 é frágil, 4 a 6 neutra e 7 a 9 sólida."
+   },
+   {
+    "t": "Portfolio",
+    "d": "$F$ of the 150 borrowers",
+    "cap": "In the synthetic portfolio of 150 borrowers, 52 (35%) have F ≤ 3, 67 are neutral and 31 strong. Tomadora (F = 3) is above 28 borrowers. The histogram does not estimate defaults.",
+    "pt": "Na carteira sintética de 150 tomadores, 52 (35%) têm F ≤ 3, 67 ficam na faixa neutra e 31 na sólida. A Tomadora está acima de 28 deles."
+   },
+   {
+    "t": "Price of risk",
+    "d": "$PD^{aj}=PD_0\\cdot m(F)$",
+    "cap": "Base PD is 2.5%; the weak band multiplies by 2.0: PD of <b>5.0%</b>. With EAD of BRL 300 mn and LGD of 45%, expected loss goes from BRL 3.38 mn to <b>6.75 mn</b>. Debt exceeds the 4.0× covenant.",
+    "pt": "A PD-base é 2,5%; na faixa frágil o multiplicador é 2,0: PD de 5,0%. A perda esperada vai de R$ 3,38 mi a R$ 6,75 mi, com dívida acima do covenant de 4,0×."
+   }
+  ],
+  "chart": {
+   "name": "F-score in portfolio",
+   "note": "<b>Synthetic</b> portfolio of 150 borrowers (fixed seed); each signal passes with a probability of 20% to 85%. Tomadora (F = 3) is in orange.",
+   "pt": "Carteira sintética de 150 tomadores (semente fixa); cada sinal passa com probabilidade de 20% a 85%. A Tomadora (F = 3) está em laranja."
+  },
+  "intuicao": "Rather than predicting a number, the F-score asks whether the balance sheet improved on each front. Few positive signals: it worsened on several.",
+  "intuicao_pt": "O F-score pergunta se o balanço melhorou em cada frente. Poucos sinais positivos: o tomador piora em várias."
+ },
+ "ball_brown": {
+  "name": "Ball & Brown",
+  "full": "Does earnings matter? Abnormal returns by surprise sign and the earnings response (ERC)",
+  "diaTitle": "earnings surprise (UE) → good and bad bank-years → monthly abnormal return → CAR → ERC → earnings × provision → Bank reading",
+  "summary": "Stocks of banks with good surprises rise and those with bad ones fall, mostly before the announcement. ERC is 2.9; for the Bank (UE −0.70%), predicted return is −2.4%.",
+  "summary_pt": "Ações de 130 bancos com boa surpresa sobem e as de 110 com má surpresa caem, antes do anúncio. ERC de 2,9; para o Banco (UE −0,70%): −2,4%.",
+  "steps": [
+   {
+    "t": "Earnings surprise",
+    "d": "$UE=\\Delta LPA/P$",
+    "cap": "The Bank was expected to earn EPS of BRL 2.40 and reported <b>BRL 2.19</b>. The BRL −0.21 surprise over a BRL 30 price is <b>UE = −0.70%</b>: bad news (−0.30% pre-provision, +0.40% excess provision).",
+    "pt": "O Banco esperava LPA de R$ 2,40 e reportou R$ 2,19. A surpresa de R$ −0,21 sobre o preço de R$ 30 dá UE = −0,70%: má notícia."
+   },
+   {
+    "t": "Good and bad news",
+    "d": "$UE>0\\ \\text{or}\\ UE\\le0$",
+    "cap": "Ball and Brown (1968) split firms by surprise sign. In the <b>synthetic</b> sample of 240 bank-years, 130 have good news (mean UE +0.93%) and 110 bad (−0.82%).",
+    "pt": "Ball e Brown (1968) separam as empresas pelo sinal da surpresa. Em 240 bancos-ano sintéticos, 130 têm boa notícia (UE médio +0,93%) e 110, má (−0,82%)."
+   },
+   {
+    "t": "Abnormal return",
+    "d": "$AR=R-\\hat R$",
+    "cap": "Abnormal return (AR) is the stock return minus what the market explains. Monthly AR is <b>generated</b> with 70% of the response before the announcement, 20% in month 0 and 10% after.",
+    "pt": "O retorno anormal (AR) é o retorno da ação menos o que o mercado explicaria. O AR mensal é gerado com 70% da resposta antes, 20% no mês 0 e 10% depois."
+   },
+   {
+    "t": "Cumulative CAR",
+    "d": "$CAR=\\sum AR$",
+    "cap": "Summing AR monthly, the groups separate well before the announcement: at month 0, CAR is +2.4% for good news and −2.2% for bad; at window end, +3.0% and −2.5%. Price anticipates the news.",
+    "pt": "Somando o AR, os grupos se separam antes do anúncio: no mês 0, o CAR é +2,4% nos bons e −2,2% nos maus; ao fim, +3,0% e −2,5%. O preço antecipa a notícia."
+   },
+   {
+    "t": "ERC",
+    "d": "$CAR=ERC\\cdot UE$",
+    "cap": "The earnings response coefficient (ERC) is the slope of CAR on surprise: <b>2.92</b> (R² 0.27), so 1 p.p. of surprise moves CAR 2.92 p.p. About 68% of it appears before the announcement.",
+    "pt": "O ERC é a inclinação do CAR sobre a surpresa: 2,92 (R² 0,27). Cada 1 p.p. de surpresa move o CAR em 2,92 p.p.; 68% aparece antes do anúncio."
+   },
+   {
+    "t": "Earnings, provision",
+    "d": "$CAR=b_1c+b_2p$",
+    "cap": "In a bank, the surprise has two parts: the response to the pre-provision surprise is b₁ = +2.54 and to excess provision <b>b₂ = −4.08</b>, 1.6× per point. R² rises from 0.27 to 0.29.",
+    "pt": "Num banco, a surpresa tem duas partes: pré-provisão com b₁ = +2,54 e provisão acima do esperado com b₂ = −4,08, 1,6× por ponto. O R² sobe de 0,27 para 0,29."
+   },
+   {
+    "t": "Reading for the Bank",
+    "d": "$\\widehat{CAR}=b_1c+b_2p$",
+    "cap": "For the Bank, predicted CAR is <b>−2.39%</b>: −0.76% from pre-provision and −1.63% from provision, or BRL 287 mn of market value. About 68% occurs before the statements.",
+    "pt": "Para o Banco, o CAR previsto é −2,39%: −0,76% da pré-provisão e −1,63% da provisão, ou R$ 287 mi de valor de mercado. Cerca de 68% ocorre antes do balanço."
+   }
+  ],
+  "chart": {
+   "name": "CAR by group",
+   "note": "Average CAR by group. <b>Synthetic</b> data: monthly AR is generated with 70% of the response before the announcement, 20% in month 0, 10% after; it illustrates Ball and Brown's pattern.",
+   "pt": "CAR médio por grupo. Dados sintéticos: o AR mensal tem 70% da resposta antes do anúncio, 20% no mês 0 e 10% depois. Ilustra o padrão de Ball e Brown."
+  },
+  "intuicao": "Price moves with earnings news, but much is already anticipated; the statements confirm. In banks, surprise provisions read as a credit risk signal.",
+  "intuicao_pt": "O preço se move com a notícia do lucro, mas já a antecipou em parte. Em bancos, a provisão surpresa sinaliza risco."
+ },
+ "ohlson_ri": {
+  "name": "Ohlson residual inc.",
+  "full": "Bank value = equity + present value of earnings above the cost of capital",
+  "diaTitle": "clean surplus → abnormal earnings → persistence ω → present value → V → stress",
+  "summary": "Bank value is equity plus the present value of earnings above the cost of equity, fading with ω. With ROE of 16% and cost of 12%, the Bank is worth BRL 11.46 bn.",
+  "summary_pt": "O valor do banco é o patrimônio mais o valor presente do lucro acima do custo do capital, que se esvai com ω. Com ROE de 16%: R$ 11,46 bi.",
+  "steps": [
+   {
+    "t": "Clean surplus",
+    "d": "final equity",
+    "cap": "Closing equity is opening equity plus earnings minus dividends (<i>clean surplus</i>). Equity of BRL 10.0 bn, earnings of 1.6 (ROE 16%) and dividends of 0.6 give BRL 11.0 bn.",
+    "pt": "PL final = inicial + lucro − dividendos (clean surplus). PL de R$ 10,0 bi, lucro de 1,6 (ROE de 16%) e dividendos de 0,6 levam o PL a R$ 11,0 bi."
+   },
+   {
+    "t": "Abnormal earnings",
+    "d": "earnings − Ke × equity",
+    "cap": "Shareholders demand 12% a year. <b>Abnormal earnings</b> are profit minus that cost on opening equity: 1.6 − 12% × 10.0 = BRL 0.40 bn. Earning only the cost of capital is worth just equity.",
+    "pt": "O acionista exige 12% ao ano. O lucro anormal é o lucro menos esse custo sobre o PL inicial: 1,6 − 12% × 10,0 = R$ 0,40 bi."
+   },
+   {
+    "t": "Persistence ω",
+    "d": "excess fades",
+    "cap": "Each year retains a fraction ω of the previous abnormal earnings, plus a shock. With ω = 0.60, the BRL 0.40 bn excess falls to 0.24, then 0.144... Competition and regulation erode it.",
+    "pt": "Cada ano retém a fração ω do lucro anormal anterior. Com ω = 0,60, o excesso de R$ 0,40 bi cai a 0,24, depois 0,144..."
+   },
+   {
+    "t": "Present value",
+    "d": "discounted Σ",
+    "cap": "Discounting at 12%, year 1 is worth BRL 0.214 bn and the first five years 0.441; year 6 onward adds 0.020. The total, <b>BRL 0.462 bn</b>, is the value <b>beyond</b> equity.",
+    "pt": "Descontando a 12%, o ano 1 vale R$ 0,214 bi e os cinco primeiros, 0,441; do 6 em diante, 0,020. O total, R$ 0,462 bi, é o valor além do patrimônio."
+   },
+   {
+    "t": "Bank value",
+    "d": "V = equity + α₁·xᵃ",
+    "cap": "Closed form: V = equity + α₁ · x^a, with α₁ = ω / (1 + r − ω) = 1.154. The Bank is worth 11.0 + 1.154 × 0.40 = <b>BRL 11.46 bn</b> (P/B 1.04×). If the market pays 12.0, the implied ω is 0.80.",
+    "pt": "V = PL + α₁ · x^a, com α₁ = 1,154. O Banco vale 11,0 + 1,154 × 0,40 = R$ 11,46 bi (P/PL = 1,04×). Se o mercado paga R$ 12,0 bi, o ω implícito é 0,80."
+   },
+   {
+    "t": "Provision stress",
+    "d": "ROE 16% → 13%",
+    "cap": "If credit costs push ROE from 16% to 13%, earnings go to BRL 1.3 bn and abnormal earnings to 0.10. Value falls from BRL 11.46 bn to <b>10.82 bn</b> (−5.6%), holding Ke and ω.",
+    "pt": "Se o ROE cai de 16% para 13%, o lucro vai a R$ 1,3 bi e o lucro anormal a 0,10. O valor cai de R$ 11,46 para R$ 10,82 bi (−5,6%), mantidos Ke e ω."
+   }
+  ],
+  "chart": {
+   "name": "Projected abnormal inc.",
+   "note": "Exact calculations (BRL bn): x^a(t+k) = ω^k · x^a₀, with ω = 0.60. Base: x^a₀ = 0.40; stress (ROE 13%): 0.10. Illustrative assumptions, not a real bank.",
+   "pt": "Contas exatas (R$ bi): x^a(t+k) = ω^k · x^a₀, com ω = 0,60. Base: 0,40; stress (ROE 13%): 0,10. Premissas ilustrativas, não de um banco real."
+  },
+  "intuicao": "Shareholders are owed the cost of their capital. Only earnings beyond it create value, and competition erases them over time; ω tells how fast.",
+  "intuicao_pt": "O capital tem custo. Só o lucro acima dele cria valor, e a concorrência o apaga; ω diz com que rapidez."
+ },
+ "basu": {
+  "name": "Basu conservatism",
+  "full": "Accounting conservatism: bad news enters earnings faster than good news",
+  "diaTitle": "return → bad-news dummy → regression → good × bad → covenant",
+  "summary": "Earnings react more to negative returns than to positive ones: the bad-news slope is 6.1× the good-news one, so the borrower's covenant trips in the bad year.",
+  "summary_pt": "O lucro reage mais ao retorno negativo: a inclinação para más notícias é 6,1× a das boas. O covenant dispara no ano da má notícia.",
+  "steps": [
+   {
+    "t": "Return and earnings",
+    "d": "market news",
+    "cap": "The Bank uses the 12-month stock return (R) as <b>economic news</b>. Each point is a firm-year in a <b>synthetic</b> sample of 60; the vertical axis is earnings over beginning-of-year price (X/P).",
+    "pt": "O Banco usa o retorno das ações em 12 meses (R) como a notícia econômica. Cada ponto é uma empresa-ano de uma amostra sintética de 60; o eixo vertical é X/P."
+   },
+   {
+    "t": "Bad-news dummy",
+    "d": "DR = 1 if R < 0",
+    "cap": "A negative return is bad news: DR = 1 in 25 firm-years, DR = 0 in the other 35. The DR·R term lets the earnings-return slope change from 0.052 when news is bad: it measures conservatism.",
+    "pt": "Retorno negativo é má notícia: DR = 1 em 25 empresas-ano e DR = 0 nas outras 35. O termo DR·R deixa a inclinação mudar de 0,052 e mede o conservadorismo."
+   },
+   {
+    "t": "OLS regression",
+    "d": "4 coefficients",
+    "cap": "OLS estimates X/P = α₀ + α₁·DR + β₀·R + β₁·DR·R: α₀ = 0.059, α₁ = 0.011, β₀ = 0.052, β₁ = 0.267. R² is higher with bad news (71%) than with good (7%).",
+    "pt": "Estima-se X/P = α₀ + α₁·DR + β₀·R + β₁·DR·R por OLS: α₀ = 0,059, α₁ = 0,011, β₀ = 0,052 e β₁ = 0,267. R² de 71% com más notícias e 7% com boas."
+   },
+   {
+    "t": "Good vs bad",
+    "d": "β₀ vs β₀ + β₁",
+    "cap": "The good-news slope is β₀ = 0.052; for bad news, β₀ + β₁ = 0.320, 6.1 times larger: <b>conditional conservatism</b>, the timeliness asymmetry. The ratio comes from my simulated DGP.",
+    "pt": "A inclinação para boas notícias é β₀ = 0,052; para más, β₀ + β₁ = 0,320, 6,1 vezes maior: conservadorismo condicional. A razão vem do DGP simulado."
+   },
+   {
+    "t": "Tomadora S.A.",
+    "d": "R = −30%",
+    "cap": "Tomadora is worth BRL 800 mn and loses 30% in the year. On the bad-news line, X/P = −2.59%, or net income of BRL −20.7 mn. Recognizing it at the speed of good news would show BRL 34.5 mn.",
+    "pt": "A Tomadora vale R$ 800 mi e perde 30% no ano. Pela reta das más notícias, X/P = −2,59%, ou lucro de R$ −20,7 mi. Na velocidade das boas, mostraria R$ 34,5 mi."
+   },
+   {
+    "t": "Covenant trips",
+    "d": "minimum NI BRL 15 mn",
+    "cap": "The contract requires net income of at least BRL 15 mn. Conservative earnings (BRL −20.7 mn) trip the covenant <b>in the bad-news year</b>; without conservatism (34.5) the problem would hide.",
+    "pt": "O contrato exige lucro líquido mínimo de R$ 15 mi. O lucro conservador (R$ −20,7 mi) dispara o covenant no ano da má notícia; sem ele (34,5), nada apareceria."
+   }
+  ],
+  "chart": {
+   "name": "Earnings/price × return",
+   "note": "<b>Synthetic</b> points (fixed seed; X/P = 6% + 5%·R + 22%·DR·R + noise), not the paper's sample. The lines are this sample's OLS: slope 0.052 (R ≥ 0) and 0.320 (R < 0).",
+   "pt": "Pontos sintéticos (semente fixa), não a amostra do artigo. As retas são o OLS dessa amostra: inclinação 0,052 (R ≥ 0) e 0,320 (R < 0)."
+  },
+  "intuicao": "The accountant waits to confirm a gain and recognizes a loss once probable. Earnings fall fast and rise slowly, so lenders see trouble earlier.",
+  "intuicao_pt": "O contador só reconhece o ganho quando confirmado e a perda quando provável. O credor vê o problema antes."
+ },
+ "value_relevance": {
+  "name": "Value relevance",
+  "full": "Price = a + b·EPS + c·BVPS: how much of price earnings and equity explain",
+  "diaTitle": "price, EPS, BVPS and provision → separate and joint regressions → incremental R² → Bank's adjusted price → provision cost",
+  "summary": "In 80 synthetic banks, earnings and equity explain 87% of price; provision per share adds 2.0 p.p. At 0.55 per share, it cuts the Bank's price by 11.6%.",
+  "summary_pt": "Em 80 bancos sintéticos, lucro e patrimônio explicam 87% do preço; a provisão soma 2,0 p.p. Para o Banco, reduz o preço em 11,6%.",
+  "steps": [
+   {
+    "t": "Price, EPS, equity",
+    "d": "$P,\\ EPS,\\ BVPS,\\ prov.$",
+    "cap": "For 80 synthetic banks, the analyst has price, earnings per share (EPS), book value per share (BVPS) and provision. The Bank: EPS 2.19, BVPS 18.50, provision 0.55, price 19.50.",
+    "pt": "Para 80 bancos sintéticos há preço, lucro, patrimônio e provisão por ação. O Banco tem LPA de R$ 2,19, VPA de R$ 18,50, provisão de R$ 0,55 e preço de R$ 19,50."
+   },
+   {
+    "t": "Each alone",
+    "d": "$R^2_E,\\ R^2_B$",
+    "cap": "Collins, Maydew and Weiss (1997) compare the R² of price on earnings and on equity. In the synthetic banks, earnings alone explain <b>81%</b> and equity alone 63%. The two overlap.",
+    "pt": "Collins, Maydew e Weiss (1997) comparam o R² do preço contra lucro e patrimônio. Só o lucro explica 81% do preço e só o patrimônio, 63%; as duas se sobrepõem."
+   },
+   {
+    "t": "Both together",
+    "d": "$P=a+b\\,EPS+c\\,BVPS$",
+    "cap": "With both variables, adjusted price is −0.13 + 5.50·EPS + 0.50·BVPS and R² rises to <b>0.87</b>. The chart plots observed against adjusted price: the closer to the diagonal, the better.",
+    "pt": "Com as duas variáveis, o preço ajustado é −0,13 + 5,50·LPA + 0,50·VPA e o R² sobe a 0,87. No gráfico, quanto mais perto da diagonal, melhor o ajuste."
+   },
+   {
+    "t": "Incremental R²",
+    "d": "$R^2_{EB}-R^2_B$",
+    "cap": "The 0.87 R² decomposes: earnings add <b>24.4%</b> beyond equity, equity adds 5.8% beyond earnings and 57.0% is common to both. 12.8% remains unexplained.",
+    "pt": "Decompõe-se o R² de 0,87: o lucro soma 24,4% além do patrimônio, o patrimônio soma 5,8% além do lucro e 57,0% é comum. Sobram 12,8% sem explicação."
+   },
+   {
+    "t": "Provision per share",
+    "d": "$+\\,d\\cdot provision$",
+    "cap": "In a bank, provision is the credit risk cost already deducted from earnings. Adding it gives d = <b>−9.86</b> per BRL of provision per share and lifts R² from 0.872 to 0.892 (+2.0 p.p.).",
+    "pt": "A provisão é o custo do risco de crédito já descontado do lucro. Acrescentá-la dá d = −9,86 por R$ por ação e eleva o R² de 0,872 para 0,892 (+2,0 p.p.)."
+   },
+   {
+    "t": "Bank's price",
+    "d": "$\\hat P$ of the Bank",
+    "cap": "Applied to the Bank, the coefficients give an adjusted price of <b>BRL 18.85</b>: 11.69 from earnings, 12.29 from equity, −5.42 from provision and 0.29 intercept. The market pays 19.50.",
+    "pt": "Para o Banco, os coeficientes dão preço ajustado de R$ 18,85: 11,69 do lucro, 12,29 do patrimônio, −5,42 da provisão e 0,29 de intercepto. O mercado paga 19,50."
+   },
+   {
+    "t": "Risk reading",
+    "d": "$\\Delta P=d\\cdot\\Delta prov.$",
+    "cap": "The Bank's provision rose from BRL 0.30 to 0.55 per share. By the regression, adjusted price falls <b>BRL 2.47</b> (11.6%), about BRL 986 mn of market value. The market reads provision as risk.",
+    "pt": "A provisão do Banco subiu de R$ 0,30 para R$ 0,55 por ação. Pela regressão, o preço ajustado cai R$ 2,47 (11,6%), cerca de R$ 986 mi de valor de mercado."
+   }
+  ],
+  "chart": {
+   "name": "R² by model",
+   "note": "R² of price by model in the 80 <b>synthetic</b> banks (fixed seed). The generator sets the weights: it illustrates the mechanics, not a real market.",
+   "pt": "R² do preço por modelo nos 80 bancos sintéticos (semente fixa). O gerador define os pesos: ilustra a mecânica, não retrata mercado."
+  },
+  "intuicao": "Price reflects what the firm earns (earnings) and what it has accumulated (equity). In banks, provision, the cost of credit risk, also enters price.",
+  "intuicao_pt": "O preço reflete o que a empresa ganha e o que acumulou. Em bancos, a provisão, custo do risco de crédito, também entra."
+ }
+}

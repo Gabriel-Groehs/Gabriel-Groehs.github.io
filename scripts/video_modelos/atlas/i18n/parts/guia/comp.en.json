@@ -1,0 +1,52 @@
+{
+  "name": "Scale Computing",
+  "full": "Spark: partitions, shuffle and Amdahl's law",
+  "diaTitle": "lazy plan, partitions, shuffle, point-in-time window and Amdahl's law",
+  "summary": "A Spark job that builds the PD base splits 12.8 GB into 100 tasks, shuffles by contract and hits its serial part: with 5% serial, 64 cores give only 15x, not 64x.",
+  "summary_pt": "Um job Spark que monta a base de PD divide 12,8 GB em 100 tarefas, embaralha por contrato e esbarra na parte serial: com 5% serial, 64 núcleos rendem 15 vezes, não 64.",
+  "steps": [
+    {
+      "t": "Lazy plan",
+      "d": "transformations → DAG",
+      "cap": "Reading, filtering, windowing and joining run nothing: they only build a <b>plan</b>. Spark splits it into stages at shuffle boundaries and runs only when the write action asks for the result: 2 stages for the PD base.",
+      "pt": "Ler, filtrar, janelar e juntar não executam nada: só montam um plano. O Spark o divide em estágios nas fronteiras de shuffle e só roda quando a ação write pede o resultado."
+    },
+    {
+      "t": "Partitions and waves",
+      "d": "$\\lceil V/128\\,\\text{MB}\\rceil$ tasks",
+      "cap": "The 12.8 GB of monthly positions become 128 MB partitions: <b>100 tasks</b>, one per partition. With 20 cores they run in 5 waves, so stage time is that of 5 tasks in a queue.",
+      "pt": "Os 12,8 GB viram partições de 128 MB: 100 tarefas, uma por partição. Com 20 núcleos, rodam em 5 ondas, e o tempo do estágio é o de 5 tarefas em fila."
+    },
+    {
+      "t": "Shuffle by contract",
+      "d": "$M\\times R$ blocks",
+      "cap": "Window, join and groupBy group by contrato_id: each of the 100 tasks writes its data into 200 output partitions, <b>20,000 blocks</b>. A hot key of 512 MB (8x the average) makes the stage wait for one task.",
+      "pt": "Janela, join e groupBy agrupam por contrato_id: cada uma das 100 tarefas grava em 200 partições, 20.000 blocos. Uma chave quente de 512 MB (8× a média) deixa o estágio esperando."
+    },
+    {
+      "t": "Point-in-time window",
+      "d": "$x(t_0)$ and $y$ in $(t_0,t_0+H]$",
+      "cap": "For each observation point t₀, features look 12 months back and the target 12 months ahead. The example contract peaked at 35 days past due and passed <b>90 days</b> in month +3: it is a bad.",
+      "pt": "Para cada ponto de observação t₀, as variáveis olham 12 meses para trás e o alvo, 12 para frente. O contrato do exemplo passou de 90 dias no mês +3: é mau."
+    },
+    {
+      "t": "Amdahl's law",
+      "d": "$S(N)=1/((1-p)+p/N)$",
+      "cap": "Only the parallel part shrinks with more cores. With 5% serial work (planning, single reads, driver collect), 16 cores speed up <b>9.1x</b>, 64 give 15.4x and the ceiling is 20x.",
+      "pt": "Só a parte paralelizável encolhe com mais núcleos. Com 5% serial, 16 núcleos aceleram 9,1 vezes, 64 aceleram 15,4 e o teto é 20."
+    },
+    {
+      "t": "Job time",
+      "d": "$T(N)=T_s+T_p/N$",
+      "cap": "The job takes 400 min on one core: 20 serial and 380 parallel. With 16 cores it drops to 43.8 min, with 64 to <b>25.9 min</b>: serial is then 77% of the time and doubling the cluster barely helps.",
+      "pt": "O job leva 400 min num núcleo: 20 serial e 380 paralelos. Com 64 núcleos cai para 25,9 min: o serial já é 77% do tempo e dobrar o cluster quase não ajuda."
+    }
+  ],
+  "chart": {
+    "name": "Amdahl by serial fraction",
+    "note": "Amdahl's law, S(N) = 1/((1−p) + p/N), for 2%, 5%, 10% and 20% serial work. The ceilings 1/(1−p) are 50, 20, 10 and 5x: cutting the serial part beats doubling the cluster.",
+    "pt": "Lei de Amdahl para 2%, 5%, 10% e 20% de trabalho serial. Os tetos são 50, 20, 10 e 5 vezes: reduzir o serial vale mais que dobrar o cluster."
+  },
+  "intuicao": "More cooks speed up chopping vegetables but not the oven time: the part that cannot be split, the serial stretch, sets the total time.",
+  "intuicao_pt": "Mais cozinheiros aceleram o corte dos legumes, mas não o forno: o trecho serial manda no tempo total."
+}

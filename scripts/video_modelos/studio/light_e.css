@@ -1,0 +1,24 @@
+/* V04 — diagrama SEMPRE inteiro (sem corte); o painel tem a altura natural do desenho
+   (--dH, calculada no dl.js) e o gráfico fica com o restante */
+.v.lt{--dH:306px}
+.v.lt .stage .dia{height:var(--dH)}
+.v.lt .fm,.v.lt.ts .fm{top:calc(146px + var(--dH))}
+.v.lt .stage .res{top:calc(var(--dH) + 96px);height:calc(542px - var(--dH))}
+.v.lt.f45 .stage .dia{height:var(--dH)}
+.v.lt.f45 .fm,.v.lt.f45.ts .fm{top:calc(122px + var(--dH))}
+.v.lt.f45 .stage .res{top:calc(var(--dH) + 80px);height:calc(382px - var(--dH))}
+/* V04b — nada ultrapassa: o diagrama fica recortado no painel e os textos têm halo da cor do fundo */
+.v.lt .stage .dia{overflow:hidden}
+.v.lt .stage .dia svg{overflow:hidden}
+.v.lt .dsvg text{paint-order:stroke fill;stroke:#fbfaf7;stroke-width:3.2px;stroke-linejoin:round;stroke-opacity:.92}
+.v.lt .dsvg .bx text,.v.lt .dsvg .tok text{stroke:none}
+/* nome do autor maior e em destaque no cabeçalho (pedido do autor) */
+.v.lt .brand svg.lg{width:36px;height:36px}
+.v.lt .brand .nm b{font-size:24px;font-weight:800;letter-spacing:.01em;background:linear-gradient(92deg,#8a6208,#c8921c 45%,#9c720e 70%,#8a6208);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:1px;border-bottom:2px solid #d9a93a;line-height:1.05}
+.v.lt .brand .nm span{margin-top:3px;font-weight:700;color:#14243a}
+.v.lt.f45 .brand svg.lg{width:31px;height:31px}
+.v.lt.f45 .brand .nm b{font-size:21px}
+.v.lt.f45 .brand .nm span{margin-top:2px}
+
+/* abas de placa: o texto fica sobre o retângulo da aba; o halo claro borrava o texto branco da aba ativa */
+.v.lt .dsvg .plate>text{stroke:none}

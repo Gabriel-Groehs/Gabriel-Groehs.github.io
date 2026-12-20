@@ -1,0 +1,52 @@
+{
+  "name": "Copulas and Dependence",
+  "full": "Sklar, Gaussian × t copula and portfolio loss",
+  "diaTitle": "Sklar, Gaussian × t copula, tail dependence, scale mixing and capital",
+  "summary": "Correlation does not say how losses cluster. At equal correlation the t copula puts 20 pairs in the worst 5% against 12 and multiplies portfolio capital by 2.5.",
+  "summary_pt": "Com a mesma correlação, a cópula t põe 20 pares nos 5% piores contra 12 e multiplica por 2,5 o capital de uma carteira.",
+  "steps": [
+    {
+      "t": "Sklar's theorem",
+      "d": "$H=C(F_1,F_2)$",
+      "cap": "Sklar splits margins from dependence: the same 1,000 pairs have Kendall's τ of <b>0.399</b> on any scale, yet Pearson falls from 0.59 to 0.36 when the margins change to lognormal and Pareto.",
+      "pt": "Os mesmos 1.000 pares têm τ de Kendall 0,399 em qualquer escala, mas o Pearson cai de 0,59 para 0,36 ao trocar as marginais."
+    },
+    {
+      "t": "Gaussian × t",
+      "d": "$C^{Ga}_\\rho$ and $C^{t}_{\\nu,\\rho}$",
+      "cap": "At the same correlation of 0.60, the t copula (ν = 4) clusters the extremes: <b>20</b> of the 1,000 pairs land in the worst 5% of both series, against 12 under the Gaussian.",
+      "pt": "Com a mesma correlação de 0,60, a cópula t (ν = 4) junta os extremos: 20 dos 1.000 pares caem nos 5% piores, contra 12."
+    },
+    {
+      "t": "Tail dependence",
+      "d": "$\\lambda=\\lim C(q,q)/q$",
+      "cap": "The Gaussian has λ = 0. The t₄ keeps <b>λ = 0.31</b>: if one sector fails, the other fails with a 31% chance, even with ρ = 0.60 in both.",
+      "pt": "A gaussiana tem λ = 0. A t₄ mantém λ = 0,31: se um setor quebra, o outro quebra com 31% de chance."
+    },
+    {
+      "t": "Scale mixing",
+      "d": "$T=Z/\\sqrt{W/\\nu}$",
+      "cap": "In the t, the threshold becomes t₄⁻¹(2%)·s = −3.00·s with s = √(W/ν): at M = −2 the conditional PD runs from 0.8% (s = 1) to <b>13.3%</b> (s = 0.6). The Gaussian gives 8.2%.",
+      "pt": "Na t o limiar vira −3,00·s: em M = −2 a PD condicional vai de 0,8% (s = 1) a 13,3% (s = 0,6). Na gaussiana, é 8,2%."
+    },
+    {
+      "t": "Portfolio loss",
+      "d": "$L=\\tfrac1n\\sum\\mathbb 1\\{\\text{default}_i\\}$",
+      "cap": "In 10,000 scenarios of 500 loans (PD 2%, ρ = 0.15), the 99.9% default rate is 18.8% under the Gaussian and <b>46.8%</b> under the t₄ (Vasicek limit: 17.6%).",
+      "pt": "Em 10.000 cenários de 500 empréstimos, a taxa de default a 99,9% é 18,8% na gaussiana e 46,8% na t₄ (Vasicek: 17,6%)."
+    },
+    {
+      "t": "Capital",
+      "d": "$K=LGD\\times DR_{99.9}\\times EAD$",
+      "cap": "With 45% LGD and R$ 1 bn exposed, 99.9% capital is R$ 85 mn under the Gaussian and <b>R$ 211 mn</b> under the t₄: 2.5 times, with the same PD and ρ. ν = 4 is a severe case.",
+      "pt": "Com LGD de 45% e R$ 1 bi expostos, o capital a 99,9% é R$ 85 mi na gaussiana e R$ 211 mi na t₄: 2,5 vezes."
+    }
+  ],
+  "chart": {
+    "name": "Tail dependence",
+    "note": "C(q,q)/q for ρ = 0.60 by exact numerical integration: the Gaussian drops to 0.09 at q = 0.1% while the t₄ settles near λ = 0.314 (closed form).",
+    "pt": "C(q,q)/q para ρ = 0,60 por integração numérica: a gaussiana cai a 0,09 em q = 0,1% e a t₄ estabiliza perto de λ = 0,314."
+  },
+  "intuicao": "At equal correlation the Gaussian forgets crises: the t clusters the extremes. For capital, tail dependence matters, not dependence at the centre.",
+  "intuicao_pt": "Com a mesma correlação, a gaussiana esquece as crises: a t junta os extremos. Para o capital, importa a cauda."
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Observations",
+  "full": "Normalizing what comes back from tools: extract, paginate, sanitize and fit the budget",
+  "diaTitle": "raw response, extraction and pagination, actionable error, sanitizing, token budget and integration",
+  "summary": "Everything a tool returns enters the context. Normalizing cuts 342 items (9,234 tokens) to 10 rows with provenance (180) and lifts the signal from 1.5% to 78%.",
+  "summary_pt": "Tudo o que uma ferramenta devolve entra no contexto. Normalizar corta 342 itens (9.234 tokens) para 10 linhas com procedência (180) e eleva o sinal de 1,5% para 78%.",
+  "steps": [
+    {
+      "t": "Raw response",
+      "d": "$r$ from the tool",
+      "cap": "The <b>search_tickets</b> tool returns 342 items as JSON, about 27 tokens each: 9,234 tokens. Dumping that in the context overflows the window and drowns the decision in noise.",
+      "pt": "A ferramenta search_tickets devolve 342 itens em JSON, cerca de 27 tokens cada: 9.234 tokens. Jogar isso no contexto estoura a janela e afoga a decisão em ruído."
+    },
+    {
+      "t": "Extract, paginate",
+      "d": "3 fields, 10 rows",
+      "cap": "The normalizer <b>extracts</b> only id, title and date (14 tokens per row), paginates 10 rows and warns \"showing 10 of 342; use page=2\". That is 158 tokens, and the model knows there is more.",
+      "pt": "O normalizador extrai só id, título e data (14 tokens por linha), pagina 10 linhas e avisa \"mostrando 10 de 342\". São 158 tokens, e o modelo sabe que há mais."
+    },
+    {
+      "t": "Actionable error",
+      "d": "429 → cause + step",
+      "cap": "A raw HTTP 429 does not help the model. The normalizer <b>converts</b> it into an actionable message: cause (rate limit) and next step (wait 2 s and retry).",
+      "pt": "Um erro HTTP 429 cru não ajuda o modelo. O normalizador converte em mensagem acionável: causa (limite de taxa) e próximo passo (aguardar 2 s e repetir)."
+    },
+    {
+      "t": "Sanitize, tag",
+      "d": "secrets, injection, source",
+      "cap": "Before entering, the text is <b>sanitized</b>: secrets become [REDACTED] and suspicious instructions stay isolated as data, not commands. Provenance (source and time) adds 22 tokens.",
+      "pt": "Antes de entrar, o texto é sanitizado: segredos viram [REDACTED] e instruções suspeitas ficam isoladas como dado. A procedência (fonte e hora) soma 22 tokens."
+    },
+    {
+      "t": "Token budget",
+      "d": "$|o_t|\\le\\min(B,L)$",
+      "cap": "Of the 8,000-token window, 5,900 is already context and 1,000 is kept for the answer: 1,100 remain. The 180-token observation <b>fits</b>; full JSON (8.4×) and 3 fields (4.4×) do not.",
+      "pt": "Da janela de 8.000 tokens, 5.900 já são contexto e 1.000 ficam para a resposta: sobram 1.100. A observação de 180 tokens cabe; o JSON completo (8,4×) e os 3 campos (4,4×) não."
+    },
+    {
+      "t": "Integrate, measure",
+      "d": "conflicts and SNR",
+      "cap": "In multi-agent runs, conflicting observations (crm \"open\", billing \"paid\") are <b>integrated</b> with each one's source. The context signal-to-noise ratio rises from 0.015 to 0.78.",
+      "pt": "No multiagente, observações que conflitam (crm \"aberto\", billing \"pago\") são integradas com a fonte de cada uma. A razão sinal/ruído do contexto sobe de 0,015 para 0,78."
+    }
+  ],
+  "chart": {
+    "name": "Tokens × rows",
+    "note": "Observation size |o| = 18 + 22 + 14 n tokens for n rows, against the 1,100 free space. With n = 10 that is 180 tokens; the ceiling is n = 75 (1,090 tokens). Past it, truncate and say so.",
+    "pt": "Tamanho da observação |o| = 18 + 22 + 14 n tokens para n linhas, contra o espaço livre de 1.100. Com n = 10, são 180 tokens; o teto é n = 75."
+  },
+  "intuicao": "It is the meeting assistant's summary: instead of dumping the 40-page minutes, it hands over what matters, says where the rest is and who each fact came from.",
+  "intuicao_pt": "É o resumo do assistente de reunião: em vez da ata de 40 páginas, entrega o que importa, diz onde está o resto e de quem veio cada fato."
+}

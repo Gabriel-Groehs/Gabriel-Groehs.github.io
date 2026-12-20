@@ -1,0 +1,52 @@
+{
+  "name": "Single vs multithread",
+  "full": "A second thread fills the pipeline bubbles",
+  "diaTitle": "out-of-order pipeline: one thread vs two threads on the same core",
+  "summary": "An out-of-order core idles when a load misses the cache. A second thread with independent instructions takes the empty issue slots and lifts the IPC.",
+  "summary_pt": "Um núcleo fora de ordem para quando um load erra o cache. Uma segunda thread independente ocupa os slots vazios e sobe o IPC.",
+  "steps": [
+    {
+      "t": "Pipeline",
+      "d": "6 stages, $W=2$",
+      "cap": "The core fetches, decodes, renames, issues, executes and commits up to <b>2 instructions per cycle</b>. Each cycle offers 2 issue slots that can be used or wasted.",
+      "pt": "O núcleo busca, decodifica, renomeia, emite, executa e confirma até 2 instruções por ciclo: 2 slots por ciclo, usados ou desperdiçados."
+    },
+    {
+      "t": "One thread",
+      "d": "T0: 10 instructions",
+      "cap": "Alone, thread T0 issues 2 instructions per cycle while dependencies allow it. The grid shows each slot taken (thread color) or empty (grey), cycle by cycle.",
+      "pt": "Sozinha, T0 emite 2 instruções por ciclo enquanto as dependências deixam. O quadro mostra cada slot ocupado ou vazio, ciclo a ciclo."
+    },
+    {
+      "t": "Cache miss",
+      "d": "4-cycle bubble",
+      "cap": "T0's 4th instruction is a load that misses the cache: the next ones depend on it and wait <b>4 cycles</b>. The core has nothing to issue and 8 slots go empty.",
+      "pt": "A 4ª instrução de T0 é um load que erra o cache: as seguintes esperam 4 ciclos e 8 slots passam vazios."
+    },
+    {
+      "t": "Second thread",
+      "d": "T1 fills the bubbles",
+      "cap": "T1 has 6 instructions independent of T0. In cycles 3 to 5 it takes the free slots, and T0 resumes when the load returns, in cycle 7. No instruction changes, only scheduling.",
+      "pt": "T1 tem 6 instruções independentes. Nos ciclos 3 a 5 ela ocupa os slots livres; T0 retoma no ciclo 7. Só o escalonamento muda."
+    },
+    {
+      "t": "IPC and utilization",
+      "d": "$U=N/(W\\cdot C)$",
+      "cap": "With two threads the core issues 16 instructions in 9 cycles: IPC of 1.78 vs 1.11, and utilization of 88.9% vs 55.6%. The count uses the same 18 slots.",
+      "pt": "Com duas threads: 16 instruções em 9 ciclos, IPC de 1,78 contra 1,11 e utilização de 88,9% contra 55,6%, nos mesmos 18 slots."
+    },
+    {
+      "t": "Gain and cost",
+      "d": "throughput vs sequential",
+      "cap": "Running T0 then T1 would take 12 cycles (IPC 1.33): the throughput gain is <b>1.33x</b>. The price is replicating PC and RAT and splitting the queue, ROB and caches.",
+      "pt": "T0 e depois T1 levaria 12 ciclos (IPC 1,33): ganho de 1,33x. O preço é replicar PC e RAT e dividir fila, ROB e caches."
+    }
+  ],
+  "chart": {
+    "name": "Issue per cycle",
+    "note": "Instructions issued per cycle in the toy example (W = 2, 4-cycle miss), counted by the simulation itself. One thread: 10 instructions in 9 cycles; two threads: 16 in 9.",
+    "pt": "Instruções emitidas por ciclo no exemplo de brinquedo, contadas na simulação: 10 em 9 ciclos com uma thread e 16 em 9 com duas."
+  },
+  "intuicao": "Like a cashier serving two lines: when one customer looks for their wallet, the cashier already serves the other line.",
+  "intuicao_pt": "Como um caixa com duas filas: quando um cliente procura a carteira, o caixa já atende o da outra fila."
+}

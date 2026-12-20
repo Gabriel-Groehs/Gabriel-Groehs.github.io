@@ -1,0 +1,34 @@
+{
+  "name": "Portfolio Models",
+  "full": "One-factor Gaussian threshold: conditional PD, Vasicek loss, default correlation, Euler and granularity",
+  "diaTitle": "independent binomial, Gaussian threshold and conditional PD, Vasicek loss, default correlation, Euler contributions and granularity",
+  "summary": "A thousand R$ 1 million borrowers, 2% PD: independent, the 99.9% quantile is 35 defaults; with 12% asset correlation, 149. Capital: R$ 57.3 million.",
+  "summary_pt": "Mil devedores de R$ 1 milhão, PD de 2%: independentes, o quantil de 99,9% é 35 defaults; com correlação de 12%, 149. Capital: R$ 57,3 mi.",
+  "steps": [
+    {"t": "Independent defaults", "d": "$D_N\\sim\\mathrm{Bin}(N,p)$",
+     "cap": "With 1,000 identical borrowers and 2% PD, independent defaults give mean 20 and standard deviation 4.4: the 99.9% quantile is just <b>35 defaults</b>, or 3.5% of the book.",
+     "pt": "Com 1.000 devedores iguais e PD de 2%, defaults independentes dão média 20 e desvio 4,4: o quantil de 99,9% é de só 35 defaults, ou 3,5% da carteira."},
+    {"t": "Gaussian threshold", "d": "$X_i=\\sqrt\\rho Z+\\sqrt{1-\\rho}\\,\\varepsilon_i$",
+     "cap": "One systemic factor Z moves every borrower: default occurs if X ≤ c = −2.054. With ρ = 12%, conditional PD runs from 1.43% (Z = 0) to <b>14.73%</b> (Z = −3.09).",
+     "pt": "Um fator Z move todos os devedores: default se X ≤ c = −2,054. Com ρ = 12%, a PD condicional vai de 1,43% (Z = 0) a 14,73% (Z = −3,09)."},
+    {"t": "Vasicek loss", "d": "$VaR=LGD\\cdot p(z_{0.1\\%})$",
+     "cap": "In a granular portfolio, the 99.9% loss is LGD × p(−3.09) = 6.63% of EAD. Net of 0.90% expected loss, capital is <b>R$ 57.3 million</b> on R$ 1 billion.",
+     "pt": "Em carteira granular, a perda no quantil de 99,9% é LGD × p(−3,09) = 6,63% da EAD. Sem a perda esperada de 0,90%, o capital é R$ 57,3 mi em R$ 1 bi."},
+    {"t": "Default correlation", "d": "$\\rho_D=\\tfrac{\\Phi_2(c,c;\\rho)-p^2}{p(1-p)}$",
+     "cap": "A 12% asset correlation becomes a default correlation of only <b>1.83%</b> at 2% PD. It is what fattens the tail: the standard deviation of defaults rises from 4.4 to 19.4.",
+     "pt": "A correlação de ativos de 12% vira correlação de default de só 1,83% para PD de 2%. É ela que engorda a cauda: o desvio dos defaults sobe de 4,4 para 19,4."},
+    {"t": "Euler contribution", "d": "$CE_i=EAD_i\\,LGD_i\\,[p_i(z)-p_i]$",
+     "cap": "Each segment adds EAD · LGD · p(−3.09). Cards hold 52.3% of expected loss but <b>26.2% of capital</b>; Corporate holds 4.2% and 21.4%, because of its high correlation.",
+     "pt": "Cada segmento contribui com EAD · LGD · p(−3,09). Cartões têm 52,3% da perda esperada, mas 26,2% do capital; o Corporate tem 4,2% e 21,4%, pela correlação alta."},
+    {"t": "Granularity", "d": "$q_n=\\min\\{k:P(D_n\\le k)\\ge0.999\\}$",
+     "cap": "With few borrowers the quantile exceeds the ASRF limit: 24.0% with 25, 17.0% with 100, 14.9% with 1,000, against <b>14.73%</b> in the limit. Concentrated books need an add-on.",
+     "pt": "Com poucos devedores o quantil excede o limite ASRF: 24,0% com 25, 17,0% com 100, 14,9% com 1.000, contra 14,73% no limite. Carteira concentrada pede ajuste."}
+  ],
+  "chart": {
+    "name": "Defaults: independent vs factor",
+    "note": "Probability of k defaults among 1,000 borrowers (2% PD): independent binomial against the Gaussian-threshold mixture (ρ = 12%). Same mean, much longer tail.",
+    "pt": "Probabilidade de k defaults em 1.000 devedores (PD 2%): binomial independente × mistura gaussiana (ρ = 12%). Mesma média, cauda bem mais longa."
+  },
+  "intuicao": "Diversification removes each borrower's bad luck, not the cycle. Capital covers the scenario where the common factor fails for everyone at once.",
+  "intuicao_pt": "Diversificar elimina o azar de cada devedor, não o ciclo comum: o capital cobre quando o fator dá errado para todos."
+}

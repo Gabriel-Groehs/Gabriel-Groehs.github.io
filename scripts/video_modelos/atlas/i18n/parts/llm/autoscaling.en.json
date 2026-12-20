@@ -1,0 +1,52 @@
+{
+ "name": "Autoscaling",
+ "full": "Target tracking: GPU replicas following the load",
+ "diaTitle": "per-replica metric, target tracking, floor and ceiling, cold start, cooldowns and a full day",
+ "summary": "A fixed endpoint sized for the peak wastes GPU. Autoscaling picks the right metric, computes replicas from a target and uses cooldowns: in this simulated day, 46% fewer replica-hours and no saturated minute.",
+ "summary_pt": "Um endpoint fixo no pico desperdiça GPU; o autoscaling calcula as réplicas pelo alvo e usa cooldowns: 46% menos réplicas-hora e nenhum minuto saturado.",
+ "steps": [
+  {
+   "t": "Metric and target",
+   "d": "$m$ per replica, target 8",
+   "cap": "For LLMs, scale on <b>invocations per instance</b> or queue length, not CPU. With 60 req/s over 6 replicas, each gets m = 10 req/s, above the target of 8 (80% of a capacity of 10).",
+   "pt": "Para LLMs, escale por invocações por instância ou fila, não por CPU. Com 60 req/s em 6 réplicas, cada uma recebe m = 10, acima do alvo de 8 (80% de 10)."
+  },
+  {
+   "t": "Target tracking",
+   "d": "$\\lceil n\\,m/m_{\\text{target}}\\rceil$",
+   "cap": "The system computes the needed replicas with the same logic as Kubernetes HPA: <b>n_desired = ⌈n · m / m_target⌉</b>. Here ⌈6 · 10 / 8⌉ = ⌈7.5⌉ = 8, so 2 more replicas.",
+   "pt": "O sistema calcula as réplicas com a lógica do HPA do Kubernetes: n_desejado = ⌈n · m_atual / m_alvo⌉. Aqui ⌈6 · 10 / 8⌉ = ⌈7,5⌉ = 8, mais 2 réplicas."
+  },
+  {
+   "t": "Floor and ceiling",
+   "d": "$n\\in[2,10]$",
+   "cap": "The result is clamped between a <b>floor</b> (availability) and a <b>ceiling</b> (budget). At 11 am the load hits 75 req/s: ⌈9.4⌉ = 10, the ceiling itself; below 16 req/s the floor of 2 replicas holds.",
+   "pt": "O resultado fica entre um piso (disponibilidade) e um teto (orçamento). Às 11 h a carga chega a 75 req/s: ⌈9,4⌉ = 10, o teto; abaixo de 16 req/s, o piso de 2 segura."
+  },
+  {
+   "t": "Cold start",
+   "d": "GPUs take minutes",
+   "cap": "A new replica must boot the instance, download 16 GB of weights, load them and warm up: <b>240 s</b> in this example. Scale-out must start before saturation, so the target leaves 20% headroom.",
+   "pt": "Uma réplica nova sobe a instância, baixa 16 GB de pesos, carrega e aquece: 240 s neste exemplo. O scale-out começa antes da saturação, por isso o alvo deixa 20% de folga."
+  },
+  {
+   "t": "Cooldowns",
+   "d": "out 2 min · in 10 min",
+   "cap": "Without cooldown, load wobbling around the target makes replicas <b>flap</b>: 17 changes in 60 min. With a 2-min scale-out and a 10-min scale-in cooldown, there are 9, and scaling up stays fast.",
+   "pt": "Sem cooldown, a carga que oscila em torno do alvo faz as réplicas flutuarem: 17 mudanças em 60 min. Com scale-out de 2 min e scale-in de 10 min, são 9."
+  },
+  {
+   "t": "A full day",
+   "d": "replicas × load",
+   "cap": "Simulating the day, capacity follows load in steps: <b>0 saturated minutes</b> and 129 replica-hours, against 240 for an endpoint fixed at the peak, 46% less GPU.",
+   "pt": "Simulando o dia, a capacidade acompanha a carga em degraus: 0 minuto saturado e 129 réplicas-hora, contra 240 de um endpoint fixo no pico, 46% menos GPU."
+  }
+ ],
+ "chart": {
+  "name": "Load × capacity",
+  "note": "Per-minute simulation of the page's load curve, with target 8, floor 2, ceiling 10, a 4-min cold start and 2- and 10-min cooldowns (illustrative parameters). Stepped capacity tracks load without saturating.",
+  "pt": "Simulação por minuto da curva de carga da página, com alvo 8, piso 2, teto 10, cold start de 4 min e cooldowns de 2 e 10 min: a capacidade acompanha a carga."
+ },
+ "intuicao": "A restaurant manager calls extra waiters when the queue passes 8 tables per waiter, but only sends one home after ten quiet minutes.",
+ "intuicao_pt": "O gerente chama garçons extras quando a fila passa de 8 mesas por garçom, mas só dispensa alguém após dez minutos de calmaria."
+}

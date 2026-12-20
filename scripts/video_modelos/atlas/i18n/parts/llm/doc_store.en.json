@@ -1,0 +1,52 @@
+{
+ "name": "NoSQL warehouse and ODM",
+ "full": "Document database, Pydantic ODM layer, indexes and idempotent upsert",
+ "diaTitle": "JSON document, ODM classes, validation, indexes and upsert",
+ "summary": "Text, code and metadata fit a document database. A typed ODM layer validates at the border, indexes speed up lookups and idempotent upserts prevent duplicates.",
+ "summary_pt": "Texto, código e metadados cabem num banco de documentos: ODM tipado, índices e upsert idempotente.",
+ "steps": [
+  {
+   "t": "JSON document",
+   "d": "flexible schema",
+   "cap": "Text, code and metadata have no fixed shape, so they fit a <b>document database</b>. The book uses MongoDB as the LLM Twin warehouse: one document per page, with provenance (platform, author).",
+   "pt": "Texto, código e metadados cabem num banco de documentos. O MongoDB é o warehouse do LLM Twin: um documento por página, com proveniência."
+  },
+  {
+   "t": "ODM layer",
+   "d": "Pydantic classes",
+   "cap": "The <b>ODM</b> does for documents what an ORM does for tables: ArticleDocument, PostDocument and RepositoryDocument inherit a base that knows how to save, query and convert.",
+   "pt": "O ODM faz para documentos o que o ORM faz para tabelas: três classes herdam de uma base que salva, busca e converte."
+  },
+  {
+   "t": "Validation",
+   "d": "at the border",
+   "cap": "Validation happens on entry: a malformed document <b>never gets in</b>. Of 100 incoming documents, 96 pass and 4 are rejected, a 4% rate tracked as a pipeline metric.",
+   "pt": "Documento malformado não entra. De 100 recebidos, 96 passam e 4 são rejeitados, taxa de 4%, medida como métrica da pipeline."
+  },
+  {
+   "t": "Categories",
+   "d": "articles, posts, code",
+   "cap": "<b>Categories</b> need different treatment downstream: articles become chunks, short posts skip chunking and code is never split mid-function. In 1,000 documents, 48% are articles.",
+   "pt": "Cada categoria pede tratamento próprio: articles viram chunks, posts curtos não, código não é quebrado. Em 1000 documentos, 48% são articles."
+  },
+  {
+   "t": "Indexes",
+   "d": "$O(N)\\to O(\\log N)$",
+   "cap": "Without an index on <b>author_id</b> and <b>platform</b>, every query scans the whole corpus. With a B-tree of fanout 100, 1 million documents are reached in 3 reads.",
+   "pt": "Sem índice em author_id e platform, toda consulta varre o corpus. Com B-tree de ramificação 100, 1 milhão de documentos em 3 leituras."
+  },
+  {
+   "t": "Idempotent upsert",
+   "d": "$f(f(D))=f(D)$",
+   "cap": "Writing with <b>upsert</b> on a deterministic key makes the load idempotent: applying it twice equals applying it once. Re-running ingestion creates no new rows.",
+   "pt": "Gravar com upsert numa chave determinística torna a carga idempotente: duas vezes é igual a uma. Reexecutar não cria linhas novas."
+  }
+ ],
+ "chart": {
+  "name": "Reads × size",
+  "note": "Documents read per query as the corpus N grows: a full scan reads N; a B-tree with fanout 100 reads ⌈log₁₀₀ N⌉ pages. At 10 million documents, 10⁷ versus 4 reads.",
+  "pt": "Leituras por consulta: a varredura lê N; a B-tree de ramificação 100 lê ⌈log₁₀₀ N⌉ páginas. Com 10 milhões de documentos, 10⁷ contra 4."
+ },
+ "intuicao": "A filing cabinet of folders, not tables: each page is a labelled folder, Pydantic rejects torn ones, and the index saves flipping through all.",
+ "intuicao_pt": "Arquivo de pastas: cada página tem etiqueta, o Pydantic barra pasta rasgada e o índice evita folhear tudo."
+}

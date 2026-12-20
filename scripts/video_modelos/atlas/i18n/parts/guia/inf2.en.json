@@ -1,0 +1,34 @@
+{
+  "name": "Inference II",
+  "full": "Optimal tests, asymptotic trinity and multiple testing in PD backtesting",
+  "diaTitle": "critical region, Wald, likelihood ratio and score trinity, power and multiple testing",
+  "summary": "A rating promises PD 2.5%, yet 36 of 1,000 loans defaulted. Wald accepts (p = 6.2%), the likelihood ratio and score reject: the trinity disagrees at the boundary. Across 10 grades, BH controls FDR.",
+  "summary_pt": "Um rating promete PD de 2,5%, mas 36 de 1.000 contratos falharam. Wald aceita (p = 6,2%), a razão e o escore rejeitam. Com 10 faixas, o BH controla a FDR.",
+  "steps": [
+    {"t": "Critical region", "d": "reject if $d\\ge k$",
+     "cap": "Testing PD = 2.5% against 4% on 1,000 loans, the likelihood ratio grows with d, so the most powerful test <b>rejects if d ≥ 34</b> (size 4.76%). With d = 36 observed, it rejects.",
+     "pt": "Testando PD = 2,5% contra 4% em 1.000 contratos, a razão de verossimilhança cresce com d, e o teste mais poderoso rejeita se d ≥ 34 (tamanho 4,76%). Com d = 36, rejeita."},
+    {"t": "Trinity", "d": "Wald, LR and score",
+     "cap": "On the ℓ(p) curve, the <b>likelihood ratio</b> is the vertical gap between p₀ = 2.5% and p̂ = 3.6%, Wald the horizontal one and the score the slope at p₀. Three rulers for one discrepancy.",
+     "pt": "Na curva ℓ(p), a razão de verossimilhança é a distância vertical entre p₀ = 2,5% e p̂ = 3,6%, o Wald a horizontal e o escore a inclinação em p₀. Três réguas para a mesma discrepância."},
+    {"t": "Three statistics", "d": "$W$, $LR$, $S$ vs $\\chi^2_1$",
+     "cap": "On the same data: Wald 3.49 (p = 6.2%), ratio 4.38 (p = 3.6%) and score 4.96 (p = 2.6%), against the 3.84 critical value. <b>Wald accepts</b> and the others reject; they agree only as n grows.",
+     "pt": "Nos mesmos dados: Wald 3,49 (p = 6,2%), razão 4,38 (p = 3,6%) e escore 4,96 (p = 2,6%), contra o crítico 3,84. O Wald aceita e os outros rejeitam; só concordam com n grande."},
+    {"t": "Power", "d": "$g(p)=P(d\\ge34\\mid p)$",
+     "cap": "Power is the chance of rejecting when the true PD is p: 4.76% at 2.5% (the size), <b>85.4% at 4%</b> and 99.4% at 5%. More loans, or a farther PD, lift the curve.",
+     "pt": "O poder é a chance de rejeitar quando a PD verdadeira é p: 4,76% em 2,5% (o tamanho), 85,4% em 4% e 99,4% em 5%. Mais contratos, ou uma PD mais distante, elevam a curva."},
+    {"t": "Multiple testing", "d": "$1-(1-\\alpha)^{m}$",
+     "cap": "Testing 10 rating grades at 5% each inflates error: the chance of at least one false positive is 1 − 0.95¹⁰ = <b>40.1%</b>. Bonferroni fixes it with α/m = 0.5% per test.",
+     "pt": "Testar 10 faixas de rating a 5% cada infla o erro: a chance de ao menos um falso positivo é 1 − 0,95¹⁰ = 40,1%. O Bonferroni corrige com α/m = 0,5% por teste."},
+    {"t": "Benjamini–Hochberg", "d": "$p_{(k)}\\le k\\alpha/m$",
+     "cap": "BH sorts the p-values and rejects up to the largest k with p₍ₖ₎ ≤ k·α/m. On 10 grades (illustrative p-values) it rejects <b>3</b>, against 5 uncorrected and 1 with Bonferroni, holding FDR at 5%.",
+     "pt": "O BH ordena os p-valores e rejeita até o maior k com p₍ₖ₎ ≤ k·α/m. Em 10 faixas (p-valores ilustrativos) rejeita 3, contra 5 sem correção e 1 com Bonferroni, com FDR em 5%."}
+  ],
+  "chart": {
+    "name": "Test power function",
+    "note": "Exact power of the test \"reject if d ≥ 34\" on 1,000 loans as a function of the true PD. It is 4.76% at 2.5% (size), 85.4% at 4% and above 99% at 5%.",
+    "pt": "Poder exato do teste \"rejeitar se d ≥ 34\" em 1.000 contratos, pela PD verdadeira: 4,76% em 2,5% (tamanho), 85,4% em 4% e mais de 99% em 5%."
+  },
+  "intuicao": "Wald looks at distance, the ratio at height and the score at the slope of the same curve: near the boundary the three can disagree.",
+  "intuicao_pt": "Wald olha a distância, a razão a altura e o escore a inclinação da mesma curva: perto do limite os três podem discordar."
+}

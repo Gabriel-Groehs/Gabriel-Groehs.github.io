@@ -1,0 +1,52 @@
+{
+  "name": "Query rewriting",
+  "full": "Pre-retrieval: expansion, HyDE, self-querying and RRF fusion",
+  "diaTitle": "expansion and HyDE, self-querying, RRF fusion and recall",
+  "summary": "Before searching, the LLM rewrites the question: variations, HyDE and filters. With 3 queries fused by RRF, recall rises from 0.45 to 0.83.",
+  "summary_pt": "Antes da busca, o LLM reescreve a pergunta: variações, HyDE e filtros. Com 3 consultas fundidas por RRF, o recall sobe de 0,45 para 0,83.",
+  "steps": [
+    {
+      "t": "Raw question",
+      "d": "$\\mathrm{recall}_1=r_1$",
+      "cap": "The user's question is rarely the best query: they say “QLoRA” while the text talks about 4-bit quantization. With a single query, recall is <b>r₁ = 0.45</b>.",
+      "pt": "A pergunta do usuário raramente é a melhor consulta: ele diz “QLoRA” e o texto fala em quantização 4-bit. Com uma só consulta, o recall é r₁ = 0,45."
+    },
+    {
+      "t": "Query expansion",
+      "d": "$n$ variations (LLM)",
+      "cap": "In <b>query expansion</b>, an LLM generates variations of the question and each one is searched in parallel: here n = 3 queries, counting the original, which always stays in the set.",
+      "pt": "Na query expansion, um LLM gera variações da pergunta e cada uma é buscada em paralelo: aqui n = 3 consultas, contando a original, que sempre fica no conjunto."
+    },
+    {
+      "t": "HyDE",
+      "d": "hypothetical answer",
+      "cap": "<b>HyDE</b> asks the LLM for a hypothetical answer and uses it as the query, because an answer looks more like a document than the question does.",
+      "pt": "O HyDE pede ao LLM uma resposta hipotética e a usa como consulta, porque uma resposta se parece mais com um documento do que a pergunta."
+    },
+    {
+      "t": "Self-querying",
+      "d": "filter + query",
+      "cap": "With <b>self-querying</b>, the LLM extracts the filter (author = Paul, year = 2024) and leaves the semantic query (“RAG”). The filter is validated against an enum of authors.",
+      "pt": "No self-querying, o LLM extrai o filtro (autor = Paul, ano = 2024) e deixa a consulta semântica (“RAG”). O filtro é validado contra um enum de autores."
+    },
+    {
+      "t": "RRF fusion",
+      "d": "$\\sum 1/(k+\\mathrm{rank})$",
+      "cap": "<b>RRF</b> adds 1 / (k + rank) from each ranking, with k = 60: d2 sits 2nd, 1st and 1st, and wins with 0.0489. No need to calibrate scores across searches.",
+      "pt": "A fusão RRF soma 1 / (k + posição) de cada ranking, com k = 60: d2 aparece em 2º, 1º e 1º e vence com 0,0489. Não exige calibrar scores entre buscas."
+    },
+    {
+      "t": "Recall × n",
+      "d": "$1-(1-r_1)^n$",
+      "cap": "With idealized independence, <b>recall_n ≈ 1 − (1 − r₁)ⁿ</b>: from 0.45 with one query it rises to 0.83 with three. In practice queries are correlated, and 3 to 5 expansions are enough.",
+      "pt": "Com independência idealizada, recall_n ≈ 1 − (1 − r₁)ⁿ: de 0,45 com uma consulta sobe a 0,83 com três. Na prática bastam 3 a 5 expansões."
+    }
+  ],
+  "chart": {
+    "name": "Recall × number of queries",
+    "note": "Page formula recall_n = 1 − (1 − r₁)ⁿ with independent queries (idealized). With r₁ = 0.45, three queries reach 0.83; real gains are smaller, since queries are correlated.",
+    "pt": "Fórmula da página, recall_n = 1 − (1 − r₁)ⁿ, com consultas independentes. Com r₁ = 0,45, três consultas dão 0,83; na prática o ganho é menor."
+  },
+  "intuicao": "It is like asking a librarian the same thing in several ways, then keeping the books that show up in the most answers. Whoever persists across lists rises.",
+  "intuicao_pt": "É perguntar a mesma coisa de vários jeitos ao bibliotecário e ficar com os livros que aparecem em mais respostas."
+}

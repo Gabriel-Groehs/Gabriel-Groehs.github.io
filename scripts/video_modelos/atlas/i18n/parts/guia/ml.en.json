@@ -1,0 +1,52 @@
+{
+  "name": "Statistical Learning",
+  "full": "PD gradient boosting: pseudo-residuals, early stopping and calibration",
+  "diaTitle": "F₀, pseudo-residuals, stump, step ν, early stopping and Platt calibration",
+  "summary": "Gradient boosting adds shallow trees, each fixing the y − p residual of the previous ones. Without early stopping it memorises the training set and turns overconfident: Platt calibration restores an honest PD.",
+  "summary_pt": "O gradient boosting soma árvores rasas, cada uma corrigindo o resíduo y − p das anteriores. Sem parada antecipada ele decora o treino e fica confiante demais.",
+  "steps": [
+    {
+      "t": "Starting point",
+      "d": "$F_0=\\mathrm{logit}(\\bar y)$",
+      "cap": "Boosting starts from a constant: the log-odds of the sample default rate. With 14 bad borrowers out of 80, ȳ = 0.175 and <b>F₀ = −1.551</b>, the same PD for everyone.",
+      "pt": "O boosting começa com o log-chance da taxa de default da amostra. Com 14 maus em 80, ȳ = 0,175 e F₀ = −1,551, a mesma PD para todos."
+    },
+    {
+      "t": "Pseudo-residuals",
+      "d": "$r_i=y_i-\\hat p_i$",
+      "cap": "The negative gradient of the log-loss is just the observed default minus the predicted PD. Each bad borrower has residual <b>+0.825</b> and each good one −0.175: what the next tree will try to explain.",
+      "pt": "O gradiente negativo da log-loss é o default observado menos a PD prevista. Cada mau tem resíduo +0,825 e cada bom −0,175: o que a próxima árvore explicará."
+    },
+    {
+      "t": "Shallow tree",
+      "d": "$h_m=\\arg\\min\\sum(r-h)^2$",
+      "cap": "A stump fits the residuals by least squares: in round 1 it splits on u (utilisation) ≤ 0.809, with leaves <b>−0.096</b> and <b>+0.354</b>. Each leaf value is the mean residual.",
+      "pt": "Um toco ajusta os resíduos por mínimos quadrados: na rodada 1 divide em u ≤ 0,809, com folhas −0,096 e +0,354. A folha é a média de r."
+    },
+    {
+      "t": "Sum with step ν",
+      "d": "$F_m=F_{m-1}+\\nu h_m$",
+      "cap": "Each tree enters with step ν = 0.5. At u = 0.9 and t = 0.5 the PD goes from 0.20 (m = 1) to 0.53 (m = 44), close to the true 0.51; at m = 300 it climbs to 0.89.",
+      "pt": "Cada árvore entra com passo ν = 0,5. Em u = 0,9 e t = 0,5 a PD vai de 0,20 (m = 1) a 0,53 (m = 44), perto da verdadeira 0,51; com m = 300 sobe a 0,89."
+    },
+    {
+      "t": "Early stopping",
+      "d": "$M^*=\\arg\\min L_{val}$",
+      "cap": "Training always improves (0.464 → 0.208), but validation makes a U and bottoms at 0.300 at <b>M* = 44</b>. Going beyond memorises noise: at m = 300 validation is back to 0.321.",
+      "pt": "O treino melhora sempre (0,464 → 0,208), mas a validação faz um U e atinge o mínimo 0,300 em M* = 44. Com m = 300 a validação volta a 0,321."
+    },
+    {
+      "t": "Platt calibration",
+      "d": "$\\tilde p=\\sigma(a\\,s+b)$",
+      "cap": "The m = 300 model ranks well but is overconfident. A logistic fitted on validation gives a = 0.748 &lt; 1 and cuts out-of-time ECE from 0.065 to <b>0.043</b>, and Brier from 0.1154 to 0.1104.",
+      "pt": "O modelo com m = 300 ordena bem mas é confiante demais. Platt na validação dá a = 0,748 &lt; 1 e reduz o ECE OOT de 0,065 para 0,043 e o Brier de 0,1154 para 0,1104."
+    }
+  ],
+  "chart": {
+    "name": "Loss per boosting round",
+    "note": "Simulated portfolio (fixed seed): 80 training and 400 validation cases, stumps with ν = 0.5. Training always falls; validation forms a U with minimum at m = 44. An illustration, not real portfolio data.",
+    "pt": "Carteira simulada (semente fixa): 80 de treino e 400 de validação, ν = 0,5. O treino cai sempre; a validação faz um U com mínimo em m = 44. Ilustração."
+  },
+  "intuicao": "Each shallow tree corrects the residual of the previous ones; stopping on validation avoids memorising noise, and Platt gives the score an honest probability.",
+  "intuicao_pt": "Cada árvore rasa corrige o resíduo das anteriores; parar na validação evita decorar o ruído, e Platt devolve probabilidade honesta."
+}

@@ -1,0 +1,52 @@
+{
+  "name": "RAG evaluation",
+  "full": "Retrieval × generation: four metrics, two components",
+  "diaTitle": "RAG pipeline and the four Ragas metrics, one diagnostic question each",
+  "summary": "A RAG system fails in two places: it retrieved the wrong context, or it generated badly from the right one. Four separate metrics show which component to fix.",
+  "summary_pt": "Um RAG falha em dois lugares: recuperou o contexto errado ou gerou mal com o certo. Quatro métricas separadas apontam o que consertar.",
+  "steps": [
+    {
+      "t": "Two failure points",
+      "d": "retriever × generator",
+      "cap": "A RAG system can retrieve the wrong context, or get the right one and generate badly. So metrics are split <b>by component</b>, and a fixed judge LLM decomposes and verifies claims.",
+      "pt": "Um RAG pode recuperar o contexto errado, ou receber o certo e gerar mal. Por isso as métricas são separadas por componente, com um LLM juiz fixo."
+    },
+    {
+      "t": "Context precision",
+      "d": "relevant ones on top?",
+      "cap": "Of the 5 retrieved chunks, 3 are relevant (d1, d4, d5). <b>Precision@k</b> is read only at relevant positions and averaged: good chunks buried at the bottom drag the score down.",
+      "pt": "Dos 5 chunks recuperados, 3 são relevantes (d1, d4, d5). A Precision@k é lida só nas posições relevantes e tira-se a média: chunks bons no fim derrubam a nota."
+    },
+    {
+      "t": "Context recall",
+      "d": "does context cover g?",
+      "cap": "The reference answer has 5 claims and the context supports only 3 of them. Low <b>recall</b> means the information needed never reached the LLM.",
+      "pt": "A resposta de referência tem 5 afirmações e o contexto sustenta só 3. Recall baixo quer dizer que a informação necessária nunca chegou ao LLM."
+    },
+    {
+      "t": "Faithfulness",
+      "d": "supported claims",
+      "cap": "The judge splits the answer into 7 claims and checks each against the context: 6 are supported and a5 was made up. This is the <b>anti-hallucination</b> metric.",
+      "pt": "O juiz decompõe a resposta em 7 afirmações e confere cada uma contra o contexto: 6 têm apoio e a a5 foi inventada. É a métrica anti-alucinação."
+    },
+    {
+      "t": "Answer relevancy",
+      "d": "does a address q?",
+      "cap": "The LLM generates 3 questions from the answer; if they resemble the original question (high cosine), the answer <b>addressed the topic</b>, with no human reference needed.",
+      "pt": "O LLM gera 3 perguntas a partir da resposta; se elas se parecem com a original (cosseno alto), a resposta tratou do assunto, sem referência humana."
+    },
+    {
+      "t": "Diagnosis",
+      "d": "the lowest score rules",
+      "cap": "Faithfulness and relevancy look fine (0.86 and 0.90), but <b>context recall is 0.60</b>: the bottleneck is the retriever. Tune chunking and the query before touching the generator.",
+      "pt": "Faithfulness e relevancy estão boas (0,86 e 0,90), mas o context recall é 0,60: o gargalo é o retriever. Ajuste chunking e consulta antes do gerador."
+    }
+  ],
+  "chart": {
+    "name": "Diagnosis by metric",
+    "note": "The four example metrics, computed with the page formulas: CP = 0.70, CR = 0.60, F = 0.86 and AR = 0.90. The 0.80 line is an illustrative target; context recall, below it, points to the retriever.",
+    "pt": "As quatro métricas do exemplo pelas fórmulas da página: CP = 0,70, CR = 0,60, F = 0,86 e AR = 0,90. A linha de 0,80 é meta ilustrativa; o recall aponta o retriever."
+  },
+  "intuicao": "It is like grading an exam with two marks: did the student go to the right library and find the right book? And, book in hand, did they answer only what is in it?",
+  "intuicao_pt": "É como corrigir uma prova em duas notas: foi à biblioteca certa e achou o livro? E, com o livro na mão, respondeu só o que está nele?"
+}

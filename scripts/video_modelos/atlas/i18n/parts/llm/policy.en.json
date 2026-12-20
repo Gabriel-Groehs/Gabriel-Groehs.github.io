@@ -1,0 +1,58 @@
+{
+  "name": "Policy plane",
+  "full": "Rules, permissions and layered guardrails",
+  "diaTitle": "input, tool and output gates with audit",
+  "summary": "The prompt asks, the runtime enforces. Layered guardrails on input, tools and output allow, transform or block each action with deterministic, auditable rules that live outside the model.",
+  "summary_pt": "O prompt pede, o runtime garante. Guardrails em camadas na entrada, nas ferramentas e na saída permitem, transformam ou bloqueiam cada ação, fora do modelo.",
+  "steps": [
+    {
+      "t": "Input guardrail",
+      "d": "classifier + tripwire",
+      "cap": "Before the model, a risk classifier (like Llama Guard) scores the input by category. Injection at P = 0.91 crosses the threshold and the <b>tripwire</b> stops the run, however persuasive the text.",
+      "pt": "Antes do modelo, um classificador de risco (como o Llama Guard) pontua a entrada. Injeção com P = 0,91 passa do limiar e o tripwire interrompe o run, por mais persuasivo que seja o texto."
+    },
+    {
+      "t": "Allow-list",
+      "d": "default deny",
+      "cap": "Every tool call goes through authorize(). The policy is a versioned table: a tool outside the allow-list is <b>denied by default</b>, and an explicit deny rule beats any permission.",
+      "pt": "Cada chamada de ferramenta passa por authorize(). A política é uma tabela versionada: ferramenta fora da allow-list é negada por padrão e uma negação explícita vence qualquer permissão."
+    },
+    {
+      "t": "RBAC/ABAC scopes",
+      "d": "needs ⊆ scopes",
+      "cap": "<b>Least privilege</b>: the user's identity and scopes are checked on every call. send_email needs mail:send, which the user has; delete_record needs crm:admin, which they lack, so it is denied.",
+      "pt": "Menor privilégio: identidade e escopos do usuário são checados em toda chamada. send_email exige mail:send, que ele tem; delete_record exige crm:admin, que não tem, e é negado."
+    },
+    {
+      "t": "Side effects",
+      "d": "read · write · irreversible",
+      "cap": "Each tool is classified by effect: reads pass straight through, external writes need approval, and irreversible actions need approval plus a dry-run. Control follows the <b>effect's risk</b>, not the tool's name.",
+      "pt": "Cada ferramenta é classificada pelo efeito: leitura passa direto, escrita externa pede aprovação e ação irreversível pede aprovação e dry-run. O controle segue o risco do efeito."
+    },
+    {
+      "t": "Output guardrail",
+      "d": "PII and compliance",
+      "cap": "On output, PII detectors and compliance rules allow, transform or block the response. The national ID (CPF) becomes <b>[REDACTED]</b> before it reaches the user, the logs or third parties.",
+      "pt": "Na saída, detectores de PII e regras de compliance permitem, transformam ou bloqueiam a resposta. O CPF vira [REDACTED] antes de chegar ao usuário, aos logs ou a terceiros."
+    },
+    {
+      "t": "Audit",
+      "d": "rule, evidence, outcome",
+      "cap": "Every policy decision writes a record with rule, evidence and outcome. With policies as versioned, tested code, you can explain why each action was <b>allowed or blocked</b>.",
+      "pt": "Toda decisão de política gera um registro com regra, evidência e resultado. Com políticas como código, versionadas e testadas, dá para explicar por que cada ação foi permitida ou bloqueada."
+    },
+    {
+      "t": "Optimal threshold",
+      "d": "$\\tau^*=\\arg\\min$ cost",
+      "cap": "Model-based guardrails err both ways. Lowering τ blocks more attacks and more legitimate users; the optimal τ minimizes c<sub>FP</sub>·FP + c<sub>FN</sub>·FN, and with equal costs it sits at <b>0.47</b>.",
+      "pt": "Guardrails por modelo erram nos dois sentidos. Baixar τ bloqueia mais ataques e mais usuários legítimos; o τ ótimo minimiza c_FP·FP + c_FN·FN e, com custos iguais, fica em 0,47."
+    }
+  ],
+  "chart": {
+    "name": "Blocking × threshold τ",
+    "note": "Illustrative logistic curves from the page: lowering τ blocks more attacks and more legitimate users. The cost c<sub>FP</sub>·FP + c<sub>FN</sub>·FN with equal costs bottoms out at τ* ≈ 0.47.",
+    "pt": "Curvas logísticas ilustrativas da página: baixar τ bloqueia mais ataques e mais usuários legítimos. O custo c_FP·FP + c_FN·FN com custos iguais tem mínimo em τ* ≈ 0,47."
+  },
+  "intuicao": "The prompt is a request; the policy is a lock. A model can be talked into ignoring instructions, but not into opening a door the runtime will not open.",
+  "intuicao_pt": "O prompt é um pedido; a política é uma fechadura. Um modelo pode ser convencido a ignorar instruções, mas não a abrir uma porta que o runtime não abre."
+}

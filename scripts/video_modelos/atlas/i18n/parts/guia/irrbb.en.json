@@ -1,0 +1,34 @@
+{
+  "name": "Treasury, Rates and ALM",
+  "full": "IRRBB under the Basel standard: six shocks (400/500/300 bp), ΔEVE, outlier test and non-maturity deposits",
+  "diaTitle": "repricing gap in 19 buckets, six Basel shocks, ΔEVE by bucket, 15% outlier test, non-maturity deposit assumption and ΔNII",
+  "summary": "On a R$ 900 million balance sheet with R$ 90 million of Tier 1, the +400 bp parallel shock cuts economic value by R$ 14.85 million: 16.5% of Tier 1, above the 15% limit.",
+  "summary_pt": "Num balanço de R$ 900 mi, o choque de +400 pb tira R$ 14,85 mi de valor econômico: 16,5% do Nível I de R$ 90 mi, acima do limite de 15%.",
+  "steps": [
+    {"t": "Repricing gap", "d": "$G_k=A_k-L_k-NMD_k$",
+     "cap": "Each cash flow falls in one of 19 time buckets. In the overnight bucket the gap is <b>−R$ 120.1 mn</b>: R$ 60 mn of assets against R$ 90 mn of liabilities and 90.1 of non-core deposits.",
+     "pt": "Cada fluxo cai em uma de 19 faixas. No overnight, o gap é −R$ 120,1 mi: R$ 60 mi de ativos contra R$ 90 mi de passivos e 90,1 de depósitos não core."},
+    {"t": "Six shocks", "d": "$\\Delta R_j(t)$ in six scenarios",
+     "cap": "BCBS 368 applies six shocks: parallel ±400 bp, short ±500 bp, steepener and flattener (long 300 bp, the real). The short shock decays with e^(−t/4); the long one grows.",
+     "pt": "O BCBS 368 aplica seis choques: paralelo ±400 pb, curto ±500 pb, steepener e flattener (longo 300 pb). O curto decai com e^(−t/4); o longo, não."},
+    {"t": "ΔEVE by bucket", "d": "$\\Delta EVE=\\sum CF_k[e^{-(R+\\Delta R)t}-e^{-Rt}]$",
+     "cap": "Each bucket is discounted on the base curve (11%) and the shocked curve. At 3.5 years: 35.0 × (0.5916 − 0.6805) = −3.11. The 19 buckets sum to <b>−R$ 14.85 mn</b> in the +400 bp parallel shock.",
+     "pt": "Cada faixa é descontada na curva base (11%) e na chocada. Na de 3,5 anos: 35,0 × (0,5916 − 0,6805) = −3,11. As 19 faixas somam −R$ 14,85 mi no paralelo +400."},
+    {"t": "Outlier test", "d": "$\\max_j(-\\Delta EVE_j)\\le15\\%\\,T1$",
+     "cap": "The worst scenario is parallel +400: −R$ 14.85 mn, or <b>16.5% of Tier 1</b> of R$ 90 mn. The limit is 15% (R$ 13.5 mn): the bank is classified as an outlier.",
+     "pt": "O pior cenário é o paralelo +400: −R$ 14,85 mi, 16,5% do Nível I de R$ 90 mi. O limite é 15% (R$ 13,5 mi): o banco é classificado como outlier."},
+    {"t": "Deposit assumption", "d": "$NMD:\\ \\text{core}\\ \\theta,\\ \\text{term}\\ M$",
+     "cap": "On R$ 300 mn of non-maturity deposits, 70% core over 3 years gives a 16.5% loss; over 4 years, <b>14.2%</b>. That is why supervisors cap the core share and the term.",
+     "pt": "Com R$ 300 mi de depósitos sem vencimento, 70% core em 3 anos dá perda de 16,5%; em 4 anos, 14,2%. Por isso o supervisor limita a parcela core e o prazo."},
+    {"t": "Margin, 12 months", "d": "$\\Delta NII\\approx\\sum G_k\\Delta r(1-t_k)$",
+     "cap": "ΔNII looks only at the next year: at +400 bp the negative overnight gap costs <b>R$ 3.74 mn</b> of margin (4.2% of Tier 1), far less than the R$ 14.85 mn of value: two clocks.",
+     "pt": "O ΔNII olha só o próximo ano: com +400 pb, o gap negativo do overnight custa R$ 3,74 mi de margem (4,2% do Nível I), menos que os R$ 14,85 mi de valor."}
+  ],
+  "chart": {
+    "name": "ΔEVE in six scenarios",
+    "note": "Change in economic value (R$ million) under the six Basel shocks, stylized balance sheet with 70% core deposits and a 3-year average term. The worst case is the +400 bp parallel shock.",
+    "pt": "Variação do valor econômico (R$ mi) nos seis choques de Basileia, com 70% de depósitos core e prazo de 3 anos. O pior é o paralelo +400 pb."
+  },
+  "intuicao": "One rate shock acts on two clocks: next year's margin and the value of the whole balance sheet. A bank can be safe on one and exposed on the other.",
+  "intuicao_pt": "Um choque, dois relógios: margem do próximo ano e valor do balanço inteiro. Seguro em um, exposto no outro."
+}

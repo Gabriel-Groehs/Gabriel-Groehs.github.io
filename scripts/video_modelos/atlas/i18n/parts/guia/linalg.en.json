@@ -1,0 +1,52 @@
+{
+  "name": "Linear Algebra",
+  "full": "Yield-curve PCA: eigenvalues, loadings and hedge",
+  "diaTitle": "covariance Σ = QΛQᵀ, factor loadings, portfolio exposure and hedge",
+  "summary": "Three eigenvectors of the covariance matrix explain 93% of a yield curve's movement: level, slope and curvature. With them, a two-contract hedge cuts portfolio risk by 79%.",
+  "summary_pt": "Três autovetores da covariância explicam 93% do movimento da curva de juros: nível, inclinação e curvatura. Com eles, um hedge de dois contratos corta o risco em 79%.",
+  "steps": [
+    {
+      "t": "Covariance matrix",
+      "d": "$\\Sigma_{ij}$ of the 11 vertices",
+      "cap": "The covariance of daily curve moves has higher volatility at the short end (5.8 bp/day at 3 months, 3.0 at 30 years) and a correlation that <b>decays with distance</b> between vertices. The trace sums to 188.19.",
+      "pt": "A covariância das variações diárias tem volatilidade maior no curto prazo (5,8 pb/dia em 3 meses, 3,0 em 30 anos) e correlação que decai com a distância. O traço soma 188,19."
+    },
+    {
+      "t": "Spectral theorem",
+      "d": "$\\Sigma=Q\\Lambda Q^\\top$",
+      "cap": "Being symmetric, Σ factors as <b>QΛQᵀ</b> with real eigenvalues λ₁ ≥ … ≥ λ₁₁ ≥ 0. The first explains 79% of total variance (148.68 of 188.19); the second, 10%; the third, 4.2%.",
+      "pt": "Por ser simétrica, Σ se escreve como QΛQᵀ, com autovalores reais. O primeiro explica 79% da variância total (148,68 de 188,19); o segundo, 10%; o terceiro, 4,2%."
+    },
+    {
+      "t": "Low rank",
+      "d": "Eckart–Young, $k=3$",
+      "cap": "The best <b>rank-3 approximation</b> in Frobenius norm uses the first 3 components and explains 93.2% of variance. The other 8 add up to only 12.84, or 6.8% of the trace.",
+      "pt": "A melhor aproximação de posto 3, em norma de Frobenius, usa os 3 primeiros componentes e explica 93,2% da variância. Os outros 8 somam só 12,84, ou 6,8% do traço."
+    },
+    {
+      "t": "Level, slope…",
+      "d": "columns of $Q$: loadings",
+      "cap": "The loadings have recognizable shapes: <b>v₁</b> has the same sign at every vertex (level), <b>v₂</b> changes sign near 3 years (slope) and <b>v₃</b> rises in the middle and falls at the ends (curvature).",
+      "pt": "As cargas têm formas reconhecíveis: v₁ tem o mesmo sinal em todos os vértices (nível), v₂ muda de sinal perto de 3 anos (inclinação) e v₃ sobe no meio e cai nas pontas."
+    },
+    {
+      "t": "Portfolio exposure",
+      "d": "$L_j=\\sum_i L_i v_{ij}$",
+      "cap": "The portfolio loses R$ 61 thousand per +1 bp parallel, spread across vertices. Projected on the loadings it becomes 3 numbers: <b>16.0</b> loss per +1 bp of level, 9.4 of slope and 10.9 of curvature.",
+      "pt": "A carteira perde R$ 61 mil por +1 pb paralelo. Projetada nas cargas, vira 3 números: 16,0 de perda por +1 pb de nível, 9,4 de inclinação e 10,9 de curvatura."
+    },
+    {
+      "t": "Stress and hedge",
+      "d": "+2σ and 2 contracts",
+      "cap": "A +2σ level shock costs R$ 390 thousand, against 82 and 61 thousand for the other factors. Two contracts, DV01 +26.5 at 2 years and +33.9 at 10 years, zero out L₁ and L₂ and cut daily risk from <b>201.8 to 42.8</b>.",
+      "pt": "Um choque de +2σ no nível custa R$ 390 mil, contra 82 e 61 mil nos outros fatores. Dois contratos zeram L₁ e L₂ e cortam o risco diário de 201,8 para 42,8."
+    }
+  ],
+  "chart": {
+    "name": "Loadings of 3 components",
+    "note": "The page's stylized covariance (decreasing volatility and correlation e^(−0.05|Δτ|)), eigenvectors by Jacobi. The level, slope and curvature shapes arise from the correlation structure alone.",
+    "pt": "Covariância estilizada da página, autovetores por Jacobi. Os formatos de nível, inclinação e curvatura nascem só da estrutura de correlação."
+  },
+  "intuicao": "Eleven rates move together: instead of watching 11 numbers, watch 3 shapes (shift, twist, bend) and how much the portfolio loses in each.",
+  "intuicao_pt": "Onze taxas se movem juntas: em vez de vigiar 11 números, vigiam-se 3 formas (subir, girar, curvar) e a perda da carteira em cada uma."
+}

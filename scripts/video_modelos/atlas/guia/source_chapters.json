@@ -1,0 +1,317 @@
+[
+ {
+  "id": "calc1",
+  "file": "01_m1_calc1.js",
+  "fam": "m1",
+  "title": "Cálculo I",
+  "subtitle": "Análise na reta, aproximação de Taylor e convexidade"
+ },
+ {
+  "id": "linalg",
+  "file": "02_m1_linalg.js",
+  "fam": "m1",
+  "title": "Álgebra Linear Numérica",
+  "subtitle": "Decomposições, projeções e matrizes de covariância"
+ },
+ {
+  "id": "comp",
+  "file": "03_m1_comp.js",
+  "fam": "m1",
+  "title": "Computação Estatística em Escala",
+  "subtitle": "Python científico, SQL e Spark para modelagem de risco"
+ },
+ {
+  "id": "eda",
+  "file": "04_m1_eda.js",
+  "fam": "m1",
+  "title": "Análise Exploratória de Dados Financeiros",
+  "subtitle": "Fatos estilizados, caudas pesadas e visualização de risco"
+ },
+ {
+  "id": "calc2",
+  "file": "05_m2_calc2.js",
+  "fam": "m2",
+  "title": "Cálculo II",
+  "subtitle": "Integração, séries, transformadas e funções especiais"
+ },
+ {
+  "id": "prob1",
+  "file": "06_m2_prob1.js",
+  "fam": "m2",
+  "title": "Probabilidade I",
+  "subtitle": "Espaços de probabilidade, medida e condicionamento"
+ },
+ {
+  "id": "prob2",
+  "file": "07_m2_prob2.js",
+  "fam": "m2",
+  "title": "Probabilidade II",
+  "subtitle": "Distribuições, famílias exponenciais e caudas pesadas"
+ },
+ {
+  "id": "numopt",
+  "file": "08_m2_numopt.js",
+  "fam": "m2",
+  "title": "Métodos Numéricos e Otimização",
+  "subtitle": "Newton, quasi-Newton, IRLS, EM e otimização convexa"
+ },
+ {
+  "id": "calc3",
+  "file": "09_m3_calc3.js",
+  "fam": "m3",
+  "title": "Cálculo III",
+  "subtitle": "Várias variáveis, cálculo matricial e otimização com restrições"
+ },
+ {
+  "id": "prob3",
+  "file": "10_m3_prob3.js",
+  "fam": "m3",
+  "title": "Probabilidade III",
+  "subtitle": "Vetores aleatórios, convergência e teoremas limite"
+ },
+ {
+  "id": "inf1",
+  "file": "11_m3_inf1.js",
+  "fam": "m3",
+  "title": "Inferência I",
+  "subtitle": "Teoria da estimação, máxima verossimilhança e assintótica"
+ },
+ {
+  "id": "mc",
+  "file": "12_m3_mc.js",
+  "fam": "m3",
+  "title": "Monte Carlo e Reamostragem",
+  "subtitle": "Simulação, redução de variância, bootstrap e quasi-Monte Carlo"
+ },
+ {
+  "id": "calc4",
+  "file": "13_m4_calc4.js",
+  "fam": "m4",
+  "title": "Cálculo IV",
+  "subtitle": "Integrais múltiplas, jacobianos e integração em alta dimensão"
+ },
+ {
+  "id": "inf2",
+  "file": "14_m4_inf2.js",
+  "fam": "m4",
+  "title": "Inferência II",
+  "subtitle": "Testes ótimos, trindade assintótica e testes múltiplos"
+ },
+ {
+  "id": "lm",
+  "file": "15_m4_lm.js",
+  "fam": "m4",
+  "title": "Modelos Lineares",
+  "subtitle": "Projeções, Gauss–Markov, diagnóstico e regularização"
+ },
+ {
+  "id": "np",
+  "file": "16_m4_np.js",
+  "fam": "m4",
+  "title": "Estatística Não Paramétrica",
+  "subtitle": "Kernels, splines, postos e estimação de quantis"
+ },
+ {
+  "id": "calc5",
+  "file": "17_m5_calc5.js",
+  "fam": "m5",
+  "title": "Cálculo V",
+  "subtitle": "Equações diferenciais ordinárias e parciais"
+ },
+ {
+  "id": "glm",
+  "file": "18_m5_glm.js",
+  "fam": "m5",
+  "title": "Modelos Lineares Generalizados",
+  "subtitle": "Família exponencial, IRLS, deviance e scorecards"
+ },
+ {
+  "id": "bayes",
+  "file": "19_m5_bayes.js",
+  "fam": "m5",
+  "title": "Inferência Bayesiana",
+  "subtitle": "Prioris, MCMC, modelos hierárquicos e carteiras de baixo default"
+ },
+ {
+  "id": "ts1",
+  "file": "20_m5_ts1.js",
+  "fam": "m5",
+  "title": "Séries Temporais I",
+  "subtitle": "Processos lineares, ARIMA e raízes unitárias"
+ },
+ {
+  "id": "eco1",
+  "file": "21_m5_eco1.js",
+  "fam": "m5",
+  "title": "Econometria I",
+  "subtitle": "MQO, inferência robusta e especificação"
+ },
+ {
+  "id": "multi",
+  "file": "22_m6_multi.js",
+  "fam": "m6",
+  "title": "Análise Multivariada",
+  "subtitle": "Componentes principais, fatores, discriminante e agrupamento"
+ },
+ {
+  "id": "mixed",
+  "file": "23_m6_mixed.js",
+  "fam": "m6",
+  "title": "Modelos Mistos e Hierárquicos",
+  "subtitle": "Efeitos aleatórios, dados longitudinais e encolhimento"
+ },
+ {
+  "id": "ts2",
+  "file": "24_m6_ts2.js",
+  "fam": "m6",
+  "title": "Séries Temporais II",
+  "subtitle": "Volatilidade condicional e volatilidade realizada"
+ },
+ {
+  "id": "eco2",
+  "file": "25_m6_eco2.js",
+  "fam": "m6",
+  "title": "Econometria II",
+  "subtitle": "Endogeneidade, variáveis instrumentais, GMM e painel"
+ },
+ {
+  "id": "stoch",
+  "file": "26_m6_stoch.js",
+  "fam": "m6",
+  "title": "Processos Estocásticos",
+  "subtitle": "Cadeias de Markov, processos de Poisson e movimento browniano"
+ },
+ {
+  "id": "ml",
+  "file": "27_m7_ml.js",
+  "fam": "m7",
+  "title": "Aprendizado Estatístico",
+  "subtitle": "Regularização, boosting, calibração e interpretabilidade"
+ },
+ {
+  "id": "ts3",
+  "file": "28_m7_ts3.js",
+  "fam": "m7",
+  "title": "Séries Temporais III",
+  "subtitle": "VAR, cointegração, espaço de estados e mudança de regime"
+ },
+ {
+  "id": "eco3",
+  "file": "29_m7_eco3.js",
+  "fam": "m7",
+  "title": "Econometria III",
+  "subtitle": "Microeconometria, escolha discreta, seleção e quantis"
+ },
+ {
+  "id": "surv",
+  "file": "30_m7_surv.js",
+  "fam": "m7",
+  "title": "Análise de Sobrevivência",
+  "subtitle": "Processos de contagem, Cox, riscos competitivos e PD lifetime"
+ },
+ {
+  "id": "monit",
+  "file": "31_m7_monit.js",
+  "fam": "m7",
+  "title": "Monitoramento Estatístico de Modelos",
+  "subtitle": "CUSUM, EWMA, estabilidade populacional e detecção de quebras"
+ },
+ {
+  "id": "causal",
+  "file": "32_m8_causal.js",
+  "fam": "m8",
+  "title": "Inferência Causal",
+  "subtitle": "Resultados potenciais, DAGs, DML e diferenças em diferenças"
+ },
+ {
+  "id": "mkt",
+  "file": "33_m8_mkt.js",
+  "fam": "m8",
+  "title": "Risco de Mercado",
+  "subtitle": "VaR, Expected Shortfall, backtesting e FRTB"
+ },
+ {
+  "id": "cred",
+  "file": "34_m8_cred.js",
+  "fam": "m8",
+  "title": "Risco de Crédito",
+  "subtitle": "PD, LGD, EAD, IRB e perda esperada no IFRS 9"
+ },
+ {
+  "id": "val",
+  "file": "35_m8_val.js",
+  "fam": "m8",
+  "title": "Validação e Risco de Modelo",
+  "subtitle": "Discriminação, calibração, estabilidade e governança"
+ },
+ {
+  "id": "stocalc",
+  "file": "36_m9_stocalc.js",
+  "fam": "m9",
+  "title": "Cálculo Estocástico",
+  "subtitle": "Itô, Girsanov e modelos estruturais de crédito"
+ },
+ {
+  "id": "evt",
+  "file": "37_m9_evt.js",
+  "fam": "m9",
+  "title": "Teoria de Valores Extremos",
+  "subtitle": "GEV, picos acima do limiar e caudas de perdas"
+ },
+ {
+  "id": "copula",
+  "file": "38_m9_copula.js",
+  "fam": "m9",
+  "title": "Cópulas e Dependência",
+  "subtitle": "Sklar, dependência de cauda e carteiras de crédito"
+ },
+ {
+  "id": "stress",
+  "file": "39_m9_stress.js",
+  "fam": "m9",
+  "title": "Testes de Estresse",
+  "subtitle": "Modelos satélite, cenários macro e estresse reverso"
+ },
+ {
+  "id": "sicr",
+  "file": "40_m10_sicr.js",
+  "fam": "m10",
+  "title": "Aumento Significativo do Risco (SICR)",
+  "subtitle": "Velocidade, aceleração e a segunda derivada da PD"
+ },
+ {
+  "id": "analytics",
+  "file": "41_m10_analytics.js",
+  "fam": "m10",
+  "title": "Credit Risk Analytics na Prática",
+  "subtitle": "Safras, rejeitados, LGD/EAD e o movimento da ECL"
+ },
+ {
+  "id": "portfolio",
+  "file": "42_m10_portfolio.js",
+  "fam": "m10",
+  "title": "Modelos de Carteira de Crédito",
+  "subtitle": "Mistura, limiar, CreditRisk+ e atribuição de risco"
+ },
+ {
+  "id": "markets",
+  "file": "43_m10_markets.js",
+  "fam": "m10",
+  "title": "Microestrutura, Liquidez e Risco Sistêmico",
+  "subtitle": "Impacto de mercado, memória longa, bolhas e contágio"
+ },
+ {
+  "id": "irrbb",
+  "file": "44_m10_irrbb.js",
+  "fam": "m10",
+  "title": "Tesouraria, Juros e ALM",
+  "subtitle": "Curva DI, duration, IRRBB e depósitos sem vencimento"
+ },
+ {
+  "id": "raroc",
+  "file": "45_m10_raroc.js",
+  "fam": "m10",
+  "title": "Capital Econômico e Criação de Valor",
+  "subtitle": "RAROC, precificação ajustada ao risco e valor do banco"
+ }
+]

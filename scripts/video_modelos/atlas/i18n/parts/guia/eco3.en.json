@@ -1,0 +1,52 @@
+{
+  "name": "Econometrics III",
+  "full": "Binary choice: logit, probit, Newton and average partial effect",
+  "diaTitle": "latent variable, logit × probit, likelihood, Newton and APE × PEA",
+  "summary": "Behind every default is a latent score that crossed a threshold. The logit gives the shape, Newton estimates the weights in 5 steps, and the average partial effect (0.52) reads the coefficient in PD points.",
+  "summary_pt": "Por trás do default há uma pontuação latente que cruzou um limiar. O logit dá a forma, Newton estima em 5 passos e o efeito parcial médio (0,52) lê o coeficiente em pontos de PD.",
+  "steps": [
+    {
+      "t": "Latent index",
+      "d": "$y^*=x^\\top\\beta+\\varepsilon$",
+      "cap": "Default happens when a latent score crosses zero: <b>y* = x′β + ε</b>. A client with utilisation 0.60 and no collateral has x′β̂ = −0.81, and the PD is the area of the logistic error above the threshold: 31%.",
+      "pt": "O default acontece quando uma pontuação latente cruza zero: y* = x′β + ε. Cliente com utilização 0,60 e sem garantia tem x′β̂ = −0,81, e a PD é a área acima do limiar: 31%."
+    },
+    {
+      "t": "Link function",
+      "d": "$F=\\Lambda$ ou $\\Phi$",
+      "cap": "A logistic error gives the logit; a normal error, the probit. Scales differ but the shape is the same: β̂ logit / β̂ probit = 1.75, and Λ(1.75·x) differs from Φ(x) by at most <b>0.015</b>.",
+      "pt": "Erro logístico gera o logit; erro normal, o probit. As escalas diferem, a forma não: β̂ logit / β̂ probit = 1,75, e Λ(1,75·x) difere de Φ(x) em no máximo 0,015."
+    },
+    {
+      "t": "Likelihood",
+      "d": "$\\ell(\\beta)$",
+      "cap": "Each client contributes the log-probability of what actually happened. In the logit, ℓ is concave: a single maximum, <b>ℓ̂ = −204.15</b> at β̂_u = 4.011, with standard error 0.509.",
+      "pt": "Cada cliente contribui com o log da probabilidade do que ocorreu. No logit, ℓ é côncava: um só máximo, ℓ̂ = −204,15 em β̂_u = 4,011, com erro-padrão 0,509."
+    },
+    {
+      "t": "Newton / IRLS",
+      "d": "$\\beta^{(k+1)}=\\beta^{(k)}+I^{-1}U$",
+      "cap": "Newton adds the score X′(y − p̂) scaled by the information X′WX. From β = 0 the log-likelihood goes from −346.6 to <b>−204.1</b> in 5 steps: quadratic convergence.",
+      "pt": "Newton soma o escore X′(y − p̂) corrigido pela informação X′WX. De β = 0, a log-verossimilhança vai de −346,6 a −204,1 em 5 passos: convergência quadrática."
+    },
+    {
+      "t": "Partial effect",
+      "d": "$\\mathrm{APE}_k=\\overline{f(x^\\top\\hat\\beta)}\\,\\hat\\beta_k$",
+      "cap": "The coefficient is not the effect: ∂PD/∂u = f(x′β)·β_u depends on the client. The <b>APE is 0.524</b>, the same as the probit (0.523) and near the linear model (0.541); the PEA at the average client gives 0.490.",
+      "pt": "O coeficiente não é o efeito: ∂PD/∂u = f(x′β)·β_u depende do cliente. O APE é 0,524, igual ao do probit (0,523) e perto do MPL (0,541); o PEA dá 0,490."
+    },
+    {
+      "t": "Fitted PD",
+      "d": "$\\hat p=\\Lambda(x^\\top\\hat\\beta)$",
+      "cap": "With β̂ in hand, each client's PD is Λ(x′β̂). In the top utilisation band (0.8–1.0), observed default is 52.3% against 50.4% fitted; collateral cuts PD by 19.3 p.p. on average.",
+      "pt": "Com β̂, a PD de cada cliente é Λ(x′β̂). Na faixa de maior utilização (0,8–1,0), o default observado é 52,3% e o ajustado 50,4%; a garantia real corta 19,3 p.p. de PD em média."
+    }
+  ],
+  "chart": {
+    "name": "Logit × probit",
+    "note": "Φ(x) and Λ(s·x) with s = the estimated coefficient ratio (1.75): the two links nearly coincide; the maximum gap is 0.015. The choice rarely changes conclusions, except in the tails.",
+    "pt": "Φ(x) e Λ(s·x) com s = razão dos coeficientes estimados (1,75): as ligações quase coincidem; a diferença máxima é de 0,015. A escolha raramente muda conclusões."
+  },
+  "intuicao": "A continuous latent score hides behind default: the logit only picks the error shape, and the coefficient is read as an average partial effect, not a slope.",
+  "intuicao_pt": "Há uma pontuação latente contínua por trás do default: o logit só escolhe a forma do erro, e o coeficiente se lê como efeito parcial médio."
+}

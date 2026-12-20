@@ -1,0 +1,52 @@
+{
+  "name": "MCP",
+  "full": "Model Context Protocol: hosts, clients, servers and JSON-RPC",
+  "diaTitle": "M × N versus M + N, host, clients and servers, JSON-RPC handshake, primitives and security",
+  "summary": "MCP standardizes how LLM hosts connect to tools and data: write a server once and it serves any host. It turns M × N integrations into M + N.",
+  "summary_pt": "O MCP padroniza como hosts de LLM se ligam a ferramentas e dados: um server serve qualquer host. Troca M × N integrações por M + N.",
+  "steps": [
+    {
+      "t": "M × N becomes M + N",
+      "d": "adapters per standard",
+      "cap": "Without a standard, every host needs an adapter for every system. With <b>MCP</b>, each host speaks the protocol and each system becomes a server: 4 hosts and 6 systems go from 24 integrations to 10.",
+      "pt": "Sem padrão, cada host precisa de um adaptador por sistema. Com o MCP, cada sistema vira um server: 4 hosts e 6 sistemas passam de 24 integrações para 10."
+    },
+    {
+      "t": "Host, client, server",
+      "d": "JSON-RPC 2.0",
+      "cap": "The <b>host</b> (IDE, chat, agent) keeps one <b>client</b> per server, in 1:1 connections. Messages are JSON-RPC 2.0 over stdio (local process) or Streamable HTTP (remote, with OAuth 2.1).",
+      "pt": "O host (IDE, chat, agente) mantém um client por server, em conexões 1:1. As mensagens são JSON-RPC 2.0 sobre stdio (local) ou Streamable HTTP (remoto, OAuth 2.1)."
+    },
+    {
+      "t": "Initialize",
+      "d": "version and capabilities",
+      "cap": "A session opens with <b>initialize</b>: client and server negotiate the protocol version and declare capabilities. Only what both announced applies; then the client sends initialized.",
+      "pt": "A sessão abre com initialize: client e server negociam a versão e declaram capacidades. Só vale o que os dois anunciaram; depois o client envia initialized."
+    },
+    {
+      "t": "Three primitives",
+      "d": "tools, resources, prompts",
+      "cap": "A server offers three primitives with different control: the model decides <b>tools</b> (actions), the application decides <b>resources</b> (data), the user decides <b>prompts</b> (templates).",
+      "pt": "O server oferece três primitivas com controle distinto: tools (ações) são decididas pelo modelo, resources (dados) pela aplicação, prompts (templates) pelo usuário."
+    },
+    {
+      "t": "Discover and call",
+      "d": "tools/list, tools/call",
+      "cap": "The client lists the tools and calls one with <b>tools/call</b>. The server queries the external system and returns content, with isError flagging a failure.",
+      "pt": "O client lista as ferramentas e chama uma com tools/call. O server consulta o sistema externo e devolve content, com isError sinalizando falha."
+    },
+    {
+      "t": "Security",
+      "d": "allow-list and scopes",
+      "cap": "Servers run code and reach data: keep an <b>allow-list</b> of trusted servers and minimal scopes. Tool descriptions and results are untrusted input (tool poisoning).",
+      "pt": "Servers executam código e acessam dados: mantenha uma allow-list de servers confiáveis e escopos mínimos. Descrições e resultados são entrada não confiável."
+    }
+  ],
+  "chart": {
+    "name": "Integrations vs systems",
+    "note": "For M = 4 hosts, without a standard you need M × N adapters; with MCP, M + N connections. At N = 6 that is 24 versus 10, and the gap grows with every new system.",
+    "pt": "Para M = 4 hosts, sem padrão são M × N adaptadores; com MCP, M + N conexões. Em N = 6: 24 contra 10, e a diferença cresce a cada sistema."
+  },
+  "intuicao": "It is the USB-C of integrations: a server is written once and works on any compatible host, instead of one adapter for every pair.",
+  "intuicao_pt": "É o USB-C das integrações: o servidor é escrito uma vez e funciona em qualquer host compatível, sem um adaptador por par."
+}

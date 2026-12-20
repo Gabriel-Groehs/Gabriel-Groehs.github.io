@@ -1,0 +1,52 @@
+{
+ "name": "Ingestion and crawlers",
+ "full": "Crawler Dispatcher, BaseCrawler, politeness and idempotent load",
+ "diaTitle": "URL → dispatcher → crawler → document → warehouse",
+ "summary": "LLM quality starts with collection. A dispatcher picks the crawler by domain regex, the ETL builds typed documents, and an idempotent load avoids duplicates.",
+ "summary_pt": "A qualidade do LLM nasce da coleta: dispatcher por regex, ETL em documentos e carga idempotente contra duplicatas.",
+ "steps": [
+  {
+   "t": "Sources and URLs",
+   "d": "GitHub, Medium, LinkedIn…",
+   "cap": "The ETL pulls the author's own content: repositories, articles, posts and newsletters. Each source arrives as a <b>URL</b>, and each needs a different collection technique.",
+   "pt": "O ETL extrai o conteúdo do próprio autor: repositórios, artigos, posts e newsletters. Cada fonte chega como URL e pede uma técnica de coleta."
+  },
+  {
+   "t": "Dispatcher",
+   "d": "first matching regex",
+   "cap": "The <b>Crawler Dispatcher</b> is a factory: given a URL, it tests domain regexes in order and returns the right crawler. The last regex, dot-star, catches the rest with the generic crawler.",
+   "pt": "O Crawler Dispatcher é uma fábrica: testa regex de domínio em ordem e devolve o crawler certo. A última regex, ponto-asterisco, cai no genérico."
+  },
+  {
+   "t": "BaseCrawler",
+   "d": "extract(link, user)",
+   "cap": "Every crawler inherits from <b>BaseCrawler</b> and exposes the same <i>extract(link, user)</i>. Repo cloning, a headless browser or plain HTTP all hide behind one interface.",
+   "pt": "Todos herdam de BaseCrawler e expõem o mesmo extract(link, user). Clone, navegador headless ou HTTP ficam atrás da mesma interface."
+  },
+  {
+   "t": "Politeness",
+   "d": "$\\min(W/\\ell,\\,r_{\\max})$",
+   "cap": "A pool of W workers pulls URLs from a queue, but <b>robots.txt</b> and per-domain limits set a ceiling. With W = 4, ℓ = 2 s and r_max = 3 pages/s, throughput is 2 pages per second.",
+   "pt": "W workers puxam URLs da fila, mas o robots.txt e o limite por domínio impõem um teto. Com W = 4, ℓ = 2 s e r_max = 3 págs/s, a vazão é 2 págs/s."
+  },
+  {
+   "t": "ETL, documents",
+   "d": "Article · Post · Repository",
+   "cap": "The ETL standardizes everything into <b>domain documents</b>: ArticleDocument, PostDocument and RepositoryDocument. Each category follows its own cleaning and chunking path downstream.",
+   "pt": "O ETL padroniza tudo em documentos de domínio: ArticleDocument, PostDocument e RepositoryDocument, cada um com sua limpeza e chunking."
+  },
+  {
+   "t": "ID and upsert",
+   "d": "SHA-256 of the URL",
+   "cap": "The id is the <b>SHA-256 of the normalized URL</b>, so both variants of the same page (trailing slash or utm parameter) map to one key. The load is an upsert: rerunning never duplicates.",
+   "pt": "O id é o SHA-256 da URL normalizada: as duas variantes da mesma página viram uma só chave. A carga é um upsert, então reexecutar não duplica."
+  }
+ ],
+ "chart": {
+  "name": "Throughput × workers",
+  "note": "Throughput = min(W/ℓ, r_max) with ℓ = 2 s and r_max = 3 pages/s. Each extra worker adds 0.5 page/s up to W = 6; after that the domain politeness limit rules and more workers do not help.",
+  "pt": "Vazão = min(W/ℓ, r_max) com ℓ = 2 s e r_max = 3 págs/s. Cada worker soma 0,5 pág/s até W = 6; depois o limite de polidez manda."
+ },
+ "intuicao": "It is a building lobby: the domain picks the doorman, all follow one protocol, and the guest book never logs the same person twice.",
+ "intuicao_pt": "É a portaria: o domínio decide o porteiro, todos seguem um protocolo e o livro nunca registra a mesma pessoa duas vezes."
+}

@@ -1,0 +1,52 @@
+{
+ "name": "Grounded answer",
+ "full": "Grounded answer: verifiable [n] citations and abstention",
+ "diaTitle": "instruction, numbered sources, answer with [n], existence, support and filter",
+ "summary": "A RAG is only trustworthy if each claim points to a source. Grounding instruction, [n] citations and checks (does it exist? does it support?) turn \"trust the model\" into \"check the source\".",
+ "summary_pt": "Cada afirmação aponta uma fonte. Instrução de grounding, citações [n] e verificação trocam \"confie no modelo\" por \"confira a fonte\".",
+ "steps": [
+  {
+   "t": "Instruction",
+   "d": "$p(y\\mid I,\\mathcal C,q)$",
+   "cap": "The prompt says to answer <b>only from the context</b>, cite every claim as [n] and admit gaps: \"I did not find it in the sources\". This swaps \"trust the model\" for \"check the source\".",
+   "pt": "O prompt manda responder só com o contexto, citar cada afirmação como [n] e admitir a lacuna: \"Não encontrei nas fontes\"."
+  },
+  {
+   "t": "Numbered sources",
+   "d": "$[1]c_1,\\ldots,[k]c_k$",
+   "cap": "The k = 3 chunks arrive with stable IDs: [1] doc 7, [2] doc 12 and [3] doc 3. The ID is what the model writes in the answer and what the verifier later checks.",
+   "pt": "Os k = 3 chunks chegam com IDs estáveis: [1] doc 7, [2] doc 12, [3] doc 3. O ID é o que o modelo escreve e o verificador confere."
+  },
+  {
+   "t": "Answer with [n]",
+   "d": "$y=(s_1,\\ldots,s_m)$",
+   "cap": "The model writes 6 sentences, each with one citation. Five point to real sources; <b>s6</b> cites [4], which does not exist, and s5 (\"65B fit in 24 GB\") cites [3], which says no such thing.",
+   "pt": "O modelo escreve 6 sentenças com uma citação cada. A s6 cita [4], que não existe, e a s5 cita [3], que não diz isso."
+  },
+  {
+   "t": "Does the source exist?",
+   "d": "$\\mathrm{cited}\\subseteq\\{1..k\\}$",
+   "cap": "A regex extracts the [n] from the answer and checks that all lie between 1 and k. Here cited = {1, 2, 3, 4}, and [4] is a <b>phantom citation</b>: 5 of 6 citations exist (83.3%).",
+   "pt": "Uma regex extrai os [n] e checa se estão entre 1 e k. Aqui cited = {1, 2, 3, 4}: o [4] é fantasma; 5 de 6 existem (83,3%)."
+  },
+  {
+   "t": "Does it support?",
+   "d": "$p(\\text{entail})\\ge\\tau$",
+   "cap": "An existing citation is not a correct one. An entailment (NLI) verifier scores each pair: 4 pass τ = 0.5; s5 scores only 0.22. <b>Citation precision = 4/6 = 0.667</b>.",
+   "pt": "Citação existente não é correta. Um verificador NLI pontua cada par: 4 passam de τ = 0,5; a s5 tem 0,22. CitPrec = 4/6 = 0,667."
+  },
+  {
+   "t": "Filter and output",
+   "d": "$y^{\\star}=\\{s_j:\\text{ok}\\}$",
+   "cap": "Sentences without a valid source are removed or regenerated. The final answer keeps the 4 supported sentences (<b>CitPrec 1.000</b>); if none survive, it answers \"I did not find it\".",
+   "pt": "Sentenças sem fonte válida são removidas ou regeradas. Ficam 4 sentenças suportadas (CitPrec 1,000); se nenhuma sobrar, abstém-se."
+  }
+ ],
+ "chart": {
+  "name": "Effect of grounding",
+  "note": "Illustrative hallucination rate per grounding layer (atlas page): each layer cuts errors, but values vary widely by domain and model. Not results from a paper.",
+  "pt": "Taxa de alucinação ilustrativa por camada: cada uma reduz erros; os valores variam por domínio e modelo."
+ },
+ "intuicao": "An article with footnotes: the reader can follow each one to the source, and a reviewer checks that the note really says what the sentence claims.",
+ "intuicao_pt": "Um artigo com notas de rodapé: o leitor vai à fonte, e um revisor confere se a nota diz o que a frase afirma."
+}

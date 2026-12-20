@@ -1,0 +1,52 @@
+{
+  "name": "Probability II",
+  "full": "Scale mixtures, heavy tails and the one big jump",
+  "diaTitle": "regime mixture, kurtosis, log-scale tails, VaR and ES, power law and one big jump",
+  "summary": "Even if each day is normal, alternating calm and turbulent days makes 4-sigma shocks 116 times likelier. Under a power law, the total loss comes from a single big jump.",
+  "summary_pt": "Mesmo com cada dia normal, alternar dias calmos e turbulentos torna choques de 4σ 116 vezes mais prováveis. Na lei de potência, a perda total vem de um único salto.",
+  "steps": [
+    {
+      "t": "Scale mixture",
+      "d": "$X=\\sigma Z$, random $\\sigma$",
+      "cap": "A daily return is σ·Z with random σ: 90% of days are calm (σ = 0.75) and 10% turbulent (σ = 2.24, three times larger). Total variance stays <b>1.0</b>, but the shape is no longer normal.",
+      "pt": "O retorno diário é σ·Z com σ aleatória: 90% dos dias são calmos (σ = 0,75) e 10% turbulentos (σ = 2,24). A variância total segue 1,0, mas a forma deixa de ser normal."
+    },
+    {
+      "t": "Kurtosis",
+      "d": "$\\kappa=3\\,E[\\sigma^4]/E[\\sigma^2]^2$",
+      "cap": "Each component is normal, but the mixture has kurtosis <b>8.33</b> against 3 for the normal. The factor E[σ⁴]/E[σ²]² = 2.78 exceeds 1 by Jensen's inequality.",
+      "pt": "Cada componente é normal, mas a mistura tem curtose 8,33 contra 3 da normal. O fator E[σ⁴]/E[σ²]² = 2,78 é maior que 1 pela desigualdade de Jensen."
+    },
+    {
+      "t": "Log-scale tails",
+      "d": "mixture density",
+      "cap": "On a log scale the gap shows: the normal plunges like x², while the mixture follows the turbulent component. At 4 standard deviations the mixture density is <b>27 times</b> the normal's.",
+      "pt": "Em escala log a diferença aparece: a normal despenca com x² e a mistura segue a turbulenta. Em 4 desvios-padrão, a densidade da mistura é 27 vezes a da normal."
+    },
+    {
+      "t": "Tail, VaR and ES",
+      "d": "$\\mathbb{P}(|X|>k)$",
+      "cap": "A 4σ shock is 1 in 15,787 days for the normal and 1 in 136 for the mixture, <b>116 times</b> more. On a R$ 100 mn book, 99% VaR goes from 2.33 to 2.87 and 97.5% ES from 2.34 to 2.93.",
+      "pt": "Um choque de 4σ é de 1 em 15.787 dias na normal e de 1 em 136 na mistura, 116 vezes mais. Numa carteira de R$ 100 mi, o VaR 99% sobe de 2,33 para 2,87 e o ES 97,5%, de 2,34 para 2,93."
+    },
+    {
+      "t": "Power law",
+      "d": "$\\bar F(x)\\sim x^{-\\alpha}$",
+      "cap": "With a regularly varying tail, doubling the threshold divides the probability by 2^α. For a Pareto with α = 2, <b>P(X>10) = 1%</b> and P(X>100) = 0.01%; the lognormal bends down and the normal plunges.",
+      "pt": "Numa cauda de variação regular, dobrar o limiar divide a probabilidade por 2^α. Na Pareto com α = 2, P(X>10) = 1% e P(X>100) = 0,01%; a lognormal curva e a normal despenca."
+    },
+    {
+      "t": "One big jump",
+      "d": "$\\mathbb{P}(S>x)\\sim n\\bar F(x)$",
+      "cap": "With a heavy tail, the sum of losses exceeds x almost only when one loss does: the ratio falls to 1.004 at x = 1,000. With 12 events a year, the <b>99.9% quantile</b> goes from 22.9 (α = 3) to 109.5 (α = 2).",
+      "pt": "Com cauda pesada, a soma das perdas passa de x quase só quando uma perda passa: a razão cai a 1,004 em x = 1.000. Com 12 eventos por ano, o quantil de 99,9% vai de 22,9 (α = 3) a 109,5 (α = 2)."
+    }
+  ],
+  "chart": {
+    "name": "Mixture vs normal (log)",
+    "note": "log₁₀ density of a two-regime mixture (10% turbulent, 3 times the volatility, total variance 1) against the normal. At 4σ the mixture density is 27 times larger.",
+    "pt": "log₁₀ da densidade de uma mistura de dois regimes (10% turbulentos, vol. 3×, variância 1) contra a normal. Em 4σ a mistura é 27 vezes maior."
+  },
+  "intuicao": "Calm days hide the rare turbulent ones: almost all the tail of a mixture comes from the bad regime, and under a power law from a single loss.",
+  "intuicao_pt": "Dias calmos escondem os raros turbulentos: quase toda a cauda vem do regime ruim e, na lei de potência, de uma só perda."
+}

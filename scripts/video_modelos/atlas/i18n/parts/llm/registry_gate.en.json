@@ -1,0 +1,52 @@
+{
+ "name": "Registry and gates",
+ "full": "Model Registry and promotion gates",
+ "diaTitle": "versions, statistical gate, guardrails, canary and alias",
+ "summary": "The registry catalogs model versions. The gate promotes only a model that beats production by a statistical margin without regressing on guardrails; rollback is an alias.",
+ "summary_pt": "O Model Registry é o catálogo de versões. O gate só promove quem supera a produção com margem estatística e sem regredir.",
+ "steps": [
+  {
+   "t": "Registry",
+   "d": "version + lineage",
+   "cap": "The <b>Model Registry</b> is the governed catalog of llm-twin: each version stores artifact, metrics, stage and lineage (dataset, commit, config). v2 is in production and v4 waits in staging.",
+   "pt": "O Model Registry guarda, por versão, artefato, métricas, estágio e lineage. A v2 está em production e a v4 espera em staging."
+  },
+  {
+   "t": "Gate: real gain",
+   "d": "$\\mathrm{IC}^{\\inf}>\\delta$",
+   "cap": "The gate requires the lower bound of the gain's confidence interval to exceed the margin <b>δ</b>. v4 gains 0.035 with lower bound 0.021 and passes; v3 gains 0.028 but its lower bound is 0.014.",
+   "pt": "O gate exige que o limite inferior do IC da melhora supere δ. A v4 (IC inferior 0,021) passa; a v3 (0,014) não."
+  },
+  {
+   "t": "Guardrails",
+   "d": "$m_g\\ge m_g^{\\text{prod}}-\\epsilon$",
+   "cap": "Improving the target metric is not enough: safety, general capability (MMLU) and latency may not regress beyond <b>ε</b>. v4 stays inside all three limits, with p95 at 880 ms against a 902 ms cap.",
+   "pt": "Só melhorar a métrica-alvo não basta: segurança, MMLU e latência não podem regredir além de ε. A v4 respeita os três limites."
+  },
+  {
+   "t": "Decision",
+   "d": "$A\\wedge\\bigwedge_g G_g\\wedge C",
+   "cap": "Promotion is an <b>AND gate</b>: real gain, every guardrail and a documented model card. v4 meets all three; v3 fails on gain and safety and is stopped before the canary.",
+   "pt": "A promoção é uma porta E: melhora real, guardrails e model card. A v4 cumpre as três; a v3 é barrada antes do canary."
+  },
+  {
+   "t": "Gradual rollout",
+   "d": "$q_{v4}=w\\,Q$",
+   "cap": "Shadow gets a copy of traffic without answering; <b>canary</b> serves a small fraction; blue/green keeps two versions and switches. Here v4 takes 10% of 200 req/s, that is 20 req/s.",
+   "pt": "Shadow recebe cópia do tráfego sem responder; canary serve uma fração; blue/green alterna. A v4 entra com 10% de 200 req/s."
+  },
+  {
+   "t": "Alias and rollback",
+   "d": "$\\text{prod}\\leftarrow v_4$",
+   "cap": "If the canary behaves, the <b>production alias</b> moves from v2 to v4. Rollback is the same move backwards: one click returns the alias to the previous version, with no rebuild.",
+   "pt": "Se o canary se comporta, o alias production passa da v2 para a v4. O rollback é trocar o alias de volta, sem rebuild."
+  }
+ ],
+ "chart": {
+  "name": "Version lifecycle",
+  "note": "Illustrative timeline (page data): v3 is stopped at the gate and never reaches production; v4 goes through canary and takes over production in week 11, when v2 is archived.",
+  "pt": "Cronograma ilustrativo: a v3 é barrada no gate; a v4 passa pelo canary e assume a produção na semana 11."
+ },
+ "intuicao": "A customs desk with written rules: a candidate enters only by proving it is truly better and breaks nothing, and the way back stays open.",
+ "intuicao_pt": "Uma alfândega com regras escritas: só entra quem prova ser melhor e não piorou nada, e a volta está sempre aberta."
+}

@@ -1,0 +1,46 @@
+{
+ "name": "Change Data Capture",
+ "full": "Process only the delta: snapshots, change log, checkpoint and deletes",
+ "diaTitle": "change log → checkpoint → delta-only pipeline",
+ "summary": "Without CDC every run rereads the whole warehouse and recomputes every embedding. With CDC the pipeline processes only what changed, so cost follows the rate of change.",
+ "summary_pt": "Sem CDC, cada execução relê tudo e refaz os embeddings; com CDC, só o que mudou, e o custo segue a taxa de mudança.",
+ "steps": [
+  {
+   "t": "Snapshots and delta",
+   "d": "$\\Delta_t$",
+   "cap": "CDC compares the current state with the previous one and propagates only the difference. Between two 48-document snapshots, 1 is new, 2 have a different hash and 1 is gone: <b>4 changes</b>, 8%.",
+   "pt": "O CDC compara o estado atual com o anterior e propaga só a diferença. Entre dois snapshots de 48 docs: 1 nova, 2 com hash diferente, 1 removida."
+  },
+  {
+   "t": "Three strategies",
+   "d": "log, timestamp, trigger",
+   "cap": "<b>Log-based</b> capture (oplog, change streams, Debezium) is the most robust and sees deletes. Timestamps rely on clocks and miss physical deletes; triggers couple logic to the database.",
+   "pt": "A baseada em log é a mais robusta e vê deleções. Timestamp é simples, mas depende do relógio e não vê deleções físicas; triggers acoplam ao banco."
+  },
+  {
+   "t": "Log and checkpoint",
+   "d": "resume token",
+   "cap": "The consumer reads the log in order and saves a <b>resume token</b> for the last processed event. With the checkpoint at #102 and the log at #105, lag is 3 events and a restart loses nothing.",
+   "pt": "O consumidor lê o log em ordem e salva o resume token. Com checkpoint no #102 e log até o #105, o lag é de 3 eventos e nada se perde."
+  },
+  {
+   "t": "Delta pipeline",
+   "d": "clean, chunk, embed",
+   "cap": "The feature pipeline cleans, chunks and embeds <b>only the delta documents</b>. On day 30 that is 260 documents instead of 13,000, and cost follows the rate of change.",
+   "pt": "A pipeline limpa, quebra em chunks e embeda só os documentos do delta. No dia 30, 260 em vez de 13 000, e o custo segue a taxa de mudança."
+  },
+  {
+   "t": "Deletes",
+   "d": "leave the vector DB",
+   "cap": "A delete in the log must reach the vector DB: the removed document's vectors leave Qdrant, which also honors the <b>right to be forgotten</b>. Timestamp-based CDC would miss this event.",
+   "pt": "Uma deleção no log precisa chegar ao vector DB: os vetores saem do Qdrant, atendendo o direito ao esquecimento. Por timestamp, o evento se perderia."
+  }
+ ],
+ "chart": {
+  "name": "Cumulative cost",
+  "note": "Documents processed over 30 runs, for a 10k-document corpus growing 1% a day with 2% changing daily. Full refresh: 346,500; CDC: 16,828, which is 20.6 times less, and the gap only widens.",
+  "pt": "Docs processados em 30 execuções, corpus de 10 mil crescendo 1% ao dia com 2% mudando. Full refresh: 346 500; CDC: 16 828, 20,6 vezes menos."
+ },
+ "intuicao": "Like rereading only the pages the author touched instead of the whole book every morning: the bookmark (checkpoint) says where you stopped.",
+ "intuicao_pt": "É reler só as páginas que o autor mexeu, não o livro todo toda manhã: o marcador (checkpoint) diz onde parou."
+}

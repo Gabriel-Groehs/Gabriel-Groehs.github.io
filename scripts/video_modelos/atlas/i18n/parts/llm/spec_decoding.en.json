@@ -1,0 +1,52 @@
+{
+  "name": "Speculative decoding",
+  "full": "Cheap draft, parallel verification and rejection-based acceptance",
+  "diaTitle": "draft proposes γ tokens, target verifies in parallel, acceptance min(1, p/q)",
+  "summary": "A small model guesses the next tokens and the big one checks them all in a single pass. Hits come almost free and the output stays exactly the big model's.",
+  "summary_pt": "Um modelo pequeno chuta os próximos tokens e o grande confere todos numa passada. Os acertos saem quase de graça e a saída segue exata.",
+  "steps": [
+    {
+      "t": "Bandwidth bottleneck",
+      "d": "16 GB read per token",
+      "cap": "Generating a token requires reading all weights from HBM: 8B parameters × 2 bytes = <b>16 GB</b>, about 8 ms at 2 TB/s, with compute almost idle. Checking several tokens at once costs about the same as one.",
+      "pt": "Gerar um token exige ler todos os pesos da HBM: 16 GB, cerca de 8 ms a 2 TB/s, com o cálculo ocioso. Conferir vários tokens custa quase o mesmo que um."
+    },
+    {
+      "t": "Draft",
+      "d": "draft proposes $\\gamma=4$",
+      "cap": "A small <b>draft</b> model generates 4 tokens in sequence, cheaply, and records the probability q it gave each. To continue “KV cache stores”, it proposes “the keys and weights”.",
+      "pt": "Um modelo pequeno (draft) gera 4 tokens em sequência, barato, e guarda a probabilidade q de cada um. Para continuar “O KV cache guarda”, propõe “as chaves e pesos”."
+    },
+    {
+      "t": "Verification",
+      "d": "1 target pass",
+      "cap": "The big <b>target</b> model processes the prefix and the 4 drafts in a single parallel pass and returns p at each position, plus a 5th bonus distribution. The weights are read only once.",
+      "pt": "O modelo alvo processa o prefixo e os 4 rascunhos numa única passada paralela e devolve p em cada posição, mais uma 5ª distribuição. Os pesos são lidos uma vez."
+    },
+    {
+      "t": "Accept or reject",
+      "d": "$\\min(1,\\,p/q)$",
+      "cap": "Each draft is accepted with probability <b>min(1, p/q)</b>, compared with a uniform u. “as” and “chaves” pass outright (p > q), “e” passes at 0.92, and “pesos” fails because 0.63 > 0.20.",
+      "pt": "Cada rascunho é aceito com probabilidade min(1, p/q), comparada a um u uniforme. “as” e “chaves” passam, “e” passa com 0,92 e “pesos” cai, pois 0,63 > 0,20."
+    },
+    {
+      "t": "Correction",
+      "d": "$(p-q)^+$",
+      "cap": "At the first rejection, the token is resampled from the <b>positive part of p − q</b>, renormalized, and the rest of the draft is dropped. This rule keeps the output exactly on the target's distribution.",
+      "pt": "No primeiro rejeitado, o token é reamostrado da parte positiva de p − q, renormalizada, e o resto do rascunho é descartado. A saída segue exata a do alvo."
+    },
+    {
+      "t": "Expected gain",
+      "d": "$\\alpha=0.75$, $\\gamma=4$",
+      "cap": "With acceptance rate α = 0.75 and γ = 4, each target pass yields <b>3.05 tokens</b> on average, capped at 1/(1 − α) = 4. The gain saturates fast: the best γ is usually 3 to 6.",
+      "pt": "Com α = 0,75 e γ = 4, cada passada do alvo rende em média 3,05 tokens, com teto de 4. O ganho satura rápido: o γ ideal fica entre 3 e 6."
+    }
+  ],
+  "chart": {
+    "name": "Tokens per pass × γ",
+    "note": "Expected tokens per target pass, E = (1 − α<sup>γ+1</sup>)/(1 − α), for three acceptance rates. Each curve saturates at 1/(1 − α): with α = 0.75, going from γ = 4 to 8 adds only 0.8 token.",
+    "pt": "Tokens esperados por passada do alvo para três taxas de aceitação. Cada curva satura em 1/(1 − α): com α = 0,75, de γ = 4 a 8 rende só +0,8 token."
+  },
+  "intuicao": "An intern drafts the sentence and the expert only checks it: when the draft hits, several tokens cost the price of one; when it misses, the expert fixes it on the spot.",
+  "intuicao_pt": "Um estagiário rascunha a frase e o especialista só confere: se acerta, vários tokens saem pelo preço de um; se erra, ele corrige na hora."
+}

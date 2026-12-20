@@ -1,0 +1,52 @@
+{
+  "name": "Embeddings",
+  "full": "Bi-encoder: meaning as geometry",
+  "diaTitle": "bi-encoder, index and cosine similarity",
+  "summary": "An encoder turns each text into a 384-number vector of norm 1. Similar meanings point the same way, so search becomes measuring angles.",
+  "summary_pt": "Um encoder transforma cada texto num vetor de 384 números e norma 1. Sentidos parecidos apontam para o mesmo lado: buscar é medir ângulos.",
+  "steps": [
+    {
+      "t": "Encoder",
+      "d": "tokens → $H\\in\\mathbb{R}^{T\\times384}$",
+      "cap": "The query and every chunk go through the same Transformer <b>encoder</b> (MiniLM-L6: 6 layers, d = 384), one vector per token. Two towers, shared weights θ: a Sentence-BERT <b>bi-encoder</b>.",
+      "pt": "A consulta e cada trecho passam pelo mesmo encoder Transformer (MiniLM-L6: 6 camadas, d = 384), com um vetor por token. São duas torres com pesos θ iguais."
+    },
+    {
+      "t": "Pooling and L2 norm",
+      "d": "$q=v/\\lVert v\\rVert$",
+      "cap": "<b>Mean pooling</b> averages the token vectors into one 384-dimensional vector. It is then divided by its own norm: with ‖q‖ = 1, only the <b>direction</b> carries meaning.",
+      "pt": "A média dos vetores dos tokens (mean pooling) vira um vetor de 384 dimensões, dividido pela própria norma: com ‖q‖ = 1, só a direção carrega significado."
+    },
+    {
+      "t": "Offline index",
+      "d": "$D\\in\\mathbb{R}^{n\\times384}$",
+      "cap": "Query and document are encoded <b>independently</b>, so the corpus is embedded once, offline, and stacked into matrix D. A payload stores author, category and link beside each vector.",
+      "pt": "Consulta e documento são codificados de forma independente: o corpus é embedado offline, uma vez, e empilhado na matriz D, com o payload ao lado."
+    },
+    {
+      "t": "Dot product",
+      "d": "$s=D\\,q$",
+      "cap": "At query time, one matrix-vector product <b>s = D q</b> scores every document at once. Sorting s and keeping the top k is exact semantic search, at O(n·d) cost.",
+      "pt": "Na consulta, um único produto matriz-vetor s = D q pontua todos os documentos. Ordenar s e ficar com os k maiores é a busca semântica exata, de custo O(n·d)."
+    },
+    {
+      "t": "Cosine = angle",
+      "d": "$\\cos\\theta=q^{\\top}d$",
+      "cap": "Cosine measures the <b>angle</b> between vectors and ignores length. A query at 40° retrieves “QLoRA 4-bit” (8° away, cos 0.99); “receita de bolo”, on the opposite side, scores negative.",
+      "pt": "O cosseno mede o ângulo e ignora o comprimento. A consulta a 40° recupera “QLoRA 4-bit” (8° de distância, cos 0,99); “receita de bolo” tem cosseno negativo."
+    },
+    {
+      "t": "InfoNCE training",
+      "d": "in-batch negatives",
+      "cap": "The encoder learned this geometry with a <b>contrastive loss</b>: in a batch of B pairs, the right pair (the diagonal) must beat the other B − 1 as negatives. τ = 0.1 sharpens the softmax.",
+      "pt": "O encoder aprendeu essa geometria com perda contrastiva: em cada lote de B pares, o par certo vence os outros B − 1. A temperatura τ = 0,1 afia a softmax."
+    }
+  ],
+  "chart": {
+    "name": "Neighbors by angle",
+    "note": "Didactic 2D illustration with the atlas vectors: the query points at 40° and each document's cosine comes from the angle between them. The top 3 are retrieved; arrow length does not matter.",
+    "pt": "Ilustração didática em 2D com os vetores do atlas: a consulta aponta para 40° e o cosseno vem do ângulo. Os três maiores são recuperados."
+  },
+  "intuicao": "Each text becomes an arrow in a space of hundreds of dimensions. Asking “which texts talk about this?” becomes measuring which arrows point the same way.",
+  "intuicao_pt": "Cada texto vira uma seta num espaço de centenas de dimensões. Buscar vira medir quais setas apontam para a mesma direção."
+}

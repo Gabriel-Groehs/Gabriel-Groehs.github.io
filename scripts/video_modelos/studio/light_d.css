@@ -1,0 +1,43 @@
+/* V03d — traços do diagrama em negrito (aprovado pelo autor) */
+.v.lt .dsvg .ed .ln{stroke-width:2.3}
+.v.lt .dsvg .ed.hot .ln{stroke-width:3.6}
+.v.lt .dsvg .ed.past .ln{stroke-width:2.6}
+.v.lt .dsvg .bx>rect,.v.lt .dsvg .bx>circle,.v.lt .dsvg .bx>ellipse,.v.lt .dsvg .bx>path.sh{stroke-width:1.7}
+.v.lt .dsvg .bx.hot>rect,.v.lt .dsvg .bx.hot>circle,.v.lt .dsvg .bx.hot>ellipse,.v.lt .dsvg .bx.hot>path.sh{stroke-width:3}
+.v.lt .dsvg .bx.past>rect,.v.lt .dsvg .bx.past>circle,.v.lt .dsvg .bx.past>ellipse{stroke-width:2}
+.v.lt .dsvg .plate>rect.pf,.v.lt .dsvg .plate>rect.ph{stroke-width:1.4}
+.v.lt .dsvg .nu circle{stroke-width:1.6}
+.v.lt .dsvg .dn line{stroke-width:1.3}
+
+/* =====================================================================
+   4:5 (1080×1350) para o feed do LinkedIn — mesmo empilhamento, mais justo:
+   título 122 · diagrama 218 · fórmula 80 · gráfico 170 · texto 85
+   ===================================================================== */
+.v.lt.f45 .brand{top:7px;height:34px}
+.v.lt.f45 .brand svg.lg{width:28px;height:28px}
+.v.lt.f45 .brand .nm b{font-size:17px}
+.v.lt.f45 .brand .nm span{font-size:10.5px;margin-top:3px}
+.v.lt.f45 .prog{top:45px}
+.v.lt.f45 .ttl{top:51px}
+.v.lt.f45 .ttl .eye{font-size:9.5px}
+.v.lt.f45 .ttl h1{font-size:27px !important}
+.v.lt.f45 .ttl .full{font-size:13px}
+.v.lt.f45 .ttl .rf{font-size:10.8px;height:28px;margin-top:2px}
+.v.lt.f45 .stage{top:122px;height:468px}
+.v.lt.f45 .stage .dia{height:218px;padding-top:16px}
+.v.lt.f45 .fm,.v.lt.f45.ts .fm{top:340px;height:80px;padding:4px 14px}
+.v.lt.f45 .fm .eq{height:48px;font-size:26px}
+.v.lt.f45 .fm .ex{font-size:12px}
+.v.lt.f45 .stage .res{top:298px;height:170px;padding:4px 10px 2px}
+.v.lt.f45 .res .oc{top:22px}
+.v.lt.f45 .res .rh .nm{font-size:13px}
+.v.lt.f45 .res .lg{font-size:10.5px;margin-top:1px}
+.v.lt.f45 .cap,.v.lt.f45.ts .cap{top:590px;height:85px;padding:5px 14px 4px}
+.v.lt.f45 .cap .ct{font-size:15px}
+.v.lt.f45 .foot{display:none}
+.v.lt.f45 .ov.end{background:linear-gradient(180deg,rgba(243,241,236,0) 0%,rgba(243,241,236,0) 47%,rgba(243,241,236,.95) 50%,#f3f1ec 56%)}
+.v.lt.f45 .ov.end .box{top:350px}
+.v.lt.f45 .ttl .full{display:block}
+.v.lt.f45 .stage .res{height:164px}
+.v.lt.f45 .cap,.v.lt.f45.ts .cap{top:584px;height:91px}
+.v.lt .bi .pt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

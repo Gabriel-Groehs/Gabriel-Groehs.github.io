@@ -1,0 +1,52 @@
+{
+ "name": "API and serving modes",
+ "full": "FastAPI (CPU) + LLM endpoint (GPU): online, async, batch and the p99 tail",
+ "diaTitle": "serving microservices: contract, business API, GPU LLM, inference modes and tail",
+ "summary": "Split the lightweight CPU business API from the GPU LLM service: each scales with what it consumes. And measure the tail, not the mean: with a 100-call fan-out, 63% of requests hit p99.",
+ "summary_pt": "Separe a API de negócio (CPU) do serviço de LLM (GPU) e meça a cauda, não a média: com fan-out de 100 chamadas, 63% das requisições tocam o p99.",
+ "steps": [
+  {
+   "t": "API contract",
+   "d": "POST /rag",
+   "cap": "The client talks to a REST boundary: <b>POST /rag</b> takes {query} and returns {answer, sources}. The typed contract (Pydantic) shields the client from retrieval, GPU and scaling behind it.",
+   "pt": "O cliente fala com uma fronteira REST: POST /rag recebe {query} e devolve {answer, sources}. O contrato tipado isola o cliente de retrieval, GPU e escala."
+  },
+  {
+   "t": "Business API",
+   "d": "CPU: validate, fetch, build",
+   "cap": "The <b>FastAPI</b> microservice is light and runs on CPU: it validates input, fetches the 3 nearest chunks from the vector DB, builds the prompt and logs everything. It scales by requests per second.",
+   "pt": "O FastAPI é leve e roda em CPU: valida a entrada, busca os 3 trechos mais próximos no banco vetorial, monta o prompt e registra tudo. Escala por req/s."
+  },
+  {
+   "t": "LLM service",
+   "d": "GPU endpoint",
+   "cap": "Generation lives in a separate <b>SageMaker endpoint</b>, called over HTTP with timeout and retries. You can swap the model without touching logic and add GPUs only when inference is the bottleneck.",
+   "pt": "A geração fica num endpoint SageMaker separado, chamado por HTTP com timeout e retries. Dá para trocar o modelo sem tocar na lógica e escalar GPUs só quando preciso."
+  },
+  {
+   "t": "Inference modes",
+   "d": "online · async · batch",
+   "cap": "<b>Online</b> answers synchronously on an always-on machine; <b>async</b> queues the request and calls back, good for big payloads and spikes; <b>batch</b> runs offline, at the lowest cost per item.",
+   "pt": "Online responde de forma síncrona; assíncrono usa fila e callback, bom para payloads grandes e picos; batch processa lotes offline, com o menor custo por item."
+  },
+  {
+   "t": "Latency tail",
+   "d": "p95 and p99 percentiles",
+   "cap": "The mean misleads: experience is set by the <b>tail</b>, the p95 and p99. With the same 1.2 s median, raising dispersion σ from 0.5 to 0.9 pushes p99 from 3.9 s to almost 10 s.",
+   "pt": "A média engana: a experiência é ditada pela cauda. Com a mesma mediana de 1,2 s, subir σ de 0,5 para 0,9 empurra o p99 de 3,9 s para quase 10 s."
+  },
+  {
+   "t": "Fan-out",
+   "d": "$1-0.99^{N}$",
+   "cap": "When one request queries N components in parallel, a single slow one delays the answer. With N = 100 and each slow just 1% of the time, <b>63%</b> of requests touch the tail.",
+   "pt": "Quando uma requisição consulta N componentes em paralelo, um lento basta para atrasar tudo. Com N = 100 e 1% de lentidão cada, 63% tocam a cauda."
+  }
+ ],
+ "chart": {
+  "name": "Latency tail",
+  "note": "Lognormal densities computed with μ = 0.2 and σ = 0.5 or 0.9 (illustrative parameters). The median stays at 1.2 s in both, but p95 and p99 drift apart quickly as σ grows.",
+  "pt": "Densidades lognormais com μ = 0,2 e σ = 0,5 ou 0,9: a mediana fica em 1,2 s nas duas, mas p95 e p99 se afastam rapidamente."
+ },
+ "intuicao": "The waiter (API) takes and assembles the order; the kitchen (GPU) only cooks. Hiring waiters and buying stoves are separate decisions, and the customer remembers the slowest dish.",
+ "intuicao_pt": "O garçom (API) monta o pedido; a cozinha (GPU) só cozinha. Garçons e fogões são decisões separadas, e o cliente lembra do prato mais atrasado."
+}

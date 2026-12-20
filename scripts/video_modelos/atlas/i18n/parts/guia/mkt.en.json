@@ -1,0 +1,34 @@
+{
+  "name": "Market Risk",
+  "full": "VaR, Expected Shortfall, backtesting and FRTB on a R$ 100 million portfolio",
+  "diaTitle": "parametric and historical VaR, Expected Shortfall, Kupiec, Basel traffic light, Christoffersen and FRTB",
+  "summary": "With σ = 1.5% a day the normal gives 99% VaR of 3.49%, yet the real tail asks 4.51% and ES of 5.43%. Kupiec accepts 6 exceptions, Christoffersen's independence test rejects: they come in clusters.",
+  "summary_pt": "Com σ = 1,5% ao dia, a normal dá VaR 99% de 3,49%, mas a cauda real pede 4,51% e ES de 5,43%. Kupiec aceita 6 exceções, Christoffersen rejeita: elas vêm em bloco.",
+  "steps": [
+    {"t": "Parametric VaR", "d": "$q_{99\\%}$ of the loss",
+     "cap": "The 99% VaR is the loss quantile: with σ = 1.5% a day, the normal gives <b>3.49%</b> (R$ 3.49 million on R$ 100 million). A Student t with 4 d.f. and the same σ gives 3.97%, as its tail is heavier.",
+     "pt": "O VaR 99% é o quantil da perda: com σ = 1,5% ao dia, a normal dá 3,49% (R$ 3,49 milhões em R$ 100 milhões). Uma t de Student de 4 g.l., com o mesmo σ, dá 3,97%, porque sua cauda é mais pesada."},
+    {"t": "Historical VaR", "d": "$L_{(5)}$ of 500 days",
+     "cap": "With no distribution assumed, sort 500 days of losses: the 99% VaR is the 5th worst, <b>4.51%</b>. A normal fitted to the sample's own std. dev. (1.46%) would give only 3.40%: the empirical tail is heavier.",
+     "pt": "Sem supor distribuição, ordena-se as perdas de 500 dias: o VaR 99% é a 5ª pior, 4,51%. Uma normal calibrada no desvio-padrão da própria amostra (1,46%) daria apenas 3,40%: a cauda empírica é mais pesada."},
+    {"t": "Expected Shortfall", "d": "$E[L\\mid L\\ge \\mathrm{VaR}]$",
+     "cap": "Expected Shortfall is the average loss beyond VaR, and it is coherent (subadditive). Normal ES 99% is 4.00%; for the 4 d.f. t it is <b>5.54%</b>, 1.39 times VaR: a heavy tail weighs more on ES than on VaR.",
+     "pt": "O Expected Shortfall é a perda média além do VaR, e é coerente (subaditivo). Na normal, ES 99% = 4,00%; na t de 4 g.l., 5,54%, 1,39 vez o VaR: a cauda pesada pesa mais no ES do que no VaR."},
+    {"t": "Kupiec and zones", "d": "$LR_{uc}\\sim\\chi^2_1$",
+     "cap": "A 250-day backtest at 99% expects 2.5 exceptions and finds 6. Kupiec gives LR = 3.56, under 3.84 (p = 5.9%): <b>no rejection</b>. Under Basel, 6 exceptions is the yellow zone, capital multiplier 3.50.",
+     "pt": "Backtest de 250 dias a 99%: esperam-se 2,5 exceções, e há 6. O teste de Kupiec dá LR = 3,56, abaixo de 3,84 (p = 5,9%): não rejeita. Em Basileia, 6 exceções é zona amarela, com fator de capital 3,50."},
+    {"t": "Independence", "d": "$LR_{ind}\\sim\\chi^2_1$",
+     "cap": "Christoffersen tests whether exceptions are independent. After one exception the chance of another is 50%, against 1.2% after a normal day: <b>LR = 15.92</b> (p = 0.007%), so the model is rejected.",
+     "pt": "Christoffersen testa se as exceções são independentes. Aqui, depois de uma exceção, a chance de outra é 50%, contra 1,2% após um dia normal: LR = 15,92 (p = 0,007%), então o modelo é rejeitado."},
+    {"t": "FRTB and liquidity", "d": "$\\mathrm{ES}=\\sqrt{\\sum\\cdots}$",
+     "cap": "Under FRTB, 97.5% ES is computed by liquidity horizon (10 to 120 days) and aggregated as the root of the sum of ES²·ΔLH/10 terms. The example totals <b>R$ 3.42 million</b>, against R$ 2.00 million at 10 days alone.",
+     "pt": "No FRTB, o ES a 97,5% é calculado por horizontes de liquidez (10 a 120 dias) e agregado pela raiz da soma dos termos ES²·ΔLH/10. Com os ES do exemplo, o total é R$ 3,42 milhões, contra R$ 2,00 milhões só no horizonte de 10 dias."}
+  ],
+  "chart": {
+    "name": "VaR and ES vs confidence",
+    "note": "Daily-loss VaR and ES for the normal and the 4 d.f. t with σ = 1.5%, by confidence level. The t fattens the tail: at 99.9% its ES reaches 10.3% against 5.1% for the normal.",
+    "pt": "VaR e ES da perda diária, na normal e na t de 4 g.l. com σ = 1,5%, pelo nível de confiança. A t pesa a cauda: em 99,9% o ES chega a 10,3% contra 5,1% da normal."
+  },
+  "intuicao": "VaR says where the tail starts; ES says how much it hurts inside. And a backtest passes only if exceptions are rare and also spread out in time.",
+  "intuicao_pt": "O VaR diz onde a cauda começa; o ES diz quanto dói lá dentro. E o backtest só passa se as exceções forem raras e também espalhadas no tempo."
+}

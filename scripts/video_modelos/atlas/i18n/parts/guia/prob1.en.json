@@ -1,0 +1,52 @@
+{
+  "name": "Probability I",
+  "full": "Conditioning, Bayes and the base rate of a default alert",
+  "diaTitle": "population, confusion matrix, Bayes, base rate, scenario partition and weighted ECL",
+  "summary": "A default alert with 90% sensitivity and 95% specificity is right only 27% of the time when the base rate is 2%. Bayes and the law of total probability explain why.",
+  "summary_pt": "Um alerta com 90% de sensibilidade e 95% de especificidade acerta só 27% das vezes se a taxa-base é 2%. Bayes e a probabilidade total explicam por quê.",
+  "steps": [
+    {
+      "t": "Base rate",
+      "d": "$\\pi=2\\%$ of $n=1{,}000$",
+      "cap": "Of 1,000 clients, 2% (20) default. An alert with 90% sensitivity and 95% specificity flags 18 of those 20, but also 5% of the 980 good clients: <b>49 false alerts</b>.",
+      "pt": "Em 1.000 clientes, 2% (20) entram em default. Um alerta com sensibilidade de 90% e especificidade de 95% marca 18 desses 20, mas também 5% dos 980 adimplentes: 49 falsos alertas."
+    },
+    {
+      "t": "Conditioning",
+      "d": "$\\mathbb{P}(D\\mid+)$",
+      "cap": "Conditioning on an alert restricts the universe to the 67 flagged rows: P(D | +) = P(D ∩ +) / P(+). Only 18 of 67 alerts are real defaults, <b>26.9%</b>; with no alert, the chance is 0.2%.",
+      "pt": "Condicionar em alerta restringe o universo às 67 linhas marcadas. Só 18 de 67 alertas são defaults reais, 26,9%; quem não recebe alerta tem 0,2% de chance."
+    },
+    {
+      "t": "Bayes' formula",
+      "d": "$\\frac{S\\pi}{S\\pi+(1-E)(1-\\pi)}$",
+      "cap": "Bayes rewrites the same count with the alert's parameters. Precision grows with the base rate: <b>26.9%</b> at π = 2%, 66.7% at 10% and 81.8% at 20%, with the same S and E.",
+      "pt": "Bayes reescreve a mesma conta com os parâmetros do alerta. A precisão cresce com a taxa-base: 26,9% em π = 2%, 66,7% em 10% e 81,8% em 20%, com os mesmos S e E."
+    },
+    {
+      "t": "E beats S",
+      "d": "odds ratio",
+      "cap": "In odds, posterior = prior × likelihood ratio S/(1−E) = 18. Raising E from 95% to 99% lifts precision to <b>64.7%</b>, while raising S from 90% to 99% only reaches 28.8%.",
+      "pt": "Em chances, a posteriori é a priori vezes a razão de verossimilhança S/(1−E) = 18. Subir E de 95% para 99% leva a precisão a 64,7%; subir S de 90% para 99%, só a 28,8%."
+    },
+    {
+      "t": "Scenario partition",
+      "d": "$\\mathbb{P}(D)=\\sum\\mathbb{P}(D\\mid S_s)\\mathbb{P}(S_s)$",
+      "cap": "Three macro scenarios (base 55%, adverse 30%, optimistic 15%) partition Ω. Total probability gives <b>P(D) = 2.0%</b>, and Bayes shows the adverse scenario accounts for 57% of defaults.",
+      "pt": "Três cenários macro (base 55%, adverso 30%, otimista 15%) formam uma partição de Ω. A probabilidade total dá P(D) = 2,0%, e Bayes mostra que o adverso responde por 57% dos defaults."
+    },
+    {
+      "t": "Weighted ECL",
+      "d": "$\\mathrm{ECL}=\\sum w_s\\mathrm{ECL}_s$",
+      "cap": "IFRS 9 asks for the probability-weighted loss: 55.0 + 54.0 + 10.5 = <b>119.5 million</b>. Loss is convex in the scenario, so this is 19.5% above the base-case loss (100), by Jensen's inequality.",
+      "pt": "O IFRS 9 pede a perda ponderada por cenário: 55,0 + 54,0 + 10,5 = 119,5 milhões. Como a perda é convexa no cenário, é 19,5% acima da perda no cenário base (100), por Jensen."
+    }
+  ],
+  "chart": {
+    "name": "Precision vs base rate",
+    "note": "P(D | +) = Sπ / (Sπ + (1−E)(1−π)) with S = 90% and three specificities. With E = 95% and π = 2%, precision is 26.9%; with E = 99%, it is 64.7%.",
+    "pt": "P(D | +) com S = 90% e três especificidades. Com E = 95% e π = 2%, a precisão é 26,9%; com E = 99%, 64,7%."
+  },
+  "intuicao": "With few defaults, even a good alert is wrong more often than right: precision depends on the base rate as much as on the quality of the test.",
+  "intuicao_pt": "Com poucos defaults, um bom alerta erra mais do que acerta: a precisão depende tanto da taxa-base quanto do teste."
+}

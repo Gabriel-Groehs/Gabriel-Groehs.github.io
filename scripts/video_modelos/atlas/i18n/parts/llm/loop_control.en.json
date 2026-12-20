@@ -1,0 +1,52 @@
+{
+  "name": "Loop control",
+  "full": "Assess progress and decide: finish, escalate, replan, retry or continue",
+  "diaTitle": "turn-by-turn run, ordered-rule gate, stall detector and cumulative success by attempts",
+  "summary": "After each observation, a gate with ordered rules decides: finish, escalate, replan, retry or go on. In this run, a stall at turn 6 becomes a replan and turn 8 closes with success.",
+  "summary_pt": "Depois de cada observação, um portão com regras em ordem decide: finalizar, escalar, replanejar, repetir ou seguir. Neste run, estagnação no turno 6 vira replan.",
+  "steps": [
+    {
+      "t": "Assess the turn",
+      "d": "is the contract met?",
+      "cap": "After each observation, the loop asks whether the goal was reached. An <b>explicit evaluator</b> (a programmatic check or an LLM with a rubric) decides, instead of the model \"thinking it is done\".",
+      "pt": "Depois de cada observação, o loop pergunta se o objetivo foi atingido. Um avaliador explícito (checagem programática ou LLM com rubrica) decide, em vez de o modelo \"achar que acabou\"."
+    },
+    {
+      "t": "Success and budget",
+      "d": "finish or escalate",
+      "cap": "Two rules come first: a met contract ends with <b>finish</b>; a turn above the limit (10) escalates to a human. In the run, turn 8 passes the tests and ends with 2 turns to spare.",
+      "pt": "Duas regras vêm primeiro: contrato satisfeito encerra com finish; turno acima do limite (10) escala para um humano. No run, o turno 8 passa nos testes e termina com 2 turnos de folga."
+    },
+    {
+      "t": "Stall",
+      "d": "k equal states",
+      "cap": "If the state does not change for <b>k = 3</b> turns in a row, the agent is spinning. In turns 4 to 6 state c4d9 repeats: at 6 the sum reaches 3 and the gate says replan.",
+      "pt": "Se o estado não muda por k = 3 turnos seguidos, o agente gira em falso. Nos turnos 4 a 6 o estado c4d9 se repete: no 6 a soma chega a 3 e o portão manda replanejar."
+    },
+    {
+      "t": "Bounded retry",
+      "d": "$1-(1-p)^T$",
+      "cap": "A retryable error (timeout) allows a retry, but only 2. With p = 0.3 per attempt, 3 attempts add up to 66%; without changing the plan, marginal gain falls and 95% only comes at 9.",
+      "pt": "Erro retentável (timeout) permite repetir, mas só 2 vezes. Com p = 0,3 por tentativa, 3 tentativas somam 66%; sem mudar o plano, o ganho cai e 95% só vem em 9."
+    },
+    {
+      "t": "Decision per turn",
+      "d": "the first rule that matches",
+      "cap": "The gate evaluates rules in order and the first match wins: continue, continue, retry, retry, continue, <b>replan</b>, continue, <b>finish</b>. Stall detection comes before retry.",
+      "pt": "O portão avalia as regras em ordem e a primeira que casa vence: continue, continue, retry, retry, continue, replan, continue, finish. A estagnação vem antes do retry."
+    },
+    {
+      "t": "Stop and record",
+      "d": "reason, turns, retries",
+      "cap": "The run ends with a record: <b>stop_reason = finish</b>, 8 of 10 turns, 2 retries and 1 replan. The stop-reason distribution across runs shows whether the agent fails by budget or by stalling.",
+      "pt": "O run termina com um registro: stop_reason = finish, 8 de 10 turnos, 2 retries e 1 replan. A distribuição do motivo de parada mostra se o agente falha por orçamento ou estagnação."
+    }
+  ],
+  "chart": {
+    "name": "Success × attempts",
+    "note": "Cumulative success P(≤T) = 1 − (1 − p)^T for per-attempt chances from 10% to 80%. With p = 0.3, 3 attempts give 66% and 9 give 96%. With low p, insisting is waste: replan.",
+    "pt": "Sucesso acumulado P(≤T) = 1 − (1 − p)^T para chances por tentativa de 10% a 80%. Com p = 0,3, 3 tentativas dão 66% e 9 dão 96%. Com p baixo, replaneje."
+  },
+  "intuicao": "It is a game referee with a clock: ends it when someone wins, stops at regulation time, warns when nobody advances and allows only a fixed number of repeats.",
+  "intuicao_pt": "É o árbitro de um jogo com relógio: encerra quando alguém vence, para no tempo e só permite um número fixo de repetições."
+}

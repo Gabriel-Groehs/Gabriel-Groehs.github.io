@@ -1,0 +1,52 @@
+{
+  "name": "Time Series III",
+  "full": "VAR(1): Cholesky, impulse response and variance decomposition",
+  "diaTitle": "VAR(1), unit circle, Cholesky, structural shock, IRF and FEVD",
+  "summary": "Rates and defaults move together. The VAR treats everything as endogenous and, with Cholesky, a rate shock lifts defaults 0.49 sd within 5 quarters and explains 42% of variance in 3 years, if rates come first.",
+  "summary_pt": "Juros e inadimplência se movem juntos. Com Cholesky, um choque de juros eleva a inadimplência 0,49 dp em 5 trimestres e explica 42% da variância em 3 anos.",
+  "steps": [
+    {
+      "t": "Reduced-form VAR(1)",
+      "d": "$y_t=Ay_{t-1}+u_t$",
+      "cap": "Each variable is regressed on the lags of all: rates and defaults form y<sub>t</sub>. The 0.12 off the diagonal is the transmission: with rates at 1.00 and defaults at 0.30, expected defaults today are <b>0.375</b>.",
+      "pt": "Cada variável é regredida nas defasagens de todas. O 0,12 fora da diagonal é a transmissão: com juros em 1,00 e inadimplência em 0,30, a inadimplência esperada é 0,375."
+    },
+    {
+      "t": "Stability",
+      "d": "$|\\lambda_i(A)|<1$",
+      "cap": "The VAR is stationary if the eigenvalues of A lie inside the unit circle. A is triangular, so they are the diagonal, 0.90 and 0.85: shocks fade, with 0.90¹² = <b>0.282</b> after 12 quarters.",
+      "pt": "O VAR é estacionário se os autovalores de A ficam dentro do círculo unitário. São a diagonal, 0,90 e 0,85: o choque se dissipa, com 0,90¹² = 0,282 em 12 trimestres."
+    },
+    {
+      "t": "Cholesky",
+      "d": "$\\Sigma_u=PP^\\top$",
+      "cap": "Reduced-form errors are correlated (ρ = 0.3), so no pure rate shock exists. Cholesky writes Σ<sub>u</sub> = PP′ with P lower triangular, rates first: P₂₂ = √(1 − 0.30²) = <b>0.954</b>.",
+      "pt": "Os erros reduzidos são correlacionados (ρ = 0,3), então não há choque puro de juros. Cholesky escreve Σu = PP′ com juros primeiro: P₂₂ = √(1 − 0,30²) = 0,954."
+    },
+    {
+      "t": "Shock and ordering",
+      "d": "$u_t=P\\varepsilon_t$",
+      "cap": "A rate shock ε = (1; 0) becomes u = Pε = (1.00; 0.30): defaults react on impact only through error correlation. With the order reversed the impact is <b>0.00</b>: ordering is the identification assumption.",
+      "pt": "Um choque ε = (1; 0) vira u = Pε = (1,00; 0,30): a inadimplência reage no impacto só pela correlação. Com a ordem invertida o impacto é 0,00."
+    },
+    {
+      "t": "Impulse response",
+      "d": "$\\Theta_h=A^hP$",
+      "cap": "Iterating A, the default response to rates is [A<sup>h</sup>P]₂₁: it rises in a hump and peaks at <b>0.49 sd</b> in quarter 5. With defaults first the peak falls to 0.36 sd, in quarter 8.",
+      "pt": "Iterando A, a resposta da inadimplência ao juro sobe em corcova e chega a 0,49 dp no 5º trimestre. Com inadimplência primeiro, o pico cai para 0,36 dp, no 8º."
+    },
+    {
+      "t": "FEVD",
+      "d": "$\\omega_{21}(H)$",
+      "cap": "The decomposition splits forecast-error variance among shocks. At 12 quarters, <b>42%</b> of default uncertainty comes from the rate shock, but only 20% with the order reversed: a bridge to stress scenarios.",
+      "pt": "A decomposição reparte a variância do erro de previsão. Em 12 trimestres, 42% da incerteza da inadimplência vem do choque de juros, mas só 20% com a ordem invertida."
+    }
+  ],
+  "chart": {
+    "name": "Impulse responses",
+    "note": "The guide's VAR(1) (a₁₁ = 0.90, a₂₁ = 0.12, a₂₂ = 0.85, ρ = 0.3) with Cholesky. Defaults respond in a hump to the rate shock: peak 0.49 sd in quarter 5 if rates come first, 0.36 sd in quarter 8 if second.",
+    "pt": "VAR(1) do guia com Cholesky. A inadimplência responde em corcova ao choque de juros: pico de 0,49 dp no 5º trimestre com juros primeiro, 0,36 dp no 8º se vêm depois."
+  },
+  "intuicao": "Communicating vessels: a shock enters through one variable and A spreads it to the others, quarter by quarter, until it fades inside the unit circle.",
+  "intuicao_pt": "Vasos comunicantes: um choque entra por uma variável e A o espalha pelas outras, trimestre a trimestre, até se dissipar no círculo unitário."
+}

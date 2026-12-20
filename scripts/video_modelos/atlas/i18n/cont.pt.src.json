@@ -1,0 +1,572 @@
+[
+ {
+  "id": "jones_mod",
+  "name": "Jones modificado",
+  "full": "Accruals discricionários: o lucro que o caixa não confirma",
+  "fam": "Qualidade do lucro e accruals",
+  "diaTitle": "lucro × caixa → regressão setorial → resíduo → covenant",
+  "summary": "Lucro sem caixa são accruals. O Jones modificado estima, com pares do setor, o accrual normal de cada empresa; o resíduo é discricionário e mostra onde o lucro do tomador perde qualidade.",
+  "steps": [
+   {
+    "t": "Accruals totais",
+    "d": "lucro − caixa",
+    "cap": "A Tomadora S.A. pede um empréstimo ao banco e já opera perto do covenant de alavancagem. O analista compara o <b>lucro líquido</b> (R$ 112 mi) com o <b>fluxo de caixa operacional</b> (R$ 68 mi). A diferença, R$ 44 mi, é o accrual total (TA): lucro que o caixa não confirmou no ano."
+   },
+   {
+    "t": "Escala por ativos",
+    "d": "dividir por $A_{t-1}$",
+    "cap": "Accrual de R$ 44 mi pesa diferente numa empresa pequena e numa grande. Divide-se tudo pelo ativo total do início do ano (<i>lagged total assets</i>), R$ 1.000 mi. A Tomadora tem TA/A = 4,4%. As variáveis explicativas da regressão recebem a mesma escala, o que também contém a heterocedasticidade."
+   },
+   {
+    "t": "Regressão setorial",
+    "d": "OLS nos 30 pares",
+    "cap": "Para saber o que seria normal, estima-se por mínimos quadrados, <b>nos 30 pares do mesmo setor e ano</b> (dados sintéticos), o accrual em função de três regressores: o inverso do ativo, a variação da receita e o imobilizado (PPE). Resultado: α₁ = 6,44, α₂ = 0,041 e α₃ = −0,058. A receita entra na estimação sem ajuste (ΔREV)."
+   },
+   {
+    "t": "Accruals normais",
+    "d": "ajuste por $\\Delta REC$",
+    "cap": "Aplicam-se os coeficientes setoriais à Tomadora. Aqui está o \"modificado\": a variação da receita é reduzida da variação das contas a receber (ΔREC = R$ 60 mi), porque vendas a prazo são o canal mais fácil de manipular. Entra (150 − 60) / 1.000 = 9,0% do ativo, e o accrual normal estimado é NDA = −1,61%."
+   },
+   {
+    "t": "Resíduo (DA)",
+    "d": "resíduo $DA$",
+    "cap": "O que o setor não explica é discricionário (DA): TA/A − NDA = 4,4% − (−1,61%) = <b>6,01%</b> do ativo, ou R$ 60 mi. Entre os 30 pares, só 1 fica acima: a Tomadora está no percentil 97, topo do decil superior. O ajuste por ΔREC soma 0,25 p.p. em relação ao Jones puro (5,8%)."
+   },
+   {
+    "t": "Leitura de crédito",
+    "d": "covenant e PD",
+    "cap": "Lucro apoiado em accruals é de baixa qualidade e tende a reverter. O analista reduz o EBITDA reportado (R$ 260) pelo DA em reais (R$ 60 mi), uma regra de bolso do analista, não do artigo. A dívida líquida/EBITDA passa de 3,0× para 3,9×, acima do covenant de 3,5×. Há evidência em grandes amostras de que empresas perto de violar covenants gerenciam accruals (Dichev e Skinner, 2002). O banco eleva a PD (ou rebaixa o rating interno), pede garantias ou reduz o limite."
+   }
+  ],
+  "chart": {
+   "name": "DA dos pares × Tomadora",
+   "note": "Os 30 pares são <b>sintéticos</b>, gerados com semente fixa e um modelo de accruals com ruído; servem para ilustrar a mecânica, não retratam nenhum setor real. Cada classe tem 1 p.p. de accruals/ativos (rótulo = limite inferior). O DA da Tomadora (+6,01%) é calculado com os coeficientes estimados nesses mesmos pares (percentil 97)."
+  },
+  "intuicao": "Lucro sem caixa é promessa. Se o lucro supera o caixa e também o que o setor mostraria para o mesmo porte e crescimento, parte dele foi escolha contábil, não operação."
+ },
+ {
+  "id": "llp",
+  "name": "Provisão discricionária",
+  "full": "Provisão para perdas de crédito: parte não discricionária, resíduo e alisamento de resultado",
+  "fam": "Qualidade do lucro e accruals",
+  "diaTitle": "lucro antes da provisão → pares → regressão → provisão normal → resíduo → alisamento",
+  "summary": "A provisão mistura perda esperada e escolha. Regredida nos pares contra inadimplência, baixas e crescimento, o resíduo é discricionário; se sobe com o lucro, é alisamento. O Banco provisionou +18,4 mi a mais.",
+  "steps": [
+   {
+    "t": "Provisão e lucro",
+    "d": "$LAIR=EBP-LLP$",
+    "cap": "O Banco tem ativo de R$ 20.000 mi. No ano 1 o <b>lucro antes da provisão (EBP) é R$ 520 mi</b> e a despesa de provisão para perdas de crédito (LLP, <i>loan loss provision</i>) é R$ 150 mi (0,75% do ativo), o que deixa o LAIR em R$ 370 mi. A provisão é a despesa mais discricionária do banco: mistura perda esperada com a escolha de quando reconhecê-la, e Beaver e Engel (1996) separam as duas partes."
+   },
+   {
+    "t": "Bancos do setor",
+    "d": "$LLP_i/A_i$",
+    "cap": "Para saber o que seria normal, observam-se <b>30 bancos do mesmo ano</b> (dados sintéticos, gerados com semente fixa). Cada um traz a LLP sobre o ativo, que vai de −0,01% a 1,08%, com média de 0,59%. Parte da diferença é risco (inadimplência, baixas, crescimento); o resto é escolha."
+   },
+   {
+    "t": "Regressão",
+    "d": "OLS nos 30 bancos",
+    "cap": "Regride-se a LLP/ativo nos três fatores que a justificam: variação dos créditos problemáticos (ΔNPL), baixas (NCO) e crescimento da carteira. Resultado: intercepto α = 0,064%, β₁ = 0,412, β₂ = 0,475 e β₃ = 0,0086, com R² = 0,96. Cada R$ 1 de baixa pede perto de R$ 0,47 de provisão. É uma versão simplificada, não a especificação exata dos artigos."
+   },
+   {
+    "t": "Provisão normal",
+    "d": "$NDLLP$ do Banco",
+    "cap": "Aplicam-se os coeficientes ao Banco no ano 1: ΔNPL/A = 0,30%, NCO/A = 0,90% e ΔCarteira/A = 5,00%. A <b>provisão não discricionária</b> (NDLLP) é 0,658% do ativo, ou <b>R$ 131,6 mi</b>: o que a inadimplência, as baixas e o crescimento do Banco justificam, pela regra do setor."
+   },
+   {
+    "t": "Resíduo (DLLP)",
+    "d": "$DLLP=LLP/A-NDLLP$",
+    "cap": "O que o setor não explica é discricionário (DLLP): 0,750% − 0,658% = <b>+0,092%</b> do ativo, ou <b>R$ +18,4 mi</b>. O Banco provisionou mais do que o normal. Entre os 30 pares, 29 ficam abaixo dele no resíduo; o desvio-padrão do resíduo dos pares é 0,051%."
+   },
+   {
+    "t": "Alisamento",
+    "d": "$DLLP=\\gamma_0+\\gamma_1\\dfrac{EBP}{A}$",
+    "cap": "O segundo estágio regride o resíduo no lucro antes da provisão: γ₁ = 0,071 (R² 0,41). Bancos com mais lucro provisionam a mais, e com menos lucro a menos: <b>alisamento de resultado</b> (<i>income smoothing</i>). Para o EBP/A de 2,60% do Banco, o modelo prevê DLLP de +0,081%; o observado foi +0,092%. Ahmed, Takeda e Thomas (1999) examinam gestão de resultado, de capital e sinalização nas provisões."
+   },
+   {
+    "t": "Leitura de supervisão",
+    "d": "$LAIR^{s/DLLP}$",
+    "cap": "No ano 2 o lucro cai (EBP R$ 240 mi) e a inadimplência sobe: o NDLLP vai a 239,4, mas o Banco provisiona só 210, DLLP de <b>−29,4 mi</b>. O LAIR reportado cai de 370 a 30 (−340); sem a parte discricionária, cairia de 388,4 a 0,6 (−387,8). A supervisão deve olhar a oscilação mascarada, não só o lucro: o alisamento esconde o ciclo do risco."
+   }
+  ],
+  "chart": {
+   "name": "DLLP × lucro (EBP)",
+   "note": "Os 30 bancos são <b>sintéticos</b>, gerados com semente fixa a partir de um modelo em que a provisão tem parte ligada ao risco e uma parte de alisamento (0,071 estimado), mais ruído; ilustram a mecânica, não retratam nenhum banco real. Cada ponto cinza é um banco (resíduo da regressão de 1º estágio contra o EBP/ativo); a reta é o 2º estágio (R² 0,41). Os pontos grandes são o Banco: ano 1 (+0,092%, lucro forte) e ano 2 (−0,147%, lucro fraco)."
+  },
+  "intuicao": "A provisão é o colchão que o banco monta quando está bem e usa quando está mal. Se ela sobe com o lucro, parte dela não vem do risco, e sim da vontade de suavizar o resultado."
+ },
+ {
+  "id": "sloan",
+  "name": "Sloan (accruals)",
+  "full": "A anomalia dos accruals: o lucro em caixa persiste mais que o lucro em accruals",
+  "fam": "Qualidade do lucro e accruals",
+  "diaTitle": "lucro = accrual + caixa → persistência → regressão → decis → projeção → cobertura",
+  "summary": "Parte do lucro vem do caixa, parte de accruals, e o accrual persiste menos. Na amostra sintética, a persistência é 0,52 para accruals e 0,85 para caixa. O Banco projeta o lucro da Tomadora separando as duas partes.",
+  "steps": [
+   {
+    "t": "Lucro = ACC + caixa",
+    "d": "a parte sem caixa",
+    "cap": "O Banco abre o lucro da Tomadora S.A. em duas partes. Do lucro líquido de R$ 112 mi, R$ 68 mi entraram em caixa (CFO) e R$ 44 mi são <b>accruals</b>, lucro reconhecido sem caixa. Sobre o ativo de R$ 1.000 mi, são 6,8% de caixa e 4,4% de accruals."
+   },
+   {
+    "t": "Persistência",
+    "d": "accrual reverte",
+    "cap": "A tese de Sloan: o lucro de um ano prevê o do seguinte, mas as duas partes persistem de modo diferente. O caixa tende a se repetir; o accrual, que depende de estimativas, tende a reverter. Se o coeficiente de ACC for menor que o de CFO, tratar o lucro como um bloco só erra a projeção."
+   },
+   {
+    "t": "Regressão OLS",
+    "d": "100 empresas (sim.)",
+    "cap": "Na amostra <b>sintética</b> de 100 empresas, a regressão do lucro do ano seguinte em ACC e CFO dá γa = 0,515 e γc = 0,851. Tratando o lucro como um bloco (modelo ingênuo), a persistência única é γe = 0,653, uma média das duas. O resultado segue o DGP que simulei, não o do artigo."
+   },
+   {
+    "t": "Decis de accruals",
+    "d": "erro por decil",
+    "cap": "Ordenando as 100 empresas por accruals, o modelo ingênuo erra de forma sistemática. Nos decis de accruals mais altos o lucro realizado fica abaixo da projeção (decil 10: −0,7 pp do ativo); nos mais baixos, acima (decil 1: 1,4 pp). É o análogo, em lucro, da anomalia que Sloan encontrou nos retornos."
+   },
+   {
+    "t": "Projeção da Tomadora",
+    "d": "dois modelos",
+    "cap": "Para a Tomadora (ACC = 4,4%, CFO = 6,8%, lucro = 11,2% do ativo), o modelo ingênuo projeta lucro de R$ 94,3 mi no ano seguinte. Separando as partes, a projeção cai para R$ 87,1 mi: 39% do lucro de hoje é accrual, e ele pesa menos na previsão. A diferença é R$ 7,2 mi."
+   },
+   {
+    "t": "Cobertura",
+    "d": "política ≥ 1,15×",
+    "cap": "A Tomadora deve R$ 80 mi por ano (principal e juros) e a política do Banco pede cobertura de 1,15× pelo lucro projetado, ou R$ 92 mi. A projeção ingênua dá 1,18× e passa; a separada dá 1,09× e falha. Limite, prazo ou garantia são revistos antes de contratar. Parcela e política são premissas do exemplo."
+   }
+  ],
+  "chart": {
+   "name": "Realizado × projeção",
+   "note": "Média por decil de accruals na amostra <b>sintética</b> de 100 empresas (semente fixa; lucro/ativo). O modelo ingênuo (γe = 0,653) supera os accruals altos e subestima os baixos; no decil 10, 12,5% realizado contra 13,2% projetado."
+  },
+  "intuicao": "Lucro em caixa já aconteceu; accrual é uma estimativa que o próximo ano pode corrigir. Quanto maior a fatia sem caixa, menos do lucro de hoje se repete amanhã."
+ },
+ {
+  "id": "dechow_dichev",
+  "name": "Dechow-Dichev",
+  "full": "Qualidade dos accruals: o resíduo entre capital de giro e fluxos de caixa de três anos",
+  "fam": "Qualidade do lucro e accruals",
+  "diaTitle": "ΔCG × caixa (t−1, t, t+1) → resíduo → desvio-padrão (AQ) → PD e perda esperada",
+  "summary": "Accruals de giro deviam virar caixa em t−1 ou t+1; quanto mais o resíduo da regressão oscila, pior a qualidade. A Tomadora tem AQ de 3,58% contra 2,20% dos pares: a PD sobe de 2,0% a 3,0%.",
+  "steps": [
+   {
+    "t": "Caixa e capital giro",
+    "d": "$\\Delta CG_t$ e $CFO_t$",
+    "cap": "A Tomadora S.A., com ativo de R$ 1.000 mi, pede <b>R$ 400 mi</b> ao Banco. O analista observa nove anos de fluxo de caixa operacional (CFO) e sete de <b>variação do capital de giro</b> (ΔCG: contas a receber + estoques − fornecedores). Accruals de giro são caixa adiado: o que se vende a prazo hoje deve virar caixa em t+1; o que foi pago ontem aparece em t−1."
+   },
+   {
+    "t": "Regressão em 3 anos",
+    "d": "$\\Delta CG_t\\sim CFO_{t-1},CFO_t,CFO_{t+1}$",
+    "cap": "Dechow e Dichev (2002) regridem ΔCG nos caixas de t−1, t e t+1. Nos 30 pares sintéticos (210 observações), os coeficientes são b₁ = 0,243, b₂ = −0,803 e b₃ = 0,278 (R² 0,37). Caixa de hoje reduz o giro; caixa de ontem e de amanhã o aumenta: é a conversão de accruals em caixa."
+   },
+   {
+    "t": "Resíduos",
+    "d": "$\\varepsilon_t=\\Delta CG_t/A-\\widehat{\\Delta CG_t}/A$",
+    "cap": "Aplicam-se os coeficientes à Tomadora, ano a ano (anos 2 a 8). Para o ano 2, a regressão prevê ΔCG de R$ −14,0 mi e o observado foi 20: resíduo de <b>+3,4 p.p.</b> do ativo. Os sete resíduos vão de −3,3 a +5,2 p.p.: os accruals da Tomadora não se convertem em caixa como o setor prevê."
+   },
+   {
+    "t": "AQ e pares",
+    "d": "$AQ=\\sigma(\\varepsilon)$",
+    "cap": "O desvio-padrão dos resíduos de cada empresa mede a <b>qualidade dos accruals</b> (AQ): quanto maior, pior. A Tomadora tem <b>AQ de 3,58%</b>; a mediana dos 30 pares é 2,20% (1,63×) e o P75, 2,91%. Ela está no percentil 87, acima de 26 dos 30 pares."
+   },
+   {
+    "t": "Leitura de crédito",
+    "d": "$PD\\uparrow$ se $AQ>P75$",
+    "cap": "Lucro com accruals de baixa qualidade é lucro menos previsível, e o credor paga por isso. Pela regra ilustrativa do Banco (não é do artigo), AQ acima do P75 multiplica a PD por 1,50: de <b>2,00% para 3,00%</b>. Com AQ entre a mediana e o P75 seria ×1,25; abaixo da mediana, a PD fica como está."
+   },
+   {
+    "t": "Preço do risco",
+    "d": "$EL=PD\\times LGD\\times EAD$",
+    "cap": "Com EAD de R$ 400 mi e LGD de 45%, a perda esperada anual passa de R$ 3,60 mi (0,90%) para <b>R$ 5,40 mi (1,35%)</b>. A diferença, R$ 1,80 mi ao ano, ou 45 pb, é o custo da má qualidade dos accruals: o Banco cobra spread maior, reduz o limite ou pede mais garantia."
+   }
+  ],
+  "chart": {
+   "name": "AQ dos pares × Tomadora",
+   "note": "Os 30 pares são <b>sintéticos</b>, gerados com semente fixa a partir de um modelo em que o giro responde ao caixa de três anos mais um ruído de desvio próprio de cada firma; ilustram a mecânica, não retratam nenhum setor real. Cada classe tem 0,5 p.p. de AQ (rótulo = limite inferior). O AQ da Tomadora (3,58%) usa os coeficientes estimados nesses pares: percentil 87, acima do P75 (2,91%)."
+  },
+  "intuicao": "Venda a prazo é caixa adiado: se vira caixa no ano seguinte, o accrual foi bem estimado. Resíduos grandes e instáveis mostram que a empresa erra ou manipula o que vai receber."
+ },
+ {
+  "id": "benford",
+  "name": "Benford",
+  "full": "Lei de Benford: o primeiro dígito dos lançamentos contra P(d) = log₁₀(1 + 1/d)",
+  "fam": "Manipulação, fraude e falência",
+  "diaTitle": "Lançamentos → 1º dígito observado × Benford → χ², MAD e z por dígito → alvos da auditoria",
+  "summary": "Em valores que cruzam várias ordens de grandeza, o dígito 1 abre 30,1% dos números. O livro de despesas do Banco tem 177 lançamentos começando com 4 (esperado 96,9): MAD de 0,0178, não conformidade.",
+  "steps": [
+   {
+    "t": "Livro e amostra",
+    "d": "$x_i,\\;i=1,\\dots,n$",
+    "cap": "A auditoria interna do Banco testa o livro de despesas de uma agência: <b>1.000 lançamentos</b> em 12 meses, de R$ 100 a R$ 99.999. Os valores cruzam três ordens de grandeza, condição para a lei valer. Os dados são sintéticos: 910 lançamentos genuínos mais 90 inseridos entre R$ 4.000 e 4.999, logo abaixo da alçada de R$ 5.000, como num fracionamento para escapar da aprovação."
+   },
+   {
+    "t": "Primeiro dígito",
+    "d": "$D_1(x)$ e $O_d$",
+    "cap": "Para cada valor extrai-se o primeiro dígito, e contam-se 1.000 ocorrências em O_d. O dígito 1 abre <b>268</b> lançamentos (26,8%) e o dígito 4, <b>177</b> (17,7%): o 4 aparece quase tanto quanto o 2, quando deveria ser menos da metade."
+   },
+   {
+    "t": "Lei de Benford",
+    "d": "$P(d)=\\log_{10}(1+1/d)$",
+    "cap": "Benford (1938) e Nigrini (1996) mostram que, em valores que crescem por multiplicação e cruzam ordens de grandeza, P(d) = log₁₀(1 + 1/d): 30,1% para o 1 e 4,6% para o 9. Com n = 1.000, esperam-se E₄ = <b>96,9</b> lançamentos com 4; há 177, um excesso de 80,1."
+   },
+   {
+    "t": "Qui-quadrado",
+    "d": "$\\chi^2=\\sum\\frac{(O_d-E_d)^2}{E_d}$",
+    "cap": "O qui-quadrado soma o desvio quadrático relativo de cada dígito: <b>χ² = 75,66</b> com 8 graus de liberdade, contra críticos de 15,51 (5%) e 20,09 (1%): a conformidade é rejeitada. O dígito 4 sozinho contribui com 66,2, 87% do total. Com n grande o teste rejeita até desvios pequenos, por isso há também o MAD."
+   },
+   {
+    "t": "MAD de Nigrini",
+    "d": "$MAD=\\frac19\\sum|\\hat p_d-P(d)|$",
+    "cap": "O MAD é a média dos nove desvios absolutos entre proporção observada e esperada e <b>não cresce com n</b>. Aqui MAD = <b>0,0178</b>. Nigrini (2012) classifica o primeiro dígito em conformidade próxima (até 0,006), aceitável (até 0,012), marginal (até 0,015) e <b>não conformidade</b> (acima de 0,015): o livro cai na última faixa."
+   },
+   {
+    "t": "z por dígito",
+    "d": "$z_d$ contra 1,96 e 2,58",
+    "cap": "O teste z localiza <b>quais dígitos</b> desviam: z = (|p̂ − P| − 1/2n) / √(P(1−P)/n). O dígito 4 tem <b>z = 8,51</b>, muito acima de 2,58 (1%). O dígito 1 (z = 2,24) passa de 1,96 só por diluição: o pico no 4 tira participação dos demais."
+   },
+   {
+    "t": "Alvos da auditoria",
+    "d": "$e_d=O_d-E_d$",
+    "cap": "O dígito 4 vira a fila de revisão: <b>115 lançamentos</b> de R$ 4.000 a 4.999, logo abaixo da alçada de R$ 5.000. No exemplo sintético sabemos que 90 foram inseridos: 78,3% da fila contra 9,0% do livro, uma concentração de 8,7×. Na vida real o auditor confere documento e contraparte: Benford indica onde olhar, não prova fraude."
+   }
+  ],
+  "chart": {
+   "name": "Observado × Benford",
+   "note": "Lançamentos <b>sintéticos</b> (PRNG, semente fixa): 910 log-uniformes de R$ 100 a 99.999, que seguem Benford, mais 90 entre R$ 4.000 e 4.999. Azul: observado; laranja: esperado, E_d = n·P(d). O pico no 4 (177 contra 96,9) é o desvio plantado."
+  },
+  "intuicao": "Números que crescem por multiplicação passam mais tempo começando com 1 do que com 9. Quem inventa valores espalha os dígitos por igual ou os agrupa sob um limite."
+ },
+ {
+  "id": "ohlson_o",
+  "name": "O-score de Ohlson",
+  "full": "Logit de falência com nove variáveis contábeis",
+  "fam": "Manipulação, fraude e falência",
+  "diaTitle": "balanço e DRE → 9 variáveis → soma ponderada O → logit P → faixa de rating → perda esperada",
+  "summary": "Nove razões do balanço entram num logit: O = −3,10 para a Tomadora S.A., o que dá P = 4,3%, faixa C do Banco e perda esperada de R$ 5,83 mi sobre R$ 300 mi.",
+  "steps": [
+   {
+    "t": "Balanço e DRE",
+    "d": "$A,\\ PT,\\ LL,\\ FFO$",
+    "cap": "A Tomadora S.A. pede <b>R$ 300 mi</b> ao Banco. Do balanço e da DRE saem o ativo (R$ 850 mi), o passivo (R$ 470 mi), o capital de giro (R$ 90 mi), os lucros de dois anos (R$ 22 mi e R$ 24 mi) e os fundos das operações (R$ 38 mi). O patrimônio líquido é positivo e não há perda nos dois últimos anos."
+   },
+   {
+    "t": "Nove variáveis",
+    "d": "$x_1\\ldots x_9$",
+    "cap": "Ohlson (1980) usa nove variáveis: tamanho, alavancagem, liquidez, rentabilidade, fluxo e duas sinalizações (patrimônio negativo e perda em dois anos). Na Tomadora: TLTA 0,553, WCTA 0,106, CLCA 0,700, NITA 0,026, FUTL 0,081 e CHIN −0,043; as duas sinalizações valem 0."
+   },
+   {
+    "t": "Soma ponderada",
+    "d": "$O=-1{,}32+\\sum_j\\beta_j x_j$",
+    "cap": "Cada variável é multiplicada pelo seu coeficiente (Modelo 1 de Ohlson). A alavancagem pesa +3,33 e o tamanho −4,83; as demais somam −0,29. Com o intercepto de −1,32: <b>O = −3,10</b>. A escala de SIZE (índice de preços de 600) é suposição ilustrativa."
+   },
+   {
+    "t": "Logit para PD",
+    "d": "$P=1/(1+e^{-O})$",
+    "cap": "A função logística converte O em probabilidade: P = 4,32%. É a probabilidade do modelo, estimada pelo autor numa amostra de firmas dos anos 1970; para a carteira do Banco ela serve como escore de ordenação, e a PD de fato deve ser calibrada com a inadimplência observada."
+   },
+   {
+    "t": "Faixa de rating",
+    "d": "$P\\to$ faixa A a E",
+    "cap": "O comitê do Banco mapeia P em cinco faixas (cortes ilustrativos: 1%, 3%, 8% e 20%). Com P = 4,32%, a Tomadora cai na faixa <b>C</b> (3% ≤ P < 8%): a ação é <i>covenants e spread maior</i>. Os cortes são regra do Banco, não do artigo."
+   },
+   {
+    "t": "Perda esperada",
+    "d": "$EL=P\\,LGD\\,EAD$",
+    "cap": "Com EAD de R$ 300 mi e LGD de 45% (suposta), a perda esperada é <b>R$ 5,83 mi ao ano</b>, ou 1,94% da exposição. É o spread mínimo de risco, em torno de 194 pb ao ano, que o Banco precisa cobrar antes de custos e capital."
+   },
+   {
+    "t": "Sensibilidade",
+    "d": "$PD(PT/A)$",
+    "cap": "Mantido o ativo, o passivo move o escore. Com passivo/ativo de 45%, P = 2,3% (faixa B); com 75%, P = 13,3% (faixa D). P cruza 8% em 65,8%: base para um covenant de passivo/ativo de 65%, ilustrativo."
+   }
+  ],
+  "chart": {
+   "name": "Curva logística",
+   "note": "Contas exatas: P = 1/(1 + e^(−O)). O ponto é a Tomadora: O = −3,10, P = 4,32%. Os coeficientes são os do Modelo 1 de Ohlson; a escala de SIZE (índice 600) é suposta."
+  },
+  "intuicao": "Endividamento alto, lucro baixo e pouco fluxo empurram o escore para cima; tamanho e geração de caixa o reduzem. A soma ponderada vira probabilidade pela curva logística."
+ },
+ {
+  "id": "beneish",
+  "name": "M-score de Beneish",
+  "full": "Detecção de manipulação do lucro: oito índices e um probit",
+  "fam": "Manipulação, fraude e falência",
+  "diaTitle": "demonstrações → 8 índices → M-score → o que pesa → limiar → comitê",
+  "summary": "O M-score resume oito índices das demonstrações em um escore probit. A Tomadora S.A. marca M = −1,29, acima do limiar de −1,78, puxada pelo salto das contas a receber (DSRI = 1,67): vira alerta no comitê de crédito.",
+  "steps": [
+   {
+    "t": "Demonstrações",
+    "d": "t−1 e t",
+    "cap": "A Tomadora S.A. pede crédito e o comitê olha duas demonstrações seguidas: t−1 e t. A receita cresceu 30% (R$ 1000 para 1300 mi), mas as contas a receber mais que dobraram (R$ 120 para 260 mi). Os números são <b>ilustrativos</b>."
+   },
+   {
+    "t": "Oito índices",
+    "d": "t contra t−1",
+    "cap": "Cada índice compara o ano t com o t−1. DSRI (contas a receber sobre vendas) = 1,667, GMI (margem bruta) = 1,143, AQI (qualidade dos ativos) = 1,184, SGI (crescimento) = 1,300, DEPI, SGAI, LVGI e TATA (accruals sobre o ativo) = 0,0352. Índice 1 é neutro, exceto TATA, em que o neutro é 0."
+   },
+   {
+    "t": "M-score",
+    "d": "constante + Σ βX",
+    "cap": "O M-score é um probit de oito variáveis, com uma constante e um coeficiente por índice. M = −4,84 + 0,920·DSRI + 0,528·GMI + 0,404·AQI + 0,892·SGI + 0,115·DEPI − 0,172·SGAI + 4,679·TATA − 0,327·LVGI. Para a Tomadora, a soma dá M = −1,29. Uma empresa neutra (índices 1, TATA 0) teria M = −2,48."
+   },
+   {
+    "t": "O que pesa",
+    "d": "contribuição ao M",
+    "cap": "Subtraindo a empresa neutra, 1,19 ponto de M vem dos desvios da Tomadora. O maior é o DSRI (0,613), seguido do SGI (0,268) e do TATA (0,165): contas a receber disparando, crescimento rápido e lucro sem caixa. O LVGI e o SGAI quase não contam. Os demais índices somam o resto."
+   },
+   {
+    "t": "Limiar e probit",
+    "d": "M > −1,78",
+    "cap": "O limiar de uso corrente é M > −1,78; a Tomadora passa dele por 0,49. O probit converte o escore em Φ(M) = 9,9%, contra 0,7% da empresa neutra e 3,8% no limiar. Φ(M) é um índice relativo à amostra do artigo, não a probabilidade real de manipulação. O corte ideal depende do custo relativo dos erros do Banco."
+   },
+   {
+    "t": "Comitê de crédito",
+    "d": "alerta e PD",
+    "cap": "Acima do limiar, o analista pede demonstrações auditadas e revê a operação. Como política do exemplo, a PD interna sobe de 2,0% para 3,0% (× 1,5). Com LGD de 45% e EAD de R$ 200 mi, a perda esperada passa de R$ 1,8 mi para R$ 2,7 mi. O M-score é triagem, não prova: o alerta abre a investigação."
+   }
+  ],
+  "chart": {
+   "name": "Índices da Tomadora",
+   "note": "Os sete índices em razão de t contra t−1 (1,0 = neutro), calculados exatamente sobre demonstrações <b>ilustrativas</b>; o TATA (0,0352) fica de fora da escala. O DSRI de 1,67 diz que a razão contas a receber/vendas subiu 67%."
+  },
+  "intuicao": "Quem infla o lucro deixa marcas: recebíveis crescem mais que as vendas, os accruals dominam o lucro, a margem aperta. O M-score junta as marcas em um único número."
+ },
+ {
+  "id": "piotroski",
+  "name": "F-score de Piotroski",
+  "full": "Nove sinais binários de rentabilidade, alavancagem e eficiência",
+  "fam": "Manipulação, fraude e falência",
+  "diaTitle": "demonstrações de dois anos → 9 sinais (rentabilidade, alavancagem, eficiência) → F → faixa → PD e perda esperada",
+  "summary": "Nove sinais de 0 ou 1 resumem se o balanço melhora. A Tomadora S.A. soma F = 3 de 9 e tem dívida de 5,0× o EBITDA: faixa frágil, PD de 2,5% para 5,0%.",
+  "steps": [
+   {
+    "t": "Dois balanços",
+    "d": "$LL,\\ CFO,\\ A,\\ LP,\\ AC/PC$",
+    "cap": "A Tomadora S.A. pede <b>R$ 300 mi</b> ao Banco. O analista junta as demonstrações de dois anos: ativo, receita, lucro bruto, lucro líquido, caixa operacional, dívida de longo prazo e liquidez corrente. A dívida total é R$ 390 mi para um EBITDA de R$ 78 mi, ou 5,0×. Todos os números são ilustrativos."
+   },
+   {
+    "t": "Rentabilidade",
+    "d": "$F_1\\ldots F_4$",
+    "cap": "Quatro sinais de rentabilidade. ROA e CFO positivos valem 1 cada (2,75% e R$ 18 mi). O ROA caiu de 3,16% para 2,75%: ΔROA vale 0. O lucro supera o caixa em 0,50 p.p. do ativo, o accrual é positivo e o sinal vale 0. Subtotal: 2 de 4."
+   },
+   {
+    "t": "Alavancagem",
+    "d": "$F_5\\ldots F_7$",
+    "cap": "Três sinais de estrutura financeira. A dívida de longo prazo subiu de 35,0% para 38,8% do ativo (vale 0) e a liquidez corrente caiu de 1,27 para 1,13 (vale 0). Sem emissão de capital no ano: vale 1. Subtotal: 1 de 3."
+   },
+   {
+    "t": "Eficiência",
+    "d": "$F_8,\\ F_9$",
+    "cap": "Dois sinais de eficiência. A margem bruta caiu de 26,4% para 25,0% e o giro do ativo, de 0,737 para 0,725: os dois valem 0. A receita subiu, mas o lucro bruto, não, e o ativo cresceu mais do que a receita."
+   },
+   {
+    "t": "F-score",
+    "d": "$F=\\sum_{j=1}^{9}F_j$",
+    "cap": "Somam-se os nove sinais: F = <b>3 de 9</b> (ROA, CFO e ausência de emissão). Pela regra do Banco, F de 0 a 3 é faixa frágil, 4 a 6 neutra e 7 a 9 sólida. Piotroski usa F alto e baixo nas pontas da distribuição; os cortes aqui são do Banco, não do artigo."
+   },
+   {
+    "t": "Carteira",
+    "d": "$F$ dos 150 tomadores",
+    "cap": "Na carteira sintética de 150 tomadores, 52 (35%) têm F ≤ 3, 67 ficam na faixa neutra e 31 na sólida. A Tomadora (F = 3) está acima de 28 tomadores e abaixo dos demais. O histograma serve para ver onde o F do tomador cai, não para estimar inadimplência."
+   },
+   {
+    "t": "Preço do risco",
+    "d": "$PD^{aj}=PD_0\\cdot m(F)$",
+    "cap": "A PD-base do Banco é 2,5%; na faixa frágil o multiplicador é 2,0: PD de <b>5,0%</b>. Com EAD de R$ 300 mi e LGD de 45%, a perda esperada vai de R$ 3,38 mi a <b>R$ 6,75 mi</b>. Com dívida de 5,0× o EBITDA, acima do covenant de 4,0×, o comitê põe a Tomadora em observação."
+   }
+  ],
+  "chart": {
+   "name": "F-score na carteira",
+   "note": "Carteira <b>sintética</b> de 150 tomadores (semente fixa); cada sinal passa com probabilidade de 20% a 85%. A Tomadora (F = 3) está em laranja."
+  },
+  "intuicao": "Em vez de prever um número, o F-score pergunta se o balanço melhorou ou piorou em cada frente. Poucos sinais positivos: o tomador piora em várias frentes."
+ },
+ {
+  "id": "ball_brown",
+  "name": "Ball & Brown",
+  "full": "O lucro importa? Retorno anormal por sinal da surpresa e resposta ao lucro (ERC)",
+  "fam": "Lucro, preço e valor",
+  "diaTitle": "surpresa de lucro (UE) → bancos-ano bons e maus → retorno anormal mensal → CAR → ERC → lucro × provisão → leitura para o Banco",
+  "summary": "Ações de 130 bancos com boa surpresa de lucro sobem e as de 110 com má surpresa caem, quase tudo antes do anúncio. Nos dados sintéticos, o ERC é 2,9; para o Banco (UE −0,70%), o retorno previsto é −2,4%.",
+  "steps": [
+   {
+    "t": "Surpresa de lucro",
+    "d": "$UE=\\Delta LPA/P$",
+    "cap": "O Banco esperava LPA de R$ 2,40 (o do ano anterior, passeio aleatório) e reportou <b>R$ 2,19</b>. A surpresa de R$ −0,21 sobre o preço de R$ 30 dá <b>UE = −0,70%</b>: má notícia. Dela, −0,30% vem do resultado pré-provisão e +0,40% é provisão acima do esperado (reduz o lucro)."
+   },
+   {
+    "t": "Boas e más notícias",
+    "d": "$UE>0\\ \\text{ou}\\ UE\\le0$",
+    "cap": "Ball e Brown (1968) separam as empresas pelo sinal da surpresa. Na amostra <b>sintética</b> de 240 bancos-ano, 130 têm boa notícia (UE médio +0,93%) e 110 têm má notícia (−0,82%). A provisão surpresa média é −0,22% nos bons e +0,18% nos maus."
+   },
+   {
+    "t": "Retorno anormal",
+    "d": "$AR=R-\\hat R$",
+    "cap": "O retorno anormal (AR) é o retorno da ação menos o que o mercado explicaria. Aqui o AR mensal, de 12 meses antes a 6 depois do anúncio, é <b>gerado</b> com 70% da resposta antes, 20% no mês 0 e 10% depois (parâmetros do gerador). No mês 0 a média é +0,59% nos bons e −0,51% nos maus."
+   },
+   {
+    "t": "CAR acumulado",
+    "d": "$CAR=\\sum AR$",
+    "cap": "Somando o AR mês a mês, os dois grupos se separam bem antes do anúncio: no mês 0 o CAR é +2,4% nos bons e −2,2% nos maus, e ao fim da janela, +3,0% e −2,5%. Como em Ball e Brown, o preço antecipa parte da notícia: o lucro confirma o que o mercado já sabia."
+   },
+   {
+    "t": "ERC",
+    "d": "$CAR=ERC\\cdot UE$",
+    "cap": "O coeficiente de resposta ao lucro (ERC) é a inclinação do CAR sobre a surpresa: <b>2,92</b> (R² 0,27), ou seja, cada 1 p.p. de surpresa move o CAR em 2,92 p.p. Dos 2,92, 68% já aparece antes do anúncio (parâmetro do gerador: 70%). Na literatura o ERC varia com persistência, risco e crescimento (Collins e Kothari, 1989)."
+   },
+   {
+    "t": "Lucro e provisão",
+    "d": "$CAR=b_1c+b_2p$",
+    "cap": "Num banco, a surpresa de lucro tem duas partes. Separando-as, a resposta à surpresa pré-provisão é b₁ = +2,54 e a da provisão acima do esperado é <b>b₂ = −4,08</b>: a provisão pesa 1,6× por ponto de preço. O R² sobe de 0,27 para 0,29. É o gerador que dá pesos distintos; a estimativa os recupera."
+   },
+   {
+    "t": "Leitura p/ o Banco",
+    "d": "$\\widehat{CAR}=b_1c+b_2p$",
+    "cap": "Para o Banco, a previsão é CAR de <b>−2,39%</b>: −0,76% da pré-provisão e −1,63% da provisão, ou R$ 287 mi de valor de mercado. Cerca de 68% ocorre antes do balanço. Para o analista de crédito, a queda do preço e a provisão surpresa são sinais de risco que chegam antes das demonstrações."
+   }
+  ],
+  "chart": {
+   "name": "CAR por grupo",
+   "note": "CAR médio por grupo. Dados <b>sintéticos</b>: o AR mensal é gerado com 70% da resposta antes do anúncio, 20% no mês 0 e 10% depois; ilustra o padrão de Ball e Brown, não o reproduz."
+  },
+  "intuicao": "O preço se move com a notícia do lucro, mas boa parte já foi antecipada; o balanço confirma. Em bancos, a provisão surpresa é lida como sinal de risco de crédito."
+ },
+ {
+  "id": "ohlson_ri",
+  "name": "Ohlson (lucro residual)",
+  "full": "Valor do banco = patrimônio + valor presente do lucro acima do custo de capital",
+  "fam": "Lucro, preço e valor",
+  "diaTitle": "superávit limpo → lucro anormal → persistência ω → valor presente → V → stress",
+  "summary": "O valor de um banco é o patrimônio mais o valor presente do lucro acima do custo do capital próprio, que se esvai com persistência ω. Com ROE de 16% e custo de 12%, o Banco vale R$ 11,46 bi.",
+  "steps": [
+   {
+    "t": "Superávit limpo",
+    "d": "PL final",
+    "cap": "O modelo parte da contabilidade: o patrimônio de fechamento do Banco é o de abertura mais o lucro menos os dividendos (<i>clean surplus</i>). Com PL de R$ 10,0 bi, lucro de R$ 1,6 bi (ROE de 16%) e dividendos de R$ 0,6 bi, o PL vai a R$ 11,0 bi. Números ilustrativos, não de um banco real."
+   },
+   {
+    "t": "Lucro anormal",
+    "d": "lucro − Ke × PL",
+    "cap": "O capital próprio não é de graça: o acionista exige 12% ao ano. O <b>lucro anormal</b> é o lucro menos esse custo sobre o PL de abertura: 1,6 − 12% × 10,0 = R$ 0,40 bi. Banco que ganha só o custo de capital vale o próprio PL; o valor extra vem do excesso de ROE sobre Ke."
+   },
+   {
+    "t": "Persistência ω",
+    "d": "o excesso se esvai",
+    "cap": "Ohlson supõe que o lucro anormal segue uma dinâmica linear: cada ano retém a fração ω do anterior, mais um choque. Com ω = 0,60, o excesso de R$ 0,40 bi cai a R$ 0,24 bi, R$ 0,144 bi... A concorrência e a regulação corroem o ROE acima de Ke; é isso que o ω resume."
+   },
+   {
+    "t": "Valor presente",
+    "d": "Σ descontada",
+    "cap": "Descontando cada lucro anormal a 12%, o ano 1 vale R$ 0,214 bi e a soma dos cinco primeiros anos, R$ 0,441 bi; o resto (6 em diante) soma R$ 0,020 bi. O total, R$ 0,462 bi, é o que o Banco vale <b>além</b> do patrimônio. A soma infinita tem forma fechada porque a dinâmica é geométrica."
+   },
+   {
+    "t": "Valor do banco",
+    "d": "V = PL + α₁·xᵃ",
+    "cap": "A fórmula fechada é V = PL + α₁ · x^a, com α₁ = ω / (1 + r − ω) = 1,154. O Banco vale 11,0 + 1,154 × 0,40 = R$ 11,46 bi (P/PL = 1,04×). Se o mercado paga R$ 12,0 bi, o ω implícito é 0,80: ele aposta que o excesso de ROE dura mais que o 0,60 do exemplo."
+   },
+   {
+    "t": "Stress de provisões",
+    "d": "ROE 16% → 13%",
+    "cap": "Se o custo de crédito sobe e o ROE cai de 16% para 13%, o lucro vai a R$ 1,3 bi, o lucro anormal a R$ 0,10 bi e o PL a R$ 10,7 bi. O valor cai de R$ 11,46 para R$ 10,82 bi (−5,6%), mantidos Ke e ω. A provisão corrói o PL e o lucro anormal ao mesmo tempo."
+   }
+  ],
+  "chart": {
+   "name": "Lucro anormal projetado",
+   "note": "Contas exatas das fórmulas sobre o exemplo (R$ bi): x^a(t+k) = ω^k · x^a₀, com ω = 0,60. Base: x^a₀ = 0,40; stress (ROE 13%): 0,10. Premissas ilustrativas, não de um banco real."
+  },
+  "intuicao": "O acionista deve ao banco o custo do seu capital. Só o lucro que passa dessa conta cria valor, e a concorrência o apaga com o tempo; ω diz com que rapidez."
+ },
+ {
+  "id": "basu",
+  "name": "Basu (conservadorismo)",
+  "full": "Conservadorismo contábil: más notícias entram no lucro mais rápido que as boas",
+  "fam": "Lucro, preço e valor",
+  "diaTitle": "retorno → dummy de má notícia → regressão → boas × más → covenant",
+  "summary": "O lucro reage mais ao retorno negativo que ao positivo. Na amostra sintética, a inclinação para más notícias é 6,1× a das boas. Para o Banco, isso faz o covenant da Tomadora disparar no ano da má notícia.",
+  "steps": [
+   {
+    "t": "Retorno e lucro",
+    "d": "notícia do mercado",
+    "cap": "O Banco examina a Tomadora S.A. e usa o retorno das ações em 12 meses (R) como medida da <b>notícia econômica</b> do período. Cada ponto do gráfico é uma empresa-ano de uma amostra <b>sintética</b> de 60: no eixo vertical, o lucro dividido pelo preço do início do ano (X/P)."
+   },
+   {
+    "t": "Dummy má notícia",
+    "d": "DR = 1 se R < 0",
+    "cap": "Retorno negativo é má notícia: DR = 1 em 25 empresas-ano; as outras 35 têm DR = 0. A regressão ganha o termo DR·R, que deixa a inclinação do lucro sobre o retorno mudar de 0,052 para outro valor quando a notícia é ruim. É esse termo que mede o conservadorismo."
+   },
+   {
+    "t": "Regressão OLS",
+    "d": "4 coeficientes",
+    "cap": "Estima-se por mínimos quadrados X/P = α₀ + α₁·DR + β₀·R + β₁·DR·R. Na amostra sintética: α₀ = 0,059, α₁ = 0,011, β₀ = 0,052 e β₁ = 0,267. As duas retas do gráfico saem desses coeficientes; o R² é maior com más notícias (71%) que com boas (7%)."
+   },
+   {
+    "t": "Boas × más",
+    "d": "β₀ contra β₀ + β₁",
+    "cap": "A inclinação para boas notícias é β₀ = 0,052; para más, β₀ + β₁ = 0,320, 6,1 vezes maior. O lucro absorve a má notícia quase de imediato e a boa só aos poucos: é o conservadorismo condicional, a assimetria de tempestividade que dá nome ao artigo. A razão aqui vem do DGP que simulei."
+   },
+   {
+    "t": "Tomadora S.A.",
+    "d": "R = −30%",
+    "cap": "A Tomadora vale R$ 800 mi e perde 30% no ano. Pela reta das más notícias, X/P = −2,59%, ou lucro líquido de R$ −20,7 mi. Uma tomadora que reconhecesse más notícias na velocidade das boas (só β₀) mostraria R$ 34,5 mi. Sem notícia, o lucro seria R$ 47,1 mi; com +30%, R$ 59,7 mi."
+   },
+   {
+    "t": "Covenant dispara",
+    "d": "NI mínimo R$ 15 mi",
+    "cap": "O contrato exige lucro líquido de ao menos R$ 15 mi. Com o lucro conservador (R$ −20,7 mi) o covenant dispara <b>no ano da má notícia</b>; sem conservadorismo o lucro (R$ 34,5 mi) esconderia o problema. Para o Banco, conservadorismo é sinal antecipado: ele renegocia limite e garantias antes de a perda virar inadimplência."
+   }
+  ],
+  "chart": {
+   "name": "Lucro/preço × retorno",
+   "note": "Pontos <b>sintéticos</b> (semente fixa; X/P = 6% + 5%·R + 22%·DR·R + ruído), não a amostra do artigo. As retas são o OLS dessa amostra: inclinação 0,052 (R ≥ 0) e 0,320 (R < 0)."
+  },
+  "intuicao": "O contador espera confirmar o ganho e reconhece a perda assim que ela é provável. O lucro cai depressa e sobe devagar, e quem empresta enxerga o problema mais cedo."
+ },
+ {
+  "id": "value_relevance",
+  "name": "Value relevance",
+  "full": "Preço = a + b·LPA + c·VPA: quanto do preço o lucro e o patrimônio explicam",
+  "fam": "Lucro, preço e valor",
+  "diaTitle": "preço, LPA, VPA e provisão → regressões separadas e conjunta → R² incremental → preço ajustado do Banco → custo da provisão",
+  "summary": "Em 80 bancos sintéticos, lucro e patrimônio juntos explicam 87% do preço (R² 0,87); a provisão por ação acrescenta 2,0 p.p. Para o Banco, a provisão de 0,55 por ação reduz o preço ajustado em 11,6%.",
+  "steps": [
+   {
+    "t": "Preço, lucro, PL",
+    "d": "$P,\\ LPA,\\ VPA,\\ prov.$",
+    "cap": "Para 80 bancos sintéticos, o analista tem o preço, o lucro por ação (LPA), o patrimônio por ação (VPA) e a provisão por ação. A média de preço é R$ 18,17, e LPA e VPA caminham juntos (r = 0,68). O Banco tem LPA de R$ 2,19, VPA de R$ 18,50, provisão de R$ 0,55 e preço de R$ 19,50."
+   },
+   {
+    "t": "Cada um sozinho",
+    "d": "$R^2_E,\\ R^2_B$",
+    "cap": "Collins, Maydew e Weiss (1997) comparam o R² do preço contra o lucro e contra o patrimônio. Nos bancos sintéticos, só o lucro explica <b>81%</b> do preço (R² 0,81) e só o patrimônio, 63% (R² 0,63). As duas explicações se sobrepõem, porque os bancos mais lucrativos também têm mais patrimônio."
+   },
+   {
+    "t": "Os dois juntos",
+    "d": "$P=a+b\\,LPA+c\\,VPA$",
+    "cap": "Com as duas variáveis, o preço ajustado é −0,13 + 5,50·LPA + 0,50·VPA e o R² sobe para <b>0,87</b>. O gráfico põe o preço observado contra o ajustado: quanto mais perto da diagonal, melhor o ajuste. O gerador usa pesos 5,5 e 0,55 (e −10 para a provisão); a estimativa os recupera com ruído."
+   },
+   {
+    "t": "R² incremental",
+    "d": "$R^2_{EB}-R^2_B$",
+    "cap": "Decompõe-se o R² de 0,87: o lucro acrescenta <b>24,4%</b> além do patrimônio, o patrimônio acrescenta 5,8% além do lucro e 57,0% é comum aos dois. Sobram 12,8% sem explicação. Collins, Maydew e Weiss usam essa decomposição ao longo de quarenta anos; aqui é só uma amostra sintética."
+   },
+   {
+    "t": "Provisão por ação",
+    "d": "$+\\,d\\cdot provisão$",
+    "cap": "Num banco, a provisão é o custo do risco de crédito já descontado do lucro. Acrescentá-la à regressão dá d = <b>−9,86</b> por R$ de provisão por ação e eleva o R² de 0,872 para 0,892 (+2,0 p.p.). Aqui o −10 vem do gerador; em dados reais o sinal e o tamanho de d precisam ser estimados."
+   },
+   {
+    "t": "Preço do Banco",
+    "d": "$\\hat P$ do Banco",
+    "cap": "Aplicados ao Banco, os coeficientes dão um preço ajustado de <b>R$ 18,85</b>: 11,69 do lucro, 12,29 do patrimônio, −5,42 da provisão e 0,29 do intercepto. O mercado paga R$ 19,50, +0,65 em relação ao ajustado; a diferença é o que o modelo não explica, e não um erro de apreçamento a explorar."
+   },
+   {
+    "t": "Leitura de risco",
+    "d": "$\\Delta P=d\\cdot\\Delta prov.$",
+    "cap": "A provisão do Banco subiu de R$ 0,30 para R$ 0,55 por ação. Pela regressão, isso reduz o preço ajustado em <b>R$ 2,47</b> (11,6%), cerca de R$ 986 mi de valor de mercado. Para o crédito, o preço e o P/VPA de 1,05 são o termômetro: o mercado lê a provisão como sinal de risco."
+   }
+  ],
+  "chart": {
+   "name": "R² por modelo",
+   "note": "R² do preço por modelo nos 80 bancos <b>sintéticos</b> (semente fixa). O gerador define os pesos: ilustra a mecânica, não retrata mercado."
+  },
+  "intuicao": "O preço reflete o que a empresa ganha (lucro) e o que acumulou (patrimônio). Em bancos, a provisão, custo do risco de crédito, também entra no preço."
+ }
+]

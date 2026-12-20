@@ -1,0 +1,490 @@
+[
+ {
+  "id": "fti",
+  "title": "Feature/Training/Inference: a arquitetura FTI",
+  "kicker": "MLOps · arquitetura",
+  "fam": "mlops",
+  "src_pos": 0,
+  "file": "01_mlops_fti.js"
+ },
+ {
+  "id": "orchestration",
+  "title": "Orquestração de pipelines (ZenML)",
+  "kicker": "MLOps · orquestração",
+  "fam": "mlops",
+  "src_pos": 9,
+  "file": "02_mlops_orchestration.js"
+ },
+ {
+  "id": "registry_gate",
+  "title": "Model Registry e gates de promoção",
+  "kicker": "MLOps · governança",
+  "fam": "mlops",
+  "src_pos": 19,
+  "file": "03_mlops_registry_gate.js"
+ },
+ {
+  "id": "tracking",
+  "title": "Experiment tracking",
+  "kicker": "MLOps · experimentos",
+  "fam": "mlops",
+  "src_pos": 20,
+  "file": "04_mlops_tracking.js"
+ },
+ {
+  "id": "inference_pipeline",
+  "title": "Inference pipeline: previsões em produção",
+  "kicker": "MLOps · inferência",
+  "fam": "mlops",
+  "src_pos": 35,
+  "file": "05_mlops_inference_pipeline.js"
+ },
+ {
+  "id": "feature_store",
+  "title": "Feature Store: memória versionada do sistema",
+  "kicker": "Dados · serving",
+  "fam": "dados",
+  "src_pos": 1,
+  "file": "06_dados_feature_store.js"
+ },
+ {
+  "id": "ingest",
+  "title": "Ingestão: fontes, crawlers e o padrão dispatcher",
+  "kicker": "Dados · coleta",
+  "fam": "dados",
+  "src_pos": 2,
+  "file": "07_dados_ingest.js"
+ },
+ {
+  "id": "doc_store",
+  "title": "Data warehouse NoSQL e camada ODM",
+  "kicker": "Dados · armazenamento",
+  "fam": "dados",
+  "src_pos": 3,
+  "file": "08_dados_doc_store.js"
+ },
+ {
+  "id": "cdc",
+  "title": "Change Data Capture: processar só o que mudou",
+  "kicker": "Dados · sincronização",
+  "fam": "dados",
+  "src_pos": 4,
+  "file": "09_dados_cdc.js"
+ },
+ {
+  "id": "cleaning",
+  "title": "Limpeza, deduplicação e filtros de qualidade",
+  "kicker": "Dados · qualidade",
+  "fam": "dados",
+  "src_pos": 5,
+  "file": "10_dados_cleaning.js"
+ },
+ {
+  "id": "chunking",
+  "title": "Chunking: dividir para recuperar",
+  "kicker": "RAG · ingestão",
+  "fam": "rag",
+  "src_pos": 6,
+  "file": "11_rag_chunking.js"
+ },
+ {
+  "id": "embeddings",
+  "title": "Embeddings: significado como geometria",
+  "kicker": "RAG · representação",
+  "fam": "rag",
+  "src_pos": 7,
+  "file": "12_rag_embeddings.js"
+ },
+ {
+  "id": "vector_db",
+  "title": "Vector DB e busca aproximada (ANN / HNSW)",
+  "kicker": "RAG · indexação",
+  "fam": "rag",
+  "src_pos": 8,
+  "file": "13_rag_vector_db.js"
+ },
+ {
+  "id": "query_rewrite",
+  "title": "Pré-retrieval: query expansion e self-querying",
+  "kicker": "RAG · consulta",
+  "fam": "rag",
+  "src_pos": 30,
+  "file": "14_rag_query_rewrite.js"
+ },
+ {
+  "id": "retrieval",
+  "title": "Retrieval: busca densa, esparsa e híbrida",
+  "kicker": "RAG · recuperação",
+  "fam": "rag",
+  "src_pos": 31,
+  "file": "15_rag_retrieval.js"
+ },
+ {
+  "id": "rerank",
+  "title": "Reranking com cross-encoders",
+  "kicker": "RAG · pós-retrieval",
+  "fam": "rag",
+  "src_pos": 32,
+  "file": "16_rag_rerank.js"
+ },
+ {
+  "id": "context_eng",
+  "title": "Context engineering: montar o prompt",
+  "kicker": "RAG · contexto",
+  "fam": "rag",
+  "src_pos": 33,
+  "file": "17_rag_context_eng.js"
+ },
+ {
+  "id": "grounded_answer",
+  "title": "Resposta fundamentada e citações",
+  "kicker": "RAG · saída",
+  "fam": "rag",
+  "src_pos": 34,
+  "file": "18_rag_grounded_answer.js"
+ },
+ {
+  "id": "instruct_data",
+  "title": "Datasets de instrução e dados sintéticos",
+  "kicker": "Fine-tuning · dados",
+  "fam": "ft",
+  "src_pos": 10,
+  "file": "19_ft_instruct_data.js"
+ },
+ {
+  "id": "chat_template",
+  "title": "Chat templates e mascaramento de perda",
+  "kicker": "Fine-tuning · formato",
+  "fam": "ft",
+  "src_pos": 11,
+  "file": "20_ft_chat_template.js"
+ },
+ {
+  "id": "lora",
+  "title": "LoRA e QLoRA: fine-tuning eficiente em parâmetros",
+  "kicker": "Fine-tuning · PEFT",
+  "fam": "ft",
+  "src_pos": 12,
+  "file": "21_ft_lora.js"
+ },
+ {
+  "id": "training",
+  "title": "Treinamento supervisionado: perda, otimização e agendamento",
+  "kicker": "Fine-tuning · treino",
+  "fam": "ft",
+  "src_pos": 13,
+  "file": "22_ft_training.js"
+ },
+ {
+  "id": "preference",
+  "title": "Dados de preferência: chosen × rejected",
+  "kicker": "Alinhamento · dados",
+  "fam": "ft",
+  "src_pos": 14,
+  "file": "23_ft_preference.js"
+ },
+ {
+  "id": "dpo",
+  "title": "Direct Preference Optimization (DPO)",
+  "kicker": "Alinhamento · treino",
+  "fam": "ft",
+  "src_pos": 15,
+  "file": "24_ft_dpo.js"
+ },
+ {
+  "id": "llm_core",
+  "title": "Geração autoregressiva e decodificação",
+  "kicker": "LLM · geração",
+  "fam": "llm",
+  "src_pos": 16,
+  "file": "25_llm_llm_core.js"
+ },
+ {
+  "id": "benchmarks",
+  "title": "Avaliação de LLMs: benchmarks, juízes e estatística",
+  "kicker": "Avaliação · modelo",
+  "fam": "llm",
+  "src_pos": 17,
+  "file": "26_llm_benchmarks.js"
+ },
+ {
+  "id": "rag_eval",
+  "title": "Avaliação de RAG: recuperação × geração",
+  "kicker": "Avaliação · RAG",
+  "fam": "llm",
+  "src_pos": 18,
+  "file": "27_llm_rag_eval.js"
+ },
+ {
+  "id": "batching",
+  "title": "Continuous batching",
+  "kicker": "Inferência · throughput",
+  "fam": "inf",
+  "src_pos": 21,
+  "file": "28_inf_batching.js"
+ },
+ {
+  "id": "kv_cache",
+  "title": "KV cache: memória da atenção",
+  "kicker": "Inferência · memória",
+  "fam": "inf",
+  "src_pos": 22,
+  "file": "29_inf_kv_cache.js"
+ },
+ {
+  "id": "spec_decoding",
+  "title": "Speculative decoding",
+  "kicker": "Inferência · latência",
+  "fam": "inf",
+  "src_pos": 23,
+  "file": "30_inf_spec_decoding.js"
+ },
+ {
+  "id": "attention",
+  "title": "Atenção otimizada (FlashAttention)",
+  "kicker": "Inferência · kernels",
+  "fam": "inf",
+  "src_pos": 24,
+  "file": "31_inf_attention.js"
+ },
+ {
+  "id": "parallelism",
+  "title": "Paralelismo: dados, tensor e pipeline",
+  "kicker": "Inferência · escala",
+  "fam": "inf",
+  "src_pos": 25,
+  "file": "32_inf_parallelism.js"
+ },
+ {
+  "id": "quantization",
+  "title": "Quantização de modelos",
+  "kicker": "Inferência · compressão",
+  "fam": "inf",
+  "src_pos": 26,
+  "file": "33_inf_quantization.js"
+ },
+ {
+  "id": "serving_engine",
+  "title": "Engines de inferência e métricas de latência",
+  "kicker": "Inferência · serving",
+  "fam": "inf",
+  "src_pos": 27,
+  "file": "34_inf_serving_engine.js"
+ },
+ {
+  "id": "api_serving",
+  "title": "Camada de API e modos de inferência",
+  "kicker": "Serving · microserviços",
+  "fam": "inf",
+  "src_pos": 28,
+  "file": "35_inf_api_serving.js"
+ },
+ {
+  "id": "autoscaling",
+  "title": "Autoscaling de endpoints",
+  "kicker": "Serving · elasticidade",
+  "fam": "inf",
+  "src_pos": 29,
+  "file": "36_inf_autoscaling.js"
+ },
+ {
+  "id": "cicd",
+  "title": "CI/CD para sistemas de LLM",
+  "kicker": "LLMOps · entrega",
+  "fam": "ops",
+  "src_pos": 36,
+  "file": "37_ops_cicd.js"
+ },
+ {
+  "id": "ct_drift",
+  "title": "Continuous Training e o ciclo de melhoria",
+  "kicker": "LLMOps · CT",
+  "fam": "ops",
+  "src_pos": 37,
+  "file": "38_ops_ct_drift.js"
+ },
+ {
+  "id": "monitoring",
+  "title": "Monitoramento de prompts, qualidade e sistema",
+  "kicker": "LLMOps · observabilidade",
+  "fam": "ops",
+  "src_pos": 38,
+  "file": "39_ops_monitoring.js"
+ },
+ {
+  "id": "agent_turn",
+  "title": "O turno do agente: raciocinar, decidir, agir",
+  "kicker": "Agentes · runtime",
+  "fam": "agent",
+  "src_pos": 39,
+  "file": "40_agent_agent_turn.js"
+ },
+ {
+  "id": "run_state",
+  "title": "Estado da execução e sessão",
+  "kicker": "Agentes · estado",
+  "fam": "agent",
+  "src_pos": 40,
+  "file": "41_agent_run_state.js"
+ },
+ {
+  "id": "routing",
+  "title": "Roteamento: modelo, workflow ou agente certo",
+  "kicker": "Agentes · roteamento",
+  "fam": "agent",
+  "src_pos": 41,
+  "file": "42_agent_routing.js"
+ },
+ {
+  "id": "classification",
+  "title": "Classificadores, confiança e calibração",
+  "kicker": "Agentes · decisão",
+  "fam": "agent",
+  "src_pos": 42,
+  "file": "43_agent_classification.js"
+ },
+ {
+  "id": "budget",
+  "title": "Orçamentos: turnos, tokens, tempo e custo",
+  "kicker": "Agentes · governança",
+  "fam": "agent",
+  "src_pos": 43,
+  "file": "44_agent_budget.js"
+ },
+ {
+  "id": "resilience",
+  "title": "Resiliência: retries, timeouts e circuit breakers",
+  "kicker": "Agentes · confiabilidade",
+  "fam": "agent",
+  "src_pos": 44,
+  "file": "45_agent_resilience.js"
+ },
+ {
+  "id": "hitl",
+  "title": "Human-in-the-loop e aprovações",
+  "kicker": "Agentes · controle",
+  "fam": "agent",
+  "src_pos": 45,
+  "file": "46_agent_hitl.js"
+ },
+ {
+  "id": "policy",
+  "title": "Policy plane: regras, permissões e guardrails",
+  "kicker": "Agentes · segurança",
+  "fam": "agent",
+  "src_pos": 46,
+  "file": "47_agent_policy.js"
+ },
+ {
+  "id": "injection",
+  "title": "Prompt injection e dados sensíveis",
+  "kicker": "Agentes · ameaças",
+  "fam": "agent",
+  "src_pos": 47,
+  "file": "48_agent_injection.js"
+ },
+ {
+  "id": "schema",
+  "title": "Contratos e validação de saída",
+  "kicker": "Agentes · contratos",
+  "fam": "agent",
+  "src_pos": 48,
+  "file": "49_agent_schema.js"
+ },
+ {
+  "id": "skills",
+  "title": "Skills: conhecimento procedural sob demanda",
+  "kicker": "Agentes · skills",
+  "fam": "agent",
+  "src_pos": 49,
+  "file": "50_agent_skills.js"
+ },
+ {
+  "id": "memory",
+  "title": "Memória de agentes",
+  "kicker": "Agentes · memória",
+  "fam": "agent",
+  "src_pos": 50,
+  "file": "51_agent_memory.js"
+ },
+ {
+  "id": "hooks",
+  "title": "Hooks: interceptadores do ciclo de vida",
+  "kicker": "Agentes · extensibilidade",
+  "fam": "agent",
+  "src_pos": 51,
+  "file": "52_agent_hooks.js"
+ },
+ {
+  "id": "tools",
+  "title": "Ferramentas e function calling",
+  "kicker": "Agentes · ferramentas",
+  "fam": "agent",
+  "src_pos": 52,
+  "file": "53_agent_tools.js"
+ },
+ {
+  "id": "mcp",
+  "title": "Model Context Protocol (MCP)",
+  "kicker": "Agentes · protocolo",
+  "fam": "agent",
+  "src_pos": 53,
+  "file": "54_agent_mcp.js"
+ },
+ {
+  "id": "multiagent",
+  "title": "Multiagente: supervisor, handoffs e especialistas",
+  "kicker": "Agentes · orquestração",
+  "fam": "agent",
+  "src_pos": 54,
+  "file": "55_agent_multiagent.js"
+ },
+ {
+  "id": "verification",
+  "title": "Verificação, crítica e resolução de conflitos",
+  "kicker": "Agentes · qualidade",
+  "fam": "agent",
+  "src_pos": 55,
+  "file": "56_agent_verification.js"
+ },
+ {
+  "id": "planning",
+  "title": "Planejamento e decomposição em DAG",
+  "kicker": "Agentes · planejamento",
+  "fam": "agent",
+  "src_pos": 56,
+  "file": "57_agent_planning.js"
+ },
+ {
+  "id": "observation",
+  "title": "Observações: normalizar o que volta das ferramentas",
+  "kicker": "Agentes · observação",
+  "fam": "agent",
+  "src_pos": 57,
+  "file": "58_agent_observation.js"
+ },
+ {
+  "id": "loop_control",
+  "title": "Controle do loop: avaliar progresso e decidir parar",
+  "kicker": "Agentes · loop",
+  "fam": "agent",
+  "src_pos": 58,
+  "file": "59_agent_loop_control.js"
+ },
+ {
+  "id": "tracing",
+  "title": "Tracing distribuído de agentes",
+  "kicker": "Agentes · observabilidade",
+  "fam": "agent",
+  "src_pos": 59,
+  "file": "60_agent_tracing.js"
+ },
+ {
+  "id": "final_output",
+  "title": "Saída final: composição, ações e entrega",
+  "kicker": "Agentes · saída",
+  "fam": "agent",
+  "src_pos": 60,
+  "file": "61_agent_final_output.js"
+ }
+]

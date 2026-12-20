@@ -1,0 +1,34 @@
+{
+  "name": "Inference I",
+  "full": "Maximum likelihood: score, Fisher information and Newton–Raphson",
+  "diaTitle": "likelihood, score, Newton–Raphson, Fisher information and asymptotic normality",
+  "summary": "With 32 defaults in 1,000 loans, maximum likelihood puts PD at 3.20%. Newton–Raphson finds the peak in 4 steps and Fisher information gives the standard error: 0.56 percentage point.",
+  "summary_pt": "Com 32 defaults em 1.000 contratos, a MV estima a PD em 3,20%. Newton–Raphson acha o máximo em 4 passos e a informação de Fisher dá o erro-padrão: 0,56 p.p.",
+  "steps": [
+    {"t": "Likelihood", "d": "$L(p)=p^{d}(1-p)^{n-d}$",
+     "cap": "Of 1,000 loans, 32 defaulted (Bernoulli). The <b>likelihood</b> L(p) measures how plausible each PD is, and the natural guess is d/n = 3.20%.",
+     "pt": "De 1.000 contratos, 32 entraram em default (Bernoulli). A verossimilhança L(p) mede quão plausível é cada PD; o palpite natural é d/n = 3,20%."},
+    {"t": "Log-likelihood", "d": "$\\ell(\\theta)$, $\\theta=\\text{logit}(p)$",
+     "cap": "In θ = logit(p) the log-likelihood is concave, peaking at <b>θ̂ = −3.41</b> (ℓ = −141.63). Near the top it is a parabola with curvature I = 30.98, the information.",
+     "pt": "Em θ = logit(p) a log-verossimilhança é côncava, com máximo em θ̂ = −3,41 (ℓ = −141,63). Perto do pico é uma parábola de curvatura I = 30,98."},
+    {"t": "Score", "d": "$U(\\theta)=d-n\\sigma(\\theta)$",
+     "cap": "The <b>score</b> U(θ) = d − n·σ(θ) is the slope of ℓ. At θ₀ = −2.20 (PD 10%) it is −68.0: the likelihood falls, so the peak is to the left. The estimator is the root of U = 0.",
+     "pt": "O escore U(θ) = d − n·σ(θ) é a inclinação de ℓ. Em θ₀ = −2,20 (PD 10%) vale −68,0: o máximo está à esquerda. O estimador é a raiz de U = 0."},
+    {"t": "Newton–Raphson", "d": "$\\theta_{k+1}=\\theta_k+U/I$",
+     "cap": "Each step follows the score tangent down to zero. From PD = 10% the error goes 1.21, 0.457, 0.083, 0.0032, 4.6×10⁻⁶: <b>quadratic convergence</b> in 4 steps.",
+     "pt": "Cada passo segue a tangente do escore até zero. Partindo de PD = 10%, o erro vai de 1,21 a 0,457, 0,083, 0,0032 e 4,6×10⁻⁶: convergência quadrática."},
+    {"t": "Fisher information", "d": "$I(\\theta)=n\\sigma(1-\\sigma)$",
+     "cap": "I(θ) = n·σ(1−σ) is the expected curvature of −ℓ. At θ̂ it is 30.98, so <b>SE(θ̂) = 1/√I = 0.180</b>. By the Cramér–Rao bound, no unbiased estimator has lower variance.",
+     "pt": "I(θ) = n·σ(1−σ) é a curvatura esperada de −ℓ. Em θ̂ vale 30,98, então EP(θ̂) = 1/√I = 0,180. Pela cota de Cramér–Rao, nenhum não viesado faz melhor."},
+    {"t": "Asymptotics and CI", "d": "$\\hat\\theta\\approx N(\\theta,I^{-1})$",
+     "cap": "For large n, θ̂ is approximately normal. The PD standard error is 0.56 p.p. and the <b>95% CI is [2.11%; 4.29%]</b>. The binomial is slightly skewed: exact P(d ≤ 20) is 1.47%, not 1.94%.",
+     "pt": "Para n grande, θ̂ é quase normal. O EP da PD é 0,56 p.p. e o IC de 95% é [2,11%; 4,29%]. A binomial é assimétrica: P(d ≤ 20) exata é 1,47%, e não 1,94%."}
+  ],
+  "chart": {
+    "name": "Log-likelihood and parabola",
+    "note": "Log-likelihood ℓ(θ) − ℓ(θ̂) for 32 defaults in 1,000 loans and its quadratic approximation with curvature I = 30.98. They agree near the peak and split in the tails.",
+    "pt": "Log-verossimilhança de 32 defaults em 1.000 contratos e sua aproximação quadrática (curvatura I = 30,98). Coincidem perto do máximo e divergem nas caudas."
+  },
+  "intuicao": "If the likelihood is a hill, the score is its slope, information is the curvature at the top, and the standard error is the inverse square root of that curvature.",
+  "intuicao_pt": "Se a verossimilhança é um morro, o escore é a inclinação, a informação é a curvatura do topo e o erro-padrão é o inverso da raiz dela."
+}

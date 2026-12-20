@@ -1,0 +1,52 @@
+{
+  "name": "Routing",
+  "full": "Router: normalize, classify, weigh utility, apply gates and cascade models",
+  "diaTitle": "per-route classification, expected utility, risk and confidence gates, model cascade",
+  "summary": "A router classifies the request and sends it down the right path: fast model, RAG, agent or human. Weighing success, cost and latency cuts the mean cost with little quality loss.",
+  "summary_pt": "Um router classifica a requisição e a envia ao caminho certo: modelo rápido, RAG, agente ou humano. Pesar sucesso, custo e latência corta o custo médio com pouca perda.",
+  "steps": [
+    {
+      "t": "Request",
+      "d": "x → normalize(x)",
+      "cap": "Before routing, the request is <b>normalized</b>: whitespace cleaned, lowercased, personal data masked. The router sees only the clean text, 11 tokens, and decides where it goes.",
+      "pt": "Antes de rotear, a requisição é normalizada: espaços limpos, caixa baixa e dados pessoais mascarados. O router só vê o texto limpo, com 11 tokens, e decide para onde ele vai."
+    },
+    {
+      "t": "Classify",
+      "d": "$\\hat p(r\\mid x)$",
+      "cap": "An intent classifier gives each route a probability. The largest is knowledge, 0.68: that is the <b>confidence</b>, and it clears the 0.60 threshold, so the router proceeds without asking.",
+      "pt": "Um classificador de intenção dá a probabilidade de cada rota. A maior é knowledge, 0,68: essa é a confiança, e passa do limiar de 0,60, então o router segue sem perguntar."
+    },
+    {
+      "t": "Expected utility",
+      "d": "$U=\\hat P\\,V-\\lambda c-\\mu\\ell$",
+      "cap": "To pick a route, the value of being right is weighed against cost and latency. With V = 10, λ = 0.5 and μ = 0.1, <b>RAG wins</b> with U = 8.29: the agent is a bit more accurate but six times costlier.",
+      "pt": "Para escolher entre rotas, pesa-se o valor de acertar contra custo e latência. Com V = 10, λ = 0,5 e μ = 0,1, o RAG vence com U = 8,29: o agente acerta um pouco mais, mas custa seis vezes mais."
+    },
+    {
+      "t": "Gates and routes",
+      "d": "risk, confidence, target",
+      "cap": "Two <b>gates</b> come before the route: risk above 0.8 goes to human review and confidence below 0.6 asks for clarification. Neither fires here, and the request goes to RAG.",
+      "pt": "Dois portões vêm antes da rota: risco acima de 0,8 vai para revisão humana e confiança abaixo de 0,6 pede esclarecimento. Nenhum dispara aqui, e a requisição segue para o RAG."
+    },
+    {
+      "t": "Model cascade",
+      "d": "weak, verifier, strong",
+      "cap": "In model routing the weak model answers first and a verifier accepts <b>70%</b> of the answers. Only the 30% rejected go up to the strong model: mean cost falls from 1.00 to 0.40.",
+      "pt": "No roteamento de modelos o fraco responde primeiro e um verificador aceita 70% das respostas. Só os 30% rejeitados sobem ao forte: o custo médio cai de 1,00 para 0,40."
+    },
+    {
+      "t": "Trace and evaluation",
+      "d": "route, confidence, cost",
+      "cap": "Every decision leaves a <b>trace</b> with route, confidence, cost and latency. Since a wrong router is a single point of failure, it is evaluated separately: accuracy and share of traffic per route.",
+      "pt": "Toda decisão deixa um trace com rota, confiança, custo e latência. Como um router errado é ponto único de falha, ele é avaliado à parte: acurácia e fatia do tráfego por rota."
+    }
+  ],
+  "chart": {
+    "name": "Mean cost × ρ",
+    "note": "Mean cascade cost E[C] = c_weak + (1 − ρ) · c_strong, with the strong model at 1.00. With the weak one at 0.10 and ρ = 0.70, E[C] = 0.40, 60% below always using the strong model. A cascade only pays off if ρ &gt; c_weak.",
+    "pt": "Custo médio da cascata E[C] = c_fraco + (1 − ρ) · c_forte, com o forte a 1,00. Com o fraco a 0,10 e ρ = 0,70, E[C] = 0,40, 60% menos que sempre usar o forte."
+  },
+  "intuicao": "It is a hospital reception: triage decides whether the case goes to the general practitioner, the specialist or the emergency room, and asks when symptoms are ambiguous.",
+  "intuicao_pt": "É a recepção de um hospital: a triagem decide se o caso vai ao clínico, ao especialista ou à emergência, e pergunta quando os sintomas são ambíguos."
+}

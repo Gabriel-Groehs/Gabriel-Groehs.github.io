@@ -1,0 +1,1452 @@
+[
+ {
+  "id": "mlp",
+  "name": "MLP + Backprop",
+  "full": "Perceptron multicamadas e retropropagação",
+  "fam": "Redes feedforward",
+  "diaTitle": "rede totalmente conectada, passada direta e retropropagação",
+  "summary": "Camadas de neurônios com ativação não linear, compostas umas sobre as outras, aproximam qualquer função contínua; a retropropagação aplica a regra da cadeia de trás para frente e calcula todos os gradientes com o custo de uma passada.",
+  "steps": [
+   {
+    "t": "Entrada",
+    "d": "vetor $x$",
+    "cap": "Cada exemplo entra como um vetor de atributos <b>x</b>. A camada de entrada não calcula nada: só distribui os valores para todos os neurônios da camada seguinte. Embaixo, a anatomia de um neurônio, que se repete em toda a rede."
+   },
+   {
+    "t": "Oculta 1",
+    "d": "$z=Wx+b$, $a=\\varphi(z)$",
+    "cap": "Cada neurônio faz uma <b>soma ponderada</b> das entradas mais um viés (z) e passa o resultado por uma <b>ativação não linear</b> φ. Em forma matricial, a camada inteira é z = W x + b. Sem φ, empilhar camadas seria apenas outra transformação linear."
+   },
+   {
+    "t": "Oculta 2",
+    "d": "composição",
+    "cap": "A segunda camada recebe as ativações da primeira e repete a operação. A profundidade é <b>composição de funções</b>: cada camada redesenha o espaço para a seguinte, até que as classes fiquem linearmente separáveis na última camada."
+   },
+   {
+    "t": "Saída",
+    "d": "softmax",
+    "cap": "A camada de saída produz um escore por classe; a <b>softmax</b> transforma escores em probabilidades positivas que somam 1. Aqui a rede atribui 0,85 à classe correta."
+   },
+   {
+    "t": "Perda",
+    "d": "entropia cruzada",
+    "cap": "A <b>entropia cruzada</b> compara a distribuição prevista com o rótulo verdadeiro: é o logaritmo negativo da probabilidade dada à classe certa. Errar com confiança custa caro."
+   },
+   {
+    "t": "Retropropagação",
+    "d": "regra da cadeia",
+    "cap": "A <b>retropropagação</b> calcula o erro de cada camada, δ, de trás para frente: o δ da saída é ŷ − y; cada δ anterior é o δ seguinte multiplicado pela transposta dos pesos e pela derivada da ativação. Um único caminho de volta entrega o gradiente de <b>todos</b> os pesos, com custo comparável ao da passada direta."
+   },
+   {
+    "t": "Atualização",
+    "d": "descida do gradiente",
+    "cap": "Com os gradientes, cada peso dá um pequeno passo contra a inclinação da perda (taxa de aprendizado η). Repetido em milhares de minilotes (SGD, Adam), o processo encontra pesos que separam os dados, como no treino ao vivo ao lado."
+   }
+  ],
+  "chart": {
+   "name": "Treino ao vivo",
+   "note": "Uma rede <b>2 → 14 → 14 → 1</b> (tanh, saída sigmoide, Adam, η = 0,02) treina agora, no seu navegador, sobre duas espirais entrelaçadas: nenhuma reta separa as classes. O fundo é a probabilidade prevista; à direita, a perda (entropia cruzada) a cada iteração. ↻ recomeça."
+  },
+  "intuicao": "Cada camada dobra e estica o espaço dos dados; depois de algumas dobras, classes entrelaçadas (como as espirais ao lado) ficam separáveis por um corte simples na última camada."
+ },
+ {
+  "id": "perceptron",
+  "name": "Perceptron",
+  "full": "Perceptron de Rosenblatt",
+  "fam": "Redes feedforward",
+  "diaTitle": "neurônio de limiar e regra de correção de erro",
+  "summary": "O primeiro neurônio que aprende com exemplos: soma ponderada das entradas, limiar e uma regra que corrige os pesos a cada erro. Desenha um hiperplano no espaço dos dados e converge sempre que as classes forem linearmente separáveis.",
+  "steps": [
+   {
+    "t": "Entradas",
+    "d": "$x_1,\\dots,x_d$ e viés",
+    "cap": "O artigo de 1958 descreve o <b>fotoperceptron</b>: uma retina de unidades sensoriais (S) liga-se a unidades de associação (A), cujas saídas alimentam uma unidade de resposta (R). Na forma didática consagrada, as saídas das unidades A são as entradas <b>x<sub>1</sub>, …, x<sub>d</sub></b>, e uma entrada constante +1 carrega o <b>viés</b> (bias)."
+   },
+   {
+    "t": "Soma ponderada",
+    "d": "$z=\\mathbf{w}^\\top\\mathbf{x}+b$",
+    "cap": "Cada entrada é multiplicada pelo seu <b>peso</b> w<sub>i</sub> (a força da sinapse) e tudo é somado com o viés b. O resultado z, o potencial do neurônio, mede de que lado de uma fronteira o exemplo está."
+   },
+   {
+    "t": "Limiar",
+    "d": "$\\hat y=H(z)$",
+    "cap": "A unidade de resposta dispara (ŷ = 1) quando o potencial passa do limiar e fica em silêncio (ŷ = 0) caso contrário: é a <b>função degrau de Heaviside</b>. Não há gradiente útil aqui (a derivada é zero quase em toda parte), e por isso o aprendizado usa uma regra de correção de erro, não a descida do gradiente."
+   },
+   {
+    "t": "Geometria",
+    "d": "hiperplano $\\mathbf{w}^\\top\\mathbf{x}+b=0$",
+    "cap": "Os pontos com z = 0 formam um <b>hiperplano</b> (uma reta em duas dimensões). O vetor de pesos <b>w</b> é normal a ele e aponta para o lado da classe 1; o viés desloca a reta da origem. O perceptron é, portanto, um <b>classificador linear</b>: a distância com sinal de um ponto à fronteira é z/‖w‖."
+   },
+   {
+    "t": "Erro",
+    "d": "$e=y-\\hat y$",
+    "cap": "O rótulo verdadeiro y é comparado com a resposta. O erro e = y − ŷ só pode valer −1, 0 ou +1: um exemplo classificado corretamente (e = 0) <b>não ensina nada</b>; só os erros movem a fronteira."
+   },
+   {
+    "t": "Atualização",
+    "d": "$\\mathbf{w}\\leftarrow\\mathbf{w}+\\eta\\,e\\,\\mathbf{x}$",
+    "cap": "A cada erro, soma-se (ou subtrai-se) o próprio exemplo aos pesos, na escala da taxa η. Geometricamente, a normal <b>w</b> gira na direção do ponto mal classificado e a reta passa para o outro lado dele. No inset, o perceptron corrige a fronteira erro a erro até separar as duas classes."
+   },
+   {
+    "t": "Convergência e limite",
+    "d": "Novikoff; XOR",
+    "cap": "Se existe um hiperplano que separa os dados com margem γ, o perceptron para depois de no máximo <b>(R/γ)²</b> atualizações (Novikoff, 1962), independentemente da ordem dos exemplos. Se não existe, como no <b>XOR</b>, a reta gira para sempre. Minsky e Papert (1969) formalizaram esses limites; a saída foi empilhar camadas com ativações diferenciáveis: o MLP."
+   }
+  ],
+  "chart": {
+   "name": "Treino ao vivo",
+   "note": "O algoritmo roda agora, no navegador, sobre 56 pontos linearmente separáveis (w começa em zero, η = 1, ordem embaralhada a cada época). Cada erro gira a reta; anéis escuros marcam os pontos ainda mal classificados. À direita, erros por época e o limite de Novikoff (R/γ)² calculado com o separador que gerou os dados."
+  },
+  "intuicao": "Cada erro empurra a fronteira na direção certa: o exemplo mal classificado é somado (ou subtraído) ao vetor de pesos, que gira até deixar todos os pontos do lado correto."
+ },
+ {
+  "id": "alexnet",
+  "name": "AlexNet",
+  "full": "ImageNet Classification with Deep Convolutional Neural Networks",
+  "fam": "Redes convolucionais",
+  "diaTitle": "duas torres de GPU (Fig. 2 do artigo)",
+  "summary": "A rede que inaugurou a era do deep learning em visão: 5 convoluções e 3 camadas densas, 60 milhões de parâmetros, ReLU, dropout e aumento de dados, treinada em duas GPUs. Venceu o ILSVRC-2012 com 15,3% de erro top-5, contra 26,2% do segundo colocado.",
+  "steps": [
+   {
+    "t": "Entrada e aumento",
+    "d": "$224\\times224\\times3$",
+    "cap": "As imagens do ImageNet são reduzidas a 256×256 e a rede vê <b>recortes aleatórios 224×224</b> e suas reflexões horizontais, o que multiplica o conjunto de treino por 2048. Uma segunda forma de aumento soma às cores um ruído ao longo das <b>componentes principais RGB</b> do conjunto. Sem isso, dizem os autores, a rede sofreria sobreajuste severo."
+   },
+   {
+    "t": "conv1 · ReLU",
+    "d": "96 kernels $11\\times11$, passo 4",
+    "cap": "A primeira camada aplica <b>96 kernels 11×11×3 com passo 4</b>, divididos entre as duas GPUs (48 em cada), gerando mapas 55×55. Todas as camadas usam <b>ReLU</b>, f(x) = max(0, x): sem saturação, o treino fica várias vezes mais rápido que com tanh. A faixa colorida mostra o campo receptivo de um pixel de saída deslizando pela imagem."
+   },
+   {
+    "t": "LRN e max-pool",
+    "d": "normalização e pooling sobreposto",
+    "cap": "Após conv1 e conv2 vêm a <b>normalização local da resposta</b> (LRN, uma inibição lateral entre mapas vizinhos) e o <b>max-pooling sobreposto</b>: janelas 3×3 com passo 2, que se sobrepõem. Segundo o artigo, a LRN reduz o erro top-1/top-5 em 1,4/1,2 pontos e a sobreposição em 0,4/0,3. conv2 aplica 256 kernels 5×5 sobre os mapas 27×27."
+   },
+   {
+    "t": "conv3–conv5 · duas GPUs",
+    "d": "$3\\times3$, 384–384–256",
+    "cap": "As GPUs só se comunicam em certas camadas: <b>conv3 lê os mapas das duas</b>, enquanto conv4 e conv5 leem só os da própria GPU. Era um limite de hardware (3 GB por GTX 580) que virou um padrão: a GPU 1 aprendeu kernels quase sem cor e a GPU 2, kernels coloridos (Fig. 3 do artigo). Depois de conv5, um max-pool deixa 6×6×256."
+   },
+   {
+    "t": "FC6–FC7 · dropout",
+    "d": "4096 + 4096, $p=0{,}5$",
+    "cap": "Duas camadas densas de 4096 neurônios concentram a maior parte dos 60 milhões de parâmetros. O <b>dropout</b> zera cada neurônio com probabilidade 0,5 a cada exemplo, impedindo coadaptações: cada neurônio precisa ser útil com subconjuntos aleatórios dos outros. No teste, todos ficam ativos e as saídas são multiplicadas por 0,5. Dobra o tempo de convergência, mas é o que segura o sobreajuste."
+   },
+   {
+    "t": "FC8 · softmax",
+    "d": "1000 classes",
+    "cap": "A última camada tem 1000 saídas e a <b>softmax</b> as converte em probabilidades. O erro <b>top-5</b> conta como acerto se a classe certa estiver entre as 5 mais prováveis, como no exemplo do leopardo da Fig. 4. Um comitê de 7 redes (duas pré-treinadas com dados extras) fez 15,3% de erro top-5 no teste do ILSVRC-2012; o segundo lugar, 26,2%."
+   },
+   {
+    "t": "Treino",
+    "d": "SGD com momento",
+    "cap": "Treino por <b>descida do gradiente estocástica</b> com momento 0,9, lotes de 128, decaimento de pesos 0,0005 (que, notam os autores, reduz também o erro de treino) e taxa 0,01 dividida por 10 quando o erro de validação parava de cair. Foram cerca de 90 ciclos pelos 1,2 milhão de imagens, em <b>5 a 6 dias em duas GTX 580</b>."
+   }
+  ],
+  "chart": {
+   "name": "ILSVRC top-5",
+   "note": "Erro top-5 do vencedor da tarefa de classificação do ILSVRC por ano, sem dados externos (Russakovsky et al., 2015; o de 2015 em He et al., 2015). Com dados extras do ImageNet de 2011, a AlexNet fez 15,3%. A linha tracejada é o erro de um anotador humano treinado (5,1%), medido no mesmo estudo."
+  },
+  "intuicao": "Mesma receita da LeNet, só que muito maior, com dados muito maiores e três truques que tornaram isso viável: ReLU (treino rápido), dropout e aumento de dados (contra o sobreajuste) e GPUs (força bruta)."
+ },
+ {
+  "id": "lenet",
+  "name": "LeNet-5",
+  "full": "Gradient-Based Learning Applied to Document Recognition",
+  "fam": "Redes convolucionais",
+  "diaTitle": "convoluções, subamostragem e saída RBF",
+  "summary": "A rede convolucional clássica: kernels 5×5 que deslizam pela imagem com pesos compartilhados, subamostragem que dá tolerância a deslocamentos e camadas finais densas. Com cerca de 60 mil parâmetros, leu cheques bancários em produção e chegou a 0,95% de erro no MNIST.",
+  "steps": [
+   {
+    "t": "Entrada",
+    "d": "imagem $32\\times32$",
+    "cap": "O dígito (no máximo 20×20 pixels, centrado num campo 28×28) entra numa imagem <b>32×32</b>, maior que o caractere, para que traços nas bordas caiam no centro dos campos receptivos das camadas altas. Os pixels são normalizados: fundo −0,1 e traço 1,175, o que deixa média perto de 0 e variância perto de 1."
+   },
+   {
+    "t": "C1 · convolução",
+    "d": "6 kernels $5\\times5$",
+    "cap": "Cada um dos 6 <b>kernels 5×5</b> desliza pela imagem e produz um mapa 28×28: em cada posição, soma ponderada dos 25 pixels, mais um viés, depois a ativação. Como os <b>pesos são compartilhados</b> entre posições, o mesmo detector (aqui, de bordas verticais) funciona em qualquer lugar da imagem. No zoom, o kernel percorre um recorte e gera a saída número a número; os mapas do diagrama são calculados de verdade com kernels escolhidos à mão."
+   },
+   {
+    "t": "S2 · subamostragem",
+    "d": "média $2\\times2$",
+    "cap": "Cada unidade de S2 soma 4 vizinhas de C1 (janelas 2×2 sem sobreposição), multiplica por um <b>coeficiente treinável</b>, soma um viés e passa por uma sigmoide. A resolução cai à metade (28 → 14) e a rede ganha tolerância a pequenos deslocamentos e distorções: a posição exata do traço importa menos que a sua presença."
+   },
+   {
+    "t": "C3 · conexões parciais",
+    "d": "Tabela I",
+    "cap": "C3 tem 16 mapas 10×10, mas cada um lê <b>só alguns</b> mapas de S2, conforme a Tabela I do artigo: seis leem 3 mapas contíguos, seis leem 4 contíguos, três leem 4 não contíguos e um lê todos. Isso mantém o número de conexões sob controle e, sobretudo, <b>quebra a simetria</b>: mapas diferentes recebem entradas diferentes e são forçados a aprender detectores complementares."
+   },
+   {
+    "t": "S4 e C5",
+    "d": "$16@5\\times5\\to120$",
+    "cap": "S4 repete a subamostragem (16 mapas 5×5). C5 é uma camada convolucional com 120 kernels 5×5 aplicados a mapas 5×5: cada unidade vê toda a camada S4, então ela funciona como uma camada densa, mas continua convolucional (numa entrada maior, C5 viraria um mapa)."
+   },
+   {
+    "t": "F6",
+    "d": "84 unidades, $A\\tanh(Sa)$",
+    "cap": "F6 é totalmente conectada a C5 e tem 84 unidades. Como em toda a rede, a ativação é uma <b>tangente hiperbólica escalada</b>, f(a) = A·tanh(S·a), com A = 1,7159 e S = 2/3: com essa escolha f(±1) = ±1 e o ganho é máximo perto da origem (Apêndice A do artigo)."
+   },
+   {
+    "t": "Saída RBF",
+    "d": "$y_i=\\lVert x-w_i\\rVert^2$",
+    "cap": "Cada uma das 10 saídas é uma <b>unidade de base radial euclidiana</b>: mede a distância quadrática entre o vetor F6 (84 = 7 × 12) e um protótipo fixo de ±1 que desenha a classe num bitmap 7 × 12. A classe prevista é a de menor distância. O treino minimiza a penalidade da classe correta com um termo que impede o colapso dos protótipos."
+   }
+  ],
+  "chart": {
+   "name": "MNIST · Fig. 9",
+   "note": "Erro no conjunto de teste do MNIST (%), Fig. 9 do artigo. Em azul, as redes convolucionais. <b>[dist]</b> = treino com distorções artificiais (translações, escalas, cisalhamentos). Os métodos clássicos usam a imagem 28×28 sem deslantamento."
+  },
+  "intuicao": "Os primeiros kernels detectam traços e bordas em qualquer posição; a subamostragem esquece a posição exata; camadas mais altas combinam traços em partes e partes em dígitos. A estrutura embute o que se sabe sobre imagens: localidade e invariância a translação."
+ },
+ {
+  "id": "resnet",
+  "name": "ResNet",
+  "full": "Deep Residual Learning for Image Recognition",
+  "fam": "Redes convolucionais",
+  "diaTitle": "bloco residual, ResNet-34 e gargalo (Fig. 2, Tabela 1 e Fig. 5)",
+  "summary": "Em vez de pedir a cada bloco que aprenda o mapeamento inteiro, a ResNet pede só o resíduo F(x) e soma a entrada de volta por um atalho: y = F(x) + x. Com isso, redes de 152 camadas passaram a treinar melhor que as rasas, e um comitê delas venceu o ILSVRC-2015 com 3,57% de erro top-5.",
+  "steps": [
+   {
+    "t": "O problema: degradação",
+    "d": "mais camadas, mais erro",
+    "cap": "Antes da ResNet, empilhar mais camadas numa rede “plana” piorava o resultado: a de 34 camadas erra mais que a de 18 <b>até no treino</b>. Logo não é sobreajuste. Também não é gradiente sumindo, já que há normalização em lote (BN) após cada convolução. Os autores chamam isso de <b>degradação</b>: o otimizador não consegue encontrar uma solução que, em tese, existe (as camadas extras poderiam ser a identidade)."
+   },
+   {
+    "t": "Aprender o resíduo",
+    "d": "$F(x)=H(x)-x$",
+    "cap": "A ideia: em vez de pedir às duas camadas que aprendam H(x) diretamente, pedir só a <b>diferença</b> F(x) = H(x) − x. Se a melhor coisa a fazer for não mexer na entrada, basta levar os pesos a zero (F = 0), o que é muito mais fácil do que fazer uma pilha não linear imitar a identidade. Cada “camada de pesos” é uma convolução 3×3 seguida de BN."
+   },
+   {
+    "t": "Atalho identidade",
+    "d": "$y=F(x)+x$",
+    "cap": "A entrada x pula as duas camadas por um <b>atalho</b> e é somada à saída delas, elemento a elemento; a ReLU vem depois da soma. O atalho identidade <b>não tem parâmetros nem custo</b> (só a soma), então redes plana e residual de mesma profundidade têm o mesmo número de pesos, o que tornou a comparação da Tabela 2 justa."
+   },
+   {
+    "t": "Gradiente pelo atalho",
+    "d": "$\\partial L/\\partial x$",
+    "cap": "Na volta, a regra da cadeia dá dois caminhos: pelas camadas (× ∂F/∂x) e <b>pelo atalho (× 1)</b>. O termo 1 garante que o sinal de erro chegue às camadas iniciais sem ser multiplicado por dezenas de jacobianos. Empilhando n blocos, o produto dos fatores (1 + ∂F/∂x) se abre numa soma de 2ⁿ caminhos (gráfico “Caminhos”). A forma limpa dessa conta é a do artigo seguinte dos mesmos autores, com a ReLU antes da soma."
+   },
+   {
+    "t": "ResNet-34",
+    "d": "3 + 4 + 6 + 3 blocos",
+    "cap": "A rede completa: <b>conv1 7×7 com passo 2</b> e 64 canais, max-pool 3×3 com passo 2, e quatro estágios de blocos residuais com <b>64, 128, 256 e 512 canais</b> (3, 4, 6 e 3 blocos), sobre mapas de 56, 28, 14 e 7 pixels. No fim, média global e uma camada densa de 1000 saídas. São 3,6 bilhões de FLOPs, 18% da VGG-19."
+   },
+   {
+    "t": "Atalho de projeção",
+    "d": "$y=F(x)+W_sx$",
+    "cap": "No primeiro bloco de cada estágio os canais dobram e o mapa encolhe, então x não pode ser somado direto. O artigo testa três opções: (A) identidade com zeros nos canais novos, (B) <b>projeção 1×1 com passo 2</b> só onde a dimensão muda e (C) projeção em todo atalho. Erro top-1 da ResNet-34: 25,03%, 24,52% e 24,19%. As diferenças são pequenas: projeções não são essenciais."
+   },
+   {
+    "t": "Gargalo e 152 camadas",
+    "d": "$1\\times1\\to3\\times3\\to1\\times1$",
+    "cap": "Para ir mais fundo sem explodir o custo, ResNet-50, 101 e 152 usam o bloco <b>gargalo</b>: uma 1×1 reduz 256 canais a 64, a 3×3 trabalha nos 64 e outra 1×1 restaura 256. Custa quase o mesmo que um bloco básico em 64 canais. A ResNet-152 tem 11,3 bilhões de FLOPs, menos que a VGG-16 e a VGG-19, e um comitê de ResNets fez <b>3,57% de erro top-5</b>, vencendo o ILSVRC-2015."
+   }
+  ],
+  "chart": {
+   "name": "CIFAR-10 · Tabela 6",
+   "note": "Erro de teste no CIFAR-10 (Tabela 6 do artigo; a ResNet-110 é a melhor de 5 execuções, média 6,61 ± 0,16). As linhas tracejadas são outros métodos da mesma tabela. Até 110 camadas, mais profundidade ajuda; com 1202 camadas (19,4M parâmetros) o erro de treino é parecido, mas o de teste sobe: os autores atribuem a sobreajuste num conjunto pequeno. Passe o mouse para ver cada profundidade (o ponto cresce com o número de parâmetros)."
+  },
+  "intuicao": "É mais fácil aprender uma correção do que o mapeamento inteiro. Se uma camada extra não ajuda, ela pode simplesmente “não fazer nada” (F = 0), então mais profundidade deixa de atrapalhar o otimizador."
+ },
+ {
+  "id": "yolo",
+  "name": "YOLO",
+  "full": "You Only Look Once: Unified, Real-Time Object Detection",
+  "fam": "Redes convolucionais",
+  "diaTitle": "grade S×S, rede da Fig. 3 e tensor 7×7×30",
+  "summary": "Detecção de objetos como uma única regressão: uma rede convolucional olha a imagem inteira uma vez e devolve, para cada célula de uma grade 7×7, duas caixas com confiança e as probabilidades de 20 classes. Roda a 45 quadros por segundo (155 na versão rápida), em tempo real, com 63,4% de mAP no PASCAL VOC 2007.",
+  "steps": [
+   {
+    "t": "Grade S × S",
+    "d": "$S=7$",
+    "cap": "A imagem (redimensionada para 448×448) é dividida numa <b>grade 7×7</b>. Se o centro de um objeto cai numa célula, <b>aquela célula é a responsável</b> por detectá-lo. Na cena, o cão, a bicicleta e o carro têm o centro em três células diferentes. Cada célula vê, através da rede, a imagem inteira: por isso o YOLO erra menos o fundo que métodos baseados em regiões."
+   },
+   {
+    "t": "Rede: 24 conv + 2 FC",
+    "d": "inspirada na GoogLeNet",
+    "cap": "Uma única rede convolucional faz tudo: <b>24 camadas convolucionais</b> (reduções 1×1 seguidas de 3×3, no lugar dos módulos inception) e <b>2 densas</b>. A resolução cai de 448 para 7 por convoluções e max-pools com passo 2. A ativação é a <b>leaky ReLU</b> (0,1·x para x negativo), menos a última camada, que é linear. As 20 primeiras convoluções foram pré-treinadas na classificação do ImageNet."
+   },
+   {
+    "t": "Saída 7×7×30",
+    "d": "$S\\times S\\times(5B+C)$",
+    "cap": "A última camada devolve um tensor <b>7×7×30</b>: um vetor de 30 números por célula. São <b>B = 2 caixas</b>, cada uma com 5 números (centro x, y relativo à célula, largura e altura relativas à imagem, e a confiança C), mais <b>20 probabilidades de classe</b> (as classes do PASCAL VOC), uma vez por célula, compartilhadas pelas duas caixas."
+   },
+   {
+    "t": "Caixas e confiança",
+    "d": "$\\Pr(\\text{Obj})\\cdot\\text{IoU}$",
+    "cap": "A <b>confiança</b> de uma caixa deve valer Pr(objeto) × IoU entre a caixa prevista e a verdadeira: zero se não há objeto, e a qualidade do encaixe se há. O <b>IoU</b> (interseção sobre união) mede o quanto as duas se sobrepõem. A célula do cão propõe duas caixas; no treino, a de maior IoU vira a “responsável” e só ela é corrigida, o que especializa os dois preditores."
+   },
+   {
+    "t": "Escore por classe",
+    "d": "$\\Pr(\\text{Classe}_i)\\cdot\\text{IoU}$",
+    "cap": "No teste, multiplicam-se as probabilidades condicionais de classe da célula pela confiança de cada caixa. O resultado é um <b>escore específico por classe</b>, que mede ao mesmo tempo a chance de a classe estar na caixa e o quão bem a caixa se ajusta ao objeto. O mapa colorido mostra a classe dominante prevista em cada célula."
+   },
+   {
+    "t": "Supressão de não máximos",
+    "d": "NMS",
+    "cap": "Objetos grandes ou na fronteira entre células são detectados por várias caixas. A <b>supressão de não máximos</b> resolve: ordena as caixas pelo escore, fica com a melhor e descarta as da mesma classe que a sobrepõem com IoU acima de um limiar. Os autores notam que o NMS acrescenta 2 a 3 pontos de mAP ao YOLO; em métodos como R-CNN ele é ainda mais crítico."
+   },
+   {
+    "t": "Função de perda",
+    "d": "soma de quadrados ponderada",
+    "cap": "O treino minimiza uma <b>soma de erros quadráticos</b> sobre as 1 470 saídas. Dois pesos corrigem desequilíbrios: <b>λcoord = 5</b> aumenta o peso da localização e <b>λnoobj = 0,5</b> reduz o das muitas células sem objeto, que dominariam o gradiente. Prever <b>√w e √h</b> faz o mesmo desvio pesar mais numa caixa pequena. Treino: cerca de 135 épocas no VOC 2007 + 2012, com dropout 0,5 e aumento de dados."
+   }
+  ],
+  "chart": {
+   "name": "Velocidade × precisão",
+   "note": "Tabela 1 do artigo: mAP no PASCAL VOC 2007 (teste) contra quadros por segundo numa GPU Titan X, em escala log. À direita da linha tracejada (30 FPS) está o tempo real. O YOLO é o único detector de alta precisão nessa região; o Fast YOLO é o mais rápido de todos. Fast e Faster R-CNN são mais precisos, mas lentos."
+  },
+  "intuicao": "Em vez de “onde pode haver objeto?” e depois “o que é?”, a rede responde as duas perguntas juntas para cada célula. Por ver a imagem inteira, usa o contexto e confunde menos fundo com objeto (4,75% dos erros contra 13,6% no Fast R-CNN, Fig. 4 do artigo)."
+ },
+ {
+  "id": "unet",
+  "name": "U-Net",
+  "full": "U-Net: Convolutional Networks for Biomedical Image Segmentation",
+  "fam": "Redes convolucionais",
+  "diaTitle": "o U da Fig. 1 com as formas reais",
+  "summary": "Segmentação pixel a pixel com poucas imagens anotadas: um caminho contrativo captura o contexto, um caminho expansivo simétrico recupera a resolução, e cópias dos mapas de alta resolução atravessam o \"U\" para localizar bordas com precisão. Venceu o desafio de rastreamento de células do ISBI 2015 por larga margem.",
+  "steps": [
+   {
+    "t": "Bloco de entrada",
+    "d": "572 × 572 × 1",
+    "cap": "A rede recebe um <b>bloco</b> (tile) de 572 × 572 pixels em tons de cinza e devolve a segmentação só do centro, 388 × 388: as convoluções sem preenchimento consomem a borda. Imagens grandes são cobertas por blocos sobrepostos (overlap-tile), e o contexto que falta na borda da imagem é inventado por <b>espelhamento</b>. Assim a resolução não fica limitada pela memória da GPU."
+   },
+   {
+    "t": "Caminho contrativo",
+    "d": "conv 3×3 + ReLU, max-pool",
+    "cap": "O lado esquerdo (contracting path) é uma CNN clássica: duas convoluções 3 × 3 <b>sem preenchimento</b> (unpadded), cada uma seguida de ReLU, e um max-pool 2 × 2 com passo 2. A cada descida o mapa encolhe pela metade e o número de canais <b>dobra</b>: 64, 128, 256, 512. Os mapas ficam mais grossos e mais baixos no desenho."
+   },
+   {
+    "t": "Gargalo",
+    "d": "32² → 28², 1024 canais",
+    "cap": "No fundo do U, o mapa tem só 28 × 28 pixels, mas cada pixel enxerga uma região grande da entrada e carrega 1024 canais: é o <b>contexto</b> (o \"o quê\"). Camadas de dropout no fim do caminho contrativo funcionam como aumento de dados implícito."
+   },
+   {
+    "t": "Up-convolution",
+    "d": "2 × 2, metade dos canais",
+    "cap": "O lado direito (expansive path) sobe de volta: cada passo faz um aumento de resolução (upsampling) seguido de uma convolução 2 × 2, a <b>up-convolution</b>, que dobra o lado do mapa e corta os canais pela metade. Depois vêm duas convoluções 3 × 3 com ReLU, como na descida."
+   },
+   {
+    "t": "Copiar e recortar",
+    "d": "concatenação com o encoder",
+    "cap": "O traço que dá nome à rede: o mapa de mesma escala do lado esquerdo é <b>copiado</b> e concatenado ao mapa que sobe, trazendo de volta a localização fina (o \"onde\"). Como cada convolução perdeu pixels da borda, a cópia precisa ser <b>recortada</b> (copy and crop) para ter o mesmo tamanho: no nível mais alto, 568² vira 392²."
+   },
+   {
+    "t": "Saída por pixel",
+    "d": "conv 1×1 + softmax",
+    "cap": "Uma convolução <b>1 × 1</b> leva cada vetor de 64 canais às K classes (K = 2: célula e fundo) e um <b>softmax por pixel</b> dá as probabilidades. Ao todo são 23 camadas convolucionais e nenhuma camada densa: a rede aceita qualquer tamanho de bloco compatível com os pools (lados pares antes de cada max-pool)."
+   },
+   {
+    "t": "Mapa de pesos e treino",
+    "d": "Eq. 2, deformações elásticas",
+    "cap": "Células encostadas são o caso difícil. Cada pixel ganha um <b>peso</b> w(x) na entropia cruzada: o termo w<sub>c</sub> equilibra as classes e um termo extra, grande nas frestas finas entre duas células, força a rede a aprender as bordas de separação. Com poucas imagens anotadas, o essencial é o aumento de dados por <b>deformações elásticas</b> (deslocamentos aleatórios numa grade 3 × 3, desvio de 10 px). Treino: SGD com um bloco por lote e momento 0,99; 10 horas numa NVIDIA Titan (6 GB)."
+   }
+  ],
+  "chart": {
+   "name": "IoU · ISBI 2015",
+   "note": "Interseção sobre união (IoU) no desafio de rastreamento de células do ISBI 2015 (Tabela 2 de Ronneberger et al., 2015); maior é melhor. PhC-U373: glioblastoma-astrocitoma U373 em contraste de fase; DIC-HeLa: células HeLa em contraste diferencial (DIC). A U-Net chegou a 92% e 77,5%, contra 83% e 46% do segundo colocado de 2015. HOUS-US não submeteu DIC-HeLa."
+  },
+  "intuicao": "Descer o U responde “o que há na imagem”; subir responde “onde exatamente”. As cópias são atalhos que entregam ao decodificador os detalhes finos que o gargalo perdeu, como colar o rascunho original sobre a versão resumida."
+ },
+ {
+  "id": "rnn",
+  "name": "RNN (Elman)",
+  "full": "Finding Structure in Time — rede recorrente simples",
+  "fam": "Redes recorrentes e embeddings",
+  "diaTitle": "forma dobrada e rede desenrolada (BPTT)",
+  "summary": "Um laço transforma a rede comum numa máquina com memória: o estado oculto de cada passo volta como entrada do passo seguinte. Desenrolada no tempo, vira uma rede profunda de pesos compartilhados, treinada por retropropagação através do tempo, e é aí que aparece o gradiente que desaparece.",
+  "steps": [
+   {
+    "t": "Entrada e contexto",
+    "d": "$x_t$ e $h_{t-1}$",
+    "cap": "Elman acrescenta à rede comum uma camada de <b>unidades de contexto</b>: a cada passo o estado oculto é copiado (peso fixo 1) e volta como entrada no passo seguinte, ao lado da entrada <b>x<sub>t</sub></b>. Essa cópia é toda a memória da rede: o passado resumido num vetor de tamanho fixo."
+   },
+   {
+    "t": "Estado oculto",
+    "d": "$h_t=\\tanh(Wh_{t-1}+Ux_t+b)$",
+    "cap": "O novo estado combina a entrada (pesos <b>U</b>) com a memória (pesos recorrentes <b>W</b>) e passa pela tanh. A mesma fórmula, com as mesmas matrizes, roda em todos os passos: a rede é uma <b>função de transição</b> aplicada repetidamente a uma sequência de qualquer comprimento."
+   },
+   {
+    "t": "Saída e perda",
+    "d": "$\\hat y_t=\\mathrm{softmax}(Vh_t+c)$",
+    "cap": "A saída lê o estado (pesos <b>V</b>) e a softmax dá a distribuição do próximo símbolo. Era exatamente a tarefa de Elman: prever o próximo elemento da sequência. A perda de cada passo é a entropia cruzada com o símbolo que de fato veio."
+   },
+   {
+    "t": "Desenrolar",
+    "d": "$L=\\sum_t L_t$",
+    "cap": "Desenrolar no tempo transforma a rede recorrente numa rede profunda comum, uma camada por passo, com <b>pesos compartilhados</b>: U, W e V são as mesmas matrizes em todas as colunas. A perda da sequência é a soma das perdas de cada passo."
+   },
+   {
+    "t": "BPTT",
+    "d": "gradientes voltam no tempo",
+    "cap": "<b>Retropropagação através do tempo</b> (BPTT, Werbos 1990): o erro de cada L<sub>t</sub> desce até h<sub>t</sub> e depois viaja para trás pela cadeia h<sub>t</sub> → h<sub>t−1</sub> → …, multiplicado a cada passo pelo jacobiano Wᵀ·diag(tanh′). Como os pesos são compartilhados, as contribuições de todos os passos se somam no gradiente de W."
+   },
+   {
+    "t": "Gradiente que some",
+    "d": "$\\prod W^{\\top}\\mathrm{diag}(\\tanh')$",
+    "cap": "O produto de t − k jacobianos se comporta como uma potência: com norma menor que 1 por passo, a contribuição de passos distantes cai exponencialmente (<b>gradiente que desaparece</b>); se o maior autovalor de W passa de 1/γ, ela pode crescer sem limite (<b>explosão</b>). Bengio, Simard e Frasconi (1994) e Pascanu, Mikolov e Bengio (2013) formalizaram o problema; as respostas foram as portas (LSTM, GRU) e o recorte da norma do gradiente."
+   }
+  ],
+  "chart": {
+   "name": "Prever a próxima letra",
+   "note": "Treino <b>ao vivo</b> no navegador da tarefa de Elman (1990): consoantes sorteadas viram sílabas <b>b → ba, d → dii, g → guuu</b> e a rede (one-hot 6 → 12 tanh → 6 softmax, BPTT truncado em 20 passos, Adam) aprende a prever a letra seguinte. Barras: erro (−log p) em cada posição do trecho de teste; faixa de baixo: o estado oculto. Depois do treino o erro só fica alto onde a próxima letra é uma consoante, imprevisível por construção (≈ log 3 = 1,10)."
+  },
+  "intuicao": "Ler uma frase palavra por palavra mantendo um resumo mental reescrito a cada palavra. O resumo tem tamanho fixo, e cada reescrita (W e tanh) apaga um pouco do que veio antes; o treino sofre do mesmo jeito, no caminho de volta."
+ },
+ {
+  "id": "gru",
+  "name": "GRU",
+  "full": "Gated Recurrent Unit",
+  "fam": "Redes recorrentes e embeddings",
+  "diaTitle": "célula GRU com portas de reinício e atualização",
+  "summary": "A LSTM enxugada: duas portas em vez de três e um único estado, que é memória e saída ao mesmo tempo. A porta de atualização interpola entre manter o passado e escrever o novo; a de reinício decide se o passado entra no candidato.",
+  "steps": [
+   {
+    "t": "Entrada",
+    "d": "$[h_{t-1},x_t]$",
+    "cap": "A GRU recebe a entrada <b>x<sub>t</sub></b> e o estado anterior <b>h<sub>t−1</sub></b>. Diferente da LSTM, não há célula de memória separada: o próprio estado h é a memória e a saída. As duas portas leem o par [h<sub>t−1</sub>, x<sub>t</sub>], cada uma com seus próprios pesos."
+   },
+   {
+    "t": "Reinício",
+    "d": "porta $r_t$",
+    "cap": "A <b>porta de reinício</b> (reset gate) r<sub>t</sub> é uma sigmoide que decide quanto do passado entra no cálculo do candidato. Com r ≈ 0 o estado anterior é ignorado e a unidade “recomeça” a partir da entrada atual, útil em fronteiras de frase ou de evento."
+   },
+   {
+    "t": "Candidato",
+    "d": "$\\tilde h_t$",
+    "cap": "O <b>candidato</b> h̃<sub>t</sub> é uma RNN comum (tanh) que lê a entrada e o passado já filtrado por r. Em Cho et al. (2014, eq. 8) o reinício age antes de U: U(r ⊙ h<sub>t−1</sub>). Bibliotecas como cuDNN e PyTorch usam r ⊙ (U h<sub>t−1</sub> + b), variante que Chung et al. (2014) relatam ter desempenho equivalente."
+   },
+   {
+    "t": "Atualização",
+    "d": "porta $z_t$",
+    "cap": "A <b>porta de atualização</b> (update gate) z<sub>t</sub> decide, unidade por unidade, quanto do estado será substituído. Ela faz sozinha o papel das portas de esquecimento e de entrada da LSTM, acopladas: o que entra (z) é exatamente o que sai (1 − z)."
+   },
+   {
+    "t": "Interpolação",
+    "d": "$h_t=(1-z_t)h_{t-1}+z_t\\tilde h_t$",
+    "cap": "O novo estado é uma <b>interpolação</b> entre o passado e o candidato. Com z ≈ 0 a unidade copia o estado (e o gradiente) adiante quase sem perda; com z ≈ 1 ela o reescreve. Atenção à convenção: Cho et al. (2014) escrevem h = z ⊙ h<sub>t−1</sub> + (1 − z) ⊙ h̃ (z = manter); aqui seguimos Chung et al. (2014), em que z = atualizar."
+   },
+   {
+    "t": "Recorrência",
+    "d": "$h_t\\to\\hat y_t$ e passo $t+1$",
+    "cap": "O mesmo bloco se repete no tempo e h<sub>t</sub> serve de memória e de saída (uma camada densa gera ŷ<sub>t</sub>). Com duas portas e um único estado, a GRU tem 3 conjuntos de pesos contra 4 da LSTM: 25% menos parâmetros para o mesmo h, com qualidade comparável em muitas tarefas."
+   }
+  ],
+  "chart": {
+   "name": "Portas em ação",
+   "note": "Equações da GRU com <b>pesos escolhidos à mão</b> (h = 1): z = σ(−5 + 10·gravar + 10·apagar), r = σ(5 − 10·apagar), h̃ = tanh(3·gravar + r·h). O pulso de t = 6 abre z e grava; com z ≈ 0,007 o estado se mantém por 34 passos; o sinal de t = 40 fecha r (o passado sai do candidato) e abre z: a memória é apagada. Passe o mouse para ler os valores."
+  },
+  "intuicao": "Um botão de mistura: a porta z gira entre “manter o que já sei” e “escrever o novo”; a porta r decide se o passado deve influenciar o que será escrito. Como manter e escrever somam 1, o estado nunca acumula sem limite."
+ },
+ {
+  "id": "lstm",
+  "name": "LSTM",
+  "full": "Long Short-Term Memory",
+  "fam": "Redes recorrentes e embeddings",
+  "diaTitle": "célula LSTM com portas",
+  "summary": "Uma célula de memória atravessa o tempo como uma esteira quase linear; três portas entre 0 e 1 decidem o que esquecer, o que gravar e o que mostrar. É isso que deixa o gradiente sobreviver por centenas de passos.",
+  "steps": [
+   {
+    "t": "Entrada",
+    "d": "$[h_{t-1},x_t]$",
+    "cap": "A cada passo a célula recebe a entrada <b>x<sub>t</sub></b> e o estado oculto anterior <b>h<sub>t−1</sub></b>, concatenados num único vetor <b>z<sub>t</sub></b>. As quatro camadas internas (três portas e o candidato) leem esse mesmo vetor, cada uma com seus próprios pesos."
+   },
+   {
+    "t": "Esquecer",
+    "d": "porta $f_t$",
+    "cap": "A porta de esquecimento é uma sigmoide: cada componente de <b>f<sub>t</sub></b> fica entre 0 (apagar) e 1 (manter) e multiplica, elemento a elemento, a memória antiga <b>c<sub>t−1</sub></b>. Ela não estava no artigo de 1997: foi acrescentada por Gers, Schmidhuber e Cummins (2000) e hoje faz parte da LSTM padrão."
+   },
+   {
+    "t": "Gravar",
+    "d": "porta $i_t$ e candidato $\\tilde c_t$",
+    "cap": "O candidato <b>c̃<sub>t</sub></b> (tanh, entre −1 e 1) propõe conteúdo novo; a porta de entrada <b>i<sub>t</sub></b> decide quanto dele entra. O produto <b>i<sub>t</sub> ⊙ c̃<sub>t</sub></b> é o que será somado à memória."
+   },
+   {
+    "t": "Memória",
+    "d": "$c_t=f_t\\odot c_{t-1}+i_t\\odot\\tilde c_t$",
+    "cap": "O novo estado de célula é <b>soma</b> do que foi mantido com o que foi gravado. Como a atualização é aditiva, a derivada de c<sub>t</sub> em relação a c<sub>t−1</sub> pelo caminho direto é apenas diag(f<sub>t</sub>): com portas próximas de 1, o erro atravessa muitos passos sem desaparecer, o “carrossel de erro constante” do artigo original."
+   },
+   {
+    "t": "Saída",
+    "d": "porta $o_t$ e $h_t$",
+    "cap": "A porta de saída filtra uma versão comprimida da memória, tanh(c<sub>t</sub>), e produz o estado oculto <b>h<sub>t</sub></b>: é o que a célula mostra ao mundo e o que ela entrega a si mesma no próximo passo."
+   },
+   {
+    "t": "Recorrência",
+    "d": "$h_t\\to\\hat y_t$ e passo $t+1$",
+    "cap": "O mesmo conjunto de pesos se repete em todos os passos (compartilhamento no tempo). <b>h<sub>t</sub></b> e <b>c<sub>t</sub></b> seguem para o passo t+1; uma camada densa transforma h<sub>t</sub> na previsão <b>ŷ<sub>t</sub></b>. O treino usa retropropagação através do tempo (BPTT)."
+   }
+  ],
+  "chart": {
+   "name": "Memória em ação",
+   "note": "Equações da LSTM com <b>pesos escolhidos à mão</b> (h = 1): b<sub>f</sub> = 5, entrada abre com o pulso, saída abre com a consulta. A célula guarda o pulso de t = 6 até a consulta em t = 42; a RNN simples (w = 0,8) já esqueceu. Passe o mouse para ler os valores."
+  },
+  "intuicao": "Pense numa esteira: a informação viaja pela célula sendo apenas multiplicada por portas e somada a conteúdo novo. Sem esmagamentos sucessivos por tanh, o sinal e o gradiente percorrem longas distâncias."
+ },
+ {
+  "id": "seq2seq",
+  "name": "Seq2Seq + Atenção",
+  "full": "encoder–decoder recorrente com alinhamento suave",
+  "fam": "Redes recorrentes e embeddings",
+  "diaTitle": "encoder bidirecional, alinhamento suave e decoder",
+  "summary": "Um encoder lê a frase de origem e um decoder escreve a tradução. Sutskever et al. espremem a origem num vetor fixo; Bahdanau et al. deixam o decoder consultar todas as palavras da origem a cada passo, com pesos aprendidos: nasce a atenção, ideia central do Transformer.",
+  "steps": [
+   {
+    "t": "Codificar",
+    "d": "encoder bidirecional",
+    "cap": "A frase de origem passa por duas RNNs: uma lê da esquerda para a direita (→h), a outra da direita para a esquerda (←h). A <b>anotação</b> de cada palavra concatena os dois estados, h<sub>j</sub> = [→h<sub>j</sub>; ←h<sub>j</sub>], e resume a palavra no contexto da frase inteira. No artigo: embeddings de 620 dimensões e 1000 unidades com portas em cada direção."
+   },
+   {
+    "t": "Gargalo",
+    "d": "vetor fixo $v$",
+    "cap": "No seq2seq de <b>Sutskever, Vinyals e Le (2014)</b>, uma LSTM de 4 camadas lê a frase (invertida, truque que aproxima o início da origem do início da tradução) e entrega ao decoder um único vetor v de 8000 números. Tudo o que o decoder sabe da origem precisa caber em v. Mesmo assim, um comitê de 5 LSTMs fez 34,81 BLEU no WMT’14 inglês→francês, contra 33,30 do sistema estatístico de referência."
+   },
+   {
+    "t": "Alinhar",
+    "d": "$e_{ij}=a(s_{i-1},h_j)$",
+    "cap": "<b>Bahdanau, Cho e Bengio</b> trocam o vetor fixo por uma busca: antes de gerar a palavra i, o decoder compara seu estado s<sub>i−1</sub> com <b>cada</b> anotação h<sub>j</sub> por meio de uma pequena rede, o modelo de alinhamento, que devolve um escore e<sub>ij</sub>. A mesma rede é aplicada a todas as posições j (o anel percorre as anotações)."
+   },
+   {
+    "t": "Pesar",
+    "d": "softmax $\\to\\alpha_{ij}$",
+    "cap": "Uma softmax sobre as posições da origem transforma os escores em pesos α<sub>ij</sub> positivos que somam 1: um <b>alinhamento suave</b>, aprendido sem nenhum rótulo de alinhamento. Para gerar “chat”, 80% do peso vai para a anotação de “cat”."
+   },
+   {
+    "t": "Contexto",
+    "d": "$c_i=\\sum_j\\alpha_{ij}h_j$",
+    "cap": "O vetor de contexto é a média das anotações ponderada pelos pesos: um <b>contexto diferente para cada palavra de saída</b> (a espessura de cada ligação é α<sub>ij</sub>). Nada precisa caber num vetor único: o decoder consulta a origem inteira a cada passo, e o gradiente chega a cada palavra da origem por um caminho curto."
+   },
+   {
+    "t": "Decodificar",
+    "d": "$s_i=f(s_{i-1},y_{i-1},c_i)$",
+    "cap": "O decoder (RNN com portas, 1000 unidades) atualiza o estado com o estado anterior, a palavra anterior e o contexto; uma camada de saída (maxout) dá a distribuição da próxima palavra sobre 30 mil palavras, e a busca em feixe (beam search) escolhe a tradução. Foi esse mecanismo de atenção que o Transformer generalizou em 2017."
+   }
+  ],
+  "chart": {
+   "name": "Alinhamento (Fig. 3a)",
+   "note": "<b>Reconstrução didática</b> da Fig. 3(a) de Bahdanau et al.: pesos α<sub>ij</sub> (linhas = francês gerado, colunas = inglês). A diagonal mostra que o alinhamento é quase monotônico, mas “zone économique européenne” inverte a ordem de “European Economic Area”: o modelo pula para “Area” e volta uma palavra por vez. Os valores são ilustrativos, não os do artigo. Passe o mouse nas células."
+  },
+  "intuicao": "Um tradutor não decora a frase inteira antes de traduzir: ele volta os olhos para a palavra certa da origem a cada palavra que escreve. A atenção é esse olhar, aprendido sem nenhuma supervisão de alinhamento."
+ },
+ {
+  "id": "word2vec",
+  "name": "Word2Vec",
+  "full": "Skip-gram e CBOW com amostragem negativa",
+  "fam": "Redes recorrentes e embeddings",
+  "diaTitle": "skip-gram, amostragem negativa e CBOW",
+  "summary": "Uma rede rasa e linear aprende um vetor por palavra prevendo as vizinhas de cada palavra num corpus enorme. Palavras usadas em contextos parecidos ganham vetores próximos, e direções do espaço passam a carregar relações como gênero ou país → capital.",
+  "steps": [
+   {
+    "t": "Janela",
+    "d": "pares (centro, vizinha)",
+    "cap": "O word2vec aprende com texto puro, sem rótulos. Uma janela desliza sobre o corpus; a palavra do centro (“gato”) forma pares com cada vizinha até c = 2 posições de distância. No <b>skip-gram</b>, a tarefa é prever as vizinhas a partir do centro: a tarefa é só um pretexto para obrigar a rede a aprender bons vetores."
+   },
+   {
+    "t": "Consulta",
+    "d": "$v_c=W^{\\top}x_c$",
+    "cap": "A palavra entra como vetor one-hot de tamanho V (o vocabulário). Multiplicar o one-hot pela matriz W (V × d) apenas <b>seleciona uma linha</b>: o embedding v<sub>c</sub>, com d dimensões (300 nos vetores públicos do Google News). Não há ativação: a camada oculta é linear."
+   },
+   {
+    "t": "Escores",
+    "d": "$u_w^{\\top}v_c$",
+    "cap": "Cada palavra tem também um <b>vetor de saída</b> u<sub>w</sub> (as colunas de W′, d × V). O escore de cada palavra do vocabulário é o produto escalar u<sub>w</sub>ᵀ v<sub>c</sub>: vetores que apontam na mesma direção ganham escore alto. No artigo, u<sub>w</sub> é escrito v′<sub>w</sub>."
+   },
+   {
+    "t": "Softmax",
+    "d": "$p(o\\mid c)$",
+    "cap": "A softmax transforma os escores em probabilidades sobre o vocabulário inteiro e o treino maximiza o log da probabilidade das vizinhas reais (barras coloridas; as quatro posições usam a mesma distribuição). O gargalo é o denominador: soma V termos, milhões num corpus real, para cada par."
+   },
+   {
+    "t": "Amostragem negativa",
+    "d": "$k$ ruídos e $\\sigma$",
+    "cap": "Mikolov et al. (2013b) trocam a softmax por uma tarefa binária: distinguir o par verdadeiro (gato, dormiu) de k pares falsos com palavras sorteadas de U(w)<sup>3/4</sup>/Z, o unigrama achatado. Cada passo atualiza só k + 1 vetores de saída. Valores de k entre 5 e 20 servem para corpora pequenos; 2 a 5 bastam nos grandes. Palavras muito frequentes ainda são <b>subamostradas</b>."
+   },
+   {
+    "t": "CBOW e geometria",
+    "d": "contexto $\\to$ centro",
+    "cap": "O <b>CBOW</b> (continuous bag-of-words) inverte a tarefa: a média dos vetores das vizinhas prevê a palavra do centro. É mais rápido; o skip-gram costuma ir melhor nas relações semânticas (Tabela 3 ao lado). Depois do treino, W é o produto: um espaço em que direções carregam significado, como rei − homem + mulher ≈ rainha."
+   }
+  ],
+  "chart": {
+   "name": "rei − homem + mulher",
+   "note": "<b>Ilustração</b> num plano 2D (vetores reais têm centenas de dimensões): pares masculino → feminino compartilham quase o mesmo deslocamento. Somar a rei o vetor mulher − homem cai perto de rainha, a palavra mais próxima do ponto obtido, excluídas as três da consulta. É assim que Mikolov et al. avaliam analogias, com a distância cosseno no espaço completo."
+  },
+  "intuicao": "“Diga-me com quem andas”: palavras que aparecem cercadas das mesmas vizinhas acabam com vetores parecidos. Como a tarefa obriga o vetor a resumir o uso da palavra, regularidades da língua viram direções no espaço."
+ },
+ {
+  "id": "bert",
+  "name": "BERT",
+  "full": "Bidirectional Encoder Representations from Transformers",
+  "fam": "Atenção e Transformers",
+  "diaTitle": "entrada somada, encoder bidirecional, cabeças de pré-treino e de ajuste fino",
+  "summary": "Só o encoder do Transformer, pré-treinado em texto sem rótulos escondendo palavras e pedindo que o modelo as reconstrua olhando para os dois lados. Depois, uma única camada nova adapta o mesmo modelo a classificação, entidades ou perguntas.",
+  "steps": [
+   {
+    "t": "Entrada",
+    "d": "$[\\text{CLS}]\\,A\\,[\\text{SEP}]\\,B\\,[\\text{SEP}]$",
+    "cap": "O texto é quebrado em sub-palavras <b>WordPiece</b> (vocabulário de 30 mil). Duas frases, A e B, entram juntas: <b>[CLS]</b> no início, <b>[SEP]</b> entre elas e no fim, até 512 tokens. No pré-treino, 15% das posições chegam corrompidas, a maioria trocada por <b>[MASK]</b>: o modelo terá de reconstruí-las."
+   },
+   {
+    "t": "Embeddings",
+    "d": "token + segmento + posição",
+    "cap": "Cada posição soma três vetores aprendidos de dimensão H: o do <b>token</b>, o do <b>segmento</b> (A ou B) e o da <b>posição</b> (0 a 511, aprendida, e não senoidal como no Transformer original). A soma passa por LayerNorm e segue para o encoder."
+   },
+   {
+    "t": "Encoder bidirecional",
+    "d": "$L$ blocos Trm",
+    "cap": "Uma pilha de L encoders do Transformer (BASE: L = 12, H = 768, A = 12; LARGE: L = 24, H = 1024, A = 16). Sem máscara causal: na autoatenção cada posição consulta <b>todas</b> as outras, à esquerda e à direita — daí “bidirecional”. As linhas entre as camadas mostram essa ligação de todos com todos."
+   },
+   {
+    "t": "Modelo mascarado",
+    "d": "MLM: prever o $[\\text{MASK}]$",
+    "cap": "No <b>modelo de linguagem mascarado</b> (masked LM), o vetor final T₃ da posição escondida passa por uma camada densa com GELU e LayerNorm e é multiplicado pela própria matriz de embeddings (pesos amarrados): uma softmax sobre o vocabulário. A perda só conta nas posições escolhidas; como 10% delas recebem um token aleatório e 10% ficam iguais, o modelo precisa de uma boa representação de <b>todo</b> token."
+   },
+   {
+    "t": "Próxima frase",
+    "d": "NSP: B segue A?",
+    "cap": "Na <b>previsão da próxima frase</b> (next sentence prediction), o vetor C do [CLS] alimenta um classificador binário. Em 50% dos pares, B é de fato a frase seguinte (IsNext); nos outros 50%, uma frase aleatória do corpus (NotNext). O modelo final acerta 97–98%. A perda de pré-treino soma MLM e NSP."
+   },
+   {
+    "t": "Ajuste fino",
+    "d": "uma camada nova por tarefa",
+    "cap": "Para cada tarefa basta uma camada de saída nova, e <b>todos</b> os pesos são ajustados por 2 a 4 épocas. Classificação usa C; rotulação de entidades usa cada Tᵢ; perguntas (SQuAD) aprendem dois vetores, S e E, que apontam o início e o fim da resposta no parágrafo."
+   }
+  ],
+  "chart": {
+   "name": "Ganhos no resumo",
+   "note": "Resultados citados no resumo de Devlin et al. (2019): GLUE 80,5 (+7,7 pontos), MultiNLI 86,7% (+4,6), F1 de teste no SQuAD v1.1 93,2 (+1,5) e no SQuAD v2.0 83,1 (+5,1). O “melhor anterior” é obtido subtraindo esses ganhos. No SQuAD v1.1, o 93,2 é de um comitê (ensemble) treinado também com TriviaQA."
+  },
+  "intuicao": "Esconda palavras de um texto e peça para adivinhá-las usando o contexto dos dois lados: para acertar, o modelo precisa aprender sintaxe, sentido e um pouco de conhecimento de mundo. Essa representação serve de ponto de partida para quase qualquer tarefa de compreensão."
+ },
+ {
+  "id": "clip",
+  "name": "CLIP",
+  "full": "Contrastive Language–Image Pre-training",
+  "fam": "Atenção e Transformers",
+  "diaTitle": "pares (imagem, texto) → dois codificadores → matriz N × N de cossenos → perda contrastiva simétrica → zero-shot",
+  "summary": "Dois codificadores — um de imagem, outro de texto — aprendem um espaço comum com 400 milhões de pares tirados da web: em cada lote, o par certo deve ter cosseno alto e todos os outros, baixo. Depois, classificar vira escrever os nomes das classes em frases e escolher a mais parecida com a imagem, sem nenhum exemplo rotulado.",
+  "steps": [
+   {
+    "t": "Pares da web",
+    "d": "$N$ pares por lote",
+    "cap": "O CLIP aprende com <b>supervisão em linguagem natural</b>: 400 milhões de pares (imagem, texto) recolhidos da internet (o conjunto WIT), sem rótulos de classe. Cada lote traz N = 32 768 pares; a legenda é a única pista sobre o conteúdo da imagem."
+   },
+   {
+    "t": "Codificador de imagem",
+    "d": "$I_e=\\frac{I_fW_i}{\\|I_fW_i\\|}$",
+    "cap": "A imagem passa por uma <b>ResNet</b> (com pooling por atenção no lugar da média global) ou por um <b>ViT</b> (com uma LayerNorm a mais na entrada). O vetor de características Iᶠ é projetado linearmente por Wᵢ no espaço comum e <b>normalizado</b> em L2: só a direção importa."
+   },
+   {
+    "t": "Codificador de texto",
+    "d": "$T_e=\\frac{T_fW_t}{\\|T_fW_t\\|}$",
+    "cap": "O texto, em BPE minúsculo (49 152 tokens, até 76), passa por um <b>Transformer</b> de 63 M de parâmetros: 12 camadas, largura 512, 8 cabeças, com atenção mascarada como no GPT-2. A ativação da última camada no token [EOS] é normalizada (LayerNorm), projetada por Wₜ e normalizada em L2."
+   },
+   {
+    "t": "Matriz de similaridade",
+    "d": "$I_eT_e^{\\top}$",
+    "cap": "O produto Iₑ Tₑᵀ dá uma matriz N × N de <b>cossenos</b>: a linha i compara a imagem i com todos os textos do lote. Só a diagonal contém pares verdadeiros; os N² − N demais servem de <b>negativos</b> de graça — por isso lotes grandes ajudam."
+   },
+   {
+    "t": "Perda contrastiva simétrica",
+    "d": "$\\tfrac12(\\mathcal L_I+\\mathcal L_T)$",
+    "cap": "Os cossenos são multiplicados por eᵗ, onde a <b>temperatura</b> t é aprendida (começa no equivalente a 0,07 e o fator é limitado a 100). Uma entropia cruzada por linha (imagem → texto certo) e outra por coluna (texto → imagem certa) são somadas pela metade. Na animação, um mini-lote ilustrativo converge: a diagonal acende e o resto apaga."
+   },
+   {
+    "t": "Zero-shot",
+    "d": "$\\arg\\max_c\\,\\cos$",
+    "cap": "Para classificar sem treinar, cada nome de classe vira uma frase — “a photo of a dog.” — e passa pelo codificador de texto: os vetores resultantes funcionam como os pesos de um classificador linear. Vence a classe de maior cosseno. Só esse molde de frase rende +1,3% no ImageNet; um comitê de 80 moldes, mais 3,5%."
+   }
+  ],
+  "chart": {
+   "name": "Robustez · Fig. 13",
+   "note": "Acurácia (%) no ImageNet e em cinco conjuntos com <b>mudança de distribuição</b>, da Fig. 13 de Radford et al. (2021): uma ResNet-101 treinada com rótulos do ImageNet contra o CLIP zero-shot (ViT-L/14@336px), que nunca viu exemplos rotulados. Os dois empatam no ImageNet (76,2), mas o CLIP perde muito menos fora dele — no ImageNet-A, 77,1 contra 2,7."
+  },
+  "intuicao": "Em vez de decorar 1 000 rótulos fixos, o modelo joga um jogo de correspondência: em cada lote de 32 768 fotos e 32 768 legendas, acertar qual legenda é de qual foto. O vocabulário das classes passa a ser qualquer frase."
+ },
+ {
+  "id": "gpt",
+  "name": "GPT",
+  "full": "Generative Pre-trained Transformer",
+  "fam": "Atenção e Transformers",
+  "diaTitle": "decoder autorregressivo, atenção causal, amostragem e aprendizado no contexto",
+  "summary": "Só o decoder do Transformer, com atenção causal, treinado para prever o próximo token em montanhas de texto. Gera texto token a token, realimentando a própria saída, e em escala aprende tarefas novas só com exemplos no prompt.",
+  "steps": [
+   {
+    "t": "Tokens BPE",
+    "d": "$x_1,\\dots,x_t$",
+    "cap": "O texto vira uma sequência de <b>tokens BPE</b> (byte-pair encoding): pedaços frequentes de palavras, de modo que palavras raras se quebram em partes (“␣sub” + “iu”). O GPT-1 usava 40 mil fusões; GPT-2 e GPT-3, um vocabulário de 50 257 tokens em nível de byte. A tarefa é sempre a mesma: prever o próximo token."
+   },
+   {
+    "t": "Embedding + posição",
+    "d": "$h_0=UW_e+W_p$",
+    "cap": "Cada token indexa uma linha da matriz de embeddings Wₑ e soma um vetor de posição Wₚ <b>aprendido</b> (o GPT não usa senoides). U é a matriz one-hot do contexto: até 512 posições no GPT-1, 1024 no GPT-2 e 2048 no GPT-3."
+   },
+   {
+    "t": "Atenção causal",
+    "d": "máscara triangular",
+    "cap": "A autoatenção recebe uma <b>máscara causal</b>: cada posição só enxerga a si mesma e as anteriores (células hachuradas = −∞ antes da softmax). Assim todas as posições treinam de uma vez, em paralelo, sem que nenhuma veja a resposta. No zoom, “␣sub” consulta “O” e “␣gato”, mas não “iu” nem “␣no”."
+   },
+   {
+    "t": "Bloco × N",
+    "d": "pré-norma + residual",
+    "cap": "Cada bloco tem atenção mascarada e uma rede feed-forward (GELU, largura 4d), ambas com <b>conexão residual</b>. A partir do GPT-2, a LayerNorm vai para a <b>entrada</b> de cada sub-bloco (pré-norma, como no desenho), há uma LayerNorm final e os pesos residuais começam escalados por 1/√N. O GPT-1 empilha 12 blocos; o GPT-3, 96."
+   },
+   {
+    "t": "Próximo token",
+    "d": "$\\operatorname{softmax}(hW_e^{\\top})$",
+    "cap": "O último vetor passa pela LayerNorm final e é multiplicado pela <b>transposta da própria matriz de embeddings</b> (pesos amarrados): um escore por token do vocabulário, que a softmax transforma em distribuição. No treino, a perda é a entropia cruzada do token verdadeiro em <b>todas</b> as posições ao mesmo tempo."
+   },
+   {
+    "t": "Amostrar e realimentar",
+    "d": "$\\operatorname{softmax}(z/T)$",
+    "cap": "Na geração, sorteia-se um token da distribuição: a <b>temperatura</b> T divide os escores antes da softmax (T < 1 concentra, T > 1 espalha) e o <b>top-k</b> descarta a cauda. O token sorteado volta para o fim da entrada e tudo se repete: geração <b>autorregressiva</b>, um token por passada."
+   },
+   {
+    "t": "Aprender no contexto",
+    "d": "few-shot",
+    "cap": "Com escala surge o <b>aprendizado no contexto</b> (in-context learning): o GPT-3, com 175 bilhões de parâmetros e 96 camadas, resolve tarefas novas só com uma instrução e alguns exemplos no prompt, sem atualizar nenhum peso. O GPT-1 ainda precisava de ajuste fino supervisionado em cada tarefa."
+   }
+  ],
+  "chart": {
+   "name": "Lei de escala",
+   "note": "Curva ajustada por Kaplan et al. (2020, eq. 1.1): perda de teste L(N) = (N<sub>c</sub>/N)<sup>0,076</sup>, com N<sub>c</sub> ≈ 8,8 × 10<sup>13</sup> parâmetros sem embedding, medida em nats por token no WebText2, para modelos treinados até convergir em dados suficientes. O ajuste cobre de 768 a 1,5 bilhão de parâmetros (linha cheia); depois disso é extrapolação. Os pontos marcam onde caem quatro dos oito tamanhos da Tabela 2.1 do GPT-3 (todos na tabela) (N ≈ 12·camadas·d²) — <b>não</b> são perdas medidas do GPT-3, que usou outro conjunto de dados."
+  },
+  "intuicao": "Para adivinhar bem a próxima palavra de qualquer texto, o modelo precisa absorver gramática, fatos, estilo e até raciocínio simples. Treinado o bastante, “continuar um texto” vira uma interface universal: basta escrever o começo certo."
+ },
+ {
+  "id": "transformer",
+  "name": "Transformer",
+  "full": "Attention Is All You Need",
+  "fam": "Atenção e Transformers",
+  "diaTitle": "encoder–decoder com zoom na atenção por produto escalar",
+  "summary": "Troca a recorrência por atenção: cada posição consulta todas as outras de uma vez, em paralelo. Encoder e decoder empilham blocos de atenção multi-cabeça, conexões residuais, normalização e redes feed-forward.",
+  "steps": [
+   {
+    "t": "Embeddings + posição",
+    "d": "$X=E+PE$",
+    "cap": "Cada token vira um vetor (embedding, d = 512). Como a atenção não tem noção de ordem, soma-se uma <b>codificação posicional</b> senoidal: frequências diferentes em cada dimensão, de modo que posições relativas viram funções lineares das codificações. A entrada do decoder é a saída deslocada uma posição à direita."
+   },
+   {
+    "t": "Autoatenção",
+    "d": "$\\mathrm{softmax}(QK^\\top/\\sqrt{d_k})V$",
+    "cap": "Cada posição gera uma consulta <b>Q</b>, uma chave <b>K</b> e um valor <b>V</b> por projeções lineares. O produto QKᵀ mede afinidades entre todas as posições; dividir por √d<sub>k</sub> impede que a softmax sature; a matriz de pesos A mistura os valores V. Oito cabeças fazem isso em paralelo, cada uma em um subespaço de 64 dimensões."
+   },
+   {
+    "t": "Residual + FFN",
+    "d": "Add & Norm",
+    "cap": "Cada subcamada é envolvida por uma <b>conexão residual</b> e por <b>normalização de camada</b>: LayerNorm(x + Sublayer(x)). Depois vem uma rede feed-forward aplicada a cada posição separadamente (512 → 2048 → 512, ReLU). O bloco se repete N = 6 vezes."
+   },
+   {
+    "t": "Atenção mascarada",
+    "d": "máscara causal",
+    "cap": "No decoder, a autoatenção recebe uma <b>máscara</b>: −∞ nas posições futuras antes da softmax, que vira peso zero. Assim a previsão da posição i só depende das posições anteriores, e o treino pode processar a frase inteira em paralelo (teacher forcing) sem “colar”. No zoom, o triângulo superior apaga."
+   },
+   {
+    "t": "Atenção cruzada",
+    "d": "Q do decoder, K,V do encoder",
+    "cap": "A segunda atenção do decoder usa <b>consultas do decoder</b> e <b>chaves e valores da saída do encoder</b>: é aqui que a tradução “olha” a frase de origem, o papel que o alinhamento de Bahdanau cumpria nas RNNs. Segue-se outra FFN, com residual e normalização."
+   },
+   {
+    "t": "Próximo token",
+    "d": "Linear + softmax",
+    "cap": "O vetor final passa por uma camada linear (com pesos compartilhados com os embeddings) e uma softmax sobre o vocabulário. Na inferência a geração é autorregressiva: o token escolhido volta como entrada do decoder."
+   }
+  ],
+  "chart": {
+   "name": "Mapa de atenção",
+   "note": "Pesos de autoatenção de uma cabeça para a frase de exemplo, calculados com softmax sobre escores <b>construídos à mão</b> (viés de vizinhança + afinidades sintáticas), como na Fig. 3 do artigo. Note “ele” consultando “gato”: a atenção resolve a correferência. Passe o mouse nas células."
+  },
+  "intuicao": "Em vez de passar a informação de mão em mão ao longo da frase, cada palavra pergunta diretamente a todas as outras “quem é relevante para mim?” e mistura as respostas na proporção da relevância."
+ },
+ {
+  "id": "vit",
+  "name": "ViT",
+  "full": "Vision Transformer",
+  "fam": "Atenção e Transformers",
+  "diaTitle": "patches → projeção linear → [class] + posição → encoder → cabeça MLP",
+  "summary": "Uma imagem vira uma frase: é cortada em patches de 16 × 16, cada um achatado e projetado como se fosse uma palavra, e um encoder de Transformer padrão faz o resto. Com pré-treino em dados suficientes, iguala ou supera as melhores CNNs com menos computação.",
+  "steps": [
+   {
+    "t": "Patches",
+    "d": "$N=HW/P^2$",
+    "cap": "A imagem de 224 × 224 pixels é cortada numa grade de <b>patches</b> (pedaços) de 16 × 16, sem sobreposição: 14 × 14 = 196 “palavras visuais”. Cada patch tem 16 · 16 · 3 = 768 números (três canais de cor). A janela que varre a imagem mostra a ordem de leitura, linha a linha."
+   },
+   {
+    "t": "Projeção linear",
+    "d": "$x_p^{i}E$",
+    "cap": "Cada patch é <b>achatado</b> num vetor e multiplicado pela mesma matriz aprendida E: a “projeção linear dos patches achatados”, que equivale a uma convolução 16 × 16 com passo 16. Sai uma sequência de 196 vetores de dimensão D (768 no ViT-Base)."
+   },
+   {
+    "t": "[class] + posição",
+    "d": "$+E_{pos}$",
+    "cap": "Como o [CLS] do BERT, um vetor <b>aprendido</b> x<sub>class</sub> é posto no início; sua saída final representa a imagem inteira. Somam-se <b>embeddings de posição</b> 1D aprendidos (0 a 196): o modelo descobre sozinho a geometria 2D — o artigo testou variantes 2D e relativas, sem ganho relevante."
+   },
+   {
+    "t": "Encoder pré-norma",
+    "d": "$\\times L$ blocos",
+    "cap": "O encoder é o do Transformer, com a LayerNorm <b>antes</b> de cada sub-bloco e a conexão residual depois: atenção multi-cabeça (MSA) e um MLP de duas camadas com GELU. ViT-Base tem L = 12 blocos de largura 768; ViT-Large, 24 de 1024; ViT-Huge, 32 de 1280."
+   },
+   {
+    "t": "Atenção global",
+    "d": "MSA entre todos os patches",
+    "cap": "Ao contrário de uma convolução, que só vê vizinhos, a autoatenção liga <b>qualquer</b> patch a qualquer outro já na primeira camada. O artigo mede a “distância de atenção”: algumas cabeças olham longe desde o início, outras ficam locais, e a distância média cresce com a profundidade. Com menos viés indutivo de imagem, o ViT precisa de mais dados."
+   },
+   {
+    "t": "Classificação",
+    "d": "$y=\\operatorname{LN}(z_L^0)$",
+    "cap": "Só a saída do token de classe, z⁰<sub>L</sub>, normalizada, vai para a <b>cabeça MLP</b>: uma camada oculta no pré-treino e uma única camada linear no ajuste fino. Os outros 196 vetores de saída não entram na classificação."
+   },
+   {
+    "t": "Ajuste fino em 384²",
+    "d": "interpolação 2D",
+    "cap": "No ajuste fino usa-se resolução maior (384 × 384) com o <b>mesmo</b> patch de 16: a sequência cresce para 24 × 24 = 576 patches. Os embeddings de posição aprendidos são <b>interpolados em 2D</b> conforme sua posição na imagem original — um dos dois únicos pontos em que se injeta à mão o viés de que a entrada é 2D (o outro é o recorte em patches)."
+   }
+  ],
+  "chart": {
+   "name": "ImageNet · Tabela 2",
+   "note": "Top-1 no ImageNet após ajuste fino e custo de pré-treino em TPUv3-core-days (núcleos × dias), da Tabela 2 de Dosovitskiy et al. (2021); média de três ajustes finos. O ViT-L/16 pré-treinado no JFT-300M supera o BiT-L, pré-treinado nos mesmos dados, com cerca de 1/15 da computação; o Noisy Student é semissupervisionado (ImageNet rotulado + JFT-300M sem rótulos)."
+  },
+  "intuicao": "Trate a imagem como uma frase de 196 “palavras” de 16 × 16 pixels. A atenção decide, em cada camada, quais pedaços conversam — de longe ou de perto — em vez de impor vizinhança fixa como a convolução."
+ },
+ {
+  "id": "autoencoder",
+  "name": "Autoencoder",
+  "full": "Autoencoder profundo com pré-treino por RBMs",
+  "fam": "Modelos generativos",
+  "diaTitle": "codificador 784-1000-500-250-30, decodificador espelhado e pré-treino por RBMs",
+  "summary": "Uma rede aprende a copiar a própria entrada passando por um gargalo estreito. Para reconstruir bem, o código do meio precisa capturar a estrutura dos dados: é uma generalização não linear do PCA. O artigo de 2006 mostrou como treinar redes profundas assim, pré-treinando camada por camada.",
+  "steps": [
+   {
+    "t": "Entrada",
+    "d": "imagem $x\\in[0,1]^{784}$",
+    "cap": "Cada imagem de dígito (MNIST, 28 × 28) vira um vetor <b>x</b> de 784 intensidades entre 0 e 1. O autoencoder (autoencoder) não usa rótulo nenhum: o próprio x será o alvo."
+   },
+   {
+    "t": "Codificador",
+    "d": "$784\\to1000\\to500\\to250$",
+    "cap": "O codificador (encoder) aplica três camadas logísticas: <b>h = σ(W h + b)</b>. A primeira é até maior que a entrada (1000 unidades); depois a rede afunila, forçando a informação a se reorganizar em menos números."
+   },
+   {
+    "t": "Código",
+    "d": "gargalo $z\\in\\mathbb{R}^{30}$",
+    "cap": "No meio fica o <b>código</b> (code): 30 unidades <b>lineares</b>, 26 vezes menos números que a imagem. Tudo o que o decodificador souber sobre a imagem terá de passar por aqui; por isso o código aprende os fatores que mais explicam os dados (traço, inclinação, forma)."
+   },
+   {
+    "t": "Decodificador",
+    "d": "$30\\to250\\to500\\to1000\\to784$",
+    "cap": "O decodificador (decoder) é o espelho do codificador e devolve uma imagem <b>x̂ = g(z)</b> com saídas logísticas entre 0 e 1. A reconstrução é um pouco mais borrada que o original: o que se perdeu no gargalo era o detalhe menos informativo."
+   },
+   {
+    "t": "Perda",
+    "d": "reconstrução $\\mathcal{L}(x,\\hat x)$",
+    "cap": "A perda compara a entrada com a reconstrução pixel a pixel. Para intensidades entre 0 e 1 o artigo usa a <b>entropia cruzada</b>; o erro quadrático também é comum. Minimizar essa perda é aprender uma compressão com perdas feita sob medida para os dados."
+   },
+   {
+    "t": "Pré-treino",
+    "d": "pilha de RBMs",
+    "cap": "O problema de 2006: retropropagação a partir de pesos aleatórios num autoencoder tão profundo travava (no conjunto de curvas, a rede reconstruía só a média dos dados). A solução foi o <b>pré-treino guloso</b>: treinar uma máquina de Boltzmann restrita (RBM) por vez, cada uma modelando as ativações da anterior, com divergência contrastiva."
+   },
+   {
+    "t": "Ajuste fino",
+    "d": "desdobrar e retropropagar",
+    "cap": "As RBMs são <b>desdobradas</b> (unrolled) num autoencoder: o codificador usa W₁…W₄ e o decodificador começa com as transpostas. Depois a retropropagação ajusta todos os pesos para minimizar o erro de reconstrução. Hoje, com ReLU, boas inicializações e normalização, o pré-treino costuma ser dispensável, mas a ideia do gargalo continua central."
+   }
+  ],
+  "chart": {
+   "name": "Códigos 2D",
+   "note": "<b>Ilustração</b> inspirada na Fig. 3 do artigo: lá, os dois primeiros componentes do PCA (esquerda) misturam os dez dígitos, enquanto um autoencoder 784-1000-500-250-2 (direita) os separa em braços quase disjuntos. Aqui as nuvens são sintéticas (não são os dados do MNIST). Passe o mouse para ver a classe."
+  },
+  "intuicao": "É como resumir um texto em 30 palavras e depois reescrevê-lo a partir do resumo: para dar certo, o resumo precisa guardar o essencial. Com camadas não lineares, o “essencial” pode morar numa superfície curva, algo que o PCA (só planos) não alcança."
+ },
+ {
+  "id": "ddpm",
+  "name": "Difusão (DDPM)",
+  "full": "Denoising Diffusion Probabilistic Models",
+  "fam": "Modelos generativos",
+  "diaTitle": "cadeia de difusão, treino da rede de ruído e amostragem reversa",
+  "summary": "Destruir é fácil: somando ruído gaussiano em 1000 passos pequenos, qualquer imagem vira ruído puro. O DDPM treina uma U-Net para prever o ruído que foi somado; gerar é percorrer a cadeia ao contrário, removendo um pouco de ruído por vez a partir de ruído puro.",
+  "steps": [
+   {
+    "t": "Dados",
+    "d": "$x_0\\sim q(x_0)$",
+    "cap": "O ponto de partida é uma imagem de treino <b>x<sub>0</sub></b>, com pixels escalados para [−1, 1]. No artigo: CIFAR-10 (32 × 32), CelebA-HQ e LSUN (256 × 256)."
+   },
+   {
+    "t": "Difusão direta",
+    "d": "$q(x_t\\mid x_{t-1})$",
+    "cap": "O processo direto (forward process) é <b>fixo</b>, sem parâmetros: a cada passo o sinal é encolhido por √(1 − β<sub>t</sub>) e soma-se ruído gaussiano de variância β<sub>t</sub>. Com β crescendo linearmente de 10⁻⁴ a 0,02 em T = 1000 passos, x<sub>T</sub> é praticamente ruído puro. As cinco imagens acima foram calculadas com esse cronograma."
+   },
+   {
+    "t": "Atalho fechado",
+    "d": "$x_t=\\sqrt{\\bar\\alpha_t}x_0+\\sqrt{1-\\bar\\alpha_t}\\,\\varepsilon$",
+    "cap": "Como gaussianas compostas continuam gaussianas, dá para pular direto de x<sub>0</sub> para qualquer x<sub>t</sub> numa única conta, sem simular a cadeia. O treino (Algoritmo 1) sorteia uma imagem, um passo <b>t</b> uniforme e um ruído <b>ε</b>, e monta x<sub>t</sub>."
+   },
+   {
+    "t": "Rede ε_θ",
+    "d": "U-Net + embedding de $t$",
+    "cap": "Uma única rede serve para todos os passos: a U-Net <b>ε<sub>θ</sub>(x<sub>t</sub>, t)</b> recebe a imagem ruidosa e o índice t (codificado com a mesma senoide posicional do Transformer, somada em cada bloco residual) e devolve uma imagem do mesmo tamanho: sua estimativa do ruído. No CIFAR-10: resoluções 32² a 4², dois blocos residuais por resolução, autoatenção em 16² e 35,7 milhões de parâmetros."
+   },
+   {
+    "t": "Perda simples",
+    "d": "$\\|\\varepsilon-\\varepsilon_\\theta\\|^2$",
+    "cap": "O ELBO do processo reverso se reduz, com a parametrização por ruído, a um <b>erro quadrático</b> entre o ruído verdadeiro e o previsto; os autores descartam os pesos de cada t (L<sub>simple</sub>), o que piora a verossimilhança mas melhora a qualidade das amostras. Prever ε equivale a estimar o escore ∇ log q(x<sub>t</sub>), a ligação com os modelos de escore de Song e Ermon."
+   },
+   {
+    "t": "Processo reverso",
+    "d": "$p_\\theta(x_{t-1}\\mid x_t)$",
+    "cap": "Para passos pequenos, o reverso de cada passo também é aproximadamente gaussiano. O modelo usa variância fixa σ<sub>t</sub>² = β<sub>t</sub> e calcula a média a partir do ruído previsto: tira de x<sub>t</sub> a parte que a rede atribui ao ruído e reescala."
+   },
+   {
+    "t": "Amostragem",
+    "d": "de $x_T$ a $x_0$",
+    "cap": "Gerar (Algoritmo 2): sorteia-se <b>x<sub>T</sub> ~ N(0, I)</b> e aplica-se o passo reverso 1000 vezes, com um pouco de ruído novo a cada passo (lembra a dinâmica de Langevin). Resultado no CIFAR-10: FID 3,17 e Inception Score 9,46, melhor que a maioria dos GANs da época. O preço: 1000 passadas da rede por amostra."
+   }
+  ],
+  "chart": {
+   "name": "Amostragem reversa 2D",
+   "note": "O Algoritmo 2 rodando agora, com T = 1000 e o mesmo cronograma linear, sobre dados 2D em espiral (mistura de 64 gaussianas estreitas). No lugar da U-Net usa-se o <b>previsor de ruído ótimo</b>, calculado exatamente a partir do escore da mistura: ε*(x, t) = −√(1 − ᾱ<sub>t</sub>) ∇ log q<sub>t</sub>(x). As setas cinza mostram −ε*, a direção em que cada passo empurra os pontos. Passe o mouse para ler q<sub>t</sub>(x)."
+  },
+  "intuicao": "Esculpir em vez de pintar: começa-se de um bloco de ruído e, em cada passo, a rede responde “que parte disto é ruído?”. Remover um pouco de ruído de cada vez é uma tarefa fácil e local; mil tarefas fáceis em sequência produzem uma imagem inteira."
+ },
+ {
+  "id": "gan",
+  "name": "GAN",
+  "full": "Generative Adversarial Networks",
+  "fam": "Modelos generativos",
+  "diaTitle": "gerador contra discriminador, perdas e alternância de treino",
+  "summary": "Duas redes jogam um jogo de soma zero: o gerador transforma ruído em amostras falsas e o discriminador tenta separá-las dos dados reais. Cada uma treina contra a outra; no equilíbrio, as falsas são indistinguíveis das reais e o discriminador só pode chutar ½.",
+  "steps": [
+   {
+    "t": "Ruído",
+    "d": "$z\\sim p_z(z)$",
+    "cap": "Tudo começa com ruído simples: um vetor <b>z</b> sorteado de uma distribuição fácil (uniforme ou gaussiana), tipicamente com algumas dezenas ou centenas de dimensões. Cada sorteio novo dará uma amostra nova."
+   },
+   {
+    "t": "Gerador",
+    "d": "$\\tilde x=G(z;\\theta_g)$",
+    "cap": "O gerador (generator) é uma rede diferenciável que transforma z numa amostra <b>x̃</b> no espaço dos dados. Ele nunca vê um dado real: aprende apenas pelo sinal que o discriminador devolve. A distribuição p<sub>g</sub> das amostras é implícita: dá para sortear, não para calcular a densidade."
+   },
+   {
+    "t": "Dados reais",
+    "d": "$x\\sim p_{\\text{data}}$",
+    "cap": "Do outro lado chegam exemplos <b>reais</b> do conjunto de treino. O objetivo do jogo é que p<sub>g</sub> fique igual a p<sub>data</sub>."
+   },
+   {
+    "t": "Discriminador",
+    "d": "$D(x)\\in(0,1)$",
+    "cap": "O discriminador (discriminator) é um classificador binário que recebe ora uma amostra real, ora uma falsa, e devolve a probabilidade de ela ser <b>real</b>. No início ele separa as duas com facilidade."
+   },
+   {
+    "t": "Treinar D",
+    "d": "subida em $V(D,G)$",
+    "cap": "D é treinado para <b>maximizar</b> V(D, G): dar probabilidade alta aos reais e baixa aos falsos. É uma entropia cruzada binária comum. O Algoritmo 1 do artigo faz k passos de D para cada passo de G (k = 1 nos experimentos)."
+   },
+   {
+    "t": "Treinar G",
+    "d": "$-\\log D(G(z))$",
+    "cap": "G quer o oposto: que D erre. Minimizar log(1 − D(G(z))) satura quando D rejeita as falsas com confiança (gradiente quase nulo no início); por isso o artigo recomenda <b>maximizar log D(G(z))</b>, que tem o mesmo ponto fixo e gradiente forte. O gradiente atravessa D, com os pesos de D congelados, até chegar a G. As amostras falsas melhoram."
+   },
+   {
+    "t": "Equilíbrio",
+    "d": "$p_g=p_{\\text{data}}$",
+    "cap": "Para G fixo, o melhor discriminador é <b>D*(x) = p<sub>data</sub>/(p<sub>data</sub> + p<sub>g</sub>)</b> (Proposição 1). Substituindo, o critério de G vira −log 4 + 2·JSD(p<sub>data</sub> ‖ p<sub>g</sub>), mínimo exatamente quando p<sub>g</sub> = p<sub>data</sub> (Teorema 1). Aí D* = ½ em toda parte: o discriminador só pode chutar. Na prática o jogo pode oscilar ou colapsar em poucos modos."
+   }
+  ],
+  "chart": {
+   "name": "Jogo em 1D (Fig. 1)",
+   "note": "Um GAN de verdade em uma dimensão, como na Fig. 1 do artigo. Dados: N(1,2; 0,55²). Gerador afim x = a + b·z; discriminador logístico com logit quadrático (capaz de representar D* entre gaussianas). Esperanças calculadas por quadratura, sem ruído de amostragem: 10 passos de D por passo de G, perda não saturante. As setas levam quantis de z até x = G(z). Note o tracejado de D descendo até ½."
+  },
+  "intuicao": "Um falsificador e um perito: cada nota falsa rejeitada ensina o falsificador onde ele erra, e cada falsificação melhor obriga o perito a olhar detalhes mais finos. Se os dois forem perfeitos, as notas falsas ficam indistinguíveis das verdadeiras."
+ },
+ {
+  "id": "vae",
+  "name": "VAE",
+  "full": "Variational Autoencoder (Auto-Encoding Variational Bayes)",
+  "fam": "Modelos generativos",
+  "diaTitle": "codificador gaussiano, reparametrização, decodificador e ELBO",
+  "summary": "Um autoencoder probabilístico: o codificador devolve uma distribuição gaussiana para o código, não um ponto. O truque da reparametrização deixa o gradiente atravessar a amostragem, e o termo KL organiza o espaço latente perto de N(0, I), de modo que basta sortear z e decodificar para gerar dados novos.",
+  "steps": [
+   {
+    "t": "Codificador",
+    "d": "$x\\to q_\\phi(z\\mid x)$",
+    "cap": "A imagem <b>x</b> entra num codificador (encoder), também chamado modelo de reconhecimento (recognition model). No artigo é um MLP com uma camada oculta tanh (500 unidades no MNIST). A diferença para o autoencoder comum vem na saída: em vez de um código, ele produz os parâmetros de uma distribuição."
+   },
+   {
+    "t": "Gaussiana",
+    "d": "$\\mu$ e $\\log\\sigma^2$",
+    "cap": "Para cada x saem dois vetores: a média <b>μ</b> e o log da variância <b>log σ²</b> de uma gaussiana diagonal sobre o código z. No espaço latente, cada imagem deixa de ser um ponto e vira uma <b>elipse</b> de códigos plausíveis. Prever log σ² (e não σ) garante variância positiva sem restrições."
+   },
+   {
+    "t": "Reparametrização",
+    "d": "$z=\\mu+\\sigma\\odot\\varepsilon$",
+    "cap": "Sortear z ~ N(μ, σ²) diretamente bloquearia o gradiente: não se deriva um sorteio. O <b>truque da reparametrização</b> (reparameterization trick) tira o acaso do caminho: sorteia-se <b>ε ~ N(0, I)</b> por fora e calcula-se z = μ + σ ⊙ ε, uma função determinística e derivável de μ e σ. No espaço latente, o ponto z dança dentro da elipse."
+   },
+   {
+    "t": "Decodificador",
+    "d": "$p_\\theta(x\\mid z)$",
+    "cap": "O decodificador (decoder), ou modelo gerador, transforma z nas probabilidades de cada pixel estar aceso: uma Bernoulli por pixel no MNIST (gaussiana em dados contínuos, como os rostos de Frey). É a mesma rede usada depois para gerar."
+   },
+   {
+    "t": "Reconstrução",
+    "d": "$\\mathbb{E}_q[\\log p_\\theta(x\\mid z)]$",
+    "cap": "O primeiro termo do objetivo mede quão bem x é reconstruído a partir de códigos sorteados da elipse. É estimado com uma única amostra por exemplo (L = 1), em minilotes de M = 100, como no artigo. Sozinho, levaria as elipses a encolherem até virarem pontos: um autoencoder comum."
+   },
+   {
+    "t": "KL e ELBO",
+    "d": "reconstrução − KL",
+    "cap": "O segundo termo é a divergência de Kullback–Leibler entre a elipse q(z | x) e o prior N(0, I), com fórmula fechada para gaussianas. Ela puxa todas as elipses para perto da origem e impede que encolham: o espaço latente fica contínuo e sem buracos. A soma dos dois termos é o <b>ELBO</b> (evidence lower bound), um limite inferior de log p(x) maximizado em θ e φ ao mesmo tempo."
+   },
+   {
+    "t": "Gerar",
+    "d": "$z\\sim\\mathcal{N}(0,I)$",
+    "cap": "Depois do treino o codificador pode ser descartado: sorteia-se <b>z</b> do prior e o decodificador produz uma imagem nova. Como a KL encheu a região em torno da origem, quase todo z sorteado cai em território conhecido. Andar em linha reta no espaço latente produz transições suaves entre dígitos (veja o gráfico)."
+   }
+  ],
+  "chart": {
+   "name": "Variedade latente 2D",
+   "note": "<b>Ilustração</b> do que mostra a Fig. 4 do artigo: com código de 2 dimensões, coordenadas igualmente espaçadas no quadrado unitário passam pela inversa da CDF gaussiana e viram valores de z; cada célula é a imagem decodificada. Aqui o “decodificador” é uma mistura de quatro traços de dígitos desenhada à mão, não uma rede treinada. Passe o mouse: o z de cada célula aparece; o ponto laranja percorre o espaço latente."
+  },
+  "intuicao": "Em vez de guardar cada imagem num ponto exato, o VAE a guarda numa pequena nuvem. As nuvens se sobrepõem e cobrem o espaço perto da origem; assim, qualquer ponto sorteado ali decodifica algo plausível, e caminhar entre pontos produz transições suaves."
+ },
+ {
+  "id": "gat",
+  "name": "GAT",
+  "full": "Graph Attention Network",
+  "fam": "Redes neurais em grafos",
+  "diaTitle": "vizinhança, mecanismo de atenção e múltiplas cabeças",
+  "summary": "Troca os pesos fixos da GCN por atenção: cada nó aprende quanto ouvir cada vizinho. Um escore por aresta, uma softmax restrita à vizinhança e várias cabeças em paralelo, sem precisar conhecer o grafo inteiro de antemão.",
+  "steps": [
+   {
+    "t": "Projeção linear",
+    "d": "$W h_j$",
+    "cap": "Cada nó tem um vetor de atributos <b>h<sub>j</sub></b>. Uma matriz <b>W</b>, compartilhada por todos os nós, projeta esses vetores num espaço de F′ dimensões. A vizinhança de i inclui o próprio i; os nós 7 e 8 estão no grafo, mas não são vizinhos de 1."
+   },
+   {
+    "t": "Escore de atenção",
+    "d": "$e_{ij}=\\mathrm{LeakyReLU}(a^\\top[Wh_i\\|Wh_j])$",
+    "cap": "Para cada aresta, o mecanismo concatena os dois vetores projetados e faz o produto escalar com um vetor aprendido <b>a</b> (uma rede de uma camada), seguido de LeakyReLU com inclinação 0,2. O resultado <b>e<sub>ij</sub></b> diz quão importante o vizinho j é para i, antes de normalizar."
+   },
+   {
+    "t": "Softmax na vizinhança",
+    "d": "$\\alpha_{ij}=\\mathrm{softmax}_j(e_{ij})$",
+    "cap": "Os escores viram pesos por uma <b>softmax restrita à vizinhança</b> (atenção mascarada): só entram os j ligados a i. Assim o modelo usa a estrutura do grafo sem precisar de matrizes de grau nem do espectro do grafo inteiro. Os números nas arestas são os α da cabeça 1, calculados exatamente."
+   },
+   {
+    "t": "Agregação ponderada",
+    "d": "$h_i^{\\prime}=\\sigma(\\sum_j\\alpha_{ij}Wh_j)$",
+    "cap": "O novo vetor do nó é a soma dos vizinhos projetados, cada um pesado pelo seu α, seguida de não linearidade. A espessura das arestas mostra quanto cada mensagem pesa: diferentemente da GCN, vizinhos com o mesmo grau podem valer coisas muito diferentes."
+   },
+   {
+    "t": "Múltiplas cabeças",
+    "d": "$K=8$, concatenação",
+    "cap": "K cabeças independentes, cada uma com seus próprios W<sup>(k)</sup> e a<sup>(k)</sup>, olham para a vizinhança de formas diferentes (a espessura das arestas alterna entre as cabeças 1, 2 e 3). Nas camadas ocultas, as saídas são <b>concatenadas</b>: no Cora, 8 cabeças × 8 atributos = 64. Isso estabiliza o aprendizado, como na atenção multi-cabeça do Transformer."
+   },
+   {
+    "t": "Camada de saída",
+    "d": "média + softmax",
+    "cap": "Na última camada a concatenação não faz sentido: o Cora usa uma única cabeça com C = 7 saídas e softmax; no Pubmed, 8 cabeças de saída são <b>promediadas</b>. Treino com perda de entropia cruzada nos nós rotulados, regularização L2 e dropout p = 0,6 tanto nas entradas quanto nos próprios coeficientes α."
+   }
+  ],
+  "chart": {
+   "name": "Cora · Citeseer · Pubmed",
+   "note": "Acurácia (%) na Tabela 2 de Veličković et al. (2018), mesmas divisões da GCN (20 rótulos por classe). O GAT ganha 1,5 ponto no Cora e 2,2 no Citeseer e empata no Pubmed. MLP: só atributos, sem grafo; Chebyshev: filtros espectrais (Defferrard et al., 2016). Médias de 100 execuções; desvios em “ver dados”."
+  },
+  "intuicao": "Numa reunião, você não dá o mesmo peso a todas as vozes: presta mais atenção a quem entende do assunto. A GCN pesa os vizinhos só pelo número de conexões; o GAT deixa os próprios atributos decidirem quem merece ser ouvido."
+ },
+ {
+  "id": "gcn",
+  "name": "GCN",
+  "full": "Graph Convolutional Network",
+  "fam": "Redes neurais em grafos",
+  "diaTitle": "propagação Â·H·W e agregação num nó",
+  "summary": "Leva a ideia da convolução para grafos: cada camada mistura o vetor de cada nó com os dos vizinhos, com pesos dados pela estrutura (Â), e aplica uma transformação linear compartilhada. Duas camadas e 5% de nós rotulados bastam para classificar uma rede de citações inteira.",
+  "steps": [
+   {
+    "t": "Grafo e atributos",
+    "d": "$A$ e $X$",
+    "cap": "Os dados são um <b>grafo</b>: N nós, arestas na matriz de adjacência <b>A</b> e um vetor de atributos por nó, empilhados na matriz <b>X</b> (N × F). No Cora, cada nó é um artigo (N = 2708), cada aresta uma citação e X um saco de palavras com F = 1433 termos. A tarefa: classificar todos os nós conhecendo o rótulo de poucos."
+   },
+   {
+    "t": "Autolaços e normalização",
+    "d": "$\\hat A=\\tilde D^{-1/2}\\tilde A\\tilde D^{-1/2}$",
+    "cap": "Somar a identidade, <b>Ã = A + I</b>, faz cada nó contar a própria informação (a diagonal de A acende). A normalização simétrica divide cada peso pela raiz dos graus das duas pontas. Sem ela, nós muito conectados teriam ativações enormes e as camadas empilhadas explodiriam ou sumiriam. É a aproximação de primeira ordem de um filtro espectral no grafo (Chebyshev com K = 1) mais o “truque de renormalização” do artigo."
+   },
+   {
+    "t": "Passagem de mensagens",
+    "d": "$\\sum_j \\hat A_{ij}h_j$",
+    "cap": "Multiplicar por Â é uma <b>passagem de mensagens</b> (message passing): cada nó recebe os vetores dos vizinhos e o próprio, pesados por Â<sub>ij</sub>, e os soma. No zoom, o nó 4 agrega os nós 2, 5, 6, 7 e a si mesmo; a linha 4 de Â guarda exatamente esses pesos. Todos os nós fazem isso ao mesmo tempo, numa multiplicação de matriz esparsa."
+   },
+   {
+    "t": "Transformar e ativar",
+    "d": "$H^{(1)}=\\mathrm{ReLU}(\\hat AXW^{(0)})$",
+    "cap": "O vetor agregado passa por uma matriz de pesos <b>W</b> compartilhada por todos os nós, como um filtro de convolução compartilhado por todos os pixels, e por uma não linearidade. Em forma matricial, a camada inteira é <b>H<sup>(1)</sup> = ReLU(ÂXW<sup>(0)</sup>)</b>: no Cora, 1433 atributos viram 16 unidades ocultas."
+   },
+   {
+    "t": "Segunda camada",
+    "d": "$Z=\\mathrm{softmax}(\\hat AH^{(1)}W^{(1)})$",
+    "cap": "A segunda camada repete a operação e termina numa softmax sobre as C classes. Com duas camadas, cada nó enxerga até <b>dois saltos</b> de distância. Camadas demais suavizam tudo: as representações convergem e as classes se misturam (aba “Suavização”)."
+   },
+   {
+    "t": "Perda semissupervisionada",
+    "d": "só nos nós rotulados",
+    "cap": "A entropia cruzada é calculada <b>só nos nós rotulados</b> (◎): no Cora, 20 por classe, 140 de 2708 nós (5,2%). O gradiente atravessa Â e chega aos pesos compartilhados; assim a informação dos rótulos se espalha pela estrutura do grafo até os nós sem rótulo. Treino com Adam (η = 0,01), até 200 épocas e parada antecipada."
+   }
+  ],
+  "chart": {
+   "name": "Cora · Citeseer · Pubmed",
+   "note": "Acurácia de classificação de nós (%) na Tabela 2 de Kipf & Welling (2017), mesmas divisões de Yang et al. (2016): 20 rótulos por classe. ManiReg, SemiEmb e LP ficam abaixo (ver dados). A GCN supera todos com um modelo mais simples e mais rápido (4 s de treino no Cora contra 13 s do Planetoid)."
+  },
+  "intuicao": "“Diga-me com quem andas”: um artigo que cita e é citado por artigos de aprendizado de máquina provavelmente é de aprendizado de máquina. A GCN propaga atributos e rótulos pelas arestas, como uma convolução cuja vizinhança é definida pelo grafo, e não pela grade de pixels."
+ },
+ {
+  "id": "nbeats",
+  "name": "N-BEATS",
+  "full": "Neural Basis Expansion Analysis for Time Series",
+  "fam": "Séries temporais profundas",
+  "diaTitle": "bloco, pilha com resíduo duplo e modelo interpretável",
+  "summary": "Previsão univariada só com camadas totalmente conectadas: cada bloco prevê coeficientes de uma expansão em bases, devolve o que explicou do passado (backcast) e passa adiante só o resíduo. Venceu o vencedor da competição M4 sem nenhum componente específico de séries temporais.",
+  "steps": [
+   {
+    "t": "Retrospecto e horizonte",
+    "d": "$x\\in\\mathbb{R}^{nH}\\to\\hat y\\in\\mathbb{R}^{H}$",
+    "cap": "O modelo recebe uma janela de retrospecto (lookback) com as últimas nH observações, n entre 2 e 7, e devolve as H seguintes de uma vez (previsão multi-horizonte direta). Não há covariáveis, calendário nem escalonamento: só a própria série."
+   },
+   {
+    "t": "Quatro camadas FC",
+    "d": "4 × FC + ReLU",
+    "cap": "O núcleo de cada bloco é uma pilha de <b>quatro camadas totalmente conectadas</b> com ReLU (512 unidades na versão genérica). É um MLP comum: nada de recorrência, convolução ou atenção."
+   },
+   {
+    "t": "Coeficientes θ",
+    "d": "$\\theta^b,\\;\\theta^f$",
+    "cap": "Duas camadas lineares transformam a representação em dois vetores de <b>coeficientes</b>: θ<sup>b</sup> para reconstruir o passado (backcast) e θ<sup>f</sup> para prever o futuro (forecast). O bloco não emite a previsão diretamente: emite pesos de uma expansão em bases."
+   },
+   {
+    "t": "Expansão em bases",
+    "d": "$\\hat y_\\ell=\\sum_i\\theta_i v_i$",
+    "cap": "As funções g<sup>b</sup> e g<sup>f</sup> projetam os coeficientes em <b>vetores de base</b>: ŷ<sub>ℓ</sub> = Σ θ<sub>i</sub> v<sub>i</sub>. Na versão genérica, os vetores são aprendidos; na interpretável, são fixos: polinômios de grau baixo para tendência e senos e cossenos para sazonalidade. Aqui, um exemplo com 1, t e t²."
+   },
+   {
+    "t": "Resíduo duplo",
+    "d": "$x_\\ell=x_{\\ell-1}-\\hat x_{\\ell-1}$",
+    "cap": "Os blocos se encadeiam por <b>resíduo duplo</b> (doubly residual stacking): cada bloco subtrai da sua entrada o que conseguiu explicar (o backcast) e passa só o resíduo ao bloco seguinte. Cada bloco se concentra no que os anteriores não captaram, e o caminho direto facilita o gradiente em redes de até 150 camadas."
+   },
+   {
+    "t": "Soma das previsões",
+    "d": "$\\hat y=\\sum_\\ell\\hat y_\\ell$",
+    "cap": "As previsões parciais de todos os blocos se <b>somam</b>, primeiro dentro de cada pilha e depois entre as pilhas, formando a previsão global. A versão genérica usa 30 pilhas de um bloco; o resultado do artigo vem de um comitê (ensemble) de até 180 modelos com perdas e retrospectos diferentes."
+   },
+   {
+    "t": "Pilhas interpretáveis",
+    "d": "tendência + sazonalidade",
+    "cap": "Na versão interpretável (N-BEATS-I) há duas pilhas: a de <b>tendência</b> usa base polinomial (grau 2 ou 3) e a de <b>sazonalidade</b> usa base de Fourier. Como a tendência é subtraída antes, a segunda pilha só vê o resto, e as previsões parciais viram uma decomposição legível, à maneira dos métodos clássicos, mas aprendida de ponta a ponta."
+   }
+  ],
+  "chart": {
+   "name": "Decomposição",
+   "note": "Série sintética (tendência quadrática + sazonalidade de período 12 + ruído). A estrutura é a do N-BEATS-I: a pilha de tendência (base 1, t, t²) explica o retrospecto e passa o <b>resíduo</b> à pilha de sazonalidade (base de Fourier); as previsões somam. Aqui os θ saem de mínimos quadrados, não de uma rede treinada. ↻ recomeça."
+  },
+  "intuicao": "Cada bloco é um especialista que explica um pedaço da série, devolve esse pedaço (backcast) e repassa o que sobrou ao seguinte, como camadas de uma cebola sendo retiradas; as previsões de todos se somam."
+ },
+ {
+  "id": "tft",
+  "name": "TFT",
+  "full": "Temporal Fusion Transformer",
+  "fam": "Séries temporais profundas",
+  "diaTitle": "decodificador de fusão temporal no tempo · 168 h → 24 h",
+  "summary": "Previsão multi-horizonte que junta covariáveis estáticas, histórico observado e entradas futuras conhecidas: redes residuais com portão filtram o que não serve, redes de seleção de variáveis pesam cada entrada, um LSTM processa o local e uma atenção interpretável busca padrões longos; a saída são quantis.",
+  "steps": [
+   {
+    "t": "Três tipos de entrada",
+    "d": "$s,\\;y_{t-k:t},\\;x_{t-k:t+\\tau}$",
+    "cap": "O TFT separa as entradas pelo que se sabe sobre elas: <b>estáticas</b> (static covariates), como o id do cliente; <b>observadas</b> só no passado, como o próprio consumo; e <b>conhecidas no futuro</b> (known future inputs), como hora e dia da semana. Na base Electricity do artigo, olha 168 h para trás (k) e prevê 24 h à frente (τmax) de uma vez."
+   },
+   {
+    "t": "GRN com portão",
+    "d": "$\\mathrm{GRN}(a,c)$",
+    "cap": "O bloco básico é a <b>rede residual com portão</b> (gated residual network): duas camadas densas com ELU e, na saída, uma unidade linear com portão (GLU, gated linear unit). Se o portão σ fica perto de zero, o bloco inteiro é pulado e só o resíduo passa: a rede decide quanto processamento não linear cada entrada merece."
+   },
+   {
+    "t": "Seleção de variáveis",
+    "d": "$v_{\\chi_t}=\\mathrm{Softmax}(\\cdot)$",
+    "cap": "Em cada instante, uma <b>rede de seleção de variáveis</b> (variable selection network) transforma cada entrada com sua própria GRN e as combina com pesos de uma softmax, que também enxerga o contexto estático. Os pesos dizem quanto cada variável contribui; no conjunto de teste, viram um ranking de importância."
+   },
+   {
+    "t": "Codificadores estáticos",
+    "d": "$c_s,\\,c_e,\\,c_c,\\,c_h$",
+    "cap": "Quatro GRNs separadas codificam as covariáveis estáticas em quatro <b>vetores de contexto</b>: c<sub>s</sub> condiciona a seleção de variáveis, c<sub>c</sub> e c<sub>h</sub> inicializam a célula e o estado oculto do LSTM, e c<sub>e</sub> enriquece as representações temporais. É assim que o id de uma série muda o comportamento do modelo inteiro."
+   },
+   {
+    "t": "LSTM codificador–decodificador",
+    "d": "$\\phi(t,n)$",
+    "cap": "Um <b>LSTM codificador–decodificador</b> (sequence-to-sequence) percorre as 168 posições passadas e segue pelas 24 futuras, alimentado só pelas entradas conhecidas. Ele faz o processamento local, ordenado no tempo, e substitui a codificação posicional do Transformer. Uma porta GLU com Add & Norm pula a camada recorrente quando ela não ajuda."
+   },
+   {
+    "t": "Enriquecimento estático",
+    "d": "$\\theta=\\mathrm{GRN}(\\tilde\\phi,c_e)$",
+    "cap": "Antes da atenção, cada posição passa por uma GRN que recebe o contexto c<sub>e</sub> (static enrichment): a mesma hora do dia pode significar coisas diferentes para clientes diferentes, e é aqui que essa diferença entra nas representações temporais."
+   },
+   {
+    "t": "Atenção interpretável",
+    "d": "$\\tilde H=\\tilde A\\,V W_V$",
+    "cap": "Uma <b>atenção multicabeça interpretável</b> (interpretable multi-head attention) liga cada posição futura às passadas e capta dependências longas, como o mesmo horário da semana anterior. A diferença para o Transformer: todas as cabeças <b>compartilham</b> a matriz de valores W<sub>V</sub>, então a média das cabeças é uma única matriz de atenção legível. A máscara causal impede olhar o futuro; depois vêm porta, Add & Norm e uma GRN ponto a ponto."
+   },
+   {
+    "t": "Saída em quantis",
+    "d": "$\\hat y(q,t,\\tau)$",
+    "cap": "Uma camada linear final emite, para cada horizonte τ de 1 a 24, três <b>quantis</b> ao mesmo tempo: 10%, 50% e 90%. O treino minimiza a perda quantílica (quantile loss) somada sobre os quantis e horizontes; o resultado é um leque de previsão, não um número só."
+   }
+  ],
+  "chart": {
+   "name": "Leque de quantis",
+   "note": "<b>Ilustração simulada</b>: carga horária sintética com ciclo diário e semanal, 168 h de retrospecto e 24 h de horizonte, como no Electricity. A mediana segue o padrão da semana anterior e a faixa P10–P90 alarga com o horizonte. Não é a saída de um TFT treinado. Passe o mouse para ver os quantis."
+  },
+  "intuicao": "Um analista que primeiro decide quais informações olhar (seleção de variáveis), lê a semana recente em ordem (LSTM), procura no passado os momentos parecidos (atenção) e entrega uma faixa, não um ponto: “amanhã às 14 h, entre 120 e 150, mais provável 135”."
+ },
+ {
+  "id": "wavenet",
+  "name": "WaveNet / TCN",
+  "full": "Convoluções causais dilatadas",
+  "fam": "Séries temporais profundas",
+  "diaTitle": "pilha causal dilatada, bloco residual com portas e saída μ-law",
+  "summary": "Gera áudio bruto amostra a amostra com uma pilha de convoluções causais dilatadas: a dilatação dobra a cada camada e o campo receptivo cresce exponencialmente. A mesma receita, como TCN, vira uma alternativa simples e paralela às RNNs para séries temporais.",
+  "steps": [
+   {
+    "t": "Convolução causal",
+    "d": "$p(x)=\\prod_t p(x_t\\mid x_{<t})$",
+    "cap": "O áudio é modelado como um produto de condicionais: cada amostra depende só das anteriores. Uma <b>convolução causal</b> garante isso, pois a saída no instante t enxerga apenas t e o passado, nunca o futuro. Com filtro de tamanho 2, cada neurônio da primeira camada lê duas amostras vizinhas."
+   },
+   {
+    "t": "Dilatação 1, 2, 4, 8",
+    "d": "campo receptivo $2^{L}$",
+    "cap": "Na <b>convolução dilatada</b>, o filtro pula entradas: dilatação d lê x<sub>t</sub> e x<sub>t−d</sub>. Dobrar a dilatação a cada camada (1, 2, 4, 8…) faz o campo receptivo crescer <b>exponencialmente</b> com a profundidade e preserva a resolução. A árvore acesa mostra as 16 amostras que a última saída enxerga. No artigo, blocos 1, 2, …, 512 têm campo receptivo de 1024 e são empilhados."
+   },
+   {
+    "t": "Ativação com portas",
+    "d": "$\\tanh(W_f*x)\\odot\\sigma(W_g*x)$",
+    "cap": "Cada camada usa a <b>unidade de ativação com portas</b> do PixelCNN: duas convoluções dilatadas, uma passa por tanh (o conteúdo, “filtro”) e outra por sigmoide (a “porta”, entre 0 e 1), multiplicadas elemento a elemento. Os autores relatam que funciona melhor que ReLU para áudio."
+   },
+   {
+    "t": "Residual e skip",
+    "d": "atalhos em toda camada",
+    "cap": "Uma convolução 1 × 1 mistura os canais de z. A saída segue por dois caminhos: soma-se à entrada (<b>conexão residual</b>) e vai à próxima camada, e também sai por uma <b>conexão de salto</b> (skip) direto para a cabeça de saída. Os dois atalhos aceleram o treino e permitem redes com dezenas de camadas."
+   },
+   {
+    "t": "Softmax μ-law",
+    "d": "256 níveis",
+    "cap": "Os skips de todas as camadas são somados e passam por ReLU → 1 × 1 → ReLU → 1 × 1. O áudio de 16 bits é comprimido pela curva <b>μ-law</b> (μ = 255) e quantizado em 256 níveis, de modo que cada amostra vira uma <b>classificação</b>: a softmax devolve a distribuição completa da próxima amostra, capaz de representar formas arbitrárias, inclusive multimodais."
+   },
+   {
+    "t": "Geração autorregressiva",
+    "d": "amostra a amostra",
+    "cap": "Na geração, sorteia-se uma amostra da softmax, que entra como nova entrada; repete-se 16 mil vezes por segundo de áudio a 16 kHz. O treino é paralelo (todas as saídas de uma vez, como numa convolução comum), mas a geração ingênua é sequencial e lenta. Condicionando as portas em características linguísticas e no locutor, a WaveNet vira um sintetizador de voz (TTS)."
+   }
+  ],
+  "chart": {
+   "name": "Campo receptivo",
+   "note": "Amostras que uma saída enxerga após L camadas: convolução causal comum com filtro 2 cresce linearmente (L + 1); com dilatações 1, 2, 4, … cresce como 2<sup>L</sup>. Com 10 camadas (dilatação até 512) a WaveNet vê 1024 amostras, 64 ms a 16 kHz, enquanto a convolução comum veria 11. Filtro 3 (comum nas TCNs) dobra o ganho."
+  },
+  "intuicao": "Em vez de carregar a memória num estado que passa de mão em mão (RNN), cada camada olha para trás com passos cada vez maiores: 1, 2, 4, 8… Poucas camadas cobrem um passado longo, como um zoom que se abre exponencialmente."
+ },
+ {
+  "id": "dqn",
+  "name": "DQN",
+  "full": "Deep Q-Network",
+  "fam": "Aprendizado por reforço profundo",
+  "diaTitle": "rede Q convolucional, laço agente–ambiente, replay e rede-alvo",
+  "summary": "Uma rede convolucional aprende, só a partir dos pixels e do placar, a função de valor Q(s, a) de cada ação. Memória de replay e rede-alvo congelada estabilizam o Q-learning com aproximação não linear: o mesmo agente, com os mesmos hiperparâmetros, joga 49 jogos de Atari.",
+  "steps": [
+   {
+    "t": "Estado",
+    "d": "$s=\\phi(x_{t-3},\\dots,x_t)$",
+    "cap": "O agente vê apenas pixels e o placar. Cada quadro do Atari (210×160, colorido) vira tons de cinza em 84×84, e os <b>4 quadros mais recentes</b> são empilhados para que a rede perceba movimento (direção e velocidade da bola). A ação escolhida se repete por 4 quadros (<i>frame skip</i>)."
+   },
+   {
+    "t": "Convoluções",
+    "d": "3 camadas conv + ReLU",
+    "cap": "Três camadas convolucionais extraem as características visuais: 32 filtros 8×8 com passo (<i>stride</i>) 4, 64 filtros 4×4 com passo 2 e 64 filtros 3×3 com passo 1, todas com ReLU. A janela que desliza no quadro é um filtro da primeira camada. Nada é desenhado à mão: a mesma arquitetura serve para os 49 jogos."
+   },
+   {
+    "t": "Valores Q",
+    "d": "$Q(s,\\cdot\\,;\\theta)$",
+    "cap": "Uma camada densa de 512 unidades e uma saída linear com <b>um neurônio por ação</b> (de 4 a 18, conforme o jogo). Uma única passada devolve Q(s, a) para todas as ações: o retorno descontado esperado ao executar a e, depois, seguir jogando bem."
+   },
+   {
+    "t": "Agir",
+    "d": "$\\varepsilon$-guloso",
+    "cap": "Com probabilidade 1 − ε o agente executa a ação de maior Q; com probabilidade ε, uma ação aleatória (exploração, <i>exploration</i>). ε cai linearmente de 1 para 0,1 no primeiro milhão de quadros. O ambiente devolve a recompensa, cortada em −1, 0 ou +1, e o próximo quadro: o laço agente–ambiente se fecha."
+   },
+   {
+    "t": "Replay",
+    "d": "memória $\\mathcal{D}$",
+    "cap": "Cada transição (s, a, r, s′) entra na <b>memória de replay</b> (<i>experience replay</i>, Lin, 1992), que guarda o último milhão. O treino usa minilotes de 32 transições sorteadas uniformemente: isso quebra a correlação entre passos consecutivos e reaproveita cada experiência em muitas atualizações."
+   },
+   {
+    "t": "Alvo",
+    "d": "$y=r+\\gamma\\max_{a'}Q(s',a';\\theta^-)$",
+    "cap": "O alvo de Bellman usa uma <b>rede-alvo</b> θ⁻: cópia congelada da rede online, renovada só a cada C = 10 000 atualizações. Sem ela, o alvo se moveria junto com a própria estimativa e o treino oscilaria ou divergiria. Em estados terminais, y = r."
+   },
+   {
+    "t": "Perda e atualização",
+    "d": "$\\big(y-Q(s,a;\\theta)\\big)^2$",
+    "cap": "A perda é o quadrado do erro de diferença temporal (<i>TD error</i>) entre o alvo y e a estimativa Q(s, a; θ). O gradiente atualiza só θ, com RMSProp (taxa 0,00025), e o erro é cortado em [−1, 1]: na prática, perda de Huber. Em 50 milhões de quadros (cerca de 38 dias de jogo) o agente alcança nível humano em boa parte dos jogos."
+   }
+  ],
+  "chart": {
+   "name": "Q-learning ao vivo",
+   "note": "Q-learning tabular (Watkins, 1989) roda agora num labirinto 5×7: cada passo custa −0,01, a saída vale +1 e o buraco −1 (γ = 0,95, α = 0,5, ε de 1 a 0,05 em 180 episódios). A cor é V(s) = maxₐ Q(s, a) e as setas, a política gulosa que emerge. O DQN faz a mesma atualização, mas troca a tabela por uma rede convolucional. Passe o mouse nas células."
+  },
+  "intuicao": "A rede aprende a responder “quanto vale cada botão agora?”. Cada experiência vira um exercício de revisão guardado na memória; o gabarito (o alvo) vem de uma cópia antiga da rede, que muda devagar para não perseguir a própria cauda."
+ },
+ {
+  "id": "ppo",
+  "name": "PPO",
+  "full": "Proximal Policy Optimization",
+  "fam": "Aprendizado por reforço profundo",
+  "diaTitle": "coleta paralela, vantagem GAE, ator–crítico e objetivo recortado",
+  "summary": "Um ator–crítico que melhora a política em passos pequenos e seguros: a razão entre a política nova e a antiga é cortada em [1 − ε, 1 + ε], de modo que cada lote de experiência pode ser reaproveitado em várias épocas sem que a política “salte” para longe. Simples, estável e padrão em controle, jogos e RLHF.",
+  "steps": [
+   {
+    "t": "Coleta",
+    "d": "$N$ atores × $T$ passos",
+    "cap": "A política atual, congelada como π<sub>θold</sub>, joga em N cópias do ambiente em paralelo, T passos cada (no Atari, N = 8 e T = 128). Cada passo guarda estado, ação, recompensa e a probabilidade com que a ação foi escolhida. Diferente do DQN, não há memória de replay: os dados são usados e descartados (aprendizado <i>on-policy</i>)."
+   },
+   {
+    "t": "Vantagem (GAE)",
+    "d": "$\\hat A_t=\\sum_l(\\gamma\\lambda)^l\\delta_{t+l}$",
+    "cap": "Quanto a ação foi melhor que o esperado? O erro de diferença temporal δ<sub>t</sub> compara o que aconteceu (r + γV do próximo estado) com o que o crítico previa. A <b>vantagem generalizada</b> (<i>generalized advantage estimation</i>, GAE) soma os δ futuros com pesos (γλ)<sup>l</sup>: λ regula o compromisso entre viés (λ → 0) e variância (λ → 1)."
+   },
+   {
+    "t": "Ator–crítico",
+    "d": "$\\pi_\\theta(a\\mid s)$ e $V_\\phi(s)$",
+    "cap": "Uma rede com <b>tronco comum</b> e duas cabeças: o ator (<i>actor</i>) dá a distribuição de ações π<sub>θ</sub>(a|s), softmax no Atari ou gaussiana em controle contínuo, e o crítico (<i>critic</i>) estima o valor V(s) que alimenta o GAE. No Atari, o tronco é a rede convolucional usada no A3C."
+   },
+   {
+    "t": "Razão",
+    "d": "$r_t(\\theta)=\\pi_\\theta/\\pi_{\\theta_{\\text{old}}}$",
+    "cap": "Para cada amostra do minilote compara-se a probabilidade da ação na política em treino com a da política que coletou. No início da otimização r<sub>t</sub> = 1. Ponderar a vantagem por r<sub>t</sub> é amostragem por importância: permite aproveitar dados de uma política ligeiramente diferente."
+   },
+   {
+    "t": "Corte",
+    "d": "$\\min\\big(r\\hat A,\\operatorname{clip}(r)\\hat A\\big)$",
+    "cap": "O coração do PPO: o objetivo usa o <b>mínimo</b> entre o termo comum r<sub>t</sub>Â<sub>t</sub> e a versão com r<sub>t</sub> cortado em [1 − ε, 1 + ε]. Se a ação foi boa (Â &gt; 0), não adianta aumentar sua probabilidade além de 1 + ε; se foi ruim (Â &lt; 0), não adianta reduzi-la além de 1 − ε. Fora dessa faixa o gradiente zera: uma região de confiança sem a restrição de KL do TRPO."
+   },
+   {
+    "t": "Objetivo e K épocas",
+    "d": "$L^{\\text{CLIP}}-c_1L^{\\text{VF}}+c_2S$",
+    "cap": "O objetivo final soma a perda do crítico (erro quadrático de V) e um bônus de entropia que mantém a exploração. Como o corte impede passos grandes, o mesmo lote é reutilizado em <b>K épocas</b> de Adam em minilotes (K = 3 no Atari, 10 no MuJoCo), muito mais eficiente que o gradiente de política clássico, que usa cada amostra uma vez."
+   },
+   {
+    "t": "Nova política",
+    "d": "$\\theta_{\\text{old}}\\leftarrow\\theta$",
+    "cap": "Depois das K épocas, a política otimizada vira a nova π<sub>θold</sub> e volta a coletar: coleta → vantagem → K épocas → atualização. Simples de implementar e pouco sensível a hiperparâmetros, o PPO virou padrão em controle contínuo, jogos e no ajuste de modelos de linguagem com feedback humano (RLHF, como no InstructGPT)."
+   }
+  ],
+  "chart": {
+   "name": "Objetivo recortado (Fig. 1)",
+   "note": "Um termo de L<sup>CLIP</sup> em função da razão r, para vantagem positiva e negativa, com ε = 0,2: a mesma figura do artigo (Fig. 1), calculada pela fórmula. A faixa cinza é onde o gradiente zera; o ponto rosa é o início da otimização (r = 1). Passe o mouse para ler os valores."
+  },
+  "intuicao": "Melhore a política, mas não demais de uma vez: se uma ação já ficou ε mais provável (ou menos provável) do que antes, o objetivo para de recompensar o exagero. É a região de confiança do TRPO trocada por um corte simples."
+ },
+ {
+  "id": "mamba",
+  "name": "Mamba",
+  "full": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+  "fam": "Fronteira: SSMs e esparsidade",
+  "diaTitle": "bloco Mamba e SSM seletivo (S6): projeção, convolução, seleção, recorrência, porta e varredura paralela",
+  "summary": "Um modelo de espaço de estados (SSM) cujos parâmetros B, C e o passo Δ passam a depender da entrada: o modelo escolhe, token a token, o que gravar e o que esquecer, como as portas de uma LSTM. Sem atenção, o custo cresce linearmente com o comprimento e a memória de inferência é constante; uma varredura paralela feita na SRAM da GPU mantém o treino rápido.",
+  "steps": [
+   {
+    "t": "Entrada e expansão",
+    "d": "$x\\mapsto(u,z)$",
+    "cap": "O bloco Mamba junta num só módulo o que no Transformer são atenção e FFN. A entrada x (lote B, comprimento L, largura D) passa por duas projeções lineares que <b>expandem</b> a largura para E·D (E = 2): o ramo u vai para o SSM; o ramo z vira uma porta. O bloco é repetido N vezes."
+   },
+   {
+    "t": "Conv1d + SiLU",
+    "d": "$\\operatorname{SiLU}(\\operatorname{Conv1d}(u))$",
+    "cap": "Antes do SSM, uma <b>convolução causal curta</b> (kernel 4, um filtro por canal) mistura cada posição com as três anteriores, seguida da ativação SiLU. É um contexto local barato que prepara a entrada do SSM."
+   },
+   {
+    "t": "Espaço de estados",
+    "d": "$h'=Ah+Bx$",
+    "cap": "O núcleo é um <b>modelo de espaço de estados</b> (SSM), herdado do S4: cada canal carrega um estado oculto h de dimensão N = 16 que evolui por uma equação diferencial linear e é lido por C. Com A diagonal e negativa, cada componente do estado é uma memória que decai a uma taxa diferente."
+   },
+   {
+    "t": "Seleção",
+    "d": "$B_t,C_t,\\Delta_t=f(x_t)$",
+    "cap": "A ideia nova: <b>B, C e o passo Δ passam a ser funções do token</b>. Δ grande (gato, preto) faz Ā = exp(ΔA) ≈ 0: o estado é reescrito com o token atual. Δ pequeno (os “·”) faz Ā ≈ 1: o token é ignorado e a memória preservada. É uma porta aprendida, como na LSTM, mas dentro de um SSM."
+   },
+   {
+    "t": "Recorrência",
+    "d": "$h_t=\\bar A_th_{t-1}+\\bar B_tx_t$",
+    "cap": "Discretizado, o SSM vira uma recorrência linear: a cada token o estado é multiplicado por Ā<sub>t</sub> e recebe B̄<sub>t</sub>x<sub>t</sub>. Veja o cursor percorrer a sequência: depois de “gato” o estado fica quase intacto nos “·” e só muda de sinal em “preto”. Nas células do estado, azul = positivo e dourado = negativo; a intensidade é |h|. Na inferência basta guardar h: <b>memória constante</b>, um passo por token."
+   },
+   {
+    "t": "Saída e porta",
+    "d": "$y_t=C_th_t$",
+    "cap": "Cada saída lê o estado com C<sub>t</sub> (aqui C = 0,5 em todas as componentes) mais um atalho D·x<sub>t</sub>. O resultado é multiplicado pela porta SiLU(z) do outro ramo, projetado de volta para a largura D e somado à conexão residual (tracejada), que contorna o bloco."
+   },
+   {
+    "t": "Varredura paralela",
+    "d": "scan na SRAM",
+    "cap": "Como A, B e Δ variam com t, o SSM seletivo não pode ser calculado como uma convolução (truque do S4). Em vez disso, a recorrência linear é associativa e vira uma <b>varredura paralela</b> (scan) em O(log L) passos. O kernel carrega os parâmetros da HBM para a SRAM rápida, discretiza e varre ali dentro, e grava só y: o estado expandido nunca é materializado na memória lenta. No treino, os estados são recalculados no retorno."
+   }
+  ],
+  "chart": {
+   "name": "Seletividade (Teorema 1)",
+   "note": "Caso N = 1, A = −1, B = 1 do Teorema 1 do artigo: a recorrência seletiva vira h<sub>t</sub> = (1 − g<sub>t</sub>) h<sub>t−1</sub> + g<sub>t</sub> x<sub>t</sub>, com g<sub>t</sub> = σ(Linear(x<sub>t</sub>)), a mesma porta das RNNs. Tarefa ilustrativa: lembrar o valor do último marcador (pontos grandes) em meio a ruído. Cada token traz um canal “é marcador” que a projeção lê: g = σ(8m − 4). O SSM invariante no tempo (LTI) usa g fixo = 0,12 e esquece o marcador em poucos passos. A faixa inferior mostra g<sub>t</sub> do modelo seletivo."
+  },
+  "intuicao": "Uma caderneta de tamanho fixo lida da esquerda para a direita: para cada palavra, o leitor decide quanto apagar e quanto anotar. Palavras de enchimento passam quase sem deixar marca; palavras importantes reescrevem a página. A atenção, ao contrário, guarda o livro inteiro e relê tudo a cada palavra."
+ },
+ {
+  "id": "moe",
+  "name": "Mixture of Experts",
+  "full": "Sparsely-Gated Mixture-of-Experts · Switch Transformer",
+  "fam": "Fronteira: SSMs e esparsidade",
+  "diaTitle": "camada MoE no lugar do FFN: roteador, top-k, especialistas, capacidade e balanceamento",
+  "summary": "Em vez de uma rede feed-forward densa, E especialistas e um roteador que envia cada token só aos k melhores. O número de parâmetros cresce com E, mas o custo por token fica quase constante: capacidade enorme com computação esparsa, desde que a carga entre especialistas seja equilibrada.",
+  "steps": [
+   {
+    "t": "Onde fica",
+    "d": "MoE no lugar do FFN",
+    "cap": "Num Transformer, a rede feed-forward (FFN) de cada bloco concentra a maior parte dos parâmetros. A camada <b>Mixture of Experts</b> (MoE) troca esse FFN denso por E cópias independentes, os <b>especialistas</b> (<i>experts</i>), mais um roteador. No artigo original (2017) a camada ficava entre LSTMs; GShard e Switch Transformer a colocaram no lugar do FFN, a forma usada hoje."
+   },
+   {
+    "t": "Roteador",
+    "d": "$s(x)=xW_g$",
+    "cap": "Para cada token, o roteador (<i>gating network</i>) é uma simples projeção linear x·W<sub>g</sub>: um escore por especialista. É a única parte que vê todos os especialistas; o resto da camada só será calculado para os escolhidos."
+   },
+   {
+    "t": "Ruído",
+    "d": "$H(x)=xW_g+\\epsilon\\cdot\\operatorname{softplus}(xW_{\\text{noise}})$",
+    "cap": "Shazeer et al. somam um <b>ruído gaussiano treinável</b> aos escores (<i>noisy top-k gating</i>): a amplitude, softplus(x·W<sub>noise</sub>), é aprendida por token. O ruído faz especialistas “perdedores” ganharem tokens de vez em quando, o que ajuda o balanceamento no início do treino. Veja os escores tremerem."
+   },
+   {
+    "t": "Top-k + softmax",
+    "d": "$G(x)=\\operatorname{softmax}(\\operatorname{KeepTopK}(H,k))$",
+    "cap": "Só os k maiores escores sobrevivem; os demais viram −∞ e, depois da softmax, peso exatamente zero. Com k = 2 (GShard, Mixtral) o token vai a dois especialistas com pesos 0,62 e 0,38; o Switch Transformer simplifica para k = 1."
+   },
+   {
+    "t": "Especialistas",
+    "d": "$y=\\sum_i G_i(x)\\,E_i(x)$",
+    "cap": "O token é enviado (<i>dispatch</i>) só aos especialistas escolhidos; cada um é um FFN comum. A saída é a soma das respostas ponderada por G. Os outros seis especialistas nem são calculados: é isso que deixa o custo por token fixo enquanto o total de parâmetros cresce com E."
+   },
+   {
+    "t": "Capacidade",
+    "d": "vagas por especialista",
+    "cap": "Em hardware, cada especialista recebe um <b>número fixo de vagas</b> por lote: capacidade = (tokens do lote / E) × fator de capacidade. Se um especialista lotar, o token excedente é descartado nessa camada e segue apenas pela conexão residual. Um fator maior desperdiça memória; menor descarta mais tokens."
+   },
+   {
+    "t": "Balanceamento",
+    "d": "$\\alpha N\\sum_i f_iP_i$",
+    "cap": "Sem controle, o roteador entra num ciclo vicioso: especialistas que recebem mais tokens treinam mais, ficam melhores e recebem ainda mais (colapso). A <b>perda auxiliar de balanceamento</b> do Switch Transformer multiplica a fração de tokens f<sub>i</sub> pela probabilidade média P<sub>i</sub>; ela é mínima quando ambas valem 1/N. As barras mostram a carga se equilibrando."
+   }
+  ],
+  "chart": {
+   "name": "Roteamento ao vivo",
+   "note": "Simulação estilizada: 256 tokens por lote, 8 especialistas, roteamento top-1, capacidade = 256/8 × 1,25 = 40 vagas. Cada especialista melhora com os tokens que já processou e o roteador passa a preferi-lo (reforço com retorno decrescente); sem a perda auxiliar, a carga colapsa em poucos especialistas e muitos tokens são descartados (parte clara acima da linha). Com a perda auxiliar, a carga se equilibra. ↻ recomeça."
+  },
+  "intuicao": "Um hospital com muitos especialistas e uma triagem: cada paciente (token) passa só pelos dois médicos mais indicados. O hospital pode ter centenas de especialistas sem que cada atendimento fique mais caro, desde que a triagem não mande todo mundo para o mesmo consultório."
+ }
+]

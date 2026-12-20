@@ -1,0 +1,52 @@
+{
+  "name": "DAG planning",
+  "full": "Plan-and-execute, LLMCompiler and the critical path",
+  "diaTitle": "planner, task DAG, parallel dispatch and critical path",
+  "summary": "A planner breaks the goal into subtasks with dependencies; the plan becomes a directed acyclic graph (DAG) that runs in parallel. The minimum time is the critical path: speeding up the rest changes nothing.",
+  "summary_pt": "Um planejador quebra o objetivo em subtarefas com dependências; o plano vira um DAG que roda em paralelo. O tempo mínimo é o do caminho crítico.",
+  "steps": [
+    {
+      "t": "Decompose",
+      "d": "planner → subtasks",
+      "cap": "A planner turns the goal into subtasks with explicit dependencies and a verifiable done criterion for each. The plan is a JSON contract, not free text.",
+      "pt": "Um planejador transforma o objetivo em subtarefas com dependências explícitas e um critério de pronto verificável. O plano é um contrato em JSON, não texto livre."
+    },
+    {
+      "t": "DAG",
+      "d": "$G=(V,E)$ acyclic",
+      "cap": "The dependencies form a directed acyclic graph (DAG): seven tasks in four levels. Tasks on the same level do not depend on each other and can run in parallel.",
+      "pt": "As dependências formam um grafo acíclico dirigido (DAG): sete tarefas em quatro níveis. Tarefas do mesmo nível não dependem umas das outras e rodam em paralelo."
+    },
+    {
+      "t": "Parallel dispatch",
+      "d": "as in LLMCompiler",
+      "cap": "A task-fetching unit dispatches every task whose dependencies have finished. With t1 done, t2, t3 and t4 run at the same time on three executors.",
+      "pt": "Uma unidade de busca de tarefas despacha toda tarefa cujas dependências já terminaram. Com t1 concluída, t2, t3 e t4 rodam ao mesmo tempo em três executores."
+    },
+    {
+      "t": "Critical path",
+      "d": "earliest finish",
+      "cap": "A task's earliest finish is its duration plus the latest finish among its predecessors. The chain t1 → t2 → t5 → t7 has no slack: it is the <b>critical path</b>; t3, t4 and t6 have slack.",
+      "pt": "O término mais cedo de cada tarefa é sua duração somada ao maior término entre os predecessores. A cadeia t1 → t2 → t5 → t7 não tem folga: é o caminho crítico."
+    },
+    {
+      "t": "Minimum time",
+      "d": "$T^*=13$ min",
+      "cap": "With unlimited parallelism the total time is the critical path's: <b>13 minutes</b>, against 20.5 in sequence, as in a step-by-step ReAct. Speeding up a task off the critical path does not change the total.",
+      "pt": "Com paralelismo ilimitado, o tempo total é o do caminho crítico: 13 minutos, contra 20,5 em sequência, como num ReAct passo a passo."
+    },
+    {
+      "t": "Replan",
+      "d": "plan given $o_t$",
+      "cap": "Rigid plans fail when the world does not cooperate: if source A goes down, the observation returns to the planner, which rebuilds the DAG from what is already done. Short, verifiable plans age better.",
+      "pt": "Planos rígidos falham quando o mundo não colabora: se a fonte A cai, a observação volta ao planejador, que refaz o DAG a partir do que já foi concluído."
+    }
+  ],
+  "chart": {
+    "name": "Plan as a DAG",
+    "note": "Illustrative seven-task plan run in parallel: the critical path t1 → t2 → t5 → t7 sets T* = 13 min; dashed boxes show the slack of t3, t4 and t6. Hover for start, end and slack.",
+    "pt": "Plano ilustrativo de sete tarefas em paralelo: o caminho crítico t1 → t2 → t5 → t7 fixa T* = 13 min; as caixas tracejadas mostram a folga de t3, t4 e t6."
+  },
+  "intuicao": "Like a building site: who depends on whom sets the deadline. Only the chain with no slack (the critical path) controls the total time; the rest can run in parallel without delaying anything.",
+  "intuicao_pt": "Como numa obra: quem depende de quem decide o prazo. Só a cadeia sem folga (o caminho crítico) manda no total; o resto corre em paralelo."
+}

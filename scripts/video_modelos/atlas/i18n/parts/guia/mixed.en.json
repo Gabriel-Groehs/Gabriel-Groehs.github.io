@@ -1,0 +1,52 @@
+{
+  "name": "Mixed Models",
+  "full": "Random intercept, BLUP and shrinkage by branch",
+  "diaTitle": "branch rates, between-group variance, shrinkage factor, BLUP, Henderson equations and ranking",
+  "summary": "A branch with 20 contracts and 4 defaults shows 20% delinquency, but the mixed model's BLUP pulls it to 9.7%: shrinkage separates branch risk from sampling noise.",
+  "summary_pt": "Uma agência com 20 contratos e 4 defaults mostra 20% de inadimplência, mas o BLUP a puxa para 9,7%: o encolhimento separa risco da agência de ruído amostral.",
+  "steps": [
+    {
+      "t": "Branch rates",
+      "d": "$\\bar y_j$ e seu erro",
+      "cap": "Eight branches, from 20 to 800 contracts. Raw rates run from 0.0% to 20.0%, but the ±1.96·√(σ²/nⱼ) bar shows small branches say little: <b>A1 has 4 defaults in 20 contracts</b>, an interval of ±10.1 p.p.",
+      "pt": "Oito agências, de 20 a 800 contratos. A taxa bruta vai de 0,0% a 20,0%, mas a barra mostra que as pequenas dizem pouco: A1 tem 4 defaults em 20 contratos e intervalo de ±10,1 p.p."
+    },
+    {
+      "t": "Between variance",
+      "d": "$\\sigma_b^2,\\ \\rho$",
+      "cap": "With Q = 25.87 on 7 degrees of freedom, heterogeneity exceeds chance: <b>σ̂_b² = 0.000786</b> (σ_b = 2.80 p.p.) and ρ = 1.46%. With 50 contracts per branch, the design effect is 1.71.",
+      "pt": "Com Q = 25,87 para 7 graus de liberdade, a heterogeneidade é maior que o acaso: σ̂_b² = 0,000786 (σ_b = 2,80 p.p.) e ρ = 1,46%. Com 50 contratos por agência, o efeito de desenho é 1,71."
+    },
+    {
+      "t": "Shrinkage",
+      "d": "$\\lambda_j=n_j/(n_j+k)$",
+      "cap": "The weight on a branch's own data is λⱼ = nⱼ/(nⱼ + σ²/σ_b²), with k = 67.7. A1 (20 contracts) keeps <b>λ = 0.23</b>; A8 (800) keeps 0.92. At nⱼ = k, the group weighs 50%.",
+      "pt": "O peso dos dados próprios é λⱼ = nⱼ/(nⱼ + σ²/σ_b²), com k = 67,7. A1 (20 contratos) fica com λ = 0,23; A8 (800) com 0,92. Com nⱼ = k, o grupo pesa 50%."
+    },
+    {
+      "t": "BLUP",
+      "d": "$\\hat\\mu+\\hat b_j$",
+      "cap": "The best linear unbiased predictor blends branch and portfolio: A1 moves from 20.0% to <b>9.7%</b> and A2 from 0.0% to 4.4%, both toward μ̂ = 6.62%. A8, with more data, barely moves.",
+      "pt": "O BLUP combina o grupo e a carteira: A1 vai de 20,0% para 9,7% e A2, de 0,0% para 4,4%, ambas em direção a μ̂ = 6,62%. A8, com mais dados, quase não se move."
+    },
+    {
+      "t": "Henderson",
+      "d": "$Z^\\top R^{-1}Z+G^{-1}$",
+      "cap": "In Henderson's equations, G⁻¹ adds k = 67.7 to the diagonal nⱼ: a <b>ridge penalty</b>, as if the portfolio lent each branch 68 prior contracts. Solving gives b̂ⱼ = nⱼ(ȳⱼ − μ̂)/(nⱼ + k).",
+      "pt": "Nas equações de Henderson, G⁻¹ soma k = 67,7 à diagonal nⱼ: é um ridge, como se a carteira desse 68 contratos de prior a cada agência. Resolvendo, b̂ⱼ = nⱼ(ȳⱼ − μ̂)/(nⱼ + k)."
+    },
+    {
+      "t": "Ranking",
+      "d": "$\\hat b_j\\pm\\sqrt{\\sigma_b^2(1-\\lambda_j)}$",
+      "cap": "Ranking by raw rate rewards and punishes luck: by BLUP the order changes for 4 of 8 branches, and uncertainties (±0.8 to ±2.5 p.p.) show who can be told apart. <b>Zero defaults in 35 contracts becomes 4.4%</b>, not 0%.",
+      "pt": "Rankear pela taxa bruta premia e pune o acaso: pelo BLUP, a ordem muda em 4 das 8 agências, e as incertezas (±0,8 a ±2,5 p.p.) mostram quem se distingue. Zero default em 35 contratos vira 4,4%, não 0%."
+    }
+  ],
+  "chart": {
+    "name": "Raw rate × BLUP",
+    "note": "Raw rate and mixed-model BLUP for the 8 branches (binomial σ² taken as known, σ_b² by moments). The small branches, A1 and A2, are pulled hardest toward μ̂ = 6.62%.",
+    "pt": "Taxa bruta e BLUP do modelo misto para as 8 agências (σ² binomial conhecida, σ_b² por momentos). As pequenas, A1 e A2, são as mais puxadas para μ̂ = 6,62%."
+  },
+  "intuicao": "Whoever has little data speaks softly: BLUP mixes the branch rate with the portfolio's in proportion to each one's reliability, so rankings stop rewarding luck.",
+  "intuicao_pt": "Quem tem poucos dados fala pouco por si: o BLUP mistura a taxa da agência com a da carteira, e o ranking deixa de premiar o acaso."
+}

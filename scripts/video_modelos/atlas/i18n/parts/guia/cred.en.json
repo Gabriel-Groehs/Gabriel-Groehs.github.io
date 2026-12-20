@@ -1,0 +1,34 @@
+{
+  "name": "Credit Risk",
+  "full": "PD, LGD, EAD, IRB and IFRS 9 expected loss on a R$ 1 million credit line",
+  "diaTitle": "expected loss PD×LGD×EAD, rating master scale, workout LGD, CCF, IRB capital and IFRS 9 ECL",
+  "summary": "A R$ 1 million line with R$ 600k drawn becomes EAD of R$ 800k; with PD 2.0% and LGD 45.0%, expected loss is R$ 7,200. IRB asks R$ 73.5k of capital and IFRS 9 books R$ 6,429 of ECL.",
+  "summary_pt": "Uma linha de R$ 1 milhão com R$ 600 mil sacados vira EAD de R$ 800 mil; com PD 2,0% e LGD 45,0%, a perda esperada é R$ 7.200. O IRB pede R$ 73,5 mil e o IFRS 9, R$ 6.429 de ECL.",
+  "steps": [
+    {"t": "Expected loss", "d": "$EL=PD\\cdot LGD\\cdot EAD$",
+     "cap": "Expected loss is PD × LGD × EAD. On a R$ 1 million line with EAD of R$ 800k, PD 2.0% and LGD 45.0%, 12-month EL is <b>R$ 7,200</b>. That is the expected part: the unexpected part needs capital.",
+     "pt": "A perda esperada de um crédito é PD × LGD × EAD. Numa linha de R$ 1 milhão com EAD de R$ 800 mil, PD de 2,0% e LGD de 45,0%, a EL de 12 meses é R$ 7.200. Esse é o esperado: o inesperado pede capital."},
+    {"t": "PD by rating", "d": "$\\mathrm{logit}(PD)=\\beta_0+\\sum\\beta_jx_j$",
+     "cap": "PD comes from a logistic model and is grouped on a rating master scale. The client sits in grade 4, <b>PD 2.0%</b> over 12 months, odds of 1 to 49: the logit is −3.89.",
+     "pt": "A PD vem de um modelo logístico e é agrupada numa escala mestra de ratings. O cliente está no grau 4, com PD de 2,0% em 12 meses, ou chance de 1 para 49: o logit é −3,89."},
+    {"t": "Workout LGD", "d": "$LGD=1-\\mathrm{PV}/EAD$",
+     "cap": "Workout LGD discounts recoveries at the 12% effective rate: R$ 232k, 158k and 100k in months 6, 12 and 24 are worth R$ 440.0k today. On an EAD of R$ 800k, <b>LGD is 45.0%</b>.",
+     "pt": "A LGD de workout desconta as recuperações à taxa efetiva de 12%: R$ 232, 158 e 100 mil nos meses 6, 12 e 24 valem R$ 440,0 mil hoje. Sobre uma EAD de R$ 800 mil, a LGD é 45,0%."},
+    {"t": "EAD and CCF", "d": "$EAD=D+CCF\\,(L-D)$",
+     "cap": "EAD adds the drawn amount (R$ 600k) to the share of the undrawn limit that will be used by default. With a 50% CCF on R$ 400k, R$ 200k is added and <b>EAD is R$ 800k</b>.",
+     "pt": "A EAD soma o sacado (R$ 600 mil) à parcela do limite não usado que será sacada até o default. Com CCF de 50% sobre R$ 400 mil, entram R$ 200 mil e a EAD fica em R$ 800 mil."},
+    {"t": "IRB capital", "d": "$K=LGD\\,[\\Phi(\\cdot)-PD]\\cdot\\text{maturity}$",
+     "cap": "IRB sets capital at the 99.9% quantile of the Vasicek loss, with correlation R = 16.4% and a maturity adjustment. K is 9.19% of EAD: <b>R$ 73.5k of capital</b>, or R$ 918.8k of RWA.",
+     "pt": "O IRB mede o capital pelo quantil de 99,9% da perda de Vasicek, com correlação R = 16,4% e ajuste de prazo. Resulta K = 9,19% da EAD: R$ 73,5 mil de capital, ou RWA de R$ 918,8 mil."},
+    {"t": "IFRS 9 ECL", "d": "$ECL=\\sum PD_t\\,LGD\\,EAD\\,DF_t$",
+     "cap": "Under IFRS 9 loss is discounted and depends on the stage: stage 1 books 12-month ECL of <b>R$ 6,429</b>. If risk rises (stage 2), lifetime loss applies: R$ 25,050 over 5 years, 3.9 times more.",
+     "pt": "No IFRS 9 a perda é descontada e depende do estágio: no estágio 1, ECL de 12 meses = R$ 6.429. Se o risco sobe (estágio 2), vale a perda de vida inteira: R$ 25.050 em 5 anos, 3,9 vezes mais."}
+  ],
+  "chart": {
+    "name": "IRB capital vs PD",
+    "note": "Capital requirement K per unit of EAD in the IRB formula (LGD 45%, M = 2.5 years, 99.9% quantile) as a function of PD. It rises with PD, far less than proportionally: correlation falls as PD grows.",
+    "pt": "Exigência de capital K por unidade de EAD na fórmula IRB (LGD 45%, M = 2,5 anos, quantil 99,9%) pela PD. Cresce com a PD, bem menos que proporcional: a correlação cai quando a PD sobe."
+  },
+  "intuicao": "Provisions cover what you expect to lose; capital covers what could go badly wrong. The same PD, LGD and EAD feed both.",
+  "intuicao_pt": "A provisão cobre o que se espera perder; o capital cobre o que pode dar muito errado. A mesma PD, LGD e EAD alimentam os dois."
+}

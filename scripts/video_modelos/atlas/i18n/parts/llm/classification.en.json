@@ -1,0 +1,52 @@
+{
+  "name": "Calibration",
+  "full": "Classifiers, confidence and temperature scaling",
+  "diaTitle": "logits, reliability diagram, ECE, temperature scaling, gate and tool selection",
+  "summary": "Intent, risk, skill and tool choice are classifiers in disguise. A decision is only trustworthy if confidence is calibrated: when the model says 80%, it should be right about 80% of the time.",
+  "summary_pt": "Intenção, risco, skill e ferramenta são classificadores disfarçados. A decisão só é confiável se a confiança for calibrada: 80% deve significar cerca de 80% de acerto.",
+  "steps": [
+    {
+      "t": "Logits and softmax",
+      "d": "$p=\\mathrm{softmax}(z/T)$",
+      "cap": "The classifier (an LLM with label logprobs) returns logits z. Softmax turns them into probabilities: the winning label gets <b>p = 0.79</b>, and that number becomes the “confidence”.",
+      "pt": "O classificador (um LLM com logprobs dos rótulos) devolve logits z. O softmax os transforma em probabilidades: o rótulo vencedor tem p = 0,79, a “confiança”."
+    },
+    {
+      "t": "Reliability",
+      "d": "accuracy per bin",
+      "cap": "Group predictions by confidence and measure each bin's accuracy. Bars below the dashed line mean <b>overconfidence</b>: in the 75% bin the model is right only 66% of the time.",
+      "pt": "Agrupe as previsões por confiança e meça a acurácia de cada faixa. Barras abaixo da linha tracejada indicam excesso de confiança: na faixa de 75% acerta só 66%."
+    },
+    {
+      "t": "ECE",
+      "d": "weighted mean error",
+      "cap": "<b>ECE</b> sums, bin by bin, the gap between accuracy and confidence weighted by bin size. Here it is 0.092: the high-confidence bins hold more predictions, so they weigh more.",
+      "pt": "O ECE soma, faixa a faixa, a distância entre acurácia e confiança ponderada pelo tamanho da faixa. Aqui dá 0,092: as faixas altas pesam mais."
+    },
+    {
+      "t": "Temperature scaling",
+      "d": "$T^*=\\arg\\min\\mathrm{NLL}$",
+      "cap": "A single parameter T, fitted on validation data, divides the logits and fixes overconfidence without changing the predicted label. NLL bottoms out at <b>T* = 1.8</b> and ECE drops to 0.013.",
+      "pt": "Um único parâmetro T, ajustado em validação, divide os logits e corrige o excesso de confiança sem mudar o rótulo. A NLL é mínima em T* = 1,8 e o ECE cai para 0,013."
+    },
+    {
+      "t": "Decision gate",
+      "d": "route · clarify · human",
+      "cap": "With calibrated confidence the thresholds become policy: ≥ 0.75 routes, 0.40 to 0.75 asks for clarification, below that escalates to a human. The raw 0.79 would have <b>routed and been wrong</b>.",
+      "pt": "Com a confiança calibrada, os limiares viram política: ≥ 0,75 roteia, entre 0,40 e 0,75 pede esclarecimento, abaixo escala a um humano. A bruta (0,79) teria roteado e errado."
+    },
+    {
+      "t": "Pick a tool",
+      "d": "embeddings → LLM",
+      "cap": "With many tools or skills, an <b>embedding filter</b> cuts 40 candidates to 5 and the LLM chooses among few. The prompt carries 87.5% fewer definitions, and the filter's recall@5 becomes the ceiling.",
+      "pt": "Com muitas ferramentas, um filtro por embeddings reduz 40 candidatas a 5 e o LLM decide entre poucas. O prompt carrega 87,5% menos definições; o recall@5 é o teto."
+    }
+  ],
+  "chart": {
+    "name": "Reliability diagram",
+    "note": "Illustration: an overconfident model (accuracy = σ(logit(p)/1.8)) against the perfect diagonal; dots are the example's 10 bins, with fixed noise. Dividing logits by T* = 1.8 puts the curve on the diagonal.",
+    "pt": "Ilustração: modelo com excesso de confiança (acurácia = σ(logit(p)/1,8)) contra a diagonal perfeita; os pontos são as 10 faixas do exemplo."
+  },
+  "intuicao": "A calibrated forecaster is right on 8 of every 10 days it predicts 80% rain. Without that, a decision threshold is just an arbitrary number.",
+  "intuicao_pt": "Um meteorologista calibrado acerta 8 de cada 10 dias em que prevê 80% de chuva. Sem isso, o limiar é só um número arbitrário."
+}

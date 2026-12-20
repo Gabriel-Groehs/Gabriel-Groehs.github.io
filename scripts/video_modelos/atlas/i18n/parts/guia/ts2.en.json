@@ -1,0 +1,52 @@
+{
+  "name": "Time Series II",
+  "full": "GARCH(1,1) and realized volatility",
+  "diaTitle": "returns and clusters, GARCH recursion, h-step forecast, realized volatility, HAR and conditional VaR",
+  "summary": "Volatility moves and clusters: after a −3.3% shock, GARCH(1,1) lifts daily volatility from 1.18% to 1.46% and the one-day 99% VaR from 2.33% to 3.20%.",
+  "summary_pt": "A volatilidade muda e se aglomera: após um choque de −3,3%, o GARCH(1,1) eleva a vol. diária de 1,18% para 1,46% e o VaR 99% de 2,33% para 3,20%.",
+  "steps": [
+    {
+      "t": "Returns and clusters",
+      "d": "$\\varepsilon_t=\\sigma_tz_t$",
+      "cap": "Twenty days of returns, with a <b>−3.28% shock on day 18</b> (2.8 standard deviations). The GARCH ±1.96·σₜ bands widen after the shock: large moves come together.",
+      "pt": "Vinte dias de retornos, com um choque de −3,28% no dia 18 (2,8 desvios-padrão). As bandas de ±1,96·σₜ do GARCH abrem depois do choque: grandes variações vêm juntas."
+    },
+    {
+      "t": "GARCH recursion",
+      "d": "$\\sigma_t^2$ recursiva",
+      "cap": "Today's variance adds a floor, yesterday's shock and yesterday's variance: <b>σ²₁₉ = ω + α·ε²₁₈ + β·σ²₁₈ = 2.137</b>. The −3.28% shock contributes 0.861; volatility rises from 1.18% to 1.46%.",
+      "pt": "A variância de hoje soma um piso, o choque de ontem e a variância de ontem: σ²₁₉ = 2,137. O choque de −3,28% contribui com 0,861; a volatilidade sobe de 1,18% para 1,46%."
+    },
+    {
+      "t": "h-step forecast",
+      "d": "$(\\alpha+\\beta)^{h-1}$",
+      "cap": "The forecast converges to the long-run variance σ̄² = ω/(1−α−β) = 1.00 at rate (α+β)^(h−1): a <b>34.3-day half-life</b>. Forecast volatility today is 1.38% (21.8% a year), against 15.9% long run.",
+      "pt": "A previsão converge para σ̄² = ω/(1−α−β) = 1,00 em ritmo (α+β)^(h−1): a meia-vida é 34,3 dias. Hoje a vol. prevista é 1,38% (21,8% a.a.), contra 15,9% de longo prazo."
+    },
+    {
+      "t": "Realized vol",
+      "d": "$RV=\\sum r_i^2$",
+      "cap": "With intraday returns, variance stops being latent: <b>RV = Σ rᵢ²</b> sums the squares of the 8 hourly returns. On day 18, RV = 2.74, against ε² = 10.76 at the close and σ² = 1.40 from GARCH.",
+      "pt": "Com retornos intradiários, a variância deixa de ser latente: RV = Σ rᵢ² soma os quadrados dos 8 retornos de 1 hora. No dia 18, RV = 2,74, contra ε² = 10,76 do fechamento e σ² = 1,40."
+    },
+    {
+      "t": "RV and HAR",
+      "d": "$RV_{t+1}$ por HAR",
+      "cap": "Daily RV tracks GARCH's σ²ₜ (correlation 0.50) but is much noisier with only 8 points. <b>HAR</b> forecasts RV by regression on three averages: yesterday's (4.02), 5 days (2.45) and 20 days (1.82).",
+      "pt": "A RV diária acompanha o σ²ₜ do GARCH (correlação 0,50), mas é mais ruidosa com só 8 pontos. O HAR prevê RV por regressão em três médias: ontem (4,02), 5 dias (2,45) e 20 dias (1,82)."
+    },
+    {
+      "t": "Conditional VaR",
+      "d": "$2{,}326\\,\\sigma_{T+1}$",
+      "cap": "The one-day 99% VaR of the R$ 100m book is 2.326·σ₂₁ = <b>3.20%, R$ 3.20m</b>, against 2.33% with constant volatility. Over 10 days GARCH gives 9.92% and square-root-of-time 10.12%: it overstates, as volatility decays.",
+      "pt": "O VaR 99% de 1 dia da carteira de R$ 100 mi é 2,326·σ₂₁ = 3,20%, R$ 3,20 mi, contra 2,33% com vol. constante. Em 10 dias, o GARCH dá 9,92% e a raiz do tempo 10,12%: exagera, pois a vol. decai."
+    }
+  ],
+  "chart": {
+    "name": "Conditional volatility",
+    "note": "Returns simulated with the diagram's GARCH(1,1) recursion (ω = 0.02, α = 0.08, β = 0.90). Days 1 to 21: filtered σₜ; then the h-step forecast, decaying to 15.9% a year with a 34-day half-life.",
+    "pt": "Retornos simulados com a recursão GARCH(1,1) do diagrama. Dias 1 a 21: σₜ filtrada; depois, previsão a h passos, que decai para 15,9% a.a. com meia-vida de 34 dias."
+  },
+  "intuicao": "Volatility comes in waves: a big shock raises tomorrow's variance, which slowly decays to its long-run level. Today's VaR needs today's volatility, not the average.",
+  "intuicao_pt": "Volatilidade vem em ondas: um choque grande eleva a variância de amanhã, que decai devagar. O VaR de hoje precisa da volatilidade de hoje, não da média."
+}

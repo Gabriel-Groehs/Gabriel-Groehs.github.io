@@ -1,0 +1,52 @@
+{
+  "name": "LLM evaluation",
+  "full": "Benchmarks, LLM-as-a-judge and statistics: CI, paired test and pass@k",
+  "diaTitle": "three instruments, CI, paired test, LLM judge, biases and pass@k",
+  "summary": "Evaluating an LLM means measuring general, domain and task ability. Small gaps are often noise: only confidence intervals, paired tests and calibrated judges separate real gains.",
+  "summary_pt": "Avaliar um LLM é medir capacidade geral, de domínio e da tarefa. Diferenças pequenas costumam ser ruído: só IC, teste pareado e juízes calibrados mostram ganho real.",
+  "steps": [
+    {
+      "t": "Three instruments",
+      "d": "general, domain, task",
+      "cap": "Evaluating an LLM means measuring <b>three things</b>: general ability (did fine-tuning cause forgetting?), domain and target task. Example: MMLU 0.652 → 0.648, domain 0.66 → 0.74, judge score 3.4 → 4.1.",
+      "pt": "Avaliar um LLM é medir três coisas: capacidade geral (o fine-tuning fez esquecer?), de domínio e da tarefa-alvo. No exemplo: MMLU 0,652 → 0,648, domínio 0,66 → 0,74 e nota do juiz 3,4 → 4,1."
+    },
+    {
+      "t": "Standard error and CI",
+      "d": "$p\\pm1.96\\,\\mathrm{SE}$",
+      "cap": "Accuracy on n items has standard error √(p(1−p)/n). With 200 items, 0.66 and 0.74 have CIs of ±6.6 and ±6.1 pp that overlap; with 2,000 items, ±2.1 and ±1.9 separate the models.",
+      "pt": "A acurácia em n itens tem erro padrão √(p(1−p)/n). Com 200 itens, 0,66 e 0,74 têm IC de ±6,6 e ±6,1 p.p., que se sobrepõem; com 2 000 itens, ±2,1 e ±1,9 separam os modelos."
+    },
+    {
+      "t": "Paired test",
+      "d": "same items",
+      "cap": "If the same items grade both models, only the <b>discordant</b> pairs (12 and 28) count. The paired CI of the +8 pp gap is ±6.1, against ±8.9 unpaired, and excludes zero (McNemar p ≈ 0.01).",
+      "pt": "Se os mesmos itens avaliam os dois modelos, só os discordantes (12 e 28) contam. O IC pareado da diferença de +8 p.p. é ±6,1, contra ±8,9 do não pareado, e exclui o zero (McNemar p ≈ 0,01)."
+    },
+    {
+      "t": "LLM as judge",
+      "d": "rubric 1 to 5",
+      "cap": "For open-ended outputs, a strong model scores each answer against a <b>rubric</b> (accuracy, style, conciseness, 1 to 5) and returns JSON. It agrees reasonably with humans, but needs calibration.",
+      "pt": "Para saídas abertas, um modelo forte pontua cada resposta por uma rubrica (precisão, estilo, concisão, de 1 a 5) e devolve JSON. Concorda razoavelmente com humanos, mas precisa de calibração."
+    },
+    {
+      "t": "Judge biases",
+      "d": "position, length",
+      "cap": "The judge has known biases: <b>position</b>, <b>verbosity</b> and self-preference. Longer answers score higher at equal quality; mitigate by swapping order, with an explicit rubric and a judge from another family.",
+      "pt": "O juiz tem vieses conhecidos: posição, verbosidade e auto-preferência. Respostas mais longas ganham nota maior com a mesma qualidade; mitigue trocando a ordem, com rubrica e juiz de outra família."
+    },
+    {
+      "t": "pass@k",
+      "d": "$1-\\binom{n-c}{k}/\\binom nk$",
+      "cap": "For code, the unbiased <b>pass@k</b> uses n samples and c correct ones: the chance that at least one of k is right. With n = 20 and c = 3, pass@1 = 0.15, pass@5 = 0.60 and pass@10 = 0.89.",
+      "pt": "Para código, o pass@k não viesado usa n amostras e c corretas: a chance de ao menos uma entre k estar certa. Com n = 20 e c = 3, pass@1 = 0,15, pass@5 = 0,60 e pass@10 = 0,89."
+    }
+  ],
+  "chart": {
+    "name": "CI × eval size",
+    "note": "Half-width of the 95% CI: 196·√(p(1−p)/n) percentage points. With p = 0.7 and n = 500 items it is ±4.0 pp: with 200 items, gaps of 3 to 4 pp are inside the noise.",
+    "pt": "Meia-largura do IC de 95%: 196·√(p(1−p)/n) p.p. Com p = 0,7 e n = 500, ±4,0 p.p.: com 200 itens, diferenças de 3 a 4 p.p. são ruído."
+  },
+  "intuicao": "A test score is worth little without its margin of error. Two students at 66 and 74 on 200 questions may tie; on the same questions, with the right math, they do not.",
+  "intuicao_pt": "Uma nota só vale com a margem de erro. Dois alunos com 66 e 74 em 200 questões podem empatar; nas mesmas questões, com a conta certa, não."
+}

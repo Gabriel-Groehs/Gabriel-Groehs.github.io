@@ -1,0 +1,58 @@
+{
+  "name": "Extreme Value Theory",
+  "full": "Peaks over threshold: generalized Pareto, VaR and ES",
+  "diaTitle": "threshold, GPD excesses, choice of u, Smith tail, VaR and ES",
+  "summary": "Capital lives in the tail, where data is scarce. Above a high threshold every tail is a generalized Pareto: fit ξ and β and the 99.9% VaR and ES come in closed form.",
+  "summary_pt": "O capital mora na cauda, onde há poucos dados. Acima de um limiar alto ela vira uma Pareto generalizada e o VaR e o ES saem fechados.",
+  "steps": [
+    {
+      "t": "Losses",
+      "d": "$\\bar F(x)=P(X>x)$",
+      "cap": "We simulate 2,500 daily losses with a Student t tail (ν = 4, true ξ = 0.25), σ = 0.80%. Capital depends on the tail P(X > x), where data is scarce: only <b>250</b> days pass the 90% quantile.",
+      "pt": "Simulamos 2.500 perdas diárias com cauda t de Student (ν = 4, ξ verdadeiro 0,25), σ = 0,80%. Só 250 dias passam do quantil de 90%."
+    },
+    {
+      "t": "Threshold u",
+      "d": "peaks over threshold",
+      "cap": "Pick a high threshold <b>u</b> and keep only the losses above it (peaks over threshold). With u = 0.82% (the 90% quantile) 250 exceedances remain, instead of one point per block in block maxima.",
+      "pt": "Escolhe-se um limiar alto u e guardam-se só as perdas acima dele. Com u = 0,82% (quantil de 90%) sobram 250 excedências."
+    },
+    {
+      "t": "Excesses → GPD",
+      "d": "$Y=X-u\\sim G_{\\xi,\\beta}$",
+      "cap": "By the Pickands–Balkema–de Haan theorem, excesses Y = X − u follow, in the limit, the <b>generalized Pareto</b>. Maximum likelihood gives ξ̂ = 0.194 and β̂ = 0.459; the true ξ of the t₄ is 0.25.",
+      "pt": "Pelo teorema de Pickands, Balkema e de Haan, os excessos seguem a Pareto generalizada. A máxima verossimilhança dá ξ̂ = 0,194 e β̂ = 0,459."
+    },
+    {
+      "t": "Choosing u",
+      "d": "$e(v)$ linear, $\\hat\\xi$ stable",
+      "cap": "In the GPD region e(v) is a line of slope ξ/(1 − ξ) = 0.24 and ξ̂ barely moves with u: from the 80% to the 98% quantile it stays in 0.11 to 0.30. Low u adds bias; high u, variance.",
+      "pt": "Na região GPD e(v) é uma reta e ξ̂ pouco muda com u: de 80% a 98% fica entre 0,11 e 0,30. Limiar baixo traz viés; alto, variância."
+    },
+    {
+      "t": "Smith tail",
+      "d": "extrapolation beyond the data",
+      "cap": "The whole tail is the exceedance frequency times the GPD tail. At a 5% loss it gives <b>5.3·10⁻⁴</b> (truth 4.1·10⁻⁴); a normal with the same σ gives 2.3·10⁻¹⁰.",
+      "pt": "A cauda inteira é a frequência de passar de u vezes a cauda da GPD. Em 5% de perda ela dá 5,3·10⁻⁴ (verdade 4,1·10⁻⁴); a normal dá 2,3·10⁻¹⁰."
+    },
+    {
+      "t": "VaR 99.9%",
+      "d": "invert the tail at $1-\\alpha$",
+      "cap": "Setting the tail equal to 1 − α and inverting gives a closed-form VaR: <b>4.24%</b> from the GPD, against 3.95% from the exact t₄ and only 2.48% from the normal, which understates it by 37%.",
+      "pt": "Igualando a cauda a 1 − α e invertendo, o VaR é 4,24% pela GPD, contra 3,95% da t₄ exata e só 2,48% da normal, que subestima em 37%."
+    },
+    {
+      "t": "Expected Shortfall",
+      "d": "$\\text{ES}_\\alpha$, only if $\\xi<1$",
+      "cap": "ES is the VaR plus the GPD mean excess above it: <b>5.63%</b> (truth 5.33%; normal 2.70%). It exists only if ξ < 1; with ξ ≥ 1 the mean is infinite.",
+      "pt": "O ES é o VaR mais o excesso médio da GPD: 5,63% (verdade 5,33%; normal 2,70%). Só existe se ξ < 1."
+    }
+  ],
+  "chart": {
+    "name": "Tail on a log scale",
+    "note": "Simulated sample of 2,500 losses (Student t, ν = 4, fixed seed). The Smith GPD tail follows the exact t₄ out to 99.99%; the normal with the same σ falls to 2.3·10⁻¹⁰ at a 5% loss.",
+    "pt": "Amostra simulada de 2.500 perdas (t de Student, ν = 4). A cauda GPD de Smith segue a t₄ exata; a normal de mesmo σ cai a 2,3·10⁻¹⁰ em 5% de perda."
+  },
+  "intuicao": "Above a high threshold every tail looks like a Pareto. Fit it to the excesses and extrapolate with theory, not with a normal fitted to the centre.",
+  "intuicao_pt": "Acima de um limiar alto toda cauda parece uma Pareto: ajuste-a aos excessos e extrapole com teoria."
+}

@@ -1,0 +1,52 @@
+{
+ "name": "Inference pipeline",
+ "full": "Production predictions: ready features + versioned model",
+ "diaTitle": "request, online features, warm model, prediction and log",
+ "summary": "The inference pipeline joins the approved registry model with ready online features. It never trains or touches raw data, and logs each prediction with the versions used.",
+ "summary_pt": "A inference pipeline junta o modelo do registry com features prontas do store online e loga cada previsão com as versões.",
+ "steps": [
+  {
+   "t": "Request",
+   "d": "online or batch",
+   "cap": "The pipeline receives <b>request(x)</b> with the entity key, here u17. It serves in real time (REST, target under 150 ms) or in batch, reading from a queue and writing predictions.",
+   "pt": "A pipeline recebe request(x) com a chave da entidade (u17). Atende em tempo real (REST, meta de 150 ms) ou em lote."
+  },
+  {
+   "t": "Online features",
+   "d": "$\\phi^{(u)}(x_t)$",
+   "cap": "It skips raw data: it fetches ready features (version u7) from the online store and reapplies the training μ and σ. The 9 ms key-value read removes <b>training-serving skew</b>.",
+   "pt": "Busca no store online as features prontas da versão u7 e reaplica μ e σ do treino. A leitura leva 9 ms e elimina o skew."
+  },
+  {
+   "t": "Warm model",
+   "d": "$\\theta^{(v)}$ from registry",
+   "cap": "Model v12 is loaded from the registry (stage = production) once at boot, 9.4 s, and stays in memory on the replicas. Each request pays <b>0 ms</b> of load; the cost dilutes with volume.",
+   "pt": "O modelo v12 é carregado uma vez no boot (9,4 s) e fica em memória nas réplicas. Cada requisição paga 0 ms de carga."
+  },
+  {
+   "t": "Prediction",
+   "d": "$\\hat y=f_\\theta(\\phi(x))$",
+   "cap": "The model forward pass over the features produces ŷ, here a distribution over 4 intents. It is the costliest stage on the critical path: <b>118 ms</b> of the 134.",
+   "pt": "O forward do modelo gera ŷ, uma distribuição sobre 4 intenções. É o estágio mais caro: 118 ms dos 134."
+  },
+  {
+   "t": "Latency",
+   "d": "$T=\\sum_k t_k$",
+   "cap": "Response time is the sum of the stages on the critical path: parse, features, model and post-processing add up to <b>134 ms</b>. Logging is asynchronous (2 ms) and stays off that path.",
+   "pt": "O tempo é a soma dos estágios no caminho crítico: parse, features, modelo e pós somam 134 ms. O log é assíncrono."
+  },
+  {
+   "t": "Versioned log",
+   "d": "$(x,\\hat y,v,u,T)$",
+   "cap": "Each prediction is logged with input, output, model version, feature version and latency. This feeds <b>drift</b> measurement, case debugging and the next training data, closing the FTI loop.",
+   "pt": "Cada previsão é logada com entrada, saída, versões e latência: alimenta drift, depuração e o próximo treino."
+  }
+ ],
+ "chart": {
+  "name": "Latency by stage",
+  "note": "Illustrative request of 134 ms on the critical path: parse 3, features 9, model 118 and post-processing 4. The 2 ms log is asynchronous and does not count toward the client response.",
+  "pt": "Requisição ilustrativa de 134 ms: parse 3, features 9, modelo 118, pós 4. O log (2 ms) é assíncrono."
+ },
+ "intuicao": "The waiter: neither cooks nor buys ingredients, only takes the ready dish from the kitchen, serves it and notes the order for management.",
+ "intuicao_pt": "O garçom: não cozinha nem compra, pega o prato pronto, serve e anota o pedido para a gerência."
+}

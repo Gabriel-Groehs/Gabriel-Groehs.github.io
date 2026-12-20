@@ -1,0 +1,52 @@
+{
+ "name": "Instruction datasets",
+ "full": "Instruction datasets and synthetic data: from document to (instruction, answer) pair",
+ "diaTitle": "teacher, filter funnel, source mix, diversity, split and LIMA",
+ "summary": "SFT needs (instruction, answer) pairs. A teacher LLM generates 36 thousand from your documents; filters, source mix and diversity checks leave 19.8 thousand of quality.",
+ "summary_pt": "O SFT precisa de pares (instrução, resposta). Um LLM professor gera 36 mil; filtros, mistura e diversidade deixam 19,8 mil de qualidade.",
+ "steps": [
+  {
+   "t": "Teacher makes pairs",
+   "d": "$12\\,000\\times3$",
+   "cap": "Each clean chunk goes to a teacher LLM, which writes instructions that text answers, with the answer in the author's style (distillation). 12,000 chunks × 3 = <b>36,000 pairs</b>.",
+   "pt": "Cada chunk vai a um LLM professor, que gera instruções com resposta no estilo do autor. 12.000 chunks × 3 = 36.000 pares."
+  },
+  {
+   "t": "Filter funnel",
+   "d": "$r=n_{\\text{judge}}/n_0$",
+   "cap": "Generate a lot, filter hard: format and length (31,500), dedupe (27,400) and LLM-judge score ≥ 4 (19,800). <b>55%</b> of generated pairs survive, and the last stage sets the quality.",
+   "pt": "Gerar muito e filtrar com rigor: formato (31.500), dedupe (27.400) e juiz ≥ 4 (19.800). Sobram 55% dos pares."
+  },
+  {
+   "t": "Source mix",
+   "d": "$\\bigcup_c\\mathrm{sample}(D_c)$",
+   "cap": "The final dataset samples each source by quota w: 45% articles, 35% posts and 20% code. Over 19,800 pairs that is 8,910, 6,930 and 3,960, and the quotas sum to 1.",
+   "pt": "O dataset amostra cada fonte por cota w: 45% artigos, 35% posts, 20% código. São 8.910, 6.930 e 3.960 pares."
+  },
+  {
+   "t": "Diversity",
+   "d": "$\\text{distinct-}n$",
+   "cap": "distinct-n measures homogeneity: unique n-grams over total n-grams. The varied sentence scores distinct-2 = 1.00; the repetitive one only 0.40, a sign of <b>model collapse</b> in the data.",
+   "pt": "O distinct-n mede homogeneidade. A frase variada tem distinct-2 = 1,00; a repetitiva, 0,40: sinal de model collapse."
+  },
+  {
+   "t": "Split and publish",
+   "d": "$|D_{\\text{tr}}|=0.9\\,|D|$",
+   "cap": "With seed 42, 90% goes to training (17,820) and 10% to test (1,980). Dedupe runs before the split so the test set <b>does not leak</b> into training; the dataset ships as a versioned artifact.",
+   "pt": "Com seed 42, 90% vai ao treino (17.820) e 10% ao teste (1.980). O dedupe vem antes do split, sem vazamento."
+  },
+  {
+   "t": "Quality over volume",
+   "d": "$n_{\\text{LIMA}}/n_{\\text{Alpaca}}$",
+   "cap": "LIMA showed that about <b>1,000 curated examples</b> rival tens of thousands of mediocre ones (Alpaca has 52 thousand). Quality and diversity weigh more than volume.",
+   "pt": "O LIMA mostrou que ~1.000 exemplos curados rivalizam com dezenas de milhares medianos (Alpaca: 52 mil)."
+  }
+ ],
+ "chart": {
+  "name": "Generation and filtering funnel",
+  "note": "Example funnel (illustrative numbers from the atlas page, exact arithmetic): 36,000 pairs become 19,800 after the three filters, and 17,820 go to training. The LLM-judge cuts the most.",
+  "pt": "Funil ilustrativo: 36.000 pares viram 19.800 após os filtros, e 17.820 vão ao treino. O juiz corta mais."
+ },
+ "intuicao": "An exam board writing questions from the textbook: generate too many, drop the badly phrased and repeated ones, keep only the best.",
+ "intuicao_pt": "Uma banca montando prova do livro-texto: gera questões demais, descarta as ruins e repetidas e fica com as melhores."
+}

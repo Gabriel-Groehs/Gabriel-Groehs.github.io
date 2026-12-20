@@ -1,0 +1,673 @@
+{
+ "_fam": {
+  "Valuation": "Valuation",
+  "Estrutura da transação": "Deal structure",
+  "Mercado e opções": "Markets and options"
+ },
+ "apv": {
+  "name": "APV",
+  "full": "Adjusted present value: unlevered value, tax shield and financial distress cost",
+  "diaTitle": "Alvo S.A. · Vu, tax shield, distress cost, APV and optimal structure",
+  "summary": "APV adds unlevered value and the interest tax shield, then subtracts expected bankruptcy cost. At Alvo S.A. the net debt gain peaks near 4.35× EBITDA and then falls.",
+  "summary_pt": "O APV soma o valor sem dívida e o benefício fiscal e subtrai o custo de quebra. O ganho da dívida é máximo perto de 4,35× o EBITDA.",
+  "steps": [
+   {
+    "t": "Unlevered value",
+    "d": "$V_u=\\dfrac{FCFF_1}{\\rho-g}$",
+    "cap": "First value Alvo S.A. as if debt-free. Unlevered cost of capital is <b>ρ = 11.4%</b> (rf 6.0% + βu 0.90 × ERP 6.0%). With FCFF 60.0 in year 1 and g = 3.0%, <b>Vu = 714.3</b>, or 7.1× EBITDA.",
+    "pt": "Primeiro avalia-se a Alvo S.A. sem dívida. Com ρ = 11,4% e FCFF de 60,0 no ano 1, g = 3,0%, o valor desalavancado é Vu = 714,3, ou 7,1× o EBITDA."
+   },
+   {
+    "t": "Tax shield",
+    "d": "$PV(TS)=\\tau\\,D$",
+    "cap": "Interest cuts tax. With perpetual debt and τ = 34%, the <b>tax shield</b> is τ·D: at 4.0× EBITDA, D = 400.0 and the benefit is <b>136.0</b>. Alone, it would say borrow without limit.",
+    "pt": "Os juros reduzem o imposto. Com dívida perpétua D e τ = 34%, o escudo fiscal vale τ·D. Em 4,0× o EBITDA, D = 400,0 e o benefício é 136,0."
+   },
+   {
+    "t": "Distress cost",
+    "d": "$E[CD]=PD(D)\\cdot c\\,V_u$",
+    "cap": "More debt raises default odds (illustrative curve): PD is 19.2% at 4.0×. If failure destroys <b>35%</b> of value (250.0), expected cost is <b>48.0</b>.",
+    "pt": "Mais dívida eleva a chance de quebra. Se a quebra destrói 35% do valor (250,0), o custo esperado em 4,0×, com PD de 19,2%, é 48,0."
+   },
+   {
+    "t": "Total APV",
+    "d": "$APV=V_u+PV(TS)-E[CD]$",
+    "cap": "At 4.0×: Vu 714.3 + shield 136.0 − distress 48.0 = <b>APV of 802.3</b>. Unlike WACC, each financing effect enters separately with its own rate and risk. Net debt gain is 88.0, 12.3% of Vu.",
+    "pt": "Em 4,0×: Vu 714,3 + escudo 136,0 − distress 48,0 = APV de 802,3. Cada efeito do financiamento entra separado. O ganho líquido da dívida é 88,0."
+   },
+   {
+    "t": "Optimal structure",
+    "d": "$\\max_D\\;\\big(\\tau D-PD(D)\\,cV_u\\big)$",
+    "cap": "Net gain τD − E[CD] rises, peaks and falls: the <b>optimum is 4.35×</b> (gain 88.7 vs 88.0 at 4.0×). It is flat near the top, but past 6× value falls fast.",
+    "pt": "O ganho líquido sobe, atinge o máximo e cai. O ótimo está em 4,35× (D = 435,0), com ganho de 88,7 contra 88,0 em 4,0×. Passar de 6× destrói valor rápido."
+   },
+   {
+    "t": "Bank's view",
+    "d": "$EL=PD\\cdot LGD\\cdot EAD$",
+    "cap": "At 4.0×, PD 19.2% × LGD 45% × EAD 400 = <b>expected loss 34.6</b> (1.7% a year) and <b>LTV 49.9%</b> on APV. Credit spread (≥ 1.7% p.a.) and covenants decide whether to go further.",
+    "pt": "Em 4,0×, PD 19,2% × LGD 45% × EAD 400 dá perda esperada de 34,6 (1,7% a.a.) e LTV de 49,9% sobre o APV. Spread e covenants decidem se vale ir além."
+   }
+  ],
+  "chart": {
+   "name": "Gain from debt",
+   "note": "<b>Exact calculation</b> on Alvo S.A. The 5-year PD (0.006 × lev.^2.5) and 35% failure cost are <b>illustrative</b>. Blue: tax shield; orange: expected distress; green: net gain, peaking at 4.35× (88.7).",
+   "pt": "Cálculo exato sobre a Alvo S.A. A PD de 5 anos e o custo de quebra de 35% são ilustrativos. Verde: ganho líquido, máximo em 4,35× (88,7)."
+  },
+  "intuicao": "Debt is a medicine with a dose: the tax shield helps up to a point, then <b>bankruptcy risk</b> weighs more. APV finds where the net gain stops growing.",
+  "intuicao_pt": "Dívida é remédio com dose: o escudo fiscal ajuda até certo ponto, depois pesa o risco de quebra."
+ },
+ "dcf": {
+  "name": "DCF",
+  "full": "Discounted cash flow (FCFF), WACC and Gordon perpetuity, with value as debt cover",
+  "diaTitle": "Alvo S.A. · FCFF, WACC, perpetuity, EV and acquisition-loan LTV",
+  "summary": "Projects FCFF, discounts at WACC and adds the perpetuity to reach EV 813.6; senior LTV is 43.0%, rising to 53.5% if WACC +1 p.p. and g −1 p.p.",
+  "summary_pt": "Projeta o FCFF, desconta ao WACC e soma a perpetuidade para chegar ao EV de 813,6; o LTV sênior é 43,0% e vai a 53,5% sob estresse.",
+  "steps": [
+   {
+    "t": "Projected FCFF",
+    "d": "$FCFF=EBIT(1-t)+D\\&A-\\ldots$",
+    "cap": "<b>Free cash flow to the firm</b> (FCFF) is cash available to <b>all</b> financiers, before interest. For Alvo S.A. (EBITDA BRL 100 mn, +6% a year), FCFF goes from <b>BRL 54.3 mn</b> in year 1 to <b>66.3</b> in year 5.",
+    "pt": "O FCFF é o caixa disponível para todos os financiadores, antes dos juros. Na Alvo S.A. (EBITDA de R$ 100 mi, +6% a.a.), vai de R$ 54,3 mi a 66,3 em 5 anos."
+   },
+   {
+    "t": "Cost of capital",
+    "d": "$WACC=\\rho-L\\,t\\,K_d\\tfrac{1+\\rho}{1+K_d}$",
+    "cap": "Flows are discounted at <b>WACC</b>. With debt <b>rebalanced yearly</b> to D/V = 40% (Miles and Ezzell, 1980), ρ = 11.4% and Kd = 9.0%, <b>WACC is 10.15%</b>: debt cheapens capital by 1.25 percentage points.",
+    "pt": "Com a dívida rebalanceada para D/V = 40% (Miles e Ezzell, 1980), ρ = 11,4% e Kd = 9,0%, o WACC fica em 10,15%: a dívida barateia o capital em 1,25 p.p."
+   },
+   {
+    "t": "Present value",
+    "d": "$VP_t=FCFF_t/(1+WACC)^t$",
+    "cap": "Each FCFF is discounted by 1/(1 + 10.15%)ᵗ: from 0.908 in year 1 to 0.617 in year 5. The five present values sum to <b>BRL 224.7 mn</b>, only <b>28%</b> of final value: the rest rides on the perpetuity.",
+    "pt": "Os cinco valores presentes somam R$ 224,7 mi, só 28% do valor final: o horizonte explícito é curto e o resto depende da perpetuidade."
+   },
+   {
+    "t": "Perpetuity",
+    "d": "$TV=\\dfrac{FCFF_{6}}{WACC-g}$",
+    "cap": "The <b>Gordon terminal value</b> assumes FCFF growing at <b>g = 3.0%</b> forever: TV = 68.3 / (10.15% − 3.0%) = <b>BRL 954.8 mn</b> in year 5, <b>BRL 588.9 mn</b> in present value.",
+    "pt": "O valor terminal de Gordon supõe g = 3,0% para sempre: TV = 68,3 / (10,15% − 3,0%) = R$ 954,8 mi no ano 5, ou R$ 588,9 mi em valor presente."
+   },
+   {
+    "t": "Enterprise value",
+    "d": "$EV=\\sum VP_t+VP(TV)$",
+    "cap": "<b>EV</b> is the sum: 224.7 + 588.9 = <b>BRL 813.6 mn</b>, or <b>8.14×</b> EBITDA. The perpetuity is <b>72%</b> of value: normal in a DCF, but also where the risk sits.",
+    "pt": "O EV é a soma: 224,7 + 588,9 = R$ 813,6 mi, ou 8,14× o EBITDA. A perpetuidade responde por 72% do valor: é normal em DCF, mas é onde mora o risco."
+   },
+   {
+    "t": "Debt cover",
+    "d": "$LTV=D/EV$",
+    "cap": "The Bank lends <b>BRL 350 mn senior</b>; sub adds 150. <b>Senior LTV = 350 / 813.6 = 43.0%</b>, total 61.5%, with a BRL 313.6 mn equity cushion. Policy cap: 50%.",
+    "pt": "O Banco financia R$ 350 mi de dívida sênior; a sub soma 150. LTV sênior = 350 / 813,6 = 43,0%, total de 61,5%. A política limita o sênior a 50%."
+   },
+   {
+    "t": "Value stress",
+    "d": "$EV(WACC+1,\\;g-1)$",
+    "cap": "With WACC <b>1 point higher</b> (11.15%) and g <b>1 point lower</b> (2.0%), EV falls to <b>BRL 654.5 mn</b> (−20%) and <b>senior LTV rises to 53.5%</b>, above the 50% cap. Set LTV on stressed EV.",
+    "pt": "Com WACC 1 ponto maior e g 1 ponto menor, o EV cai para R$ 654,5 mi (−20%) e o LTV sênior vai a 53,5%, acima do teto de 50%. Fixe o LTV com o EV estressado."
+   }
+  ],
+  "chart": {
+   "name": "From FCFF to EV",
+   "note": "<b>Exact calculation</b> on Alvo S.A. (BRL mn, fictitious): five FCFF present values at 10.15% sum to 224.7; Gordon perpetuity adds 588.9, for EV 813.6. Orange: perpetuity, 72%.",
+   "pt": "Cálculo exato (R$ mi, fictícia): cinco FCFF a 10,15% somam 224,7 e a perpetuidade de Gordon, 588,9: EV de 813,6. A coluna laranja é 72% do valor."
+  },
+  "intuicao": "A company's value is the cash it will generate, brought to today. Debt is how much of that value the bank lends: the lower the LTV, the more slack.",
+  "intuicao_pt": "O valor de uma empresa é o caixa que ela vai gerar, trazido a hoje. Quanto menor o LTV, maior a folga do banco."
+ },
+ "multiplos": {
+  "name": "Multiples",
+  "full": "Multiples and comparables: banks are valued on P/B, and justified P/B = (ROE − g)/(Ke − g)",
+  "diaTitle": "Target Bank · comparables, justified P/B, regression, value and ROE below Ke",
+  "summary": "Banks are valued on equity: justified P/B (ROE − g)/(Ke − g) is 1.25× for ROE 14.0% and Ke 12.0%. With ROE below Ke, the bank is worth less than book equity.",
+  "summary_pt": "Banco se avalia pelo patrimônio: o P/VP justificado vale 1,25× para ROE 14,0% e Ke 12,0%. Com ROE abaixo do Ke, vale menos que o PL.",
+  "steps": [
+   {
+    "t": "Comparables",
+    "d": "$P/VP,\\;P/L$",
+    "cap": "Five synthetic comparables have ROE of 8% to 18% and P/B of 0.62× to 1.66× (mean 1.07×). The Target Bank has equity of 1,000, profit of 140 and ROE of 14.0%.",
+    "pt": "Cinco comparáveis sintéticos têm ROE de 8% a 18% e P/VP de 0,62× a 1,66×; a média é 1,07×. O Banco-Alvo tem PL de 1.000, lucro de 140 e ROE de 14,0%."
+   },
+   {
+    "t": "Bank multiple",
+    "d": "$P/VP$ instead of EV/EBITDA",
+    "cap": "<b>Banks are not valued on EV/EBITDA</b>: deposits and debt are raw material, so EV and EBITDA are ill-defined. The right multiples look at the shareholder: <b>P/B</b> and <b>P/E</b>.",
+    "pt": "Banco não se avalia por EV/EBITDA: depósitos e dívida são a matéria-prima, e EV e EBITDA ficam mal definidos. Os múltiplos certos são P/VP e P/L."
+   },
+   {
+    "t": "Justified P/B",
+    "d": "$\\dfrac{ROE-g}{K_e-g}$",
+    "cap": "From Gordon's model, <b>justified P/B = (ROE − g)/(Ke − g)</b>. With ROE 14.0%, Ke 12.0% and g 4.0%: (14% − 4%) ÷ (12% − 4%) = <b>1.25×</b>, above book.",
+    "pt": "P/VP justificado = (ROE − g)/(Ke − g). Com ROE 14,0%, Ke 12,0% e g 4,0%: (14% − 4%) ÷ (12% − 4%) = 1,25×, acima do PL."
+   },
+   {
+    "t": "Peer regression",
+    "d": "$P/VP=a+b\\cdot ROE$",
+    "cap": "Regressing P/B on ROE across the five peers gives <b>P/B = −0.24 + 10.4 × ROE</b> (R² 0.99): at ROE 14.0%, <b>1.22×</b>, close to justified (1.25×); the peer mean would be 1.07×.",
+    "pt": "Regredir P/VP no ROE dos cinco pares dá P/VP = −0,24 + 10,4 × ROE (R² 0,99). Para ROE 14,0% o ajuste é 1,22×, próximo do justificado (1,25×)."
+   },
+   {
+    "t": "Target value",
+    "d": "$V=P/VP\\times PL$",
+    "cap": "Times equity of 1,000: simple mean <b>1,070</b>, regression <b>1,216</b>, justified <b>1,250</b>. In P/E, justified equals 8.9× profit of 140. The range of 1,070 to 1,250 is the price debate.",
+    "pt": "Multiplicando pelo PL de 1.000: média simples 1.070, regressão 1.216 e justificado 1.250. Em P/L, o justificado equivale a 8,9× o lucro de 140."
+   },
+   {
+    "t": "ROE below Ke",
+    "d": "$ROE<K_e\\Rightarrow P/VP<1$",
+    "cap": "If ROE falls to 9.0% with Ke at 12.0%, justified P/B is (9% − 4%) ÷ (12% − 4%) = <b>0.63×</b>: the bank is worth <b>625</b>, 375 below equity. Growth destroys value when return does not pay for capital.",
+    "pt": "Com ROE de 9,0% e Ke de 12,0%, o P/VP justificado é 0,63×: o banco vale 625, 375 abaixo do PL. Crescer destrói valor se o retorno não paga o capital."
+   }
+  ],
+  "chart": {
+   "name": "P/B × ROE",
+   "note": "<b>Exact calculation</b>; the <b>five peers are synthetic</b>. Orange: justified P/B (Ke 12.0%, g 4.0%); blue: peer regression. The Target Bank (ROE 14.0%) sits at 1.25×.",
+   "pt": "Cálculo exato; os cinco bancos são sintéticos. Laranja: P/VP justificado (Ke 12,0%, g 4,0%); azul: regressão. O Banco-Alvo (ROE 14,0%) fica em 1,25×."
+  },
+  "intuicao": "A bank earning above its cost of capital is worth more than book equity; one earning less is <b>worth less than book</b>. ROE vs Ke separates the two.",
+  "intuicao_pt": "Banco que ganha acima do custo do capital vale mais que o PL; o que ganha menos vale menos. ROE × Ke separa os dois."
+ },
+ "football": {
+  "name": "Football field",
+  "full": "Football field: value ranges by method and the low end credit uses",
+  "diaTitle": "4 methods → 4 EV ranges → one axis with the offer → low end and LTV",
+  "summary": "Comparables, transactions, DCF and LBO give four value ranges. The BRL 790.0 mn offer sits in the common zone; credit measures debt cover on the low end (BRL 694.8 mn).",
+  "summary_pt": "Comparáveis, transações, DCF e LBO dão quatro faixas de valor. A oferta de R$ 790,0 mi cai na zona comum; o crédito usa a ponta baixa.",
+  "steps": [
+   {
+    "t": "Comparables",
+    "d": "$EV=m\\cdot EBITDA$",
+    "cap": "Alvo S.A. has <b>EBITDA of BRL 100 mn</b>. Six synthetic peers trade at 6.4× to 8.6×. In the interquartile range, 7.00× to 8.00×, <b>comparables EV</b> is BRL 700.0 to 800.0 mn, no control premium.",
+    "pt": "Seis pares sintéticos negociam entre 6,4× e 8,6× o EBITDA. No intervalo interquartil, 7,00× a 8,00×, o EV por comparáveis fica entre R$ 700,0 e 800,0 mi."
+   },
+   {
+    "t": "Transactions",
+    "d": "$EV=m_{tr}\\cdot EBITDA$",
+    "cap": "Five recent deals (synthetic) paid 7.5× to 9.1×; the interquartile 7.80× to 8.70× gives <b>BRL 780.0 to 870.0 mn</b>, higher because it embeds a <b>control premium</b>.",
+    "pt": "Cinco aquisições recentes pagaram de 7,5× a 9,1× o EBITDA: EV de R$ 780,0 a 870,0 mi. A faixa fica acima porque o preço embute prêmio de controle e sinergias."
+   },
+   {
+    "t": "DCF",
+    "d": "$EV=\\sum\\dfrac{FCFF_t}{(1+w)^t}+VT$",
+    "cap": "FCFF of BRL 56.0 mn grows 6% a year for five years, then a perpetuity. With WACC 11.0% and g 3.0%, <b>EV is BRL 770.7 mn</b>; varying both gives 694.8 to 868.1. Terminal value is 70% of EV.",
+    "pt": "Com WACC de 11,0% e g de 3,0%, o EV é R$ 770,7 mi. Variando WACC e g, a faixa vai de 694,8 a 868,1. O valor terminal pesa 70% do EV, por isso a faixa é larga."
+   },
+   {
+    "t": "LBO: capacity",
+    "d": "$EV=\\dfrac{E_5}{(1+r)^5}+D_0$",
+    "cap": "Exit in year 5 at 8.0× EBITDA of 133.8 (EV 1,070.6), repay debt of 300.0: <b>equity 770.6</b>. For IRR of 25% to 20%, with 500.0 of debt, the <b>maximum EV</b> is BRL 752.5 to 809.7 mn.",
+    "pt": "Saindo no ano 5 a 8,0× o EBITDA de 133,8, o fundo fica com equity de 770,6. Para TIR de 25% a 20% a.a., com dívida de 500,0, o EV máximo é R$ 752,5 a 809,7 mi."
+   },
+   {
+    "t": "Football field",
+    "d": "$[\\max L_i,\\;\\min H_i]$",
+    "cap": "The <b>common zone</b> of all four ranges runs from BRL 780 to 800 mn, and the <b>BRL 790.0 mn offer (7.9×)</b> falls inside it: a moderate control premium over comparables (750 midpoint).",
+    "pt": "A zona comum às quatro faixas vai de R$ 780 a 800 mi, e a oferta de R$ 790,0 mi (7,9×) cai nela: acima dos comparáveis (750) e abaixo das transações (820,0)."
+   },
+   {
+    "t": "Low end and LTV",
+    "d": "$LTV=D/V_{baixo}$",
+    "cap": "Credit measures cover on the <b>low end</b>: BRL 694.8 mn (DCF). Debt of BRL 500.0 mn has <b>LTV 72.0%</b> there, vs 63.3% at the offer; a further 10% fall takes it to <b>80.0%</b>.",
+    "pt": "A dívida de R$ 500,0 mi tem LTV de 72,0% na ponta baixa (694,8), contra 63,3% na oferta. Se ela cair mais 10%, o LTV vai a 80,0%, acima do covenant de 75%."
+   }
+  ],
+  "chart": {
+   "name": "DCF: WACC × g",
+   "note": "<b>Exact calculation</b> of DCF EV (BRL mn): FCFF 56.0, +6% for five years, Gordon terminal value. Rows: WACC 10.0% to 12.0%; columns: g 2.0% to 4.0%. The center (11.0%; 3.0%) is 770.7.",
+   "pt": "Cálculo exato do EV por DCF (R$ mi). Linhas: WACC de 10,0% a 12,0%; colunas: g de 2,0% a 4,0%. O centro (11,0%; 3,0%) vale 770,7."
+  },
+  "intuicao": "Four rulers measure the same company and none is exact. Where the ranges cross, the price is defensible; for credit, the low ruler matters.",
+  "intuicao_pt": "Quatro réguas medem a mesma empresa e nenhuma é exata. Onde se cruzam, o preço é defensável; o crédito usa a de baixo."
+ },
+ "lbo": {
+  "name": "LBO",
+  "full": "Leveraged buyout from the lending bank's side: structure, deleveraging, return and covenants",
+  "diaTitle": "Alvo S.A. · sources and uses, debt schedule, FCF, return and covenants",
+  "summary": "The sponsor buys with heavy debt and company cash repays the bank's term loan (cash sweep). Lenders watch deleveraging and covenants: a −25% EBITDA shock breaks the cap.",
+  "summary_pt": "O sponsor compra com muita dívida e o caixa amortiza o term loan do banco. Para o credor importam a desalavancagem e os covenants.",
+  "steps": [
+   {
+    "t": "Sources and uses",
+    "d": "$S+B+E=EV$",
+    "cap": "The <b>LBO</b> buys Alvo S.A. at 8.0× EBITDA of BRL 100 mn: <b>EV BRL 800 mn</b>. Sources: Bank senior term loan (350), subordinated notes (150), sponsor equity (300, 37.5%).",
+    "pt": "O LBO compra a Alvo S.A. por 8,0× o EBITDA: EV de R$ 800 mi. Fontes: term loan sênior (350), notes subordinadas (150) e equity do patrocinador (300, 37,5%)."
+   },
+   {
+    "t": "Debt structure",
+    "d": "$J_S=r_S\\,S_{t-1}$",
+    "cap": "<b>Senior</b> pays 14% a year in cash (BRL 49.0 in year 1) and gets the <b>cash sweep</b>. <b>Sub</b> pays 17% in PIK (payment-in-kind): interest capitalizes. Blended cost: 14.9% a year.",
+    "pt": "O sênior paga 14% a.a. em caixa (R$ 49,0 no ano 1) e recebe o cash sweep. A subordinada paga 17% a.a. em PIK: os juros capitalizam. Custo médio: 14,9% a.a."
+   },
+   {
+    "t": "FCF and cash sweep",
+    "d": "$S_t=S_{t-1}-\\min(FCF,\\,S_{t-1})$",
+    "cap": "Year 1: EBITDA 106.0 − capex 21.2 − tax 2.2 − senior interest 49.0 − ΔNWC 3.0 = <b>FCF BRL 30.6 mn</b>. The <b>cash sweep</b> sends 100% to senior, cutting it from 350.0 to 319.4.",
+    "pt": "Ano 1: EBITDA 106,0 − capex 21,2 − imposto 2,2 − juros 49,0 − ΔNWC 3,0 = FCF de R$ 30,6 mi. O cash sweep leva 100% ao sênior, de 350,0 para 319,4."
+   },
+   {
+    "t": "Deleveraging",
+    "d": "$\\text{Dív. líq.}_t/EBITDA_t$",
+    "cap": "EBITDA grows 6% and senior is repaid: leverage falls from 5.00× to <b>3.32×</b> in year 5; senior alone from 3.50× to 0.86×. PIK sub grows 150.0 → 328.9. <b>ICR</b>: 2.16× to 5.28×.",
+    "pt": "O EBITDA cresce 6% a.a. e o sênior é amortizado: de 5,00× para 3,32× no ano 5. Só o sênior cai de verdade, de 3,50× para 0,86×. O ICR sobe de 2,16× para 5,28×."
+   },
+   {
+    "t": "Exit: IRR and MOIC",
+    "d": "$MOIC=E_5/E_0$",
+    "cap": "In year 5 the company sells at 8.0× EBITDA of 133.8: EV BRL 1,070.6 mn. After debts (senior 115.1, sub 328.9), <b>equity BRL 626.6 mn</b> on 300 invested: <b>MOIC 2.09×</b>, <b>IRR 15.9%</b>.",
+    "pt": "No ano 5 a empresa é vendida a 8,0× o EBITDA de 133,8: EV de R$ 1.070,6 mi. Pagas as dívidas, sobra equity de R$ 626,6 mi: MOIC 2,09× e TIR 15,9% a.a."
+   },
+   {
+    "t": "Covenants and stress",
+    "d": "$\\text{Alav.}_t\\le L_t,\\;ICR_t\\ge2{,}0$",
+    "cap": "Covenants: stepped leverage caps (5.50× → 4.00×) and ICR ≥ 2.0×. The <b>base</b> passes. With <b>−25% EBITDA</b> from year 2, leverage is 5.96× vs a 5.00× cap and ICR 1.88×: <b>both break in year 2</b>.",
+    "pt": "A base passa nos testes. Com −25% no EBITDA a partir do ano 2, a alavancagem é 5,96× (teto de 5,00×) e o ICR 1,88×: os dois covenants rompem."
+   }
+  ],
+  "chart": {
+   "name": "Leverage × covenant",
+   "note": "<b>Exact calculation</b> (net debt / EBITDA, PIK sub, zero cash). Base: EBITDA +6% a year; stress: −25% from year 2. Dashed: covenant cap. Stress breaks in year 2 (5.96× vs 5.00×).",
+   "pt": "Cálculo exato (dívida líquida / EBITDA). Base: EBITDA +6% a.a.; estresse: −25% desde o ano 2. Tracejada: teto do covenant. O estresse rompe no ano 2."
+  },
+  "intuicao": "Like a house bought with a big mortgage, paid with rent. If rent falls 25%, the lender checks <b>covenants</b> before the hole reaches principal.",
+  "intuicao_pt": "Como uma casa com hipoteca alta paga pelo aluguel: se ele cai 25%, o credor confere os covenants antes do principal."
+ },
+ "sinergias": {
+  "name": "Synergies",
+  "full": "Cost and revenue synergies, integration cost, control premium and who keeps the gain",
+  "diaTitle": "Bank merger · cost and revenue synergies, integration, net value, split and risk",
+  "summary": "Closing 60 overlapping branches yields 424 of net value; the premium of 220 sends 52% to the target and leaves 204 for the buyer. If execution fails, the buyer loses 73.",
+  "summary_pt": "Fechar 60 agências sobrepostas rende 424 de valor líquido; o prêmio de 220 leva 52% ao alvo e deixa 204 ao comprador. Falhando, perde 73.",
+  "steps": [
+   {
+    "t": "Cost synergy",
+    "d": "$S_c=n\\cdot c\\cdot p$",
+    "cap": "Closing overlapping branches is the surest synergy. Of 200 target branches, <b>60</b> sit beside buyer branches at BRL 1.5 mn a year each: <b>BRL 90.0 mn</b>. At 85% success: <b>76.5</b> a year.",
+    "pt": "Das 200 agências do alvo, 60 ficam ao lado das do comprador; cada uma custa R$ 1,5 mi ao ano: R$ 90,0 mi. Com êxito de 85%, o valor esperado é 76,5 por ano."
+   },
+   {
+    "t": "Revenue synergy",
+    "d": "$S_r=R\\cdot x\\cdot m\\cdot q$",
+    "cap": "Cross-selling weighs little: 3% of BRL 900 mn is <b>27</b> of revenue. At a 50% net margin that is 13.5, and at 50% probability, <b>6.75</b> a year: far less than cost cuts.",
+    "pt": "A venda cruzada pesa pouco: 3% de R$ 900 mi é 27 de receita. Com margem líquida de 50% fica 13,5 e, com 50% de probabilidade, 6,75 por ano."
+   },
+   {
+    "t": "Integration cost",
+    "d": "$I=I_0\\,(1-\\tau)$",
+    "cap": "Integration costs <b>BRL 150 mn</b> pre-tax (severance, closures, system migration), paid 60%, 30%, 10%. After 34% tax: 99. Cost comes first, so year 1 is negative.",
+    "pt": "Rescisões, fechamento de agências e migração de sistemas somam R$ 150 mi antes do imposto, pagos em 60%, 30% e 10%. Depois do IR de 34% são 99."
+   },
+   {
+    "t": "Net present value",
+    "d": "$VP=\\sum\\dfrac{S_t(1-\\tau)-I_t}{(1+r)^t}$",
+    "cap": "After tax, expected synergy is <b>54.9 a year</b> (83.3 × 66%). Discounted at 10% with the ramp and perpetuity, it is worth <b>510.4</b>; integration costs 86.0 in PV. <b>Net value: BRL 424.4 mn</b>.",
+    "pt": "Depois do IR, a sinergia esperada é 54,9 por ano. Descontada a 10%, vale 510,4; a integração, 86,0. O valor líquido é R$ 424,4 mi, 39% do valor do alvo."
+   },
+   {
+    "t": "Premium and split",
+    "d": "$G_C=VP-\\pi\\,V_A$",
+    "cap": "The buyer pays a 20% premium on 1,100: <b>220</b>, going to target shareholders. Of the 424.4 gain, the target gets 52% and the buyer <b>204.4</b>. The <b>breakeven premium is 38.6%</b>.",
+    "pt": "O comprador paga prêmio de 20% sobre 1.100: 220, que vai ao alvo. Do ganho de 424,4, o alvo fica com 52% e o comprador com 204,4. Equilíbrio: 38,6%."
+   },
+   {
+    "t": "Execution risk",
+    "d": "$VP\\big|_{\\text{estresse}}$",
+    "cap": "In stress (50% cost success, no revenue, integration of 225), synergy PV is 275.9 and integration 129.0: <b>net PV 146.9</b>, below the 220 premium. The buyer <b>loses 73.1</b>.",
+    "pt": "Num estresse (êxito de custo de 50%, nenhuma receita, integração de 225), o VP líquido é 146,9, abaixo do prêmio de 220. O comprador perde 73,1."
+   }
+  ],
+  "chart": {
+   "name": "Gain × premium",
+   "note": "<b>Exact calculation</b> of buyer gain (net synergy PV − premium) for premiums of 0% to 50%. Base crosses zero at 38.6%; stress at 13.4%. <b>Illustrative</b> parameters.",
+   "pt": "Cálculo exato do ganho do comprador para prêmios de 0% a 50%. A base cruza zero em 38,6%; o estresse, em 13,4%. Premissas ilustrativas."
+  },
+  "intuicao": "The premium is paid <b>now and for sure</b>; synergies arrive <b>later and with risk</b>. Whoever pays more than net synergy hands the gain to the other side.",
+  "intuicao_pt": "O prêmio é pago agora e com certeza; as sinergias vêm depois, com risco."
+ },
+ "earnout": {
+  "name": "Earn-out",
+  "full": "Earn-out as an option on future EBITDA: binomial tree, Black–Scholes and Bank liquidity",
+  "diaTitle": "Alvo Financeira S.A. · earn-out: payoff, tree, value, expected payment and Bank liquidity",
+  "summary": "The earn-out pays 5× the EBITDA above 100 in year 3, capped at 200: a call spread. Worth 62.0 today, but the worst case (200) happens in 27% of paths and needs cash.",
+  "summary_pt": "O earn-out paga 5× o EBITDA acima de 100 no ano 3, com teto de 200: um call spread. Vale 62,0 hoje, mas o pior caso exige caixa.",
+  "steps": [
+   {
+    "t": "Earn-out contract",
+    "d": "$\\min(m\\,(E_3-K)^+,\\,teto)$",
+    "cap": "The Bank buys Alvo Financeira S.A. for <b>BRL 800 mn upfront</b> plus an <b>earn-out</b>: 5.0 times year-3 EBITDA above 100, capped at 200. EBITDA today is 100.",
+    "pt": "O Banco compra a Alvo Financeira por R$ 800 mi à vista e promete um earn-out: 5,0 vezes o EBITDA do ano 3 que exceder 100, com teto de 200."
+   },
+   {
+    "t": "Payoff = call spread",
+    "d": "$m\\,[C(K)-C(K_2)]$",
+    "cap": "Payment is zero until EBITDA hits 100, rises 5 per 1 up to 140 and caps at 200: long 5 <b>calls</b> at 100, short 5 at 140, a <b>call spread</b>. The seller holds the option; the Bank writes it.",
+    "pt": "O pagamento é zero até o EBITDA chegar a 100, sobe 5 por 1 até 140 e trava em 200: um call spread. O vendedor tem a opção; o Banco a lança."
+   },
+   {
+    "t": "EBITDA tree",
+    "d": "$E\\,u^j d^{n-j}$",
+    "cap": "Each year EBITDA goes up (<b>u = 1.284</b>) or down (<b>d = 0.779</b>), with 25% volatility. In 3 years: 47.2, 77.9, 128.4, 211.7. Two exceed 100 and pay 142 and 200; two pay nothing.",
+    "pt": "A cada ano o EBITDA sobe (u = 1,284) ou desce (d = 0,779), com volatilidade de 25%. Dois dos quatro EBITDAs finais passam de 100 e pagam 142 e 200."
+   },
+   {
+    "t": "Tree value",
+    "d": "$e^{-rT}\\sum_j q_j\\,\\Pi_j$",
+    "cap": "Valuation uses the <b>risk-neutral measure</b>: up probability <b>p = 0.560</b>. Expected payment is 94.0; discounted at 10% for 3 years, it is worth <b>BRL 69.6 mn</b> on the 3-step tree.",
+    "pt": "Na medida neutra ao risco, a probabilidade de alta é p = 0,560. A esperança dos pagamentos é 94,0 e, descontada a 10% por 3 anos, vale R$ 69,6 mi na árvore."
+   },
+   {
+    "t": "Black–Scholes",
+    "d": "$m\\,[C(K)-C(K_2)]$",
+    "cap": "With finer steps the tree converges to Black's (1976) value: <b>BRL 62.0 mn</b>; the 3-step tree gives 69.6, 12% higher. The fair value adopted is <b>62.0</b>.",
+    "pt": "Com passos menores a árvore converge ao valor de Black (1976): R$ 62,0 mi. A árvore de 3 passos dá 69,6, 12% a mais. O valor justo adotado é 62,0."
+   },
+   {
+    "t": "Expected payment",
+    "d": "$E^P[\\Pi]=\\sum_j \\pi_j\\,\\Pi_j$",
+    "cap": "For liquidity the <b>real measure</b> matters (10% growth): payment probability is <b>71.3%</b>, the maximum of 200 occurs in 27.0% and expected payment is <b>116.9</b>, nearly twice the fair value of 62.0.",
+    "pt": "Para a liquidez importa a medida real, com crescimento de 10% a.a.: a probabilidade de pagar é 71,3%, o máximo de 200 sai em 27,0% e o esperado é 116,9."
+   },
+   {
+    "t": "Bank liquidity",
+    "d": "$Falta=(\\Pi_{max}-Colchão)^+$",
+    "cap": "The Bank set aside a <b>BRL 150 mn</b> cushion for year 3. In the worst case the earn-out asks 200: <b>50 short</b>, at 27.0% probability. IFRS 3 price: 800 + 62.0 = <b>862.0</b>.",
+    "pt": "O Banco reservou R$ 150 mi para o ano 3. No pior caso o earn-out pede 200: faltam 50, com probabilidade real de 27,0%. Pelo IFRS 3 o preço é 800 + 62,0 = 862,0."
+   }
+  ],
+  "chart": {
+   "name": "Payoff × value today",
+   "note": "<b>Exact calculation</b>. Dashed: year-3 payment vs that year's EBITDA (zero to 100, 5 per 1 to 140, cap 200). Solid: value today by Black vs starting EBITDA; at 100 it is <b>62.0</b>.",
+   "pt": "Cálculo exato. Tracejada: pagamento no ano 3 pelo EBITDA daquele ano; cheia: valor hoje por Black. Com E₀ = 100 vale 62,0."
+  },
+  "intuicao": "Like paying a broker only if the sale closes: risk is shared, but the bill may land at the worst time. The bank checks the cash.",
+  "intuicao_pt": "Como pagar o corretor só se a venda sair: divide-se o risco, mas a conta pode vir na pior hora. O banco confere o caixa."
+ },
+ "ppa": {
+  "name": "PPA",
+  "full": "Purchase price allocation (PPA): fair value, intangibles, goodwill and CET1 deduction",
+  "diaTitle": "Alvo Financeira S.A. · from price to goodwill, impairment and Bank CET1",
+  "summary": "Buying Alvo for 1,200.0, the PPA marks assets and liabilities to fair value; the residual is goodwill (387.0). It leaves CET1, which falls from 14.00% to 8.56%.",
+  "summary_pt": "Na compra do Alvo por 1.200,0, a PPA coloca ativos e passivos a valor justo; o resíduo é goodwill (387,0). O CET1 cai de 14,00% para 8,56%.",
+  "steps": [
+   {
+    "t": "Price and book value",
+    "d": "$P/VP=P/PL_c$",
+    "cap": "The Bank pays <b>BRL 1,200.0 mn</b> in cash for a target with book equity of 800.0: <b>P/B 1.50×</b>. The 400.0 premium is <b>not yet goodwill</b>: the PPA first marks assets and liabilities to fair value.",
+    "pt": "O Banco paga R$ 1.200,0 mi à vista por uma Alvo com PL contábil de 800,0: P/VP de 1,50×. O ágio de 400,0 ainda não é goodwill: antes vem a PPA."
+   },
+   {
+    "t": "Fair value",
+    "d": "$\\Delta_i=VJ_i-VC_i$",
+    "cap": "The <b>loan book</b> falls 100.0 (expected loss was not on the balance sheet), property rises 40.0 and below-market term deposits are worth 20.0 more as a liability: adjustment <b>−80.0</b>.",
+    "pt": "A carteira de crédito cai 100,0, os imóveis sobem 40,0 e os depósitos a prazo valem 20,0 mais como passivo. O ajuste a valor justo soma −80,0."
+   },
+   {
+    "t": "Intangibles",
+    "d": "$Int=\\sum_k VJ_k$",
+    "cap": "The PPA recognizes what the target never booked: <b>core deposits</b> (60.0), customer relationships (40.0), brand (30.0): <b>130.0</b>. Amortization of 13.50 a year cuts profit.",
+    "pt": "A PPA reconhece core deposits (60,0), relacionamento com clientes (40,0) e marca (30,0), total de 130,0. A amortização de 13,50 por ano reduz o lucro."
+   },
+   {
+    "t": "Deferred tax",
+    "d": "$IRD=\\tau\\cdot\\Delta_{trib}$",
+    "cap": "Fair value raises the book base but the <b>tax base</b> stays: a temporary difference. On the net +50.0 adjustment, 34% tax gives a <b>deferred tax liability of 17.0</b>, which raises goodwill.",
+    "pt": "Sobre o ajuste líquido de +50,0, a alíquota de 34% gera IR diferido passivo de 17,0. Esse passivo reduz os ativos líquidos e, por isso, aumenta o goodwill."
+   },
+   {
+    "t": "Residual goodwill",
+    "d": "$GW=P-AL$",
+    "cap": "Identifiable net assets at fair value are <b>813.0</b>. <b>Goodwill</b> is the residual: 1,200.0 − 813.0 = <b>BRL 387.0 mn</b>, 32.3% of the price, tested yearly for impairment.",
+    "pt": "Ativos líquidos identificáveis a valor justo: 813,0. O goodwill é o resíduo: 1.200,0 − 813,0 = R$ 387,0 mi, 32,3% do preço. Não se amortiza no IFRS."
+   },
+   {
+    "t": "Impairment test",
+    "d": "$Imp=\\min(GW,\\,VC-VU)$",
+    "cap": "Each year the unit is tested against book value (1,200.0). At profit 100, value in use is 1,287.5 (no loss); at 80 it is <b>1,030.0</b>: <b>170.0</b> loss, goodwill to 217.0.",
+    "pt": "Com lucro de 100, o valor em uso é 1.287,5 (sem perda). Com lucro de 80, cai a 1.030,0: perda de 170,0, que baixa o goodwill de 387,0 para 217,0."
+   },
+   {
+    "t": "CET1 deduction",
+    "d": "$CET1_{pf}=\\dfrac{CET1-GW-Int_{liq}}{RWA}$",
+    "cap": "Goodwill and intangibles <b>leave CET1</b> (Basel III): deduction 387.0 + 85.8 = <b>472.8</b>, and RWA rises with the target (19,000). CET1 falls from 14.00% to <b>8.56%</b>, 1.56 p.p. above a 7.0% minimum.",
+    "pt": "A dedução é 387,0 + 85,8 = 472,8 e o RWA sobe com o alvo (19.000). O CET1 cai de 14,00% para 8,56%, folga de 1,56 p.p. sobre o mínimo ilustrativo de 7,0%."
+   }
+  ],
+  "chart": {
+   "name": "Impairment × profit",
+   "note": "<b>Exact calculation</b>: value in use VU = L(1+g)/(ke−g), ke 11%, g 3%, for profit L from 60 to 120. Dashed: book value 1,200.0. Break-even L = 93.2; at L = 80, loss of 170.0.",
+   "pt": "Cálculo exato do valor em uso para lucro L de 60 a 120. A tracejada é o valor contábil de 1.200,0; abaixo dela há perda. Equilíbrio em L = 93,2."
+  },
+  "intuicao": "Like buying a furnished house: the price splits across the pieces; what is left is the <b>premium</b>, which regulators do not count as capital.",
+  "intuicao_pt": "Como comprar uma casa mobiliada: o preço se divide pelas peças; o que sobra é o ágio, que não conta como capital."
+ },
+ "accretion": {
+  "name": "Accretion",
+  "full": "EPS accretion/dilution in buying a smaller bank and the impact on buyer CET1",
+  "diaTitle": "Bank acquisition · price, sources, pro forma EPS, rule, goodwill and CET1",
+  "summary": "The Buyer pays 1,320 for a target earning 120: EPS rises 4.5% with the 40/30/30 mix, but goodwill of 520 comes off capital and CET1 falls from 15.0% to 10.98%.",
+  "summary_pt": "O Comprador paga 1.320 por um alvo de lucro 120: o LPA sobe 4,5% no mix 40/30/30, mas o goodwill de 520 derruba o CET1 a 10,98%.",
+  "steps": [
+   {
+    "t": "Price and goodwill",
+    "d": "$P=(1+\\pi)\\,V_{mkt}$",
+    "cap": "The Buyer pays a 20% <b>control premium</b> on the target's market value of 1,100: <b>price 1,320</b>, 11.0× profit of 120 and 1.65× book of 800. The excess over book is <b>goodwill (520)</b>.",
+    "pt": "O Comprador paga prêmio de controle de 20% sobre 1.100: preço de 1.320, 11,0× o lucro de 120 e 1,65× o PL de 800. O excedente é goodwill (520)."
+   },
+   {
+    "t": "Sources of price",
+    "d": "$\\text{caixa}+\\text{dívida}+\\text{ações}$",
+    "cap": "The 1,320 comes from three sources: <b>528.0 cash</b> (40%), <b>396.0 new debt</b> (30%) and <b>396.0 in shares</b> (30%). Issuing shares at 24.00 creates <b>16.5 mn new shares</b>, 3.3% more on 500 mn.",
+    "pt": "O preço de 1.320 sai de 528,0 de caixa (40%), 396,0 de dívida nova (30%) e 396,0 em ações (30%). Emitir ações a R$ 24,00 cria 16,5 mi de ações novas."
+   },
+   {
+    "t": "Cost of sources",
+    "d": "$k\\,(1-\\tau)$",
+    "cap": "After 34% tax: <b>cash</b> earns 5.0%, so losing it costs <b>3.30%</b>; <b>debt</b> at 9.0% costs <b>5.94%</b>; <b>shares</b> cost the inverse of the buyer's P/E (12×), <b>8.33%</b>. Total financing cost: 40.9.",
+    "pt": "Depois do imposto de 34%: o caixa custa 3,30%; a dívida a 9,0% custa 5,94%; as ações custam o inverso do P/L (12×), 8,33%. Custo financeiro total: 40,9."
+   },
+   {
+    "t": "Pro forma EPS",
+    "d": "$LPA=\\dfrac{NI_C+NI_A-C_{fin}}{N_C+N_{novas}}$",
+    "cap": "Adding profits less financing cost: 1,000.0 + 120.0 − 40.9 = <b>1,079.1</b> over 516.5 mn shares. <b>Pro forma EPS is BRL 2.089</b> vs 2.00: <b>+4.5%, accretive</b>. No synergies or intangible amortization here.",
+    "pt": "Somando os lucros e descontando o custo financeiro: 1.000,0 + 120,0 − 40,9 = 1.079,1, sobre 516,5 mi de ações. O LPA pro forma é R$ 2,089 contra R$ 2,00: +4,5%."
+   },
+   {
+    "t": "EPS rule",
+    "d": "$\\dfrac{NI_A}{P}>k_{fonte}$",
+    "cap": "A deal is <b>accretive</b> when the earnings yield on price (profit ÷ price = 9.09%) beats the source's cost: cash 3.30%, debt 5.94%, shares 8.33%. All-share dilutes above a 31% premium.",
+    "pt": "O negócio é accretive quando o rendimento do preço (lucro ÷ preço = 9,09%) supera o custo da fonte. Só em ações o negócio dilui se o prêmio passar de 31%."
+   },
+   {
+    "t": "Goodwill and CET1",
+    "d": "$CET1_{pf}=CET1+E_{emit}-GW$",
+    "cap": "The 520 goodwill is <b>deducted from CET1</b> and the target's RWA enters. Capital goes to 2,100 + 396.0 − 520 = <b>1,976</b>, ratio <b>10.98%</b> vs 15.0%; all cash or debt gives 8.78%.",
+    "pt": "O goodwill de 520 é deduzido do CET1. O capital vai a 2.100 + 396,0 − 520 = 1.976 e o índice cai de 15,0% para 10,98%. Só caixa ou dívida daria 8,78%."
+   },
+   {
+    "t": "Mix and premium",
+    "d": "$\\text{accretion}(\\pi,\\;w)$",
+    "cap": "<b>Cash and debt</b> maximize EPS (+7.6%, +4.2%) but spend capital (CET1 8.78%). <b>Shares</b> keep CET1 (16.11%) and give only +0.9%. The 40/30/30 mix gets 10.98% CET1 with +4.5% EPS.",
+    "pt": "Caixa e dívida maximizam o LPA (+7,6% e +4,2%), mas gastam capital (CET1 de 8,78%). Ações preservam o CET1 (16,11%) e rendem +0,9%. O mix 40/30/30 equilibra."
+   }
+  ],
+  "chart": {
+   "name": "EPS × CET1 by source",
+   "note": "<b>Exact calculation</b>: each point is a way to pay the 1,320 (x = pro forma CET1, y = EPS accretion). Gray: 10.0% minimum CET1 (<b>illustrative</b>). Only the mix and shares clear it.",
+   "pt": "Cálculo exato: cada ponto é uma forma de pagar os 1.320 (x = CET1 pro forma, y = accretion do LPA). Só o mix e as ações superam o mínimo de 10,0%."
+  },
+  "intuicao": "Buying a 9.1% earnings yield with money costing 3 to 8% lifts EPS but spends capital. The bank wins only if the <b>capital ratio</b> bears the goodwill.",
+  "intuicao_pt": "Comprar lucro a 9,1% com dinheiro a 3 a 8% sobe o LPA, mas gasta capital. O banco só ganha se o capital aguentar."
+ },
+ "event": {
+  "name": "Event study",
+  "full": "Event study: abnormal return, CAR and market reaction to a bank acquisition announcement",
+  "diaTitle": "Bank announces the purchase of Alvo S.A. · windows, market model, AR, CAR, t-test and CAAR (synthetic data)",
+  "summary": "Abnormal return is the stock return minus the market-model prediction. The Bank's 3-day CAR on the deal is −4.06% (t = −2.68). Synthetic data.",
+  "summary_pt": "Retorno anormal é o retorno da ação menos o do modelo de mercado. O CAR do Banco na compra é −4,06% em 3 dias (t = −2,68). Dados sintéticos.",
+  "steps": [
+   {
+    "t": "Event and windows",
+    "d": "$[-130,-11]$ e $[-5,+5]$",
+    "cap": "On day 0 the Bank announces buying Alvo Financeira S.A. for BRL 1,200 mn. The <b>estimation window</b> (120 days) sets normal return; the <b>event window</b> (−5 to +5) measures the abnormal.",
+    "pt": "No dia 0 o Banco anuncia a compra da Alvo Financeira por R$ 1.200 mi. A janela de estimação (120 dias) calibra o normal; a do evento (−5 a +5) mede o anormal."
+   },
+   {
+    "t": "Market model",
+    "d": "$R_i=\\alpha+\\beta R_m+\\varepsilon$",
+    "cap": "A regression on the estimation window gives <b>α = −0.01%</b> a day, <b>β = 1.11</b>, R² 0.56 and residual σ = 0.88%. That is the <b>normal return</b>: what the stock would do without the news.",
+    "pt": "Na janela de estimação, a regressão dá α = −0,01% ao dia, β = 1,11, R² de 0,56 e σ dos resíduos de 0,88%. Esse é o retorno normal, sem a notícia."
+   },
+   {
+    "t": "Abnormal return",
+    "d": "$AR_t=R_t-\\hat\\alpha-\\hat\\beta R_{m,t}$",
+    "cap": "On day 0, the <b>abnormal return</b> is <b>−3.04%</b>, 3.5 times the residual standard deviation and outside the ±2σ band (1.75%). Days −1 and +1 show 0.45% and −1.47%; the rest sit inside.",
+    "pt": "No dia 0, o AR é −3,04%, 3,5 vezes o desvio-padrão dos resíduos e fora da faixa de ±2σ (1,75%). Nos dias −1 e +1 o AR é 0,45% e −1,47%."
+   },
+   {
+    "t": "Cumulative CAR",
+    "d": "$CAR=\\sum AR_t$",
+    "cap": "<b>CAR</b> sums AR over the window: three days give <b>CAR[−1,+1] = −4.06%</b>; the full window gives <b>CAR[−5,+5] = −2.77%</b>. Short windows capture the announcement; long ones add noise.",
+    "pt": "O CAR soma os AR da janela: em três dias, CAR[−1,+1] = −4,06%; na janela inteira, CAR[−5,+5] = −2,77%. Janelas curtas capturam o anúncio; as longas, ruído."
+   },
+   {
+    "t": "Significance test",
+    "d": "$t=CAR/(\\hat\\sigma\\sqrt L)$",
+    "cap": "Under the null, CAR has deviation σ√L. With σ = 0.88%: <b>t = −2.68</b> for L = 3, significant at 5% (|t| > 1.98); for L = 11, <b>t = −0.95</b>, which does <b>not</b> reject the null.",
+    "pt": "Com σ = 0,88%: t = −2,68 para L = 3, significativo a 5%; para L = 11, t = −0,95, que não rejeita a nula. O sinal de 3 dias se dilui em 11 dias de ruído."
+   },
+   {
+    "t": "Many events: CAAR",
+    "d": "$CAAR=\\tfrac1N\\sum CAR_i$",
+    "cap": "Across <b>30 synthetic announcements</b>, <b>CAAR</b> is <b>−1.40%</b> with <b>t = −3.84</b>: 23 of 30 CARs are negative. It echoes the classic finding that buyers lose, but this is a simulation.",
+    "pt": "Com 30 anúncios sintéticos, o CAAR é −1,40%, com t = −3,84: 23 dos 30 CARs são negativos. É simulação, não evidência empírica."
+   },
+   {
+    "t": "Market value",
+    "d": "$\\Delta V=CAR\\cdot V$",
+    "cap": "−4.06% of the Bank's market value (BRL 20,000 mn) is <b>BRL −811 mn</b> in three days, 68% of the 1,200 price: the market says the deal destroys value. It is market, not accounting, loss.",
+    "pt": "−4,06% do valor de mercado do Banco (R$ 20.000 mi) são R$ −811 mi em três dias, 68% do preço de 1.200. É perda de valor de mercado, não contábil."
+   }
+  ],
+  "chart": {
+   "name": "AR and CAR by day",
+   "note": "<b>Synthetic data</b>: PRNG returns, not any bank's. Solid: daily AR (%); dashed: CAR from day −5. AR is −3.04% on day 0 and CAR reaches −2.77% at day +5.",
+   "pt": "Dados sintéticos: retornos de um PRNG, não de nenhum banco. Cheia: AR diário (%); tracejada: CAR desde o dia −5. O AR cai a −3,04% no dia 0."
+  },
+  "intuicao": "Like testing a drug against what would have happened without it: the market model says what the stock would do; the gap on news day is the reaction.",
+  "intuicao_pt": "Como medir um remédio contra o que aconteceria sem ele: a diferença no dia da notícia é a reação à informação."
+ },
+ "opcoes_reais": {
+  "name": "Real options",
+  "full": "Abandonment and expansion real options in a Bank-financed project: binomial tree and lender protection",
+  "diaTitle": "Alvo S.A. project · binomial tree, abandonment and expansion options, Bank recovery",
+  "summary": "With zero static NPV, the option to abandon (salvage 75) and expand is worth 18.7. For the Bank, salvage above the 64.8 debt removes default risk.",
+  "summary_pt": "Com VPL estático zero, a opção de abandonar (salvamento 75) e expandir vale 18,7. Salvamento acima da dívida elimina o default.",
+  "steps": [
+   {
+    "t": "Project and loan",
+    "d": "$VPL_{est}=V_0-I=0$",
+    "cap": "The Bank lends <b>BRL 50.0 mn</b> for a project worth 100.0: <b>static NPV</b> is zero. Debt pays 9% a year for 3 years, promising <b>F = 64.8</b>. Two real options: abandon (for 75) and expand.",
+    "pt": "O Banco financia R$ 50,0 mi de um projeto que vale 100,0: o VPL estático é zero. A dívida paga 9% a.a. e promete F = 64,8 em 3 anos."
+   },
+   {
+    "t": "Project tree",
+    "d": "$V_{t,j}=V_0\\,u^jd^{t-j}$",
+    "cap": "Project value goes up by <b>u = 1.30</b> or down by <b>d = 0.769</b> each year for 3 years: final values from 45.5 to 219.7 (about 26% volatility), the grid for valuing the options.",
+    "pt": "O valor do projeto sobe por u = 1,30 ou desce por d = 0,769 a cada ano, por 3 anos: quatro valores finais, de 45,5 a 219,7. A árvore é a malha das decisões."
+   },
+   {
+    "t": "Value w/o options",
+    "d": "$q=\\dfrac{1+r-d}{u-d}$",
+    "cap": "Under the <b>risk-neutral measure</b> q = <b>0.548</b> and discounting is at 6%. Without options, backward induction returns <b>W₀ = 100.0 = V₀</b>, so extra value comes from the options.",
+    "pt": "Na medida neutra ao risco, q = 0,548 e tudo se desconta a 6%. Sem opções, a indução retroativa devolve W₀ = 100,0 = V₀: o teste de consistência da árvore."
+   },
+   {
+    "t": "Abandonment",
+    "d": "$W=\\max(A,\\,\\text{continuar})$",
+    "cap": "The <b>abandonment option</b> sells the project for <b>A = 75</b>: an American <b>put</b>, exercised in year 2 (V = 59.2) and year 3 (V = 45.5). Value rises from 100.0 to <b>102.9</b>.",
+    "pt": "A opção de abandono é uma venda do projeto por A = 75: um put americano. É exercida no ano 2 (V = 59,2) e no ano 3 (V = 45,5). O valor sobe de 100,0 para 102,9."
+   },
+   {
+    "t": "Expansion",
+    "d": "$W_3=\\max(V,\\,\\eta V-X)$",
+    "cap": "The <b>expansion option</b> pays <b>X = 45</b> in year 3 to scale the project by <b>1.5×</b>: worth it when V > 90, at the two top nodes. A call: value rises from 100.0 to <b>115.8</b> (+15.8).",
+    "pt": "A opção de expansão permite pagar X = 45 no ano 3 para ampliar o projeto em 1,5×. Vale a pena quando V > 90, nos dois nós de cima: o valor sobe a 115,8."
+   },
+   {
+    "t": "Value with options",
+    "d": "$VPL_{opç}=W_0-I$",
+    "cap": "With both options the tree gives <b>W₀ = 118.7</b>: <b>NPV with options</b> is +18.7 though static NPV is zero (2.9 from abandonment, 15.8 from expansion). A and X must be realizable.",
+    "pt": "Com as duas opções, W₀ = 118,7: o VPL com opções é +18,7, embora o estático seja zero (2,9 do abandono e 15,8 da expansão)."
+   },
+   {
+    "t": "Lender protection",
+    "d": "$R_3=\\min[F,\\,\\max(V,A)]$",
+    "cap": "For the Bank, abandonment is a <b>guarantee</b>. Without salvage, the worst node (V = 45.5) recovers 45.5 of 64.8: <b>LGD 29.7%</b>. With <b>A = 75 ≥ F</b>, loss goes to zero and fair spread falls to zero.",
+    "pt": "Sem salvamento, o pior nó recupera 45,5 de 64,8: LGD de 29,7%. Com A = 75 ≥ F, a recuperação é sempre F e o spread justo cai de 0,99 p.p. a zero."
+   }
+  ],
+  "chart": {
+   "name": "Value × salvage",
+   "note": "<b>Exact calculation</b> of the 3-year tree for salvage A from 40 to 100. One line adds abandonment; the other adds expansion (+15.8). Dashed: no options (100.0). At A = 75: 102.9 and 118.7.",
+   "pt": "Cálculo exato da árvore de 3 anos para salvamento A de 40 a 100. Tracejada: sem opções (100,0). Com A = 75: 102,9 só com abandono e 118,7 com as duas."
+  },
+  "intuicao": "Like a contract that lets you leave if it goes badly and double down if it goes well: worth more than the same project without choices.",
+  "intuicao_pt": "Como um contrato que deixa sair se der errado e dobrar a aposta se der certo. Para o banco, a saída é a garantia."
+ },
+ "merger_arb": {
+  "name": "Merger arbitrage",
+  "full": "Merger arbitrage: deal spread, implied probability and loss on break",
+  "diaTitle": "offer and spread → implied probability → payoff → financed position → break and Bank loss",
+  "summary": "The offer spread pays for deal-break risk and implies a 93.5% completion probability. The Bank financing the fund measures the loss if the stock reverts to BRL 80.",
+  "summary_pt": "O spread da oferta paga o risco de ruptura e implica 93,5% de probabilidade de conclusão. O Banco mede a perda se a ação voltar a R$ 80.",
+  "steps": [
+   {
+    "t": "Deal spread",
+    "d": "$S=P_o-P_m$",
+    "cap": "Acquirer S.A. offers <b>BRL 100.00 in cash</b> per Alvo S.A. share, now BRL 94.00 (BRL 80.00 without the deal). Gross spread 6.00, or <b>12.77% a year</b> vs a 10.00% CDI, an excess of 2.77 p.p.",
+    "pt": "O Adquirente oferece R$ 100,00 em dinheiro por ação da Alvo S.A., hoje a R$ 94,00. O spread bruto de R$ 6,00 dá 12,77% a.a. contra um CDI de 10,00%."
+   },
+   {
+    "t": "Implied prob.",
+    "d": "$p=\\dfrac{P_m(1+r_fT)-P_u}{P_o-P_u}$",
+    "cap": "If price is discounted expected value, <b>p · 100 + (1 − p) · 80 = 94 · 1.05</b> gives an <b>implied completion probability of 93.5%</b>. Each BRL 1 more adds 5.25 p.p. of probability.",
+    "pt": "Se o preço é o valor esperado descontado, p · 100 + (1 − p) · 80 = 94 · 1,05, e a probabilidade implícita de conclusão é 93,5%. Cada R$ 1 a mais soma 5,25 p.p."
+   },
+   {
+    "t": "Asymmetric payoff",
+    "d": "$+6{,}38\\%\\ \\text{ou}\\ -14{,}89\\%$",
+    "cap": "The position earns little if the deal closes (+6.38%) and loses a lot if it breaks (−14.89%, back to 80): <b>selling insurance</b>, long a BRL 100 bond and short a 20 put on the break (worth 1.24).",
+    "pt": "A posição ganha pouco se o negócio fecha (+6,38%) e perde muito se rompe (−14,89%). É vender seguro: comprar um título de R$ 100 e vender uma put de 20."
+   },
+   {
+    "t": "Expected return",
+    "d": "$E[R]=pR_++(1-p)R_-$",
+    "cap": "If the Bank's analyst puts probability at 90%, not 93.5%, expected 6-month return is <b>+4.26%</b>, below the 5.00% CDI (−0.74 p.p.). Break-even is p* = 93.5%, the implied probability.",
+    "pt": "Se a analista do Banco estima a probabilidade em 90%, e não nos 93,5% do mercado, o retorno esperado em 6 meses é +4,26%, abaixo dos 5,00% do CDI."
+   },
+   {
+    "t": "Financed position",
+    "d": "$L=\\lambda\\,n\\,P_m$",
+    "cap": "The fund buys <b>1 million shares</b> (BRL 94.0 mn); the Bank lends 70%: <b>BRL 65.8 mn</b> vs 28.2 of fund capital. Covenant: LTV ≤ 80%. Collateral is the Alvo shares themselves.",
+    "pt": "O fundo compra 1 milhão de ações (R$ 94,0 mi) e o Banco empresta 70%: L = R$ 65,8 mi, com R$ 28,2 mi de capital do fundo. O covenant é de LTV até 80%."
+   },
+   {
+    "t": "Break",
+    "d": "$LTV=\\dfrac{L}{n\\,P_u}$",
+    "cap": "If the deal breaks, collateral falls from 94.0 to 80.0 and LTV rises to <b>82.3%</b>, above 80%: <b>BRL 1.8 mn margin call</b>. The fund loses 61.3% of capital vs +9.6% if the deal closed.",
+    "pt": "Se o negócio rompe, a ação volta a R$ 80,00. O LTV sobe a 82,3%, acima do covenant de 80%: chamada de margem de R$ 1,8 mi. O fundo perde 61,3% do capital."
+   },
+   {
+    "t": "Gap and Bank loss",
+    "d": "$EL=PD\\times E[\\text{falta}]$",
+    "cap": "In a break the price can gap below 80.0. In scenarios of 80, 72 and 60, only 60 hurts the Bank: <b>BRL 5.8 mn shortfall</b>. At a 6.5% break PD, expected loss is <b>BRL 37.7 thousand</b>.",
+    "pt": "Em três cenários (80, 72 e 60), só o de 60 deixa o Banco no prejuízo: falta de R$ 5,8 mi. Com PD de ruptura de 6,5%, a perda esperada é R$ 37,7 mil."
+   }
+  ],
+  "chart": {
+   "name": "Implied probability",
+   "note": "<b>Exact calculation</b> of p = (P·(1 + CDI·T) − 80) / (100 − 80), CDI 10% a year, for three closing times. The dot marks the example (BRL 94.00, 6 months, p = 93.5%).",
+   "pt": "Cálculo exato de p = (P·(1 + CDI·T) − 80) / (100 − 80), com CDI de 10% a.a., para três prazos. O ponto marca o exemplo (R$ 94,00, 6 meses, p = 93,5%)."
+  },
+  "intuicao": "Selling insurance against deal failure: a small premium almost always, a big loss on a break. The Bank finances it and keeps the tail.",
+  "intuicao_pt": "Vender seguro contra o fracasso: prêmio pequeno quase sempre, grande perda se romper. O Banco fica com a cauda."
+ }
+}

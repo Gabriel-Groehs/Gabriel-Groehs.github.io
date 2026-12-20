@@ -1,0 +1,12 @@
+{
+ "_fam": {
+  "Risco de Crédito": "Credit risk",
+  "Risco de Mercado": "Market risk",
+  "Liquidez": "Liquidity",
+  "Finanças & ALM": "Finance & ALM",
+  "Econometria": "Econometrics",
+  "Séries Temporais": "Time series",
+  "Deep Learning": "Deep learning",
+  "Transformers & LLM": "Transformers & LLMs"
+ }
+}

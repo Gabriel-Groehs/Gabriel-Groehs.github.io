@@ -1,0 +1,52 @@
+{
+  "name": "Chunking",
+  "full": "Divide to retrieve: window, separators and semantics",
+  "diaTitle": "overlapping window, recursive and semantic cuts, overhead and prompt",
+  "summary": "The chunk is the unit RAG retrieves: too big dilutes meaning, too small loses reasoning. A 1,800-token text becomes 4 chunks of 512 tokens with 64 of overlap.",
+  "summary_pt": "O chunk é a unidade que o RAG recupera: grande dilui o sentido, pequeno perde o raciocínio. Um texto de 1.800 tokens vira 4 chunks de 512.",
+  "steps": [
+    {
+      "t": "Retrieval unit",
+      "d": "$|c|\\le W_{\\text{enc}}$",
+      "cap": "The chunk is RAG's <b>unit of retrieval</b>: too big dilutes meaning and overflows the encoder window, too small loses the reasoning. The text here has L = 1,800 tokens.",
+      "pt": "O chunk é a unidade de recuperação do RAG: grande demais dilui o sentido, pequeno demais perde o raciocínio. O texto aqui tem L = 1.800 tokens."
+    },
+    {
+      "t": "Overlap",
+      "d": "$N=\\lceil\\frac{L-o}{s-o}\\rceil$",
+      "cap": "A 512-token window advances <b>448</b> at a time and repeats 64 between neighbors, so an idea on a boundary appears whole in two chunks: N = ⌈1,736 / 448⌉ = <b>4</b>.",
+      "pt": "A janela de 512 tokens avança 448 por vez e repete 64 entre vizinhos, então uma ideia na fronteira aparece inteira em dois chunks. N = ⌈1.736 / 448⌉ = 4."
+    },
+    {
+      "t": "Recursive",
+      "d": "cascading separators",
+      "cap": "<b>Recursive</b> splitting tries separators from strongest to weakest: the 520- and 780-token paragraphs exceed 512 and drop down to line and sentence, so every piece ends up ≤ 512.",
+      "pt": "O corte recursivo tenta separadores do mais forte ao mais fraco: parágrafos de 520 e 780 tokens passam de 512 e descem para linha e frase."
+    },
+    {
+      "t": "Semantic",
+      "d": "cut where cosine drops",
+      "cap": "<b>Semantic</b> splitting embeds each sentence and cuts where the cosine between neighbors falls below θ = 0.5: 0.41 and 0.38 give 2 cuts and 3 chunks (4, 3 and 3 sentences).",
+      "pt": "O corte semântico embeda cada frase e quebra onde o cosseno entre vizinhas cai abaixo de θ = 0,5: 0,41 e 0,38 geram 2 cortes e 3 chunks."
+    },
+    {
+      "t": "Overhead",
+      "d": "$Ns/L-1\\approx o/(s-o)$",
+      "cap": "Overlap costs storage: with 64 of 512 you index <b>2,048</b> tokens for 1,800 of text, +13.8%; a 25% overlap would cost +33%.",
+      "pt": "A sobreposição custa armazenamento: com 64 de 512 são 2.048 tokens indexados para 1.800 de texto, +13,8%; com 25% de sobreposição seria +33%."
+    },
+    {
+      "t": "Metadata · prompt",
+      "d": "$k\\,s+t_0\\le C$",
+      "cap": "Each chunk carries <b>metadata</b> (doc_id, section, position) for citations, and k chunks × s must fit in the prompt: 5 × 512 = 2,560 of 8,192 tokens, leaving 5,032 free.",
+      "pt": "Cada chunk leva metadados (doc_id, seção, posição), e k chunks × s precisam caber no prompt: 5 × 512 = 2.560 de 8.192 tokens."
+    }
+  ],
+  "chart": {
+    "name": "Overhead × overlap",
+    "note": "Computed from the page formula: overhead = o/(s − o), as a function of r = o/s. A 10% overlap costs +11% storage and 25% costs +33%; our example (64 of 512) lands at +14%.",
+    "pt": "Calculado pela fórmula da página: overhead = o/(s − o), em função de r = o/s. Sobreposição de 10% custa +11% e 25% custa +33%; o exemplo fica em +14%."
+  },
+  "intuicao": "Like slicing a book for an index: whole pages dilute the topic, loose sentences lose context. The middle path, with a little repetition, finds and explains.",
+  "intuicao_pt": "Como fatiar um livro para um índice: páginas inteiras diluem o assunto, frases soltas perdem o contexto. O meio-termo acha e explica."
+}

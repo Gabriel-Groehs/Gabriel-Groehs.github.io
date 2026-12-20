@@ -1,0 +1,52 @@
+{
+  "name": "Probability III",
+  "full": "Conditional LLN and the Vasicek loss law",
+  "diaTitle": "one-factor model, conditional LLN and capital quantile",
+  "summary": "In a large portfolio the law of large numbers erases each borrower's risk but not the cycle's: the loss rate converges to a random variable, the Vasicek law, whose 99.9% quantile sets IRB capital.",
+  "summary_pt": "Numa carteira grande, a lei dos grandes números apaga o risco de cada devedor, mas não o do ciclo: a taxa de perda converge para a lei de Vasicek, cujo quantil de 99,9% define o capital IRB.",
+  "steps": [
+    {
+      "t": "Common factor",
+      "d": "one factor, ρ = 12%",
+      "cap": "Each borrower's asset adds a systematic factor Z, common to the whole portfolio, and an own shock εᵢ, all standard normal. The factor weight √ρ makes the correlation between two borrowers exactly <b>ρ = 12%</b>.",
+      "pt": "O ativo de cada devedor soma um fator sistêmico Z, comum a toda a carteira, e um choque próprio εᵢ, todos normais padrão. O peso √ρ do fator faz a correlação entre dois devedores ser exatamente ρ = 12%."
+    },
+    {
+      "t": "Default threshold",
+      "d": "$D_i=\\mathbf 1\\{A_i<\\Phi^{-1}(p)\\}$",
+      "cap": "A borrower defaults when the asset falls below the threshold Φ⁻¹(p). With an unconditional PD of 2%, the threshold is <b>−2.05 standard deviations</b>: the normal's left tail holds exactly 2% of the mass.",
+      "pt": "O devedor entra em default quando o ativo cai abaixo do limiar Φ⁻¹(p). Com PD incondicional de 2%, o limiar fica em −2,05 desvios-padrão: a cauda esquerda da normal guarda exatamente 2% da massa."
+    },
+    {
+      "t": "Conditional PD",
+      "d": "$p(Z)$, a function of the cycle",
+      "cap": "With the scenario Z fixed, defaults become independent and each borrower has conditional PD p(Z). In a neutral year (Z = 0) it is 1.43%; in the worst 1-in-1,000 scenario (Z = −3.09) it jumps to <b>14.7%</b>.",
+      "pt": "Fixado o cenário Z, os defaults ficam independentes e cada devedor tem a PD condicional p(Z). Num ano neutro (Z = 0) ela vale 1,43%; no pior cenário em mil (Z = −3,09) salta para 14,7%."
+    },
+    {
+      "t": "Conditional LLN",
+      "d": "$L_n\\to p(Z)$ almost surely",
+      "cap": "Given Z, the strong law of large numbers holds: the default rate of a large portfolio converges to <b>p(Z)</b>, not to p. Idiosyncratic risk vanishes with diversification; systematic risk does not.",
+      "pt": "Dado Z, a lei forte dos grandes números vale: a taxa de default de uma carteira grande converge para p(Z), e não para p. O risco idiossincrático some com a diversificação; o sistemático, não."
+    },
+    {
+      "t": "Vasicek law",
+      "d": "distribution of $L_\\infty$",
+      "cap": "Since p(Z) is monotone in a normal factor, the limit loss has a closed-form law: Vasicek's, skewed and long-tailed. A normal with the same mean and variance would give a 99.9% quantile of <b>7.9%</b>, not 14.7%.",
+      "pt": "Como p(Z) é monótona num fator normal, a perda limite tem distribuição fechada: a lei de Vasicek, assimétrica e de cauda longa. A normal com a mesma média e variância daria q99,9% de 7,9%, e não 14,7%."
+    },
+    {
+      "t": "IRB capital",
+      "d": "quantile minus expected loss",
+      "cap": "Capital covers unexpected loss: the 99.9% quantile minus PD, times LGD. With p = 2%, ρ = 12% and LGD of 45%, K ≈ <b>5.7% of exposure</b>, before the maturity adjustment in the Basel formula.",
+      "pt": "O capital cobre a perda inesperada: o quantil de 99,9% menos a PD, vezes a LGD. Com p = 2%, ρ = 12% e LGD de 45%, K ≈ 5,7% da exposição, antes do ajuste de maturidade da fórmula de Basileia."
+    }
+  ],
+  "chart": {
+    "name": "Vasicek vs normal",
+    "note": "Density of the limit loss rate with p = 2% and ρ = 12%, against the normal with the same mean and variance. The normal cuts the tail: its 99.9% quantile is 7.9%, almost half of Vasicek's 14.7%.",
+    "pt": "Densidade da taxa de perda limite com p = 2% e ρ = 12%, contra a normal com a mesma média e variância. A normal corta a cauda: seu quantil de 99,9% é 7,9%, quase metade dos 14,7%."
+  },
+  "intuicao": "Diversifying erases each borrower's risk, not the cycle's: in a large portfolio, loss becomes a function of the common factor, and its tail sets the capital.",
+  "intuicao_pt": "Diversificar apaga o risco de cada devedor, mas não o do ciclo: numa carteira grande a perda vira função do fator comum, e é a cauda desse fator que define o capital."
+}

@@ -1,0 +1,34 @@
+{
+  "name": "RAROC and Capital",
+  "full": "Economic capital, minimum rate, RAROC and EVA of a retail loan, and the segment cockpit",
+  "diaTitle": "Vasicek economic capital, IRB loan capital, minimum rate, RAROC, EVA and segment cockpit",
+  "summary": "A retail loan with 2% PD and 45% LGD needs 6.38% capital and a 14.44% minimum rate. At 15%, RAROC is 19.8% against a 15% hurdle: R$ 0.31 created per R$ 100.",
+  "summary_pt": "Crédito de varejo, PD 2% e LGD 45%: capital de 6,38% do saldo, taxa mínima de 14,44%. A 15%, RAROC de 19,8% contra 15%: R$ 0,31 por R$ 100.",
+  "steps": [
+    {"t": "Economic capital", "d": "$CE_\\alpha=VaR_\\alpha-E[L]$",
+     "cap": "Capital covers unexpected loss: the Vasicek quantile minus expected loss. With PD 2%, LGD 45% and ρ 12%, 99.9% CE is <b>5.73%</b> of exposure; for an AA rating, 7.12%.",
+     "pt": "O capital cobre a perda inesperada: o quantil de Vasicek menos a esperada. Com PD 2%, LGD 45% e ρ 12%, o CE de 99,9% é 5,73% da exposição; no rating AA, 7,12%."},
+    {"t": "Loan capital", "d": "$k=0.11\\cdot12.5\\cdot K$",
+     "cap": "Under retail IRB, K = 4.64% of balance (ρ = 9.46%). With capital at 11% of RWA, the loan carries k = 1.375 × K = <b>6.38%</b>. PD weighs twice: in loss and in capital.",
+     "pt": "Pelo IRB de varejo, K = 4,64% do saldo (ρ de 9,46%). Com capital de 11% dos RWA, o crédito carrega k = 1,375 × K = 6,38%. A PD pesa duas vezes: perda e capital."},
+    {"t": "Minimum rate", "d": "$r^*=FTP(1-k)+PD\\,LGD+c+\\tfrac{k\\,k_e}{1-\\tau}$",
+     "cap": "The minimum rate covers funding (10.30%), expected loss (0.90%), cost (1.50%) and after-tax capital return (1.74%): <b>14.44% a year</b>. Below it the loan destroys value.",
+     "pt": "A taxa mínima cobre funding (10,30%), perda esperada (0,90%), custo (1,50%) e o capital após imposto (1,74%): 14,44% a.a. Abaixo disso o crédito destrói valor."},
+    {"t": "RAROC", "d": "$RAROC=\\pi/k$",
+     "cap": "Charging 15%, after-tax profit is 1.27% of balance and <b>RAROC is 19.8%</b>. At the minimum rate RAROC equals the 15% cost of capital; charging 18% lifts it to 45.7%.",
+     "pt": "Cobrando 15%, o lucro após imposto é 1,27% do saldo e o RAROC, 19,8%. Na taxa mínima o RAROC é igual ao custo de capital (15%); cobrando 18%, vai a 45,7%."},
+    {"t": "EVA", "d": "$EVA=(RAROC-k_e)\\,CE$",
+     "cap": "EVA puts RAROC in reais: at 15%, (19.85% − 15%) × 6.38 creates <b>R$ 0.31 per R$ 100</b> a year; at 13% it destroys R$ 0.79. EVA, not RAROC, is what you maximize.",
+     "pt": "O EVA põe o RAROC em reais: a 15%, (19,85% − 15%) × 6,38 cria R$ 0,31 por R$ 100 ao ano; a 13%, destrói R$ 0,79. O que se maximiza é o EVA, não o RAROC."},
+    {"t": "Segment cockpit", "d": "$RAROC_i\\ \\gtrless\\ k_e$",
+     "cap": "Of six segments (R$ 1.65 bn), Cards and Payroll create value; Corporate (RAROC 10.2%, capital R$ 40 mn) <b>destroys R$ 1.93 mn</b>: reprice or shrink.",
+     "pt": "Dos seis segmentos (R$ 1,65 bi), Cartões e Consignado criam valor; o Corporate (RAROC 10,2%, capital R$ 40 mi) destrói R$ 1,93 mi: reprecificar ou reduzir."}
+  ],
+  "chart": {
+    "name": "RAROC vs rate charged",
+    "note": "RAROC of the retail loan (PD 2%, LGD 45%, k = 6.38%) by rate charged, against the 15% cost of capital. It crosses the hurdle at the 14.44% minimum rate.",
+    "pt": "RAROC do crédito de varejo (PD 2%, LGD 45%, k = 6,38%) pela taxa cobrada, contra o custo de capital de 15%. Cruza o hurdle na taxa mínima de 14,44%."
+  },
+  "intuicao": "A rate is right only if it pays funding, expected loss, cost and capital. Below that, accounting margin is positive and economic value negative.",
+  "intuicao_pt": "A taxa certa paga funding, perda, custo e capital. Abaixo, a margem contábil é positiva e o valor econômico, negativo."
+}

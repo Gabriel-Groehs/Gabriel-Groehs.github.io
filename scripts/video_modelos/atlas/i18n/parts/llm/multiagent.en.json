@@ -1,0 +1,46 @@
+{
+  "name": "Multi-agent",
+  "full": "Supervisor, handoffs and specialists",
+  "diaTitle": "handoff, supervisor and workers, delegation contract, Amdahl's law and token cost",
+  "summary": "Splitting a task across specialist agents parallelizes work and isolates contexts, but costs tokens and coordination. The serial part (planning, synthesis) caps the gain, as in Amdahl's law.",
+  "summary_pt": "Dividir a tarefa entre agentes especializados paraleliza e isola contextos, mas custa tokens. A parte serial limita o ganho (Lei de Amdahl).",
+  "steps": [
+    {
+      "t": "Handoff",
+      "d": "control is transferred",
+      "cap": "In a <b>handoff</b>, triage classifies the request and passes control, with the history, to a specialist agent that takes over the conversation. There is no supervisor: whoever receives it answers the user.",
+      "pt": "No handoff, a triagem classifica o pedido e passa o controle, com o histórico, a um especialista, que assume a conversa. Não há supervisor: quem recebe responde."
+    },
+    {
+      "t": "Supervisor + workers",
+      "d": "agents-as-tools",
+      "cap": "In the orchestrator-workers pattern the supervisor delegates subtasks to sub-agents with their own contexts. Each returns only a <b>condensed summary</b>: 22k tokens of work become 1.4k in the synthesis.",
+      "pt": "No padrão orquestrador-trabalhadores, o supervisor delega subtarefas a sub-agentes com contextos próprios. Cada um devolve um resumo: 22 mil tokens viram 1,4 mil."
+    },
+    {
+      "t": "Contract",
+      "d": "5 delegation fields",
+      "cap": "Without a <b>delegation contract</b>, sub-agents duplicate work or diverge. It fixes the goal, minimal context, output format, limits and a done criterion.",
+      "pt": "Sem contrato de delegação, os sub-agentes duplicam trabalho ou divergem. Ele fixa objetivo, contexto mínimo, formato de saída, limites e critério de pronto."
+    },
+    {
+      "t": "Amdahl's law",
+      "d": "the serial part caps it",
+      "cap": "Planning and synthesis are serial (3 of 20 min). With 3 workers the total drops from 20 to <b>9 min</b> (2.22×); even with infinite agents the ceiling is 6.7×.",
+      "pt": "Planejar e sintetizar são seriais (3 de 20 min). Com 3 trabalhadores o total cai de 20 para 9 min (2,22×); com infinitos agentes o teto é 6,7×."
+    },
+    {
+      "t": "Token cost",
+      "d": "sum of the contexts",
+      "cap": "Every context costs: supervisor and sub-agents add up to <b>70k tokens</b>, against 24k for a single agent. The time and quality gain has to pay for that 2.9×.",
+      "pt": "Cada contexto custa: supervisor e sub-agentes somam 70 mil tokens, contra 24 mil de um agente só. O ganho precisa pagar esses 2,9×."
+    }
+  ],
+  "chart": {
+    "name": "Speedup vs sub-agents",
+    "note": "Amdahl's law: S(n) = 1/((1−p) + p/n) for p = 0.85 and p = 0.95. With p = 0.85 the ceiling is 6.7× (past about 8 agents almost nothing changes); linear speedup is unreachable.",
+    "pt": "Lei de Amdahl: S(n) = 1/((1−p) + p/n) para p = 0,85 e 0,95. Com p = 0,85 o teto é 6,7×; o ideal linear é inalcançável."
+  },
+  "intuicao": "Like a building site: many specialists in parallel only help with a clear contract and when the part everyone depends on (planning, closing) is not the bottleneck.",
+  "intuicao_pt": "Como uma obra: especialistas em paralelo só ajudam com contrato claro e se a parte serial (planejar e fechar) não for o gargalo."
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Calculus I",
+  "full": "Taylor with remainder: duration and convexity",
+  "diaTitle": "Taylor expansion of a bond price: duration, convexity and remainder",
+  "summary": "Duration and convexity are the Taylor coefficients of a bond's price in the yield. The Lagrange remainder measures the error and tells when the approximation is enough or a full repricing is needed.",
+  "summary_pt": "Duration e convexidade são os coeficientes de Taylor do preço de um título no yield. O resto de Lagrange mede o erro e diz quando basta aproximar.",
+  "steps": [
+    {
+      "t": "Discounted price",
+      "d": "$P(y)$ as a sum of PVs",
+      "cap": "A 10-year bond with a 10% annual coupon, trading at a 10% yield, is worth the sum of its discounted cash flows: <b>P = 100</b>. Each bar is one flow's present value; the last, with principal, is 42% of the price.",
+      "pt": "Um título de 10 anos com cupom anual de 10%, a yield de 10%, vale a soma dos fluxos descontados: P = 100. Cada barra é o VP de um fluxo; o último pesa 42%."
+    },
+    {
+      "t": "Macaulay duration",
+      "d": "centre of mass of the flows",
+      "cap": "Dividing each PV by the price gives weights w<sub>t</sub> that sum to 1, and <b>Macaulay duration</b> is their weighted average maturity: the seesaw's balance point. Here D<sub>Mac</sub> = 6.76 years, well before the 10-year maturity.",
+      "pt": "Dividindo cada VP pelo preço, os pesos w_t somam 1 e a duration de Macaulay é o prazo médio ponderado: o ponto de equilíbrio. Aqui, 6,76 anos."
+    },
+    {
+      "t": "Derivative: duration",
+      "d": "$D_{\\text{mod}}=-P'/P$",
+      "cap": "The derivative of price in the yield is the tangent's slope; divided by −P it gives <b>modified duration</b> D<sub>mod</sub> = D<sub>Mac</sub>/(1+y) = 6.14. In money terms, DV01 is the loss per 1 bp: 0.0614 per 100 of face.",
+      "pt": "A derivada do preço no yield é a inclinação da tangente; dividida por −P, é a duration modificada: 6,14. O DV01 é a perda por 1 bp: 0,0614 por 100."
+    },
+    {
+      "t": "Convexity",
+      "d": "$C=P''/P$",
+      "cap": "The second derivative measures curvature: <b>C</b> = Σ t(t+1)w<sub>t</sub>/(1+y)² = 52.8. The price curve lies above its tangent in both directions, so positive convexity always favours the holder.",
+      "pt": "A segunda derivada mede a curvatura: C = 52,8. A curva de preço fica acima da tangente nos dois sentidos, então a convexidade favorece quem detém o título."
+    },
+    {
+      "t": "2nd-order Taylor",
+      "d": "linear + quadratic term",
+      "cap": "Taylor around the current yield adds the two terms. For a +300 bp shock, duration predicts <b>−18.43%</b> and convexity gives back <b>+2.38%</b>: the second-order estimate is −16.06%.",
+      "pt": "Taylor em torno do yield atual soma os dois termos. No choque de +300 bp, a duration prevê −18,43% e a convexidade devolve +2,38%: −16,06%."
+    },
+    {
+      "t": "Lagrange remainder",
+      "d": "error and decision",
+      "cap": "Exact repricing gives −16.28%, so the <b>Lagrange remainder</b> is −0.22 p.p., within the bound set by the sup of |P‴|. If it fits the tolerance, a DV01 and convexity hedge suffices; otherwise reprice the whole book.",
+      "pt": "A reavaliação exata dá −16,28%; o resto de Lagrange, −0,22 p.p., respeita a cota. Se cabe na tolerância, o hedge por DV01 e convexidade basta."
+    }
+  ],
+  "chart": {
+    "name": "Shock × price change",
+    "note": "10-year bond, 10% annual coupon, 10% initial yield, repriced exactly at each shock. Duration overstates losses on rises and understates gains on falls; with convexity the error nearly vanishes.",
+    "pt": "Título de 10 anos, cupom de 10%, yield de 10%. A duration exagera perdas na alta e subestima ganhos na queda; com a convexidade o erro quase some."
+  },
+  "intuicao": "Duration is the slope of the price-yield curve; convexity, its curvature. For small shocks the line is enough; for large ones, the parabola and then a full repricing.",
+  "intuicao_pt": "A duration é a inclinação da curva preço × yield; a convexidade, sua curvatura. Para choques pequenos basta a reta; para grandes, a parábola."
+}

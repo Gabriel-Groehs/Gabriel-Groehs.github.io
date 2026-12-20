@@ -1,0 +1,52 @@
+{
+  "name": "Output contracts",
+  "full": "JSON Schema, constrained decoding and the correction loop",
+  "diaTitle": "validity by technique, Pydantic contract, token mask, correction loop with k attempts and semantic validation",
+  "summary": "When LLM output feeds code, it must obey a contract. Schema, constrained decoding and a correction loop push validity near 100%, but form is not truth.",
+  "summary_pt": "Quando a saída do LLM alimenta código, ela precisa obedecer a um contrato. Schema, decodificação restrita e retry levam a validade perto de 100%.",
+  "steps": [
+    {
+      "t": "Levels of assurance",
+      "d": "prompt → schema → retry",
+      "cap": "Asking “answer in JSON” is fragile: 140 invalid outputs per 1,000. <b>Structured outputs</b> cut that to 5, and validating with retry leaves just one. Illustrative numbers; they vary by model.",
+      "pt": "Pedir “responda em JSON” é frágil: 140 saídas inválidas a cada 1.000. Structured outputs baixam para 5 e validar com retry deixa só uma."
+    },
+    {
+      "t": "Contract",
+      "d": "types, enums, limits",
+      "cap": "The contract (Pydantic or JSON Schema) becomes code: types, required fields and limits. An output with <b>confidence = 1.2</b> and empty sources is rejected before it enters the system.",
+      "pt": "O contrato (Pydantic ou JSON Schema) vira código. A saída com confidence = 1,2 e sources vazio é rejeitada antes de entrar no sistema."
+    },
+    {
+      "t": "Decoding",
+      "d": "token mask",
+      "cap": "In <b>constrained decoding</b> the grammar zeroes the tokens that would break the format and renormalizes the rest. “0.9” and “1.2” remain: 0.77 and 0.23. Form guaranteed, value not yet.",
+      "pt": "Na decodificação restrita a gramática zera os tokens que quebrariam o formato e renormaliza. Sobram 0.9 e 1.2: 0,77 e 0,23."
+    },
+    {
+      "t": "Correction loop",
+      "d": "error goes back to the model",
+      "cap": "If validation fails, the <b>validation error</b> goes back to the model with “fix it” and it tries again, with a limit. With retries = 2 that is at most 3 calls, then ContractViolation.",
+      "pt": "Se a validação falha, o erro volta ao modelo com “corrija” e ele tenta de novo, com limite. Com retries = 2, no máximo 3 chamadas."
+    },
+    {
+      "t": "Validity with k",
+      "d": "$1-(1-v)^k$",
+      "cap": "With v = 0.86 per attempt, cumulative validity rises to 86%, 98.0% and <b>99.7%</b> over 3 attempts, at 1.16 calls on average. It assumes independent attempts.",
+      "pt": "Com v = 0,86 por tentativa, a validade acumulada sobe a 86%, 98,0% e 99,7% em 3 tentativas, com 1,16 chamadas em média."
+    },
+    {
+      "t": "Semantic check",
+      "d": "form ≠ truth",
+      "cap": "The schema guarantees form, not truth. A semantic layer checks ranges, <b>cited evidence</b> and consistency across fields; a failure also feeds the correction loop.",
+      "pt": "O schema garante forma, não verdade. A camada semântica checa faixas, evidências citadas e consistência; a falha realimenta o loop."
+    }
+  ],
+  "chart": {
+    "name": "Output validity by technique",
+    "note": "Illustrative values from the page, not measured: they vary by model and schema. The idea: validating and retrying with feedback pushes validity to ~100%.",
+    "pt": "Valores ilustrativos da página, não medidos. Validar e repetir com feedback leva a validade a ~100%."
+  },
+  "intuicao": "It is customs for the output: the model may write anything, but only what matches the form gets through. If blocked, it returns with the reason and another chance.",
+  "intuicao_pt": "É a alfândega da saída: só passa o que bate com o formulário. Se barrar, volta com o motivo e outra chance."
+}

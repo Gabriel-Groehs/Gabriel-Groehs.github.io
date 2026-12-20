@@ -1,0 +1,52 @@
+{
+  "name": "Calculus II",
+  "full": "Aggregate loss: compound Poisson and Panjer recursion",
+  "diaTitle": "Poisson frequency, discretized severity, Panjer recursion, quantile and sensitivity",
+  "summary": "Poisson frequency and lognormal severity generate annual operational loss. The Panjer recursion computes that distribution exactly: the mean is 24.7 million, but the 99.9% quantile is 121.9.",
+  "summary_pt": "Frequência de Poisson e severidade lognormal geram a perda anual operacional. A recursão de Panjer a calcula exata: a média é 24,7 milhões, o quantil de 99,9% é 121,9.",
+  "steps": [
+    {
+      "t": "Poisson frequency",
+      "d": "$N\\sim\\text{Poisson}(\\lambda)$",
+      "cap": "Operational loss events arrive at <b>12 per year</b> on average, with variance also 12. The chance of no event in a year is only 6.1×10⁻⁶, and more than 20 events occur in 1.2% of years.",
+      "pt": "Eventos de perda operacional chegam a 12 por ano em média, com variância também 12. A chance de nenhum evento é de só 6,1×10⁻⁶, e mais de 20 ocorrem em 1,2% dos anos."
+    },
+    {
+      "t": "Discretized severity",
+      "d": "$f_j$ in steps of $h=0.1$",
+      "cap": "Each loss is lognormal with median 1 and dispersion σ = 1.2 (millions). The recursion needs a discrete severity: <b>f_j</b> is the mass in each 0.1 step, over 4,001 points up to 400.",
+      "pt": "Cada perda é lognormal com mediana 1 e dispersão σ = 1,2 (milhões). A recursão precisa de severidade discreta: f_j é a massa em cada passo de 0,1, em 4.001 pontos até 400."
+    },
+    {
+      "t": "Panjer recursion",
+      "d": "$g_k=\\tfrac{\\lambda}{k}\\sum j f_j g_{k-j}$",
+      "cap": "Aggregate loss L = ΣXᵢ has mass <b>g_k</b> at k·h, built bottom-up: each g_k adds the products j·f_j·g_(k−j), times λ/k. It is exact for the discretized severity.",
+      "pt": "A perda agregada L = Σ Xᵢ tem massa g_k em k·h, calculada de baixo para cima: cada g_k soma os produtos j·f_j·g_(k−j), vezes λ/k. É exata para a severidade discretizada."
+    },
+    {
+      "t": "Distribution, quantile",
+      "d": "$G(x)$ and $q_{99.9\\%}$",
+      "cap": "Accumulating g_k, expected loss is 24.65 million and the <b>99.9% quantile</b> is 121.9: the heavy tail demands capital 4.9 times the expected loss. Cumulative mass reaches 0.999995.",
+      "pt": "Acumulando g_k, a perda esperada é 24,65 milhões e o quantil de 99,9% é 121,9: a cauda pesada pede capital de 4,9 vezes a perda esperada. A massa chega a 0,999995."
+    },
+    {
+      "t": "Moment check",
+      "d": "compound moments",
+      "cap": "As a test, the mean of g matches λ·E[X] = 24.65 and the variance matches λ·E[X²] = 213.8 (0.6% off, from truncating at 400). The lognormal MGF does not exist, so the recursion is the exact route.",
+      "pt": "A média de g bate com λ·E[X] = 24,65 e a variância, com λ·E[X²] = 213,8 (diferença de 0,6%, do corte em 400). A FGM da lognormal não existe, então a recursão é o caminho exato."
+    },
+    {
+      "t": "Sensitivity to σ",
+      "d": "the tail drives capital",
+      "cap": "Raising σ from 0.6 to 1.2, expected loss grows 1.7 times, from 14.4 to 24.7, but the 99.9% quantile grows <b>3.7 times</b>, from 33.2 to 121.9. Capital follows the severity tail.",
+      "pt": "Subindo σ de 0,6 para 1,2, a perda esperada cresce 1,7 vez, de 14,4 para 24,7, mas o quantil de 99,9% cresce 3,7 vezes, de 33,2 para 121,9. O capital segue a cauda."
+    }
+  ],
+  "chart": {
+    "name": "Annual loss distribution",
+    "note": "Mass g_k of aggregate loss (Poisson 12, lognormal severity σ = 1.2, h = 0.1) from the Panjer recursion, in bins of 1 million. The long right tail pushes the 99.9% quantile to 121.9.",
+    "pt": "Massa g_k da perda agregada pela recursão de Panjer, por faixas de 1 milhão. A cauda longa à direita leva o quantil de 99,9% a 121,9."
+  },
+  "intuicao": "Annual loss is the sum of a few events, but the extreme quantile comes from one huge event: frequency sets the floor, severity tail sets the ceiling.",
+  "intuicao_pt": "A perda anual soma poucos eventos, mas o quantil extremo vem de um evento enorme: a frequência dá o piso, a cauda dá o teto."
+}

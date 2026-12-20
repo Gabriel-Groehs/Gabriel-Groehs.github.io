@@ -1,0 +1,52 @@
+{
+  "name": "Stochastic Calculus",
+  "full": "Itô, Girsanov and Merton: equity as a call, and the PD",
+  "diaTitle": "quadratic variation, Itô's lemma, equity as a call, KMV calibration, Girsanov and Vasicek",
+  "summary": "Brownian motion has quadratic variation t. With Itô and Girsanov, equity becomes a call on the firm's assets: E = 4,200 and σ = 45% give V = 7,962 and a 0.078% PD.",
+  "summary_pt": "O browniano tem variação quadrática t. Com Itô e Girsanov a ação vira uma call sobre os ativos: V = 7.962, DD 3,16 e PD de 0,078%.",
+  "steps": [
+    {
+      "t": "Brownian motion",
+      "d": "$[W]_t=t$",
+      "cap": "Over 4,096 steps, Σ(ΔW)² converges to <b>t = 1</b> (0.987) while total variation only grows: 3.7 with 16 steps, 50.7 with 4,096. That is why the chain rule needs a second-order term.",
+      "pt": "Em 4.096 passos, Σ(ΔW)² converge a t = 1 (0,987); a variação total só cresce (3,7 com 16 passos, 50,7 com 4.096)."
+    },
+    {
+      "t": "Itô's lemma",
+      "d": "$d\\ln S=(\\mu-\\tfrac12\\sigma^2)dt+\\sigma dW$",
+      "cap": "Since (dW)² = dt, Itô's lemma adds the −σ²/2 term. With μ = 14% and σ = 45%, the one-year mean is 115.0 but the <b>median is 104.0</b>: the correction costs 10.1% a year.",
+      "pt": "Como (dW)² = dt, o lema de Itô ganha o termo −σ²/2: com μ = 14% e σ = 45%, a média em 1 ano é 115,0 e a mediana, 104,0."
+    },
+    {
+      "t": "Equity as a call",
+      "d": "$E_0=V_0\\Phi(d_1)-De^{-rT}\\Phi(d_2)$",
+      "cap": "Shareholders receive max(V − D, 0): <b>equity is a call</b> on the assets, with D = 3,000 + ½·2,400 = 4,200 (the KMV default point). With V = 7,962 the call is worth E = 4,200.",
+      "pt": "A ação é uma call sobre os ativos: com D = 4.200 e V = 7.962, E = (V − D) + 438 de valor no tempo = 4.200."
+    },
+    {
+      "t": "KMV calibration",
+      "d": "$\\sigma_EE=\\Phi(d_1)\\sigma_VV$",
+      "cap": "V and σV are unobservable: two equations, price and volatility (tied by Itô), are solved together. Starting at σ = 22.50%, the iteration converges to <b>V = 7,962</b> and σV = 23.75%.",
+      "pt": "Duas equações, preço e volatilidade, dão V = 7.962 e σV = 23,75%, partindo de σ = 22,50% em poucas iterações."
+    },
+    {
+      "t": "Girsanov and PD",
+      "d": "$\\theta=(\\mu-r)/\\sigma_V$",
+      "cap": "Girsanov swaps the drift μ for r: the market price of risk is θ = 0.126. With DD = 3.16 the PD falls from 0.119% (risk-neutral) to <b>0.078%</b> under the physical measure.",
+      "pt": "Girsanov troca μ por r (θ = 0,126): com DD = 3,16, a PD cai de 0,119% (neutra) para 0,078% na medida física."
+    },
+    {
+      "t": "Vasicek and IRB",
+      "d": "$K=LGD\\,[PD(M)-PD]$",
+      "cap": "With ρ = 0.235 the PD in the worst 0.1% of the cycle is 2.85%, and IRB capital is <b>K = 1.25%</b> of exposure at 45% LGD: the unexpected loss, before the maturity adjustment.",
+      "pt": "Com ρ = 0,235, a PD no pior 0,1% do ciclo é 2,85% e o capital do IRB é K = 1,25% (LGD de 45%)."
+    }
+  ],
+  "chart": {
+    "name": "Merton PD by horizon",
+    "note": "With V = 7,962, σV = 23.75% and D = 4,200, the PD at debt maturity T from Merton's formula: physical (μ = 14%) and risk-neutral (r = 11%). At T = 1: 0.078% and 0.119%.",
+    "pt": "PD ao vencimento T pela fórmula de Merton, física (μ = 14%) e neutra (r = 11%). Em T = 1: 0,078% e 0,119%."
+  },
+  "intuicao": "Equity is an option on the assets: price and volatility recover V and σV, distance to default becomes a PD, and Vasicek turns it into capital.",
+  "intuicao_pt": "A ação é uma opção sobre os ativos: dela saem V e σV, a distância ao default vira PD e o Vasicek, capital."
+}

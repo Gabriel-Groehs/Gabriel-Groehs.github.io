@@ -1,0 +1,354 @@
+[
+ {
+  "atlas": "bancario",
+  "ids": [
+   "regressao_logistica",
+   "regressao_probit",
+   "complementary_log_log",
+   "scorecard_woe_logit",
+   "gam_logistico",
+   "regressao_logistica_bayesian",
+   "lda",
+   "qda",
+   "arvore_de_decisao_cart",
+   "random_forest",
+   "extra_trees",
+   "gradient_boosting_machine"
+  ]
+ },
+ {
+  "atlas": "bancario",
+  "ids": [
+   "xgboost",
+   "lightgbm",
+   "catboost",
+   "svm",
+   "k_nn",
+   "mlp_tabular",
+   "tabnet",
+   "ft_transformer",
+   "kaplanmeier",
+   "cox_proportional_hazards",
+   "weibull_aft",
+   "log_logistic_aft"
+  ]
+ },
+ {
+  "atlas": "bancario",
+  "ids": [
+   "gompertz_survival",
+   "discrete_time_hazard_logit",
+   "random_survival_forest",
+   "gradient_boosted_survival",
+   "deepsurv",
+   "deephit",
+   "finegray",
+   "markov_multi_state",
+   "creditmetrics_migration",
+   "vasicek_one_factor_credit",
+   "merton_structural_default",
+   "regressao_beta_lgd"
+  ]
+ },
+ {
+  "atlas": "bancario",
+  "ids": [
+   "fractional_logit_lgd",
+   "tobit_lgd",
+   "two_part_hurdle_lgd",
+   "zero_one_inflated_beta_lgd",
+   "quantile_regression_lgd",
+   "survival_recovery_model",
+   "regressao_linear_ead",
+   "fractional_logit_ccf",
+   "beta_regression_ccf",
+   "two_stage_drawdown_severity"
+  ]
+ },
+ {
+  "atlas": "bancario",
+  "ids": [
+   "var_variancecovariance",
+   "historical_simulation_var",
+   "monte_carlo_var",
+   "expected_shortfall",
+   "ewma_volatility",
+   "gjr_garch",
+   "dcc_garch",
+   "filtered_historical_simulati"
+  ]
+ },
+ {
+  "atlas": "bancario",
+  "ids": [
+   "evt_peaks_over_threshold",
+   "gaussian_copula",
+   "student_t_copula",
+   "pca_de_fatores_de_mercado",
+   "blackscholesmerton",
+   "heston",
+   "sabr",
+   "cornishfisher_var"
+  ]
+ },
+ {
+  "atlas": "bancario",
+  "ids": [
+   "liquidity_gap_ladder",
+   "cash_flow_at_risk",
+   "liquidity_at_risk",
+   "survival_analysis_de_deposit",
+   "cox_attrition_de_depositos",
+   "weibull_decay_de_depositos",
+   "deposit_beta_regression",
+   "nmd_replicating_portfolio",
+   "monte_carlo_de_fluxos",
+   "regressao_de_runoff",
+   "markov_de_migracao_de_fundin",
+   "network_liquidity_contagion"
+  ]
+ },
+ {
+  "atlas": "bancario",
+  "ids": [
+   "fluxo_de_caixa_descontado",
+   "valor_presente_liquido",
+   "taxa_interna_de_retorno",
+   "duration_de_macaulay",
+   "modified_duration",
+   "convexity",
+   "dv01_pv01"
+  ]
+ },
+ {
+  "atlas": "bancario",
+  "ids": [
+   "nii_simulation",
+   "eve_simulation",
+   "repricing_gap",
+   "raroc",
+   "economic_value_added",
+   "markowitz_meanvariance",
+   "blacklitterman"
+  ]
+ },
+ {
+  "atlas": "bancario",
+  "ids": [
+   "ols",
+   "wls",
+   "gls",
+   "ridge",
+   "lasso",
+   "elastic_net",
+   "2sls_instrumental_variables",
+   "gmm",
+   "panel_fixed_effects",
+   "panel_random_effects",
+   "arellanobond",
+   "difference_in_differences"
+  ]
+ },
+ {
+  "atlas": "bancario",
+  "ids": [
+   "regression_discontinuity",
+   "propensity_score_matching",
+   "synthetic_control",
+   "quantile_regression",
+   "robust_regression_huber",
+   "bayesian_linear_regression",
+   "hierarchical_bayesian_model",
+   "local_projections",
+   "heckman_selection",
+   "poisson_regression",
+   "negative_binomial",
+   "zero_inflated_count_model"
+  ]
+ },
+ {
+  "atlas": "bancario",
+  "ids": [
+   "arma",
+   "sarimax",
+   "englegranger_ecm",
+   "state_space_model",
+   "hidden_markov_model",
+   "midas_regression",
+   "1d_cnn",
+   "attention_rnn"
+  ]
+ },
+ {
+  "atlas": "bancario",
+  "ids": [
+   "finbert",
+   "t5",
+   "rag",
+   "autoformer",
+   "fedformer",
+   "time_llm"
+  ]
+ },
+ {
+  "atlas": "llm",
+  "ids": [
+   "fti",
+   "orchestration",
+   "registry_gate",
+   "tracking",
+   "inference_pipeline",
+   "feature_store",
+   "ingest",
+   "doc_store",
+   "cdc",
+   "cleaning",
+   "chunking"
+  ]
+ },
+ {
+  "atlas": "llm",
+  "ids": [
+   "embeddings",
+   "vector_db",
+   "query_rewrite",
+   "retrieval",
+   "rerank",
+   "context_eng",
+   "grounded_answer",
+   "instruct_data",
+   "chat_template",
+   "lora",
+   "training"
+  ]
+ },
+ {
+  "atlas": "llm",
+  "ids": [
+   "preference",
+   "dpo",
+   "llm_core",
+   "benchmarks",
+   "rag_eval",
+   "batching",
+   "kv_cache",
+   "spec_decoding",
+   "attention",
+   "parallelism",
+   "quantization"
+  ]
+ },
+ {
+  "atlas": "llm",
+  "ids": [
+   "serving_engine",
+   "api_serving",
+   "autoscaling",
+   "cicd",
+   "ct_drift",
+   "monitoring",
+   "agent_turn",
+   "run_state",
+   "routing",
+   "classification",
+   "budget"
+  ]
+ },
+ {
+  "atlas": "llm",
+  "ids": [
+   "resilience",
+   "hitl",
+   "policy",
+   "injection",
+   "schema",
+   "skills",
+   "memory",
+   "hooks",
+   "tools",
+   "mcp",
+   "multiagent"
+  ]
+ },
+ {
+  "atlas": "llm",
+  "ids": [
+   "verification",
+   "planning",
+   "observation",
+   "loop_control",
+   "tracing",
+   "final_output"
+  ]
+ },
+ {
+  "atlas": "guia",
+  "ids": [
+   "calc1",
+   "linalg",
+   "comp",
+   "eda",
+   "calc2",
+   "prob1",
+   "prob2",
+   "numopt",
+   "calc3"
+  ]
+ },
+ {
+  "atlas": "guia",
+  "ids": [
+   "prob3",
+   "inf1",
+   "mc",
+   "calc4",
+   "inf2",
+   "lm",
+   "np",
+   "calc5",
+   "glm"
+  ]
+ },
+ {
+  "atlas": "guia",
+  "ids": [
+   "bayes",
+   "ts1",
+   "eco1",
+   "multi",
+   "mixed",
+   "ts2",
+   "eco2",
+   "stoch",
+   "ml"
+  ]
+ },
+ {
+  "atlas": "guia",
+  "ids": [
+   "ts3",
+   "eco3",
+   "surv",
+   "monit",
+   "causal",
+   "mkt",
+   "cred",
+   "val",
+   "stocalc"
+  ]
+ },
+ {
+  "atlas": "guia",
+  "ids": [
+   "evt",
+   "copula",
+   "stress",
+   "sicr",
+   "analytics",
+   "portfolio",
+   "markets",
+   "irrbb",
+   "raroc"
+  ]
+ }
+]

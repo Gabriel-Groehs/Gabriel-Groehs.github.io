@@ -1,0 +1,34 @@
+{
+  "name": "Calculus IV",
+  "full": "Multiple integrals: Jacobian, conditioning and Gauss–Hermite on joint default",
+  "diaTitle": "default region, polar Jacobian, conditioning on the factor, Gauss–Hermite and dimension",
+  "summary": "The chance that two PD 2% borrowers fail together is a double integral. Conditioning on the systematic factor makes it 1D, and 5 Gauss–Hermite points solve it to 0.02%: 0.1100%.",
+  "summary_pt": "A chance de dois devedores de PD 2% falharem juntos é uma integral dupla. Condicionando no fator, ela vira 1D e 5 pontos de Gauss–Hermite a resolvem com erro de 0,02%: 0,1100%.",
+  "steps": [
+    {"t": "Default region", "d": "$\\iint\\varphi_2\\,dx_1dx_2$",
+     "cap": "Two borrowers with PD 2% and asset correlation 0.20 fail together when (X₁, X₂) falls in the quadrant below <b>c = −2.054</b>. The probability is the double integral of the bivariate normal there.",
+     "pt": "Dois devedores com PD 2% e correlação de ativos 0,20 falham juntos quando (X₁, X₂) cai no quadrante abaixo de c = −2,054. A probabilidade é a integral dupla da normal bivariada ali."},
+    {"t": "Polar Jacobian", "d": "$dx\\,dy=r\\,dr\\,d\\theta$",
+     "cap": "Changing variables needs the Jacobian: in polar form, dx dy = <b>r dr dθ</b>. At r = 1.5 and θ = 30° the determinant is 1.5, and so ∬ e^−(x²+y²) = π, the origin of the normal constant.",
+     "pt": "Mudar de variáveis exige o jacobiano: em polares, dx dy = r dr dθ. Em r = 1,5 e θ = 30° o determinante vale 1,5, e assim ∬ e^−(x²+y²) = π, a origem da constante da normal."},
+    {"t": "Condition on factor", "d": "$p_{12}=\\int\\Phi^2\\,\\varphi\\,dz$",
+     "cap": "Given the systematic factor Z, the two defaults are independent: the double integral becomes a <b>1D integral</b> of a squared function. The area under the curve is p₁₂ = 0.1100%.",
+     "pt": "Dado o fator sistêmico Z, os defaults são independentes: a integral dupla vira uma integral 1D de uma função ao quadrado. A área sob a curva é p₁₂ = 0,1100%."},
+    {"t": "Gauss–Hermite", "d": "$\\int f\\varphi\\approx\\sum_i w_i f(z_i)$",
+     "cap": "Gauss–Hermite swaps the integral for a sum over n points. With n = 5 nodes the relative error is <b>2.4×10⁻⁴</b>, with n = 10 it is 2.3×10⁻⁷, against 4.6% with n = 3.",
+     "pt": "Gauss–Hermite troca a integral por uma soma de n pontos. Com n = 5 nós o erro relativo é 2,4×10⁻⁴ e com n = 10, 2,3×10⁻⁷, contra 4,6% com n = 3."},
+    {"t": "Curse of dimension", "d": "$m^{d}$ evaluations",
+     "cap": "With d factors, product quadrature costs mᵈ evaluations: with m = 5 and d = 10 that is <b>9.8 million nodes</b>. Monte Carlo has 1/√N error in any d, so it wins in high dimension.",
+     "pt": "Com d fatores, a quadratura em produto custa mᵈ avaliações: com m = 5 e d = 10 são 9,8 milhões de nós. O Monte Carlo tem erro 1/√N em qualquer d e domina em dimensão alta."},
+    {"t": "Joint default", "d": "$\\rho_D$ from $p_{12}$",
+     "cap": "The joint probability is 0.1100%, <b>2.75 times</b> the independent one (0.0400%): one pair in 909 fails together, not one in 2,500. Default correlation is 3.57%.",
+     "pt": "A probabilidade conjunta é 0,1100%, 2,75 vezes a de independência (0,0400%): um par em 909 falha junto, e não um em 2.500. A correlação de default é 3,57%."}
+  ],
+  "chart": {
+    "name": "Gauss–Hermite error × nodes",
+    "note": "Relative error of p₁₂ from Gauss–Hermite quadrature with n = 1 to 10 nodes, against the exact integral (fine trapezoid). Error falls faster than any power of n, down to 2.3×10⁻⁷.",
+    "pt": "Erro relativo de p₁₂ por Gauss–Hermite com n = 1 a 10 nós, contra a integral exata. O erro cai mais rápido que qualquer potência de n, até 2,3×10⁻⁷."
+  },
+  "intuicao": "A hard double integral becomes a simple one when you condition on what makes the terms independent: here, the systematic factor.",
+  "intuicao_pt": "Uma integral dupla difícil vira simples ao condicionar no que torna os termos independentes: aqui, o fator sistêmico."
+}

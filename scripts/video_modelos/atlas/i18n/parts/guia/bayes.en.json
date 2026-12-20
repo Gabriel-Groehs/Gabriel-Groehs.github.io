@@ -1,0 +1,58 @@
+{
+  "name": "Bayesian Inference",
+  "full": "MCMC: Metropolis–Hastings for a rating grade's PD",
+  "diaTitle": "Bayes' theorem, one Metropolis–Hastings iteration and the chains",
+  "summary": "With 12 defaults among 1,000 borrowers, the PD must carry its own uncertainty. MCMC samples the posterior without the evidence integral: propose, accept or reject, and the chain draws the distribution.",
+  "summary_pt": "Com 12 defaults em 1.000 tomadores, a PD carrega a própria incerteza. O MCMC amostra a posteriori sem a integral da evidência: propõe, aceita ou rejeita.",
+  "steps": [
+    {
+      "t": "Prior",
+      "d": "$\\theta\\sim\\mathcal N(-4;\\,1{,}5^2)$",
+      "cap": "The grade's PD becomes a parameter with a distribution: in log-odds, θ = logit p, the <b>N(−4; 1.5²) prior</b> centers the PD at 1.8%. With 95% probability it lies between 0.1% and 26%: a weak, honest belief.",
+      "pt": "A PD do grau vira um parâmetro com distribuição: em log-odds, a priori N(−4; 1,5²) a centra em 1,8%. Com 95% de probabilidade fica entre 0,1% e 26%."
+    },
+    {
+      "t": "Likelihood",
+      "d": "$D=12$ in $N=1.000$",
+      "cap": "The data enter through the <b>binomial likelihood</b>: 12 defaults among 1,000 borrowers of the grade. Alone it would point to the observed 1.2%, but with little information, because defaults are rare.",
+      "pt": "Os dados entram pela verossimilhança binomial: 12 defaults entre 1.000 tomadores. Sozinha ela apontaria 1,2%, mas com pouca informação, porque defaults são raros."
+    },
+    {
+      "t": "Posterior",
+      "d": "$\\pi(\\theta\\mid D)\\propto f\\,\\pi$",
+      "cap": "Bayes multiplies prior and likelihood; the evidence, a hard integral, only normalizes and <b>MCMC skips it</b>. The posterior centers the PD at 1.22%, with a 95% credible interval from 0.65% to 1.97%.",
+      "pt": "Bayes multiplica priori e verossimilhança; a evidência só normaliza e o MCMC a dispensa. A posteriori centra a PD em 1,22%, com 95% de credibilidade entre 0,65% e 1,97%."
+    },
+    {
+      "t": "Proposal",
+      "d": "random walk, $s=0{,}7$",
+      "cap": "Metropolis–Hastings builds a <b>Markov chain</b> whose stationary distribution is the posterior. Each iteration draws a candidate θ′ near the current state, with step s = 0.7 (about 2.4 posterior deviations).",
+      "pt": "Metropolis–Hastings monta uma cadeia de Markov cuja distribuição estacionária é a posteriori. A cada iteração sorteia θ′ perto do estado atual, com passo s = 0,7."
+    },
+    {
+      "t": "Acceptance",
+      "d": "$\\alpha=\\min\\{1,\\,r\\}$",
+      "cap": "The candidate is accepted with probability <b>α</b>, the ratio of posteriors: moving up in density is always accepted, moving down only sometimes. The symmetric proposal and the evidence cancel out.",
+      "pt": "O candidato é aceito com probabilidade α, a razão entre as posterioris: subir na densidade é sempre aceito; descer, só às vezes. A proposta simétrica e a evidência se cancelam."
+    },
+    {
+      "t": "Chains",
+      "d": "3 chains × 600 iterations",
+      "cap": "Repeated hundreds of times, the step becomes a path: three chains starting at −1, −7 and −4.2 <b>forget their origin</b> and wander in the same band. After burn-in, the samples draw the posterior.",
+      "pt": "Repetido centenas de vezes, o passo vira trajetória: três cadeias que partem de −1, −7 e −4,2 esquecem a origem e vagam na mesma faixa. Descartado o aquecimento, desenham a posteriori."
+    },
+    {
+      "t": "Convergence",
+      "d": "$\\hat R<1{,}01$",
+      "cap": "Gelman–Rubin's <b>R̂</b> compares the between-chain variance with the within-chain variance: if all explore the same region, R̂ tends to 1. Below 1.01, the posterior is ready to become a PD.",
+      "pt": "O R̂ de Gelman–Rubin compara a variância entre as cadeias com a de dentro delas: se todas exploram a mesma região, R̂ tende a 1. Abaixo de 1,01, a posteriori está pronta."
+    }
+  ],
+  "chart": {
+    "name": "Three chains",
+    "note": "Random-walk Metropolis (s = 0.7) running in the browser, fixed seed: 12 defaults in 1,000 and a N(−4; 1.5²) prior. The chains enter the exact posterior's 95% band (shaded); acceptance 44%, R̂ = 1.004.",
+    "pt": "Metropolis com passeio aleatório (s = 0,7), semente fixa: 12 defaults em 1.000 e priori N(−4; 1,5²). As cadeias entram na faixa de 95% da posteriori exata; aceitação 44%, R̂ = 1,004."
+  },
+  "intuicao": "A walker proposes random steps and accepts more of those that climb in density: time spent in each region ends up proportional to the posterior.",
+  "intuicao_pt": "Um andarilho propõe passos ao acaso e aceita mais os que sobem na densidade: o tempo em cada região fica proporcional à posteriori."
+}
