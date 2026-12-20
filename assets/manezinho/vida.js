@@ -16,9 +16,9 @@ window.MTAVida = (() => {
 
   // Orçamentos por preset (ver PLANO_48H_MANEZINHO.md, seção 4).
   const BUDGET = {
-    baixa: { debris: 40, shards: 90, fires: 1, gulls: 110, vultures: 14, pets: 5, skaters: 3, runners: 3, soldiers: 4, gang: 3, whales: 1, dolphins: 4, ships: 1, panes: 120 },
-    media: { debris: 120, shards: 260, fires: 2, gulls: 260, vultures: 26, pets: 9, skaters: 6, runners: 7, soldiers: 8, gang: 4, whales: 2, dolphins: 6, ships: 2, panes: 260 },
-    alta: { debris: 220, shards: 520, fires: 4, gulls: 440, vultures: 40, pets: 14, skaters: 9, runners: 10, soldiers: 12, gang: 5, whales: 3, dolphins: 8, ships: 2, panes: 460 },
+    baixa: { debris: 40, shards: 90, fires: 1, gulls: 110, vultures: 14, pets: 5, skaters: 3, runners: 3, soldiers: 4, gang: 3, whales: 1, dolphins: 4, panes: 120 },
+    media: { debris: 120, shards: 260, fires: 2, gulls: 260, vultures: 26, pets: 9, skaters: 6, runners: 7, soldiers: 8, gang: 4, whales: 2, dolphins: 6, panes: 260 },
+    alta: { debris: 220, shards: 520, fires: 4, gulls: 440, vultures: 40, pets: 14, skaters: 9, runners: 10, soldiers: 12, gang: 5, whales: 3, dolphins: 8, panes: 460 },
   };
   let density = 1; // ajustado pelo governador de quadro
 
@@ -1119,12 +1119,24 @@ window.MTAVida = (() => {
     }
     function spawn() {
       const sp = spawnPoint(); if (!sp) return;
-      const kind = Math.random() < .55 ? "cat" : "dog";
+      const kind = !window.MTAAposentados?.has("caes-geometria") && Math.random() < .55 ? "cat" : "dog";
       const a = build(kind);
       const p = { ...a, kind, x: sp.x, z: sp.z, y: sp.y, yaw: rnd(TAU), state: "idle", t: 0, wt: rnd(1, 4), speed: 0, phase: 0, hx: sp.x, hz: sp.z };
       a.root.position.set(p.x, p.y, p.z);
       scene.add(a.root);
       list.push(p);
+    }
+    // cães moradores (mansão etc.): não somem de longe, ficam perto de casa e recebem o jogador
+    function resident(breedName, x, y, z, radius = 3) {
+      const index = breeds.findIndex(b => b.name === breedName);
+      if (index < 0) return null;
+      nextBreed = index;
+      const a = build("dog");
+      const p = { ...a, kind: "dog", x, z, y, yaw: rnd(TAU), state: "idle", t: 0, wt: rnd(1, 4), speed: 0, phase: 0, hx: x, hz: z, resident: true, hr: radius };
+      a.root.position.set(x, y, z);
+      scene.add(a.root);
+      list.push(p);
+      return p;
     }
     // os cães novos substituem os cães antigos de geometria simples
     try {
@@ -1136,19 +1148,23 @@ window.MTAVida = (() => {
     function update(dt) {
       const want = Math.round(B.pets * density);
       spawnT -= dt;
-      if (spawnT <= 0) { spawnT = .6; if (list.length < want) spawn(); }
+      const strays = list.reduce((n, p) => n + (p.resident ? 0 : 1), 0);
+      if (spawnT <= 0) { spawnT = .6; if (strays < want) spawn(); }
       const px = P().x, pz = P().z;
       let detailBudget = D.quality === "baixa" ? 1 : D.quality === "media" ? 2 : 4;
       for (let i = list.length - 1; i >= 0; i--) {
         const p = list[i];
         const d2 = dist2(p.x, p.z, px, pz);
-        if (d2 > 170 * 170 || list.length > want + 2 && d2 > 60 * 60) {
+        if (!p.resident && (d2 > 170 * 170 || strays > want + 2 && d2 > 60 * 60)) {
           p.visual?.dispose();
           scene.remove(p.root); list.splice(i, 1); continue;
         }
-        if (d2 > 110 * 110) { p.root.visible = false; continue; }
+        // moradores: só aparecem de perto e no mesmo andar (cada cão de geometria tem ~80 peças)
+        if (d2 > 110 * 110 || p.resident && (d2 > 45 * 45 || Math.abs(p.y - (D.player.pos?.y ?? p.y)) > 3.6)) { p.root.visible = false; continue; }
         p.root.visible = true;
-        const showDetail = d2 < 23 * 23;
+        // Cães e gatos de geometria aposentados (19/12/2026): na rua só aparece o cão texturizado, de 1 peça.
+        const noGeometry = !p.resident && window.MTAAposentados?.has("caes-geometria");
+        const showDetail = d2 < (p.resident ? 45 * 45 : noGeometry ? 40 * 40 : 23 * 23);
         if (showDetail && p.visualProfile && !p.visualTask && window.MTAActors) {
           p.visualTask = window.MTAActors.animalVisual(p.visualProfile).then(visual => {
             if (!visual) return;
@@ -1158,26 +1174,29 @@ window.MTAVida = (() => {
             p.root.add(visual.root);
           }).catch(error => console.warn("Cão texturizado:", p.visualProfile, error.message));
         }
-        const showTextured = !!p.visual && showDetail && detailBudget > 0;
+        const showTextured = !!p.visual && showDetail && (p.resident || noGeometry || detailBudget > 0);
         p.body.visible = !showTextured;
+        if (noGeometry && !showTextured) p.root.visible = false;
         if (p.visual) p.visual.root.visible = showTextured;
-        if (showTextured) detailBudget--;
+        if (showTextured && !p.resident) detailBudget--;
         if (showDetail !== p.addedDetail) {
           p.addedDetail = showDetail;
           for (const mesh of p.detail) mesh.visible = showDetail;
           p.body.traverse(node => { if (node.isMesh) node.castShadow = showDetail; });
         }
         p.t += dt; p.wt -= dt;
-        const scared = d2 < (p.cat ? 6 * 6 : 3.5 * 3.5) || (D.player.mode === "car" && d2 < 12 * 12 && Math.abs(D.player.car?.speed || 0) > 3);
+        if (p.resident && d2 < 3.2 * 3.2 && p.state !== "walk") { p.yaw += (Math.atan2(px - p.x, pz - p.z) - p.yaw) * Math.min(1, dt * 3); if (Math.random() < dt * .08) say({ x: p.x, y: p.y + .8, z: p.z }, "Au!", .9); }
+        const scared = !p.resident && d2 < (p.cat ? 6 * 6 : 3.5 * 3.5) || (D.player.mode === "car" && d2 < 12 * 12 && Math.abs(D.player.car?.speed || 0) > 3);
         if (scared && p.state !== "flee") { p.state = "flee"; p.wt = rnd(2, 3.5); p.yaw = Math.atan2(p.x - px, p.z - pz) + rnd(-.5, .5); if (!p.cat && Math.random() < .5) say({ x: p.x, y: p.y + 1, z: p.z }, "Au! Au!", 1.2); else if (p.cat && Math.random() < .3) say({ x: p.x, y: p.y + .6, z: p.z }, "Miau!", 1); }
         if (p.wt <= 0) {
           p.wt = rnd(2, 6);
           const r = Math.random();
           p.state = r < .35 ? "idle" : r < .55 && p.cat ? "sit" : "walk";
-          if (p.state === "walk") p.yaw = dist2(p.x, p.z, p.hx, p.hz) > 20 * 20 ? Math.atan2(p.hx - p.x, p.hz - p.z) : p.yaw + rnd(-1.4, 1.4);
+          if (p.state === "walk") p.yaw = dist2(p.x, p.z, p.hx, p.hz) > (p.hr ?? 20) ** 2 ? Math.atan2(p.hx - p.x, p.hz - p.z) : p.yaw + rnd(-1.4, 1.4);
           if (!p.cat && p.state !== "walk" && Math.random() < .3) p.state = "sniff";
         }
-        const target = p.state === "walk" ? (p.cat ? .55 : .9) : p.state === "flee" ? (p.cat ? 4.2 : 3.8) : 0;
+        if (p.resident && dist2(p.x, p.z, p.hx, p.hz) > (p.hr + .6) ** 2) p.yaw = Math.atan2(p.hx - p.x, p.hz - p.z);
+        const target = p.state === "walk" ? (p.cat ? .55 : p.resident ? .6 : .9) : p.state === "flee" ? (p.cat ? 4.2 : 3.8) : 0;
         p.speed += (target - p.speed) * Math.min(1, dt * 4);
         const nx = p.x + Math.sin(p.yaw) * p.speed * dt, nz = p.z + Math.cos(p.yaw) * p.speed * dt;
         if (sea(nx, nz) > .1) { p.x = nx; p.z = nz; } else p.yaw += Math.PI * .7;
@@ -1204,11 +1223,11 @@ window.MTAVida = (() => {
         if (p.state === "flee" && p.wt < .1) p.state = "idle";
       }
     }
-    return { name: "gatos-caes", update, list };
+    return { name: "gatos-caes", update, list, resident };
   }
 
   /* =====================================================================
-     6. Mar: baleia-franca, golfinhos saltando, navio de cruzeiro e cargueiro
+     6. Mar: baleia-franca e golfinhos saltando
      ===================================================================== */
   function SeaLife() {
     const items = [];
@@ -1291,48 +1310,6 @@ window.MTAVida = (() => {
       scene.add(m);
       items.push({ type: "dolphin", m, cx: cx + rnd(-10, 10), cz: cz + rnd(-10, 10), a: rnd(TAU), r: rnd(18, 40), t: rnd(6), jump: -1, dir: 1, off: i * .7 });
     }
-    // navios
-    function cruiseMesh() {
-      const M = Merger();
-      const L = 150, Bm = 22;
-      M.hull(L, Bm, 7, 9, lin(0x1e2a4a), lin(0xf6f6f2), lin(0x9a8f7b));
-      const white = lin(0xf7f7f3), win = lin(0x2a3c52), blue = lin(0x2a4f8e), red = lin(0xc4282a);
-      for (let d = 0; d < 7; d++) {
-        const y = 9 + d * 3, w = Bm * (0.94 - d * .045), l = L * (0.74 - d * .06), z = -L * .06 + d * 1.2;
-        M.box(0, y + 1.5, z, w, 3, l, white);
-        for (const s of [-1, 1]) M.box(s * (w / 2 + .03), y + 1.7, z, .05, 1.1, l * .96, win);
-      }
-      M.box(0, 33, -L * .12, 6, 9, 10, red); M.box(0, 38, -L * .12, 6.2, 1.5, 10.2, lin(0x1a1a1a));
-      M.box(0, 31, L * .26, Bm * .7, 2, 8, win);
-      for (const s of [-1, 1]) for (let k = 0; k < 8; k++) M.box(s * (Bm / 2 + .6), 12.5, -L * .3 + k * 9, 1.2, 2, 6.5, lin(0xf28c1c));
-      M.box(0, 30.2, -L * .32, 14, .4, 18, blue);
-      return M.build();
-    }
-    function cargoMesh() {
-      const M = Merger();
-      const L = 140, Bm = 23;
-      M.hull(L, Bm, 8, 6, lin(0x7a1d1a), lin(0x1f2630), lin(0x6b3b2a));
-      const cols = [0xb83a2c, 0x2b5d8a, 0xe0a42a, 0x3f7a4a, 0xd8d6d0, 0x8a3e6a, 0x5e6670, 0xc8642a].map(lin);
-      for (let bay = 0; bay < 9; bay++) for (let row = 0; row < 7; row++) for (let tier = 0; tier < 3 + (bay % 3 === 0 ? 1 : 0); tier++) {
-        M.box(-Bm * .4 + row * Bm * .8 / 6, 7.3 + tier * 2.6, -L * .32 + bay * 12.5 + 2, Bm * .8 / 7 - .15, 2.5, 12, pick(cols));
-      }
-      M.box(0, 14, -L * .43, Bm * .86, 16, 9, lin(0xf2f2ee));
-      for (const s of [-1, 1]) M.box(s * (Bm * .43 + .02), 19, -L * .43, .05, 1.2, 8.6, lin(0x223344));
-      M.box(0, 26, -L * .45, 4, 6, 4, lin(0x222222));
-      M.box(0, 9, L * .45, 2, 6, 2, lin(0xf2f2ee));
-      return M.build();
-    }
-    const shipMat = vcMat("vc-ship", { roughness: .6, metalness: .15, side: 2 });
-    const ships = [];
-    if (B.ships > 0) {
-      const g = new T.Mesh(cruiseMesh(), shipMat); g.castShadow = true; g.name = "vida-cruzeiro"; scene.add(g);
-      ships.push({ g, kind: "cruise", L: 150, Bm: 22, anchor: [470, -1700], yaw: 0, t: 0 });
-    }
-    if (B.ships > 1) {
-      const g = new T.Mesh(cargoMesh(), shipMat); g.castShadow = true; g.name = "vida-cargueiro"; scene.add(g);
-      ships.push({ g, kind: "cargo", L: 140, Bm: 23, route: [[1320, -1700], [1330, -400], [1320, 700], [1300, 1600]], seg: 0, u: 0, dir: 1, yaw: 0, t: 0 });
-    }
-    function water() { return 0; }
     function splash(x, z, k = 1) {
       for (let i = 0; i < 24 * k; i++) W.smoke?.spawn(x + rnd(-2, 2) * k, .2, z + rnd(-2, 2) * k, rnd(-3, 3) * k, rnd(3, 9) * k, rnd(-3, 3) * k, rnd(1, 2), .8 * k, 2.6 * k, .92, .96, 1, .85, 9, .3);
       noiseBurst(.8, 500, .35 * distGain(x, z, 220), .5, "lowpass");
@@ -1392,44 +1369,8 @@ window.MTAVida = (() => {
           m.position.set(x, y, z); m.rotation.set(pitch, yaw, 0, "YXZ");
         }
       }
-      for (const s of ships) {
-        s.t += dt;
-        const g = s.g;
-        let x, z;
-        if (s.kind === "cruise") {
-          s.yaw = Math.sin(s.t * .01) * .35 + .4;
-          x = s.anchor[0]; z = s.anchor[1];
-        } else {
-          const a = s.route[s.seg], b = s.route[s.seg + s.dir] || null;
-          if (!b) { s.dir *= -1; continue; }
-          const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz);
-          s.u += dt * 7.5 / l;
-          if (s.u >= 1) { s.u = 0; s.seg += s.dir; if (!s.route[s.seg + s.dir]) s.dir *= -1; continue; }
-          x = a[0] + dx * s.u; z = a[1] + dz * s.u;
-          const ty = Math.atan2(dx, dz);
-          s.yaw += ((ty - s.yaw + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * .2);
-          if (near(x, z, 500) && Math.random() < dt * 8) W.smoke?.spawn(x - Math.sin(s.yaw) * 70, .3, z - Math.cos(s.yaw) * 70, rnd(-1, 1), .5, rnd(-1, 1), 4, 2, 7, .95, .97, 1, .6, 0, .4);
-        }
-        g.position.set(x, Math.sin(s.t * .5) * .15, z);
-        g.rotation.set(Math.sin(s.t * .37) * .006, s.yaw, Math.sin(s.t * .29) * .01);
-        g.visible = near(x, z, 1500);
-        // barcos do jogador não atravessam o casco
-        const car = D.player.mode === "car" ? D.player.car : null;
-        if (car && car.isBoat) {
-          const lx = car.pos.x - x, lz = car.pos.z - z, c = Math.cos(s.yaw), sn = Math.sin(s.yaw);
-          const u = lx * c - lz * sn, v = lx * sn + lz * c;
-          const hw = s.Bm / 2 + car.t.Wd / 2, hl = s.L / 2 + 1;
-          if (Math.abs(u) < hw && Math.abs(v) < hl) {
-            const pushU = (hw - Math.abs(u)) * Math.sign(u || 1);
-            car.pos.x += pushU * c; car.pos.z -= pushU * sn;
-            const hit = Math.abs(car.speed || 0);
-            if (hit > 6) { car.addDamage?.(hit * .03, hit); W.onCrash?.(car, hit, car.pos); }
-            car.vx *= -.3; car.vz *= -.3; car.speed *= .3;
-          }
-        }
-      }
     }
-    return { name: "mar", update, items, ships };
+    return { name: "mar", update, items };
   }
 
   /* =====================================================================
@@ -1595,7 +1536,7 @@ window.MTAVida = (() => {
   }
 
   function StreetPolice() {
-    const officers = [], arrested = new Map();
+    const officers = [], special = [], arrested = new Map(), streaks = [];
     const posts = [
       [43,49], [88,153], [20,-156], [35,-303], [-542,103], [-704,144],
       [-814,64], [-885,719], [588,29], [892,835], [686,-1380],
@@ -1603,6 +1544,7 @@ window.MTAVida = (() => {
     const maxOfficers = D.quality === "baixa" ? 3 : D.quality === "media" ? 5 : 6;
     const Vec = D.player.pos.constructor;
     let spawnTime = 0, captureTime = 0, shotCount = 0, arrestCount = 0;
+    let specialSpawn = 0, specialIndex = 0, specialShots = 0, activeAlert = false, shotAudio = 0;
     const traffic = D.traffic;
     const distance = (a,b) => Math.hypot(a.x-b.x,a.z-b.z);
     const visible = (a,b) => Math.abs(a.y-b.y)<2.8 && D.police.clearLine(a,b);
@@ -1625,13 +1567,17 @@ window.MTAVida = (() => {
       return best;
     }
 
-    function spawn(point,post=null) {
-      const H=D.makeActor(47200+Math.floor(rnd(16000)),{police:true,female:officers.length%3===2,hat:"cap",athletic:true});
+    function spawn(point,post=null,unit=null) {
+      const H=D.makeActor(47200+Math.floor(rnd(16000)),unit?{
+        army:unit==="Exército",police:unit==="SWAT",tactical:true,athletic:true,prop:true,
+        shirt:unit==="SWAT"?0x252d38:0x556343, pants:unit==="SWAT"?0x222a32:0x56634a,
+      }:{police:true,female:officers.length%3===2,hat:"cap",athletic:true});
       const pos=new Vec(point.x,point.y,point.z);
       const edge=point.edge;
       const officer={H,pos,vel:new Vec(),yaw:Math.atan2(edge.dx,edge.dz),e:edge,dir:1,s:point.along,
         off:point.off,path:[],speed:1.5,state:"walk",t:0,talkT:1e9,flee:0,streetOfficer:true,
-        post,fireAfter:time+.1,aimUntil:0,target:null};
+        post,fireAfter:time+.1,aimUntil:0,target:null,unit,burst:0};
+      if(unit)H.root.name=unit+" · resposta de 4 estrelas";
       H.root.position.copy(pos);scene.add(H.root);
       const pose=H.pose.bind(H);
       H.pose=(dt,options)=>{
@@ -1641,7 +1587,8 @@ window.MTAVida = (() => {
         return pose(dt,options);
       };
       traffic.extendPedPath(officer);
-      traffic.peds.push(officer);officers.push(officer);
+      traffic.peds.push(officer);
+      (unit?special:officers).push(officer);
       return officer;
     }
 
@@ -1706,18 +1653,116 @@ window.MTAVida = (() => {
       player.vel.set(0,0,0);
       captureTime+=dt;D.hud().bustBar(Math.min(1,captureTime/1.2));
       if(captureTime<1.2)return;
-      const fine=Math.min(D.save.money,100+D.police.level*120);
-      D.police.clear(false);D.police.cool=6;W.onBusted?.(fine);
+      const level=D.police.level,fine=Math.min(D.save.money,100+level*120);
+      D.police.clear(false);D.police.cool=6;W.onBusted?.(fine,level);
       player.detainedBy=null;captureTime=0;
+    }
+
+    const lineAxis=new Vec(0,0,1);
+    const tracerGeometry=new T.Box(.020,.020,1);
+    const tracerMaterial=new T.BasicMaterial({color:0xffdea5,transparent:true,opacity:.76,depthWrite:false});
+    function showTracer(origin,direction,length){
+      if(length<.15)return;
+      let streak=streaks.find(item=>item.until<=time);
+      if(!streak&&streaks.length<18){
+        const mesh=new T.Mesh(tracerGeometry,tracerMaterial);
+        scene.add(mesh);streak={mesh,until:0};streaks.push(streak);
+      }
+      if(!streak)return;
+      const {mesh}=streak;
+      mesh.visible=true;
+      mesh.position.copy(origin).addScaledVector(direction,Math.min(length,27)*.5);
+      mesh.quaternion.setFromUnitVectors(lineAxis,direction);
+      mesh.scale.z=Math.min(length,27);
+      streak.until=time+.071;
+    }
+
+    function specialTarget(officer,player){
+      if(specialShots%4!==3)return player;
+      return traffic.allPeds().find(person=>person!==officer&&!person.unit&&!person.streetOfficer
+        &&person.state!=="down"&&person.state!=="detained"&&distance(officer.pos,person.pos)<20
+        &&visible(officer.pos,person.pos))??player;
+    }
+
+    function specialFire(officer,target,player){
+      const pos=target.pos,origin=officer.pos.clone();origin.y+=1.37;
+      const aim=pos.clone();aim.x+=rnd(-.33,.33);aim.z+=rnd(-.28,.28);aim.y+=target===player&&player.car?.isMoto?1.15:1.02;
+      const max=origin.distanceTo(aim);
+      const direction=aim.sub(origin).normalize();
+      origin.addScaledVector(direction,.82);
+      const shot=D.combat.castRay(origin,direction,max+.48,null);
+      officer.aimUntil=time+.22;
+      officer.yaw=Math.atan2(direction.x,direction.z);
+      officer.H.setWeapon?.("metralhadora");
+      showTracer(origin,direction,shot.t);
+      if(time>=shotAudio){
+        D.audio.gunshot?.();
+        traffic.panic(officer.pos.x,officer.pos.z,38,true);
+        shotAudio=time+.095;
+      }
+      if(shot.p&&!shot.p.unit&&!shot.p.streetOfficer&&shot.p.state!=="down"){
+        traffic.knock(shot.p,direction.x*2.2,direction.z*2.2,2.6,{down:3.4,silent:true});
+      }else if(shot.kind==="car"&&!shot.v.cop){
+        shot.v.addDamage?.(.014,4);
+      }else if(target===player&&!player.car&&shot.kind==="none"&&max<37){
+        D.hurtPlayer(2.4);
+      }
+      specialShots++;
+    }
+
+    function updateSpecial(dt,player){
+      for(const streak of streaks)if(streak.until<=time)streak.mesh.visible=false;
+      D.police.specialSeen=false;
+      if(!D.police.specialResponse||player.mode==="dead"||player.mode==="busted"){
+        for(const officer of special)if(traffic.peds.includes(officer))traffic.removePed(officer);
+        special.length=0;activeAlert=false;specialSpawn=0;specialIndex=0;
+        return;
+      }
+      if(!activeAlert){
+        activeAlert=true;
+        msg("<b>4 estrelas</b> · SWAT e Exército em operação.",3.2);
+      }
+      for(let i=special.length-1;i>=0;i--){
+        const officer=special[i];
+        if(traffic.peds.includes(officer)&&distance(officer.pos,player.pos)<155)continue;
+        if(traffic.peds.includes(officer))traffic.removePed(officer);
+        special.splice(i,1);
+      }
+      specialSpawn-=dt;
+      if(specialSpawn<=0&&special.length<(D.quality==="baixa"?4:6)){
+        specialSpawn=.68;
+        const a=specialIndex*2.39996,range=25+(specialIndex%3)*6;
+        const point=streetPoint(player.pos.x+Math.cos(a)*range,player.pos.z+Math.sin(a)*range);
+        if(point&&distance(point,player.pos)>12&&distance(point,player.pos)<74&&Math.abs(point.y-player.pos.y)<10
+          &&special.every(officer=>distance(point,officer.pos)>2)){
+          const officer=spawn(point,null,specialIndex%2?"Exército":"SWAT");
+          officer.fireAfter=time+15+specialIndex%3*1.25;
+        }
+        specialIndex++;
+      }
+      for(const officer of special){
+        if(officer.state==="down"||officer.state==="detained"||officer.state==="dive")continue;
+        const range=distance(officer.pos,player.pos),seen=range<47&&visible(officer.pos,player.pos);
+        if(seen)D.police.specialSeen=true;
+        if(!seen||range>34){approach(officer,player,4.7);continue;}
+        const target=specialTarget(officer,player);
+        approach(officer,target,range>21?2.1:0);
+        if(time<officer.fireAfter)continue;
+        if(!officer.burst)officer.burst=3+(specialShots+officer.unit.length)%2;
+        officer.burst--;
+        officer.fireAfter=time+(officer.burst ? .14 : 1.30+rnd(.95));
+        specialFire(officer,target,player);
+      }
     }
 
     function update(dt) {
       const player=D.player;
+      updateSpecial(dt,player);
       for(let i=officers.length-1;i>=0;i--) if(!traffic.peds.includes(officers[i]))officers.splice(i,1);
       spawnTime-=dt;
       if(spawnTime<=0&&officers.length<maxOfficers){
         spawnTime=.65;
-        const wanted=player.mode==="foot"&&D.police.level>0;
+        const wanted=player.mode==="foot"&&D.police.responding;
         const cruiser=wanted&&!officers.some(p=>distance(p.pos,player.pos)<20)
           &&D.police.cops.find(car=>car.speed<3.2&&distance(car.pos,player.pos)<26&&!car.footOfficer);
         if(cruiser){
@@ -1731,13 +1776,13 @@ window.MTAVida = (() => {
       }
 
       let captor=null;
-      const wanted=player.mode==="foot"&&D.police.level>0;
+      const wanted=player.mode==="foot"&&D.police.responding;
       for(const officer of officers){
         if(officer.state==="down"||officer.state==="detained"||officer.state==="dive")continue;
         const dist=distance(officer.pos,player.pos);
         if(wanted&&dist<38&&visible(officer.pos,player.pos)){
           approach(officer,player,dist<1.6?0:4.3);
-          if(!captor&&dist<1.55&&(player.detainedBy===officer||Math.hypot(player.vel.x,player.vel.z)<2.9))captor=officer;
+          if(D.police.level<4&&!captor&&dist<1.55&&(player.detainedBy===officer||Math.hypot(player.vel.x,player.vel.z)<2.9))captor=officer;
           continue;
         }
         const member=suspectFor(officer);
@@ -1759,7 +1804,7 @@ window.MTAVida = (() => {
         else{member.state="flee";member.flee=3;}
       }
     }
-    return {name:"patrulha a pé",update,officers,get shots(){return shotCount},get arrests(){return arrestCount}};
+    return {name:"patrulha a pé",update,officers,special,get shots(){return shotCount},get specialShots(){return specialShots},get arrests(){return arrestCount}};
   }
 
   /* =====================================================================

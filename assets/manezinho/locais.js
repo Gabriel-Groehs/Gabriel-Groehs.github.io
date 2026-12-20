@@ -7,18 +7,8 @@ window.MTALocations = (() => {
     ["mint_muscle", 0xb9bdc2], ["cruze_ltz_2014", 0xf6f4f1], ["vinish_sport_sedan", 0x858d97],
     ["vinish_supercar", 0xf3c329],
   ];
-  const laps = 3, checkpoints = 12, tau = Math.PI * 2;
-  const formula=["formula_ilha",0x1d51a0];
-  const track = { x: 403, z: 617, y: 4.65, halfX: 72, halfZ: 43, rx: 55, rz: 28, roadX: 306 };
-  function reserveTrack(flatten, protect) {
-    const {x,z,y,halfX,halfZ,roadX} = track;
-    flatten({name:"autódromo",cx:x,cz:z,hl:halfX+1,hw:halfZ+1,h:y-.19,blend:29});
-    protect.push([roadX,x+halfX+1,z-halfZ-1,z+halfZ+1]);
-  }
-  function trackReserved(x,z,radius) {
-    return x>track.roadX-radius && x<track.x+track.halfX+radius &&
-      Math.abs(z-track.z)<track.halfZ+radius;
-  }
+  const favoriteMap=new Map(favorites);
+  const tau = Math.PI*2;
   const near = (position, point, range, rise = 2) =>
     Math.hypot(position.x - point.x, position.z - point.z) <= range && Math.abs(position.y - point.y) <= rise;
 
@@ -89,6 +79,17 @@ window.MTALocations = (() => {
 
     const visits = window.MTAVisitacao?.mount(world,{title,placeBox,draw});
     if(visits)footPoints.push(...visits.interactions);
+    const city = window.MTACidadeVisitavel.mount(world,{title,placeBox,draw});
+    footPoints.push(...city.points);
+    window.MTANavegacao.mount(world,draw);
+    const style={title,placeBox,draw};
+    const cruise=window.MTAMaritima.mount(world,style);
+    const offices=window.MTAEscritorios.mount(world,{...style,pad:(...args)=>window.MTAMaritima.pad(world,style,...args)});
+    let mansion=null;
+    try{
+      mansion=window.MTAMansao?.mount(world,{...style,pad:(...args)=>window.MTAMaritima.pad(world,style,...args)})??null;
+      if(mansion)footPoints.push(...mansion.footPoints);
+    }catch(error){console.warn("Mansão dos Açores:",error);}
 
     const home = { x: -41, z: 27, y: cityGround(-41, 27) + .36 };
     const house = new Group(), furniture = new Builder(), cameraBoxes=[];
@@ -297,6 +298,7 @@ window.MTALocations = (() => {
       map:waterMap,color:0x83cbe6,transparent:true,opacity:.72,roughness:.20,depthWrite:false,
     }));
     water.rotation.x=-Math.PI/2;
+    window.MTAAgua?.pool(water.material,{scale:1.4}); // água viva (agua.js)
     water.position.set(x0+poolX,home.y+roof-.13,z0+poolZ);
     house.add(water);
     for(const side of [-1,1]){
@@ -387,7 +389,7 @@ window.MTALocations = (() => {
       lamp.scale.set(.23,.065,.17);house.add(lamp);
     }
     title(house,"HELIPONTO",x0+3.25,helipad.y+1.33,z0-5.71,2.12,.32);
-    world.parked.push({key:"beijaflor",x:helipad.x,z:helipad.z,yaw:.46,near:225,v:null});
+    world.parked.push({key:"beijaflor_militar",x:helipad.x,z:helipad.z,yaw:.46,near:225,v:null});
     mapPoints.push({id:"heliponto-cobertura",label:"Heliponto na cobertura do Manezinho",
       icon:"H",x:helipad.x,z:helipad.z,color:"#99efd7",size:4,edge:false,arrival:7});
     for(const z of [-2.71,-.88]){
@@ -467,7 +469,11 @@ window.MTALocations = (() => {
     );
     draw(furniture,house,"Apartamento com sacadas e terraço");
     const parking=new Builder();
-    for(const [index,[key,color]] of favorites.entries()){
+    const garageBikes=[...window.MTAMoradias.parkingFleet.slice(5),
+      ["chopper-motorcycle",0x22282c],["chopper-motorcycle",0x733c34],["cafe-racer-motorcycle",0x516283],["cafe-racer-motorcycle",0x2c7988]];
+    const collection=window.MTAFleet.garageFormulas.map(({key,primary})=>({id:key,key,color:primary,name:world.catalog[key].name}));
+    collection.push({id:"ferrari_458_ouro",key:"ferrari_458",color:window.MTAFleet.garageGold,name:"Ferrari 458 dourada"});
+    for(const [index,[key,color]] of window.MTAMoradias.parkingFleet.slice(0,5).entries()){
       const x=-58+index*5.8,z=46,y=ground(x,z,45);
       world.parked.push({key,x,z,yaw:0,color,near:140,v:null});
       placeBox(parking,x,y+.008,z,5.6,.055,7.8,0x686e72);
@@ -476,16 +482,24 @@ window.MTALocations = (() => {
         placeBox(parking,px,ground(px,z,45)+.045,z,.082,.04,7.5,0xd0d6d5);
       }
     }
-    for(const [i,key] of ["gaivota","harley"].entries()){
+    for(const [i,[key,color]] of garageBikes.entries()){
       const x=-50+i*5.8,z=55,y=ground(x,z,45);
-      world.parked.push({key,x,z,yaw:0,near:140,v:null});
+      world.parked.push({key,x,z,yaw:0,near:140,color,v:null});
       placeBox(parking,x,y+.01,z,4.4,.05,5.5,0x686e72);
     }
-    for(const [i,key] of (window.MTAExpansion?.featured??[]).entries()){
+    for(const [i,{key,color}] of collection.entries()){
       const x=-47+i*5.8,z=74,y=ground(x,z,45);
-      world.parked.push({key,x,z,yaw:0,near:135,v:null});
-      placeBox(parking,x,y+.012,z,5.55,.045,7.65,0x686e72);
-      for(const side of [-1,1])placeBox(parking,x+side*2.65,y+.05,z,.08,.03,7.45,0xd0d6d5);
+      world.parked.push({key,x,z,yaw:0,near:155,color,v:null});
+      placeBox(parking,x,y+.013,z,5.55,.054,7.65,0x656c71);
+      for(const side of [-1,1])placeBox(parking,x+side*2.68,y+.046,z,.083,.027,7.46,0xd9ddda);
+    }
+    const collectionRoofY=Math.max(...collection.map((_,i)=>ground(-47+i*5.8,74,45)))+3.35;
+    placeBox(parking,-32.5,collectionRoofY,74,35.5,.24,8.65,0x596267);
+    title(scene,"FÓRMULA E DOURADOS",-32.5,collectionRoofY+.36,69.63,8.8,.57,Math.PI);
+    for(const x of [-50,-38.3,-26.7,-15]){
+      const z=70,level=ground(x,z,45);
+      placeBox(parking,x,(level+collectionRoofY)/2,z,.23,collectionRoofY-level,.23,0x444b53);
+      colliders.addBox(x,z,.13,.13,0,level,collectionRoofY,"coluna da garagem");
     }
     for(const x of [-61,-31,-20]){
       const y=ground(x,42,45);
@@ -496,7 +510,7 @@ window.MTALocations = (() => {
     draw(parking,scene,"Garagem da Casa do Manezinho");
 
     const aircraft=new Builder();
-    // Baía de manobra paralela à margem, ao lado do heliponto original.
+    // Baía de manobra do Beija-Flor civil, ao lado da pista da casa.
     const pad={x:-65,z:83,y:ground(-65,83,45)+.18};
     placeBox(aircraft,pad.x,pad.y-.12,pad.z,12.8,.24,11.8,0x484f55);
     for(const side of [-1,1])
@@ -504,7 +518,7 @@ window.MTALocations = (() => {
     placeBox(aircraft,pad.x,pad.y+.019,pad.z,2.70,.025,.34,0xf4e2b9);
     for(const x of [-1,1])for(const z of [-1,1])
       placeBox(aircraft,pad.x+x*5.85,pad.y+.034,pad.z+z*5.3,.32,.05,.32,0xd8ad53);
-    surface({name:"heliponto da patrulha",cx:pad.x,cz:pad.z,ang:0,hl:6.4,hw:5.9,h:()=>pad.y,tol:.75});
+    surface({name:"heliponto do Beija-Flor civil",cx:pad.x,cz:pad.z,ang:0,hl:6.4,hw:5.9,h:()=>pad.y,tol:.75});
 
     const runway={x:-82,z:84,y:1.94,w:11.0,length:55};
     placeBox(aircraft,runway.x,runway.y-.31,runway.z,runway.w,.62,runway.length,0x555c60);
@@ -515,9 +529,9 @@ window.MTALocations = (() => {
     for(let x=-3;x<=3;x+=1)
       placeBox(aircraft,runway.x+x,runway.y+.014,runway.z-25.1,.20,.026,2.35,0xf4f0e5);
     surface({name:"pista da casa",cx:runway.x,cz:runway.z,ang:0,hl:runway.w/2,hw:runway.length/2,h:()=>runway.y,tol:2.4});
-    draw(aircraft,scene,"Heliponto da patrulha e pista da casa");
+    draw(aircraft,scene,"Heliponto civil e pista da casa");
     world.parked.push(
-      {key:"police-helicopter",x:pad.x,z:pad.z,yaw:0,near:210,v:null},
+      {key:"beijaflor",x:pad.x,z:pad.z,yaw:0,near:210,v:null},
       {key:"light-plane",x:runway.x,z:runway.z-22,yaw:0,near:210,v:null}
     );
     const garagePoint={x:-36,z:40,y:ground(-36,40,45),label:"Abrir garagem",use:()=>openGarage()};
@@ -531,10 +545,20 @@ window.MTALocations = (() => {
     const select=document.createElement("select");select.setAttribute("aria-label","Escolha um veículo");
     select.style.cssText="max-width:100%;width:100%;min-height:40px;border-radius:7px;font:inherit";
     const bikes=new Set(["bigua","gaivota","harley",...(window.MTAExpansion?.bikes??[])]);
-    const garageModels=Object.entries(world.catalog).filter(([id,vehicle])=>!vehicle.formula&&(bikes.has(id)||!["boat","moto","heli","jet"].includes(vehicle.kind)));
-    for(const [key,vehicle] of garageModels){
-      const option=document.createElement("option");option.value=key;option.textContent=vehicle.name;select.append(option);
+    const garageModels=Object.entries(world.catalog).filter(([id,vehicle])=>!vehicle.formula&&!window.MTAAposentados?.has(id)&&(bikes.has(id)||!["boat","moto","heli","jet"].includes(vehicle.kind)));
+    const garageEntries=new Map();
+    function addOptions(label,entries){
+      const group=document.createElement("optgroup");group.label=label;
+      for(const entry of entries){
+        garageEntries.set(entry.id,entry);
+        const option=document.createElement("option");option.value=entry.id;option.textContent=entry.name;group.append(option);
+      }
+      select.append(group);
     }
+    addOptions("Fórmula e dourados",collection);
+    addOptions("Motos da garagem",garageBikes.map(([key,color])=>({id:key,key,color,name:world.catalog[key].name})));
+    addOptions("Outros veículos",garageModels.filter(([key])=>!garageEntries.has(key))
+      .map(([key,vehicle])=>({id:key,key,name:vehicle.name,color:favoriteMap.get(key)})));
     const row=document.createElement("div");row.style.cssText="display:flex;gap:8px;margin-top:12px";
     const pull=document.createElement("button"),cancel=document.createElement("button");
     for(const button of [pull,cancel]){button.type="button";button.className="chip";row.append(button);}
@@ -544,6 +568,10 @@ window.MTALocations = (() => {
     const bay={x:-15,z:62};
     let issued=null;
     function openGarage(){
+      for(const option of select.options){
+        const entry=garageEntries.get(option.value);
+        option.textContent=save.dimasGarage?.includes(entry.id)?entry.name+" · comprado na Dimas":entry.name;
+      }
       feedback.textContent="";world.releaseControls();
       if(!garage.open)garage.showModal();
     }
@@ -553,15 +581,15 @@ window.MTALocations = (() => {
     });
     garage.addEventListener("close",()=>world.focusGame());
     pull.onclick=()=>{
-      const key=select.value;
+      const {key,color,name}=garageEntries.get(select.value);
       const blocker=traffic.cars.some(car=>car!==issued&&Math.hypot(car.pos.x-bay.x,car.pos.z-bay.z)<4.7);
       if(blocker){feedback.textContent="A vaga de retirada está ocupada.";return;}
       if(Math.hypot(player.pos.x-bay.x,player.pos.z-bay.z)<3){feedback.textContent="Afaste-se da vaga de retirada.";return;}
       if(issued&&traffic.cars.includes(issued)&&!issued.driver&&Math.hypot(issued.pos.x-bay.x,issued.pos.z-bay.z)<4){
         traffic.removeCar(issued);
       }
-      issued=traffic.addCar(key,bay.x,bay.z,0,{persistent:true,color:favoriteMap.get(key)});
-      garage.close();notify(world.catalog[key].name+" está na vaga de retirada à frente da garagem.",3.1);
+      issued=traffic.addCar(key,bay.x,bay.z,0,{persistent:true,color});
+      garage.close();notify(name+" está na vaga de retirada à frente da garagem.",3.1);
     };
     mapPoints.push({id:"apartamento",label:"Apartamento do Manezinho",icon:"C",x:home.x,z:home.z,color:"#80d9c8",size:6,edge:true});
     let inside=false;
@@ -619,261 +647,36 @@ window.MTALocations = (() => {
       if(elevators.length>=5)break;
     }
 
-    const {halfX,halfZ,rx,rz,roadX}=track;
-    const west=track.x-halfX, accessWidth=6.7;
-    const gate={x:west+1.2,z:track.z,y:track.y,label:"Iniciar corrida no Autódromo"};
-    const arena=new Group();
-    arena.name="Autódromo da Ilha";
-    scene.add(arena);
-    const circuit=new Builder();
-    const roadY=ground(roadX,track.z,50);
-    const rampSteps=20, rampStep=(west-roadX)/rampSteps;
-    const rampLevels=Array.from({length:rampSteps+1},(_,i)=>{
-      const x=roadX+i*rampStep, straight=roadY+(track.y-roadY)*i/rampSteps;
-      const highest=Math.max(...[-accessWidth,0,accessWidth].map(offset=>ground(x,track.z+offset,50)));
-      return i===rampSteps?track.y:Math.max(straight,highest+.045);
-    });
-    const rampY=x=>{
-      const sample=Math.max(0,Math.min(rampSteps,(x-roadX)/rampStep));
-      const index=Math.min(rampSteps-1,Math.floor(sample));
-      return rampLevels[index]+(rampLevels[index+1]-rampLevels[index])*(sample-index);
-    };
-    const ramp=(x,z,offset=0)=>[x,rampY(x)+offset,z];
-    const paint=(a,b,c,d,color)=>circuit.quad(a,b,c,d,tint(color),[[0,0],[1,0],[1,1],[0,1]],[0,1,0]);
-    for(let i=0;i<rampSteps;i++){
-      const a=roadX+i*rampStep,b=a+rampStep;
-      paint(ramp(a,track.z-accessWidth),ramp(a,track.z+accessWidth),ramp(b,track.z+accessWidth),ramp(b,track.z-accessWidth),0x363947);
-      for(const side of [-1,1]){
-        const z=track.z+side*(accessWidth-.42);
-        paint(ramp(a,z-.09,.018),ramp(a,z+.09,.018),ramp(b,z+.09,.018),ramp(b,z-.09,.018),0xf0e5c6);
-      }
-    }
-    surface({name:"acesso ao autódromo",cx:(roadX+west)/2,cz:track.z,ang:0,
-      hl:(west-roadX)/2+.05,hw:accessWidth,ramp:true,h:(t,x)=>rampY(x),tol:1});
-    for(const side of [-1,1]){
-      placeBox(circuit,gate.x,gate.y+2.3,gate.z+side*accessWidth,.65,4.6,.43,0x183348);
-    }
-    placeBox(circuit,gate.x,gate.y+4.59,gate.z,.72,.82,accessWidth*2+.46,0x183348);
-    title(arena,"AUTÓDROMO DA ILHA",gate.x-.39,gate.y+4.60,gate.z,12.4,.62,-Math.PI/2);
-    title(arena,"AUTÓDROMO DA ILHA",gate.x+.39,gate.y+4.60,gate.z,12.4,.62,Math.PI/2);
-    title(arena,"AUTÓDROMO ➜",roadX+.35,roadY+2.55,track.z+accessWidth+1.3,6,.73,-Math.PI/2);
-    mapPoints.push({id:"autodromo",label:"Autódromo da Ilha",icon:"C",
-      x:gate.x,z:gate.z,color:"#f4b85e",size:5,edge:true,arrival:9});
+    const raceway=window.MTAAutodromo.mount(world,{title,placeBox,draw},favorites);
+    footPoints.push(...raceway.footPoints);
     const airport=world.airport;
     if(airport)mapPoints.push({id:"aeroporto",label:"Aeroporto Hercílio Luz · terminal",icon:"A",
       x:airport.x,z:airport.z,color:"#a6e9bf",size:5,edge:true,arrival:12});
 
-    const origin=track;
-    const loopLength=Math.PI*(3*(rx+rz)-Math.sqrt((3*rx+rz)*(rx+3*rz)));
-    const trackPoint=(progress,lane=0)=>{
-      const t=(progress+.5)*tau;
-      return {x:origin.x+(rx+lane)*Math.cos(t),y:origin.y,z:origin.z+(rz+lane)*Math.sin(t),
-        yaw:Math.atan2(-(rx+lane)*Math.sin(t),(rz+lane)*Math.cos(t))};
-    };
-    const at=(t,lane,y)=>{const p=trackPoint(t,lane);return [p.x,origin.y+y,p.z];};
-    const strip=(a,b,low,high,height,color)=>circuit.quad(at(a,low,height),at(a,high,height),at(b,high,height),at(b,low,height),
-      tint(color),[[0,0],[1,0],[1,1],[0,1]],[0,1,0]);
-    placeBox(circuit,origin.x,origin.y-.42,origin.z,halfX*2,.73,halfZ*2,0x576a59);
-    placeBox(circuit,west+8,origin.y-.052,origin.z,16,.034,accessWidth*2,0x363947);
-    placeBox(circuit,origin.x-12,origin.y+.015,origin.z,51,.04,8.2,0x3c4048);
-    for(let x=-34;x<=10;x+=4.9)placeBox(circuit,origin.x+x,origin.y+.043,origin.z-2.3,.068,.012,2.8,0xd8dedb);
-    for(let i=0;i<96;i++){
-      const a=i/96,b=(i+1)/96;
-      strip(a,b,-8.8,8.8,-.028,0x343746);
-      for(const side of [-1,1]){
-        strip(a,b,side*7.5,side*8.65,-.012,i%2===0?0xf3e7d6:0xa73630);
-      }
-    }
-    for(let i=0;i<11;i++)for(let j=0;j<2;j++){
-      strip(-.0025+j*.0025,-.00005+j*.0025,-7.15+i*1.3,-5.88+i*1.3,-.006,(i+j)%2?0x212630:0xf6f2de);
-    }
-    for(let row=0;row<4;row++){
-      placeBox(circuit,origin.x+13,origin.y+.30+row*.31,origin.z+37.5+row*1.4,57,.60,1.41,row%2?0x687d94:0x435d77);
-    }
-    for(const x of [-52,52])for(const z of [-39,39]){
-      placeBox(circuit,origin.x+x,origin.y+3.7,origin.z+z,.21,7.4,.21,0x43525f);
-      placeBox(circuit,origin.x+x,origin.y+7.24,origin.z+z,1.46,.36,.31,0x7a8390);
-      placeBox(circuit,origin.x+x,origin.y+7.14,origin.z+z,.92,.12,.34,0xe8eed9);
-    }
-    for(const side of [-1,1]){
-      const z=origin.z+side*halfZ;
-      placeBox(circuit,origin.x+15,origin.y+.32,z,halfX*2-31,.64,.46,0x89939a);
-      colliders.addBox(origin.x+15,z,halfX-15.5,.25,0,origin.y-.16,origin.y+.64,"guard rail");
-    }
-    surface({name:"Autódromo da Ilha",cx:origin.x,cz:origin.z,ang:0,hl:halfX,hw:halfZ,h:()=>origin.y,curb:true,tol:1});
-    title(arena,"ARQUIBANCADA",origin.x+13,origin.y+2.2,origin.z+38.3,17,.92,Math.PI);
-    for(const {label,x,z,w,h} of [
-      {label:"BOXES",x:origin.x-23,z:origin.z-4.26,w:7,h:.54},
-      {label:"FÓRMULA DA ILHA",x:origin.x-25,z:origin.z+4.36,w:8.4,h:.53},
-    ]){
-      const y=origin.y+1.07;
-      placeBox(circuit,x,y,z,w+.19,h+.12,.16,0x152a39);
-      for(const side of [-1,1])placeBox(circuit,x+side*(w/2-.34),origin.y+.49,z,.10,.98,.10,0x565e64);
-      title(arena,label,x,y,z+.087,w,h);
-      title(arena,label,x,y,z-.087,w,h,Math.PI);
-    }
-    draw(circuit,arena,"Pista e arquibancadas do Autódromo");
-
-    const display=document.createElement("div");
-    display.hidden=true;
-    display.setAttribute("role","status");
-    display.style.cssText="position:fixed;z-index:31;top:24px;left:50%;transform:translateX(-50%);background:#172434ef;border:1px solid #587386;border-radius:8px;padding:7px 13px;color:white;font:600 16px system-ui;white-space:nowrap;pointer-events:none";
-    document.body.append(display);
-    let race=null, practiceTime=0, formulaLoading=null, formulaReady=false, pitCar=null;
-    const pit={x:origin.x-22,z:origin.z,y:origin.y,yaw:Math.PI/2};
-    function servicePaddock(){
-      if(!formulaLoading&&Math.hypot(player.pos.x-origin.x,player.pos.z-origin.z)<450){
-        formulaLoading=window.MTAFleet.loadFormula().then(ready=>{formulaReady=ready;});
-      }
-      if(!formulaReady||Math.hypot(player.pos.x-origin.x,player.pos.z-origin.z)>310)return;
-      if(pitCar&&traffic.cars.includes(pitCar)){
-        if(!pitCar.dead||pitCar.driver)return;
-        traffic.removeCar(pitCar);
-      }
-      if(traffic.cars.some(car=>Math.hypot(car.pos.x-pit.x,car.pos.z-pit.z)<4))return;
-      pitCar=traffic.addCar(formula[0],pit.x,pit.z,pit.yaw,{color:formula[1],persistent:true});
-      placeVehicle(pitCar,pit);
-    }
-    const practice=[];
-    const favoriteMap=new Map(favorites);
-    const placeVehicle=(car,p,speed=0,dt=0)=>{
-      car.pos.set(p.x,p.y+.035,p.z);
-      car.yaw=p.yaw;car.speed=speed;
-      car.vx=Math.sin(p.yaw)*speed;car.vz=Math.cos(p.yaw)*speed;
-      car.spin+=speed*dt/car.t.wr;car.onGround=true;
-      car.lightsOn=world.night()>.45;
-      car.sync();
-    };
-    function makeRival([key,color], progress, lane, rate) {
-      const point=trackPoint(progress,lane);
-      const car=traffic.addCar(key,point.x,point.z,point.yaw,{persistent:true,color});
-      car.driver="race";
-      placeVehicle(car,point);
-      return {car,progress,lane,rate};
-    }
-    function runPractice(dt) {
-      practiceTime=(practiceTime+dt*.045)%1;
-      if(Math.hypot(player.pos.x-origin.x,player.pos.z-origin.z)>410){
-        for(const rival of practice)traffic.removeCar(rival.car);
-        practice.length=0;
-        return;
-      }
-      if(!practice.length){
-        for(const [index,entry] of favorites.slice(0,3).entries()){
-          practice.push(makeRival(entry,practiceTime+index/3,index%2?2.9:-2.9,.045));
-        }
-      }
-      if(formulaReady&&practice.length===3)practice.push(makeRival(formula,practiceTime+.5,4.9,.045));
-      for(const [index,rival] of practice.entries()){
-        const gap=index===3?.50:index/3;
-        const point=trackPoint(practiceTime+gap,rival.lane);
-        placeVehicle(rival.car,point,rival.rate*loopLength,dt);
-      }
-    }
-
-    function enterRace(){
-      const original=player.car;
-      if(!original||original.isBoat||original.isHeli||original.isJet||original.isMoto||original.isTank){
-        notify("Chegue de carro para entrar no Autódromo.",2.3);return;
-      }
-      if(Math.abs(original.speed)>6){notify("Reduza a velocidade na entrada do Autódromo.",2.5);return;}
-      checkpoint();
-      const back={x:original.pos.x,y:original.pos.y,z:original.pos.z,yaw:original.yaw};
-      const wasPersistent=original.persistent;
-      const start=trackPoint(-.018,2.3);
-      let car=original;
-      if(!original.t.formula&&!favoriteMap.has(original.key)){
-        exit(true);original.persistent=true;original.trackParked=true;
-        placeVehicle(original,back);
-        car=traffic.addCar("ferrari_458",start.x,start.z,start.yaw,{persistent:true,color:favoriteMap.get("ferrari_458")});
-        seat(car);
-      }
-      placeVehicle(car,start);
-      player.pos.copy(car.pos);
-      world.orient(start.yaw);
-      for(const rival of practice)traffic.removeCar(rival.car);
-      practice.length=0;
-      const roster=favorites.filter(([key])=>key!==car.key);
-      const opponents=Array.from({length:3},(_,index)=>{
-        const pick=index===0&&roster[0]?.[0]==="ferrari_458"?0:Math.floor(Math.random()*roster.length);
-        const entry=car.t.formula?formula:roster.splice(pick,1)[0];
-        return makeRival(entry,-.018-Math.floor((index+1)/2)*.025,index%2?2.2:-2.8,.047+index*.003);
-      });
-      race={original,car,back,wasPersistent,opponents,countdown:3,step:0,elapsed:0,finished:false};
-      display.hidden=false;
-      notify((car.t.formula?"Fórmula da Ilha":"Autódromo da Ilha")+" · 3 voltas · E encerra a corrida",4);
-      ring(trackPoint(0));
-    }
-
-    function leaveRace(returnCar){
-      const run=race;
-      if(!run)return;
-      race=null;display.hidden=true;ring(null);
-      for(const rival of run.opponents)traffic.removeCar(rival.car);
-      if(run.car!==run.original){
-        if(player.car===run.car)exit(true);
-        if(traffic.cars.includes(run.car))traffic.removeCar(run.car);
-      }
-      run.original.persistent=run.wasPersistent;
-      run.original.trackParked=false;
-      placeVehicle(run.original,run.back);
-      if(returnCar&&player.car!==run.original)seat(run.original);
-      if(returnCar){player.pos.copy(run.original.pos);world.orient(run.back.yaw);checkpoint();}
-    }
-
-    function advanceRace(dt){
-      const run=race;
-      if(player.car!==run.car){leaveRace(false);return;}
-      if(run.countdown>0){
-        display.textContent="Largada em "+Math.ceil(run.countdown);
-        run.countdown=Math.max(0,run.countdown-dt);
-        return;
-      }
-      for(const rival of run.opponents){
-        rival.progress+=rival.rate*dt;
-        const point=trackPoint(rival.progress,rival.lane);
-        placeVehicle(rival.car,point,rival.rate*loopLength,dt);
-      }
-      if(run.finished)return;
-      run.elapsed+=dt;
-      const goal=trackPoint(run.step/checkpoints);
-      if(near(run.car.pos,goal,10,3)){
-        run.step++;
-        if(run.step>laps*checkpoints){
-          run.finished=true;ring(null);
-          const place=1+run.opponents.filter(other=>other.progress>=laps).length;
-          const record=run.car.t.formula?"autodromoFormula":"autodromo";
-          const previous=save[record];
-          if(!previous||run.elapsed<previous){
-            save[record]=run.elapsed;
-            world.saveProfile();
-          }
-          display.textContent=place+"º lugar · "+run.elapsed.toFixed(1)+" s · E para voltar";
-          notify("Corrida concluída.",3);
-          return;
-        }
-        ring(trackPoint(run.step/checkpoints));
-      }
-      const lap=Math.min(laps,Math.floor(Math.max(0,run.step-1)/checkpoints)+1);
-      const position=1+run.opponents.filter(other=>other.progress>Math.max(0,run.step-1)/checkpoints+.025).length;
-      display.textContent="Volta "+lap+"/"+laps+" · "+position+"º/4 · "+run.elapsed.toFixed(1)+" s";
-    }
-
     return {
-      home:{...home,stops,poolEdge,poolStep,telescope,helipad,rooftopStart},elevators,gate,pit,trackPoint,cameraBounds,visits,
-      get racing(){return !!race;},
-      get locked(){return (race?.countdown??0)>0;},
+      home:{...home,stops,poolEdge,poolStep,telescope,helipad,rooftopStart},elevators,gate:raceway.gate,pit:raceway.pit,trackPoint:raceway.trackPoint,
+      cameraBounds:point=>cruise.cameraBounds(point)??offices.cameraBounds(point)??mansion?.cameraBounds(point)??cameraBounds(point),visits,city,raceway,cruise,offices,mansion,
+      get racing(){return raceway.racing;},
+      get locked(){return raceway.locked;},
       onFoot(){
+        if(city.jail?.detained)return city.jail.action();
         if(scopeActive)return {label:"Sair do telescópio",use:stopScope};
         if(workout>0)return {label:"Parar o supino",use:stopWorkout};
-        return footPoints.find(point=>near(player.pos,point,point.range??2.3,point.rise??2));
+        const shipAction=cruise.onFoot();
+        if(cruise.aboard||shipAction)return shipAction;
+        const officeAction=offices.onFoot();
+        if(offices.active||officeAction)return officeAction;
+        return footPoints.find(point=>near(player.pos,point,point.range??2.3,point.rise??2))
+          ??window.MTAMoradias.interaction(player.pos,move);
       },
       inCar(){
-        if(race)return {label:"Sair da corrida",use:()=>leaveRace(true)};
-        if(near(player.pos,gate,9,3))return {...gate,use:enterRace};
+        return cruise.disembarkHeli()??cruise.fromBoat()??raceway.inCar()??city.services.find(point=>near(player.pos,point,2.6,1.0));
       },
       update(dt){
+        offices.update(dt);
+        mansion?.update(dt);
         visits?.update(dt);
+        city.update(dt);
         const atHome=player.mode==="foot"&&Math.abs(player.pos.x-home.x)<6.4
           &&Math.abs(player.pos.z-home.z)<7.2&&player.pos.y>home.y-1&&player.pos.y<home.y+roof+1.5;
         if(scopeActive&&(player.mode!=="foot"||!near(player.pos,telescope,2.25,1.1)))stopScope();
@@ -898,11 +701,9 @@ window.MTALocations = (() => {
             player.H.pose(dt,{mode:"down",speed:0});
           }
         }
-        servicePaddock();
-        if(race)advanceRace(dt);
-        else runPractice(dt);
+        raceway.update(dt);
       },
     };
   }
-  return Object.freeze({ mount, reserveTrack, trackReserved });
+  return Object.freeze({mount,reserveTrack:window.MTAAutodromo.reserve,trackReserved:window.MTAAutodromo.reserved});
 })();

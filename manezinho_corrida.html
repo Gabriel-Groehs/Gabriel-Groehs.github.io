@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<!-- Corrida da Ilha · Manezinho TA (c) 2026 Gabriel Groehs. Todos os direitos reservados. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Gabriel Groehs">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140d22">
+<title>Corrida da Ilha · Manezinho TA</title>
+<meta name="description" content="Jogo de corrida 3D do Manezinho TA: Fórmula 1, Ferrari, supercarros e muscle cars no Centro à noite, no autódromo, na serra e na Praia da Joaquina.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,600&family=Bungee&family=Kaushan+Script&family=Shrikhand&display=swap">
+<style>
+:root {
+  --ink: #140d22; --ink-2: #241634; --ink-3: #33224a;
+  --sun: #ff8a3d; --rose: #ff4f7b; --sea: #1fb7b3; --cream: #fff3dc; --gold: #ffd166; --stroke: #0b0710;
+  --ok: #66d86b; --bad: #ff5a5a;
+  --f-display: 'Shrikhand', 'Cooper Black', Georgia, serif;
+  --f-num: 'Bungee', 'Impact', 'Arial Black', sans-serif;
+  --f-script: 'Kaushan Script', 'Brush Script MT', cursive;
+  --f-ui: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--ink); color: var(--cream); }
+body { font-family: var(--f-ui); -webkit-user-select: none; user-select: none; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+#jogo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+.oculto { display: none !important; }
+.stroke { -webkit-text-stroke: 1.5px var(--stroke); paint-order: stroke fill; text-shadow: 2px 2px 0 var(--stroke); }
+button { font-family: var(--f-ui); cursor: pointer; }
+
+/* ---------- Telas ---------- */
+.tela { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: max(18px, env(safe-area-inset-top)) 18px 18px; overflow: auto; }
+.tela.escura { background: radial-gradient(ellipse at 50% 120%, rgba(255, 138, 61, .35), transparent 60%), linear-gradient(180deg, #1a0f2e 0%, #2a1840 55%, #4a2149 100%); }
+#inicio.tela.escura { background: radial-gradient(ellipse at 50% 120%, rgba(255, 138, 61, .3), transparent 60%), linear-gradient(180deg, rgba(26, 15, 46, .92) 0%, rgba(42, 24, 64, .55) 50%, rgba(74, 33, 73, .82) 100%); overflow: hidden; }
+.marca { font-family: var(--f-script); color: var(--gold); font-size: 22px; letter-spacing: .5px; }
+h1.titulo { font-family: var(--f-display); font-size: clamp(46px, 9vw, 108px); line-height: .95; margin: 6px 0 4px; color: var(--cream); text-align: center;
+  text-shadow: 4px 4px 0 var(--rose), 8px 8px 0 var(--stroke); }
+.sub { font-size: 20px; opacity: .85; text-align: center; max-width: 680px; }
+.botoes { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 26px; }
+.btn { border: 3px solid var(--stroke); background: var(--gold); color: var(--ink); font-weight: 700; font-size: 22px; padding: 10px 26px; border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--stroke); text-transform: uppercase; letter-spacing: .5px; }
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--stroke); }
+.btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--stroke); }
+.btn.sec { background: var(--cream); }
+.btn.rosa { background: var(--rose); color: var(--cream); }
+.btn.peq { font-size: 16px; padding: 6px 14px; }
+a.voltar-jogo { color: var(--gold); font-size: 17px; margin-top: 22px; opacity: .85; }
+.sol { position: absolute; width: 360px; height: 360px; border-radius: 50%; bottom: -170px; left: 50%; transform: translateX(-50%);
+  background: repeating-linear-gradient(180deg, #ffd166 0 22px, transparent 22px 30px), radial-gradient(circle, #ffb15c, #ff4f7b); opacity: .55; pointer-events: none; }
+
+/* Pistas */
+.cab { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
+.cab h2 { font-family: var(--f-display); font-size: 44px; margin: 0; text-shadow: 3px 3px 0 var(--stroke); }
+.cartoes { display: grid; grid-template-columns: repeat(4, minmax(170px, 250px)); gap: 14px; }
+@media (max-width: 1100px) { .cartoes { grid-template-columns: repeat(2, minmax(160px, 260px)); } }
+.cartao { background: var(--ink-2); border: 3px solid var(--stroke); border-radius: 14px; padding: 12px; cursor: pointer; box-shadow: 4px 4px 0 var(--stroke); text-align: left; color: var(--cream); }
+.cartao:hover { background: var(--ink-3); }
+.cartao.sel { outline: 3px solid var(--gold); outline-offset: 2px; background: var(--ink-3); }
+.cartao canvas { width: 100%; aspect-ratio: 1.35; background: #0e0a18; border-radius: 9px; display: block; }
+.cartao h3 { font-size: 24px; margin: 9px 0 2px; }
+.cartao p { margin: 0; font-size: 15px; opacity: .8; min-height: 38px; }
+.cartao .rec { font-size: 14px; color: var(--gold); margin-top: 6px; }
+.opcoes { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+.grupo-op { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.grupo-op span { font-size: 15px; text-transform: uppercase; letter-spacing: 1px; opacity: .8; }
+.seg { display: flex; border: 3px solid var(--stroke); border-radius: 10px; overflow: hidden; }
+.seg button { background: var(--ink-2); color: var(--cream); border: 0; border-right: 2px solid var(--stroke); padding: 7px 14px; font-size: 18px; font-weight: 700; }
+.seg button:last-child { border-right: 0; }
+.seg button.on { background: var(--gold); color: var(--ink); }
+
+/* Garagem */
+#garagem { justify-content: stretch; align-items: stretch; padding: 0; flex-direction: row; }
+#lista-carros { width: 300px; max-width: 34vw; background: rgba(20, 13, 34, .88); border-right: 3px solid var(--stroke); overflow-y: auto; padding: 12px; }
+#lista-carros h2 { font-family: var(--f-display); font-size: 34px; margin: 4px 4px 10px; }
+.item-carro { display: flex; gap: 10px; align-items: center; width: 100%; background: transparent; border: 2px solid transparent; border-radius: 12px; padding: 6px; color: var(--cream); text-align: left; }
+.item-carro:hover { background: var(--ink-2); }
+.item-carro.sel { background: var(--ink-3); border-color: var(--gold); }
+.item-carro img { width: 86px; height: 64px; object-fit: contain; background: #ecebf0; border-radius: 9px; flex: none; }
+.item-carro b { font-size: 19px; display: block; line-height: 1.1; }
+.item-carro small { font-size: 14px; opacity: .75; }
+#palco { flex: 1; position: relative; }
+#painel-carro { position: absolute; right: 14px; top: 14px; bottom: 14px; width: 330px; max-width: 40vw; background: rgba(20, 13, 34, .9); border: 3px solid var(--stroke);
+  border-radius: 16px; padding: 14px 16px; overflow-y: auto; box-shadow: 4px 4px 0 var(--stroke); }
+#painel-carro h3 { font-family: var(--f-display); font-size: 30px; margin: 0; line-height: 1.05; }
+#painel-carro .sub { text-align: left; font-size: 16px; margin: 2px 0 10px; }
+#pc-acab button { padding: 6px 9px; font-size: 16px; flex: 1; }
+.barra { display: grid; grid-template-columns: 92px 1fr 44px; gap: 8px; align-items: center; font-size: 15px; margin: 4px 0; }
+.barra i { display: block; height: 9px; background: #0b0710; border-radius: 5px; overflow: hidden; }
+.barra i b { display: block; height: 100%; background: linear-gradient(90deg, var(--sea), var(--gold), var(--rose)); }
+.rot { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; opacity: .8; margin: 14px 0 6px; }
+.amostras { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.amostra { aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--stroke); cursor: pointer; padding: 0; }
+.amostra.sel { outline: 3px solid var(--gold); outline-offset: 1px; }
+.librés { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.libre { height: 34px; border-radius: 8px; border: 2px solid var(--stroke); cursor: pointer; padding: 0; overflow: hidden; display: flex; }
+.libre span { flex: 1; }
+.libre.sel { outline: 3px solid var(--gold); outline-offset: 1px; }
+.cores-livres { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; font-size: 15px; }
+.cores-livres label { display: flex; align-items: center; gap: 6px; }
+input[type=color] { width: 40px; height: 32px; border: 2px solid var(--stroke); border-radius: 8px; padding: 0; background: none; cursor: pointer; }
+#preview-status { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-size: 24px; background: rgba(20, 13, 34, .8); padding: 10px 18px; border-radius: 12px; border: 2px solid var(--stroke); }
+#garagem-rodape { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 10px; }
+#dica-garagem { position: absolute; left: 16px; top: 14px; font-size: 16px; opacity: .7; }
+
+/* Carregando */
+#carregando { background: rgba(20, 13, 34, .92); z-index: 20; }
+#carregando .msg { font-family: var(--f-display); font-size: 40px; }
+#carregando .det { font-size: 18px; opacity: .8; margin-top: 8px; }
+.roda { width: 64px; height: 64px; border-radius: 50%; border: 10px solid var(--ink-3); border-top-color: var(--gold); animation: gira 1s linear infinite; margin-bottom: 18px; }
+@keyframes gira { to { transform: rotate(360deg); } }
+
+/* ---------- HUD ---------- */
+#hud { position: fixed; inset: 0; pointer-events: none; }
+#hud-esq { position: absolute; left: max(16px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); }
+#pos { font-family: var(--f-num); font-size: 58px; line-height: 1; }
+#pos small { font-size: 26px; opacity: .85; }
+#volta { font-family: var(--f-num); font-size: 22px; color: var(--gold); margin-top: 2px; }
+.tempos { font-size: 20px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.tempos b { font-family: var(--f-num); font-weight: 400; font-size: 18px; }
+#classif { margin-top: 10px; font-size: 17px; background: rgba(11, 7, 16, .45); border-radius: 10px; padding: 6px 10px; min-width: 210px; }
+#classif div { display: grid; grid-template-columns: 22px 1fr 64px; gap: 4px; }
+#classif .eu { color: var(--gold); font-weight: 700; }
+#classif .gap { text-align: right; opacity: .8; font-variant-numeric: tabular-nums; }
+#mapa { position: absolute; right: max(14px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top)); width: 190px; height: 190px;
+  background: rgba(11, 7, 16, .45); border-radius: 50%; border: 3px solid rgba(11, 7, 16, .7); }
+#velo { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); text-align: right; }
+#kmh { font-family: var(--f-num); font-size: 64px; line-height: .9; }
+#kmh small { font-size: 20px; }
+#marcha { font-family: var(--f-num); font-size: 30px; color: var(--gold); display: inline-block; margin-right: 10px; }
+#giros { width: 230px; height: 12px; background: rgba(11, 7, 16, .6); border: 2px solid var(--stroke); border-radius: 6px; overflow: hidden; margin-top: 6px; margin-left: auto; }
+#giros b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--sea) 0 60%, var(--gold) 60% 85%, var(--rose) 85%); }
+#centro { position: absolute; left: 50%; top: 24%; transform: translate(-50%, -50%); text-align: center; }
+#aviso { font-family: var(--f-display); font-size: clamp(36px, 7vw, 84px); }
+#aviso.verde { color: var(--ok); }
+#semaforo { display: flex; gap: 12px; justify-content: center; background: #0b0710; border-radius: 16px; padding: 12px 16px; border: 3px solid #2b2733; }
+#semaforo i { width: 40px; height: 40px; border-radius: 50%; background: #3a0d0d; display: block; }
+#semaforo i.on { background: radial-gradient(circle at 40% 35%, #ff9a9a, #ff1a1a 60%); box-shadow: 0 0 18px #ff1a1a; }
+#controles-dica { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 16px; opacity: .75; background: rgba(11, 7, 16, .5); padding: 5px 12px; border-radius: 8px; white-space: nowrap; }
+#btn-pausa { position: absolute; left: 50%; top: max(10px, env(safe-area-inset-top)); transform: translateX(-50%); pointer-events: auto; }
+
+/* Toque */
+#toque { position: fixed; inset: 0; pointer-events: none; }
+#toque button { position: absolute; pointer-events: auto; width: 84px; height: 84px; border-radius: 50%; border: 3px solid rgba(11, 7, 16, .8);
+  background: rgba(255, 243, 220, .18); color: var(--cream); font-size: 30px; font-weight: 700; touch-action: none; }
+#toque button.on { background: rgba(255, 209, 102, .55); }
+#t-esq { left: 18px; bottom: 26px; } #t-dir { left: 116px; bottom: 26px; }
+#t-acel { right: 18px; bottom: 140px; } #t-freio { right: 116px; bottom: 60px; } #t-mao { right: 18px; bottom: 40px; width: 70px !important; height: 70px !important; font-size: 18px !important; }
+
+/* Pausa e resultado */
+.caixa { background: var(--ink-2); border: 3px solid var(--stroke); border-radius: 18px; box-shadow: 6px 6px 0 var(--stroke); padding: 20px 26px; max-width: 760px; width: 100%; }
+.caixa h2 { font-family: var(--f-display); font-size: 46px; margin: 0 0 8px; text-align: center; }
+table.res { width: 100%; border-collapse: collapse; font-size: 19px; font-variant-numeric: tabular-nums; }
+table.res th { text-align: left; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; opacity: .7; padding: 4px 6px; }
+table.res td { padding: 5px 6px; border-top: 1px solid rgba(255, 243, 220, .12); }
+table.res tr.eu td { color: var(--gold); font-weight: 700; }
+.teclas { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 17px; margin-top: 12px; }
+.teclas kbd { font-family: var(--f-num); font-size: 13px; background: var(--ink); border: 2px solid var(--stroke); border-radius: 6px; padding: 2px 7px; }
+.creditos { font-size: 13px; opacity: .6; max-width: 760px; text-align: center; margin-top: 18px; line-height: 1.35; }
+.novo-rec { color: var(--ok); font-weight: 700; text-align: center; font-size: 20px; }
+</style>
+</head>
+<body>
+<canvas id="jogo" tabindex="0" aria-label="Corrida da Ilha"></canvas>
+
+<!-- Abertura -->
+<section id="inicio" class="tela escura">
+  <div class="sol"></div>
+  <div class="marca">Manezinho TA apresenta</div>
+  <h1 class="titulo">Corrida<br>da Ilha</h1>
+  <p class="sub">Fórmula 1 em qualquer cor, Ferrari, supercarros e muscle cars do Manezinho TA no Centro à noite, no autódromo, na serra e na Joaquina.</p>
+  <div class="botoes">
+    <button class="btn" id="b-correr">Correr</button>
+    <button class="btn sec" id="b-controles">Controles</button>
+  </div>
+  <div class="opcoes" style="margin-top:20px">
+    <div class="grupo-op"><span>Qualidade gráfica</span>
+      <div class="seg" id="op-qualidade"><button data-v="leve">Leve</button><button data-v="media">Média</button><button data-v="alta">Alta</button></div></div>
+    <div class="grupo-op"><span>Som do carro</span>
+      <div class="seg" id="op-som"><button data-v="0">Desligado</button><button data-v="1">Ligado</button></div></div>
+  </div>
+  <a class="voltar-jogo" href="manezinhogta.html">← Voltar ao Manezinho TA</a>
+  <p class="creditos">Modelos 3D do Manezinho TA: Tevy (CC0 1.0), Vinish.Dev (CC BY 4.0), Mint (CC0 1.0), Ferrari 458 Italia de vicent091036 (CC BY 4.0, via exemplos do three.js). Motor gráfico three.js (MIT). Corrida da Ilha © 2026 Gabriel Groehs.</p>
+</section>
+
+<!-- Escolha de pista -->
+<section id="pistas" class="tela escura oculto">
+  <div class="cab"><h2>Escolha a pista</h2><span class="marca">quatro cantos da Ilha</span></div>
+  <div class="cartoes" id="cartoes"></div>
+  <div class="opcoes">
+    <div class="grupo-op"><span>Voltas</span><div class="seg" id="op-voltas"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button></div></div>
+    <div class="grupo-op"><span>Adversários</span><div class="seg" id="op-adv"><button data-v="0">Sozinho</button><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button></div></div>
+    <div class="grupo-op"><span>Dificuldade</span><div class="seg" id="op-dif"><button data-v="facil">Fácil</button><button data-v="normal">Normal</button><button data-v="dificil">Difícil</button></div></div>
+  </div>
+  <div class="botoes">
+    <button class="btn sec" id="b-pistas-voltar">Voltar</button>
+    <button class="btn" id="b-ir-garagem">Escolher o carro →</button>
+  </div>
+</section>
+
+<!-- Garagem -->
+<section id="garagem" class="tela oculto">
+  <aside id="lista-carros"><h2>Garagem</h2><div id="itens-carros"></div></aside>
+  <div id="palco">
+    <div id="dica-garagem">Arraste para girar o carro</div>
+    <div id="preview-status" class="oculto">Trazendo o carro…</div>
+    <div id="painel-carro">
+      <h3 id="pc-nome"></h3>
+      <p class="sub" id="pc-sub"></p>
+      <div id="pc-barras"></div>
+      <div id="pc-pintura"></div>
+      <div class="rot">Acabamento</div>
+      <div class="seg" id="pc-acab"></div>
+    </div>
+    <div id="garagem-rodape">
+      <button class="btn sec" id="b-garagem-voltar">← Pistas</button>
+      <button class="btn rosa" id="b-largar">Largar!</button>
+    </div>
+  </div>
+</section>
+
+<!-- Carregando -->
+<section id="carregando" class="tela oculto">
+  <div class="roda"></div>
+  <div class="msg" id="car-msg">Montando a pista…</div>
+  <div class="det" id="car-det"></div>
+</section>
+
+<!-- HUD -->
+<div id="hud" class="oculto">
+  <div id="hud-esq" class="stroke">
+    <div id="pos">1<small>/6</small></div>
+    <div id="volta">VOLTA 1/3</div>
+    <div class="tempos">Volta <b id="t-volta">0:00.000</b></div>
+    <div class="tempos">Melhor <b id="t-melhor">—</b></div>
+    <div id="classif"></div>
+  </div>
+  <canvas id="mapa" width="380" height="380"></canvas>
+  <div id="velo" class="stroke"><div><span id="marcha">N</span><span id="kmh">0<small> km/h</small></span></div><div id="giros"><b></b></div></div>
+  <div id="centro" class="stroke"><div id="semaforo" class="oculto"><i></i><i></i><i></i><i></i><i></i></div><div id="aviso"></div></div>
+  <div id="controles-dica">↑ acelera · ↓ freia/ré · ← → esterça · Espaço freio de mão · C câmera · R volta à pista · Esc pausa</div>
+  <button class="btn peq sec oculto" id="btn-pausa">II</button>
+</div>
+<div id="toque" class="oculto">
+  <button id="t-esq">◀</button><button id="t-dir">▶</button>
+  <button id="t-acel">▲</button><button id="t-freio">▼</button><button id="t-mao">MÃO</button>
+</div>
+
+<!-- Pausa -->
+<section id="pausa" class="tela oculto" style="background:rgba(20,13,34,.75)">
+  <div class="caixa">
+    <h2>Pausa</h2>
+    <div class="botoes" style="margin-top:6px">
+      <button class="btn" id="b-continuar">Continuar</button>
+      <button class="btn sec" id="b-reiniciar">Reiniciar</button>
+      <button class="btn sec" id="b-trocar-carro">Trocar carro</button>
+      <button class="btn sec" id="b-sair">Sair</button>
+    </div>
+    <div class="teclas" id="lista-teclas"></div>
+  </div>
+</section>
+
+<!-- Controles (da abertura) -->
+<section id="ajuda" class="tela oculto" style="background:rgba(20,13,34,.85)">
+  <div class="caixa">
+    <h2>Controles</h2>
+    <div class="teclas" id="lista-teclas-2"></div>
+    <div class="botoes"><button class="btn" id="b-ajuda-ok">Entendi</button></div>
+  </div>
+</section>
+
+<!-- Resultado -->
+<section id="resultado" class="tela oculto" style="background:rgba(20,13,34,.78)">
+  <div class="caixa">
+    <h2 id="res-titulo">Bandeirada!</h2>
+    <div id="res-rec" class="novo-rec"></div>
+    <table class="res"><thead><tr><th>#</th><th>Piloto</th><th>Carro</th><th>Tempo</th><th>Melhor volta</th></tr></thead><tbody id="res-corpo"></tbody></table>
+    <p id="res-nota" style="font-size:14px;opacity:.65;margin:6px 0 0">* tempo estimado: o piloto ainda estava na pista quando o placar fechou.</p>
+    <div class="botoes">
+      <button class="btn" id="b-revanche">Revanche</button>
+      <button class="btn sec" id="b-res-carro">Trocar carro</button>
+      <button class="btn sec" id="b-res-pista">Trocar pista</button>
+    </div>
+  </div>
+</section>
+
+<script src="assets/corrida/three-r160.js?v=74b07053993c"></script>
+<script src="assets/corrida/corrida-pistas.js?v=9e07e5b52c5e"></script>
+<script src="assets/corrida/corrida-carros.js?v=67c610515229"></script>
+<script src="assets/corrida/corrida.js?v=3e511e8f950a"></script>
+</body>
+</html>
