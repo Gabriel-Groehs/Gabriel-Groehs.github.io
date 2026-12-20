@@ -1,0 +1,34 @@
+{
+  "name": "Linear Models",
+  "full": "Least squares as projection: leverage, Gauss–Markov, Cook and ridge",
+  "diaTitle": "y = Xβ + ε, orthogonal projection, leverage, Gauss–Markov, Cook's distance and ridge",
+  "summary": "LGD of 12 loans regressed on LTV and DTI (R² 94.5%): least squares projects y onto the column space. A high-leverage loan weighs 1.7 times the average, and collinearity calls for ridge.",
+  "summary_pt": "A LGD de 12 empréstimos em LTV e DTI (R² 94,5%): os mínimos quadrados projetam y no espaço das colunas. Um contrato de alta alavancagem pesa 1,7 vez a média, e a colinearidade pede ridge.",
+  "steps": [
+    {"t": "Least squares", "d": "$\\hat\\beta=(X^\\top X)^{-1}X^\\top y$",
+     "cap": "LGD of 12 loans (illustrative) is regressed on LTV and DTI: LGD ≈ −10.5 + 0.254·LTV + 0.690·DTI, with <b>R² of 94.5%</b>. β̂ minimizes the sum of squared residuals, |y − Xβ|².",
+     "pt": "A LGD de 12 empréstimos (ilustrativos) regride em LTV e DTI: LGD ≈ −10,5 + 0,254·LTV + 0,690·DTI, com R² de 94,5%. O β̂ minimiza a soma dos quadrados dos resíduos."},
+    {"t": "Projection", "d": "$\\hat y=Hy$, $e\\perp\\text{col}(X)$",
+     "cap": "Geometrically, ŷ is the <b>orthogonal projection</b> of y onto the plane spanned by the columns of X, and the residual e is perpendicular to it: X′e = 0. Pythagoras holds: 14,050 = 13,953.8 + 96.2.",
+     "pt": "Geometricamente, ŷ é a projeção ortogonal de y no plano das colunas de X, e o resíduo e é perpendicular a ele: X′e = 0. Vale Pitágoras: 14.050 = 13.953,8 + 96,2."},
+    {"t": "Leverage", "d": "$h_{ii}$ on the diagonal of $H$",
+     "cap": "The hat matrix H = X(X′X)⁻¹X′ has trace p = 3, so average leverage is 0.25. Loan 12 (LTV 110, far from the data mass) has <b>h = 0.437</b>, 1.7 times the average.",
+     "pt": "A matriz-chapéu H tem traço p = 3, então a alavancagem média é 0,25. O contrato 12 (LTV 110, fora da massa dos dados) tem h = 0,437, 1,7 vez a média."},
+    {"t": "Gauss–Markov", "d": "$\\hat\\beta$ is BLUE",
+     "cap": "Among linear unbiased estimators, OLS has the <b>smallest variance</b>. A weighted estimator with arbitrary weights, also unbiased, has 1.21, 1.12 and 1.09 times the OLS variance.",
+     "pt": "Entre os estimadores lineares e não viesados, o OLS tem a menor variância. Um estimador ponderado com pesos arbitrários, também não viesado, tem 1,21, 1,12 e 1,09 vez a variância do OLS."},
+    {"t": "Diagnostics", "d": "Cook's distance $D_i$",
+     "cap": "Cook's distance combines residual and leverage. Loan 12 has <b>D = 1.68</b>, above 1, and without it the LTV coefficient rises from 0.254 to 0.520: one point doubles the slope.",
+     "pt": "A distância de Cook combina resíduo e alavancagem. O contrato 12 tem D = 1,68, acima de 1, e sem ele o coeficiente de LTV sobe de 0,254 para 0,520: um ponto dobra a inclinação."},
+    {"t": "Ridge", "d": "$(Z^\\top Z+\\lambda I)^{-1}Z^\\top y$",
+     "cap": "LTV and DTI are correlated at 0.979 (VIF 23.9), so their coefficients swing. Ridge with λ = 1 shrinks both and cuts each standard error from <b>4.82 to 1.02</b>, at the cost of some bias.",
+     "pt": "LTV e DTI têm correlação 0,979 (VIF 23,9), então seus coeficientes oscilam. O ridge com λ = 1 encolhe os dois e reduz o erro-padrão de cada um de 4,82 para 1,02, com algum viés."}
+  ],
+  "chart": {
+    "name": "Ridge coefficients × λ",
+    "note": "Standardized LTV and DTI coefficients (correlation 0.979) as a function of λ. At λ = 0 they are 5.14 and 7.23; ridge pulls them together and shrinks them, stabilizing the estimate.",
+    "pt": "Coeficientes padronizados de LTV e DTI (correlação 0,979) em função de λ. Em λ = 0 são 5,14 e 7,23; o ridge os aproxima e os encolhe, estabilizando a estimativa."
+  },
+  "intuicao": "Least squares leaves only what is perpendicular to the explanatory variables; points isolated in X-space pull the line.",
+  "intuicao_pt": "Os mínimos quadrados deixam só o que é perpendicular às variáveis explicativas; pontos isolados no espaço de X puxam a reta."
+}

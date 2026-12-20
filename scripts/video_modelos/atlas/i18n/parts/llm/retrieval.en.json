@@ -1,0 +1,46 @@
+{
+  "name": "Hybrid retrieval",
+  "full": "Dense, sparse (BM25), hybrid and filtered search",
+  "diaTitle": "dense × BM25, hybrid, parallel filtered search and funnel",
+  "summary": "Dense search captures meaning and BM25 captures exact terms. Together they cover each other's weak spots: the “E1234 error” chunk, 6th in dense, makes the hybrid top 3.",
+  "summary_pt": "A busca densa capta significado e o BM25, termos exatos. Juntas, cobrem as fraquezas uma da outra: o “erro E1234”, 6º no denso, vai ao top-3.",
+  "steps": [
+    {
+      "t": "Dense search",
+      "d": "$\\cos(e(q),e(d))$",
+      "cap": "<b>Dense</b> search returns the chunks with the highest cosine and captures meaning, but for “erro E1234” the exact chunk (d4) falls to 6th place, at 0.52.",
+      "pt": "A busca densa devolve os chunks de maior cosseno e capta significado, mas para “erro E1234” o chunk exato (d4) cai para o 6º lugar, com 0,52."
+    },
+    {
+      "t": "Sparse search",
+      "d": "BM25 · exact terms",
+      "cap": "<b>BM25</b> scores exact terms: with a high IDF for the rare “E1234”, d4 leads with 13.35 against 2.48 for the runner-up; the other chunks score 0.",
+      "pt": "O BM25 pontua termos exatos: com IDF alto para o raro “E1234”, o d4 lidera com 13,35, contra 2,48 do segundo; os demais chunks pontuam 0."
+    },
+    {
+      "t": "Hybrid",
+      "d": "weighted score, α = 0.5",
+      "cap": "<b>Hybrid</b> search normalizes the scores (min-max) and sums them with α = 0.5: d4, 6th in dense and 1st in BM25, makes the top 3 with 0.50. RRF fusion also works.",
+      "pt": "A busca híbrida normaliza os scores (min-max) e soma com α = 0,5: o d4, 6º no denso e 1º no BM25, entra no top-3 com 0,50. A fusão por RRF também serve."
+    },
+    {
+      "t": "Filter and parallel",
+      "d": "author_id = 7 · k = 3",
+      "cap": "The metadata <b>filter</b> (author = 7) applies inside the search, and the 3 collections are queried in parallel with k = 3 each: 9 hits, sorted by score.",
+      "pt": "O filtro de metadados (autor = 7) vale dentro da busca, e as 3 coleções são consultadas em paralelo, com k = 3 cada: 9 hits, ordenados por score."
+    },
+    {
+      "t": "Funnel",
+      "d": "wide, then precise",
+      "cap": "Retrieval is a <b>funnel</b>: a cheap method brings ~50 candidates, the costly reranker orders the top, and only k = 3 chunks enter the prompt.",
+      "pt": "O retrieval é um funil: um método barato traz ~50 candidatos, o reranker caro ordena o topo e só k = 3 chunks entram no prompt."
+    }
+  ],
+  "chart": {
+    "name": "BM25 term saturation",
+    "note": "A term's contribution to BM25 (× IDF) with |d| = avgdl: f(k₁ + 1)/(f + k₁). Repeating a term 20 times is not worth 20 times more: the curve saturates at k₁ + 1 (2.2 at k₁ = 1.2).",
+    "pt": "Contribuição de um termo ao BM25 (× IDF) com |d| = avgdl. Repetir um termo 20 vezes não vale 20 vezes mais: satura em k₁ + 1 (2,2 com k₁ = 1,2)."
+  },
+  "intuicao": "Dense search understands the topic; BM25 recognizes the exact word. For a code like “E1234” only the second hits, and together neither fails alone.",
+  "intuicao_pt": "A busca densa entende o assunto, o BM25 reconhece a palavra exata. Para um código como “E1234”, só o segundo acerta; juntos, nenhum falha."
+}

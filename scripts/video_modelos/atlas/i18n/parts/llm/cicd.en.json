@@ -1,0 +1,52 @@
+{
+ "name": "CI/CD for LLMs",
+ "full": "Branch → PR → CI with prompt evals as a gate → CD → production",
+ "diaTitle": "git, parallel CI, prompt gate, image and registry, environments and DORA metrics",
+ "summary": "An LLM system ships like software: each PR runs parallel checks, prompt evals block regressions, and one immutable image climbs through staging to production in 28 minutes.",
+ "summary_pt": "Cada PR roda checks em paralelo, evals de prompt barram regressões e a mesma imagem imutável sobe por staging até a produção, em 28 minutos.",
+ "steps": [
+  {
+   "t": "Branch and PR",
+   "d": "prompts as code",
+   "cap": "Code, configs and prompts follow the classic flow: branch, pull request, CI, merge and CD. <b>Prompts are versioned</b> in the repo, so a prompt change gets the same review and the same checks.",
+   "pt": "Código, configs e prompts seguem o fluxo clássico: branch, PR, CI, merge e CD. Os prompts são versionados no repositório e passam pelo mesmo review e checks."
+  },
+  {
+   "t": "Parallel CI",
+   "d": "$\\max$ instead of $\\sum$",
+   "cap": "On GitHub Actions, checks run at once: lint and format (Ruff), secrets (gitleaks), tests (pytest) and prompt evals. Feedback arrives in <b>9 min</b>, the slowest job, not 16.5 min in series.",
+   "pt": "No GitHub Actions, os checks rodam juntos: Ruff, gitleaks, pytest e evals de prompt. O feedback sai em 9 min, o do mais lento, e não em 16,5 min em série."
+  },
+  {
+   "t": "Eval as a gate",
+   "d": "$m\\ge\\tau=0.85$",
+   "cap": "A <b>golden set</b> of 40 cases runs on every PR, including the JSON output contract. PR #41 gets 33 right (0.825) and is blocked; #42 gets 35 (0.875) and goes on to merge.",
+   "pt": "Um golden set de 40 casos roda a cada PR, com o contrato JSON de saída. O PR #41 acerta 33 (0,825) e é bloqueado; o #42 acerta 35 (0,875) e segue para o merge."
+  },
+  {
+   "t": "Build and registry",
+   "d": "image = commit SHA",
+   "cap": "After the merge, CD builds the Docker image, tags it with the <b>commit SHA</b> and pushes it to ECR (registry). The same immutable image goes to every environment; the build takes 7 min.",
+   "pt": "Após o merge, a CD constrói a imagem Docker, marca com o SHA do commit e a publica no ECR. A mesma imagem imutável segue para todos os ambientes; o build leva 7 min."
+  },
+  {
+   "t": "Staging and production",
+   "d": "smoke before promoting",
+   "cap": "Staging validates integration before production: 5 min to deploy and 2 min of smoke test. If it passes, production gets the same tag in 5 min; if not, <b>rollback</b> to the previous tag. Total: 28 min.",
+   "pt": "O staging valida a integração: 5 min de deploy e 2 min de smoke test. Passando, a produção recebe a mesma tag em 5 min; falhando, rollback à tag anterior. Total: 28 min."
+  },
+  {
+   "t": "DORA metrics",
+   "d": "CFR and MTTR",
+   "cap": "DORA metrics gauge delivery health. In 30 illustrative days: 24 deploys (0.8 a day), 28 min lead time, 3 deploys with incidents (<b>CFR = 12.5%</b>) and a mean recovery of <b>30 min</b>.",
+   "pt": "As métricas DORA medem a saúde da entrega. Em 30 dias ilustrativos: 24 deploys, lead time de 28 min, 3 com incidente (CFR = 12,5%) e recuperação média de 30 min."
+  }
+ ],
+ "chart": {
+  "name": "Time to feedback",
+  "note": "Durations from the page's Gantt: lint 1.5, gitleaks 1, pytest 5 and evals 9 min. In series they add up to 16.5 min; in parallel, 9. Adding build, staging, smoke and prod, a PR reaches production in 28 min.",
+  "pt": "Durações do Gantt da página: em série os checks somam 16,5 min; em paralelo, 9. Com build, staging, smoke e produção, o PR chega lá em 28 min."
+ },
+ "intuicao": "An assembly line with an inspection at every station: the prompt is a part like any other, and the off-spec part stops on the belt before reaching the customer.",
+ "intuicao_pt": "Uma linha de montagem com inspeção em cada estação: o prompt é uma peça como outra, e a fora de padrão para na esteira antes do cliente."
+}

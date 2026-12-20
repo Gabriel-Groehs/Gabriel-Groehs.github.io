@@ -1,0 +1,34 @@
+{
+  "name": "Logistic Regression",
+  "full": "Binary logit for the probability of default (PD)",
+  "diaTitle": "linear predictor, sigmoid, odds ratios, Newton likelihood and use in provisioning and capital",
+  "summary": "Four client attributes add up to −2.46 in log-odds, and the sigmoid turns that into a 7.9% 12-month PD. The auditable credit benchmark behind scorecards.",
+  "summary_pt": "Quatro atributos somam −2,46 em log-odds e a sigmoide dá PD de 7,9% em 12 meses. Referência do crédito: auditável e base de scorecards.",
+  "steps": [
+    {"t": "Client vector", "d": "$x\\in\\mathbb{R}^p$",
+     "cap": "Each application becomes a vector <b>x</b> of attributes: limit utilization, arrears in the last 12 months, income and tenure. All are observed before the loan is granted.",
+     "pt": "Cada proposta vira um vetor x de atributos: utilização, atrasos em 12 meses, renda e tempo de relacionamento, observados antes da concessão."},
+    {"t": "Linear predictor", "d": "$\\eta=\\beta_0+x^{\\top}\\beta$",
+     "cap": "Each attribute is multiplied by its weight β and everything is added to the intercept β₀. The result <b>η</b> is the log-odds of default: an unbounded scale where effects add up.",
+     "pt": "Cada atributo é multiplicado pelo peso β e somado ao intercepto. O resultado η é o log-odds de default: uma escala sem limites, onde efeitos se somam."},
+    {"t": "Sigmoid", "d": "$p=\\sigma(\\eta)$",
+     "cap": "The logistic function squeezes η into (0, 1) and returns the <b>probability of default</b>. With η = −2.46 the odds are 1 to 11.7: a 7.9% PD over 12 months.",
+     "pt": "A logística comprime η em (0, 1) e entrega a probabilidade de default. Com η = −2,46, as chances são de 1 para 11,7: PD de 7,9% em 12 meses."},
+    {"t": "Odds ratio", "d": "$e^{\\beta_j}$",
+     "cap": "A coefficient reads as an <b>odds ratio</b>: adding 1 to xⱼ multiplies the odds of default by e^βⱼ, always by the same factor. Income and tenure pull risk down; utilization and arrears push it up.",
+     "pt": "O coeficiente é uma razão de chances: somar 1 a xⱼ multiplica as chances por e^βⱼ, sempre igual. Renda e conta reduzem o risco; utilização e atrasos o elevam."},
+    {"t": "Likelihood", "d": "Newton–Raphson",
+     "cap": "The β come from the Bernoulli <b>maximum likelihood</b>: the score U = Σ x(y − p) points the step. Newton starts at β = 0 and reaches β = 1.5008 in 4 iterations.",
+     "pt": "Os β saem da máxima verossimilhança da Bernoulli: o escore U = Σ x(y − p) aponta o passo. Newton parte de β = 0 e chega a 1,5008 em 4 iterações."},
+    {"t": "Use in the bank", "d": "cutoff, IFRS 9, IRB",
+     "cap": "The PD feeds the approval cutoff (6%), the IFRS 9 <b>expected loss</b> (R$ 354 on R$ 10,000) and IRB capital (K = 14.1% of EAD). It is first calibrated and validated by AUC, KS and Hosmer–Lemeshow.",
+     "pt": "A PD alimenta o corte de 6%, a perda esperada do IFRS 9 (R$ 354 em R$ 10 mil) e o capital IRB (K = 14,1% da EAD), após calibração e validação."}
+  ],
+  "chart": {
+    "name": "PD vs utilization",
+    "note": "PD of the diagram model by limit utilization, for 0 to 3 arrears (income R$ 4.5 thousand, 3 years on book). The odds ratio is constant, but the PD jump grows where risk is already high.",
+    "pt": "PD do modelo por utilização do limite, de 0 a 3 atrasos. A razão de chances é constante, mas o salto da PD cresce onde o risco já é alto."
+  },
+  "intuicao": "Each attribute adds or subtracts log-odds points; the sigmoid only translates the score into a probability.",
+  "intuicao_pt": "Cada atributo soma ou subtrai pontos de log-odds; a sigmoide só traduz o placar em probabilidade."
+}

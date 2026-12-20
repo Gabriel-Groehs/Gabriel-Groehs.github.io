@@ -1,0 +1,52 @@
+{
+  "name": "Survival",
+  "full": "Cox model: partial likelihood, Breslow and lifetime PD",
+  "diaTitle": "censoring, risk set, partial likelihood, Breslow and lifetime PD",
+  "summary": "In credit the question is also when. Cox estimates the risk effect without knowing the baseline hazard: a high income burden multiplies risk by 2.56, and Breslow delivers the lifetime PD IFRS 9 needs.",
+  "summary_pt": "Em crédito a pergunta é também quando. O Cox estima o efeito do risco sem conhecer o hazard de base: renda comprometida alta multiplica o risco por 2,56, e Breslow dá a PD lifetime.",
+  "steps": [
+    {
+      "t": "Censored data",
+      "d": "$\\tilde T_i=\\min(T_i,C_i)$",
+      "cap": "We observe the smaller of the default time and the censoring time. Of 40 contracts, <b>20 defaulted</b> and 20 were censored (5 at the 36-month cut): treating them as good payers would understate risk.",
+      "pt": "Observamos o menor entre o tempo de default e o de censura. Dos 40 contratos, 20 deram default e 20 foram censurados (5 no corte de 36 meses)."
+    },
+    {
+      "t": "Proportional hazards",
+      "d": "$h(t\\mid x)=h_0(t)e^{x\\beta}$",
+      "cap": "Cox leaves the baseline hazard h₀(t) free and lets the covariate act multiplicatively. With a high income burden (x = 1), 12-month survival is 57.9% against 81.7% for x = 0 (Kaplan–Meier).",
+      "pt": "O Cox deixa o hazard de base livre e a covariável age multiplicando. Com renda comprometida alta (x = 1), a sobrevivência em 12 meses é 57,9% contra 81,7% em x = 0."
+    },
+    {
+      "t": "Risk set",
+      "d": "$R(t_i)$",
+      "cap": "At each default only those still at risk count. At the 7th default (t = 11.5 months, x = 1), 22 contracts are at risk and the chance that <b>this</b> one fails is e^β̂/Σ = 6.8%.",
+      "pt": "No instante de cada default só conta quem está em risco. No 7º default (t = 11,5 meses, x = 1), 22 contratos estão em risco e a chance de ser esse o que falha é e^β̂/Σ = 6,8%."
+    },
+    {
+      "t": "Partial likelihood",
+      "d": "$L_p(\\beta)$",
+      "cap": "Multiplying those chances over the 20 defaults, h₀ cancels and ℓp(β) remains. Newton takes ℓp from −56.82 to −54.70 at β̂ = <b>0.941</b>: hazard ratio e^β̂ = 2.56, 95% CI 1.03 to 6.35.",
+      "pt": "Multiplicando essas chances sobre os 20 defaults, h₀ se cancela e resta ℓp(β). Newton leva ℓp de −56,82 a −54,70 em β̂ = 0,941: razão de risco 2,56, IC 95% de 1,03 a 6,35."
+    },
+    {
+      "t": "Breslow",
+      "d": "$\\hat H_0(t)$",
+      "cap": "With β̂ fixed, the baseline cumulative hazard steps up at each default: d<sub>i</sub> over the sum of e^(β̂x) in the risk set. It gives Ĥ₀(12) = 0.206 and <b>Ĥ₀(36) = 0.891</b>; x = 1 multiplies by 2.56.",
+      "pt": "Com β̂ fixo, o hazard acumulado de base sobe um degrau a cada default. Resulta Ĥ₀(12) = 0,206 e Ĥ₀(36) = 0,891; x = 1 multiplica por 2,56."
+    },
+    {
+      "t": "Lifetime PD",
+      "d": "$1-S(t\\mid x)$",
+      "cap": "Each profile's survival is exp(−Ĥ₀(t)e^{β̂x}). The 12-month PD goes from 18.7% to <b>41.1%</b> and the 36-month lifetime PD from 59.0% to 89.8%: the term structure IFRS 9 requires.",
+      "pt": "A sobrevivência de cada perfil é exp(−Ĥ₀(t)e^{β̂x}). A PD em 12 meses vai de 18,7% a 41,1% e a lifetime em 36 meses, de 59,0% a 89,8%: a estrutura a termo do IFRS 9."
+    }
+  ],
+  "chart": {
+    "name": "Lifetime PD by group",
+    "note": "Simulated cohort of 40 contracts (fixed seed) fitted by Cox and Breslow. The high income-burden group (x = 1) always sits above: 41% against 19% at 12 months.",
+    "pt": "Coorte simulada de 40 contratos ajustada por Cox e Breslow. O grupo de renda comprometida alta (x = 1) fica sempre acima: 41% contra 19% em 12 meses."
+  },
+  "intuicao": "Cox compares only those at risk at each default; the baseline hazard cancels, and Breslow rebuilds it afterwards to give the PD at every horizon.",
+  "intuicao_pt": "O Cox compara só quem está em risco em cada default; o hazard de base se cancela, e Breslow o reconstrói para dar a PD por horizonte."
+}

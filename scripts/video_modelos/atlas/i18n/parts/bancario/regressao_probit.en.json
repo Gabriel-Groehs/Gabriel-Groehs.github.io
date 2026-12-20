@@ -1,0 +1,34 @@
+{
+  "name": "Probit Regression",
+  "full": "Latent normal variable and the PD of an SME",
+  "diaTitle": "latent normal variable, linear index, Φ link and tails, marginal effects, Fisher scoring fit and Vasicek capital",
+  "summary": "A linear index of −2.10 on a latent normal variable gives the SME a 1.79% PD. Same logic as the Merton and Vasicek asset threshold: probit links PD to IRB capital.",
+  "summary_pt": "Índice linear de −2,10 sobre variável latente normal dá PD de 1,79% à PME. Mesma lógica do limiar de Merton e Vasicek.",
+  "steps": [
+    {"t": "Latent variable", "d": "$y^{*}=x^{\\top}\\beta+\\varepsilon$",
+     "cap": "Behind default lies a continuous normal latent variable <b>y*</b>; the client fails when it crosses zero. With xβ = −2.10 and N(0, 1) noise, the tail above the threshold is 1.79%.",
+     "pt": "Por trás do default há uma variável latente y* normal; o cliente quebra se ela passa de zero. Com xβ = −2,10, a cauda acima do limiar vale 1,79%."},
+    {"t": "Linear index", "d": "$x^{\\top}\\beta=\\beta_0+\\sum\\beta_jx_j$",
+     "cap": "The index adds the intercept to the SME terms: leverage of 3.0× EBITDA (+0.66), liquidity of 1.2 (−0.54), 8 years in business (−0.32) and a cyclical sector (+0.30). Total: <b>−2.10</b>.",
+     "pt": "O índice soma o intercepto aos termos da PME: alavancagem 3,0 (+0,66), liquidez 1,2 (−0,54), 8 anos (−0,32) e setor cíclico (+0,30). Total: −2,10."},
+    {"t": "Φ link", "d": "$p=\\Phi(x^{\\top}\\beta)$",
+     "cap": "The link is the normal CDF: close to the logistic in the center but with thinner tails. At z = −3 probit gives 0.13% and logit (scale 1.702) gives 0.60%, <b>4.5 times</b> more.",
+     "pt": "A ligação é a CDF normal: parecida com a logística no centro, com caudas mais finas. Em z = −3, probit dá 0,13% e logit 0,60%: 4,5 vezes mais."},
+    {"t": "Marginal effect", "d": "$\\partial p/\\partial x_j=\\varphi(\\eta)\\beta_j$",
+     "cap": "The effect of x on PD is not constant: it is the density φ(η) times β. At η = −2.10 one more turn of debt/EBITDA adds <b>0.97 p.p.</b>; at the center the effect would be 9.1 times larger.",
+     "pt": "O efeito de x sobre a PD é a densidade φ(η) vezes β. Em η = −2,10, um turno a mais de dívida/EBITDA soma 0,97 p.p.; no centro seria 9,1 vezes maior."},
+    {"t": "Fisher scoring", "d": "$\\beta\\leftarrow\\beta+(X^{\\top}WX)^{-1}X^{\\top}u$",
+     "cap": "Coefficients come from binomial maximum likelihood by Fisher scoring. On 6 leverage bands probit fits with deviance 0.26 and logit with 2.75; b(logit) is 2.11 × b(probit).",
+     "pt": "Coeficientes por máxima verossimilhança (Fisher scoring). Em 6 faixas, probit com deviance 0,26 e logit com 2,75; b(logit) = 2,11 × b(probit)."},
+    {"t": "Vasicek threshold", "d": "$\\Phi^{-1}(PD)$ = distance",
+     "cap": "A 1.79% PD is a distance to default of 2.10 standard deviations. With asset correlation ρ = 12% and quantile 99.9%, conditional PD rises to <b>13.6%</b> and IRB capital is K = 5.3% of EAD.",
+     "pt": "A PD de 1,79% é uma distância ao default de 2,10 desvios-padrão. Com ρ = 12% e quantil 99,9%, a PD condicional vai a 13,6% e o capital IRB, K = 5,3% da EAD."}
+  ],
+  "chart": {
+    "name": "PD vs leverage",
+    "note": "Observed default rate in 6 bands and the fitted probit and logit curves (9,800 SMEs, 414 defaults). Example data generated from a probit, so it fits best.",
+    "pt": "Taxa de default observada em 6 faixas e curvas probit e logit ajustadas (9.800 PMEs, 414 defaults). Dados gerados de um probit."
+  },
+  "intuicao": "Picture a normal asset whose distance to the default threshold is xβ: the PD is the tail beyond it. The same idea as Merton and Vasicek.",
+  "intuicao_pt": "Imagine um ativo normal cuja distância ao limiar de default é xβ: a PD é a cauda além dele. Ideia de Merton e Vasicek."
+}

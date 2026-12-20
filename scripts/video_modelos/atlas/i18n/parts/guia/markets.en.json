@@ -1,0 +1,34 @@
+{
+  "name": "Microstructure",
+  "full": "Kyle's lambda, square-root impact, LVaR, interbank contagion and SRISK on a R$ 400 million sale",
+  "diaTitle": "Kyle's lambda, square-root law, impact execution and decay, LVaR, interbank contagion and SRISK",
+  "summary": "Selling R$ 400 million of a bond trading R$ 4 billion a day moves price 47.4 bp. Average cost is 31.6 bp (R$ 1.26 mn); LVaR rises from R$ 13.96 to 16.22 mn.",
+  "summary_pt": "Vender R$ 400 mi de uma debênture que negocia R$ 4 bi/dia move o preço 47,4 pb; custo médio de 31,6 pb e LVaR de R$ 16,22 mi.",
+  "steps": [
+    {"t": "Kyle's lambda", "d": "$\\lambda=\\sqrt{\\Sigma_0}/(2\\sigma_u)$",
+     "cap": "The market maker sees only flow y = x + u and sets p = μ + λy. With 2% information and R$ 1 billion of noise, <b>λ = 1.00% per billion</b>: each R$ 1 bn of pressure moves price 1%.",
+     "pt": "O formador vê só o fluxo y = x + u e fixa p = μ + λy. Com informação de 2% e ruído de R$ 1 bi, λ = 1,00% por bilhão: R$ 1 bi de pressão move o preço 1%."},
+    {"t": "Square root", "d": "$I(Q)=Y\\sigma_D\\sqrt{Q/V_D}$",
+     "cap": "Metaorder data show impact growing with the square root of size. Selling R$ 400 mn of a bond with R$ 4 bn daily volume (10%) and σ = 1.5% moves price <b>47.4 bp</b>.",
+     "pt": "Metaordens mostram impacto pela raiz do tamanho. Vender R$ 400 mi de uma debênture com volume diário de R$ 4 bi (10%) e σ = 1,5% move o preço 47,4 pb."},
+    {"t": "Execution and decay", "d": "$I(t)=I_\\infty+(I_{peak}-I_\\infty)e^{-(t-T)/\\tau}$",
+     "cap": "The order runs over a quarter of the session: price climbs to 47.4 bp and average cost is 2/3 of the peak, <b>31.6 bp</b>. Then 60% stays and the rest reverts with a 0.21-day half-life.",
+     "pt": "A ordem executa em 1/4 do pregão: o preço sobe até 47,4 pb e o custo médio é 2/3 do pico (31,6 pb). Depois 60% fica e o resto reverte, meia-vida de 0,21 dia."},
+    {"t": "LVaR", "d": "$LVaR=VaR+\\tfrac12P(\\bar s+a\\sigma_s)$",
+     "cap": "The 1-day 99% VaR of the position is R$ 13.96 mn. Adverse spread adds R$ 1.00 mn and the sale's impact R$ 1.26 mn: <b>LVaR is R$ 16.22 million</b>, 16% higher.",
+     "pt": "O VaR de 1 dia a 99% da posição é R$ 13,96 mi. O spread adverso soma R$ 1,00 mi e o impacto da venda, R$ 1,26 mi: o LVaR sobe a R$ 16,22 milhões, 16% acima."},
+    {"t": "Network contagion", "d": "$(1-R)A\\,f/k>K$",
+     "cap": "A bank with R$ 20 bn of interbank assets spread over 8 debtors loses R$ 2.5 bn per default (R = 0). With R$ 4 bn of capital, <b>the second default</b> takes it down: R$ 5.0 bn exceeds the buffer.",
+     "pt": "Um banco com R$ 20 bi no interbancário, em 8 devedores, perde R$ 2,5 bi por default (R = 0). Com capital de R$ 4 bi, o 2º default o derruba: R$ 5,0 bi."},
+    {"t": "SRISK", "d": "$SRISK=kD-(1-k)W(1-LRMES)$",
+     "cap": "In a 40% market fall the R$ 60 bn equity loses 36.2% (LRMES). Required capital on R$ 900 bn of debt is R$ 72 bn, leaving a <b>shortfall of R$ 36.8 bn</b>.",
+     "pt": "Numa queda de 40% do mercado, o patrimônio de R$ 60 bi perde 36,2% (LRMES). O capital exigido sobre R$ 900 bi de dívida é R$ 72 bi, e faltam R$ 36,8 bi."}
+  ],
+  "chart": {
+    "name": "Impact vs order size",
+    "note": "Market impact from the square-root law (Y = 1, σ = 1.5%, daily volume R$ 4 bn) against a linear law calibrated at the same R$ 400 mn point.",
+    "pt": "Impacto pela lei da raiz quadrada (Y = 1, σ = 1,5%, volume diário R$ 4 bi) contra uma lei linear calibrada no mesmo ponto de R$ 400 mi."
+  },
+  "intuicao": "Market risk assumes you can exit at no cost. Big sellers pay their own impact, and in a crisis impact and contagion arrive together.",
+  "intuicao_pt": "Risco de mercado supõe sair sem custo. Quem vende muito paga o próprio impacto, e em crise ele vem com contágio."
+}

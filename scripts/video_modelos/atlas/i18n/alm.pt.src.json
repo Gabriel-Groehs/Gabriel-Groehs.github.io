@@ -1,0 +1,582 @@
+[
+ {
+  "id": "hedge_nii",
+  "name": "Hedge da NII",
+  "full": "Hedge da margem financeira: gap de reprecificação, choque no CDI e swap DI × pré",
+  "fam": "Juros e margem",
+  "diaTitle": "Balanço e NII → gap de 12 meses → choque no CDI → swap DI × pré → NII com hedge → quanto proteger",
+  "summary": "Com R$ 230 mi de ativos e 350 de passivos reprecificando em 12 meses, +400 pb no CDI tiram 4,80 da NII de 30,45 (15,8%). Um swap DI × pré de 120 fecha o gap por 0,72 de carry.",
+  "steps": [
+   {
+    "t": "Balanço e NII",
+    "d": "$NII=\\sum A_i r_i-\\sum L_j c_j$",
+    "cap": "O Banco do IRRBB (ativo R$ 540 mi) tem 230 de ativos pós a CDI + 3% e 310 prefixados a 15,0%; no passivo, 350 pós a CDI − 0,5% e 100 prefixados a 11,5%. Com CDI de 11,0%, a receita é 78,7, a despesa 48,25 e a <b>NII de 12 meses, 30,45</b>."
+   },
+   {
+    "t": "Gap de 12 meses",
+    "d": "$G=A_{rs}-L_{rs}$",
+    "cap": "Em 12 meses reprecificam 230 de ativos e <b>350 de passivos</b>: o gap é de <b>−120</b>, como nas faixas até 3 meses e de 3 meses a 1 ano do IRRBB. O passivo pós-fixado é maior que o ativo pós-fixado, e o prefixado de 310 segura a taxa por mais tempo."
+   },
+   {
+    "t": "Choque no CDI",
+    "d": "$\\Delta NII=G\\,\\Delta r$",
+    "cap": "Num choque paralelo de Δ no CDI, a NII muda em G × Δ: com <b>+400 pb</b>, −120 × 4% = <b>−4,80</b> (−15,8% da NII); com −400 pb, +4,80. Um limite interno de 10% da NII cai com +254 pb."
+   },
+   {
+    "t": "Swap DI × pré",
+    "d": "$carry=(CDI-S)\\,N$",
+    "cap": "Num swap DI × pré de 12 meses, o Banco <b>recebe CDI e paga o pré de 11,60%</b> sobre o nocional N. Com N = 120, a perna ativa reprecifica 120 a mais e fecha o gap. O custo, o carry, é (11,00% − 11,60%) × 120 = <b>−0,72</b> por ano."
+   },
+   {
+    "t": "NII com hedge",
+    "d": "$\\Delta NII=(N+G)\\Delta r+carry$",
+    "cap": "Com o swap, ΔNII = (N + G) × Δ + carry. Com <b>N = 120</b>, N + G = 0: a NII fica em <b>29,73</b> para qualquer choque, 0,72 abaixo de hoje. Em +400 pb, a NII é 29,73 contra 25,65 sem o swap; em −400 pb, 29,73 contra 35,25: o swap também abre mão do ganho."
+   },
+   {
+    "t": "Quanto proteger",
+    "d": "$N_{min}:\\ NII(+400)\\ge0{,}9\\,NII_0$",
+    "cap": "Proteger tudo é caro e abre mão do ganho com juro em queda. Para o limite de −10% da NII em +400 pb, basta N = <b>52</b> (43% do gap), com carry de −0,31. N = 60 deixa a NII em 27,69 em +400 e em 32,49 em −400. O swap de 120 empata com não ter swap se o CDI subir 60 pb."
+   }
+  ],
+  "chart": {
+   "name": "NII × choque no CDI",
+   "note": "<b>Cálculo exato</b> do exemplo: NII de 12 meses para choques paralelos de −400 a +600 pb, sem swap, com N = 60 e com N = 120. Premissas ilustrativas: CDI 11,0%, pré do swap 11,60%, repasse integral nos passivos pós, volumes constantes. Limite de −10%: NII 27,41."
+  },
+  "intuicao": "Quem capta a CDI e empresta a taxa fixa aposta que o juro não sobe. O swap desfaz a aposta: o Banco passa a receber CDI e pagar fixo, e a margem deixa de depender do juro."
+ },
+ {
+  "id": "prepag",
+  "name": "Pré-pagamento",
+  "full": "Pré-pagamento de carteira prefixada: SMM, CPR e a curva de incentivo de refinanciamento",
+  "fam": "Juros e margem",
+  "diaTitle": "Parcela e saldo → CPR e SMM → incentivo c − m → fluxo com pré-pagamento → vida média e duration → preço",
+  "summary": "A carteira imobiliária do Banco (R$ 500 mi a 13,0%) tem CPR de 9,8% com o mercado a 12,5%. Se o juro cai 200 pb, a CPR vai a 33,2% e a duration, de 3,06 a 1,76 anos.",
+  "steps": [
+   {
+    "t": "Carteira contratual",
+    "d": "$PMT=\\dfrac{B\\,i}{1-(1+i)^{-n}}$",
+    "cap": "O Banco tem R$ 500 mi de crédito imobiliário prefixado a 13,0% a.a., 120 meses a vencer e parcela fixa (Price) de <b>R$ 7,47 mi por mês</b>. No mês 1, só 2,05 amortiza e 5,42 é juro. Sem pré-pagamento, a vida média é de 6,1 anos."
+   },
+   {
+    "t": "SMM e CPR",
+    "d": "$SMM=1-(1-CPR)^{1/12}$",
+    "cap": "O pré-pagamento é medido pela <b>CPR</b>, fração do saldo paga antes do prazo em um ano, e pela <b>SMM</b>, a taxa mensal equivalente. Com CPR de 9,8%, a SMM é 0,857% e o Banco recebe 4,27 mi a mais já no mês 1, além da parcela."
+   },
+   {
+    "t": "Incentivo e CPR",
+    "d": "$CPR=T+R\\,S(c-m)$",
+    "cap": "Quem paga 13,0% e vê o mercado a 10,5% refinancia. O incentivo é <b>c − m</b>; a CPR sobe em curva de S: 6,2% com o mercado a 14,5%, 9,8% hoje e 45,1% com o mercado a 8,5%. A forma segue Schwartz e Torous e Richard e Roll; os coeficientes são ilustrativos."
+   },
+   {
+    "t": "Fluxo por cenário",
+    "d": "$B_t=B_{t-1}-sp_t-pre_t$",
+    "cap": "Cada juro de mercado dá uma CPR e um saldo. Com o mercado a 12,5%, metade da carteira some em 48 meses; com −200 pb, em 19; com −400 pb, em 13. Em cada mês, pré-pagamento = SMM × (saldo − amortização programada)."
+   },
+   {
+    "t": "Vida e duration",
+    "d": "$D=\\dfrac{\\sum t\\,VP(F_t)}{\\sum VP(F_t)}$",
+    "cap": "Pré-pagar encurta o ativo: a vida média cai de 4,3 para 2,1 anos e a duration de Macaulay, de 3,06 para <b>1,76 anos</b> com −200 pb. O passivo que financiava a carteira fica mais longo que o ativo, um descasamento que o gap do IRRBB não vê sem a opção."
+   },
+   {
+    "t": "Convexidade negativa",
+    "d": "$P(m)=\\dfrac{1}{B}\\sum\\dfrac{F_t}{(1+m/12)^t}$",
+    "cap": "O preço (VP ÷ saldo) está em 101,5% hoje. Com −200 pb, subiria a 108,0% se a CPR ficasse fixa, mas o pré-pagamento limita a <b>104,4%</b>: a opção do tomador custa 18 mi ao Banco. Com +200 pb a CPR cai e o preço, a 95,2%."
+   }
+  ],
+  "chart": {
+   "name": "CPR × incentivo",
+   "note": "<b>Cálculo exato</b> do modelo ilustrativo do autor: CPR = 6% + 40% × curva em S do incentivo (c − m), com k = 1,5 por p.p. e centro em 2 p.p. Os coeficientes <b>não vêm dos artigos</b> de Schwartz e Torous nem de Richard e Roll: servem só para mostrar o formato. Os pontos são os quatro cenários de juro."
+  },
+  "intuicao": "Quem toma crédito a 13% com o mercado a 10,5% quita ou troca de banco. O Banco recebe o dinheiro de volta quando só reaplica mais barato: o ativo encurta com juro em queda."
+ },
+ {
+  "id": "ftp",
+  "name": "FTP",
+  "full": "Preço de transferência de fundos por prazo casado: margem do crédito, da captação e da tesouraria",
+  "fam": "Juros e margem",
+  "diaTitle": "Balanço → curva FTP → prazos casados → margem do crédito, da captação e da tesouraria",
+  "summary": "Cada operação paga ou recebe o FTP do seu prazo. A margem de R$ 61,3 mi do Banco se divide em 32,1 do crédito, 21,4 da captação e 7,8 da tesouraria, que carrega um descasamento de 2,0 anos.",
+  "steps": [
+   {
+    "t": "Balanço do Banco",
+    "d": "$\\sum V_a=\\sum V_p$",
+    "cap": "O Banco tem R$ 900 mi em três carteiras de crédito, financiados por três fontes de captação. As carteiras rendem 15,50% em média e a captação custa 8,69%: a margem financeira é de <b>R$ 61,3 mi</b>. Quem a gerou, o crédito, a captação ou a tesouraria? O FTP (preço de transferência de fundos) separa as três partes."
+   },
+   {
+    "t": "Curva FTP",
+    "d": "$r_{FTP}(t)$",
+    "cap": "A tesouraria publica uma curva de preços internos por prazo, aqui <b>DI mais prêmio de liquidez</b> (valores ilustrativos): 3m 10,50%, 1a 11,20%, 2a 11,70%, 3a 12,00%, 5a 12,30%. Ela é o preço de mercado do dinheiro: quem toma fundos paga a taxa do prazo; quem os fornece recebe a mesma taxa."
+   },
+   {
+    "t": "Prazos casados",
+    "d": "$FTP_i=r_{FTP}(t_i)$",
+    "cap": "Cada operação recebe o FTP do <b>seu</b> prazo (matched maturity): PJ de 2 anos paga 11,70%, o consignado de 3 anos 12,00%, o imobiliário de 5 anos 12,30%. Na captação, o CDB de 3 meses é remunerado a 10,50%, a LF de 2 anos a 11,70% e o à vista, de prazo comportamental de 1 ano, a 11,20%."
+   },
+   {
+    "t": "Margem do crédito",
+    "d": "$M_a=V_a\\,(r_a-FTP_a)$",
+    "cap": "A margem comercial do crédito é a taxa do cliente menos o FTP do prazo, vezes o volume. O PJ rende 3,50 p.p. sobre 400 (14,0), o consignado 4,50 p.p. sobre 300 (13,5) e o imobiliário 2,30 p.p. sobre 200 (4,6): <b>R$ 32,1 mi</b>, antes do custo de crédito."
+   },
+   {
+    "t": "Margem da captação",
+    "d": "$M_p=V_p\\,(FTP_p-c_p)$",
+    "cap": "Quem capta vende dinheiro à tesouraria pelo FTP e fica com a diferença para o custo pago. O à vista e a poupança, com custo de 4,50%, geram 6,70 p.p. sobre 300 (<b>20,1</b>); o CDB, 1,05; a LF, 0,25. A margem da captação soma <b>R$ 21,4 mi</b>, quase tudo do à vista."
+   },
+   {
+    "t": "Tesouraria",
+    "d": "$T=\\sum_a-\\sum_p$ (FTP)",
+    "cap": "A tesouraria recebe 107,4 das áreas de crédito e paga 99,6 às de captação: <b>resultado de R$ 7,8 mi</b>. É o carrego de financiar ativo de 3,00 anos com passivo de 0,99, em curva inclinada. Não é margem comercial: se a captação reprecificar +100 pb (650 mi de captação até 1 ano, ativos prefixados), perde 6,5 e o resultado cai a 1,3."
+   },
+   {
+    "t": "Fecha no NII",
+    "d": "$NII=M_a+M_p+T$",
+    "cap": "As três partes somam <b>32,1 + 21,4 + 7,8 = 61,3</b>, exatamente a margem financeira de 139,5 − 78,2: o FTP só redistribui, não cria resultado. A NIM é 6,81% do ativo. Cada gestor responde pelo que controla (spread, custo do depósito, risco de prazo) e a tesouraria carrega o descasamento."
+   }
+  ],
+  "chart": {
+   "name": "Curva FTP × taxas",
+   "note": "Cálculo direto do exemplo (curva e taxas <b>ilustrativas</b>). Pontos azuis: taxa do crédito; verdes: custo da captação. A distância vertical até a curva é a margem comercial por real (à vista: 11,2% contra 4,5%)."
+  },
+  "intuicao": "A agência compra dinheiro da tesouraria pelo preço do prazo que emprestou e vende o crédito por mais; quem capta vende dinheiro à tesouraria, que fica com o risco de prazo."
+ },
+ {
+  "id": "indexador",
+  "name": "Indexador",
+  "full": "Risco de indexador: ativos e passivos em pré, CDI, IPCA e poupança, e o efeito do descasamento na margem e no EVE",
+  "fam": "Juros e margem",
+  "diaTitle": "Ativos e passivos por indexador → matriz de gaps → margem → choques no CDI e no IPCA → EVE",
+  "summary": "Ativos e passivos do Banco seguem indexadores diferentes; a margem base é R$ 128,0 mi. Com o CDI +2 p.p., ΔNII = −3,5; com o IPCA +2 p.p., +5,0. O gap pré tira 25,2 mi do EVE.",
+  "steps": [
+   {
+    "t": "Ativos indexados",
+    "d": "$A_i,\\;r_i$",
+    "cap": "O Banco de R$ 2.810 mi tem ativos em quatro grupos: <b>pré</b> (1.000 a 15,0%), <b>CDI</b> (1.100 a CDI + 3,0%), <b>IPCA</b> (400 a IPCA + 7,0%) e 310 sem retorno. Com CDI de 11,0% e IPCA de 4,5%, a receita é <b>350,0</b>."
+   },
+   {
+    "t": "Passivos indexados",
+    "d": "$P_j,\\;c_j$",
+    "cap": "O funding tem outra mistura: <b>CDI</b> a 98% (1.300), <b>poupança</b> (500), <b>pré</b> (300 a 12,0%), <b>IPCA</b> (150 a IPCA + 5,5%) e 560 sem custo (à vista e PL). O custo soma <b>222,0</b>. Com Selic acima de 8,5%, a poupança rende 6,17% a.a. fixos: age como funding pré."
+   },
+   {
+    "t": "Matriz de gaps",
+    "d": "$g_k=A_k-P_k$",
+    "cap": "Por indexador, o gap é ativo menos passivo: pré <b>+700</b>, CDI <b>−200</b>, IPCA +250, poupança −500, sem remuneração −250. O total é zero (o balanço fecha), mas o risco está na <b>distribuição</b>: o Banco aplica em pré e IPCA e se financia em CDI e poupança."
+   },
+   {
+    "t": "Margem base",
+    "d": "$NII=\\sum A r-\\sum P c$",
+    "cap": "A margem financeira em 12 meses é a receita menos o custo: 350,0 − 222,0 = <b>R$ 128,0 mi</b>, ou 4,56% do ativo. É a margem de partida: cada choque de indexador é medido contra ela, mantendo os contratos pré inalterados no horizonte."
+   },
+   {
+    "t": "Choque no CDI",
+    "d": "$\\Delta NII_{CDI}$",
+    "cap": "Com o CDI +2 p.p., os ativos em CDI rendem +22,0, mas os passivos em CDI custam +25,5: <b>ΔNII = −3,5</b>. A poupança é fixa e amortece. Se o CDI cair 4 p.p. (para 7,0%), a poupança vira 70% da Selic e o ganho sobe a <b>+13,3</b>."
+   },
+   {
+    "t": "Choque no IPCA",
+    "d": "$\\Delta NII_{IPCA}$",
+    "cap": "Com o IPCA +2 p.p. e o CDI parado, os R$ 400 de ativos em IPCA rendem +8,0 e os 150 de passivos custam +3,0: <b>ΔNII = +5,0</b>. Se a Selic reagir 1:1, o ganho cai a +1,5; com 2:1, vira −2,0. O ganho zera quando a Selic reage 1,44:1."
+   },
+   {
+    "t": "Efeito no EVE",
+    "d": "$\\Delta EVE\\approx-\\Delta r\\sum D\\,g$",
+    "cap": "O NII de 12 meses mostra só parte do risco. O pré ativo (1.000, duration 2,0 ano) é financiado por pré (0,8 ano) e poupança (1,0): o gap de prazo é <b>1.260 R$·ano</b>. Com o CDI +2 p.p., o valor econômico cai <b>25,2</b>, 9,7% do capital de 260, contra 3,5 na margem."
+   }
+  ],
+  "chart": {
+   "name": "ΔNII × CDI",
+   "note": "<b>Cálculo exato</b> do exemplo: ΔNII para ΔCDI de −6 a +4 p.p., com a regra da poupança e com ela fixa em 6,17%. A quebra em −2,5 p.p. (CDI de 8,5%) é a regra dos 70% da Selic."
+  },
+  "intuicao": "É um barco com duas velas em ventos diferentes: se o CDI sopra forte e o IPCA fica parado, só o lado do funding acelera e a margem encolhe."
+ },
+ {
+  "id": "irrbb",
+  "name": "IRRBB",
+  "full": "IRRBB padronizado: seis choques de curva, ΔEVE e o teste de outlier contra o Nível I",
+  "fam": "Juros e margem",
+  "diaTitle": "Balanço por faixas → curva e VP → seis choques → ΔEVE → teste de outlier (15% do Nível I)",
+  "summary": "Seis choques de curva reprecificam o balanço por faixas. O pior, paralelo ↑ de 400 pb, tira R$ 16,7 mi do EVE: 18,5% do Nível I, acima do limite de 15% (outlier). Alongar R$ 50 mi de captação leva a 13,5%.",
+  "steps": [
+   {
+    "t": "Balanço por faixas",
+    "d": "$P_k=A_k-L_k$",
+    "cap": "O IRRBB mede o risco de taxa da carteira bancária. O Banco distribui ativos (R$ 540 mi) e passivos (450) por faixa de reprecificação e calcula a posição líquida P_k: −80 até 3 meses, +60 entre 3 e 5 anos. Passivo curto financiando ativo longo, o Nível I de 90 fecha a diferença de +90."
+   },
+   {
+    "t": "Curva e VP",
+    "d": "$EVE=\\sum P_k\\,e^{-zt_k}$",
+    "cap": "Cada faixa é descontada no seu ponto médio t_k, com curva base plana de 11% a.a. contínuos (ilustrativa): FD = e^(−z·t). O valor econômico do capital (EVE) é a soma dos VPs: <b>R$ 22,8 mi</b>. As faixas curtas, de posição negativa, valem pouco; as longas, de posição positiva, pesam menos pelo desconto."
+   },
+   {
+    "t": "Seis choques",
+    "d": "$\\Delta R_s(t)$",
+    "cap": "O padrão do BCBS (2016) define seis cenários: paralelo para cima e para baixo, <b>steepener</b> (curto cai, longo sobe), <b>flattener</b> (curto sobe, longo cai) e curto para cima e para baixo. Os formatos são os do padrão; os tamanhos, 400, 500 e 300 pb (paralelo, curto, longo), são <b>ilustrativos</b>. Os choques curtos decaem com e^(−t/4)."
+   },
+   {
+    "t": "Reprecificar",
+    "d": "$\\Delta VP_k$ no paralelo ↑",
+    "cap": "No paralelo de +400 pb a taxa de cada faixa vai a z + 4%, e a posição é revalorizada. As posições curtas (passivo) ganham pouco em VP; as longas (ativo prefixado de 3 a 10 anos) perdem muito: −5,7 na faixa de 3 a 5 anos. O ΔEVE do cenário é a soma das sete faixas: <b>−16,7</b>."
+   },
+   {
+    "t": "ΔEVE dos cenários",
+    "d": "$\\Delta EVE_s$ em 6 cenários",
+    "cap": "Repetindo para os seis choques: paralelo ↑ −16,7; paralelo ↓ +20,2; steepener −3,3; flattener −0,3; curto ↑ −7,2; curto ↓ +7,7. O banco é <b>sensível a alta de juros</b>: ativo longo prefixado e passivo curto. O pior cenário é o <b>paralelo ↑</b>, com perda de R$ 16,7 mi; os de queda dão ganho."
+   },
+   {
+    "t": "Teste de outlier",
+    "d": "$\\frac{-\\Delta EVE}{T_1}>15\\%$",
+    "cap": "O supervisor compara a pior perda de EVE com o capital Nível I: 16,7 / 90 = <b>18,5%</b>, acima do limite de 15% do padrão do BCBS. O Banco é <b>outlier</b>: precisa explicar a exposição e, a critério do supervisor, reduzi-la ou reforçar capital. O BCB trata o IRRBB na Circular 3.876."
+   },
+   {
+    "t": "Mitigação",
+    "d": "$\\Delta EVE$ após alongar",
+    "cap": "A alavanca é encurtar o descasamento: o Banco troca R$ 50 mi de captação de até 3 meses por LF de 3 a 5 anos. O pior ΔEVE cai de −16,7 para <b>−12,1</b>, ou 13,5% do Nível I, abaixo do limite. O custo é o prêmio de prazo da LF sobre a captação curta, que reduz a margem financeira (a medir no ΔNII)."
+   }
+  ],
+  "chart": {
+   "name": "Choques por prazo",
+   "note": "<b>Cálculo exato</b> das formas do padrão do BCBS (2016), com tamanhos <b>ilustrativos</b> (paralelo 400, curto 500, longo 300 pb). Curto decai com e^(−t/4), longo cresce com 1 − e^(−t/4); steepener e flattener combinam os dois."
+  },
+  "intuicao": "Quem financia ativo longo e prefixado com passivo curto perde valor quando os juros sobem: o ativo vale menos e a captação sai mais cara. O teste mede quanto, frente ao capital."
+ },
+ {
+  "id": "sobrevivencia",
+  "name": "Sobrevivência",
+  "full": "Horizonte de sobrevivência: colchão de liquidez contra as saídas acumuladas do estresse, semana a semana",
+  "fam": "Liquidez e funding",
+  "diaTitle": "Colchão com haircut → saídas e entradas acumuladas → horizonte → gatilhos do CFP → severidade",
+  "summary": "O colchão do Banco é R$ 448 mi após haircuts. No estresse combinado (premissas ilustrativas), as saídas líquidas acumuladas o esgotam em 4,8 semanas (34 dias); com saídas 25% maiores, em 3,0.",
+  "steps": [
+   {
+    "t": "Colchão de liquidez",
+    "d": "$C=\\sum V_i(1-h_i)$",
+    "cap": "O horizonte de sobrevivência mede quanto tempo o Banco paga suas saídas só com ativos líquidos. O <b>colchão</b> é o HQLA do LCR após os haircuts: caixa 100, títulos públicos 260, nível 2A 68 e nível 2B 20, ou <b>R$ 448 mi</b> sobre 480 de valor de mercado."
+   },
+   {
+    "t": "Saídas no estresse",
+    "d": "$S(t)=\\sum B_jr_j(1-e^{-t/\\tau_j})$",
+    "cap": "No estresse combinado, cada captação sai ao longo do tempo: uma fração máxima <b>r</b> do saldo, a um ritmo <b>τ</b> (semanas). Instituições financeiras saem rápido (τ = 1,2); varejo estável, devagar (τ = 8). A saída máxima somaria R$ 890 mi. Fatores r e τ são <b>premissas ilustrativas</b>, mais severas que as do LCR."
+   },
+   {
+    "t": "Entradas",
+    "d": "$E(t)=E\\,\\min(t,8)/8$",
+    "cap": "Os recebimentos contratuais do LCR (crédito em dia de 350 a 50% e 60 de aplicações interfinanceiras) somam <b>R$ 235 mi</b>. Aqui entram linearmente em 8 semanas, sem o teto de 75% do LCR, e só até esse total: o Banco não conta com renovação de crédito nem com novas captações."
+   },
+   {
+    "t": "Saída líquida",
+    "d": "$N(t)=S(t)-E(t)$",
+    "cap": "A <b>saída líquida acumulada</b> N(t) é a saída bruta menos a entrada. Na semana 1 é 184; na 4, 420; na 8, 489. Em 30 dias (4,3 semanas) chega a 431, acima das 335 do LCR: o cenário é mais duro e sem o teto de entradas."
+   },
+   {
+    "t": "Horizonte",
+    "d": "$H:\\;N(H)=C$",
+    "cap": "O <b>horizonte de sobrevivência</b> H é o primeiro instante em que N(t) alcança o colchão: 448 = N(H). Resolvendo, <b>H = 4,82 semanas</b>, 34 dias. Depois disso o Banco não paga mais as saídas só com seus ativos líquidos e precisa de funding novo, do banco central ou de venda forçada de carteira."
+   },
+   {
+    "t": "Gatilhos do CFP",
+    "d": "$N(t_k)=\\theta_kC$",
+    "cap": "O plano de contingência (CFP) define gatilhos antes do esgotamento. Com limites internos ilustrativos de 50% e 80% do colchão consumido, o <b>amarelo</b> dispara em 9 dias e o <b>vermelho</b> em 20: o Banco tem 25 dias entre o primeiro alerta e o zero para vender ativos e captar com garantia."
+   },
+   {
+    "t": "Severidade",
+    "d": "$H(m)$ com saídas $m\\cdot r$",
+    "cap": "Com saídas 25% maiores (m = 1,25), o horizonte cai de 4,8 para <b>3,0 semanas</b>. Para aguentar 8 semanas no cenário-base, o Banco precisa de N(8) = 489,0, ou <b>R$ 41 mi a mais</b> de colchão. Com +41, o horizonte vai a 8,0 semanas no base."
+   }
+  ],
+  "chart": {
+   "name": "Colchão × saída líquida",
+   "note": "<b>Cálculo exato</b> com r, τ e entradas <b>assumidos</b>: N(t) no base e com saídas ×1,25 contra o colchão de 448. Cruzamentos: 4,82 e 2,96 sem."
+  },
+  "intuicao": "É a autonomia de um tanque: o colchão é o combustível e o ritmo das saídas é o consumo. O horizonte diz quando o tanque zera; os gatilhos, quando acender a luz de reserva."
+ },
+ {
+  "id": "lcr",
+  "name": "LCR",
+  "full": "Índice de cobertura de liquidez: ativos líquidos de qualidade (HQLA) contra as saídas líquidas em 30 dias",
+  "fam": "Liquidez e funding",
+  "diaTitle": "HQLA com haircut ÷ (saídas − entradas limitadas) em 30 dias → LCR ≥ 100% → estresse",
+  "summary": "Os ativos líquidos do Banco valem R$ 448,0 mi após os haircuts; as saídas líquidas de 30 dias somam 335,0. O LCR é 133,7% e só cai abaixo de 100% se as empresas sacarem 58,8% dos depósitos, contra 40% do padrão.",
+  "steps": [
+   {
+    "t": "Ativos líquidos",
+    "d": "$HQLA_{bruto}=\\sum V_i$",
+    "cap": "O LCR pede ativos que viram caixa em estresse, sem perda relevante. O Banco tem R$ 480 mi a valor de mercado: caixa e reservas no BC (100) e títulos públicos federais (260), de <b>nível 1</b>; 80 em títulos de nível 2A; 40 em ativos de nível 2B, os menos líquidos."
+   },
+   {
+    "t": "Haircuts e tetos",
+    "d": "$HQLA=\\sum V_i(1-h_i)$",
+    "cap": "Cada nível sofre um desconto (haircut): 0% no nível 1, 15% no 2A e, ilustrativamente, 50% no 2B. O HQLA fica em <b>R$ 448,0 mi</b>. O padrão ainda limita o nível 2 a 40% do HQLA e o 2B a 15%: aqui o nível 2 é 19,6% e o 2B, 4,5%, sem corte."
+   },
+   {
+    "t": "Saídas em 30 dias",
+    "d": "$S=\\sum B_j\\,r_j$",
+    "cap": "Cada captação recebe um fator de saída (run-off) para 30 dias de estresse: varejo estável 5%, menos estável 10%, empresas não operacionais 40%, operacionais 25%, instituições financeiras 100%, linhas não usadas a empresas 10%. As <b>saídas brutas</b> somam R$ 570,0 mi sobre 2.650 de saldos."
+   },
+   {
+    "t": "Entradas",
+    "d": "$E=\\min(\\sum B_kc_k,\\,75\\%S)$",
+    "cap": "Só entram créditos em dia que vencem em 30 dias: R$ 350 mi com fator de 50% e 60 de aplicações interfinanceiras com 100%, ou <b>235,0</b>. O padrão limita as entradas a 75% das saídas (427,5), para o banco nunca depender só de recebimentos: o teto não é atingido."
+   },
+   {
+    "t": "Saídas líquidas",
+    "d": "$SL=S-E$",
+    "cap": "As saídas líquidas em 30 dias são as saídas brutas menos as entradas computáveis: 570,0 − 235,0 = <b>R$ 335,0 mi</b>. É o dinheiro que o Banco precisa ter em ativos líquidos para sobreviver a um mês de estresse sem contar com o mercado."
+   },
+   {
+    "t": "LCR",
+    "d": "$LCR=HQLA/SL$",
+    "cap": "LCR = HQLA ÷ saídas líquidas = 448,0 ÷ 335,0 = <b>133,7%</b>, acima do mínimo de 100%. O excedente é de R$ 113,0 mi: o colchão que sobra depois de cobrir 30 dias do estresse padrão. No Brasil, a Circular 3.749 (BCB) trata do índice."
+   },
+   {
+    "t": "Estresse",
+    "d": "$LCR(r)$ com saída $r$",
+    "cap": "E se as empresas sacarem mais que os 40% do padrão? Com saída <b>r</b> sobre os 600 de depósitos não operacionais, LCR(r) = 448,0 ÷ (330,0 + 600·r − 235,0). O LCR chega a 100% em <b>r = 58,8%</b>: o colchão aguenta 18,8 p.p. além do padrão."
+   }
+  ],
+  "chart": {
+   "name": "Saídas por categoria",
+   "note": "<b>Cálculo exato</b>: saldo e saída ponderada em 30 dias (saldo × fator) de cada captação. Fatores do padrão do BCBS, tratados como <b>ilustrativos</b>. Instituições financeiras (100%) saem inteiras: 150 de 150."
+  },
+  "intuicao": "É o fôlego de um mês de corrida: se os depositantes saírem nos ritmos do cenário, o banco consegue pagar só com o que vende na hora, sem socorro do mercado ou do banco central."
+ },
+ {
+  "id": "concentracao",
+  "name": "Concentração",
+  "full": "Concentração de funding: maiores depositantes, HHI e o efeito da saída do maior no LCR",
+  "fam": "Liquidez e funding",
+  "diaTitle": "Maiores contrapartes → top-N → HHI por contraparte e por produto → significantes → saída dos maiores → LCR",
+  "summary": "Os 10 maiores depositantes do Banco somam 25,3% do passivo; o HHI por contraparte é só 82, mas o HHI por produto chega a 2.157. Se o maior sair, o LCR vai de 133,7% a 110,1%; com os dois maiores, 96,6%.",
+  "steps": [
+   {
+    "t": "Maiores contrapartes",
+    "d": "$s_i=V_i/F$",
+    "cap": "O passivo do Banco com terceiros é <b>R$ 2.550 mi</b> (depósitos 2.250 e letras financeiras 300). As 20 maiores contrapartes somam 855; a maior tem 120 (4,7%) e as 8 maiores, todas empresas não operacionais, 572. Os saldos são premissas ilustrativas."
+   },
+   {
+    "t": "Top-N",
+    "d": "$C_N=\\sum_{i\\le N}s_i$",
+    "cap": "A razão de concentração mede quanto os maiores respondem: o maior, <b>4,7%</b>; os 5 maiores, 16,7%; os <b>10 maiores, 25,3%</b>; os 20 maiores, 33,5%. Com um limite interno ilustrativo de 4% por contraparte, o maior (4,7%) já o excede, mesmo com o conjunto pulverizado."
+   },
+   {
+    "t": "HHI contrapartes",
+    "d": "$HHI=10^4\\sum s_i^2$",
+    "cap": "O índice de Herfindahl-Hirschman soma o quadrado das participações (escala de 0 a 10.000). Contrapartes: <b>82,0</b> (20 maiores 81,4 mais 0,6 do resto em 8.000 contas), o equivalente a 122 contrapartes iguais. Muito abaixo de 1.500, limiar de mercado ilustrativo: nenhum nome domina."
+   },
+   {
+    "t": "HHI por produto",
+    "d": "$HHI_{prod}=10^4\\sum s_p^2$",
+    "cap": "O mesmo índice por <b>produto</b> dá 2.157: varejo estável (31%), empresas não operacionais (24%) e varejo menos estável (20%) pesam muito. É 26 vezes o das contrapartes: a carteira é pulverizada em nomes, mas concentrada em poucos tipos de captação, que reagem ao mesmo choque."
+   },
+   {
+    "t": "Significantes",
+    "d": "$s_i\\ge1\\%$",
+    "cap": "O BCBS pede monitorar contrapartes e produtos significantes, a partir de 1% do balanço total (R$ 28,1 mi de R$ 2.810 mi). O Banco tem <b>11 contrapartes significantes</b>, com 674 (26,4% do passivo); a 12ª maior, 27 (0,96% do balanço), fica logo abaixo. Os 6 produtos são significantes. É o relatório de concentração ao supervisor."
+   },
+   {
+    "t": "Saída do maior",
+    "d": "$\\Delta S=(1-r)\\,V_1$",
+    "cap": "No LCR, os depósitos de empresas saem 40%. Se o maior (120) retirar <b>tudo</b>, a saída sobe 72: saídas líquidas de 335 para 407 e LCR de 133,7% para <b>110,1%</b>. Ainda cumpre 100%, mas o colchão encolhe de 113 para 41."
+   },
+   {
+    "t": "Saída dos k maiores",
+    "d": "$LCR(k)=HQLA/SL(k)$",
+    "cap": "Com os <b>2 maiores</b> saindo (215), as saídas líquidas vão a 464 e o LCR cai a <b>96,6%</b>, abaixo de 100%. Para sobreviver aos 3 maiores (295), seriam necessários 512 de HQLA, 64 a mais. Concentração vira exigência de liquidez."
+   }
+  ],
+  "chart": {
+   "name": "Concentração acumulada",
+   "note": "<b>Cálculo exato</b> sobre as 20 maiores contrapartes (saldos assumidos): participação acumulada no passivo de 2.550. k = 10: 25,3%; k = 20: 33,5%."
+  },
+  "intuicao": "Funding concentrado é uma ponte sobre poucos pilares: no dia comum aguenta, mas a saída de um pilar derruba o LCR. O HHI diz quantos pilares existem."
+ },
+ {
+  "id": "nsfr",
+  "name": "NSFR",
+  "full": "Índice de financiamento estável líquido: funding estável disponível contra o requerido pelos ativos",
+  "fam": "Liquidez e funding",
+  "diaTitle": "ASF (captação × fator) ÷ RSF (ativo × fator) → NSFR ≥ 100% → crédito longo × funding",
+  "summary": "O Banco tem R$ 1.970,0 mi de funding estável (ASF) para R$ 1.696,0 requeridos pelos ativos (RSF): NSFR de 116,2%. Crédito longo com captação curta rompe 100% em +783 mi; com LF de 2 anos, não.",
+  "steps": [
+   {
+    "t": "Funding e capital",
+    "d": "$\\text{captação por prazo}$",
+    "cap": "O NSFR olha o ano à frente. O Banco financia R$ 2.610 mi com <b>capital (260)</b>, <b>letras financeiras de mais de 1 ano (100)</b>, depósitos de varejo (1.300) e de empresas, operacionais e instituições financeiras (950): os mesmos saldos do LCR."
+   },
+   {
+    "t": "Fatores ASF",
+    "d": "$ASF=\\sum B_j\\,a_j$",
+    "cap": "Cada fonte vale pela estabilidade: capital e prazos de 1 ano ou mais contam 100%; varejo estável 95%, menos estável 90%; empresas e depósitos operacionais 50%; instituições financeiras a menos de 6 meses, 0%. O <b>ASF é R$ 1.970,0 mi</b>, 75,5% do funding."
+   },
+   {
+    "t": "Ativos do Banco",
+    "d": "$\\text{ativos por liquidez}$",
+    "cap": "Do lado do ativo, o NSFR mede quanto funding estável cada posição exige. Os R$ 2.610 mi de balanço têm 480 de ativos líquidos do LCR, 60 de interbancário, 350 de crédito até 1 ano, 1.420 de crédito longo e 300 de outros ativos. Soma-se ainda o fora do balanço: 400 em linhas não usadas."
+   },
+   {
+    "t": "Fatores RSF",
+    "d": "$RSF=\\sum A_i\\,p_i$",
+    "cap": "Quanto mais ilíquido o ativo, mais funding estável ele exige: caixa 0%, títulos públicos 5%, nível 2A 15%, 2B 50%, crédito até 1 ano 50%, imobiliário longo 65%, demais créditos longos 85%, outros 100% e linhas não usadas 5%. O <b>RSF é R$ 1.696,0 mi</b>, o crédito longo pesa 1.147,0."
+   },
+   {
+    "t": "NSFR",
+    "d": "$NSFR=ASF/RSF$",
+    "cap": "NSFR = 1.970,0 ÷ 1.696,0 = <b>116,2%</b>, acima do mínimo de 100%. O Banco tem R$ 274,0 mi de funding estável além do requerido. Capital e letras longas, 100% estáveis, respondem por 18% do ASF."
+   },
+   {
+    "t": "Crédito longo",
+    "d": "$NSFR(x)=\\dfrac{ASF+a\\,x}{RSF+0{,}85\\,x}$",
+    "cap": "Suponha crédito longo novo de x financiado por captação curta de empresas (a = 0,50): sobe 0,85 o RSF e só 0,50 o ASF. O NSFR chega a 100% em <b>x = 783 mi</b>; em 1.000 cai para 97,0%. Financiado por LF de 2 anos (a = 1,00), sobe para 116,7%."
+   }
+  ],
+  "chart": {
+   "name": "Captação: saldo × ASF",
+   "note": "<b>Cálculo exato</b> do exemplo: saldo de cada fonte e o valor contado como estável (saldo × fator ASF). Os fatores (0% a 100%) seguem o padrão do BCBS e são tratados como <b>ilustrativos</b>. Instituições financeiras a menos de 6 meses somam 150 e contribuem com 0 ao ASF."
+  },
+  "intuicao": "Se o crédito é longo, o dinheiro que o financia também tem de ficar. Depósito de varejo e letra de 2 anos servem; captação de curto prazo em empresas e bancos não."
+ },
+ {
+  "id": "capital",
+  "name": "Capital (ICAAP)",
+  "full": "Planejamento de capital em três anos: CET1 no cenário base e no estresse contra o mínimo regulatório",
+  "fam": "Capital",
+  "diaTitle": "CET1 e RWA de hoje → drivers → lucro → capital → estresse → mínimo, meta e ações de gestão",
+  "summary": "O CET1 do Banco parte de 13,0% (R$ 260 mi sobre RWA de 2.000). No cenário base fica em 12,5% em três anos; no estresse cai a 7,5%, acima do mínimo de 7,0% e abaixo da meta de 9%.",
+  "steps": [
+   {
+    "t": "Ponto de partida",
+    "d": "$\\dfrac{CET1}{RWA}$",
+    "cap": "O Banco tem <b>CET1 de R$ 260 mi</b> sobre RWA de 2.000 (crédito 1.600, mercado 50, operacional 350): <b>13,0%</b>. O mínimo é de 7,0% (4,5% + 2,5% de conservação); a meta interna de 9% é ilustrativa. O colchão sobre o mínimo é de 120."
+   },
+   {
+    "t": "Drivers",
+    "d": "$EL=EAD\\cdot PD\\cdot LGD$",
+    "cap": "O ICAAP projeta três anos com drivers por cenário. No base: PD de 3,0%, LGD de 45%, RWA crescendo 8% e PPNR de 3,6% do RWA. No estresse: PD de 7%, 10% e 6%, LGD de 55%, RWA em 3% e PPNR 15% menor."
+   },
+   {
+    "t": "Resultado base",
+    "d": "$NI=(PPNR-EL)(1-\\tau)$",
+    "cap": "Ano 1: PPNR de 77,8 menos perda esperada de 31,6 dá 46,1 antes do IR; com 40% de imposto, o <b>lucro é 27,7</b> (ROE de 10,6%). Paga-se 40% em dividendos e retêm-se 16,6. Os anos 2 e 3 repetem a conta com RWA e EAD maiores."
+   },
+   {
+    "t": "Capital e RWA",
+    "d": "$CET1_t=CET1_{t-1}+NI_t-D_t$",
+    "cap": "O CET1 soma o lucro retido: 260 → 276,6 → 294,5 → <b>313,9</b>. Mas o RWA cresce 8% ao ano, de 2.000 a 2.519, e o índice cai de 13,0% a <b>12,46%</b>: o banco cresce mais depressa que o capital gerado, ainda com 87,2 sobre a meta."
+   },
+   {
+    "t": "Estresse",
+    "d": "$PD\\uparrow,\\ LGD\\uparrow,\\ PPNR\\downarrow$",
+    "cap": "No estresse a perda esperada sobe a 86,1 no ano 1 e a <b>126,6</b> no ano 2: com PPNR menor, o resultado é negativo (−23,0 e −61,7). Sem IR a recuperar, o prejuízo reduz o CET1 a 175,3; o RWA cresce só 3% e o índice cai para 8,26% no ano 2 e 7,50% no ano 3."
+   },
+   {
+    "t": "Mínimo e ações",
+    "d": "$\\dfrac{CET1_t}{RWA_t}\\ge 7\\%$",
+    "cap": "O pior índice do estresse é <b>7,50%</b> (ano 3): acima do mínimo de 7,0%, com R$ 10,9 mi de folga, mas 32,8 abaixo da meta de 9%. Sem dividendos e sem crescer o RWA, chega a 8,45%. O estresse reverso mostra o mínimo atingido com PD de 1,04× a do cenário."
+   }
+  ],
+  "chart": {
+   "name": "Índice CET1 por cenário",
+   "note": "<b>Cálculo exato</b> do exemplo: índice CET1 hoje e ao fim de cada um dos três anos no cenário base, no estresse e no estresse com ações de gestão (payout zero, RWA parado). Mínimo de 7,0% conforme o Basel III; meta de 9% <b>ilustrativa</b>. Cenários, PD, LGD e PPNR são premissas do autor."
+  },
+  "intuicao": "Capital é um reservatório: o lucro retido entra; perdas e crescimento do RWA o esvaziam. O teste mostra se, numa crise, ele ainda cobre o mínimo e quanto dá para distribuir."
+ },
+ {
+  "id": "colchoes",
+  "name": "Colchões",
+  "full": "Colchões de capital: conservação, contracíclico e o limite de distribuição de lucros (MDA) por quartil",
+  "fam": "Capital",
+  "diaTitle": "Mínimo + conservação + contracíclico → quartis do MDA → estresse → limite de payout → reconstrução do capital",
+  "summary": "A pilha de CET1 do Banco é 9,0% do RWA (4,5% + 2,5% + contracíclico ilustrativo de 2,0%); hoje tem 13,0%. A 6,0%, o MDA limita o payout a 20% do lucro, e a pilha volta em 3 anos.",
+  "steps": [
+   {
+    "t": "Mínimo de CET1",
+    "d": "$K_1=4{,}5\\%\\cdot RWA$",
+    "cap": "O Basileia III exige capital principal (CET1) de pelo menos <b>4,5% do RWA</b>. Com RWA de R$ 2.000 mi (o do modelo de Capital do atlas), o mínimo é <b>90</b>. O CET1 do Banco é 260, ou 13,0%: bem acima, mas o mínimo é só a primeira camada da pilha."
+   },
+   {
+    "t": "Conservação",
+    "d": "$K_2=2{,}5\\%\\cdot RWA$",
+    "cap": "Sobre o mínimo, o padrão cria o <b>colchão de conservação de 2,5%</b>, também em CET1: 50. Ele pode ser usado em tempos ruins, mas ao entrar nele o banco passa a ter limites à distribuição de lucros (dividendos, recompras, bônus). Com mínimo e conservação, a pilha é 7,0% do RWA, ou 140."
+   },
+   {
+    "t": "Contracíclico",
+    "d": "$K_3=CCyB\\cdot RWA$",
+    "cap": "O <b>colchão contracíclico</b> vai de 0 a 2,5% e é definido pelo regulador conforme o ciclo de crédito. Aqui, por hipótese ilustrativa, está em 2,0%: 40. A pilha chega a <b>9,0%</b> do RWA (180). Com CET1 de 260, a folga é de 80, 4,0 p.p."
+   },
+   {
+    "t": "Quartis do MDA",
+    "d": "$q=\\lceil (r-4{,}5\\%)/w\\rceil$",
+    "cap": "Entre 4,5% e a pilha, o colchão (4,5%) se divide em <b>quatro quartis</b> de 1,125 p.p. Em cada um, o banco precisa reter uma parte do lucro: 100% no mais baixo, 80%, 60% e 40% no mais alto; acima da pilha, nenhuma restrição. O limite de payout é o complemento: 0%, 20%, 40% e 60%. É o MDA (valor máximo distribuível)."
+   },
+   {
+    "t": "Estresse do ICAAP",
+    "d": "$r=CET1/RWA$",
+    "cap": "No ponto mais baixo do estresse do modelo de Capital, o CET1 é 164 sobre RWA de 2.186: <b>7,50%</b>, acima dos 7,0% de mínimo mais conservação, mas dentro do colchão (pilha de 9,0%). Cai no 3º quartil, com retenção de 60%: o payout fica em até <b>40%</b>, justo o planejado."
+   },
+   {
+    "t": "Estresse severo",
+    "d": "$D=\\min(d,\\,1-ret_q)\\,L$",
+    "cap": "Num estresse mais severo, o CET1 vai a <b>6,0%</b> do RWA (131), no 2º quartil: retenção de 80% e payout de no máximo <b>20%</b>. Sobre o lucro de 40, o MDA permite 8 de dividendos, contra 16 planejados: o Banco retém <b>8</b> a mais."
+   },
+   {
+    "t": "Reconstrução",
+    "d": "$\\Delta CET1=L-D_t$",
+    "cap": "A cada ano, o capital retido reconstrói o CET1, e o quartil sobe. Do 6,0%: payout 20%, CET1 7,46%; depois 8,56%; no ano 3, <b>9,66%</b>, acima da pilha de 9,0%. Com lucro de 40 e RWA constante, o banco passa <b>3 anos</b> com distribuição limitada."
+   }
+  ],
+  "chart": {
+   "name": "Payout máximo × CET1",
+   "note": "<b>Cálculo exato</b> do limite de payout por quartil, com pilha de 9,0% (contracíclico ilustrativo). Marcos: ICAAP (7,50%: 40%) e severo (6,0%: 20%)."
+  },
+  "intuicao": "É um reservatório de emergência com trava: pode ser usado na crise, mas quanto mais baixo o nível, mais água o banco é obrigado a guardar em vez de pagar a quem espera dividendos."
+ },
+ {
+  "id": "leverage",
+  "name": "Alavancagem",
+  "full": "Razão de alavancagem: Nível I sobre a exposição total sem ponderação, o backstop do capital baseado em risco",
+  "fam": "Capital",
+  "diaTitle": "Nível I ÷ exposição total sem ponderação ≥ 3% → comparado ao CET1 sobre RWA → banco de baixo risco → restrição ativa",
+  "summary": "Com Nível I de R$ 260 mi e exposição de 2.890, a alavancagem do Banco é 9,00% (piso de 3%). Um banco B, com o mesmo CET1 de 13,0%, mas 9.040 de exposição em ativos sem risco, falha: 2,88%.",
+  "steps": [
+   {
+    "t": "Capital de Nível I",
+    "d": "$T_1=CET1+AT1$",
+    "cap": "A razão de alavancagem usa o capital de <b>Nível I</b>: CET1 mais capital adicional (AT1), menos as deduções (goodwill, intangíveis). O Banco tem <b>R$ 260 mi</b>, todo CET1 (o PL do Banco do LCR), sem AT1 e sem deduções, por simplificação."
+   },
+   {
+    "t": "Exposição total",
+    "d": "$EXP=\\sum_i V_i\\,c_i$",
+    "cap": "A medida de exposição soma <b>sem ponderar por risco</b>: ativos no balanço (2.810) mais itens fora do balanço pelo fator de conversão. As linhas não usadas de 400 entram a 20% (compromisso ≤ 1 ano), 80; derivativos e repos são zero na base. <b>Exposição: R$ 2.890 mi.</b>"
+   },
+   {
+    "t": "Razão de alavancagem",
+    "d": "$LR=T_1/EXP\\ge3\\%$",
+    "cap": "LR = 260 ÷ 2.890 = <b>9,00%</b>, bem acima do piso de 3%. Com Nível I de 260, o Banco poderia ter até 8.667 de exposição: <b>R$ 5.777 mi</b> de folga. O índice é simples e não discrimina o risco do ativo: um título público conta como um crédito."
+   },
+   {
+    "t": "Capital pelo risco",
+    "d": "$CET1/RWA\\ge7\\%$",
+    "cap": "O capital baseado em risco usa o RWA: com RWA de 2.000, o CET1 é 260 ÷ 2.000 = <b>13,0%</b>, contra o mínimo ilustrativo de 7,0% (4,5% + 2,5% de conservação): exigência de 140. O RWA do Banco é 69,2% da exposição: carteira de crédito de ponderação alta."
+   },
+   {
+    "t": "Banco de baixo risco",
+    "d": "$LR_B=T_1/EXP_B$",
+    "cap": "O Banco B tem o mesmo Nível I e o mesmo RWA, mas 6.150 de títulos públicos (peso 0%) financiados por compromissadas, que entram na exposição: <b>9.040</b>. O CET1 continua 13,0%, mas a alavancagem é <b>2,88%</b>, abaixo de 3%. A razão de alavancagem faz o papel de backstop."
+   },
+   {
+    "t": "Restrição ativa",
+    "d": "$K=\\max(K_{risco},K_{alav})$",
+    "cap": "Qual regra exige mais capital? No Banco, o risco: 140 contra 86,7 da alavancagem, com folga de 120. No Banco B, a <b>alavancagem</b>: 271 contra 140 do risco, e faltam 11 de Nível I. A restrição ativa é a maior das duas."
+   },
+   {
+    "t": "Crescimento até o piso",
+    "d": "$X^*=T_1/3\\%-EXP$",
+    "cap": "Quanto ativo sem peso o Banco pode somar até tocar 3%? X* = 260 ÷ 0,03 − 2.890 = <b>R$ 5.777 mi</b>, exposição de 8.667 (3,1× o ativo). Durante todo o crescimento o RWA e o CET1 (13,0%) não mudam: só a alavancagem acusa."
+   }
+  ],
+  "chart": {
+   "name": "Alavancagem × ativo extra",
+   "note": "<b>Cálculo exato</b>: alavancagem com X de ativo extra de ponderação 0% (Nível I de 260). O CET1 sobre RWA fica em 13,0%; cruza 3% em X* = 5.777."
+  },
+  "intuicao": "É a balança sem truques: cada real de ativo pesa igual, crédito ou título público. Quem enche o balanço de ativos seguros vai bem no RWA, mas tem pouco capital por ativo."
+ }
+]

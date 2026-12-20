@@ -1,0 +1,52 @@
+{
+  "name": "Continuous batching",
+  "full": "Per-iteration scheduling: refilled slots and paged KV cache",
+  "diaTitle": "GPU slots: static × continuous batch, scheduler, Little's Law and paged KV",
+  "summary": "Each request generates a different number of tokens. A static batch waits for the longest and wastes the GPU; continuous batching refills each slot the moment it frees up.",
+  "summary_pt": "Cada requisição gera um número diferente de tokens. O lote estático espera a mais longa; o contínuo reocupa cada slot assim que ele libera.",
+  "steps": [
+    {
+      "t": "Different lengths",
+      "d": "$n=(6,\\,9,\\,20)$",
+      "cap": "Each request generates a different number of tokens: in the example, A finishes in 6 iterations, B in 9 and the long D in 20. The batch has <b>3 slots</b>, one per sequence.",
+      "pt": "Cada requisição gera um número diferente de tokens: A termina em 6 iterações, B em 9 e a longa D em 20. O lote tem 3 slots, um por sequência."
+    },
+    {
+      "t": "Static batch",
+      "d": "waits for the longest",
+      "cap": "A static batch closes only when the longest finishes: the slots of A and B sit idle for 14 and 11 iterations while new requests wait. The GPU runs at <b>58% utilization</b>.",
+      "pt": "O lote estático só fecha quando a mais longa termina: os slots de A e B ficam ociosos por 14 e 11 iterações. A GPU opera com 58% de utilização."
+    },
+    {
+      "t": "Continuous batch",
+      "d": "reschedules per iteration",
+      "cap": "With <b>continuous batching</b> (Orca) the scheduler decides at every iteration: when a sequence ends, its slot is refilled at once. In 20 iterations, 8 requests complete instead of 3.",
+      "pt": "No continuous batching (Orca) o escalonador decide a cada iteração: quando uma sequência termina, o slot é reocupado. Em 20 iterações saem 8 requisições, não 3."
+    },
+    {
+      "t": "Scheduler",
+      "d": "queue → free slot",
+      "cap": "The waiting queue (E to I) feeds the scheduler: each iteration every sequence gains 1 token, and on emitting the end token (EOS) it <b>frees its slot</b> for the next in line.",
+      "pt": "A fila (E a I) alimenta o escalonador: a cada iteração cada sequência ganha 1 token e, ao emitir o fim (EOS), libera o slot para a próxima da fila."
+    },
+    {
+      "t": "Little's Law",
+      "d": "$L=\\lambda W$",
+      "cap": "With 20 req/s and 3 s of latency, there are on average <b>60 sequences</b> in flight on the server. Sizing starts there: KV cache is needed for all of them at once.",
+      "pt": "Com 20 req/s e 3 s de latência, há em média 60 sequências simultâneas. O dimensionamento parte daí: é preciso KV cache para todas ao mesmo tempo."
+    },
+    {
+      "t": "Paged KV",
+      "d": "blocks of 16 tokens",
+      "cap": "The bottleneck becomes KV cache memory. Reserving 4096 tokens per sequence wastes 75%; <b>PagedAttention</b> allocates 16-token blocks on demand, like an operating system's virtual memory.",
+      "pt": "O gargalo vira a memória do KV cache. Reservar 4096 tokens por sequência desperdiça 75%; o PagedAttention aloca blocos de 16 tokens sob demanda."
+    }
+  ],
+  "chart": {
+    "name": "Utilization × batch size",
+    "note": "Static-batch utilization when lengths are uniform between 1 and m (continuous approximation): U ≈ (B + 1)/(2B). The larger the batch, the closer to 50%; continuous stays at 100%. The page example (0.58) is one draw.",
+    "pt": "Utilização do lote estático com comprimentos uniformes entre 1 e m: U ≈ (B + 1)/(2B). Quanto maior o lote, mais perto de 50%; o contínuo mantém 100%."
+  },
+  "intuicao": "It is a restaurant that reseats the table as soon as a guest leaves, instead of waiting for the last diner of each round to finish dessert.",
+  "intuicao_pt": "É um restaurante que reocupa a mesa assim que o cliente sai, em vez de esperar o último comensal de cada rodada terminar a sobremesa."
+}

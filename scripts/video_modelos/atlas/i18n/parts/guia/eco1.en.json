@@ -1,0 +1,52 @@
+{
+  "name": "Econometrics I",
+  "full": "OLS with sandwich covariance (HC0–HC3)",
+  "diaTitle": "OLS, normal equations, sandwich covariance, leverage HC0–HC3, standard errors and omitted variable",
+  "summary": "OLS gets the slope right even with unequal variance, but the classical standard error misleads: in a 10-quarter PD satellite model, HC3 more than doubles it, from 0.097 to 0.220.",
+  "summary_pt": "O MQO acerta a inclinação mesmo com variância desigual, mas o EP clássico engana: numa PD satélite de 10 trimestres, o HC3 mais que dobra, de 0,097 para 0,220.",
+  "steps": [
+    {
+      "t": "Linear projection",
+      "d": "$y=X\\beta+u$",
+      "cap": "OLS fits the best linear line of PD on unemployment: ŷ = −1.95 + 0.493·x, with an R² of <b>0.76</b>. The residual stems grow with x: the error variance is not constant.",
+      "pt": "O MQO ajusta a melhor reta da PD sobre o desemprego: ŷ = −1,95 + 0,493·x, com R² de 0,76. Os resíduos crescem com x: a variância do erro não é constante."
+    },
+    {
+      "t": "Normal equations",
+      "d": "$\\hat\\beta=(X^\\top X)^{-1}X^\\top y$",
+      "cap": "Imposing X′û = 0 gives <b>β̂ = (X′X)⁻¹X′y</b>: summing the ten quarters into X′X and X′y yields (−1.953; 0.4931). Residuals are orthogonal to the columns of X and σ̂² = 3.168/8 = 0.396.",
+      "pt": "Impor X′û = 0 dá β̂ = (X′X)⁻¹X′y: com X′X e X′y somando os dez trimestres, sai (−1,953; 0,4931). Os resíduos ficam ortogonais às colunas de X e σ̂² = 3,168/8 = 0,396."
+    },
+    {
+      "t": "Sandwich",
+      "d": "$\\hat V=B\\hat M B$",
+      "cap": "Without homoskedasticity the right covariance is a <b>sandwich</b>: bread B = (X′X)⁻¹ on both sides and filling M̂ = Σ û²·xx′. The slope's standard error goes from 0.097 (classical) to 0.132 (HC0).",
+      "pt": "Sem homocedasticidade, a covariância correta é o sanduíche: pão B = (X′X)⁻¹ dos dois lados e recheio M̂ = Σ û²·xx′. O EP da inclinação vai de 0,097 (clássico) a 0,132 (HC0)."
+    },
+    {
+      "t": "Leverage and HC",
+      "d": "$\\omega_i$ por observação",
+      "cap": "Leverage hᵢᵢ measures how hard each quarter pulls the line; it sums to k = 2. Quarter 9 has h = 0.482 and its residual is understated: <b>HC2 and HC3 weight it by 1.93 and 3.73</b>.",
+      "pt": "A alavancagem hᵢᵢ mede quanto cada trimestre puxa a reta; soma k = 2. O trimestre 9 tem h = 0,482 e seu resíduo é subestimado: HC2 e HC3 o pesam por 1,93 e 3,73."
+    },
+    {
+      "t": "Standard errors",
+      "d": "$t=\\hat\\beta_1/\\mathrm{se}$",
+      "cap": "Standard errors rise from 0.097 (classical) to <b>0.220 (HC3)</b>, and the t statistic falls from 5.08 to 2.24. The HC3 95% interval, [−0.01; 1.00], almost includes zero.",
+      "pt": "Os erros-padrão sobem de 0,097 (clássico) para 0,220 (HC3), e o t cai de 5,08 para 2,24. O IC 95% do HC3, [−0,01; 1,00], quase inclui zero."
+    },
+    {
+      "t": "Omitted variable",
+      "d": "$\\tilde\\beta_1=\\hat\\beta_1+\\hat\\beta_2\\hat\\delta$",
+      "cap": "Omitting income x₂ inflates the slope: short 0.493 = long 0.266 + <b>bias 0.227</b>, because x₂ falls with unemployment (δ̂ = −0.427). Frisch–Waugh confirms 0.266 by partialling x₂ out of y and x₁.",
+      "pt": "Omitir a renda x₂ infla a inclinação: curta 0,493 = longa 0,266 + viés 0,227, pois x₂ cai com o desemprego (δ̂ = −0,427). Frisch–Waugh confirma 0,266 ao retirar x₂ de y e de x₁."
+    }
+  ],
+  "chart": {
+    "name": "Slope standard error",
+    "note": "Exact computation with the diagram's 10 quarters: the classical standard error (σ̂²B₂₂) and the four estimators HC0 to HC3. The point estimate does not change (0.493); the uncertainty does, and t falls from 5.08 to 2.24.",
+    "pt": "Cálculo exato com os 10 trimestres do diagrama: o EP clássico e HC0 a HC3. A estimativa (0,493) não muda; muda a incerteza, e o t cai de 5,08 para 2,24."
+  },
+  "intuicao": "High-leverage points with large residuals carry the uncertainty: the sandwich filling weighs each squared residual, while the classical standard error treats all as equal.",
+  "intuicao_pt": "Pontos de alta alavancagem e resíduos grandes carregam a incerteza: o sanduíche pesa cada resíduo ao quadrado; o EP clássico trata todos como iguais."
+}

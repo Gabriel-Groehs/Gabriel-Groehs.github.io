@@ -1,0 +1,52 @@
+{
+  "name": "Calculus III",
+  "full": "Lagrange and the efficient frontier: constrained minimum variance",
+  "diaTitle": "covariance, Lagrangian, minimum variance, frontier, shadow price of return and Euler contributions",
+  "summary": "Minimizing portfolio variance subject to full investment becomes a linear system by the Lagrange method. The multiplier is the shadow price, and the solution traces the efficient frontier.",
+  "summary_pt": "Minimizar a variância da carteira investindo todo o capital vira um sistema linear por Lagrange. O multiplicador é o preço-sombra, e a solução desenha a fronteira eficiente.",
+  "steps": [
+    {
+      "t": "Return and covariance",
+      "d": "$\\Sigma_{ij}=\\rho\\sigma_i\\sigma_j$",
+      "cap": "Three assets with returns of 8, 12 and 16% and volatilities of 12, 20 and 30%, common correlation 0.3. The covariance (in %²) is positive definite, with eigenvalues 119.8, 347.4 and 976.8: variance is <b>strictly convex</b>.",
+      "pt": "Três ativos com retornos de 8, 12 e 16% e volatilidades de 12, 20 e 30%, correlação comum de 0,3. A covariância (em %²) é definida positiva, com autovalores 119,8, 347,4 e 976,8: a variância é estritamente convexa."
+    },
+    {
+      "t": "Lagrangian",
+      "d": "min $\\sigma^2$ s.t. $\\mathbf 1^\\top w=1$",
+      "cap": "Minimize variance while investing all capital: the Lagrangian joins objective and constraint with a multiplier λ. Differentiating in w and imposing the constraint gives a <b>4-equation linear system</b> (the KKT matrix).",
+      "pt": "Minimizar a variância investindo todo o capital: o Lagrangiano junta objetivo e restrição com um multiplicador λ. Derivar em w e impor a restrição dá um sistema linear de 4 equações (matriz KKT)."
+    },
+    {
+      "t": "Minimum variance",
+      "d": "$w=\\Sigma^{-1}\\mathbf 1/A$",
+      "cap": "The solution is w = Σ⁻¹1 / (1ᵀΣ⁻¹1): 81.2% in A, 17.5% in B and 1.3% in C, with volatility 11.44% and return 8.81%. The multiplier is <b>λ = σ² = 130.91</b>, and marginal risk is equal across the three assets.",
+      "pt": "A solução é w = Σ⁻¹1 / (1ᵀΣ⁻¹1): 81,2% em A, 17,5% em B e 1,3% em C, com volatilidade de 11,44% e retorno de 8,81%. O multiplicador vale λ = σ² = 130,91, e o risco marginal é igual nos três ativos."
+    },
+    {
+      "t": "Efficient frontier",
+      "d": "$\\sigma^2(\\mu)$, hyperbola",
+      "cap": "Fixing a target return μ adds a second constraint and traces a <b>hyperbola</b> in the (σ, μ) plane, with its vertex at minimum variance. The upper branch is the efficient frontier; the lower earns less for the same risk.",
+      "pt": "Fixar um retorno-alvo μ acrescenta uma segunda restrição e traça uma hipérbole no plano (σ, μ), com vértice na mínima variância. O ramo de cima é a fronteira eficiente; o de baixo rende menos pelo mesmo risco."
+    },
+    {
+      "t": "Shadow price",
+      "d": "$\\partial\\sigma^2/\\partial\\mu=2\\lambda_2$",
+      "cap": "The multiplier on the return constraint is the shadow price: by the envelope theorem, raising the target by 1 percentage point costs <b>2λ₂</b> of variance. At 10% that is 25.04 (%²), and at 8.81% it is zero.",
+      "pt": "O multiplicador da restrição de retorno é o preço-sombra: pelo teorema do envelope, subir a meta em 1 ponto percentual custa 2λ₂ de variância. Em 10% são 25,04 (%²), e em 8,81% é zero."
+    },
+    {
+      "t": "Euler contributions",
+      "d": "$\\sigma=\\sum w_i\\,\\partial_{w_i}\\sigma$",
+      "cap": "Volatility is homogeneous of degree 1 in the weights, so σ = Σ wᵢ·∂σ/∂wᵢ. In the 10% portfolio, A holds 61.9% of capital and <b>51.3% of risk</b>; C holds 11.9% of capital and 18.0% of risk.",
+      "pt": "A volatilidade é homogênea de grau 1 nos pesos, então σ = Σ wᵢ·∂σ/∂wᵢ. Na carteira de 10%, A pesa 61,9% do capital e 51,3% do risco; C pesa 11,9% do capital e 18,0% do risco."
+    }
+  ],
+  "chart": {
+    "name": "3-asset frontier",
+    "note": "Merton frontier for the chapter's three assets (ρ = 0.3), with short selling. The vertex is minimum variance; the 10% portfolio sits just above it.",
+    "pt": "Fronteira de Merton para os três ativos do capítulo (ρ = 0,3), com vendas a descoberto. O vértice é a mínima variância; a carteira de 10% fica logo acima."
+  },
+  "intuicao": "In the optimal portfolio, each asset's marginal risk is equal; the multiplier says how much risk changes if the constraint (capital or target return) is relaxed.",
+  "intuicao_pt": "Na carteira ótima, o risco marginal de cada ativo é igual; o multiplicador diz quanto o risco muda se a restrição for relaxada."
+}

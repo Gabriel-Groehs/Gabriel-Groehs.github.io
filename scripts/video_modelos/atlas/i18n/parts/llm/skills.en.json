@@ -1,0 +1,52 @@
+{
+  "name": "Skills",
+  "full": "Progressive disclosure: procedural knowledge on demand",
+  "diaTitle": "registry of 50 skills, selection by description, three levels, context cost, executed scripts and contract",
+  "summary": "A skill packages how to do something: instructions, references and scripts. Only metadata stays in context; the rest opens on demand, so 50 skills cost 5,000 tokens instead of 250,000.",
+  "summary_pt": "Uma skill empacota como fazer algo. Só os metadados ficam no contexto; o resto abre sob demanda: 50 skills custam 5.000 tokens, não 250.000.",
+  "steps": [
+    {
+      "t": "Metadata",
+      "d": "name + description",
+      "cap": "Of the 50 installed skills, only the <b>name and description</b> (100 tokens each) stay in context, 5,000 in total. The agent knows a skill exists without paying for its content.",
+      "pt": "Das 50 skills, só nome e descrição (100 tokens cada) ficam no contexto: 5.000 no total. O agente sabe que a skill existe sem pagar pelo conteúdo."
+    },
+    {
+      "t": "Selection",
+      "d": "task matches description",
+      "cap": "Given “fill in this PDF”, the model compares the task with the descriptions and activates <b>pdf-forms</b>. That is why a description must say when to use the skill, not just what it is.",
+      "pt": "Dada a tarefa “preencher este PDF”, o modelo compara com as descrições e ativa pdf-forms. A descrição deve dizer quando usar a skill."
+    },
+    {
+      "t": "Three levels",
+      "d": "progressive disclosure",
+      "cap": "Metadata always; <b>SKILL.md</b> only when the task matches (3,000 tokens); references and scripts only if needed (4,000). Each level is paid only if used.",
+      "pt": "Metadados sempre; SKILL.md só quando a tarefa casa (3.000 tokens); referências e scripts só se preciso (4.000)."
+    },
+    {
+      "t": "Context cost",
+      "d": "$T_{ctx}=\\Sigma$ levels",
+      "cap": "Loading everything would cost 50 × 5,000 = 250,000 tokens. With progressive disclosure the context stays at <b>12,000</b> tokens, 4.8% of the full load.",
+      "pt": "Carregar tudo custaria 250.000 tokens. Com divulgação progressiva o contexto fica em 12.000, 4,8% da carga total."
+    },
+    {
+      "t": "Scripts",
+      "d": "deterministic becomes code",
+      "cap": "Deterministic operations, like listing fields and validating the form, become <b>executed scripts</b>: the model does not rewrite the code each time, it only reads the output. More reliable and cheaper.",
+      "pt": "Operações determinísticas viram scripts executados: o modelo não reescreve o código, só lê a saída. Mais confiável e mais barato."
+    },
+    {
+      "t": "Contract",
+      "d": "inputs, outputs, permissions",
+      "cap": "A <b>contract</b> with inputs, outputs, permissions and version makes the skill testable and governable. Third-party skills may carry malicious code: audit before installing.",
+      "pt": "Um contrato com entradas, saídas, permissões e versão torna a skill testável e governável. Audite skills de terceiros."
+    }
+  ],
+  "chart": {
+    "name": "Tokens in context",
+    "note": "Calculation from the formulas with the example's assumptions: 50 skills of 5,000 tokens if loaded, 100 of metadata, a 3,000-token SKILL.md and one 4,000-token reference. Real values vary by skill.",
+    "pt": "Cálculo das fórmulas com as premissas do exemplo: 50 skills de 5.000 tokens, 100 de metadados, SKILL.md de 3.000 e referência de 4.000."
+  },
+  "intuicao": "It is a shelf of manuals showing only the spines. You read the spine, open the manual if the task needs it, and consult the appendix only when necessary.",
+  "intuicao_pt": "É uma estante de manuais com só as lombadas à vista: lê a lombada, abre o manual se a tarefa pedir e só consulta o anexo se precisar."
+}

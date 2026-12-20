@@ -1,0 +1,46 @@
+{
+ "name": "Feature Store",
+ "full": "Versioned offline, low-latency online, point-in-time and PSI",
+ "diaTitle": "two faces, a time-aware join and a drift monitor",
+ "summary": "A feature store feeds training and inference from one transformation. Point-in-time joins stop the future leaking, and PSI warns when production drifts from training.",
+ "summary_pt": "O feature store alimenta treino e inferência pela mesma transformação; o join point-in-time evita vazar o futuro e o PSI avisa do drift.",
+ "steps": [
+  {
+   "t": "Two faces",
+   "d": "offline × online",
+   "cap": "The <b>offline store</b> is historical and versioned, for training; the <b>online store</b> is low-latency, for inference. One transformation feeds both. LLM Twin: Qdrant online, ZenML offline.",
+   "pt": "Offline: histórico versionado, para treino. Online: baixa latência, para inferência. Uma só transformação alimenta ambos (Qdrant online, ZenML offline)."
+  },
+  {
+   "t": "Versioned offline",
+   "d": "snapshots by hash",
+   "cap": "The offline store keeps immutable snapshots identified by a <b>content hash</b> and grows on every run. The fine-tuning instruction dataset is a reproducible, versioned ZenML artifact.",
+   "pt": "O offline guarda snapshots imutáveis, identificados pelo hash do conteúdo. O dataset de instruções é um artefato ZenML versionado e reproduzível."
+  },
+  {
+   "t": "Point-in-time",
+   "d": "$t\\le t^{\\text{label}}$",
+   "cap": "Each training example may only see features stamped <b>before its label</b>. Here the label is at t = 6: the t = 5 feature (0.58) is valid, while t = 8 would leak the future.",
+   "pt": "Cada exemplo só enxerga features anteriores ao rótulo. Com rótulo em t = 6, vale a de t = 5 (0,58); a de t = 8 vazaria o futuro."
+  },
+  {
+   "t": "Online store",
+   "d": "latest value per key",
+   "cap": "At inference the online store returns the <b>latest value</b> per key in a few milliseconds, without scanning history. For RAG, these are the chunks and embeddings in Qdrant.",
+   "pt": "Na inferência, o online devolve o último valor da chave em poucos milissegundos, sem varrer o histórico. No RAG, são chunks e embeddings no Qdrant."
+  },
+  {
+   "t": "Monitor PSI",
+   "d": "$\\sum(a-e)\\ln(a/e)$",
+   "cap": "<b>PSI</b> compares a feature's production distribution (a) with training (e), bin by bin. Here it is 0.148: the attention zone, between 0.10 and 0.25; above 0.25 is relevant drift.",
+   "pt": "O PSI compara a distribuição em produção (a) com a do treino (e), faixa a faixa. Aqui dá 0,148: zona de atenção (0,10 a 0,25); acima de 0,25, drift."
+  }
+ ],
+ "chart": {
+  "name": "PSI × shift",
+  "note": "PSI between two unit normals with the mean shifted by Δμ, in bins of 0.5 (the page's own computation). At Δμ ≈ 0.4 PSI is near 0.15; beyond ~0.5 it crosses the 0.25 drift threshold.",
+  "pt": "PSI entre duas normais unitárias com média deslocada em Δμ, faixas de 0,5. Em Δμ ≈ 0,4 o PSI fica perto de 0,15; passando de ~0,5 cruza 0,25."
+ },
+ "intuicao": "It is a dated notebook: to grade yesterday's exam you may only look at what was known yesterday, and to decide now the latest entry is enough.",
+ "intuicao_pt": "É a caderneta com data: corrigir a prova de ontem só com o que se sabia ontem; decidir agora, só com a última anotação."
+}

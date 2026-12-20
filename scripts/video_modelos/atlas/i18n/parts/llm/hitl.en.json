@@ -1,0 +1,52 @@
+{
+  "name": "Human-in-the-loop",
+  "full": "Approvals with interrupt and resume",
+  "diaTitle": "risk gate, checkpoint and resume",
+  "summary": "Payments, external emails and deletions should not leave an agent alone. The runtime scores risk, pauses the run at a checkpoint, asks a human to approve and resumes exactly where it stopped.",
+  "summary_pt": "Pagamentos, e-mails externos e deleções não saem sozinhos. O runtime mede o risco, pausa num checkpoint, pede aprovação humana e retoma de onde parou.",
+  "steps": [
+    {
+      "t": "Proposed action",
+      "d": "tool + args + why",
+      "cap": "The agent proposes <b>send_email</b> to an external customer, with an attachment and a rationale. Before running, the runtime treats it as a candidate: external actions, payments and deletions go through a gate.",
+      "pt": "O agente propõe send_email para um cliente externo, com anexo e justificativa. Antes de executar, o runtime trata a proposta como candidata: ações externas passam por um gate."
+    },
+    {
+      "t": "Risk gate",
+      "d": "$\\text{risk}(a)\\ge0{,}7$",
+      "cap": "Each action gets a risk score from reversibility and impact. Reads and drafts stay below the threshold; external email (0.82), payment and deletion exceed 0.7 and go to <b>human review</b>.",
+      "pt": "Cada ação recebe um escore de risco por reversibilidade e impacto. Leituras e rascunhos ficam abaixo do limiar; e-mail externo (0,82), pagamento e deleção passam de 0,7 e vão à revisão."
+    },
+    {
+      "t": "Expected loss",
+      "d": "$P\\cdot\\text{impact}>c_h$",
+      "cap": "The decision rule compares expected loss with the cost of interrupting someone. With a 5% error chance and R$ 20,000 impact, expected loss (<b>R$ 1,000</b>) beats the R$ 50 of five minutes of review.",
+      "pt": "A regra compara a perda esperada com o custo de interromper alguém. Com 5% de erro e impacto de R$ 20 mil, a perda esperada (R$ 1.000) supera os R$ 50 de cinco minutos de revisão."
+    },
+    {
+      "t": "interrupt()",
+      "d": "serialized state",
+      "cap": "The run pauses at the execute_action node and the whole state is <b>serialized</b> into a checkpointer (thread t-91, step 7, 14 messages, pending action). The process may even restart: nothing is lost while the human decides.",
+      "pt": "O run pausa no nó execute_action e todo o estado é serializado num checkpointer (thread t-91, passo 7, 14 mensagens). O processo pode até reiniciar: nada se perde."
+    },
+    {
+      "t": "Human review",
+      "d": "approve, edit, reject",
+      "cap": "The reviewer sees the action, arguments, rationale and risk, and can approve, <b>edit</b> the arguments or reject. Approvals without context become an “auto-click”: the panel must explain why.",
+      "pt": "O revisor vê a ação, os argumentos, a justificativa e o risco, e pode aprovar, editar ou rejeitar. Aprovações sem contexto viram “clique automático”: o painel precisa explicar o porquê."
+    },
+    {
+      "t": "Resume",
+      "d": "Command(resume=d)",
+      "cap": "The decision returns as <b>Command(resume=d)</b> and the graph continues exactly from the checkpoint. Approve runs the action, edit runs the corrected version, and reject gives the agent the observation “Action rejected by reviewer”.",
+      "pt": "A decisão volta como Command(resume=d) e o grafo continua do checkpoint. Aprovar executa, editar executa a versão corrigida e rejeitar devolve ao agente a observação “Ação rejeitada”."
+    }
+  ],
+  "chart": {
+    "name": "Review × risk threshold",
+    "note": "Illustrative logistic curves from the page: a low threshold sends almost everything to review and causes fatigue; a high one lets incidents through. The balance (≈ 0.55) depends on each error's cost.",
+    "pt": "Curvas logísticas ilustrativas da página: limiar baixo manda quase tudo à revisão e gera fadiga; limiar alto deixa passar incidentes. O equilíbrio (≈ 0,55) depende do custo do erro."
+  },
+  "intuicao": "It is the “two clicks” for dangerous actions: the agent prepares everything, a human checks, and work continues from where it stopped, with nothing redone.",
+  "intuicao_pt": "É o “dois cliques” das ações perigosas: o agente prepara tudo, um humano confere e o trabalho continua de onde parou, sem refazer nada."
+}

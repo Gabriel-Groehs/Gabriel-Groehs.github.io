@@ -1,0 +1,52 @@
+{
+  "name": "Calculus V",
+  "full": "Rating migration: generator Q and the matrix exponential",
+  "diaTitle": "generator Q, eigenvalues, matrix exponential, PD curve, semigroup and lifetime PD",
+  "summary": "Rating migration in continuous time is a linear ODE: P′ = PQ. Its solution e^(Qt) turns an annual generator into a PD for any horizon: rating B reaches a 15.1% PD in five years.",
+  "summary_pt": "A migração de rating em tempo contínuo é uma EDO linear: P′ = PQ. Sua solução e^(Qt) vira PD para qualquer horizonte: o rating B chega a 15,1% em cinco anos.",
+  "steps": [
+    {
+      "t": "Generator Q",
+      "d": "$Q$: intensidades a.a.",
+      "cap": "A continuous-time migration matrix is a <b>generator Q</b>: off the diagonal, the intensities of moving between ratings; on the diagonal, minus the row sum. D is absorbing. From A, the exit rate is 8% a year.",
+      "pt": "Uma matriz de migração em tempo contínuo é um gerador Q: fora da diagonal, intensidades de passar de um rating a outro; na diagonal, menos a soma da linha. D é absorvente."
+    },
+    {
+      "t": "Stability",
+      "d": "$\\lambda_i(Q)\\le0$",
+      "cap": "The transient block's eigenvalues are −0.031, −0.144 and −0.305, all negative, plus the zero of default. Each mode decays as e^(λt): mass leaves A, B, C and ends in D; the slowest has a <b>22-year half-life</b>.",
+      "pt": "Os autovalores do bloco transiente são −0,031, −0,144 e −0,305, todos negativos, mais o zero do default. Cada modo decai como e^(λt); o mais lento tem meia-vida de 22 anos."
+    },
+    {
+      "t": "Matrix exponential",
+      "d": "$P(t)=e^{Qt}$",
+      "cap": "Kolmogorov's forward equation P′ = PQ, P(0) = I, has solution <b>P(t) = e^(Qt)</b> = Σ (Qt)ᵏ/k!. By scaling and squaring, P(1) keeps A in A with 92.5% and sends A to default with 0.32%.",
+      "pt": "A equação de Kolmogorov P′ = PQ, P(0) = I, tem solução P(t) = e^(Qt) = Σ (Qt)ᵏ/k!. Por escala e quadratura, P(1) mantém A em A com 92,5% e leva A a default com 0,32%."
+    },
+    {
+      "t": "PD curve",
+      "d": "$PD_i(t)=[e^{Qt}]_{iD}$",
+      "cap": "Column D of P(t) is the cumulative PD: at 5 years, 3.9% for A, <b>15.1% for B</b> and 42.5% for C; at 10 years, 11.9%, 30.5% and 59.4%. A reaches D by indirect paths, such as A→B→C→D.",
+      "pt": "A coluna D de P(t) é a PD acumulada: em 5 anos, 3,9% para A, 15,1% para B e 42,5% para C; em 10 anos, 11,9%, 30,5% e 59,4%. A chega a D por caminhos indiretos."
+    },
+    {
+      "t": "Semigroup",
+      "d": "$P(s+t)=P(s)\\,P(t)$",
+      "cap": "Since e^(Q(s+t)) = e^(Qs)·e^(Qt), the 2-year matrix is the 1-year one squared: <b>P_AD(2) = Σₖ P_Ak(1)·P_kD(1) = 0.0088</b>. The same Q serves any horizon, even fractions of a year.",
+      "pt": "Como e^(Q(s+t)) = e^(Qs)·e^(Qt), a matriz de 2 anos é a de 1 ano ao quadrado: P_AD(2) = Σₖ P_Ak(1)·P_kD(1) = 0,0088. A mesma Q serve para qualquer horizonte."
+    },
+    {
+      "t": "Lifetime PD",
+      "d": "$F(t)-F(t-1)$ por ano",
+      "cap": "Under IFRS 9, a stage-2 B contract is provisioned for its whole life. Yearly marginal PD comes from P(t): 2.4% in year 1, a <b>peak of 3.3% in year 5</b>; the 5-year cumulative PD is 15.1%.",
+      "pt": "No IFRS 9, um contrato B em estágio 2 provisiona pela vida toda. A PD marginal sai de P(t): 2,4% no 1º ano, pico de 3,3% no 5º; a acumulada em 5 anos é 15,1%."
+    }
+  ],
+  "chart": {
+    "name": "Cumulative PD by rating",
+    "note": "Column D of e^(Qt) for the diagram's generator, from 0 to 10 years. A's PD accelerates over time; C's saturates because the remaining mass is already small.",
+    "pt": "Coluna D de e^(Qt) para o gerador do diagrama, de 0 a 10 anos. A PD do rating A acelera; a do C satura, porque a massa restante já é pequena."
+  },
+  "intuicao": "An exit rate per year becomes, through the matrix exponential, the probability of sitting in each rating after t years, including indirect paths such as A→B→C→D.",
+  "intuicao_pt": "Uma taxa de saída por ano vira a probabilidade de estar em cada rating depois de t anos, inclusive caminhos indiretos como A→B→C→D."
+}

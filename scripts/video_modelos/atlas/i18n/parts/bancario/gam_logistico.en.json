@@ -1,0 +1,34 @@
+{
+  "name": "Logistic GAM",
+  "full": "Smooth effects by penalized splines in the 12-month PD",
+  "diaTitle": "J-shaped curve, B-spline basis, penalty and effective degrees of freedom, uncertainty band, partial effects and calibration",
+  "summary": "A smooth curve per variable captures what the logit's line misses: above 80% utilization the observed PD is 7.80%, logit says 6.99% and the GAM 7.82%.",
+  "summary_pt": "Curva suave por variável capta o que a reta perde: acima de 80% de utilização, PD observada de 7,80%, logit 6,99% e GAM 7,82%.",
+  "steps": [
+    {"t": "J-shaped curve", "d": "$\\mathrm{logit}(p)=\\beta_0+\\beta_1u$",
+     "cap": "PD grows slowly up to 60% utilization and then shoots up: from 2.30% in the 0–5% bin to 11.50% in the 95–100% bin. The linear logit misses the J, with deviance <b>51.3</b> on 18 d.f.",
+     "pt": "A PD cresce devagar até 60% de utilização e dispara depois: de 2,30% na faixa de 0–5% a 11,50% na de 95–100%. O logit linear não acompanha o J: deviance 51,3."},
+    {"t": "B-spline basis", "d": "$f(u)=\\sum_k\\gamma_kB_k(u)$",
+     "cap": "The GAM replaces the line by a curve built from 8 cubic B-spline functions, with knots at 0.2, 0.4, 0.6 and 0.8. Each γ controls only one stretch; the logit is the weighted sum.",
+     "pt": "O GAM troca a reta por uma curva de 8 funções B-spline cúbicas, com nós em 0,2, 0,4, 0,6 e 0,8. Cada γ controla só um trecho; o logit é a soma ponderada."},
+    {"t": "Penalty λ", "d": "$-\\ell+\\lambda\\lVert D^2\\gamma\\rVert^2$",
+     "cap": "The second-difference penalty tames wiggles: with λ = 0.001 the curve uses 8.0 effective d.f. and chases noise; with a huge λ it becomes the line (edf 2). AIC picks λ = 10, edf 4.50.",
+     "pt": "A penalidade segura a ondulação: com λ = 0,001 a curva usa 8,0 graus efetivos e segue o ruído; com λ enorme vira reta. O AIC escolhe λ = 10 (edf 4,50)."},
+    {"t": "Uncertainty band", "d": "$\\mathrm{Var}\\,f=b^{\\top}Vb$",
+     "cap": "The matrix V = (BᵀWB + λP)⁻¹ gives each curve point's standard error: 0.071 in the middle and 0.238 at 0%, where data are thin. At 80% the PD is <b>4.59%</b>, band 4.06% to 5.20%.",
+     "pt": "A matriz V = (BᵀWB + λP)⁻¹ dá o erro-padrão da curva: 0,071 no meio e 0,238 em 0%, onde há poucos dados. A 80% a PD é 4,59%, com banda de 4,06% a 5,20%."},
+    {"t": "Partial effects", "d": "$\\eta=\\beta_0+\\sum_jf_j(x_j)$",
+     "cap": "With three variables the logit adds one curve each: utilization (+0.807), income (+0.264) and days past due (+0.633). The client has η = −2.696 and a <b>6.3%</b> PD.",
+     "pt": "Com três variáveis, o logit soma uma curva por variável: utilização (+0,807), renda (+0,264) e dias de atraso (+0,633). O cliente tem η = −2,696 e PD de 6,3%."},
+    {"t": "Calibration and ECL", "d": "$ECL=\\Delta PD\\cdot LGD\\cdot EAD$",
+     "cap": "Above 80% utilization the observed rate is 7.80%: logit gives 6.99%, GAM 7.82%. With EAD of R$ 120 million and 45% LGD, the logit under-provisions <b>R$ 0.44 million</b> of ECL.",
+     "pt": "Acima de 80% de utilização, a taxa observada é 7,80%: logit 6,99%, GAM 7,82%. Com EAD de R$ 120 mi e LGD de 45%, o logit subprovisiona R$ 0,44 mi."}
+  ],
+  "chart": {
+    "name": "Utilization effect",
+    "note": "PD fitted by utilization with λ = 0.001, λ = 10 and λ → ∞ (linear logit), over the example's 20 bins (dots). Synthetic book: expected counts plus deterministic noise.",
+    "pt": "PD ajustada por utilização com λ = 0,001, λ = 10 e λ → ∞ (logit linear), sobre as 20 faixas do exemplo. Carteira sintética."
+  },
+  "intuicao": "Instead of imposing a line, let each variable draw its own curve, with a penalty that blocks invented wiggles. The partial effect is the chart.",
+  "intuicao_pt": "Em vez de impor uma reta, deixe cada variável desenhar sua curva, com uma penalidade contra ondulações inventadas."
+}

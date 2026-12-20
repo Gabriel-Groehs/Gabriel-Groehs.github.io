@@ -1,0 +1,52 @@
+{
+  "name": "DPO",
+  "full": "Direct Preference Optimization: alignment without a reward model or PPO",
+  "diaTitle": "RLHF × DPO, reparametrization, log-ratios, loss, effect of β and metrics",
+  "summary": "The RLHF optimal policy under a KL constraint has a closed form, so preferences can be trained with a plain classification loss: no separate reward model and no PPO.",
+  "summary_pt": "A política ótima do RLHF com restrição KL tem forma fechada, então preferências treinam com uma perda de classificação simples: sem reward model e sem PPO.",
+  "steps": [
+    {
+      "t": "RLHF × DPO",
+      "d": "3 stages → 1",
+      "cap": "Classic RLHF trains a reward model and then optimizes the policy with PPO, keeping it near the reference through a KL penalty. <b>DPO</b> solves the same problem with a single loss and 2 models.",
+      "pt": "O RLHF clássico treina um reward model e depois otimiza a política com PPO, mantendo-a perto da referência por uma penalidade KL. O DPO resolve o mesmo problema com uma só perda e 2 modelos."
+    },
+    {
+      "t": "Reparametrization",
+      "d": "$r=\\beta\\log\\tfrac{\\pi}{\\pi_{\\text{ref}}}$",
+      "cap": "The RLHF optimal policy under KL has a <b>closed form</b>, and inverting it gives the reward as a function of the policy. Z(x) cancels in the chosen–rejected gap: the policy becomes the reward model.",
+      "pt": "A política ótima do RLHF com KL tem forma fechada, e invertê-la dá a recompensa em função da política. O termo Z(x) cancela na diferença entre chosen e rejected: a política vira o reward model."
+    },
+    {
+      "t": "Log-ratios",
+      "d": "$\\rho=\\log\\pi_\\theta/\\pi_{\\text{ref}}$",
+      "cap": "For each pair we measure how far the policy has moved from the reference on each answer. Here the chosen rises from −42.0 to −39.5 (ρ = +2.5) and the rejected falls from −38.0 to −41.0 (ρ = −3.0).",
+      "pt": "Para cada par, mede-se quanto a política já se afastou da referência em cada resposta. Aqui a chosen sobe de −42,0 para −39,5 (ρ = +2,5) e a rejected cai de −38,0 para −41,0 (ρ = −3,0)."
+    },
+    {
+      "t": "DPO loss",
+      "d": "$-\\ln\\sigma(\\beta\\Delta\\rho)$",
+      "cap": "The <b>loss</b> is binary classification: −ln σ(β·Δρ). With β = 0.1 the margin is 0.55 and the loss falls from ln 2 = 0.69 (policy equal to reference) to 0.46; the gradient weighs σ(−m) = 0.37.",
+      "pt": "A perda é uma classificação binária: −ln σ(β·Δρ). Com β = 0,1 a margem é 0,55 e a perda cai de ln 2 = 0,69 (política igual à referência) para 0,46; o gradiente pesa σ(−m) = 0,37."
+    },
+    {
+      "t": "The role of β",
+      "d": "low × high $\\beta$",
+      "cap": "<b>β</b> sets how far the policy may drift from the reference. High β saturates the loss early and keeps the model conservative; low β allows aggressive changes, at the risk of losing fluency.",
+      "pt": "O β controla o quanto a política pode se afastar da referência. β alto satura a perda cedo e mantém o modelo conservador; β baixo permite mudanças agressivas, com risco de perder fluência."
+    },
+    {
+      "t": "Metrics",
+      "d": "rewards, margins, acc.",
+      "cap": "Track <i>rewards/chosen</i> (+0.25), <i>rewards/rejected</i> (−0.30), <i>margins</i> (0.55) and <i>accuracies</i> (share of pairs with positive margin: 6 of 8). Accuracy near 100% early signals overfitting.",
+      "pt": "Acompanhe rewards/chosen (+0,25), rewards/rejected (−0,30), margins (0,55) e accuracies (fração de pares com margem positiva: 6 de 8). Accuracy perto de 100% cedo indica overfitting."
+    }
+  ],
+  "chart": {
+    "name": "Loss × margin and β",
+    "note": "−ln σ(β·Δρ) for Δρ from −10 to 10 nats. A higher β saturates the loss sooner; in the example (Δρ = 5.5), β = 0.05, 0.1 and 0.5 give 0.57, 0.46 and 0.06.",
+    "pt": "−ln σ(β·Δρ) para Δρ de −10 a 10 nats. β maior satura a perda mais cedo; no exemplo (Δρ = 5,5), β = 0,05, 0,1 e 0,5 dão 0,57, 0,46 e 0,06."
+  },
+  "intuicao": "Instead of building a judge and then training the student against it, the student learns straight from the pairs: raise the good answer, lower the bad one, and a leash (β) stops it drifting too far.",
+  "intuicao_pt": "Em vez de montar um juiz e treinar o aluno contra ele, o aluno aprende direto dos pares: sobe a boa, desce a ruim, e uma coleira (β) evita que se afaste demais."
+}

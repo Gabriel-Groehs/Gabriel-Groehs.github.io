@@ -1,0 +1,34 @@
+{
+  "name": "Monte Carlo",
+  "full": "Credit loss tail: Monte Carlo, importance sampling and bootstrap",
+  "diaTitle": "one-factor loss, plain Monte Carlo, importance sampling, variance, error × N and bootstrap",
+  "summary": "Estimating the chance that portfolio loss exceeds 10% (1.2%) takes 32 thousand plain Monte Carlo draws. With importance sampling a thousand suffice: variance falls 31 times. Bootstrap gives the interval.",
+  "summary_pt": "Estimar a chance de a perda passar de 10% (1,2%) exige 32 mil sorteios no Monte Carlo simples. Com importância bastam mil: a variância cai 31 vezes. O bootstrap dá o intervalo.",
+  "steps": [
+    {"t": "Target and model", "d": "$p=P(L>10\\%)$",
+     "cap": "In the one-factor (Vasicek) portfolio, with PD 2% and correlation 0.15, loss exceeds 10% when the systematic factor Z falls below <b>z* = −2.252</b>. The probability p = 1.216% is a rare event.",
+     "pt": "Na carteira de um fator (Vasicek), com PD 2% e correlação 0,15, a perda passa de 10% quando o fator Z cai abaixo de z* = −2,252. A probabilidade p = 1,216% é um evento raro."},
+    {"t": "Plain Monte Carlo", "d": "$\\hat p=\\tfrac1N\\sum \\mathbb 1\\{Z_i<z^*\\}$",
+     "cap": "Draw N = 10,000 values of Z and count those below z*: only about 122 hits. The standard error is √(p(1−p)/N) = <b>0.110 p.p.</b>, or 9.0% of p itself.",
+     "pt": "Sorteie N = 10.000 valores de Z e conte os abaixo de z*: só cerca de 122 acertos. O erro-padrão é √(p(1−p)/N) = 0,110 p.p., ou 9,0% do próprio p."},
+    {"t": "Importance", "d": "$Z\\sim N(z^*,1)$ and weight $w$",
+     "cap": "Draw Z from N(z*; 1), where the event is common (50% hits), and correct each hit with the <b>weight w = φ(z)/φ(z−μ)</b>. At z* the weight is 0.079 and the estimator stays unbiased.",
+     "pt": "Sorteie Z de N(z*; 1), onde o evento é comum (50% de acertos), e corrija cada acerto pelo peso w = φ(z)/φ(z−μ). Em z* o peso é 0,079 e o estimador segue não viesado."},
+    {"t": "Variance compared", "d": "antithetic × importance",
+     "cap": "Antithetic draws (Z and −Z) barely help in the tail: the events are disjoint and the gain is 1.01 times. Importance cuts variance <b>31.3 times</b>: from 1.20×10⁻² to 3.84×10⁻⁴ per draw.",
+     "pt": "A antitética (Z e −Z) quase não ajuda na cauda: ganho de 1,01 vez. A importância reduz a variância 31,3 vezes: de 1,20×10⁻² para 3,84×10⁻⁴ por sorteio."},
+    {"t": "Error × N", "d": "$\\mathrm{SE}\\propto 1/\\sqrt N$",
+     "cap": "Error falls as 1/√N in both, at different levels. For 5% relative error in p, plain needs <b>32,496 draws</b> and importance 1,038: 31 times fewer.",
+     "pt": "O erro cai com 1/√N nos dois, em níveis diferentes. Para 5% de erro relativo em p, o simples pede 32.496 sorteios e a importância, 1.038: 31 vezes menos."},
+    {"t": "Bootstrap", "d": "$d^*\\sim\\text{Bin}(250;0.02)$",
+     "cap": "With 5 defaults in 250 loans, resampling with replacement gives d* ~ Bin(250; 0.02). The 95% percentile interval is <b>[0.40%; 4.00%]</b>, against Wald [0.26%; 3.74%] and exact [0.65%; 4.61%].",
+     "pt": "Com 5 defaults em 250 contratos, reamostrar dá d* ~ Bin(250; 0,02). O intervalo percentil de 95% é [0,40%; 4,00%], contra Wald [0,26%; 3,74%] e exato [0,65%; 4,61%]."}
+  ],
+  "chart": {
+    "name": "Standard error × sample size",
+    "note": "Standard error of p̂ for plain Monte Carlo and importance sampling, from 100 to 1 million draws (exact variances by quadrature). The importance line stays 5.6 times lower.",
+    "pt": "Erro-padrão de p̂ no Monte Carlo simples e na importância, de 100 a 1 milhão de sorteios (variâncias exatas). A linha de importância fica 5,6 vezes abaixo."
+  },
+  "intuicao": "For rare events, sample where the event happens and correct with weights: the same error with 31 times fewer simulations.",
+  "intuicao_pt": "Em eventos raros, sorteie onde o evento acontece e corrija com pesos: o mesmo erro com 31 vezes menos simulações."
+}

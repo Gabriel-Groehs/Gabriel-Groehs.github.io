@@ -1,0 +1,52 @@
+{
+  "name": "SFT training",
+  "full": "Loss, effective batch, lr schedule, packing and memory in supervised fine-tuning",
+  "diaTitle": "loss, effective batch, validation, lr schedule, packing and memory",
+  "summary": "SFT minimizes next-token cross-entropy on the dataset's answers. Effective batch, warmup with cosine decay, packing and validation decide whether training converges or memorizes.",
+  "summary_pt": "O SFT minimiza a entropia cruzada da próxima palavra nas respostas. Batch efetivo, warmup com cosseno, packing e validação decidem se converge ou decora.",
+  "steps": [
+    {
+      "t": "Next-token loss",
+      "d": "$-\\tfrac1T\\sum\\log p$",
+      "cap": "SFT uses the same <b>cross-entropy</b> as pretraining: the mean of −ln p of the correct token. The prompt is masked, and the example's 5 probabilities give L = 0.53 and perplexity 1.70.",
+      "pt": "O SFT usa a mesma entropia cruzada do pré-treino: a média de −ln p do token correto. O prompt é mascarado, e as 5 probabilidades do exemplo dão L = 0,53 e perplexidade 1,70."
+    },
+    {
+      "t": "Effective batch",
+      "d": "$b\\times g\\times n$",
+      "cap": "The GPU runs b = 4 sequences at a time and accumulates gradients over g = 8 micro-batches before each AdamW step. The <b>effective batch</b> is 32, and 16,000 examples over 2 epochs give 1,000 steps.",
+      "pt": "A GPU processa b = 4 sequências por vez e acumula gradientes por g = 8 micro-batches antes de cada passo do AdamW. O batch efetivo é 32, e 16 000 exemplos em 2 épocas dão 1 000 passos."
+    },
+    {
+      "t": "Lr schedule",
+      "d": "warmup + cosine",
+      "cap": "The rate rises linearly to 2e-4 in 50 steps (<b>warmup</b>, 5%) and then decays along a cosine to 1e-6. Without warmup, Adam's still-noisy statistics make the first steps too large.",
+      "pt": "A taxa sobe linearmente até 2e-4 em 50 passos (warmup, 5%) e depois decai em cosseno até 1e-6. Sem o warmup, o Adam, com estatísticas ainda ruins, dá passos grandes demais no começo."
+    },
+    {
+      "t": "Packing",
+      "d": "concatenates examples",
+      "cap": "<b>Packing</b> joins short examples up to 2,048 tokens instead of padding each one. Three examples of 700, 900 and 400 tokens fit one sequence: 98% utilization versus 33%.",
+      "pt": "O packing junta exemplos curtos até 2 048 tokens, em vez de preencher cada um com padding. Três exemplos de 700, 900 e 400 tokens ocupam uma sequência, com 98% de uso contra 33%."
+    },
+    {
+      "t": "Fitting in memory",
+      "d": "16 bytes per parameter",
+      "cap": "Training 8 B parameters with mixed-precision AdamW costs 16 bytes each (weights, gradients, states): 128.5 GB. With <b>LoRA</b> on a bf16 base it is 16.7 GB; bf16, checkpointing and 8-bit Adam help with the rest.",
+      "pt": "Treinar 8 B de parâmetros com AdamW misto custa 16 bytes cada (pesos, gradientes e estados): 128,5 GB. Com LoRA e base em bf16 são 16,7 GB; bf16, checkpointing e Adam 8 bits ajudam o resto."
+    },
+    {
+      "t": "Stop on validation",
+      "d": "$\\mathcal{L}_{\\text{val}}$ rises",
+      "cap": "Watch the <b>validation loss</b>: when it rises while the training loss falls, it is overfitting. With evaluation every 100 steps, the example's best checkpoint is step 800, not the last one.",
+      "pt": "Monitore a loss de validação: quando ela sobe enquanto a de treino cai, é overfitting. Com avaliação a cada 100 passos, o melhor checkpoint do exemplo é o do passo 800, e não o último."
+    }
+  ],
+  "chart": {
+    "name": "Lr schedule",
+    "note": "η(t) from the formulas: linear warmup to 2e-4 in 50 steps and cosine down to 1e-6 at step 1,000. The rate halves near step 525 and from there on it is fine-tuning.",
+    "pt": "η(t) das fórmulas: warmup linear até 2e-4 em 50 passos e cosseno até 1e-6 no passo 1 000. A taxa cai pela metade perto do passo 525 e vira ajuste fino."
+  },
+  "intuicao": "It is training by copying the answer key: the model reads the start and is graded on every word of the answer. Validation says when it stopped learning and began memorizing.",
+  "intuicao_pt": "É treinar copiando o gabarito: o modelo lê o início e é cobrado por cada palavra da resposta. A validação diz quando parou de aprender e começou a decorar."
+}

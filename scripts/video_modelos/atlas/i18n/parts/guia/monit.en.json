@@ -1,0 +1,34 @@
+{
+  "name": "Model Monitoring",
+  "full": "CUSUM, EWMA and PSI for monitoring a retail PD model",
+  "diaTitle": "Shewhart, CUSUM and EWMA charts, run length, PSI and calibration by grade",
+  "summary": "Default rate rises 1σ in month 25 and Shewhart misses it. CUSUM alarms in month 29, EWMA in 30; a PSI of 0.153 flags the score shift and the binomial test flags grade E.",
+  "summary_pt": "A taxa de default sobe 1σ no mês 25 e o Shewhart não vê. O CUSUM alarma no mês 29, o EWMA no 30; o PSI de 0,153 acusa o escore e a binomial, o grau E.",
+  "steps": [
+    {"t": "Shewhart", "d": "$\\mu_0\\pm3\\sigma$",
+     "cap": "The monthly default rate rises 1σ in month 25, from 2.0% to about 2.3%, yet stays under the 3σ limit (2.90%). Shewhart has ARL₀ = 370 but <b>only sees big jumps</b>: its ARL at 1σ is 43.9.",
+     "pt": "A taxa de default mensal sobe 1σ no mês 25, de 2,0% para cerca de 2,3%, mas fica abaixo do limite de 3σ (2,90%). A carta de Shewhart tem ARL₀ de 370, porém só vê saltos grandes: o ARL com 1σ é 43,9."},
+    {"t": "CUSUM", "d": "$C_t=\\max(0,\\,C_{t-1}+z_t-k)$",
+     "cap": "CUSUM accumulates standardized deviations above the slack k = 0.5 and resets when evidence fades. It <b>crosses h = 4 in month 29</b>, four months after the shift, with no false alarm before.",
+     "pt": "O CUSUM acumula os desvios padronizados acima da folga k = 0,5 e zera quando a evidência some. Ele cruza o limite h = 4 no mês 29, quatro meses depois da mudança, sem alarme falso antes."},
+    {"t": "EWMA", "d": "$z_t=\\lambda x_t+(1-\\lambda)z_{t-1}$",
+     "cap": "EWMA smooths the series with geometric memory (λ = 0.2) and limits that widen to ±0.30 p.p. It <b>alarms in month 30</b>, one month after CUSUM, and handles moderate jumps well.",
+     "pt": "O EWMA suaviza a série com memória geométrica (λ = 0,2) e usa limites que se alargam até ±0,30 p.p. Ele alarma no mês 30, um mês depois do CUSUM, e reage melhor a saltos moderados."},
+    {"t": "ARL", "d": "$\\mathrm{ARL}(\\delta)$ by Siegmund",
+     "cap": "Average run length counts the months until an alarm. For a 1σ shift, <b>CUSUM needs 8.3 periods</b> and Shewhart 43.9, with similar in-control ARL₀ (338 against 370).",
+     "pt": "O comprimento médio de sequência mede quantos meses até o alarme. Para um deslocamento de 1σ, o CUSUM leva 8,3 períodos e o Shewhart 43,9, com ARL₀ parecido (338 contra 370)."},
+    {"t": "PSI", "d": "$\\sum(a_j-e_j)\\ln\\tfrac{a_j}{e_j}$",
+     "cap": "In parallel, PSI compares today's score distribution with development, by decile. A 0.4 standard-deviation shift gives <b>PSI = 0.153</b>, the attention band, concentrated in F10 (18.9% against 10%).",
+     "pt": "Em paralelo, o PSI compara a distribuição atual do escore com a do desenvolvimento por decil. Um deslocamento de 0,4 desvio-padrão dá PSI = 0,153, faixa de atenção, concentrado no decil F10 (18,9% contra 10%)."},
+    {"t": "Calibration by grade", "d": "$P(\\mathrm{Bin}(N,PD)\\ge D)$",
+     "cap": "Stability is not accuracy: per rating grade, the binomial test compares observed and expected defaults. Grade E has 72 against 50 expected (<b>p = 0.1%</b>), PD understated; grade D is amber.",
+     "pt": "Estabilidade não é acerto: por grau de rating, o teste binomial compara defaults observados e esperados. O grau E tem 72 defaults contra 50 esperados (p = 0,1%), PD subestimada, e o grau D fica em âmbar."}
+  ],
+  "chart": {
+    "name": "ARL: Shewhart vs CUSUM",
+    "note": "Average run length (log scale) by Siegmund's approximation for one-sided CUSUM (h = 4, k = 0.5) and exact for Shewhart 3σ. At 1σ, CUSUM detects in 8.3 periods, Shewhart in 43.9.",
+    "pt": "ARL (escala log) pela aproximação de Siegmund para o CUSUM unilateral (h = 4, k = 0,5) e exato para o Shewhart 3σ. Com 1σ, o CUSUM detecta em 8,3 períodos e o Shewhart em 43,9."
+  },
+  "intuicao": "Shewhart looks at one month at a time and ignores a small persistent drift; CUSUM sums those deviations until they become a signal.",
+  "intuicao_pt": "O Shewhart olha um mês por vez e ignora o pequeno desvio persistente; o CUSUM soma esses desvios até virarem sinal."
+}

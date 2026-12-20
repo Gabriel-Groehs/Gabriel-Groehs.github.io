@@ -1,0 +1,52 @@
+{
+ "name": "Quantization",
+ "full": "Weights in fewer bits: affine, per-group scale, GPTQ and AWQ",
+ "diaTitle": "memory, affine quantization, error, per-group scale, GPTQ and formats",
+ "summary": "Quantizing stores each weight in fewer bits: an 8B model drops from 16 GB to 4.5 GB, and decode, which is memory-bound, gets up to 3.6× faster at a controlled quality loss.",
+ "summary_pt": "Guardar cada peso com menos bits: um modelo de 8 B cai de 16 GB para 4,5 GB e o decode, limitado por banda, fica até 3,6× mais rápido.",
+ "steps": [
+  {
+   "t": "Memory and bandwidth",
+   "d": "$M=Pb/8$",
+   "cap": "An 8-billion-parameter model takes <b>16 GB</b> in FP16 but only <b>4.5 GB</b> at 4 bits. Since decode rereads every weight for each token, fewer bytes also means less time per token.",
+   "pt": "Um modelo de 8 bilhões de parâmetros ocupa 16 GB em FP16, mas só 4,5 GB com 4 bits. Como o decode relê todos os pesos a cada token, menos bytes é menos tempo."
+  },
+  {
+   "t": "Affine quantization",
+   "d": "$q=\\text{round}(x/s)+z$",
+   "cap": "Continuous values become <b>16 integer levels</b> (4 bits). With min −0.62 and max 0.71, the step is s = 0.0887 and the zero point is z = 7: the weight x = 0 lands exactly on level 7.",
+   "pt": "Os valores contínuos viram 16 níveis inteiros (4 bits). Com mínimo −0,62 e máximo 0,71, s = 0,0887 e z = 7: o peso x = 0 cai exatamente no nível 7."
+  },
+  {
+   "t": "Rounding error",
+   "d": "$\\mathbb{E}[e^2]\\approx s^2/12$",
+   "cap": "Each weight returns as x̂ = s·(q − z) and the error never exceeds <b>s/2 = 0.0443</b>. The measured mean squared error, 5.7·10⁻⁴, is close to the uniform-noise prediction s²/12 = 6.6·10⁻⁴.",
+   "pt": "Cada peso volta como x̂ = s·(q − z) e o erro nunca passa de s/2 = 0,0443. O MSE medido, 5,7·10⁻⁴, fica perto do previsto, s²/12 = 6,6·10⁻⁴."
+  },
+  {
+   "t": "Per-group scale",
+   "d": "one $(s,z)$ per 128",
+   "cap": "A single <b>outlier</b> (0.95) stretches the step of the whole tensor and hurts every weight. With scale and zero per group, MSE falls from 4.5·10⁻⁴ to 4.4·10⁻⁵, 10.2× lower, for 0.25 bit per weight.",
+   "pt": "Um único outlier (0,95) estica o passo de todo o tensor. Com escala e zero por grupo, o MSE cai de 4,5·10⁻⁴ para 4,4·10⁻⁵, 10,2× menos, por 0,25 bit por peso."
+  },
+  {
+   "t": "GPTQ and AWQ",
+   "d": "$\\min\\|WX-\\hat WX\\|_2^2$",
+   "cap": "<b>GPTQ</b> quantizes column by column and spreads each column's error over the remaining ones, using the Hessian H = 2XXᵀ. In the 3-bit example, output error falls from 0.197 to 0.132.",
+   "pt": "O GPTQ quantiza coluna a coluna e reparte o erro de cada uma entre as restantes, usando a Hessiana H = 2XXᵀ. No exemplo de 3 bits, o erro cai de 0,197 para 0,132."
+  },
+  {
+   "t": "Formats",
+   "d": "4 bits for serving",
+   "cap": "<b>GGUF</b> (llama.cpp), GPTQ, AWQ and EXL2 ship these weights in 4 bits. In general 8 bits is nearly lossless, 4 bits is the sweet spot for serving, and below 3 bits quality drops fast. Re-evaluate on your task.",
+   "pt": "GGUF, GPTQ, AWQ e EXL2 entregam os pesos em 4 bits. Em geral 8 bits é quase sem perda, 4 bits é o ponto ideal para servir e abaixo de 3 bits a qualidade cai rápido."
+  }
+ ],
+ "chart": {
+  "name": "Memory by precision",
+  "note": "Weight memory of an 8B model: parameters × bits ÷ 8. Effective bits for Q5_K_M (5.5), 4-bit (4.5) and 3-bit (3.5) include scales, as on the page. The 4-bit model fits easily in the A10G's 24 GB.",
+  "pt": "Memória dos pesos de um modelo de 8 B: parâmetros × bits ÷ 8. Os bits efetivos incluem as escalas; o 4-bit cabe com folga nos 24 GB da A10G."
+ },
+ "intuicao": "Like swapping 16-bit photos for 4 bits of color: the image takes a quarter of the space, and with a palette per block almost nobody notices the difference.",
+ "intuicao_pt": "Como trocar fotos de 16 bits por 4 bits de cor: ocupa um quarto, e com paleta por bloco quase ninguém nota a diferença."
+}

@@ -1,0 +1,58 @@
+{
+ "name": "FTI architecture",
+ "full": "Feature / Training / Inference pipelines",
+ "diaTitle": "three pipelines and two versioned stores",
+ "summary": "Three independent pipelines (features, training, inference) that talk only through two versioned stores. φ is written once, so training-serving skew disappears.",
+ "summary_pt": "Três pipelines independentes que só conversam por Feature Store e Model Registry versionados. A transformação φ é escrita uma vez.",
+ "steps": [
+  {
+   "t": "Raw data",
+   "d": "$x$ in the warehouse",
+   "cap": "The system starts in the <b>data warehouse</b> (MongoDB) with the author's raw documents: articles, posts and code. Only the feature pipeline reads raw data; training and inference never touch it.",
+   "pt": "O sistema começa no data warehouse (MongoDB), com artigos, posts e código brutos. Só a feature pipeline lê o dado bruto."
+  },
+  {
+   "t": "Feature pipeline",
+   "d": "$\\phi(x)$",
+   "cap": "The feature pipeline cleans, chunks and embeds: that is the function <b>φ</b>, written exactly once. It validates the output and publishes versioned features, here version v12.",
+   "pt": "A feature pipeline limpa, divide em chunks e gera embeddings: é a função φ, escrita uma única vez, e publica a versão v12."
+  },
+  {
+   "t": "Feature Store",
+   "d": "offline + online",
+   "cap": "The <b>Feature Store</b> keeps the same features on two faces: offline snapshots for training and low-latency online reads for serving. The training mean μ and std σ are stored with the version.",
+   "pt": "O Feature Store guarda as features offline, para treino, e online, para servir. A média μ e o desvio σ do treino vão junto com a versão."
+  },
+  {
+   "t": "Training pipeline",
+   "d": "reads only v12",
+   "cap": "The <b>training pipeline</b> reads only artifacts: read(version=\"v12\") returns X, y and the training statistics. Fine-tuning runs on GPU, weekly, never calling the feature pipeline.",
+   "pt": "A training pipeline só lê artefatos: read(version=\"v12\"). O fine-tune roda em GPU, semanal, sem chamar a feature pipeline."
+  },
+  {
+   "t": "Model Registry",
+   "d": "version + lineage",
+   "cap": "The model enters the <b>Model Registry</b> with lineage: the v12 features, the commit and the training config. The production alias moves from v11 to v12, and rollback is just moving it back.",
+   "pt": "O modelo entra no Model Registry com lineage (features v12, commit, config). O alias production passa da v11 para a v12."
+  },
+  {
+   "t": "Online inference",
+   "d": "$\\phi_{\\text{train}}\\equiv\\phi_{\\text{serving}}$",
+   "cap": "The inference pipeline never touches raw data: it reads ready features from the online store and reapplies the training μ and σ. With one φ on both sides, <b>skew</b> disappears.",
+   "pt": "A inference pipeline lê features prontas do store online e reaplica μ e σ do treino. Com a mesma φ nos dois lados, o skew some."
+  },
+  {
+   "t": "Prediction + log",
+   "d": "$\\hat y=f_\\theta(\\phi(x))$",
+   "cap": "Model v12, loaded once from the registry, applies f<sub>θ</sub> and returns ŷ. Each prediction is logged with model and feature versions: input for <b>drift</b>, debugging and retraining.",
+   "pt": "O modelo v12 aplica f_θ e devolve ŷ. Cada previsão é logada com as versões de modelo e features: alimenta drift e o próximo treino."
+  }
+ ],
+ "chart": {
+  "name": "Independent cadences",
+  "note": "Illustrative schedule (page data): feature batches every 6 h, a 7 h weekly fine-tune and 24/7 online inference. No pipeline waits for another; they couple only through artifacts.",
+  "pt": "Cronograma ilustrativo: lotes de features a cada 6 h, fine-tune semanal e inferência 24/7. O acoplamento é só por artefatos."
+ },
+ "intuicao": "A pro kitchen: one team preps, another writes the recipe, another serves. Nobody enters another station; all goes through labeled pantries.",
+ "intuicao_pt": "Cozinha profissional: um time prepara, outro cria a receita, outro serve; tudo passa por despensas etiquetadas."
+}

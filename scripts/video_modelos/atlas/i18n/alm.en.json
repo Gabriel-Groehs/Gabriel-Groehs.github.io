@@ -1,0 +1,679 @@
+{
+ "_fam": {
+  "Juros e margem": "Interest rates and margin",
+  "Liquidez e funding": "Liquidity and funding",
+  "Capital": "Capital"
+ },
+ "hedge_nii": {
+  "name": "NII hedge",
+  "full": "Net interest income hedge: repricing gap, CDI shock and DI × fixed swap",
+  "diaTitle": "balance sheet and NII → 12-month gap → CDI shock → DI × fixed swap → hedged NII → how much to hedge",
+  "summary": "With BRL 230 mn of assets and 350 of liabilities repricing in 12 months, +400 bp on CDI cuts NII of 30.45 by 4.80. A 120 DI × fixed swap closes the gap for 0.72 of carry.",
+  "summary_pt": "Com 230 de ativos e 350 de passivos reprecificando em 12 meses, +400 pb no CDI tiram 4,80 da NII. Um swap de 120 fecha o gap por 0,72.",
+  "steps": [
+   {
+    "t": "Balance and NII",
+    "d": "$NII=\\sum A_i r_i-\\sum L_j c_j$",
+    "cap": "The IRRBB Bank (assets BRL 540 mn) has 230 floating at CDI + 3% and 310 fixed at 15.0%; liabilities: 350 at CDI − 0.5%, 100 fixed at 11.5%. At CDI 11.0%, <b>12-month NII is 30.45</b>.",
+    "pt": "O Banco (ativo R$ 540 mi) tem 230 pós a CDI + 3% e 310 pré a 15,0%; passivo: 350 pós a CDI − 0,5% e 100 pré a 11,5%. Com CDI de 11,0%, a NII é 30,45."
+   },
+   {
+    "t": "12-month gap",
+    "d": "$G=A_{rs}-L_{rs}$",
+    "cap": "In 12 months, 230 of assets and <b>350 of liabilities</b> reprice: the gap is <b>−120</b>. Floating liabilities exceed floating assets; the 310 fixed assets hold the rate longer.",
+    "pt": "Em 12 meses reprecificam 230 de ativos e 350 de passivos: o gap é de −120. O passivo pós-fixado supera o ativo pós-fixado."
+   },
+   {
+    "t": "CDI shock",
+    "d": "$\\Delta NII=G\\,\\Delta r$",
+    "cap": "In a parallel CDI shock Δ, NII changes by G × Δ: at <b>+400 bp</b>, −120 × 4% = <b>−4.80</b> (−15.8% of NII); at −400 bp, +4.80. A 10% NII limit breaks at +254 bp.",
+    "pt": "Num choque paralelo Δ no CDI, a NII muda em G × Δ: com +400 pb, −120 × 4% = −4,80 (−15,8% da NII); com −400 pb, +4,80. O limite de 10% cai com +254 pb."
+   },
+   {
+    "t": "DI × fixed swap",
+    "d": "$carry=(CDI-S)\\,N$",
+    "cap": "In a 12-month DI × fixed swap, the Bank <b>receives CDI and pays 11.60% fixed</b> on notional N. With N = 120 the gap closes, at a carry of (11.00% − 11.60%) × 120 = <b>−0.72</b> a year.",
+    "pt": "No swap DI × pré de 12 meses, o Banco recebe CDI e paga pré de 11,60% sobre N. Com N = 120, o gap fecha, com carry de (11,00% − 11,60%) × 120 = −0,72 por ano."
+   },
+   {
+    "t": "Hedged NII",
+    "d": "$\\Delta NII=(N+G)\\Delta r+carry$",
+    "cap": "With the swap, ΔNII = (N + G) × Δ + carry. At <b>N = 120</b>, NII stays at <b>29.73</b> for any shock. At +400 bp it is 29.73 against 25.65 unhedged; at −400 bp, 29.73 against 35.25.",
+    "pt": "Com o swap, ΔNII = (N + G) × Δ + carry. Com N = 120, a NII fica em 29,73 para qualquer choque: em +400 pb, 29,73 contra 25,65; em −400 pb, 29,73 contra 35,25."
+   },
+   {
+    "t": "How much to hedge",
+    "d": "$N_{min}:\\ NII(+400)\\ge0{,}9\\,NII_0$",
+    "cap": "Full hedging gives up gains. To hold NII within −10% at +400 bp, N = <b>52</b> suffices (43% of the gap), carry −0.31. The swap of 120 breaks even with no swap if CDI rises 60 bp.",
+    "pt": "Proteger tudo abre mão do ganho. Para limitar a NII em −10% com +400 pb, basta N = 52 (43% do gap), com carry de −0,31."
+   }
+  ],
+  "chart": {
+   "name": "NII × CDI shock",
+   "note": "<b>Exact calculation</b>: 12-month NII for parallel shocks of −400 to +600 bp, with no swap, N = 60 and N = 120. Illustrative: CDI 11.0%, swap fixed 11.60%. −10% limit: NII 27.41.",
+   "pt": "Cálculo exato: NII de 12 meses para choques de −400 a +600 pb, sem swap, com N = 60 e N = 120. CDI 11,0%, pré 11,60%. Limite de −10%: 27,41."
+  },
+  "intuicao": "Funding at CDI and lending at a fixed rate bets that rates will not rise. The swap undoes the bet: the Bank receives CDI and pays fixed.",
+  "intuicao_pt": "Captar a CDI e emprestar a taxa fixa aposta que o juro não sobe. O swap desfaz a aposta: o Banco recebe CDI e paga fixo."
+ },
+ "prepag": {
+  "name": "Prepayment",
+  "full": "Fixed-rate portfolio prepayment: SMM, CPR and the refinancing incentive curve",
+  "diaTitle": "payment and balance → CPR and SMM → incentive c − m → cash flow with prepayment → average life and duration → price",
+  "summary": "The Bank's mortgage book (BRL 500 mn at 13.0%) has CPR of 9.8% with the market at 12.5%. If rates fall 200 bp, CPR goes to 33.2% and duration from 3.06 to 1.76 years.",
+  "summary_pt": "A carteira imobiliária (R$ 500 mi a 13,0%) tem CPR de 9,8%. Se o juro cai 200 pb, a CPR vai a 33,2% e a duration, a 1,76 ano.",
+  "steps": [
+   {
+    "t": "Contractual book",
+    "d": "$PMT=\\dfrac{B\\,i}{1-(1+i)^{-n}}$",
+    "cap": "BRL 500 mn of fixed mortgages at 13.0% a year, 120 months left, fixed payment (Price) of <b>BRL 7.47 mn a month</b>: in month 1, 2.05 amortizes and 5.42 is interest. Average life is 6.1 years.",
+    "pt": "R$ 500 mi de crédito imobiliário a 13,0% a.a., 120 meses, parcela Price de R$ 7,47 mi por mês: no mês 1, só 2,05 amortiza. Vida média de 6,1 anos."
+   },
+   {
+    "t": "SMM and CPR",
+    "d": "$SMM=1-(1-CPR)^{1/12}$",
+    "cap": "Prepayment is measured by the <b>CPR</b>, the share of balance repaid early in a year, and the <b>SMM</b>, its monthly equivalent. With CPR of 9.8%, SMM is 0.857%: 4.27 mn extra in month 1.",
+    "pt": "O pré-pagamento é medido pela CPR, fração do saldo paga antes do prazo em um ano, e pela SMM, a taxa mensal. Com CPR de 9,8%, a SMM é 0,857%."
+   },
+   {
+    "t": "Incentive and CPR",
+    "d": "$CPR=T+R\\,S(c-m)$",
+    "cap": "Borrowers paying 13.0% with the market at 10.5% refinance. The incentive is <b>c − m</b>, and CPR follows an S-curve: 6.2% at a 14.5% market, 9.8% today, 45.1% at 8.5%. ",
+    "pt": "Quem paga 13,0% com o mercado a 10,5% refinancia. O incentivo é c − m e a CPR sobe em S: 6,2% com mercado a 14,5%, 9,8% hoje e 45,1% a 8,5%."
+   },
+   {
+    "t": "Cash flow by case",
+    "d": "$B_t=B_{t-1}-sp_t-pre_t$",
+    "cap": "Each market rate gives a CPR and a balance path. With the market at 12.5%, half the book is gone in 48 months; at −200 bp, in 19; at −400 bp, in 13.",
+    "pt": "Cada juro de mercado dá uma CPR e um saldo. Com o mercado a 12,5%, metade da carteira some em 48 meses; com −200 pb, em 19; com −400 pb, em 13."
+   },
+   {
+    "t": "Life and duration",
+    "d": "$D=\\dfrac{\\sum t\\,VP(F_t)}{\\sum VP(F_t)}$",
+    "cap": "Prepayment shortens the asset: average life falls from 4.3 to 2.1 years and Macaulay duration from 3.06 to <b>1.76 years</b> at −200 bp. The IRRBB gap misses this mismatch.",
+    "pt": "Pré-pagar encurta o ativo: a vida média cai de 4,3 para 2,1 anos e a duration, de 3,06 para 1,76 ano com −200 pb. O gap do IRRBB não vê esse descasamento."
+   },
+   {
+    "t": "Negative convexity",
+    "d": "$P(m)=\\dfrac{1}{B}\\sum\\dfrac{F_t}{(1+m/12)^t}$",
+    "cap": "Price is 101.5% today. At −200 bp it would reach 108.0% with fixed CPR, but prepayment caps it at <b>104.4%</b>: the borrower's option costs the Bank 18 mn. At +200 bp, 95.2%.",
+    "pt": "O preço está em 101,5%. Com −200 pb subiria a 108,0% se a CPR fosse fixa, mas o pré-pagamento limita a 104,4%: a opção custa 18 mi. Com +200 pb, 95,2%."
+   }
+  ],
+  "chart": {
+   "name": "CPR × incentive",
+   "note": "<b>Exact calculation</b> of the author's illustrative model: CPR = 6% + 40% × S-curve of the incentive (c − m). Coefficients <b>are not from the papers</b>. Dots: four scenarios.",
+   "pt": "Modelo ilustrativo do autor: CPR = 6% + 40% × curva em S do incentivo (c − m). Coeficientes não vêm dos artigos. Pontos: quatro cenários."
+  },
+  "intuicao": "A borrower at 13% with the market at 10.5% repays or switches banks. The Bank gets cash back only to reinvest cheaper: the asset shortens.",
+  "intuicao_pt": "Quem toma a 13% com o mercado a 10,5% quita ou troca de banco. O Banco reaplica mais barato: o ativo encurta."
+ },
+ "ftp": {
+  "name": "FTP",
+  "full": "Funds transfer pricing by matched maturity: margin of lending, funding and treasury",
+  "diaTitle": "balance sheet → FTP curve → matched maturities → margin of lending, funding and treasury",
+  "summary": "Each operation pays or receives the FTP of its maturity. The Bank's BRL 61.3 mn margin splits into 32.1 lending, 21.4 funding and 7.8 treasury, which carries the gap.",
+  "summary_pt": "Cada operação paga ou recebe o FTP do seu prazo. A margem de R$ 61,3 mi se divide em 32,1 do crédito, 21,4 da captação e 7,8 da tesouraria.",
+  "steps": [
+   {
+    "t": "Bank balance sheet",
+    "d": "$\\sum V_a=\\sum V_p$",
+    "cap": "The Bank has BRL 900 mn in three loan books funded by three sources. Loans yield 15.50% and funding costs 8.69%: a margin of <b>BRL 61.3 mn</b>. FTP separates who generated it.",
+    "pt": "O Banco tem R$ 900 mi em três carteiras de crédito. Elas rendem 15,50% e a captação custa 8,69%: margem de R$ 61,3 mi. O FTP separa quem a gerou."
+   },
+   {
+    "t": "FTP curve",
+    "d": "$r_{FTP}(t)$",
+    "cap": "Treasury publishes an internal price by maturity, here <b>DI plus liquidity premium</b> (illustrative): 3m 10.50%, 1y 11.20%, 2y 11.70%, 3y 12.00%, 5y 12.30%. ",
+    "pt": "A tesouraria publica uma curva interna, aqui DI mais prêmio de liquidez: 3m 10,50%, 1a 11,20%, 2a 11,70%, 3a 12,00%, 5a 12,30%."
+   },
+   {
+    "t": "Matched maturity",
+    "d": "$FTP_i=r_{FTP}(t_i)$",
+    "cap": "Each operation gets the FTP of <b>its</b> maturity: 2-year corporate pays 11.70%, 3-year payroll 12.00%, 5-year mortgage 12.30%. In funding, 3-month CDB earns 10.50%, 2-year LF 11.70%.",
+    "pt": "Cada operação recebe o FTP do seu prazo: PJ de 2 anos paga 11,70%, consignado de 3 anos 12,00%, imobiliário de 5 anos 12,30%. "
+   },
+   {
+    "t": "Lending margin",
+    "d": "$M_a=V_a\\,(r_a-FTP_a)$",
+    "cap": "Lending margin is client rate minus FTP, times volume: corporate 3.50 p.p. on 400 (14.0), payroll 4.50 p.p. on 300 (13.5), mortgage 2.30 p.p. on 200 (4.6): <b>BRL 32.1 mn</b> before credit cost.",
+    "pt": "A margem do crédito é a taxa do cliente menos o FTP, vezes o volume: PJ 14,0, consignado 13,5 e imobiliário 4,6, ou R$ 32,1 mi, antes do custo de crédito."
+   },
+   {
+    "t": "Funding margin",
+    "d": "$M_p=V_p\\,(FTP_p-c_p)$",
+    "cap": "Funding sells money to treasury at the FTP and keeps the gap over cost. Demand and savings deposits (cost 4.50%) earn 6.70 p.p. on 300 (<b>20.1</b>). Total: <b>BRL 21.4 mn</b>, mostly demand deposits.",
+    "pt": "Quem capta vende dinheiro à tesouraria pelo FTP e fica com a diferença sobre o custo. À vista e poupança (4,50%) geram 20,1. Soma: R$ 21,4 mi."
+   },
+   {
+    "t": "Treasury",
+    "d": "$T=\\sum_a-\\sum_p$ (FTP)",
+    "cap": "Treasury receives 107.4 from lending and pays 99.6 to funding: <b>BRL 7.8 mn</b>, the carry of funding a 3.00-year asset with a 0.99-year liability. At +100 bp on funding, it falls to 1.3.",
+    "pt": "A tesouraria recebe 107,4 do crédito e paga 99,6 à captação: R$ 7,8 mi, carrego de financiar ativo de 3,00 anos com passivo de 0,99. Com +100 pb, cai a 1,3."
+   },
+   {
+    "t": "Closes on NII",
+    "d": "$NII=M_a+M_p+T$",
+    "cap": "The parts sum to <b>32.1 + 21.4 + 7.8 = 61.3</b>, exactly the margin of 139.5 − 78.2: FTP only redistributes. NIM is 6.81% of assets. Each manager answers for what they control.",
+    "pt": "As partes somam 32,1 + 21,4 + 7,8 = 61,3, exatamente a margem de 139,5 − 78,2: o FTP só redistribui. A NIM é 6,81% do ativo."
+   }
+  ],
+  "chart": {
+   "name": "FTP curve × rates",
+   "note": "Direct calculation (<b>illustrative</b> curve and rates). Blue dots: loan rate; green: funding cost. Distance to the curve is the commercial margin per real (demand: 11.2% against 4.5%).",
+   "pt": "Cálculo direto (curva e taxas ilustrativas). Pontos azuis: taxa do crédito; verdes: custo da captação. A distância até a curva é a margem comercial."
+  },
+  "intuicao": "The branch buys money from treasury at its loan's maturity price; funding sells money to treasury, which keeps the maturity risk.",
+  "intuicao_pt": "A agência compra dinheiro pelo prazo do crédito; quem capta vende à tesouraria, que fica com o risco de prazo."
+ },
+ "indexador": {
+  "name": "Indexer risk",
+  "full": "Indexer risk: fixed, CDI, IPCA and savings assets and liabilities, and the mismatch effect on margin and EVE",
+  "diaTitle": "assets and liabilities by indexer → gap matrix → margin → CDI and IPCA shocks → EVE",
+  "summary": "Assets and liabilities follow different indexers; base margin: BRL 128.0 mn. With CDI +2 p.p., ΔNII = −3.5; with IPCA +2 p.p., +5.0. The fixed gap takes 25.2 off EVE.",
+  "summary_pt": "Ativos e passivos seguem indexadores diferentes; a margem base é R$ 128,0 mi. Com CDI +2 p.p., ΔNII = −3,5; com IPCA +2 p.p., +5,0.",
+  "steps": [
+   {
+    "t": "Indexed assets",
+    "d": "$A_i,\\;r_i$",
+    "cap": "The BRL 2,810 mn Bank holds <b>fixed</b> (1,000 at 15.0%), <b>CDI</b> (1,100 at CDI + 3.0%), <b>IPCA</b> (400 at IPCA + 7.0%) and 310 non-earning. With CDI 11.0% and IPCA 4.5%, income is <b>350.0</b>.",
+    "pt": "O Banco de R$ 2.810 mi tem pré (1.000 a 15,0%), CDI (1.100 a CDI + 3,0%), IPCA (400 a IPCA + 7,0%) e 310 sem retorno. A receita é 350,0."
+   },
+   {
+    "t": "Indexed liabilities",
+    "d": "$P_j,\\;c_j$",
+    "cap": "Funding: <b>CDI</b> at 98% (1,300), <b>savings</b> (500), <b>fixed</b> (300 at 12.0%), <b>IPCA</b> (150 at IPCA + 5.5%) and 560 free. Cost is <b>222.0</b>. Savings act as fixed funding at 6.17%.",
+    "pt": "Funding: CDI a 98% (1.300), poupança (500), pré (300 a 12,0%), IPCA (150 a IPCA + 5,5%) e 560 sem custo. Custo: 222,0."
+   },
+   {
+    "t": "Gap matrix",
+    "d": "$g_k=A_k-P_k$",
+    "cap": "Gap is assets minus liabilities: fixed <b>+700</b>, CDI <b>−200</b>, IPCA +250, savings −500, non-earning −250. The total is zero, but the risk is in the <b>distribution</b>.",
+    "pt": "O gap é ativo menos passivo: pré +700, CDI −200, IPCA +250, poupança −500, sem remuneração −250. O total é zero, mas o risco está na distribuição."
+   },
+   {
+    "t": "Base margin",
+    "d": "$NII=\\sum A r-\\sum P c$",
+    "cap": "The 12-month margin is income minus cost: 350.0 − 222.0 = <b>BRL 128.0 mn</b>, or 4.56% of assets. Each indexer shock is measured against it, with fixed contracts unchanged.",
+    "pt": "A margem em 12 meses é a receita menos o custo: 350,0 − 222,0 = R$ 128,0 mi, ou 4,56% do ativo. Cada choque de indexador é medido contra ela."
+   },
+   {
+    "t": "CDI shock",
+    "d": "$\\Delta NII_{CDI}$",
+    "cap": "With CDI +2 p.p., CDI assets earn +22.0 but CDI liabilities cost +25.5: <b>ΔNII = −3.5</b>. If CDI falls 4 p.p. (to 7.0%), savings become 70% of Selic and the gain is <b>+13.3</b>.",
+    "pt": "Com CDI +2 p.p., os ativos em CDI rendem +22,0 e os passivos custam +25,5: ΔNII = −3,5. Se o CDI cair 4 p.p. (a 7,0%), o ganho sobe a +13,3."
+   },
+   {
+    "t": "IPCA shock",
+    "d": "$\\Delta NII_{IPCA}$",
+    "cap": "With IPCA +2 p.p. and CDI flat, 400 of IPCA assets earn +8.0 and 150 of liabilities cost +3.0: <b>ΔNII = +5.0</b>. If Selic reacts 1:1 the gain is +1.5; at 2:1, −2.0.",
+    "pt": "Com IPCA +2 p.p. e CDI parado, os ativos em IPCA rendem +8,0 e os passivos custam +3,0: ΔNII = +5,0. Se a Selic reagir 1:1, o ganho cai a +1,5."
+   },
+   {
+    "t": "Effect on EVE",
+    "d": "$\\Delta EVE\\approx-\\Delta r\\sum D\\,g$",
+    "cap": "Fixed assets (1,000, duration 2.0) are funded by fixed (0.8) and savings (1.0): a term gap of <b>1,260 BRL·year</b>. With CDI +2 p.p., value falls <b>25.2</b> (9.7% of capital), against 3.5 in margin.",
+    "pt": "O pré ativo (1.000, duration 2,0) é financiado por pré (0,8) e poupança (1,0): gap de 1.260 R$·ano. Com CDI +2 p.p., o valor cai 25,2, contra 3,5 na margem."
+   }
+  ],
+  "chart": {
+   "name": "ΔNII × CDI",
+   "note": "<b>Exact calculation</b>: ΔNII for ΔCDI of −6 to +4 p.p., with the savings rule and with savings fixed at 6.17%. The kink at −2.5 p.p. (CDI 8.5%) is the 70%-of-Selic rule.",
+   "pt": "Cálculo exato: ΔNII para ΔCDI de −6 a +4 p.p., com a regra da poupança e com ela fixa em 6,17%. A quebra em −2,5 p.p. é a regra dos 70% da Selic."
+  },
+  "intuicao": "A boat with two sails in different winds: if CDI blows hard while IPCA stands still, only funding accelerates and the margin shrinks.",
+  "intuicao_pt": "Um barco com duas velas em ventos diferentes: se o CDI sopra e o IPCA para, só o funding acelera e a margem encolhe."
+ },
+ "irrbb": {
+  "name": "IRRBB",
+  "full": "Standardized IRRBB: six curve shocks, ΔEVE and the outlier test against Tier 1",
+  "diaTitle": "balance sheet by bucket → curve and PV → six shocks → ΔEVE → outlier test (15% of Tier 1)",
+  "summary": "Six curve shocks reprice the balance sheet. The worst, parallel +400 bp, takes BRL 16.7 mn off EVE: 18.5% of Tier 1, an outlier. Lengthening 50 mn of funding gives 13.5%.",
+  "summary_pt": "Seis choques reprecificam o balanço. O pior, paralelo ↑ de 400 pb, tira R$ 16,7 mi do EVE: 18,5% do Nível I. Alongar 50 mi leva a 13,5%.",
+  "steps": [
+   {
+    "t": "Balance by bucket",
+    "d": "$P_k=A_k-L_k$",
+    "cap": "IRRBB measures banking book rate risk. The Bank spreads assets (BRL 540 mn) and liabilities (450) by repricing bucket: net position −80 up to 3 months, +60 at 3 to 5 years. Tier 1 is 90.",
+    "pt": "O IRRBB mede o risco de taxa da carteira bancária. Ativos (R$ 540 mi) e passivos (450) por faixa: −80 até 3 meses e +60 em 3 a 5 anos. Nível I: 90."
+   },
+   {
+    "t": "Curve and PV",
+    "d": "$EVE=\\sum P_k\\,e^{-zt_k}$",
+    "cap": "Each bucket is discounted at its midpoint t_k on a flat 11% continuous curve (illustrative): DF = e^(−z·t). Economic value of equity (EVE) is the sum of PVs: <b>BRL 22.8 mn</b>.",
+    "pt": "Cada faixa é descontada no ponto médio t_k, com curva plana de 11% a.a. contínuos. O valor econômico do capital (EVE) é a soma dos VPs: R$ 22,8 mi."
+   },
+   {
+    "t": "Six shocks",
+    "d": "$\\Delta R_s(t)$",
+    "cap": "The BCBS (2016) standard defines parallel up and down, <b>steepener</b>, <b>flattener</b>, short up and short down. Shapes are the standard's; sizes (400, 500, 300 bp) are <b>illustrative</b>.",
+    "pt": "O padrão do BCBS (2016) define paralelo ↑ e ↓, steepener, flattener e curto ↑ e ↓. Os formatos são do padrão; os tamanhos (400, 500 e 300 pb) são ilustrativos."
+   },
+   {
+    "t": "Repricing",
+    "d": "$\\Delta VP_k$ no paralelo ↑",
+    "cap": "In the parallel +400 bp shock, each bucket rate goes to z + 4% and positions are revalued. Long fixed assets lose most: −5.7 at 3 to 5 years. Scenario ΔEVE is <b>−16.7</b>.",
+    "pt": "No paralelo de +400 pb, a taxa de cada faixa vai a z + 4% e a posição é revalorizada. O ativo prefixado longo perde mais: −5,7 em 3 a 5 anos. ΔEVE: −16,7."
+   },
+   {
+    "t": "Scenario ΔEVE",
+    "d": "$\\Delta EVE_s$ em 6 cenários",
+    "cap": "Across six shocks: parallel up −16.7; down +20.2; steepener −3.3; flattener −0.3; short up −7.2; short down +7.7. The bank is <b>sensitive to rising rates</b>; the worst case is <b>parallel up</b>.",
+    "pt": "Nos seis choques: paralelo ↑ −16,7; ↓ +20,2; steepener −3,3; flattener −0,3; curto ↑ −7,2; ↓ +7,7. O banco é sensível a alta de juros: o pior é o paralelo ↑."
+   },
+   {
+    "t": "Outlier test",
+    "d": "$\\frac{-\\Delta EVE}{T_1}>15\\%$",
+    "cap": "The supervisor compares the worst EVE loss with Tier 1: 16.7 / 90 = <b>18.5%</b>, above the BCBS 15% limit. The Bank is an <b>outlier</b> and must explain the exposure and cut it or raise capital.",
+    "pt": "A pior perda de EVE sobre o Nível I: 16,7 / 90 = 18,5%, acima do limite de 15% do BCBS. O Banco é outlier e deve reduzir a exposição ou reforçar capital."
+   },
+   {
+    "t": "Mitigation",
+    "d": "$\\Delta EVE$ após alongar",
+    "cap": "The lever is shortening the mismatch: swap BRL 50 mn of up-to-3-month funding for 3 to 5-year LF. Worst ΔEVE goes from −16.7 to <b>−12.1</b>, or 13.5% of Tier 1, under the limit.",
+    "pt": "O Banco troca R$ 50 mi de captação de até 3 meses por LF de 3 a 5 anos. O pior ΔEVE vai de −16,7 a −12,1, ou 13,5% do Nível I, abaixo do limite."
+   }
+  ],
+  "chart": {
+   "name": "Shocks by maturity",
+   "note": "<b>Exact calculation</b> of the BCBS (2016) shapes with <b>illustrative</b> sizes (parallel 400, short 500, long 300 bp). Short decays with e^(−t/4); long grows with 1 − e^(−t/4).",
+   "pt": "Cálculo exato das formas do BCBS (2016), com tamanhos ilustrativos (400, 500 e 300 pb). Curto decai com e^(−t/4); longo cresce com 1 − e^(−t/4)."
+  },
+  "intuicao": "Funding long fixed assets with short liabilities loses value when rates rise: the asset is worth less and funding costs more.",
+  "intuicao_pt": "Ativo longo prefixado com passivo curto perde valor quando o juro sobe. O teste mede quanto, frente ao capital."
+ },
+ "sobrevivencia": {
+  "name": "Survival horizon",
+  "full": "Survival horizon: liquidity buffer against cumulative stress outflows, week by week",
+  "diaTitle": "buffer with haircut → cumulative outflows and inflows → horizon → CFP triggers → severity",
+  "summary": "The Bank's buffer is BRL 448 mn after haircuts. In the combined stress (illustrative), net outflows exhaust it in 4.8 weeks (34 days); with 25% larger outflows, in 3.0.",
+  "summary_pt": "O colchão é R$ 448 mi após haircuts. No estresse, as saídas líquidas o esgotam em 4,8 semanas (34 dias); com saídas 25% maiores, em 3,0.",
+  "steps": [
+   {
+    "t": "Liquidity buffer",
+    "d": "$C=\\sum V_i(1-h_i)$",
+    "cap": "The survival horizon is how long the Bank pays outflows with liquid assets alone. The <b>buffer</b> is LCR HQLA after haircuts: cash 100, government bonds 260, 2A 68, 2B 20: <b>BRL 448 mn</b>.",
+    "pt": "O horizonte mede quanto o Banco paga de saídas só com ativos líquidos. O colchão é o HQLA do LCR após haircuts: caixa 100, títulos 260, 2A 68, 2B 20: R$ 448 mi."
+   },
+   {
+    "t": "Stress outflows",
+    "d": "$S(t)=\\sum B_jr_j(1-e^{-t/\\tau_j})$",
+    "cap": "Each funding line leaves over time: a maximum fraction <b>r</b> of balance at pace <b>τ</b> (weeks). Financial institutions leave fast (τ = 1.2), stable retail slowly (τ = 8). Max outflow: BRL 890 mn.",
+    "pt": "Cada captação sai com fração máxima r do saldo, no ritmo τ (semanas). Instituições financeiras saem rápido (τ = 1,2); varejo estável, devagar (τ = 8)."
+   },
+   {
+    "t": "Inflows",
+    "d": "$E(t)=E\\,\\min(t,8)/8$",
+    "cap": "LCR contractual inflows (performing loans of 350 at 50% and 60 interbank) total <b>BRL 235 mn</b>. They arrive linearly over 8 weeks, with no 75% cap and no loan renewal or new funding.",
+    "pt": "Os recebimentos do LCR (crédito em dia de 350 a 50% e 60 de interfinanceiras) somam R$ 235 mi. Entram linearmente em 8 semanas, sem teto de 75% nem renovação."
+   },
+   {
+    "t": "Net outflow",
+    "d": "$N(t)=S(t)-E(t)$",
+    "cap": "<b>Cumulative net outflow</b> N(t) is gross outflow minus inflow: 184 in week 1, 420 in week 4, 489 in week 8. At 30 days it reaches 431, above the LCR's 335.",
+    "pt": "A saída líquida acumulada N(t) é a bruta menos a entrada: 184 na semana 1, 420 na 4 e 489 na 8. Em 30 dias chega a 431, acima das 335 do LCR."
+   },
+   {
+    "t": "Horizon",
+    "d": "$H:\\;N(H)=C$",
+    "cap": "The <b>survival horizon</b> H is the first instant N(t) reaches the buffer: 448 = N(H). Solving, <b>H = 4.82 weeks</b>, 34 days. After that, the Bank needs new funding, central bank help or forced sales.",
+    "pt": "O horizonte H é o primeiro instante em que N(t) alcança o colchão: 448 = N(H). H = 4,82 semanas, 34 dias. Depois, falta liquidez."
+   },
+   {
+    "t": "CFP triggers",
+    "d": "$N(t_k)=\\theta_kC$",
+    "cap": "The contingency plan (CFP) sets triggers before exhaustion. At 50% and 80% of the buffer consumed (illustrative), <b>yellow</b> fires at day 9 and <b>red</b> at day 20: 25 days to act.",
+    "pt": "O plano de contingência (CFP) define gatilhos. Com 50% e 80% do colchão consumido (ilustrativo), o amarelo dispara em 9 dias e o vermelho em 20."
+   },
+   {
+    "t": "Severity",
+    "d": "$H(m)$ com saídas $m\\cdot r$",
+    "cap": "With outflows 25% larger (m = 1.25), the horizon falls from 4.8 to <b>3.0 weeks</b>. To last 8 weeks in the base case, the Bank needs N(8) = 489.0, or <b>BRL 41 mn more</b> buffer.",
+    "pt": "Com saídas 25% maiores (m = 1,25), o horizonte cai de 4,8 para 3,0 semanas. Para aguentar 8 semanas no base, o Banco precisa de R$ 41 mi a mais de colchão."
+   }
+  ],
+  "chart": {
+   "name": "Buffer × net outflow",
+   "note": "<b>Exact calculation</b> with <b>assumed</b> r, τ and inflows: N(t) in base and with ×1.25 outflows against the 448 buffer. Crossings: 4.82 and 2.96 weeks.",
+   "pt": "Cálculo exato com r, τ e entradas assumidos: N(t) no base e com saídas ×1,25 contra o colchão de 448. Cruzamentos: 4,82 e 2,96 semanas."
+  },
+  "intuicao": "Like a fuel tank's range: the buffer is the fuel, the outflow pace the consumption. The horizon says when it empties.",
+  "intuicao_pt": "Como a autonomia de um tanque: o colchão é o combustível e as saídas, o consumo. O horizonte diz quando zera."
+ },
+ "lcr": {
+  "name": "LCR",
+  "full": "Liquidity coverage ratio: high-quality liquid assets (HQLA) against 30-day net outflows",
+  "diaTitle": "HQLA with haircut ÷ (outflows − capped inflows) over 30 days → LCR ≥ 100% → stress",
+  "summary": "Liquid assets are BRL 448.0 mn after haircuts; 30-day net outflows 335.0. LCR is 133.7%, below 100% only if firms withdraw 58.8% of deposits (standard: 40%).",
+  "summary_pt": "Ativos líquidos de R$ 448,0 mi; saídas líquidas em 30 dias de 335,0. LCR de 133,7%, só abaixo de 100% com saque de 58,8% (padrão: 40%).",
+  "steps": [
+   {
+    "t": "Liquid assets",
+    "d": "$HQLA_{bruto}=\\sum V_i$",
+    "cap": "The LCR asks for assets that become cash in stress. The Bank has BRL 480 mn at market value: cash and reserves (100) and federal bonds (260), <b>level 1</b>; 80 level 2A; 40 level 2B.",
+    "pt": "O LCR pede ativos que viram caixa em estresse. O Banco tem R$ 480 mi: caixa e reservas (100) e títulos federais (260), nível 1; 80 em 2A; 40 em 2B."
+   },
+   {
+    "t": "Haircuts and caps",
+    "d": "$HQLA=\\sum V_i(1-h_i)$",
+    "cap": "Each level takes a haircut: 0% level 1, 15% for 2A and, illustratively, 50% for 2B. HQLA is <b>BRL 448.0 mn</b>. Level 2 is 19.6% and 2B 4.5%, under the 40% and 15% caps.",
+    "pt": "Haircut de 0% no nível 1, 15% no 2A e, ilustrativamente, 50% no 2B. HQLA: R$ 448,0 mi. O nível 2 é 19,6% e o 2B, 4,5%, abaixo dos tetos de 40% e 15%."
+   },
+   {
+    "t": "30-day outflows",
+    "d": "$S=\\sum B_j\\,r_j$",
+    "cap": "Each funding line has a 30-day run-off factor: stable retail 5%, less stable 10%, non-operational firms 40%, operational 25%, financial institutions 100%. <b>Gross outflows</b>: BRL 570.0 mn.",
+    "pt": "Run-off em 30 dias: varejo estável 5%, menos estável 10%, empresas não operacionais 40%, operacionais 25%, financeiras 100%. Brutas: R$ 570,0 mi."
+   },
+   {
+    "t": "Inflows",
+    "d": "$E=\\min(\\sum B_kc_k,\\,75\\%S)$",
+    "cap": "Only performing loans due in 30 days count: BRL 350 mn at 50% and 60 interbank at 100%, or <b>235.0</b>. Inflows are capped at 75% of outflows (427.5); the cap is not reached.",
+    "pt": "Só entram créditos em dia que vencem em 30 dias: R$ 350 mi a 50% e 60 interfinanceiros a 100%, ou 235,0. O teto de 75% das saídas (427,5) não é atingido."
+   },
+   {
+    "t": "Net outflows",
+    "d": "$SL=S-E$",
+    "cap": "30-day net outflows are gross outflows minus eligible inflows: 570.0 − 235.0 = <b>BRL 335.0 mn</b>. It is what the Bank must hold in liquid assets to survive a month of stress.",
+    "pt": "As saídas líquidas em 30 dias são as brutas menos as entradas: 570,0 − 235,0 = R$ 335,0 mi. É o que o Banco precisa ter em ativos líquidos."
+   },
+   {
+    "t": "LCR",
+    "d": "$LCR=HQLA/SL$",
+    "cap": "LCR = HQLA ÷ net outflows = 448.0 ÷ 335.0 = <b>133.7%</b>, above the 100% minimum, with a surplus of BRL 113.0 mn. In Brazil, BCB Circular 3.749 covers the ratio.",
+    "pt": "LCR = HQLA ÷ saídas líquidas = 448,0 ÷ 335,0 = 133,7%, acima do mínimo de 100%. O excedente é de R$ 113,0 mi. No Brasil, a Circular 3.749 (BCB) trata do índice."
+   },
+   {
+    "t": "Stress",
+    "d": "$LCR(r)$ com saída $r$",
+    "cap": "What if firms withdraw more than the standard 40%? With outflow <b>r</b> on 600 of non-operational deposits, LCR hits 100% at <b>r = 58.8%</b>: the buffer withstands 18.8 p.p. beyond the standard.",
+    "pt": "E se as empresas sacarem mais que os 40% do padrão? Com saída r sobre os 600 de depósitos, o LCR chega a 100% em r = 58,8%: aguenta 18,8 p.p. a mais."
+   }
+  ],
+  "chart": {
+   "name": "Outflows by category",
+   "note": "<b>Exact calculation</b>: balance and 30-day weighted outflow (balance × factor) of each funding line. BCBS factors, <b>illustrative</b>. Financial institutions leave in full: 150 of 150.",
+   "pt": "Cálculo exato: saldo e saída ponderada em 30 dias de cada captação. Fatores do BCBS, ilustrativos. Instituições financeiras saem inteiras."
+  },
+  "intuicao": "It is the breath for a month-long run: if depositors leave at the scenario's pace, the bank pays with what it sells at once, without market help.",
+  "intuicao_pt": "É o fôlego de um mês de corrida: se os depositantes saírem no ritmo do cenário, o banco paga só com o que vende na hora."
+ },
+ "concentracao": {
+  "name": "Concentration",
+  "full": "Funding concentration: top depositors, HHI and the effect of the largest leaving on LCR",
+  "diaTitle": "top counterparties → top-N → HHI by counterparty and product → significant ones → exit of the largest → LCR",
+  "summary": "Top 10 depositors hold 25.3% of liabilities; counterparty HHI is 82, but product HHI is 2,157. If the largest leaves, LCR goes from 133.7% to 110.1%; with two, 96.6%.",
+  "summary_pt": "Os 10 maiores depositantes têm 25,3% do passivo; HHI de 82 por contraparte e 2.157 por produto. Sem o maior, LCR de 110,1%; sem dois, 96,6%.",
+  "steps": [
+   {
+    "t": "Top counterparties",
+    "d": "$s_i=V_i/F$",
+    "cap": "The Bank's third-party liabilities are <b>BRL 2,550 mn</b> (deposits 2,250, LF 300). The 20 largest counterparties hold 855; the largest 120 (4.7%); the 8 largest, all non-operational firms, 572.",
+    "pt": "O passivo com terceiros é R$ 2.550 mi (depósitos 2.250, LF 300). As 20 maiores contrapartes somam 855; a maior tem 120 (4,7%)."
+   },
+   {
+    "t": "Top-N",
+    "d": "$C_N=\\sum_{i\\le N}s_i$",
+    "cap": "Concentration ratios: the largest <b>4.7%</b>; top 5, 16.7%; <b>top 10, 25.3%</b>; top 20, 33.5%. With an illustrative 4% limit per counterparty, the largest already exceeds it.",
+    "pt": "A razão de concentração: o maior, 4,7%; os 5 maiores, 16,7%; os 10 maiores, 25,3%; os 20 maiores, 33,5%. Com limite de 4% por contraparte, o maior já o excede."
+   },
+   {
+    "t": "Counterparty HHI",
+    "d": "$HHI=10^4\\sum s_i^2$",
+    "cap": "The Herfindahl-Hirschman index sums squared shares (scale 0 to 10,000). Counterparties: <b>82.0</b>, equal to 122 equal names. Far below 1,500, an illustrative threshold: no name dominates.",
+    "pt": "O HHI soma o quadrado das participações (0 a 10.000). Contrapartes: 82,0, como 122 nomes iguais. Muito abaixo de 1.500: nenhum nome domina."
+   },
+   {
+    "t": "Product HHI",
+    "d": "$HHI_{prod}=10^4\\sum s_p^2$",
+    "cap": "By <b>product</b> the index is 2,157: stable retail (31%), non-operational firms (24%) and less stable retail (20%) weigh heavily: 26 times the counterparty index.",
+    "pt": "Por produto o índice é 2.157: varejo estável (31%), empresas não operacionais (24%) e varejo menos estável (20%): 26 vezes o das contrapartes."
+   },
+   {
+    "t": "Significant ones",
+    "d": "$s_i\\ge1\\%$",
+    "cap": "The BCBS asks to monitor counterparties and products above 1% of the balance sheet (BRL 28.1 mn). The Bank has <b>11 significant counterparties</b>, holding 674 (26.4%); all 6 products qualify.",
+    "pt": "O BCBS pede monitorar contrapartes e produtos acima de 1% do balanço (R$ 28,1 mi). O Banco tem 11 contrapartes significantes (674, 26,4%); os 6 produtos também."
+   },
+   {
+    "t": "Largest leaves",
+    "d": "$\\Delta S=(1-r)\\,V_1$",
+    "cap": "In the LCR, corporate deposits run off 40%. If the largest (120) withdraws <b>everything</b>, outflows rise 72: net outflows 335 to 407 and LCR from 133.7% to <b>110.1%</b>; cushion 113 to 41.",
+    "pt": "No LCR, depósitos de empresas saem 40%. Se o maior (120) retirar tudo, a saída sobe 72: saídas de 335 a 407 e LCR de 133,7% a 110,1%."
+   },
+   {
+    "t": "Top k leave",
+    "d": "$LCR(k)=HQLA/SL(k)$",
+    "cap": "With the <b>2 largest</b> leaving (215), net outflows reach 464 and LCR falls to <b>96.6%</b>. To survive the top 3 (295), HQLA of 512 is needed, 64 more. Concentration becomes a liquidity requirement.",
+    "pt": "Com os 2 maiores saindo (215), as saídas líquidas vão a 464 e o LCR cai a 96,6%. Para os 3 maiores (295), seriam necessários 512 de HQLA, 64 a mais."
+   }
+  ],
+  "chart": {
+   "name": "Cumulative concentration",
+   "note": "<b>Exact calculation</b> over the 20 largest counterparties (assumed balances): cumulative share of the 2,550 liabilities. k = 10: 25.3%; k = 20: 33.5%.",
+   "pt": "Cálculo exato sobre as 20 maiores contrapartes (saldos assumidos): participação acumulada no passivo de 2.550. k = 10: 25,3%; k = 20: 33,5%."
+  },
+  "intuicao": "Concentrated funding is a bridge on few pillars: it holds on a normal day, but one pillar leaving drops the LCR. HHI says how many pillars exist.",
+  "intuicao_pt": "Funding concentrado é uma ponte sobre poucos pilares: a saída de um derruba o LCR. O HHI diz quantos pilares há."
+ },
+ "nsfr": {
+  "name": "NSFR",
+  "full": "Net stable funding ratio: available stable funding against what assets require",
+  "diaTitle": "ASF (funding × factor) ÷ RSF (asset × factor) → NSFR ≥ 100% → long credit × funding",
+  "summary": "Stable funding (ASF) of BRL 1,970.0 mn against 1,696.0 required (RSF): NSFR of 116.2%. Long credit on short funding breaks 100% at +783 mn; on 2-year LF, it does not.",
+  "summary_pt": "ASF de R$ 1.970,0 mi para 1.696,0 de RSF: NSFR de 116,2%. Crédito longo com captação curta rompe 100% em +783 mi.",
+  "steps": [
+   {
+    "t": "Funding and capital",
+    "d": "$\\text{captação por prazo}$",
+    "cap": "The NSFR looks one year ahead. The Bank funds BRL 2,610 mn with <b>capital (260)</b>, <b>LF over 1 year (100)</b>, retail deposits (1,300) and corporate and financial ones (950).",
+    "pt": "O NSFR olha o ano à frente. O Banco financia R$ 2.610 mi com capital (260), LF de mais de 1 ano (100), varejo (1.300) e empresas (950)."
+   },
+   {
+    "t": "ASF factors",
+    "d": "$ASF=\\sum B_j\\,a_j$",
+    "cap": "Each source counts by stability: capital and 1 year or more 100%; stable retail 95%, less stable 90%; corporate and operational 50%; financial under 6 months 0%. <b>ASF: BRL 1,970.0 mn</b>.",
+    "pt": "Cada fonte vale pela estabilidade: capital e 1 ano ou mais 100%; varejo estável 95%, menos estável 90%; empresas 50%; financeiras a menos de 6 meses 0%."
+   },
+   {
+    "t": "Bank assets",
+    "d": "$\\text{ativos por liquidez}$",
+    "cap": "NSFR measures the stable funding each asset needs. The BRL 2,610 mn balance sheet holds 480 liquid, 60 interbank, 350 loans up to 1 year, 1,420 long loans, 300 other; 400 of unused lines.",
+    "pt": "Funding estável por ativo: dos R$ 2.610 mi, 480 líquidos, 60 interbancário, 350 de crédito até 1 ano, 1.420 de crédito longo e 300 de outros."
+   },
+   {
+    "t": "RSF factors",
+    "d": "$RSF=\\sum A_i\\,p_i$",
+    "cap": "The less liquid the asset, the more stable funding it needs: cash 0%, government bonds 5%, 2A 15%, loans up to 1 year 50%, long mortgages 65%, other long loans 85%. <b>RSF: BRL 1,696.0 mn</b>.",
+    "pt": "Quanto mais ilíquido o ativo, mais funding estável exige: caixa 0%, títulos 5%, 2A 15%, crédito até 1 ano 50%, imobiliário longo 65%, demais longos 85%."
+   },
+   {
+    "t": "NSFR",
+    "d": "$NSFR=ASF/RSF$",
+    "cap": "NSFR = 1,970.0 ÷ 1,696.0 = <b>116.2%</b>, above the 100% minimum: BRL 274.0 mn of stable funding beyond the requirement. Capital and long LF are 18% of ASF.",
+    "pt": "NSFR = 1.970,0 ÷ 1.696,0 = 116,2%, acima do mínimo de 100%: R$ 274,0 mi de funding estável além do requerido. Capital e letras longas são 18% do ASF."
+   },
+   {
+    "t": "Long credit",
+    "d": "$NSFR(x)=\\dfrac{ASF+a\\,x}{RSF+0{,}85\\,x}$",
+    "cap": "New long credit x funded by short corporate funding (a = 0.50) lifts RSF by 0.85 and ASF by only 0.50. NSFR hits 100% at <b>x = 783 mn</b>; at 1,000 it is 97.0%. With 2-year LF (a = 1.00), 116.7%.",
+    "pt": "Crédito longo novo x com captação curta (a = 0,50) sobe 0,85 o RSF e só 0,50 o ASF. O NSFR chega a 100% em x = 783 mi. Com LF de 2 anos, sobe a 116,7%."
+   }
+  ],
+  "chart": {
+   "name": "Funding: balance × ASF",
+   "note": "<b>Exact calculation</b>: balance of each source and the amount counted as stable (balance × ASF factor). BCBS factors, <b>illustrative</b>. Financial institutions under 6 months: 150, contributing 0.",
+   "pt": "Cálculo exato: saldo de cada fonte e o valor estável (saldo × fator ASF). Fatores do BCBS, ilustrativos. Financeiras a menos de 6 meses: 0."
+  },
+  "intuicao": "If the credit is long, the money funding it must stay too. Retail deposits and 2-year LF serve; short funding from firms and banks does not.",
+  "intuicao_pt": "Se o crédito é longo, o dinheiro que o financia também tem de ficar. Varejo e LF de 2 anos servem; captação curta, não."
+ },
+ "capital": {
+  "name": "Capital (ICAAP)",
+  "full": "Three-year capital planning: CET1 in the base case and under stress against the regulatory minimum",
+  "diaTitle": "CET1 and RWA today → drivers → profit → capital → stress → minimum, target and management actions",
+  "summary": "CET1 starts at 13.0% (BRL 260 mn over RWA of 2,000). The base case reaches 12.5% in three years; stress takes it to 7.5%, above the 7.0% minimum and below the 9% target.",
+  "summary_pt": "O CET1 parte de 13,0%. No base fica em 12,5% em três anos; no estresse cai a 7,5%, acima do mínimo de 7,0% e abaixo da meta de 9%.",
+  "steps": [
+   {
+    "t": "Starting point",
+    "d": "$\\dfrac{CET1}{RWA}$",
+    "cap": "The Bank has <b>CET1 of BRL 260 mn</b> over RWA of 2,000 (credit 1,600, market 50, operational 350): <b>13.0%</b>. The minimum is 7.0% (4.5% + 2.5% conservation); the 9% target is illustrative.",
+    "pt": "CET1 de R$ 260 mi sobre RWA de 2.000 (crédito 1.600, mercado 50, operacional 350): 13,0%. Mínimo de 7,0% (4,5% + 2,5% de conservação); meta de 9% ilustrativa."
+   },
+   {
+    "t": "Drivers",
+    "d": "$EL=EAD\\cdot PD\\cdot LGD$",
+    "cap": "The ICAAP projects three years by scenario. Base: PD 3.0%, LGD 45%, RWA +8% and PPNR of 3.6% of RWA. Stress: PD 7%, 10% and 6%, LGD 55%, RWA +3% and PPNR 15% lower.",
+    "pt": "O ICAAP projeta três anos. Base: PD de 3,0%, LGD de 45%, RWA +8% e PPNR de 3,6% do RWA. Estresse: PD de 7%, 10% e 6%, LGD de 55%, RWA +3% e PPNR 15% menor."
+   },
+   {
+    "t": "Base result",
+    "d": "$NI=(PPNR-EL)(1-\\tau)$",
+    "cap": "Year 1: PPNR of 77.8 minus expected loss of 31.6 is 46.1 pre-tax; at 40% tax, <b>profit is 27.7</b> (ROE 10.6%). 40% is paid out and 16.6 retained. Years 2 and 3 repeat with larger RWA.",
+    "pt": "Ano 1: PPNR de 77,8 menos perda esperada de 31,6 dá 46,1 antes do IR; com 40% de imposto, o lucro é 27,7 (ROE de 10,6%). Pagam-se 40% e retêm-se 16,6."
+   },
+   {
+    "t": "Capital and RWA",
+    "d": "$CET1_t=CET1_{t-1}+NI_t-D_t$",
+    "cap": "CET1 accumulates retained profit: 260 → 276.6 → 294.5 → <b>313.9</b>. But RWA grows 8% a year to 2,519 and the ratio falls to <b>12.46%</b>: growth outpaces capital generated, still 87.2 above target.",
+    "pt": "O CET1 soma o lucro retido: 260 → 276,6 → 294,5 → 313,9. Mas o RWA cresce 8% ao ano, a 2.519, e o índice cai a 12,46%: ainda 87,2 acima da meta."
+   },
+   {
+    "t": "Stress",
+    "d": "$PD\\uparrow,\\ LGD\\uparrow,\\ PPNR\\downarrow$",
+    "cap": "Under stress, expected loss rises to 86.1 in year 1 and <b>126.6</b> in year 2, turning results negative (−23.0, −61.7). CET1 falls to 175.3 and the ratio to 8.26% in year 2 and 7.50% in year 3.",
+    "pt": "No estresse a perda esperada sobe a 86,1 no ano 1 e a 126,6 no ano 2: resultado negativo (−23,0 e −61,7). O CET1 cai a 175,3 e o índice a 8,26% e 7,50%."
+   },
+   {
+    "t": "Minimum and actions",
+    "d": "$\\dfrac{CET1_t}{RWA_t}\\ge 7\\%$",
+    "cap": "The worst stress ratio is <b>7.50%</b> (year 3): BRL 10.9 mn above the 7.0% minimum but 32.8 below the 9% target. With no dividends and flat RWA, it reaches 8.45%.",
+    "pt": "O pior índice do estresse é 7,50% (ano 3): R$ 10,9 mi acima do mínimo de 7,0%, mas 32,8 abaixo da meta de 9%. Sem dividendos e sem crescer o RWA, chega a 8,45%."
+   }
+  ],
+  "chart": {
+   "name": "CET1 ratio by scenario",
+   "note": "<b>Exact calculation</b>: CET1 ratio today and over three years in the base case, stress and stress with actions (zero payout, flat RWA). 7.0% minimum per Basel III; 9% target <b>illustrative</b>.",
+   "pt": "Cálculo exato: índice CET1 hoje e em três anos no base, no estresse e com ações de gestão. Mínimo de 7,0% (Basel III); meta de 9% ilustrativa."
+  },
+  "intuicao": "Capital is a reservoir: retained profit fills it; losses and RWA growth drain it. The test shows whether it covers the minimum in a crisis.",
+  "intuicao_pt": "Capital é um reservatório: o lucro retido o enche; perdas e crescimento do RWA o esvaziam. O teste vê se cobre o mínimo."
+ },
+ "colchoes": {
+  "name": "Buffers",
+  "full": "Capital buffers: conservation, countercyclical and the maximum distributable amount (MDA) by quartile",
+  "diaTitle": "minimum + conservation + countercyclical → MDA quartiles → stress → payout limit → capital rebuild",
+  "summary": "The CET1 stack is 9.0% of RWA (4.5% + 2.5% + illustrative 2.0% countercyclical); the Bank has 13.0%. At 6.0%, MDA caps payout at 20%, and the stack rebuilds in 3 years.",
+  "summary_pt": "A pilha de CET1 é 9,0% do RWA (4,5% + 2,5% + contracíclico de 2,0%). A 6,0%, o MDA limita o payout a 20% e a pilha volta em 3 anos.",
+  "steps": [
+   {
+    "t": "CET1 minimum",
+    "d": "$K_1=4{,}5\\%\\cdot RWA$",
+    "cap": "Basel III requires CET1 of at least <b>4.5% of RWA</b>. With RWA of BRL 2,000 mn (Capital model), the minimum is <b>90</b>. The Bank's CET1 is 260, or 13.0%, but the minimum is only the first layer.",
+    "pt": "O Basileia III exige CET1 de pelo menos 4,5% do RWA. Com RWA de R$ 2.000 mi, o mínimo é 90. O CET1 do Banco é 260 (13,0%)."
+   },
+   {
+    "t": "Conservation",
+    "d": "$K_2=2{,}5\\%\\cdot RWA$",
+    "cap": "On top comes the <b>2.5% conservation buffer</b>, also CET1: 50. It can be used in bad times, but entering it limits distributions (dividends, buybacks, bonuses). Together: 7.0% of RWA, or 140.",
+    "pt": "Sobre o mínimo vem o colchão de conservação de 2,5%, também CET1: 50. Usá-lo limita a distribuição de lucros. Juntos: 7,0% do RWA, ou 140."
+   },
+   {
+    "t": "Countercyclical",
+    "d": "$K_3=CCyB\\cdot RWA$",
+    "cap": "The <b>countercyclical buffer</b> ranges from 0 to 2.5%, set by the regulator along the credit cycle. Here, illustratively, 2.0%: 40. The stack reaches <b>9.0%</b> of RWA (180); cushion: 80.",
+    "pt": "O colchão contracíclico vai de 0 a 2,5%, definido pelo regulador. Aqui, ilustrativamente, 2,0%: 40. A pilha chega a 9,0% do RWA (180); a folga é 80."
+   },
+   {
+    "t": "MDA quartiles",
+    "d": "$q=\\lceil (r-4{,}5\\%)/w\\rceil$",
+    "cap": "The 4.5% buffer splits into <b>four quartiles</b> of 1.125 p.p. Retention rises as CET1 falls: 40%, 60%, 80%, 100%. Payout limits: 60%, 40%, 20%, 0%. This is the MDA.",
+    "pt": "O colchão de 4,5% se divide em quatro quartis de 1,125 p.p. O banco retém 100%, 80%, 60% e 40% do lucro, do mais baixo ao mais alto: payout de 0% a 60% (MDA)."
+   },
+   {
+    "t": "ICAAP stress",
+    "d": "$r=CET1/RWA$",
+    "cap": "At the lowest point of the Capital model's stress, CET1 is 164 over RWA of 2,186: <b>7.50%</b>, inside the buffer (stack 9.0%). Third quartile, 60% retention: payout up to <b>40%</b>, as planned.",
+    "pt": "No ponto mais baixo do estresse do modelo de Capital, o CET1 é 164 sobre RWA de 2.186: 7,50%. 3º quartil, retenção de 60%: payout de até 40%."
+   },
+   {
+    "t": "Severe stress",
+    "d": "$D=\\min(d,\\,1-ret_q)\\,L$",
+    "cap": "In a more severe stress, CET1 falls to <b>6.0%</b> of RWA (131), in the 2nd quartile: 80% retention, payout up to <b>20%</b>. On profit of 40, the MDA allows 8 in dividends against 16 planned.",
+    "pt": "Num estresse severo, o CET1 vai a 6,0% do RWA (131), no 2º quartil: payout de até 20%. Sobre o lucro de 40, o MDA permite 8 de dividendos, contra 16 planejados."
+   },
+   {
+    "t": "Rebuild",
+    "d": "$\\Delta CET1=L-D_t$",
+    "cap": "Retained capital rebuilds CET1 each year and the quartile rises. From 6.0%: payout 20%, CET1 7.46%; then 8.56%; in year 3, <b>9.66%</b>, above the 9.0% stack: distribution is limited for <b>3 years</b>.",
+    "pt": "O capital retido reconstrói o CET1 e o quartil sobe. Do 6,0%: payout de 20%, CET1 de 7,46%; depois 8,56%; no ano 3, 9,66%, acima da pilha de 9,0%."
+   }
+  ],
+  "chart": {
+   "name": "Max payout × CET1",
+   "note": "<b>Exact calculation</b> of the payout limit by quartile, with a 9.0% stack (illustrative countercyclical). Markers: ICAAP (7.50%: 40%) and severe (6.0%: 20%).",
+   "pt": "Cálculo exato do limite de payout por quartil, com pilha de 9,0% (contracíclico ilustrativo). Marcos: ICAAP (7,50%: 40%) e severo (6,0%: 20%)."
+  },
+  "intuicao": "An emergency reservoir with a lock: usable in a crisis, but the lower the level, the more the bank must keep instead of paying dividends.",
+  "intuicao_pt": "É um reservatório de emergência com trava: quanto mais baixo o nível, mais o banco é obrigado a reter."
+ },
+ "leverage": {
+  "name": "Leverage ratio",
+  "full": "Leverage ratio: Tier 1 over total unweighted exposure, the backstop to risk-based capital",
+  "diaTitle": "Tier 1 ÷ unweighted total exposure ≥ 3% → compared with CET1 over RWA → low-risk bank → binding constraint",
+  "summary": "With Tier 1 of BRL 260 mn and exposure of 2,890, leverage is 9.00% (floor 3%). Bank B, same CET1 but 9,040 of exposure in risk-free assets, fails: 2.88%.",
+  "summary_pt": "Nível I de R$ 260 mi e exposição de 2.890: alavancagem de 9,00% (piso de 3%). O banco B, com mesmo CET1 e exposição de 9.040, falha: 2,88%.",
+  "steps": [
+   {
+    "t": "Tier 1 capital",
+    "d": "$T_1=CET1+AT1$",
+    "cap": "The leverage ratio uses <b>Tier 1</b>: CET1 plus AT1, minus deductions (goodwill, intangibles). The Bank has <b>BRL 260 mn</b>, all CET1 (its equity from the LCR), with no AT1 or deductions.",
+    "pt": "A alavancagem usa o Nível I: CET1 mais AT1, menos deduções. O Banco tem R$ 260 mi, todo CET1 (o PL do LCR), sem AT1 e sem deduções."
+   },
+   {
+    "t": "Total exposure",
+    "d": "$EXP=\\sum_i V_i\\,c_i$",
+    "cap": "Exposure sums <b>without risk weights</b>: on-balance assets (2,810) plus off-balance items by conversion factor. Unused lines of 400 enter at 20%: 80. <b>Exposure: BRL 2,890 mn.</b>",
+    "pt": "A exposição soma sem ponderar por risco: ativos (2.810) mais itens fora do balanço pelo fator de conversão (linhas de 400 a 20%: 80). Exposição: R$ 2.890 mi."
+   },
+   {
+    "t": "Leverage ratio",
+    "d": "$LR=T_1/EXP\\ge3\\%$",
+    "cap": "LR = 260 ÷ 2,890 = <b>9.00%</b>, well above the 3% floor. With Tier 1 of 260, exposure could reach 8,667: <b>BRL 5,777 mn</b> of room. The ratio ignores asset risk: a government bond counts like a loan.",
+    "pt": "LR = 260 ÷ 2.890 = 9,00%, bem acima do piso de 3%. A exposição poderia chegar a 8.667: R$ 5.777 mi de folga. O índice ignora o risco do ativo."
+   },
+   {
+    "t": "Risk-based capital",
+    "d": "$CET1/RWA\\ge7\\%$",
+    "cap": "Risk-based capital uses RWA: with RWA of 2,000, CET1 is 260 ÷ 2,000 = <b>13.0%</b>, against an illustrative 7.0% minimum: requirement 140. RWA is 69.2% of exposure: a high-weight loan book.",
+    "pt": "O capital baseado em risco usa o RWA: com RWA de 2.000, o CET1 é 13,0%, contra o mínimo ilustrativo de 7,0%: exigência de 140. O RWA é 69,2% da exposição."
+   },
+   {
+    "t": "Low-risk bank",
+    "d": "$LR_B=T_1/EXP_B$",
+    "cap": "Bank B has the same Tier 1 and RWA, but 6,150 of government bonds (0% weight) funded by repos, which enter exposure: <b>9,040</b>. CET1 stays 13.0%, but leverage is <b>2.88%</b>, below 3%: the backstop.",
+    "pt": "O banco B tem o mesmo Nível I e RWA, mas 6.150 de títulos (peso 0%) em compromissadas: exposição de 9.040. O CET1 segue 13,0%, mas a alavancagem é 2,88%."
+   },
+   {
+    "t": "Binding constraint",
+    "d": "$K=\\max(K_{risco},K_{alav})$",
+    "cap": "Which rule demands more capital? At the Bank, risk: 140 against 86.7 for leverage. At Bank B, <b>leverage</b>: 271 against 140, and 11 of Tier 1 is missing. The binding constraint is the larger.",
+    "pt": "Qual regra exige mais capital? No Banco, o risco: 140 contra 86,7. No banco B, a alavancagem: 271 contra 140, e faltam 11 de Nível I."
+   },
+   {
+    "t": "Growth to the floor",
+    "d": "$X^*=T_1/3\\%-EXP$",
+    "cap": "How much zero-weight asset can the Bank add before touching 3%? X* = 260 ÷ 0.03 − 2,890 = <b>BRL 5,777 mn</b>, exposure of 8,667. RWA and CET1 (13.0%) never change: only leverage warns.",
+    "pt": "Quanto ativo sem peso até tocar 3%? X* = 260 ÷ 0,03 − 2.890 = R$ 5.777 mi, exposição de 8.667. RWA e CET1 (13,0%) não mudam: só a alavancagem acusa."
+   }
+  ],
+  "chart": {
+   "name": "Leverage × extra assets",
+   "note": "<b>Exact calculation</b>: leverage with X of extra zero-weight assets (Tier 1 of 260). CET1 over RWA stays at 13.0%; leverage crosses 3% at X* = 5,777.",
+   "pt": "Cálculo exato: alavancagem com X de ativo extra de ponderação 0% (Nível I de 260). O CET1 sobre RWA fica em 13,0%; cruza 3% em X* = 5.777."
+  },
+  "intuicao": "A scale without tricks: every real of assets weighs the same. Safe assets pass on RWA but leave little capital per asset.",
+  "intuicao_pt": "Balança sem truques: cada real pesa igual. Ativos seguros passam no RWA, mas deixam pouco capital."
+ }
+}

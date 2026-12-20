@@ -1,0 +1,54 @@
+/* V03c — diagrama maior e mais colorido; gráfico de saída (previsão real) */
+/* título compacto: sigla e nome por extenso na mesma linha */
+.v.lt .ttl{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;top:59px}
+.v.lt .ttl .eye,.v.lt .ttl .rf{flex:0 0 100%}
+.v.lt .ttl h1{flex:none;margin-top:1px}
+.v.lt .ttl .full{flex:1 1 0;min-width:0;margin-top:0}
+.v.lt .ttl .rf{margin-top:3px}
+
+/* empilhamento 9:16 — diagrama 306 · fórmula 96 · gráfico 236 · texto 94 */
+.v.lt .stage{top:146px;height:638px}
+.v.lt .stage .dia{height:306px}
+.v.lt .fm,.v.lt.ts .fm{top:452px;height:96px;box-sizing:border-box}
+.v.lt .stage .res{top:402px;height:236px}
+.v.lt .cap,.v.lt.ts .cap{top:784px;height:94px}
+.v.lt .foot{top:884px}
+
+/* diagrama com mais cor: o que já foi visto fica tingido, a etapa ativa forte */
+.v.lt .dsvg .plate>rect.pf{fill:color-mix(in srgb,var(--acc) 5%,#fff);stroke:color-mix(in srgb,var(--acc) 35%,#c6d1dd);transition:fill .6s,stroke .6s}
+.v.lt .dsvg .bx.past>rect,.v.lt .dsvg .bx.past>circle,.v.lt .dsvg .bx.past>ellipse{fill:color-mix(in srgb,var(--bc,var(--acc)) 9%,#fff);stroke:color-mix(in srgb,var(--bc,var(--acc)) 50%,#c9d3de)}
+.v.lt .dsvg .ed.past .ln{stroke:color-mix(in srgb,var(--bc,var(--acc)) 55%,#a9bccf)}
+.v.lt .dsvg .bx.hot>rect,.v.lt .dsvg .bx.hot>circle,.v.lt .dsvg .bx.hot>ellipse,.v.lt .dsvg .bx.hot>path.sh{fill:color-mix(in srgb,var(--bc) 20%,#fff);stroke-width:2}
+.v.lt .dsvg .ed.hot .ln{stroke-width:2.6}
+.v.lt .dsvg text.lbl.hot,.v.lt .dsvg .lbl.hot text{fill:color-mix(in srgb,var(--bc,var(--acc)) 75%,#000)}
+
+/* gráfico de saída */
+.v.lt.outMode .res .body,.v.lt.outMode .res .lg{visibility:hidden}
+.v.lt .res .oc{position:absolute;left:10px;right:10px;top:24px;bottom:2px}
+.v.lt .res .oc svg{display:block;overflow:visible}
+.v.lt .oc .fz{fill:#fbf3e3}
+.v.lt .oc .gr{stroke:#e5e8ed;stroke-width:1}
+.v.lt .oc .yt{font:500 10.5px var(--vsans);fill:#7b8798;text-anchor:end}
+.v.lt .oc .xt{font:500 10.5px var(--vsans);fill:#7b8798;text-anchor:middle}
+.v.lt .oc .org{stroke:#14243a;stroke-width:1;stroke-dasharray:3 3}
+.v.lt .oc .ot{font:600 10px var(--vmono);fill:#7d5d0f;letter-spacing:.04em}
+.v.lt .oc .hi{fill:none;stroke:#1c4a77;stroke-width:1.7;stroke-linejoin:round}
+.v.lt .oc .fc{fill:none;stroke:#d07a14;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 3px rgba(208,122,20,.45))}
+.v.lt .oc .sn{fill:none;stroke:#8a96a6;stroke-width:1.4;stroke-dasharray:4 3}
+.v.lt .oc .te{fill:#fff;stroke:#14243a;stroke-width:1.2}
+.v.lt .oc .err{fill:rgba(190,60,50,.13);stroke:none;opacity:0}
+.v.lt .oc .hd{fill:#d07a14;stroke:#fff;stroke-width:1.5;opacity:0;filter:drop-shadow(0 0 5px rgba(208,122,20,.8))}
+.v.lt .oc .ol{position:absolute;left:32px;right:0;top:0;align-items:center;display:flex;flex-wrap:wrap;gap:2px 12px;font:500 11px var(--vsans);color:#46566a}
+.v.lt .oc .ol span{display:inline-flex;align-items:center;gap:5px}
+.v.lt .oc .ol i{display:inline-block;width:14px;height:0;border-top:2px solid}
+.v.lt .oc .ol .l1{border-color:#1c4a77}
+.v.lt .oc .ol .l2{width:7px;height:7px;border:1.2px solid #14243a;border-radius:50%}
+.v.lt .oc .ol .l3{border-color:#d07a14;border-top-width:3px}
+.v.lt .oc .ol .l4{border-top:2px dashed #8a96a6}
+.v.lt .oc .ol .mc{margin-left:auto;font:600 10.5px var(--vmono);color:#7d5d0f;background:#fbf3e3;padding:2px 6px}
+.v.lt .oc .ol .mc+.mc{margin-left:0;color:#46566a;background:#eef1f5}
+.v.lt .oc .ol .mc b{font-weight:700;color:#14243a}
+.v.lt .res .rh .tp{font:italic 500 11.5px var(--vserif);color:#7b8798}
+.v.lt .cap,.v.lt.ts .cap{padding-right:40px}
+.v.lt .oc .ol{gap:2px 9px;font-size:10.5px}
+.v.lt .oc .ol .mc{font-size:10px;padding:2px 5px}

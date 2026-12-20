@@ -1,0 +1,649 @@
+{
+ "_fam": {
+  "Orçamento e variações": "Budgeting and variances",
+  "Rentabilidade e alavancagem": "Profitability and leverage",
+  "Caixa, projeção e risco do plano": "Cash, forecasting and plan risk"
+ },
+ "obz": {
+  "name": "Zero-base budgeting",
+  "full": "Zero-base budgeting of the bank's cost structure",
+  "diaTitle": "Bank expenses · ranked decision packages · ceiling and efficiency ratio",
+  "summary": "Managers justify spending from zero in cost-benefit packages. Packages are ranked and funded up to a ceiling, so the cut follows the ranking, not an equal percentage.",
+  "summary_pt": "Cada gestor justifica o gasto do zero em pacotes de custo e benefício. Os pacotes são ranqueados e financiados até o teto.",
+  "steps": [
+   {
+    "t": "Decision packages",
+    "d": "each manager justifies from zero",
+    "cap": "In <b>zero-base budgeting</b> nothing carries over from last year. Each unit proposes packages with <b>cost</b> and expected benefit: 12 packages ask for <b>BRL 655 mn</b> vs 620 spent last year.",
+    "pt": "No orçamento base zero nada é herdado do ano anterior. São 12 pacotes com custo e benefício que pedem R$ 655 mi, contra 620 gastos antes."
+   },
+   {
+    "t": "Cost and benefit",
+    "d": "benefit ÷ cost ratio",
+    "cap": "Each package is measured by its <b>benefit/cost ratio</b>: credit and collections (4.0x each) return a lot per real spent; events, consulting and expansion sit at 0.7x to 0.8x.",
+    "pt": "Cada pacote é medido pela razão benefício/custo: crédito e cobrança (4,0x cada) rendem muito; eventos, consultorias e expansão ficam entre 0,7x e 0,8x."
+   },
+   {
+    "t": "Ranking",
+    "d": "mandatory first, then r",
+    "cap": "Packages are sorted: <b>mandatory</b> first, then by ratio r from highest to lowest. This order, not a linear 10% cut across all areas, decides where the money goes.",
+    "pt": "Os pacotes são ordenados: obrigatórios primeiro e depois pela razão r, do maior para o menor. É essa ordem que decide onde o dinheiro vai."
+   },
+   {
+    "t": "Ceiling cut",
+    "d": "fund until C ≤ ceiling",
+    "cap": "With a <b>BRL 560 mn</b> ceiling, funding stops when the running total would exceed it: consulting, expansion and events (asking <b>BRL 95 mn</b>, yielding 72) are left out.",
+    "pt": "Com o teto de R$ 560 mi, ficam de fora consultorias, expansão e eventos, que pedem R$ 95 mi e rendem 72. O Banco poupa 23 líquidos."
+   },
+   {
+    "t": "Efficiency ratio",
+    "d": "expenses ÷ revenue",
+    "cap": "The <b>efficiency ratio</b> compares expenses to revenue: <b>62.0%</b> last year (620 over 1,000). With zero-base budgeting, spending is fixed at 560 and the ratio falls to <b>56.0%</b>.",
+    "pt": "O índice de eficiência do ano anterior foi 62,0% (620 sobre 1.000). Com o orçamento base zero a despesa fixa em 560 e o índice cai para 56,0%."
+   },
+   {
+    "t": "Reading",
+    "d": "what the cut takes and keeps",
+    "cap": "The cut removes <b>14.5%</b> of requested cost but only <b>4.6%</b> of expected benefit. Caution: package benefits are manager estimates and need auditing.",
+    "pt": "O corte retira 14,5% do custo pedido e só 4,6% do benefício esperado. A cautela é que o benefício é estimado pelo gestor e precisa de auditoria."
+   }
+  ],
+  "chart": {
+   "name": "Package ranking",
+   "note": "<b>Exact calculation</b> of each package's benefit/cost ratio (fictitious data, BRL mn). Blue = funded up to the 560 ceiling; gray = cut. The mandatory package enters first.",
+   "pt": "Cálculo exato da razão benefício/custo de cada pacote (dados fictícios, R$ mi). Azul = financiado até o teto de 560; cinza = fora do corte."
+  },
+  "intuicao": "Instead of asking “how much more?”, ask “what is worth paying for, in order of return?”. The cut comes from the ranking.",
+  "intuicao_pt": "Em vez de “quanto a mais?”, pergunta-se “o que vale pagar, por ordem de retorno?”. O corte sai do ranking."
+ },
+ "pvm": {
+  "name": "PVM bridge",
+  "full": "Variance analysis of net interest margin: volume, mix, rate and credit cost",
+  "diaTitle": "4-product portfolio · budget × actual · post-risk margin bridge",
+  "summary": "Splits budget vs actual margin into volume, mix and rate, then adds credit cost (PD × LGD × balance): a riskier mix wins on gross margin and loses after provisions.",
+  "summary_pt": "Separa orçado e realizado em volume, mix e taxa e soma o custo de crédito: o mix mais arriscado vence na margem bruta e perde depois.",
+  "steps": [
+   {
+    "t": "Budget × actual",
+    "d": "$NII=\\sum_i B_i\\,s_i$",
+    "cap": "The cooperative budgeted a <b>BRL 1,000 mn</b> portfolio earning <b>BRL 74.00 mn</b> NII; actual was <b>BRL 1,100 mn</b> and <b>BRL 90.44 mn</b>. The bridge explains the <b>+16.44</b> in four effects.",
+    "pt": "Orçado: carteira de R$ 1.000 mi e NII de R$ 74,00 mi; realizado: R$ 1.100 mi e R$ 90,44 mi. A ponte explica os +16,44 em quatro efeitos exatos."
+   },
+   {
+    "t": "Volume effect",
+    "d": "$\\Delta V=(B^R-B^O)\\,\\bar s^O$",
+    "cap": "The portfolio grew <b>BRL 100 mn (+10%)</b>. The volume effect values that growth at the <b>budgeted mix and spreads</b>: extra balance times the average budgeted spread.",
+    "pt": "A carteira cresceu R$ 100 mi (+10%). O efeito volume valora esse saldo a mais ao mix e aos spreads do orçamento, como se o risco fosse o mesmo."
+   },
+   {
+    "t": "Mix effect",
+    "d": "$\\Delta M=B^R\\sum_i(w_i^R-w_i^O)\\,s_i^O$",
+    "cap": "<b>Cards</b> went from 10.0% to 20.0% of the portfolio. With an 18% p.a. budgeted spread vs 7.4% on average, mix lifts margin by <b>+13.00</b>, but cards carry the highest PD.",
+    "pt": "O cartão foi de 10,0% para 20,0% da carteira. Com spread de 18% a.a. contra 7,4% da média, o mix soma +13,00, mas é o produto de maior PD."
+   },
+   {
+    "t": "Rate effect",
+    "d": "$\\Delta T=\\sum_i B_i^R\\,(s_i^R-s_i^O)$",
+    "cap": "Spreads compressed about 0.2 percentage point, and cards lost 1.0 point. On actual balances that costs <b>−3.96</b>, so NII closes at <b>BRL 90.44 mn</b>, above the 74.00 budget.",
+    "pt": "Os spreads comprimiram uns 0,2 ponto percentual, e o cartão perdeu 1,0. Isso custa −3,96 e o NII fecha em R$ 90,44 mi, acima dos 74,00 orçados."
+   },
+   {
+    "t": "Credit cost",
+    "d": "$PDD_i=B_i\\,PD_i\\,LGD_i$",
+    "cap": "Expected loss is balance × PD × LGD: cards lose <b>15%</b> of balance a year. Provisions rise from BRL 24.00 mn to <b>BRL 41.84 mn</b>, almost all in cards.",
+    "pt": "A perda esperada é saldo × PD × LGD: o cartão perde 15% do saldo ao ano. A PDD sobe de R$ 24,00 mi para R$ 41,84 mi, quase tudo no cartão."
+   },
+   {
+    "t": "Bridge and reading",
+    "d": "post-risk margin $M=NII-PDD$",
+    "cap": "Gross margin is <b>+16.44</b> above budget, but credit cost rose <b>17.84</b>: margin <b>after risk</b> closes at <b>BRL 48.60 mn vs 50.00 budgeted (−1.40)</b>. The culprit is mix.",
+    "pt": "A margem bruta ficou +16,44 acima do orçado, mas o custo de crédito subiu 17,84: após o risco fecha em R$ 48,60 mi contra 50,00 (−1,40)."
+   }
+  ],
+  "chart": {
+   "name": "Post-risk margin bridge",
+   "note": "<b>Exact calculation</b> (BRL mn, fictitious cooperative): budget 50.00 plus volume +7.40, mix +13.00, rate −3.96 and credit cost −17.84 gives 48.60. NII beats target; post-risk does not.",
+   "pt": "Cálculo exato (R$ mi): do orçado de 50,00, volume +7,40, mix +13,00, taxa −3,96 e custo de crédito −17,84 chegam a 48,60."
+  },
+  "intuicao": "An exact bridge: how much margin came from selling more, selling something else, or selling at another price. Risk only shows after provisions.",
+  "intuicao_pt": "Uma conta com troco certo: venda maior, venda diferente ou preço diferente. O risco só aparece após as provisões."
+ },
+ "cvp": {
+  "name": "Cost-volume-profit",
+  "full": "Cost-volume-profit analysis and break-even of a credit product",
+  "diaTitle": "new credit product · contribution margin · break-even",
+  "summary": "Finds the balance where a new credit product covers its fixed cost: spread minus expected loss and operating cost is the contribution margin. Break-even: BRL 200 mn.",
+  "summary_pt": "Acha o saldo em que um produto de crédito novo paga o custo fixo: spread menos perda esperada e custo operacional. Equilíbrio: R$ 200 mi.",
+  "steps": [
+   {
+    "t": "Product assumptions",
+    "d": "$s,\\;PD,\\;LGD,\\;c_v,\\;F$",
+    "cap": "The cooperative launches a <b>digital payroll loan</b>. Per BRL 1 of balance: <b>9.0% p.a.</b> spread, <b>3.0% × 50% = 1.5%</b> expected loss, 1.0% commission. Fixed cost: <b>BRL 13.0 mn</b> a year.",
+    "pt": "Por R$ 1 de saldo, o consignado digital rende 9,0% a.a. de spread, perde 3,0% × 50% = 1,5% e gasta 1,0% em comissão. Custo fixo: R$ 13,0 mi por ano."
+   },
+   {
+    "t": "Contribution",
+    "d": "$m=s-PD\\,LGD-c_v$",
+    "cap": "Everything that grows with balance is variable cost, <b>including expected loss</b>. That leaves <b>6.5%</b> of balance as contribution margin (9.0 − 1.5 − 1.0): <b>BRL 19.50 mn</b> on a BRL 300 mn balance.",
+    "pt": "Tudo o que cresce com o saldo é custo variável, inclusive a perda esperada. Sobram 6,5% do saldo; com R$ 300 mi, são R$ 19,50 mi."
+   },
+   {
+    "t": "Fixed cost",
+    "d": "$F=\\sum F_j$",
+    "cap": "Team, platform, marketing and compliance cost <b>BRL 13.0 mn</b> a year, whether sales are small or large. Contribution must cover this before any profit appears.",
+    "pt": "Equipe, plataforma, marketing e compliance custam R$ 13,0 mi por ano, vendendo pouco ou muito. A contribuição precisa cobrir esse custo antes de sobrar lucro."
+   },
+   {
+    "t": "Break-even",
+    "d": "$B^*=F/m$",
+    "cap": "Profit is zero when contribution equals fixed cost: <b>B* = 13.0 ÷ 6.5% = BRL 200 mn</b>. Below it the product loses money. A BRL 10 mn profit target needs BRL 354 mn.",
+    "pt": "O lucro é zero quando a contribuição iguala o fixo: B* = 13,0 ÷ 6,5% = R$ 200 mi de saldo médio. Para um lucro-alvo de R$ 10 mi seria preciso R$ 354 mi."
+   },
+   {
+    "t": "Margin of safety",
+    "d": "$MS=(B-B^*)/B$",
+    "cap": "The plan of BRL 300 mn is <b>BRL 100 mn above</b> break-even: a <b>33.3%</b> margin of safety. Operating leverage is <b>DOL = 3.0</b>: a 10% balance shortfall cuts profit by 30%.",
+    "pt": "O plano de R$ 300 mi fica R$ 100 mi acima do equilíbrio: margem de segurança de 33,3%. Com GAO = 3,0, saldo 10% abaixo derruba o lucro em 30%."
+   },
+   {
+    "t": "Loss as variable",
+    "d": "$B^*(PD)=F/(s-PD\\,LGD-c_v)$",
+    "cap": "Expected loss is variable, so a higher PD <b>flattens contribution and pushes break-even up</b>. At PD 4.0% break-even is BRL 216.7 mn and plan profit falls from 6.50 to 5.00.",
+    "pt": "Como a perda esperada é variável, uma PD maior eleva o equilíbrio. Com PD de 4,0%, ele vai a R$ 216,7 mi e o lucro cai de 6,50 para 5,00."
+   }
+  ],
+  "chart": {
+   "name": "Profit × balance (CVP)",
+   "note": "<b>Exact calculation</b> (BRL mn, fictitious product): revenue 9.0% of balance, fixed cost 13.0, variable cost 2.5% at PD 3.0%. Break-even B* = 200. Dashed: PD 4.5%, crossing at 226.1.",
+   "pt": "Cálculo exato (R$ mi, produto fictício): equilíbrio B* = 200. A linha tracejada refaz o custo total com PD de 4,5%: o cruzamento vai a 226,1."
+  },
+  "intuicao": "Each real lent leaves a small contribution; fixed cost is a bill that has already arrived. Break-even is how many reais lent pay that bill.",
+  "intuicao_pt": "Cada real emprestado contribui pouco; o custo fixo é uma conta já chegada. O equilíbrio é emprestar para pagá-la."
+ },
+ "rolling": {
+  "name": "Driver-based rolling",
+  "full": "12-month continuous forecast driven by post-risk margin drivers",
+  "diaTitle": "Bank loan book · monthly drivers · rolling 12-month window",
+  "summary": "Instead of a fixed budget, the rolling forecast always looks 12 months ahead: each close adds actuals and moves the window. Margin comes from balance, spread, PD and LGD.",
+  "summary_pt": "Em vez de um orçamento fixo, o rolling forecast olha sempre 12 meses à frente: a cada fechamento entra o realizado e a janela anda.",
+  "steps": [
+   {
+    "t": "Monthly drivers",
+    "d": "balance, spread, PD and LGD",
+    "cap": "The <b>Bank</b> forecasts margin from four drivers: <b>average balance</b>, net <b>spread</b>, <b>PD</b> and <b>LGD</b>. In March, budget was <b>BRL 9.69 mn</b> and actual <b>8.10</b>: spread 6.8% and PD 4.0% vs 7.2% and 3.0%.",
+    "pt": "O Banco prevê a margem por quatro drivers: saldo médio, spread, PD e LGD. Em março o orçado era R$ 9,69 mi e o realizado, 8,10: spread de 6,8% e PD de 4,0%."
+   },
+   {
+    "t": "12-month window",
+    "d": "always 12 months ahead",
+    "cap": "An annual budget shrinks each month: in March only nine months remain. The <b>rolling forecast</b> keeps 12 months ahead: April to March sums <b>BRL 107.1 mn</b>, vs 123.7 in the budget.",
+    "pt": "O orçamento anual encurta a cada mês. O rolling forecast mantém 12 meses à frente: em março a janela soma R$ 107,1 mi, contra 123,7 do orçamento."
+   },
+   {
+    "t": "Actuals come in",
+    "d": "window moves one month",
+    "cap": "At each close the past month leaves, <b>actuals enter</b> the history and a new month is added at the end. Each window starts from a more recent view, so coverage never drops below 12 months.",
+    "pt": "A cada fechamento entra o realizado no histórico e a janela ganha um mês novo no fim. A cobertura nunca fica menor que 12 meses."
+   },
+   {
+    "t": "Driver forecast",
+    "d": "linear reversion to target",
+    "cap": "Each <b>driver</b> walks linearly from its last actual to target over 12 months: spread 6.8% to 7.0%, PD 4.0% to 3.5%, balance +15 a month. Margin rises from 8.10 to 9.65.",
+    "pt": "O que muda a cada mês são os drivers. Cada um caminha linearmente até a meta em 12 meses: spread de 6,8% para 7,0%, PD de 4,0% para 3,5%, saldo +15 por mês."
+   },
+   {
+    "t": "Post-risk margin",
+    "d": "actual + forecast",
+    "cap": "Actuals for January to March (<b>25.8</b>) plus forecast for April to December (<b>78.6</b>) give <b>BRL 104.4 mn</b>, 15.9 below the 120.3 budget (−13.2%); only 3.0 has already happened.",
+    "pt": "Realizado de janeiro a março (25,8) mais previsão de abril a dezembro (78,6) dão R$ 104,4 mi, 15,9 abaixo dos 120,3 orçados (−13,2%). Só 3,0 já aconteceu."
+   },
+   {
+    "t": "Window revision",
+    "d": "window forecast falls",
+    "cap": "At each close the 12-month forward sum falls: <b>120.3 → 112.5 → 109.2 → 107.1</b>. The rolling forecast warns early that the budget does not hold and shows which driver moved, spread or PD.",
+    "pt": "A soma dos 12 meses à frente cai a cada fechamento: 120,3 → 112,5 → 109,2 → 107,1. O rolling forecast avisa cedo e mostra qual driver mudou, spread ou PD."
+   }
+  ],
+  "chart": {
+   "name": "Monthly margin: budget, actual, rolling",
+   "note": "<b>Exact calculation</b> (BRL mn a month, fictitious book). Dashed: budget. The first three months are actuals; from April, drivers revert to targets and the forecast stays below budget.",
+   "pt": "Cálculo exato (R$ mi por mês). A linha tracejada é o orçado; os três primeiros meses são o realizado e, de abril, a previsão fica abaixo do orçado."
+  },
+  "intuicao": "Driving while looking at the next 12 months, not at what is left of the year. Each month the map updates with the road already travelled.",
+  "intuicao_pt": "Dirigir olhando os próximos 12 meses, e não o que sobrou do ano. Todo mês o mapa se atualiza."
+ },
+ "dupont": {
+  "name": "Bank DuPont",
+  "full": "DuPont decomposition of bank ROE: margin, fees, expenses, risk and leverage",
+  "diaTitle": "income statement as % of assets · ROA × (assets ÷ equity) = ROE · risk-cost stress",
+  "summary": "Bank ROE is ROA × leverage, and ROA already deducts the cost of risk. Two banks earn 12.0% ROE: one by margin and efficiency, the other by 12x leverage and risk.",
+  "summary_pt": "O ROE de banco é ROA × alavancagem, e o ROA já desconta o custo do risco. Dois bancos fazem ROE de 12,0%, por caminhos opostos.",
+  "steps": [
+   {
+    "t": "P&L as % of assets",
+    "d": "income statement ÷ average assets",
+    "cap": "Bank DuPont starts from the P&L as a <b>% of average assets</b>. <b>Bank E</b> (efficient): margin 3.60%, fees 1.00%, expenses 1.80%, risk cost 0.80%. <b>Bank A</b> (leveraged): margin 4.30%, risk cost 1.55%.",
+    "pt": "O DuPont de banco começa pela DRE em % do ativo médio. O Banco E tem margem de 3,60% e custo do risco de 0,80%; o A, margem de 4,30% e custo do risco de 1,55%."
+   },
+   {
+    "t": "Bank ROA",
+    "d": "$ROA=(\\ldots)(1-\\tau)$",
+    "cap": "Pre-tax profit is <b>2.00%</b> of assets at E and <b>1.25%</b> at A. At a 20% tax rate, <b>ROA</b> is <b>1.60%</b> and <b>1.00%</b>. The cost of risk is already inside ROA: provisions are an operating cost.",
+    "pt": "O resultado antes do imposto é 2,00% do ativo no E e 1,25% no A. Com imposto de 20%, o ROA é 1,60% e 1,00%. A provisão é custo operacional."
+   },
+   {
+    "t": "Leverage",
+    "d": "$\\frac{A}{PL}$",
+    "cap": "A bank funds most assets with debt. E has assets of <b>7.5x</b> equity (13.3% of assets); A is more leveraged at <b>12.0x</b> (8.3%): less capital per real of assets, a thinner loss cushion.",
+    "pt": "O E tem ativo de 7,5x o patrimônio líquido (PL de 13,3% do ativo). O A é mais alavancado: 12,0x, PL de 8,3% do ativo, com menor colchão contra perdas."
+   },
+   {
+    "t": "ROE = ROA × lev.",
+    "d": "$ROE=ROA\\cdot\\frac{A}{PL}$",
+    "cap": "ROE is ROA times leverage: <b>E: 1.60% × 7.5 = 12.0%</b>; <b>A: 1.00% × 12.0 = 12.0%</b>. The same ROE by opposite paths: E through margin on assets, A through leverage.",
+    "pt": "O ROE é o ROA vezes a alavancagem: E: 1,60% × 7,5 = 12,0%; A: 1,00% × 12,0 = 12,0%. O mesmo ROE por caminhos opostos."
+   },
+   {
+    "t": "Two paths",
+    "d": "ROE quality",
+    "cap": "Same ROE, different quality. E has a <b>39.1%</b> efficiency ratio, 0.80% risk cost and equity of 13.3% of assets. A pays <b>1.55%</b> risk cost, has equity of <b>8.3%</b> and relies on leverage to reach 12.0%.",
+    "pt": "O E tem eficiência de 39,1%, custo do risco de 0,80% e PL de 13,3% do ativo. O A paga 1,55% de custo do risco e depende da alavancagem para chegar aos 12,0%."
+   },
+   {
+    "t": "Risk stress",
+    "d": "$\\Delta ROE=\\Delta r(1-\\tau)\\frac{A}{PL}$",
+    "cap": "If the cost of risk rises <b>0.5 point of assets</b>, ROE falls <b>3.0 p.p.</b> at E, to 9.0%, and <b>4.8 p.p.</b> at A, to <b>7.2%</b>. Leverage multiplies the shock.",
+    "pt": "Se o custo do risco sobe 0,5 ponto do ativo, o ROE cai 3,0 p.p. no E, para 9,0%, e 4,8 p.p. no A, para 7,2%. A alavancagem multiplica o choque."
+   }
+  ],
+  "chart": {
+   "name": "ROE × cost of risk",
+   "note": "<b>Exact calculation</b> of ROE for a cost of risk r from 0.4% to 2.8% of assets (fictitious banks). Both start at 12.0%. Slope: 6.0 p.p. of ROE per p.p. of risk at E, 9.6 at A.",
+   "pt": "Cálculo exato do ROE para custo do risco r de 0,4% a 2,8% do ativo. Inclinação: 6,0 p.p. de ROE por p.p. de risco no E e 9,6 no A."
+  },
+  "intuicao": "Two banks can deliver the same ROE: one drives slowly in a good car, the other speeds in a more fragile one. DuPont tells who is who.",
+  "intuicao_pt": "Dois bancos com o mesmo ROE: um dirige devagar num carro bom, o outro corre num mais frágil. O DuPont diz quem é quem."
+ },
+ "alavancagem": {
+  "name": "DOL, DFL and DTL",
+  "full": "Operating, financial and total leverage of a credit borrower",
+  "diaTitle": "borrower income statement · DOL × DFL = DTL · ICR, DSCR and covenant",
+  "summary": "Fixed cost and debt multiply a revenue shock: DOL 4.17 × DFL 2.00 = DTL 8.33, so −10% revenue is −83.3% of pre-tax profit. The bank sets the ICR covenant from this.",
+  "summary_pt": "Custo fixo e dívida multiplicam o choque de receita: GAT de 8,33 faz −10% de receita virar −83,3% do lucro antes do imposto.",
+  "steps": [
+   {
+    "t": "Cost structure",
+    "d": "$MC=R-CV$",
+    "cap": "The borrower is a manufacturer with <b>BRL 1,000 mn revenue</b>, 50% variable cost and <b>BRL 380 mn fixed cost</b>. Contribution is BRL 500 mn and <b>EBIT BRL 120 mn</b>; interest is BRL 60 mn.",
+    "pt": "O tomador tem receita de R$ 1.000 mi, custo variável de 50% e custo fixo de R$ 380 mi. Sobram R$ 500 de contribuição e LAJIR de R$ 120 mi; o LAIR é R$ 60 mi."
+   },
+   {
+    "t": "Operating DOL",
+    "d": "$GAO=MC/LAJIR$",
+    "cap": "<b>DOL</b> measures how much <b>fixed cost</b> amplifies revenue changes: <b>500 ÷ 120 = 4.17</b>. Revenue −10% removes BRL 50 mn of contribution, so EBIT falls from 120 to 70: <b>−41.7%</b>.",
+    "pt": "GAO = 500 ÷ 120 = 4,17. Receita −10% tira R$ 50 mi de contribuição e, como o fixo não cede, o LAJIR cai de 120 para 70: −41,7%."
+   },
+   {
+    "t": "Financial DFL",
+    "d": "$GAF=LAJIR/LAIR$",
+    "cap": "Interest is a second fixed cost, now financial: <b>DFL = 120 ÷ 60 = 2.00</b>. An EBIT drop of 41.7% leaves interest of 60 untouched and takes pre-tax profit from 60 to <b>10 (−83.3%)</b>.",
+    "pt": "Os juros são um segundo custo fixo: GAF = 120 ÷ 60 = 2,00. Um LAJIR que cai 41,7% leva o LAIR de 60 para 10 (−83,3%)."
+   },
+   {
+    "t": "Combined DTL",
+    "d": "$GAT=GAO\\cdot GAF$",
+    "cap": "The two multiply: <b>DTL = 4.17 × 2.00 = 8.33</b>. Each 1% of revenue becomes 8.33% of pre-tax profit; a manageable-looking 10% revenue drop <b>nearly wipes out profit</b> (−83.3%).",
+    "pt": "As alavancagens se multiplicam: GAT = 4,17 × 2,00 = 8,33. Uma queda de 10% na receita quase zera o lucro antes do imposto (−83,3%)."
+   },
+   {
+    "t": "ICR and DSCR",
+    "d": "$ICR=\\frac{LAJIR}{J}$",
+    "cap": "<b>ICR = EBIT ÷ interest</b> falls from 2.00x to <b>1.17x</b>, below the 1.50x covenant. <b>DSCR</b> falls from 1.45x to <b>1.00x</b>, below 1.20x: cash exactly equals debt service.",
+    "pt": "O ICR cai de 2,00x para 1,17x, abaixo do covenant de 1,50x. O DSCR cai de 1,45x para 1,00x, abaixo de 1,20x: o caixa só cobre o serviço da dívida."
+   },
+   {
+    "t": "Bank covenant",
+    "d": "$\\Delta R^*=(LAJIR-k\\,J)/MC$",
+    "cap": "Calibrating the covenant means choosing how much revenue loss the borrower can take. At a 1.50x minimum ICR, revenue can fall only <b>6.0%</b>; tolerating <b>−10%</b> needs a 1.17x floor.",
+    "pt": "Com ICR mínimo de 1,50x, a receita pode cair só 6,0%. Para tolerar −10% o piso teria de ser 1,17x. O banco escolhe: piso mais frouxo, garantia ou limite menor."
+   }
+  ],
+  "chart": {
+   "name": "ICR and DSCR × revenue",
+   "note": "<b>Exact calculation</b> (BRL mn, fictitious borrower): ICR = EBIT ÷ 60, DSCR = (EBIT + 40) ÷ 110 for revenue −20% to +10%. Dashed: covenants (1.50x, 1.20x). ICR crosses at −6.0%.",
+   "pt": "Cálculo exato (R$ mi): ICR = LAJIR ÷ 60 e DSCR = (LAJIR + 40) ÷ 110 para receita de −20% a +10%. O ICR cruza o covenant em −6,0%."
+  },
+  "intuicao": "A seesaw: fixed cost is the pivot. The closer the pivot is to the end, the harder a revenue drop shakes profit.",
+  "intuicao_pt": "Uma gangorra: o custo fixo é o apoio. Quanto mais perto da ponta, mais a queda de receita sacode o lucro."
+ },
+ "unit_econ": {
+  "name": "Unit economics",
+  "full": "Unit economics of a card and digital-account customer: margin, retention, LTV, CAC and payback",
+  "diaTitle": "card and digital-account customer · yearly margin, retention, LTV, CAC and payback",
+  "summary": "Measures a customer's value: margin after funding and expected loss, retention and discounting give an LTV of 783 vs a CAC of 450; above 30% PD it no longer pays back.",
+  "summary_pt": "Mede o valor de um cliente: margem após funding e perda esperada, retenção e desconto dão LTV de 783 contra CAC de 450.",
+  "steps": [
+   {
+    "t": "Unit economics",
+    "d": "$LTV-CAC$",
+    "cap": "<b>Unit economics</b> measures <b>one customer</b>: lifetime margin after funding, credit loss and cost to serve (<b>LTV</b>) against acquisition cost (<b>CAC</b>). Here: balance BRL 1,500, CAC BRL 450.",
+    "pt": "Unit economics mede o valor de um cliente: a margem que ele gera ao longo da vida (LTV) contra o que custou conquistá-lo (CAC de R$ 450)."
+   },
+   {
+    "t": "Customer margin",
+    "d": "$NII=B\\,(r-f)$",
+    "cap": "The customer finances <b>BRL 1,500</b> at 48% p.a. and the Cooperative funds it at 12%: NII is 1,500 × 36% = <b>BRL 540.0</b> a year. Add BRL 90 net interchange: 630.0 before risk and cost to serve.",
+    "pt": "O cliente financia R$ 1.500 a 48% a.a. e a Cooperativa capta a 12%: o NII é 1.500 × 36% = R$ 540,0 por ano. Com R$ 90 de interchange, são 630,0 antes do risco."
+   },
+   {
+    "t": "Credit cost",
+    "d": "$m=NII+IC-PDD-C_s$",
+    "cap": "Expected loss is balance × PD × LGD: 1,500 × 18% × 75% = <b>BRL 202.5</b> a year. After BRL 100 cost to serve, <b>annual margin</b> is <b>BRL 327.5</b>; ignoring risk overstates it by 92%.",
+    "pt": "A perda esperada é 1.500 × 18% × 75% = R$ 202,5 por ano. Tirado o custo de servir (R$ 100), a margem anual do cliente é R$ 327,5."
+   },
+   {
+    "t": "Retention",
+    "d": "$S_t=(1-q)^{t-1}$",
+    "cap": "With <b>20% annual churn</b>, the chance of being active at the start of year t is 100%, 80%, 64%, 51% and 41%. Expected margin falls from BRL 327.5 in year 1 to BRL 134.1 in year 5.",
+    "pt": "Com churn de 20% a.a., a chance de o cliente estar ativo é 100%, 80%, 64%, 51% e 41%. A margem esperada cai de R$ 327,5 no ano 1 para R$ 134,1 no ano 5."
+   },
+   {
+    "t": "Discounted LTV",
+    "d": "$LTV=\\sum m S_t/(1+d)^t$",
+    "cap": "Each expected margin is discounted at <b>15% p.a.</b> The five present values sum to an <b>LTV of BRL 783.3</b>, well below the simple sum of 1,100.9.",
+    "pt": "Cada margem esperada é trazida a valor presente a 15% a.a. Os cinco valores somam o LTV de R$ 783,3, bem menor que a soma simples de 1.100,9."
+   },
+   {
+    "t": "CAC and payback",
+    "d": "$\\sum_{\\tau\\le T}m S_\\tau\\ge CAC$",
+    "cap": "Acquisition cost <b>BRL 450</b>. Retention-weighted cumulative margin covers it in <b>17.6 months</b> (simple) or <b>22.0 months</b> (present value); until then the customer consumes cash.",
+    "pt": "A margem acumulada ponderada pela retenção cobre o CAC de R$ 450 em 17,6 meses (payback simples); com valor presente, em 22,0 meses."
+   },
+   {
+    "t": "LTV/CAC and risk",
+    "d": "$LTV/CAC,\\;PD^{*}$",
+    "cap": "<b>LTV/CAC</b> is 1.74× and net LTV is +333 per customer. With <b>PD above 30.4%</b>, LTV falls below CAC and above 47.1% it turns <b>negative</b>: acquisition targets need a PD ceiling.",
+    "pt": "O LTV/CAC é 1,74×. Com PD acima de 30,4% o LTV fica abaixo do CAC e, acima de 47,1%, fica negativo: a meta de aquisição precisa de um teto de PD."
+   }
+  ],
+  "chart": {
+   "name": "CAC payback",
+   "note": "<b>Exact calculation</b> for the typical customer (BRL, churn 20%, discount 15%). Cumulative margin crosses the 450 CAC at 17.6 months; in present value, at 22.0, reaching LTV 783.3 at 60.",
+   "pt": "Cálculo exato (R$ por cliente, churn de 20%, desconto de 15%). A margem acumulada cruza o CAC de 450 em 17,6 meses; o valor presente, em 22,0."
+  },
+  "intuicao": "A shop that buys customers: spend 450 to win someone worth 327 a year who may leave or default. Discounted, what is left is the value.",
+  "intuicao_pt": "Gasta-se 450 por alguém que devolve 327 por ano, mas pode sumir ou não pagar. O que sobra, descontado, é o valor."
+ },
+ "ebitda_bridge": {
+  "name": "EBITDA bridge",
+  "full": "Borrower EBITDA bridge and add-back screening for the leverage covenant",
+  "diaTitle": "Alvo S.A. · EBITDA bridge, add-back screening and covenant leverage",
+  "summary": "Splits EBITDA change into volume, price, cost and expenses and removes weak add-backs: 126.2 falls to 112.2 and leverage goes from 4.44× to 4.99×, above the 4.75× cap.",
+  "summary_pt": "Abre a variação do EBITDA e expurga add-backs frágeis: o ajustado de 126,2 cai a 112,2 e a alavancagem sobe de 4,44× a 4,99×.",
+  "steps": [
+   {
+    "t": "EBITDA bridge",
+    "d": "$\\Delta E=E_1-E_0$",
+    "cap": "The Bank finances <b>Alvo S.A.</b> with a covenant of <b>net debt / EBITDA ≤ 4.75×</b> (net debt 560.0). Operating EBITDA went from <b>100.0</b> to <b>108.2</b>; management reports <b>126.2</b>.",
+    "pt": "O Banco financia a Alvo S.A. com covenant de dívida líquida / EBITDA ≤ 4,75× (560,0). O EBITDA foi de 100,0 para 108,2, mas a gestão apresenta 126,2."
+   },
+   {
+    "t": "Volume and price",
+    "d": "$\\Delta V=\\Delta Q\\,(p_0-c_0)$",
+    "cap": "Volume rose from 100 to 105 million units; at last year's <b>unit margin</b> (6.00 − 3.60 = 2.40) it adds <b>+12.0</b>. Price rose BRL 0.20 a unit (+3.3%) and adds <b>+21.0</b>. Together: 33.0.",
+    "pt": "O volume subiu de 100 para 105 milhões de unidades e vale +12,0. O preço subiu R$ 0,20 (+3,3%) e soma +21,0. Os dois explicam 33,0 de aumento."
+   },
+   {
+    "t": "Cost and expenses",
+    "d": "$\\Delta C=-Q_1\\,\\Delta c$",
+    "cap": "Variable cost per unit rose from 3.60 to 3.76 (+4.4%): <b>−16.8</b>, 80% of the price gain. Fixed expenses went from 140 to 148 (<b>−8.0</b>). Operating EBITDA closes at <b>BRL 108.2 mn</b>, +8.2%.",
+    "pt": "O custo variável por unidade subiu de 3,60 para 3,76 e tira 16,8. As despesas fixas foram de 140 para 148 (−8,0). O EBITDA fecha em R$ 108,2 mi, +8,2%."
+   },
+   {
+    "t": "Management add-backs",
+    "d": "$E^{aj}=E_1+\\sum_k a_k$",
+    "cap": "Management presents <b>adjusted EBITDA of 126.2</b>: operating plus add-backs of restructuring 6.0, synergies 8.0 and litigation 4.0 (<b>18.0</b>). Leverage looks like <b>4.44×</b>, under the cap.",
+    "pt": "A gestão apresenta EBITDA ajustado de R$ 126,2 mi, com três add-backs que somam 18,0. A alavancagem é 560,0 / 126,2 = 4,44×, abaixo do teto de 4,75×."
+   },
+   {
+    "t": "Add-back screening",
+    "d": "$\\delta_k\\in\\{0,1\\}$",
+    "cap": "Each add-back is tested. <b>Restructuring</b> recurs three years running and <b>synergies</b> have not happened: both <b>removed</b> (14.0). The one-off <b>litigation provision</b> stays (4.0).",
+    "pt": "A reestruturação aparece três anos seguidos e as sinergias ainda não aconteceram: ambas são expurgadas (14,0). A provisão de litígio é pontual e fica (4,0)."
+   },
+   {
+    "t": "Bank EBITDA",
+    "d": "$E^{b}=E_1+\\sum a_k\\delta_k$",
+    "cap": "<b>Bank EBITDA</b> is operating plus accepted add-backs only: 108.2 + 4.0 = <b>BRL 112.2 mn</b>, 14.0 below management's figure (−11.1%). Growth falls from +26.2% to <b>+12.2%</b>.",
+    "pt": "O EBITDA do banco é o operacional mais só os add-backs aceitos: 108,2 + 4,0 = R$ 112,2 mi, 14,0 abaixo do ajustado (−11,1%). O crescimento cai a +12,2%."
+   },
+   {
+    "t": "Covenant redone",
+    "d": "$ND/E^{b}\\le L$",
+    "cap": "With Bank EBITDA, leverage is 560.0 / 112.2 = <b>4.99×</b>, <b>above the 4.75× cap</b>. Compliance needs EBITDA of 117.9: <b>5.7</b> short. Time to discuss a waiver and the contract's EBITDA definition.",
+    "pt": "Com o EBITDA do banco, a alavancagem é 4,99×, acima do teto de 4,75×. Para cumprir seria preciso EBITDA de R$ 117,9 mi: faltam 5,7."
+   }
+  ],
+  "chart": {
+   "name": "EBITDA bridge",
+   "note": "<b>Exact calculation</b> (BRL mn, fictitious). From 100.0: volume +12.0, price +21.0, cost −16.8, expenses −8.0 gives 108.2. Orange: add-backs (+18.0) to 126.2; removing 14.0 gives 112.2.",
+   "pt": "Cálculo exato (R$ mi): de 100,0, volume +12,0, preço +21,0, custo −16,8 e despesas −8,0 chegam a 108,2; o expurgo de 14,0 leva a 112,2."
+  },
+  "intuicao": "The bridge shows where profit came from; the screening separates profit from promise. A loose covenant on paper can break in the lender's math.",
+  "intuicao_pt": "A ponte mostra de onde veio o lucro; a triagem separa lucro de promessa. Covenant folgado pode estourar."
+ },
+ "mc_orcamento": {
+  "name": "Budget Monte Carlo",
+  "full": "Monte Carlo simulation of the budget: distribution of post-risk margin",
+  "diaTitle": "3 correlated drivers · 10,000 draws · post-risk margin distribution",
+  "summary": "Replaces a one-number budget with a distribution of correlated volume, spread and PD draws: the 66.5 target is a coin flip (49% miss) and the worst 5% starts at 51.1.",
+  "summary_pt": "Troca o orçamento de um número por uma distribuição: a meta de 66,5 é um cara ou coroa e o pior 5% começa em 51,1.",
+  "steps": [
+   {
+    "t": "Random drivers",
+    "d": "$V,\\;s,\\;PD$",
+    "cap": "The budget has one number: <b>BRL 66.5 mn</b> post-risk margin (volume 1,000, spread 8.00%, PD 3.00%). Monte Carlo makes the three <b>random variables</b>, with lognormal PD.",
+    "pt": "O orçamento traz um número só: R$ 66,5 mi de margem após risco. O Monte Carlo trata volume, spread e PD como variáveis aleatórias, com PD lognormal."
+   },
+   {
+    "t": "Correlation",
+    "d": "$R=LL^{\\top}$",
+    "cap": "Drivers move together: <b>ρ(V, PD) = −0.50</b>, ρ(V, s) = +0.20, ρ(s, PD) = +0.30, imposed via Cholesky. Ignoring correlation understates risk: P5 would be 52.7, not 51.1.",
+    "pt": "Com ρ(V, PD) = −0,50, a matriz R é decomposta por Cholesky. Ignorar a correlação subestima o risco: o P5 iria de 51,1 para 52,7."
+   },
+   {
+    "t": "Draw",
+    "d": "$x=\\mu+\\sigma\\,(Lz)$",
+    "cap": "Each draw makes three independent normals <b>z</b> (fixed seed), applies <b>L</b> for correlation and rescales each driver: <b>10,000 scenarios</b>. The chart shows 160 of them.",
+    "pt": "Cada sorteio gera três normais independentes z, multiplica por L para impor a correlação e converte na escala de cada driver: 10.000 cenários."
+   },
+   {
+    "t": "Post-risk margin",
+    "d": "$M=V(s-PD\\cdot LGD)$",
+    "cap": "Per scenario, <b>M = V · (s − PD · LGD)</b>. At the budget point, 1,000 × 6.65% = 66.50; the mean of 10,000 scenarios is 66.70, <b>almost equal</b>: the point budget hits the center but hides the spread.",
+    "pt": "Para cada cenário, M = V · (s − PD · LGD). No ponto orçado, 66,50; a média é 66,70: o orçamento por ponto acerta o centro e esconde a dispersão."
+   },
+   {
+    "t": "Distribution",
+    "d": "$\\hat F(M)=\\tfrac1N\\sum\\mathbb 1[M_i\\le m]$",
+    "cap": "The 10,000 values of M form the <b>distribution</b>, nearly symmetric around 66.7 but wide: standard deviation <b>BRL 9.53 mn</b>, 14% of budgeted margin, with a worst draw of 28.4.",
+    "pt": "Os 10.000 valores de M formam a distribuição, quase simétrica em torno de 66,7, mas larga: desvio-padrão de R$ 9,53 mi, 14% da margem orçada."
+   },
+   {
+    "t": "P(miss) and P5",
+    "d": "$P(M<M^O),\\;P_5$",
+    "cap": "Two readings for the committee: the <b>probability of missing budget</b>, 49.5%, and the <b>5th percentile</b>, BRL 51.1 mn. The gap to budget is a <b>margin at risk (MaR) of BRL 15.4 mn</b>.",
+    "pt": "Duas leituras: a probabilidade de não bater o orçado, 49,5%, e o percentil 5, R$ 51,1 mi. A diferença para o orçado é a margem em risco (MaR) de R$ 15,4 mi."
+   },
+   {
+    "t": "Convergence",
+    "d": "$\\varepsilon\\approx\\sqrt{p(1-p)/N}$",
+    "cap": "How many draws are enough? Standard error falls with 1/√N: 100 scenarios give 52%; 10,000 give 49.5%, with error near 0.5 percentage point. Four times the precision costs 16 times the draws.",
+    "pt": "O erro padrão cai com 1/√N: com 100 cenários a estimativa é 52%; com 10.000, 49,5%, com erro de cerca de 0,5 ponto percentual."
+   }
+  ],
+  "chart": {
+   "name": "Margin distribution",
+   "note": "<b>Teaching simulation</b>: 10,000 fixed-seed draws on a fictitious cooperative; scenario math is exact, parameters illustrative. Dashed: budget (66.5). Red: worst 5% (below 51.1).",
+   "pt": "Simulação didática: 10.000 sorteios, cooperativa fictícia. A linha tracejada é o orçado (66,5); as colunas vermelhas são o pior 5% (abaixo de 51,1)."
+  },
+  "intuicao": "Instead of betting on a single future, play the year 10,000 times. The target stops being a point and becomes a range with odds.",
+  "intuicao_pt": "Em vez de apostar num único futuro, joga-se o ano 10.000 vezes. A meta vira uma faixa com chances."
+ },
+ "ccc": {
+  "name": "Cash conversion cycle",
+  "full": "Cash conversion cycle (DSO + DIO − DPO) and working capital limit",
+  "diaTitle": "cash timeline · CCC · working capital need · bank limit",
+  "summary": "Cash is uncovered between paying suppliers and collecting from customers: CCC = DSO + DIO − DPO = 75 days, a BRL 720 mn working capital need and a BRL 504 mn bank limit.",
+  "summary_pt": "O caixa do tomador fica descoberto entre pagar o fornecedor e receber do cliente: CCC de 75 dias, NCG de R$ 720 mi e limite de R$ 504 mi.",
+  "steps": [
+   {
+    "t": "Operating cycle",
+    "d": "purchase → sale → cash",
+    "cap": "A distributor buys, stores, sells on credit and only then collects. With <b>revenue of BRL 3,600 mn</b> and <b>COGS of BRL 2,880 mn</b>, the gap is the working capital the bank finances.",
+    "pt": "Uma distribuidora compra, estoca, vende a prazo e só depois recebe. Com receita de R$ 3.600 mi e CMV de R$ 2.880 mi, esse prazo é o giro financiado."
+   },
+   {
+    "t": "DSO · collect",
+    "d": "$PMR=\\frac{CR}{R}\\cdot360$",
+    "cap": "Customers pay on average <b>60 days</b> after the sale: BRL 10.0 mn a day × 60 = <b>BRL 600 mn</b> of receivables. It is money sold but not received, financed by the borrower alone.",
+    "pt": "Os clientes pagam em média 60 dias depois da venda: R$ 10,0 mi por dia × 60 = R$ 600 mi de contas a receber, financiados pelo próprio tomador."
+   },
+   {
+    "t": "DIO · inventory",
+    "d": "$PME=\\frac{E}{CMV}\\cdot360$",
+    "cap": "Goods sit <b>45 days</b> in inventory before sale: BRL 8.0 mn COGS a day × 45 = <b>BRL 360 mn</b> tied up. The longer the inventory period, the more cash trapped and the greater the obsolescence risk.",
+    "pt": "A mercadoria fica 45 dias no estoque: R$ 8,0 mi de CMV por dia × 45 = R$ 360 mi parados. Quanto maior o prazo, mais caixa preso e risco de obsolescência."
+   },
+   {
+    "t": "DPO · pay",
+    "d": "$PMP=\\frac{F}{CMV}\\cdot360$",
+    "cap": "Suppliers finance part of the cycle: the borrower pays in <b>30 days</b>, which is 8.0 × 30 = <b>BRL 240 mn</b> of debt with no explicit interest. Stretching it too far can cost discounts or supply.",
+    "pt": "Os fornecedores financiam parte do ciclo: o tomador paga em 30 dias, ou R$ 8,0 × 30 = R$ 240 mi de dívida sem juros explícitos."
+   },
+   {
+    "t": "CCC and need",
+    "d": "$CCC=PMR+PME-PMP$",
+    "cap": "<b>CCC</b> adds the wait to collect and the inventory time, minus supplier financing: <b>60 + 45 − 30 = 75 days</b> uncovered. In reais, working capital need is <b>BRL 600 + 360 − 240 = BRL 720 mn</b>.",
+    "pt": "O CCC soma o prazo de recebimento e o de estoque, menos o do fornecedor: 60 + 45 − 30 = 75 dias. A necessidade de giro é R$ 600 + 360 − 240 = R$ 720 mi."
+   },
+   {
+    "t": "Bank limit",
+    "d": "$L=\\theta\\cdot NCG$",
+    "cap": "The bank funds 70% of NCG: <b>limit = 70% × 720 = BRL 504 mn</b> at 14% p.a. If customers pay <b>15 days later</b>, NCG hits BRL 870 mn and the limit rises <b>BRL 105 mn</b>.",
+    "pt": "O limite sugerido é 70% de R$ 720 = R$ 504 mi, a 14% a.a. Se os clientes demorarem 15 dias a mais, a NCG vai a R$ 870 mi e o limite pedido sobe R$ 105 mi."
+   }
+  ],
+  "chart": {
+   "name": "NCG and limit × DSO",
+   "note": "<b>Exact calculation</b> of NCG = 10.0 × DSO + 8.0 × (DIO − DPO), limit = 70% of NCG, DIO 45, DPO 30 (BRL mn, fictitious). Each extra DSO day uses BRL 10.0 mn of cash and 7.0 mn of limit.",
+   "pt": "Cálculo exato de NCG = 10,0 × PMR + 8,0 × (PME − PMP) e limite de 70%. Cada dia a mais de PMR consome R$ 10,0 mi de caixa e R$ 7,0 mi de limite."
+  },
+  "intuicao": "The cycle is an involuntary loan to customers and inventory. Each extra day is a day of sales someone must finance: the owner or the bank.",
+  "intuicao_pt": "O ciclo é um empréstimo involuntário a clientes e estoque. Cada dia a mais é financiado pelo dono ou pelo banco."
+ },
+ "tornado": {
+  "name": "Sensitivity, tornado",
+  "full": "One-at-a-time sensitivity of post-risk margin and tornado chart",
+  "diaTitle": "Bank post-risk margin · ±10% shock to each driver · tornado and breakdown",
+  "summary": "Moves one driver at a time by ±10% and measures the effect on post-risk margin. The tornado chart ranks drivers by swing: spread, volume, PD and LGD.",
+  "summary_pt": "Muda um driver por vez em ±10% e mede o efeito na margem após risco. O tornado ordena os drivers por amplitude.",
+  "steps": [
+   {
+    "t": "Margin model",
+    "d": "M = B(s − PD·LGD) − C",
+    "cap": "The <b>Bank</b> measures a <b>BRL 4,000 mn</b> portfolio by post-risk margin: 12.0% spread, minus expected loss (PD 8.0% × LGD 60%), minus 130 cost. Base: <b>M = BRL 158.0 mn</b>.",
+    "pt": "O Banco mede uma carteira de R$ 4.000 mi pela margem após risco: spread de 12,0%, perda esperada (PD 8,0% × LGD 60%) e custo de 130. Base: M = R$ 158,0 mi."
+   },
+   {
+    "t": "±10% shock",
+    "d": "one driver at a time",
+    "cap": "Each driver moves <b>10%</b> up and down with the others fixed. Spread moves M by ±48.0, volume by ±28.8, PD and LGD by ±19.2 and cost by ±13.0. PD, LGD and cost act in the opposite direction.",
+    "pt": "Cada driver sobe e cai 10% com os outros fixos. O spread move M em ±48,0, o volume em ±28,8, PD e LGD em ±19,2 e o custo em ±13,0."
+   },
+   {
+    "t": "Tornado",
+    "d": "ranked by swing",
+    "cap": "The <b>tornado chart</b> ranks drivers by swing: spread (96.0), volume (57.6), PD and LGD (38.4 each), operating cost (26.0). Spread leads because NII (480.0) is the largest line.",
+    "pt": "O tornado ordena os drivers pela amplitude: spread (96,0), volume (57,6), PD e LGD (38,4), custo (26,0). O spread lidera porque o NII (480,0) é a maior linha."
+   },
+   {
+    "t": "Plausible ranges",
+    "d": "each driver in its own range",
+    "cap": "Equal shocks mislead: PD can rise 50% in a crisis but fall 20% in an upturn. With plausible asymmetric ranges <b>PD</b> moves ahead, with a swing of <b>134.4</b> (M from 62.0 to 196.4).",
+    "pt": "Choques iguais enganam: a PD pode subir 50% numa crise e cair 20% numa melhora. Com faixas plausíveis, a PD passa à frente, com amplitude de 134,4."
+   },
+   {
+    "t": "Breakdown point",
+    "d": "driver value where M = 0",
+    "cap": "Inverted, the math gives the <b>breakdown point</b>: the PD that zeroes margin is <b>14.6%</b> (+82% over 8.0%). Spread can fall to 8.05%, volume to 1,806; LGD alone would need 109%.",
+    "pt": "A conta invertida dá o ponto de ruptura: a PD que zera a margem é 14,6% (+82% sobre os 8,0% atuais). O spread aguenta até 8,05% e o volume até 1.806."
+   },
+   {
+    "t": "Reading and limit",
+    "d": "effects do not add up",
+    "cap": "The tornado ignores <b>interactions</b>. If PD +50%, spread −6% and volume −12% hit together, M falls to <b>13.6</b>, not the −1.4 the isolated effects sum to. Use it to choose where to look.",
+    "pt": "O tornado ignora as interações. Se PD +50%, spread −6% e volume −12% ocorrem juntos, M cai para 13,6, e não para −1,4 como a soma indicaria."
+   }
+  ],
+  "chart": {
+   "name": "Tornado at ±10% shock",
+   "note": "<b>Exact calculation</b> of M = B (s − PD × LGD) − C moving one driver ±10% (fictitious Bank, BRL mn; base M 158.0). Gray: driver worsens margin; color: improves. Spread leads (swing 96.0).",
+   "pt": "Cálculo exato de M = B (s − PD × LGD) − C com um driver por vez em ±10% (R$ mi; base 158,0). O spread lidera (96,0); PD e LGD empatam (38,4)."
+  },
+  "intuicao": "A panel of levers: push each one a little, see which moves margin most and how far it can go before breaking.",
+  "intuicao_pt": "Um painel de alavancas: empurre cada uma um pouco, veja qual mexe mais na margem e quanto ela suporta antes de quebrar."
+ },
+ "tres_dem": {
+  "name": "Three statements",
+  "full": "Integrated income statement, balance sheet and projected cash flow, with financing DSCR",
+  "diaTitle": "Alvo S.A. · 3-year income statement, balance sheet and cash flow · financing DSCR",
+  "summary": "Projects a borrower's three statements for three years, with cash coming from the cash flow, and checks the balance sheet closes. The yearly DSCR then meets the covenant.",
+  "summary_pt": "Projeta DRE, balanço e fluxo de caixa de um tomador por três anos, com o caixa vindo do fluxo, e confere se o balanço fecha.",
+  "steps": [
+   {
+    "t": "Assumptions",
+    "d": "drivers and opening balance sheet",
+    "cap": "The <b>Bank</b> reviews a <b>BRL 400 mn</b> loan to <b>Alvo S.A.</b> A few drivers feed all three statements: revenue 1,000 to 1,200, 20% EBITDA margin, capex, working capital, interest, tax.",
+    "pt": "O Banco analisa R$ 400 mi à Alvo S.A. Poucos drivers alimentam as três demonstrações: receita de 1.000 a 1.200 e margem EBITDA de 20%."
+   },
+   {
+    "t": "Projected P&L",
+    "d": "EBITDA → interest → net income",
+    "cap": "The P&L runs from revenue to <b>net income</b>. Interest uses <b>opening</b> debt (400, 360, 320). Year 1: EBITDA 200.0, EBIT 150.0, interest 40.0, tax 33.0, profit <b>BRL 77.0 mn</b>.",
+    "pt": "Os juros usam a dívida do início do ano (400, 360, 320). No ano 1: EBITDA 200,0, EBIT 150,0, juros 40,0, imposto 33,0, lucro de R$ 77,0 mi."
+   },
+   {
+    "t": "Balance sheet",
+    "d": "assets = debt + equity",
+    "cap": "Each line follows a rule: fixed assets gain capex and lose depreciation, debt falls by amortization, equity gets profit. <b>Cash has no rule of its own</b>: it comes from the cash flow.",
+    "pt": "Cada linha do balanço evolui por uma regra. O caixa não tem regra própria: ele vem do fluxo de caixa, no passo seguinte."
+   },
+   {
+    "t": "Cash flow",
+    "d": "CFO + CFI + CFF = Δ cash",
+    "cap": "Indirect cash flow starts from profit, adds depreciation and subtracts working capital growth and capex. Year 1: CFO <b>112.0</b>, CFI −60.0, CFF −60.0, change <b>−8.0</b>. Cash goes from 50.0 to <b>42.0</b>.",
+    "pt": "No ano 1: CFO 112,0, CFI −60,0, CFF −60,0, variação de −8,0. O caixa passa de 50,0 para 42,0."
+   },
+   {
+    "t": "Cash ties out",
+    "d": "balance sheet check",
+    "cap": "The integrity test: <b>assets = debt + equity</b> in all three years, with cash from the flow, not a plug. Year 1: 702.0 = 702.0. If the gap is not zero, the model is wrong and its DSCR is void.",
+    "pt": "Teste de integridade: ativo = dívida + patrimônio líquido nos três anos, com o caixa vindo do fluxo. Ano 1: 702,0 = 702,0."
+   },
+   {
+    "t": "DSCR and covenant",
+    "d": "CFADS ÷ debt service",
+    "cap": "<b>DSCR</b> shows how many times cash covers interest plus amortization: 1.15x, 1.38x, 1.63x. The 1.20x covenant is <b>breached in year 1</b> despite high profit: peak debt and capex weigh on cash.",
+    "pt": "O DSCR é 1,15x, 1,38x e 1,63x. O covenant de 1,20x é violado no ano 1, embora o lucro seja alto: o ano de maior dívida e capex pesa no caixa."
+   }
+  ],
+  "chart": {
+   "name": "DSCR by year × covenant",
+   "note": "<b>Exact calculation</b> (Alvo S.A., fictitious, BRL mn). Light bars: base case (1.15x, 1.38x, 1.63x); dark bars: EBITDA 10% lower (0.98x, 1.18x, 1.40x). Dashed line: 1.20x covenant.",
+   "pt": "Cálculo exato (Alvo S.A., fictícia). Barras claras: caso base (1,15x, 1,38x, 1,63x); escuras: EBITDA 10% menor. Tracejada: covenant de 1,20x."
+  },
+  "intuicao": "Three photos of the same business that must match. If the balance sheet closes, the DSCR coming out of cash deserves trust.",
+  "intuicao_pt": "Três fotografias do mesmo negócio que precisam bater. Se o balanço fecha, o DSCR que sai do caixa merece confiança."
+ }
+}

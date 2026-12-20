@@ -1,0 +1,52 @@
+{
+  "name": "Financial EDA",
+  "full": "Heavy tails: robustness, QQ and the Hill estimator",
+  "diaTitle": "returns, robust scale, unstable kurtosis, QQ, Hill and extreme quantile",
+  "summary": "Daily returns have heavier tails than the normal: the standard deviation inflates, kurtosis jumps around and the normal 99.9% VaR sits 36% below the true one. QQ plots and the Hill estimator measure the tail.",
+  "summary_pt": "Retornos diários têm caudas mais pesadas que a normal: o VaR de 99,9% da normal fica 36% abaixo do verdadeiro. O gráfico QQ e o estimador de Hill medem a cauda.",
+  "steps": [
+    {
+      "t": "Stylized facts",
+      "d": "log return",
+      "cap": "In 1,000 simulated days with t tails of 4 degrees of freedom, <b>16 returns</b> exceed ±3 standard deviations; a normal would have 2.7. The worst day loses 9.5% and the best gains 8.0%: extremes are routine.",
+      "pt": "Em 1.000 dias simulados com caudas t de 4 graus, 16 retornos passam de ±3 desvios-padrão; uma normal teria 2,7. O pior dia perde 9,5% e o melhor ganha 8,0%."
+    },
+    {
+      "t": "Robust scale",
+      "d": "MAD and IQR",
+      "cap": "The standard deviation (1.25%) is pulled by the tails and sits <b>36% above</b> the scale of the data's core, measured by MAD and IQR (0.93%). Median and quantiles have a 50% breakdown point; the mean, 0%.",
+      "pt": "O desvio-padrão (1,25%) é puxado pelas caudas e fica 36% acima da escala do miolo, medida por MAD e IQR (0,93%). Mediana e quantis têm ponto de ruptura de 50%; a média, de 0%."
+    },
+    {
+      "t": "Unstable kurtosis",
+      "d": "$g_2$ not converging",
+      "cap": "With ν = 4 the fourth moment does not exist: sample kurtosis ranges from <b>4.8 to 32.5</b> across 12 identical samples of 1,000 days. A single kurtosis number cannot describe the tail reliably.",
+      "pt": "Com ν = 4, o momento de quarta ordem não existe: a curtose amostral varia de 4,8 a 32,5 em 12 amostras idênticas de 1.000 dias. Um número de curtose não descreve a cauda."
+    },
+    {
+      "t": "QQ plot",
+      "d": "sample × normal quantiles",
+      "cap": "Each point is an ordered return against the normal quantile. Heavy tails draw an <b>S</b>: the worst day is 7.5 standard deviations below the mean, where a normal would expect 3.3. The same shows in the gains.",
+      "pt": "Cada ponto é um retorno ordenado contra o quantil da normal. Caudas pesadas desenham um S: o pior dia está 7,5 desvios abaixo da média, e a normal esperaria 3,3."
+    },
+    {
+      "t": "Hill estimator",
+      "d": "$\\hat\\xi_k$ and $\\hat\\alpha$",
+      "cap": "To measure the tail we use the <b>Hill estimator</b> on the k largest losses. With k = 50, α̂ = 2.72 (the true value is 4): the Hill plot moves with k, and choosing k is the central dilemma.",
+      "pt": "Para medir a cauda, usa-se o estimador de Hill das k maiores perdas. Com k = 50, α̂ = 2,72 (o verdadeiro é 4): o gráfico de Hill varia com k, e escolher k é o dilema central."
+    },
+    {
+      "t": "Extreme quantile",
+      "d": "99.9% VaR by Weissman",
+      "cap": "Extrapolating the Pareto tail, the <b>Weissman estimator</b> gives a loss of 8.2% at 99.9%; the fitted normal would give 3.9%, and the truth is 6.1%. Ignoring the tail understates risk by 36%.",
+      "pt": "Extrapolando a cauda de Pareto, o estimador de Weissman dá perda de 8,2% a 99,9%; a normal ajustada daria 3,9%, e o verdadeiro é 6,1%. Ignorar a cauda subestima o risco em 36%."
+    }
+  ],
+  "chart": {
+    "name": "Hill plot",
+    "note": "Hill estimator of the simulated sample's losses (n = 1,000; ν = 4, true α = 4) as a function of k. With few points it is noisy; with many, the distribution's core biases α̂ downward.",
+    "pt": "Estimador de Hill das perdas da amostra simulada em função de k. Com poucos pontos há ruído; com muitos, o miolo da distribuição enviesa α̂ para baixo."
+  },
+  "intuicao": "The average daily return misleads: risk lives in a few extreme days. QQ and Hill show how big those days are; the normal erases them.",
+  "intuicao_pt": "A média diária engana: o risco mora em poucos dias extremos. QQ e Hill mostram o tamanho deles; a normal os apaga."
+}

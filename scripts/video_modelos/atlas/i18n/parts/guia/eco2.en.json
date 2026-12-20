@@ -1,0 +1,52 @@
+{
+  "name": "Econometrics II",
+  "full": "Instrumental variables and 2SLS: the endogenous spread",
+  "diaTitle": "endogeneity, sample moments, first stage, IV by instrument, 2SLS and Hausman and Sargan tests",
+  "summary": "The spread responds to risk the bank sees and the analyst does not: OLS reports 0.647 as the effect on default; 2SLS with two funding instruments gives 0.303, near the simulated 0.300.",
+  "summary_pt": "O spread responde ao risco que o banco vê e o analista não: o MQO acusa 0,647 no default; o 2SLS com dois instrumentos de captação dá 0,303, perto do 0,300 simulado.",
+  "steps": [
+    {
+      "t": "Endogeneity",
+      "d": "$\\mathrm{Cov}(x,u)\\neq0$",
+      "cap": "The bank charges more to borrowers it sees as riskier (U, unobserved): spread D and default Y both depend on U. <b>OLS reads 0.647</b> where the simulated effect is 0.30. Two instruments, funding cost and a liquidity shock, move D without passing through U.",
+      "pt": "O banco cobra mais de quem percebe como mais arriscado (U, não observado): o spread D e o default Y dependem de U. O MQO lê 0,647 onde o efeito simulado é 0,30. Dois instrumentos movem D sem passar por U."
+    },
+    {
+      "t": "Moments",
+      "d": "$S=\\widehat{\\mathrm{Cov}}$",
+      "cap": "Everything comes from the sample covariance of 800 contracts among x, y, Z₁ and Z₂. OLS is S_xy/S_xx = 0.3586/0.5539 = <b>0.647</b>; IV will use the covariances with Z (in gold), which are clean of U.",
+      "pt": "Tudo sai da covariância amostral de 800 contratos entre x, y, Z₁ e Z₂. O MQO é S_xy/S_xx = 0,3586/0,5539 = 0,647; o VI usará as covariâncias com Z (em dourado), limpas de U."
+    },
+    {
+      "t": "First stage",
+      "d": "$x=Z\\pi+v$",
+      "cap": "Regressing the spread on the instruments gives π̂ = (0.371; 0.170), with t of 16.6 and 7.2. R² is 28.7% and <b>F is 160.1</b>, far above the rule of 10: the instruments are relevant.",
+      "pt": "Regredir o spread nos instrumentos dá π̂ = (0,371; 0,170), com t de 16,6 e 7,2. O R² é 28,7% e o F, 160,1, muito acima da regra de 10: os instrumentos são relevantes."
+    },
+    {
+      "t": "IV by instrument",
+      "d": "$S_{zy}/S_{zx}$",
+      "cap": "One instrument at a time, β̂ = S_zy/S_zx: <b>0.314 with Z₁</b> and 0.242 with Z₂. Both are near 0.30 and far from OLS (0.647); Z₂, the weaker one, has a much wider interval.",
+      "pt": "Com um instrumento por vez, β̂ = S_zy/S_zx: 0,314 com Z₁ e 0,242 com Z₂. Ambos estão perto de 0,30 e longe do MQO (0,647); Z₂, mais fraco, tem intervalo bem mais largo."
+    },
+    {
+      "t": "2SLS",
+      "d": "$\\hat\\beta=\\tfrac{B}{A}$",
+      "cap": "2SLS combines both instruments: x̂ = Zπ̂ and β̂ = B/A, with B = π̂′S_zy = 0.0482 and A = π̂′S_zx = 0.1587. Result <b>0.303</b>, standard error 0.063, smaller than either IV alone; the 95% interval covers 0.30.",
+      "pt": "O 2SLS combina os dois instrumentos: x̂ = Zπ̂ e β̂ = B/A, com B = 0,0482 e A = 0,1587. Resultado 0,303, com erro-padrão 0,063, menor que o de cada VI isolado; o IC 95% cobre 0,30."
+    },
+    {
+      "t": "Hausman and J",
+      "d": "$H\\sim\\chi^2_1,\\ J\\sim\\chi^2_1$",
+      "cap": "Hausman: <b>H = 41.2</b> against a 3.84 critical value, so x is endogenous and OLS should be dropped. Sargan: J = 0.15 (p = 0.70), no sign that Z₁ and Z₂ contradict each other; the test only works with instruments already accepted.",
+      "pt": "Hausman: H = 41,2 contra 3,84 crítico, então x é endógeno e o MQO deve ser descartado. Sargan: J = 0,15 (p = 0,70), sem sinal de que Z₁ e Z₂ se contradigam; o teste só vale com instrumentos já aceitos."
+    }
+  ],
+  "chart": {
+    "name": "Estimates and 95% intervals",
+    "note": "Exact computation from the diagram's moments (n = 800): OLS, IV with each instrument, and 2SLS. OLS (0.647) is far from the simulated true effect, 0.30; 2SLS has a smaller standard error than either IV alone.",
+    "pt": "Cálculo exato a partir dos momentos do diagrama (n = 800). O MQO (0,647) fica longe do efeito simulado, 0,30; o 2SLS tem erro-padrão menor que cada VI isolado."
+  },
+  "intuicao": "OLS mixes the spread's effect with the risk the bank already saw. The instrument isolates the part of the spread explained by funding cost, which does not depend on the borrower's risk.",
+  "intuicao_pt": "O MQO mistura o efeito do spread com o risco que o banco já via. O instrumento isola a parte do spread explicada pelo custo de captação, alheia ao risco do tomador."
+}

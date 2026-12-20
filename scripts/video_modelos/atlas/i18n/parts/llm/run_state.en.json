@@ -1,0 +1,52 @@
+{
+  "name": "Run state and session",
+  "full": "Persistent session state, ephemeral run state, compaction and checkpoints",
+  "diaTitle": "session × run, context update, sawtooth compaction and checkpoints",
+  "summary": "The run state is everything needed to continue or reproduce an execution. Context grows every turn; compaction keeps the agent inside the window, and checkpoints let it resume.",
+  "summary_pt": "O estado do run é tudo o que falta para continuar ou reproduzir a execução. O contexto cresce; compactar mantém o agente na janela, e checkpoints permitem retomar.",
+  "steps": [
+    {
+      "t": "Session and run",
+      "d": "persistent × ephemeral",
+      "cap": "The <b>session</b> keeps what outlives a request (summarized history, preferences); the <b>run</b> keeps what belongs to this request: IDs, current agent, messages, turn, tokens used and stop reason.",
+      "pt": "A sessão guarda o que sobrevive entre pedidos; o run guarda o que é deste pedido: IDs, agente atual, mensagens, turno, tokens usados e motivo de parada."
+    },
+    {
+      "t": "Update",
+      "d": "$s_{t+1}=f(s_t,a_t,o_t)$",
+      "cap": "Each turn the state adds the model's action and the observation. In the example that is 400 + 2,200 tokens: on turn 7 the context goes from <b>21,200 to 23,800</b> tokens.",
+      "pt": "A cada turno o estado soma a ação e a observação. No exemplo são 400 + 2.200 tokens: no turno 7 o contexto vai de 21.200 para 23.800 tokens."
+    },
+    {
+      "t": "Compaction",
+      "d": "summarize and discard",
+      "cap": "Past 60 thousand tokens, the state decides what to keep: old history is <b>summarized</b> and noise dropped. On turn 22, 60,200 becomes 17,300, keeping 25% of the history.",
+      "pt": "Passou de 60 mil tokens, o estado decide o que manter: o histórico antigo é resumido e o ruído, descartado. No turno 22, de 60.200 sobram 17.300, com 25% do histórico."
+    },
+    {
+      "t": "Sawtooth",
+      "d": "grows, compacts, repeats",
+      "cap": "Context use becomes a <b>sawtooth</b>: it climbs 2,600 per turn and drops at each compaction. Without it, the context would pass the 100 thousand-token window at turn 38.",
+      "pt": "O uso do contexto vira um dente de serra: sobe 2.600 por turno e cai a cada compactação. Sem ela, passaria dos 100 mil tokens da janela no turno 38."
+    },
+    {
+      "t": "Checkpoints",
+      "d": "save every turn",
+      "cap": "The state is written to a <b>checkpoint</b> every turn, and always after side effects (e-mail sent on turn 3, database write on turn 6). Nothing that already happened needs redoing.",
+      "pt": "O estado é gravado num checkpoint a cada turno, e sempre depois de efeitos colaterais (e-mail no turno 3, escrita no banco no turno 6). Nada que já aconteceu precisa ser refeito."
+    },
+    {
+      "t": "Resume and replay",
+      "d": "failure, pause, time travel",
+      "cap": "With checkpoints, a failure on turn 8 resumes from ck₇; a human approval pauses and resumes later; a production bug is replayed from ck₃ (<b>time travel</b>) without repeating the effects.",
+      "pt": "Com checkpoints, uma falha no turno 8 retoma do ck₇; uma aprovação humana pausa e retoma depois; um bug em produção é reproduzido a partir do ck₃ (time travel)."
+    }
+  ],
+  "chart": {
+    "name": "Context × turns",
+    "note": "Agent context with +2,600 tokens per turn, a 3,000 base and compaction that keeps 25% of the history. Without it, the 100 thousand-token window is passed at turn 38; with a 60 thousand trigger, the peak stays at 60,200.",
+    "pt": "Contexto de um agente com +2.600 tokens por turno, base de 3.000 e compactação que mantém 25% do histórico. Sem compactar, passa de 100 mil no turno 38; com gatilho de 60 mil, o pico é 60.200."
+  },
+  "intuicao": "It is a patient's chart: history stays in the archive (session), today's visit has its own sheet (run), and each step is logged so the doctor can resume where they stopped.",
+  "intuicao_pt": "É o prontuário de um paciente: o histórico fica no arquivo (sessão), a consulta de hoje tem ficha própria (run), e cada etapa é registrada para retomar de onde parou."
+}

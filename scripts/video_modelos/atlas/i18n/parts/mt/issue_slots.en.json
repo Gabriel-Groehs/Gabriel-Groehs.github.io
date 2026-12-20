@@ -1,0 +1,52 @@
+{
+  "name": "Coarse, fine and SMT",
+  "full": "Four ways to use the issue slots of a superscalar core",
+  "diaTitle": "4 slots x 8 cycles grid: superscalar, coarse-grained, fine-grained and SMT",
+  "summary": "In a 4-slot core, a single thread leaves slots empty for two reasons: low ILP inside a cycle (horizontal) and stalled cycles (vertical). Only SMT attacks both at once.",
+  "summary_pt": "Num núcleo de 4 slots, a thread única deixa slots vazios por ILP baixo (horizontal) e por ciclos parados (vertical). Só o SMT ataca os dois.",
+  "steps": [
+    {
+      "t": "Superscalar",
+      "d": "one thread, 4 slots",
+      "cap": "A superscalar core issues up to 4 instructions per cycle, but one thread rarely has that many ready. The grid shows 10 of 32 slots used in 8 cycles: the rest is waste.",
+      "pt": "Um núcleo superescalar emite até 4 instruções por ciclo, mas uma thread raramente as tem prontas: 10 de 32 slots usados."
+    },
+    {
+      "t": "Coarse-grained",
+      "d": "switch on a miss",
+      "cap": "In coarse-grained multithreading the core runs one thread until a long event such as a miss, then switches context. The switch costs a bubble cycle and the new thread still fills few slots.",
+      "pt": "No grão grosso o núcleo roda uma thread até o miss e então troca de contexto. A troca custa um ciclo de bolha."
+    },
+    {
+      "t": "Fine-grained",
+      "d": "round-robin each cycle",
+      "cap": "In fine-grained multithreading, each cycle the core picks <b>one</b> ready thread, round-robin. Stalled cycles almost vanish, but each cycle still serves a single thread.",
+      "pt": "No grão fino, a cada ciclo o núcleo escolhe uma thread pronta, em rodízio. Os ciclos parados quase somem, mas cada ciclo serve uma só."
+    },
+    {
+      "t": "SMT",
+      "d": "threads in the same cycle",
+      "cap": "In SMT (Simultaneous Multithreading) ready threads share the slots <b>of the same cycle</b>: T0 uses 3 slots and T1 fills the fourth. Slots stop belonging to one thread per cycle.",
+      "pt": "No SMT as threads prontas dividem os slots do mesmo ciclo: T0 usa 3 e T1 completa o quarto."
+    },
+    {
+      "t": "Two kinds of waste",
+      "d": "vertical vs horizontal",
+      "cap": "<b>Vertical</b> waste is a whole cycle with no issue; <b>horizontal</b> waste is the empty slots of a cycle that did issue. Fine-grained nearly zeroes vertical, but only SMT cuts both.",
+      "pt": "Perda vertical é o ciclo inteiro sem emissão; horizontal são os slots vazios de um ciclo que emitiu. Só o SMT reduz as duas."
+    },
+    {
+      "t": "Utilization",
+      "d": "the four compared",
+      "cap": "With the same threads and the same 4-cycle miss, utilization rises from 31.3% (superscalar) to 59.4% (SMT). 8 vertical slots remain: when all threads wait, nothing issues.",
+      "pt": "Com as mesmas threads, a utilização sobe de 31,3% para 59,4%. Sobram 8 slots verticais: se todas esperam, nada é emitido."
+    }
+  ],
+  "chart": {
+    "name": "Utilization per scheme",
+    "note": "Used slots divided by 32 in each grid, with the same three toy threads and a 4-cycle miss. It is the count from the simulation, not a measurement of a real processor.",
+    "pt": "Slots usados ÷ 32 em cada grade, com as mesmas três threads de brinquedo. É contagem de simulação, não medida de hardware."
+  },
+  "intuicao": "Four seats at a table: fine-grained serves one group per round, and SMT seats people from different groups in the same round.",
+  "intuicao_pt": "Quatro lugares numa mesa: o grão fino serve um grupo por vez; o SMT senta gente de grupos diferentes na mesma rodada."
+}

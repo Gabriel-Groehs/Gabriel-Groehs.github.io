@@ -1,0 +1,52 @@
+{
+  "name": "Multivariate Analysis",
+  "full": "Principal components of the yield curve and factor VaR",
+  "diaTitle": "correlation, eigenvalues, loadings, scenario scores, portfolio exposure and VaR by number of components",
+  "summary": "Eight yield-curve tenors move almost together: three principal components keep 96.1% of the variance and reproduce the DV01 book's VaR at R$ 1,576.1k, against R$ 1,576.6k with all eight.",
+  "summary_pt": "Oito vértices da curva de juros se movem quase juntos: três componentes retêm 96,1% da variância e reproduzem o VaR da carteira de DV01: R$ 1.576,1 mil contra 1.576,6 com oito.",
+  "steps": [
+    {
+      "t": "Correlation",
+      "d": "$\\rho_{ij}=e^{-\\kappa|\\tau_i-\\tau_j|}$",
+      "cap": "The eight curve tenors, from 3 months to 10 years, are highly correlated: from <b>0.56</b> between the ends to 0.99 between the two shortest. The 8×8 matrix ρᵢⱼ = e^(−0.06·|τᵢ−τⱼ|) is the starting point.",
+      "pt": "Os oito vértices da curva, de 3 meses a 10 anos, são muito correlacionados: de 0,56 entre as pontas a 0,99 entre os dois mais curtos. A matriz 8×8 ρᵢⱼ = e^(−0,06·|τᵢ−τⱼ|) é o ponto de partida."
+    },
+    {
+      "t": "Eigenvalues",
+      "d": "$\\Sigma w=\\lambda w$",
+      "cap": "Maximizing the variance of wᵀz with ‖w‖ = 1 leads to an eigenproblem: λ = 6.59, 0.84 and 0.26. The first three components explain <b>96.1%</b> of the total variance (Σλ = 8).",
+      "pt": "Maximizar a variância de wᵀz com ‖w‖ = 1 leva ao problema de autovalores: λ = 6,59, 0,84 e 0,26. Os três primeiros componentes explicam 96,1% da variância total (Σλ = 8)."
+    },
+    {
+      "t": "Loadings",
+      "d": "$w_1,w_2,w_3$",
+      "cap": "Loadings have their own shape: PC1 is nearly flat (0.36 to 0.29), a <b>parallel shift</b> of the curve (level); PC2 runs from −0.33 to 0.61 (slope); PC3 bends the middle against the ends (curvature).",
+      "pt": "As cargas têm forma própria: CP1 é quase constante (0,36 a 0,29), um deslocamento paralelo (nível); CP2 vai de −0,33 a 0,61 (inclinação); CP3 dobra o meio contra as pontas (curvatura)."
+    },
+    {
+      "t": "Scores",
+      "d": "$s=W^\\top z$",
+      "cap": "A shock of 12, 14, 17, 19, 20, 19, 18, 16 bp across the eight tenors, standardized by volatility, has scores 9.52, −0.42 and 0.68: <b>almost all level</b>. One component gives a 1.46 bp RMSE; three give 0.70 bp.",
+      "pt": "Um choque de 12, 14, 17, 19, 20, 19, 18, 16 bp, padronizado pela volatilidade, tem escores 9,52, −0,42 e 0,68: quase todo nível. Com 1 componente o erro é 1,46 bp; com 3, 0,70 bp."
+    },
+    {
+      "t": "Book in factors",
+      "d": "$\\sigma_P^2=\\sum\\lambda_je_j^2$",
+      "cap": "The book has a DV01 of R$ 2, 6, 14, 22, 26, 30, 18, 10 thousand per bp by tenor. Its PC1 exposure is e₁ = 261.0, and <b>level accounts for 97.7%</b> of σₚ² = 459,451, or R$ 677.8k a day.",
+      "pt": "A carteira tem DV01 de R$ 2, 6, 14, 22, 26, 30, 18, 10 mil/bp. Sua exposição ao CP1 é e₁ = 261,0 e o nível responde por 97,7% de σₚ² = 459.451, ou R$ 677,8 mil por dia."
+    },
+    {
+      "t": "How many factors",
+      "d": "$\\mathrm{VaR}=2{,}326\\,\\sigma_P$",
+      "cap": "The one-day 99% VaR is 2.326·σₚ = <b>R$ 1,576.6k</b>. With 1 component the understatement is 1.13%, with 3 components 0.03%. Hedging e₁, e₂ and e₃ neutralizes almost all curve risk.",
+      "pt": "O VaR 99% de um dia é 2,326·σₚ = R$ 1.576,6 mil. Com 1 componente a subestimativa é 1,13%, com 3 componentes 0,03%. Basta hedgear e₁, e₂ e e₃ para neutralizar quase todo o risco de curva."
+    }
+  ],
+  "chart": {
+    "name": "Loadings by tenor",
+    "note": "Eigenvectors of the diagram's correlation matrix (Jacobi), by tenor from 3 months to 10 years. PC1 is flat (level), PC2 crosses zero (slope) and PC3 bends the middle (curvature).",
+    "pt": "Autovetores da matriz de correlação do diagrama (Jacobi), por vértice. CP1 é plano (nível), CP2 cruza o zero (inclinação) e CP3 dobra o meio (curvatura)."
+  },
+  "intuicao": "The curve almost only shifts, tilts and bends: three components carry 96% of the variance, so the book can be measured and hedged in three factors instead of eight tenors.",
+  "intuicao_pt": "A curva quase só desloca, inclina e dobra: três componentes carregam 96% da variância, e a carteira se mede e se hedgeia em três fatores, não oito vértices."
+}

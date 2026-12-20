@@ -1,0 +1,52 @@
+{
+  "name": "Function calling",
+  "full": "Tools: the model proposes, the runtime validates and executes",
+  "diaTitle": "tool schema, selection, execution pipeline, parallelism, observation and actionable error",
+  "summary": "The model executes nothing: it proposes a structured call. The runtime validates the schema, authorizes, runs it in parallel with a timeout and returns a lean observation.",
+  "summary_pt": "O modelo não executa nada: propõe uma chamada estruturada. O runtime valida, autoriza, executa em paralelo e devolve uma observação enxuta.",
+  "steps": [
+    {
+      "t": "Tool = schema",
+      "d": "name, description, schema",
+      "cap": "Each tool is described by a name, a description and a <b>JSON Schema</b> of its parameters. The description is a prompt: it decides when the model uses the tool, and additionalProperties: false blocks invented arguments.",
+      "pt": "Cada ferramenta tem nome, descrição e JSON Schema dos parâmetros. A descrição é um prompt: decide quando o modelo a usa, e additionalProperties: false barra argumentos inventados."
+    },
+    {
+      "t": "Select and propose",
+      "d": "$\\arg\\max_\\tau p(\\tau\\mid c)$",
+      "cap": "Given the context and the descriptions, the model picks the most probable tool and emits a structured <b>tool_call</b>. It proposes; the runtime is what executes.",
+      "pt": "Dado o contexto e as descrições, o modelo escolhe a ferramenta mais provável e emite um tool_call estruturado. Ele propõe; quem executa é o runtime."
+    },
+    {
+      "t": "Runtime pipeline",
+      "d": "validate, authorize, run",
+      "cap": "The runtime validates the schema, checks permission, asks for approval if the action writes, runs with a <b>timeout</b>, parses, normalizes the observation and logs the span. Reading orders needs no approval.",
+      "pt": "O runtime valida o schema, checa permissão, pede aprovação se a ação escreve, executa com timeout, faz o parse, normaliza a observação e registra o span."
+    },
+    {
+      "t": "Parallel calls",
+      "d": "max versus sum",
+      "cap": "Independent calls go out together: the time is the slowest one, not the sum. Three calls of 0.42, 0.80 and 0.31 s take <b>0.80 s</b> instead of 1.53 s.",
+      "pt": "Chamadas independentes saem juntas: vale a mais lenta, não a soma. Três chamadas de 0,42, 0,80 e 0,31 s levam 0,80 s em vez de 1,53 s."
+    },
+    {
+      "t": "Lean observation",
+      "d": "high signal, few tokens",
+      "cap": "The raw API response would flood the context. The runtime paginates (10 of 25), swaps UUIDs for readable IDs and returns only the essentials: <b>380 tokens</b> instead of 4,200.",
+      "pt": "A resposta bruta da API lotaria o contexto. O runtime pagina (10 de 25), troca UUIDs por IDs legíveis e devolve só o essencial: 380 tokens em vez de 4.200."
+    },
+    {
+      "t": "Actionable error",
+      "d": "retry with the message",
+      "cap": "If the arguments fail the schema, the error goes back to the model saying <b>what to fix</b>, not just “invalid”. On attempt 2 it swaps “enviado” for shipped and the call passes.",
+      "pt": "Se os argumentos falham no schema, o erro volta ao modelo dizendo o que corrigir. Na 2ª tentativa ele troca “enviado” por shipped e a chamada passa."
+    }
+  ],
+  "chart": {
+    "name": "Parallel vs sequential",
+    "note": "Cumulative latency of k independent calls (0.42, 0.80, 0.31, 0.55, 0.64, 0.27 s): the sum grows with every call, the maximum stops at the slowest. At k = 3 it is 1.53 s versus 0.80 s.",
+    "pt": "Latência acumulada de k chamadas independentes: a soma cresce a cada chamada, o máximo para na mais lenta. Em k = 3: 1,53 s contra 0,80 s."
+  },
+  "intuicao": "The model is a customer filling in an order form: the counter (runtime) checks the form, checks permission, fetches the item and hands over only what was asked.",
+  "intuicao_pt": "O modelo é um cliente preenchendo um formulário: o balcão (runtime) confere, checa a permissão, busca o item e entrega só o pedido."
+}

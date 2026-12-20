@@ -1,0 +1,52 @@
+{
+  "name": "Continuous Training",
+  "full": "Drift (PSI, KL), trigger rule and the improvement cycle up to the gate",
+  "diaTitle": "drift by bins, PSI and KL, trigger rule, CT pipeline, gate and a 60-day cycle",
+  "summary": "New data, drift or a quality drop trigger training on their own. The CT pipeline retrains, evaluates and promotes the new version only if it passes the gate: never straight to production.",
+  "summary_pt": "Dado novo, drift ou queda de qualidade disparam o treino. O CT retreina, avalia e só promove a versão nova se ela passar no gate: nunca direto para produção.",
+  "steps": [
+    {
+      "t": "Reference × current",
+      "d": "p (train) × q (today)",
+      "cap": "For each input feature, the <b>reference</b> distribution (training) is compared with the last 7 days, in bins. Prompt length shifted: the high bins gained weight.",
+      "pt": "Para cada feature de entrada, compara-se a distribuição de referência (treino) com a dos últimos 7 dias, em bins. O tamanho do prompt migrou: os bins altos ganharam peso."
+    },
+    {
+      "t": "KL and PSI",
+      "d": "$\\mathrm{PSI}$ = symmetric KL",
+      "cap": "<b>PSI</b> adds each bin's contribution and equals the sum of the two KL divergences. Here it is 0.327, above the 0.25 threshold that practice treats as high drift.",
+      "pt": "O PSI soma a contribuição de cada bin e vale a soma das duas divergências KL. Aqui dá 0,327, acima do limiar 0,25 que a prática trata como drift alto."
+    },
+    {
+      "t": "Trigger rule",
+      "d": "three conditions, OR",
+      "cap": "CT fires if PSI exceeds 0.25, if the 7-day mean quality falls below m_ref − δ, or if there is too much new data. Two hold and one fails: <b>one is enough</b>.",
+      "pt": "O CT dispara se o PSI passar de 0,25, se a qualidade média de 7 dias cair abaixo de m_ref − δ ou se houver dados novos demais. Duas valem e uma falha: basta uma."
+    },
+    {
+      "t": "CT pipeline",
+      "d": "data → dataset → training",
+      "cap": "The feature pipeline reruns, builds the dataset (9.2k old + 3.2k new) and trains a new version. <b>ZenML</b> orchestrates and records every stage.",
+      "pt": "A pipeline de features reroda, monta o dataset (9,2 mil antigos + 3,2 mil novos) e treina uma nova versão. O ZenML orquestra e registra cada etapa."
+    },
+    {
+      "t": "Promotion gate",
+      "d": "$m_{cand}\\ge m_{ref}$",
+      "cap": "The new version is scored on a fixed set: faithfulness 0.91 against 0.84 in production. It clears the <b>gate</b> (0.90), enters the registry as v8 and goes to canary, never straight to production.",
+      "pt": "A versão nova é avaliada num conjunto fixo: faithfulness 0,91 contra 0,84 da produção. Passou do gate (0,90), entra no registry como v8 e segue para canário."
+    },
+    {
+      "t": "Improvement cycle",
+      "d": "observe → promote",
+      "cap": "Over 60 days quality falls to the threshold, CT runs and it recovers: <b>three retrains</b> keep the mean near 0.86. Without CT it drifts down to 0.73.",
+      "pt": "Em 60 dias a qualidade cai até o limiar, o CT roda e ela volta ao patamar: três retreinos mantêm a média perto de 0,86. Sem CT ela deriva para 0,73."
+    }
+  ],
+  "chart": {
+    "name": "Quality over 60 days",
+    "note": "Didactic simulation: after each deploy quality decays as q(t) = 0.70 + 0.20·e^(−t/30); the trigger checks daily (q &lt; 0.83) and CT takes 2 days to reach production. The mean rises from 0.79 to 0.86.",
+    "pt": "Simulação didática: após cada deploy a qualidade decai como q(t) = 0,70 + 0,20·e^(−t/30); o gatilho olha todo dia e o CT leva 2 dias. A média sobe de 0,79 para 0,86."
+  },
+  "intuicao": "It is the car's periodic service: the dashboard warns of a deviation, the workshop fixes it, and the car returns to the road only after inspection.",
+  "intuicao_pt": "É a revisão periódica do carro: o painel avisa o desvio, a oficina conserta, e o carro só volta à estrada depois da vistoria."
+}

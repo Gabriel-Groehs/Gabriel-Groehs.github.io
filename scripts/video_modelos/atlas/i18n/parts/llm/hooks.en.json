@@ -1,0 +1,52 @@
+{
+  "name": "Hooks",
+  "full": "Deterministic interceptors of the agent lifecycle",
+  "diaTitle": "lifecycle with hooks, PreToolUse chain, guarantee versus prompt, PostToolUse, Stop gate and latency",
+  "summary": "Hooks are your own code at fixed lifecycle points: before the prompt, before and after each tool, on stop. Unlike a prompt instruction, a hook blocks every time.",
+  "summary_pt": "Hooks são código seu em pontos fixos do ciclo de vida. Diferente de uma instrução no prompt, o hook bloqueia sempre.",
+  "steps": [
+    {
+      "t": "Lifecycle",
+      "d": "events with hooks",
+      "cap": "Hooks are extension points on events: <b>UserPromptSubmit</b>, PreToolUse, PostToolUse, Stop and PreCompact. They run your code, not the model's, before the agent moves on.",
+      "pt": "Hooks são pontos de extensão em eventos: UserPromptSubmit, PreToolUse, PostToolUse, Stop e PreCompact. Rodam código seu, não do modelo."
+    },
+    {
+      "t": "PreToolUse",
+      "d": "allow, deny or modify",
+      "cap": "Before each tool, the hook chain sees the event. <b>h₂</b> recognizes rm -rf and denies it with a reason; the model receives the reason and tries a safe command.",
+      "pt": "Antes de cada ferramenta, a cadeia vê o evento. O h₂ reconhece rm -rf e nega com um motivo; o modelo tenta um comando seguro."
+    },
+    {
+      "t": "Guarantee",
+      "d": "hook vs instruction",
+      "cap": "A prompt instruction is followed with probability p and fails on some of N calls. With p = 0.99 and 100 calls, only <b>36.6%</b> of sessions never violate; the hook blocks 100%.",
+      "pt": "Uma instrução no prompt é seguida com probabilidade p. Com p = 0,99 e 100 chamadas, só 36,6% das sessões não violam; o hook bloqueia 100%."
+    },
+    {
+      "t": "PostToolUse",
+      "d": "after the tool",
+      "cap": "After a file edit, the hook runs the formatter and lint, writes the <b>audit</b> record and sanitizes the result before the model sees it. Standardization without spending model tokens.",
+      "pt": "Depois de editar um arquivo, o hook roda formatador e lint, grava a auditoria e sanitiza o resultado antes de o modelo vê-lo."
+    },
+    {
+      "t": "Stop gate",
+      "d": "did the tests pass?",
+      "cap": "When the agent tries to stop, the <b>Stop</b> hook runs the tests. If 2 fail, it returns block with the reason and the agent keeps going, instead of declaring victory.",
+      "pt": "Quando o agente tenta parar, o hook Stop roda os testes. Se 2 falham, devolve block com o motivo e o agente continua."
+    },
+    {
+      "t": "Latency cost",
+      "d": "$L=(2n+2)\\,t_h$",
+      "cap": "Every hook runs on every event: 12 tools yield 26 executions. At 40 ms each, that is <b>1.04 s</b> extra per session, so hooks must be fast and idempotent.",
+      "pt": "Cada hook roda a cada evento: 12 ferramentas geram 26 execuções. A 40 ms, são 1,04 s a mais; hooks devem ser rápidos e idempotentes."
+    }
+  ],
+  "chart": {
+    "name": "Guarantee: prompt vs hook",
+    "note": "P(no violation) = p<sup>N</sup> for three per-call obedience rates p; the PreToolUse hook stays at 100%. The value of p is illustrative, not measured.",
+    "pt": "P(sem violação) = p^N para três taxas de obediência p por chamada; o hook mantém 100%. O valor de p é ilustrativo."
+  },
+  "intuicao": "It is the building turnstile: the employee may mean well, but the turnstile does not depend on it. It always blocks, logs who passed and gives the reason.",
+  "intuicao_pt": "É a catraca do prédio: o funcionário pode ter boa intenção, mas a catraca não depende dela. Bloqueia sempre e avisa o motivo."
+}

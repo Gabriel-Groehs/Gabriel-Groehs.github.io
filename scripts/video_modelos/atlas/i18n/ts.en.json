@@ -1,0 +1,3171 @@
+{
+ "_fam": {
+  "Benchmarks ingênuos": "Naive benchmarks",
+  "Box-Jenkins (ARIMA)": "Box-Jenkins (ARIMA)",
+  "Combinação": "Combination",
+  "Convolucionais": "Convolutional",
+  "Espaço de estados e filtros": "State space and filters",
+  "Estratégias de previsão": "Forecasting strategies",
+  "Fundacionais": "Foundation models",
+  "Hierarquias": "Hierarchies",
+  "Intervalos e reamostragem": "Intervals and resampling",
+  "Lineares, kernels e análogos": "Linear, kernel and analog methods",
+  "MLP profundos": "Deep MLPs",
+  "Recorrentes": "Recurrent",
+  "Regimes e não linearidade": "Regimes and nonlinearity",
+  "Regressão dinâmica e componentes": "Dynamic regression and components",
+  "Sistemas multivariados": "Multivariate systems",
+  "Suavização exponencial": "Exponential smoothing",
+  "Transformers": "Transformers",
+  "Volatilidade condicional": "Conditional volatility",
+  "Árvores e boosting": "Trees and boosting"
+ },
+ "_tipo": {
+  "Deep learning": "Deep learning",
+  "Econometria: volatilidade e sistemas": "Econometrics: volatility and systems",
+  "Espaço de estados e regimes": "State space and regimes",
+  "Estatística clássica": "Classical statistics",
+  "Incerteza e combinação": "Uncertainty and combination",
+  "Machine learning": "Machine learning",
+  "Modelos fundacionais": "Foundation models",
+  "Regressão dinâmica e decomponíveis": "Dynamic regression and decomposable models"
+ },
+ "naive": {
+  "name": "Naive benchmarks",
+  "full": "the yardstick",
+  "summary": "Four operators, four forecasts and one scale: each benchmark MASE is the yardstick every model in this atlas must beat.",
+  "summary_pt": "Quatro operadores, quatro previsões e uma só escala: o MASE de cada benchmark é a régua que todo modelo do atlas precisa superar.",
+  "steps": [
+   {
+    "t": "Series and origin",
+    "d": "treino $y_1,\\dots,y_T$",
+    "cap": "The monthly series has trend and seasonality. The first 96 months are training; origin T splits off 24 test months no benchmark sees.",
+    "pt": "A série mensal tem tendência e sazonalidade. Os 96 primeiros meses são o treino; a origem T separa 24 meses de teste que nenhum benchmark vê."
+   },
+   {
+    "t": "Naive",
+    "d": "repeats $y_T$",
+    "cap": "The naive (*random walk*) applies the lag operator $B^h$ at the origin: every horizon forecasts the last observation. Optimal for a random walk.",
+    "pt": "O naive (*random walk*) aplica o operador $B^h$ na origem: todo horizonte prevê a última observação. Ótimo para um passeio aleatório."
+   },
+   {
+    "t": "Seasonal naive",
+    "d": "repeats the last cycle",
+    "cap": "The seasonal naive copies the same month of last year: $B^{12}$ shifts a whole cycle forward. Right seasonal shape, stuck at last year level.",
+    "pt": "O sazonal ingênuo copia o mesmo mês do ano anterior: $B^{12}$ desloca um ciclo inteiro. Acerta a forma sazonal, mas fica preso ao nível passado."
+   },
+   {
+    "t": "Drift",
+    "d": "line from first to last point",
+    "cap": "The drift is a random walk with drift: slope $b$ is the average monthly change from first to last observation, extended in a line from $y_T$.",
+    "pt": "O drift é um passeio aleatório com deriva: a inclinação $b$ é a variação mensal média entre a primeira e a última observação, estendida a partir de $y_T$."
+   },
+   {
+    "t": "Historical mean",
+    "d": "$\\bar y$ para todo $h$",
+    "cap": "The historical mean weights the whole past equally. It is optimal only for white noise around a fixed level; with a trend it drifts far from the present.",
+    "pt": "A média histórica pesa todo o passado igualmente. Só é ótima para ruído branco em torno de um nível fixo; com tendência, fica longe do presente."
+   },
+   {
+    "t": "MASE yardstick",
+    "d": "error ÷ in-sample scale",
+    "cap": "MASE divides the test error by an in-sample scale: the mean $|y_t-y_{t-12}|$ of the seasonal naive on training. Below 1 beats the yardstick.",
+    "pt": "O MASE divide o erro de teste por uma escala in-sample: a média de $|y_t-y_{t-12}|$ do sazonal ingênuo no treino. Abaixo de 1, supera a régua."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic monthly series with trend, seasonality and AR(1) noise. Forecasts use the <b>96 training months</b>; MASE scales the 24-month test MAE.",
+   "pt": "Série mensal sintética com tendência, sazonalidade e ruído AR(1). Previsões nos <b>96 meses de treino</b>; o MASE escala o MAE dos 24 meses de teste."
+  }
+ },
+ "ar": {
+  "name": "AR(p)",
+  "full": "memory of past values",
+  "summary": "Output feeds a delay line, φ weights sum the past, and inverse roots inside the circle ensure reversion: the forecast damps toward μ.",
+  "summary_pt": "A saída realimenta a linha de atrasos, os pesos φ somam o passado e raízes inversas dentro do círculo garantem a reversão: a previsão amortece até μ.",
+  "steps": [
+   {
+    "t": "Delay line",
+    "d": "$B$ stores the past",
+    "cap": "Shock ε enters the adder and output y feeds back into a delay line: each block B holds the previous value. The recursive (IIR) filter form of the AR.",
+    "pt": "O choque ε entra no somador e a saída y realimenta uma linha de atrasos: cada bloco B guarda o valor anterior. É a forma de filtro recursivo (IIR) do AR."
+   },
+   {
+    "t": "Identification",
+    "d": "PACF corta em $p=2$",
+    "cap": "The ACF decays as a damped sinusoid and the PACF cuts off after lag 2: the signature of an AR(2). The third lag is dashed, with almost zero weight.",
+    "pt": "A ACF decai como senoide amortecida e a PACF corta depois do lag 2: a assinatura de um AR(2). O terceiro atraso é tracejado, com peso quase nulo."
+   },
+   {
+    "t": "Estimation",
+    "d": "OLS and Yule-Walker",
+    "cap": "The φ weights come from conditional least squares (y on two lags) and are checked by the Yule-Walker equations. The residual passes Ljung-Box.",
+    "pt": "Os pesos φ vêm de mínimos quadrados condicionais (y em dois atrasos) e são conferidos por Yule-Walker. O resíduo passa no teste de Ljung-Box."
+   },
+   {
+    "t": "Roots",
+    "d": "$\\phi(z)=0$ fora do círculo",
+    "cap": "The roots of $1-\\phi_1z-\\phi_2z^2$ are complex; inverse roots λ lie inside the unit circle (stationary), and |λ| is how fast a shock dissipates.",
+    "pt": "As raízes de $1-\\phi_1z-\\phi_2z^2$ são complexas; as inversas λ ficam dentro do círculo unitário (estacionário) e |λ| é a taxa de dissipação do choque."
+   },
+   {
+    "t": "Forecast",
+    "d": "reverts to the mean $\\mu$",
+    "cap": "The forecast repeats the recursion with future shocks at zero: it oscillates, damps and converges to $\\mu=c/(1-\\phi_1-\\phi_2)$.",
+    "pt": "A previsão repete a recursão com os choques futuros zerados: oscila, amortece e converge para $\\mu=c/(1-\\phi_1-\\phi_2)$."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic AR(2), $\\phi_1=1.05$, $\\phi_2=-0.45$. Coefficients <b>re-estimated</b> by OLS and Yule-Walker on the first 180 points; last 20 are test.",
+   "pt": "AR(2) sintético, $\\phi_1=1{,}05$, $\\phi_2=-0{,}45$. Coeficientes <b>reestimados</b> por MQO e Yule-Walker nos 180 primeiros pontos; 20 finais são teste."
+  }
+ },
+ "ma": {
+  "name": "MA(q)",
+  "full": "memory of shocks",
+  "summary": "Shocks pass through a delay line with θ weights: the ACF cuts off at lag 2, the filter is inverted to rebuild shocks, and the forecast becomes μ.",
+  "summary_pt": "Os choques passam por uma linha de atrasos com pesos θ: a ACF corta no lag 2, o filtro é invertido para reconstruir os choques e a previsão vira μ.",
+  "steps": [
+   {
+    "t": "Shocks",
+    "d": "delay line of $\\varepsilon$",
+    "cap": "Shocks ε are white noise. The delay line holds the last two: unlike the AR, what circulates in the filter is shocks, not series values.",
+    "pt": "Os choques ε são ruído branco. A linha de atrasos guarda os dois últimos: diferente do AR, o que circula no filtro são choques, não valores da série."
+   },
+   {
+    "t": "MA filter",
+    "d": "weights $1,\\theta_1,\\theta_2$",
+    "cap": "Each lagged shock gets a gain θ and all sum with the mean μ: a transversal (FIR) filter with no feedback, so every finite MA is stationary.",
+    "pt": "Cada choque atrasado recebe um ganho θ e todos somam com a média μ: um filtro transversal (FIR), sem realimentação; todo MA finito é estacionário."
+   },
+   {
+    "t": "ACF cutoff",
+    "d": "$\\rho_k=0$ para $k>2$",
+    "cap": "Two values share shocks only if at most 2 periods apart: the ACF cuts off after lag 2 while the PACF decays with alternating signs, the AR mirror.",
+    "pt": "Dois valores só compartilham choques se estiverem a até 2 períodos: a ACF corta depois do lag 2 e a PACF decai alternando de sinal, o espelho do AR."
+   },
+   {
+    "t": "CSS estimation",
+    "d": "inverts the filter",
+    "cap": "Shocks rebuilt recursively, $\\hat\\varepsilon_t=y_t-\\mu-\\theta_1\\hat\\varepsilon_{t-1}-\\theta_2\\hat\\varepsilon_{t-2}$; the grid picks the best θ pair.",
+    "pt": "Choques reconstruídos, $\\hat\\varepsilon_t=y_t-\\mu-\\theta_1\\hat\\varepsilon_{t-1}-\\theta_2\\hat\\varepsilon_{t-2}$; a grade escolhe o melhor par θ."
+   },
+   {
+    "t": "Forecast",
+    "d": "becomes $\\mu$ after $q$ steps",
+    "cap": "The forecast uses only the last two reconstructed shocks. By step 3 they leave memory: the forecast becomes the mean μ and the interval stops growing.",
+    "pt": "A previsão usa só os dois últimos choques reconstruídos. No passo 3 eles saem da memória: a previsão vira a média μ e o intervalo para de crescer."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic MA(2), $\\theta_1=0.65$, $\\theta_2=0.40$. In step 4, $\\theta$ is <b>re-estimated</b> by a CSS grid and shocks rebuilt by inversion.",
+   "pt": "MA(2) sintético, $\\theta_1=0{,}65$, $\\theta_2=0{,}40$. No passo 4, $\\theta$ é <b>reestimado</b> em grade por CSS e os choques reconstruídos por inversão."
+  }
+ },
+ "arima": {
+  "name": "ARIMA(p,d,q)",
+  "full": "difference, model, integrate",
+  "summary": "Differencing removes the unit root, an ARMA(1,1) models the changes, and the integrator sums them back; cumulative ψ weights widen the fan.",
+  "summary_pt": "A diferença remove a raiz unitária, um ARMA(1,1) modela as variações e o integrador as soma de volta; pesos ψ acumulados abrem o leque.",
+  "steps": [
+   {
+    "t": "I(1) series",
+    "d": "level without an anchor",
+    "cap": "The series wanders without returning to a fixed level; the slowly decaying ACF signals a unit root. Modeling the level directly gives spurious regressions.",
+    "pt": "A série vagueia sem voltar a um nível fixo; a ACF de decaimento lento indica raiz unitária. Modelar o nível diretamente gera regressões espúrias."
+   },
+   {
+    "t": "Difference",
+    "d": "$w_t=(1-B)y_t$",
+    "cap": "The adder with lag B subtracts the previous value: $w_t=y_t-y_{t-1}$ is the change per period, oscillating around a positive mean (drift), already stationary.",
+    "pt": "O somador com atraso B subtrai o valor anterior: $w_t=y_t-y_{t-1}$ é a variação por período, em torno de uma média positiva (deriva), já estacionária."
+   },
+   {
+    "t": "ARMA on differences",
+    "d": "$\\phi,\\theta$ by CSS",
+    "cap": "An ARMA(1,1) describes the dynamics left in the change. A 61 × 61 grid of (φ, θ) picks the pair minimizing squares; the residual is white noise.",
+    "pt": "Um ARMA(1,1) descreve a dinâmica restante na variação. Uma grade de 61 × 61 pares (φ, θ) minimiza a soma dos quadrados; o resíduo é ruído branco."
+   },
+   {
+    "t": "Integration",
+    "d": "sums the changes",
+    "cap": "The integrator is an adder with feedback: each level is the previous one plus the forecast change. Changes converge to the drift, so the level follows a line.",
+    "pt": "O integrador é um somador com realimentação: cada nível é o anterior mais a variação prevista. As variações convergem à deriva e o nível segue uma reta."
+   },
+   {
+    "t": "ψ fan",
+    "d": "accumulated uncertainty",
+    "cap": "A shock affects the change briefly (ψ weights) but stays in the level forever (cumulative ψ*, converging to (1+θ)/(1−φ)): the fan widens without bound.",
+    "pt": "Um choque afeta a variação por pouco tempo (pesos ψ), mas fica no nível para sempre (ψ* acumulados, que convergem a (1+θ)/(1−φ)): o leque abre sem limite."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic ARIMA(1,1,1), $\\phi=0.55$, $\\theta=0.35$, with drift. Parameters <b>re-estimated</b> by CSS grid on the first 156 points; last 24 are test.",
+   "pt": "ARIMA(1,1,1) sintético, $\\phi=0{,}55$, $\\theta=0{,}35$, com deriva. Parâmetros <b>reestimados</b> por CSS nos 156 primeiros pontos; 24 finais são teste."
+  }
+ },
+ "sarima": {
+  "name": "SARIMA",
+  "full": "the airline model",
+  "summary": "Log, two differences and an MA(1)×MA(1)₁₂ filter reduce the series to white noise; the forecast retraces the path and ψ weights open the fan.",
+  "summary_pt": "Log, duas diferenças e um filtro MA(1)×MA(1)₁₂ reduzem a série a ruído branco; a previsão refaz o caminho e os pesos ψ abrem o leque.",
+  "steps": [
+   {
+    "t": "Series and log",
+    "d": "$z_t=\\ln y_t$",
+    "cap": "The monthly series grows and its seasonal amplitude grows with it. The log turns multiplicative seasonality into additive and stabilizes the variance.",
+    "pt": "A série mensal cresce e a amplitude sazonal cresce junto. O log transforma a sazonalidade multiplicativa em aditiva e estabiliza a variância."
+   },
+   {
+    "t": "Regular difference",
+    "d": "$(1-B)$ removes the trend",
+    "cap": "The lag operator B shifts the series one month. Subtracting the lagged series, (1−B)z, removes the trend and leaves the monthly change.",
+    "pt": "O operador de defasagem B desloca a série um mês. Subtrair a série defasada, (1−B)z, elimina a tendência e deixa a variação mensal."
+   },
+   {
+    "t": "Seasonal difference",
+    "d": "$(1-B^{12})$ removes the cycle",
+    "cap": "The seasonal difference compares each month with the same month last year. The stationary w has ACF spikes at lags 1 and 12: an MA(1)×MA(1)₁₂.",
+    "pt": "A diferença sazonal compara cada mês ao mesmo mês do ano anterior. A série w é estacionária e a ACF tem picos nos lags 1 e 12: um MA(1)×MA(1)₁₂."
+   },
+   {
+    "t": "Filter, estimation",
+    "d": "$\\hat\\theta,\\hat\\Theta$ by CSS",
+    "cap": "Both parameters minimize the sum of squared residuals ε̂. With the estimates, the residual passes Ljung-Box: no structure is left to model.",
+    "pt": "Os dois parâmetros minimizam a soma dos quadrados dos resíduos ε̂. Com as estimativas, o resíduo passa no Ljung-Box: não sobrou estrutura a modelar."
+   },
+   {
+    "t": "Forecast and fan",
+    "d": "integrates back to the level",
+    "cap": "The forecast runs the inverse path: projects w with known shocks, sums both differences back and applies exp. ψ weights accumulate uncertainty, opening the fan.",
+    "pt": "A previsão percorre o caminho inverso: projeta w com os choques conhecidos, soma as duas diferenças e aplica exp. Os pesos ψ acumulam incerteza e abrem o leque."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic monthly series from the airline process (θ = −0.38, Θ = −0.58). Parameters <b>re-estimated</b> by CSS on the first 120 months; last 24 are test.",
+   "pt": "Série mensal sintética do processo airline (θ = −0,38, Θ = −0,58). Parâmetros <b>reestimados</b> por CSS nos 120 primeiros meses; 24 finais são teste."
+  }
+ },
+ "arimax": {
+  "name": "ARIMAX",
+  "full": "regressor with transfer function",
+  "summary": "A prewhitened CCF finds the lag, a transfer function turns media into sales, AR(1) errors absorb autocorrelation, and the forecast follows the plan.",
+  "summary_pt": "A CCF pré-branqueada acha a defasagem, a função de transferência converte mídia em vendas, o AR(1) absorve a autocorrelação; a previsão segue o plano.",
+  "steps": [
+   {
+    "t": "Lag b",
+    "d": "prewhitened CCF",
+    "cap": "Media autocorrelation blurs the cross-correlation. After prewhitening $x$ and $y$ by the AR(1) of $x$, the CCF peaks cleanly: sales react 2 weeks later, $B^b$.",
+    "pt": "A autocorrelação da mídia borra a correlação cruzada. Pré-branqueando $x$ e $y$ pelo AR(1) de $x$, a CCF tem pico limpo: vendas reagem 2 semanas depois, $B^b$."
+   },
+   {
+    "t": "Transfer",
+    "d": "gain $\\omega_0$, decay $\\delta$",
+    "cap": "The filter $1/(1-\\delta B)$ accumulates media with geometric memory (*adstock*); gain $\\omega_0$ converts it to sales. Zero response until $b$, then decay at δ.",
+    "pt": "O filtro $1/(1-\\delta B)$ acumula a mídia com memória geométrica (*adstock*); o ganho $\\omega_0$ converte em vendas. A resposta é zero até $b$ e decai a δ."
+   },
+   {
+    "t": "AR(1) error",
+    "d": "Cochrane-Orcutt",
+    "cap": "What media leaves unexplained, $\\eta_t$, is still autocorrelated: the regression is redone in quasi-differences $y_t-\\phi y_{t-1}$.",
+    "pt": "O que a mídia não explica, $\\eta_t$, ainda é autocorrelacionado: a regressão é refeita em quase-diferenças $y_t-\\phi y_{t-1}$."
+   },
+   {
+    "t": "Media scenarios",
+    "d": "base and +30%",
+    "cap": "To forecast $y$, the future of $x$ must be fixed. Base is the executed media plan; the alternative adds 30%. With $b=2$, two weeks are already decided.",
+    "pt": "Para prever $y$ é preciso fixar o futuro de $x$. O base é o plano de mídia executado; o alternativo soma 30%. Com $b=2$, duas semanas já estão decididas."
+   },
+   {
+    "t": "Conditional forecast",
+    "d": "$y$ given the scenario",
+    "cap": "The forecast sums the constant, media effect and the AR(1) error decaying as $\\phi^h$. The interval holds only η uncertainty; the scenario is known.",
+    "pt": "A previsão soma a constante, o efeito da mídia do cenário e o erro AR(1) que decai como $\\phi^h$. O intervalo só tem a incerteza de η; o cenário é conhecido."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic weekly series, $b=2$, $\\omega_0=1.2$, $\\delta=0.5$, AR(1) error $\\phi=0.6$. All <b>re-estimated</b> on the first 132 weeks.",
+   "pt": "Série semanal sintética, $b=2$, $\\omega_0=1{,}2$, $\\delta=0{,}5$, erro AR(1) $\\phi=0{,}6$. Tudo <b>reestimado</b> nas 132 primeiras semanas."
+  }
+ },
+ "arfima": {
+  "name": "ARFIMA",
+  "full": "long memory and fractional differencing",
+  "summary": "The periodogram reveals d, fractional differencing whitens the series keeping its memory, and the forecast reverts hyperbolically, unlike an AR(1).",
+  "summary_pt": "O periodograma revela d, a diferença fracionária branqueia a série e o leque reverte em ritmo hiperbólico, ao contrário do AR(1) que esquece rápido.",
+  "steps": [
+   {
+    "t": "Long memory",
+    "d": "hyperbolic ACF",
+    "cap": "River flow spends decades above or below the mean. The sample ACF decays far slower than an AR(1) with the same lag-1 autocorrelation: long memory, not an ARMA.",
+    "pt": "A vazão passa décadas acima ou abaixo da média. A ACF amostral decai muito mais devagar que a de um AR(1) de mesmo lag 1: é memória longa, não um ARMA."
+   },
+   {
+    "t": "GPH",
+    "d": "$d$ from the log-periodogram",
+    "cap": "At low frequencies the periodogram explodes as $\\lambda^{-2d}$. Regressing its log on the log of $4\\sin^2(\\lambda/2)$ over $m$ frequencies gives slope $-d$.",
+    "pt": "Em baixas frequências o periodograma explode como $\\lambda^{-2d}$. Regredir seu log no log de $4\\sin^2(\\lambda/2)$ em $m$ frequências dá inclinação $-d$."
+   },
+   {
+    "t": "π weights",
+    "d": "expansion of $(1-B)^d$",
+    "cap": "The binomial expansion of $(1-B)^d$ is an infinite-lag filter. With fractional $d$ the weights are negative and decay as $k^{-1-d}$: too slow for an ARMA.",
+    "pt": "A expansão de $(1-B)^d$ é um filtro com infinitos atrasos. Com $d$ fracionário, os pesos são negativos e decaem como $k^{-1-d}$: lentos demais para um ARMA."
+   },
+   {
+    "t": "Filtered series",
+    "d": "$u_t$ becomes white noise",
+    "cap": "Applying the filter with $\\hat d$ to the full history, the differenced $u_t$ has no autocorrelation left: all the long memory sat in one parameter.",
+    "pt": "Aplicando o filtro com $\\hat d$ a toda a história, a série diferenciada $u_t$ perde a autocorrelação: toda a memória longa estava em um parâmetro."
+   },
+   {
+    "t": "Forecast",
+    "d": "$\\hat d$ vs $d=0$",
+    "cap": "The ARFIMA forecast uses the AR(∞) form, all weights $\\pi_k$ over the history. It reverts hyperbolically; the AR(1) with the same $r_1$ forgets in a few steps.",
+    "pt": "A previsão ARFIMA usa a forma AR(∞), com todos os pesos $\\pi_k$ sobre a história. Reverte em ritmo hiperbólico; o AR(1) de mesmo $r_1$ esquece em poucos passos."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic river flow from an ARFIMA(0; 0.38; 0). <b>d is re-estimated</b> by GPH on the $m=n^{0.6}$ lowest frequencies; the AR(1) uses $\\hat\\phi=r_1$.",
+   "pt": "Vazão sintética de um ARFIMA(0; 0,38; 0). Aqui <b>d é reestimado</b> por GPH nas $m=n^{0,6}$ menores frequências; o AR(1) de comparação usa $\\hat\\phi=r_1$."
+  }
+ },
+ "intervention": {
+  "name": "Intervention analysis",
+  "full": "pulse, step and ramp",
+  "summary": "Each event becomes an indicator input with a transfer filter for its effect; AR(1) noise takes the rest. Removing effects gives the counterfactual.",
+  "summary_pt": "Cada evento vira um indicador com filtro de transferência que dá a forma do efeito; o ruído AR(1) leva o resto. Sem os efeitos, sobra o contrafactual.",
+  "steps": [
+   {
+    "t": "Series and events",
+    "d": "dates $T_1,T_2,T_3$",
+    "cap": "The monthly series fluctuates around a level with AR(1) memory, and three events of known date leave marks. Unmodeled, ARIMA would mistake them for dynamics.",
+    "pt": "A série mensal oscila em torno de um nível, com memória AR(1), e três eventos de data conhecida deixam marcas. Sem modelá-los, o ARIMA as tomaria por dinâmica."
+   },
+   {
+    "t": "Pulse",
+    "d": "$\\omega_P/(1-\\delta B)$",
+    "cap": "A strike knocks the series down at $T_1$ and the effect fades: pulse $P_t$ goes through gain $\\omega_P$ and a recursive filter of rate δ (temporary change, TC).",
+    "pt": "Uma greve derruba a série em $T_1$ e o efeito some aos poucos: o pulso $P_t$ passa por um ganho $\\omega_P$ e um filtro recursivo de taxa δ (mudança temporária)."
+   },
+   {
+    "t": "Step",
+    "d": "$\\omega_S\\,S_t$",
+    "cap": "A rule change at $T_2$ shifts the level permanently: the step $S_t$ equals 1 from that date on, times the gain $\\omega_S$ (level shift, LS).",
+    "pt": "Uma mudança de regra em $T_2$ desloca o nível para sempre: o degrau $S_t$ vale 1 a partir da data, vezes o ganho $\\omega_S$ (mudança de nível, LS)."
+   },
+   {
+    "t": "Ramp",
+    "d": "$\\omega_R\\,R_t$",
+    "cap": "A new sales channel from $T_3$ lifts the level gradually over 12 months to a new plateau: the ramp $R_t$ goes from 0 to 1, times $\\omega_R$.",
+    "pt": "Um novo canal de vendas a partir de $T_3$ eleva o nível gradualmente por 12 meses até um novo patamar: a rampa $R_t$ vai de 0 a 1, vezes $\\omega_R$."
+   },
+   {
+    "t": "Noise and counterfactual",
+    "d": "GLS and series without events",
+    "cap": "Noise $N_t$ follows an AR(1): estimation uses quasi-differences (GLS) and a grid picks δ and φ. Subtracting the effects leaves the counterfactual.",
+    "pt": "O ruído $N_t$ segue um AR(1): a estimação usa quase-diferenças (GLS) e a grade escolhe δ e φ. Subtraindo os efeitos, sobra o contrafactual."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic monthly series, level 100, AR(1) noise ($\\phi=0.55$), pulse at $T_1=30$, step at $T_2=62$, ramp at $T_3=88$. Effects <b>re-estimated</b> by GLS.",
+   "pt": "Série mensal sintética, nível 100, ruído AR(1) ($\\phi=0{,}55$), pulso em $T_1=30$, degrau em $T_2=62$, rampa em $T_3=88$. Efeitos <b>reestimados</b> por GLS."
+  }
+ },
+ "ses": {
+  "name": "SES",
+  "full": "simple exponential smoothing",
+  "summary": "Forecast error passes through gain α and corrects the level; delay z⁻¹ returns it next period. Flat forecast at the last level; the interval grows.",
+  "summary_pt": "O erro passa pelo ganho α e corrige o nível; o atraso z⁻¹ o devolve depois. Previsão plana no último nível, com intervalo crescente.",
+  "steps": [
+   {
+    "t": "Series",
+    "d": "history $y_{1:T}$",
+    "cap": "Weekly demand fluctuates around a slowly changing level and jumps in week 56. No trend or seasonality: the only state to track is the level.",
+    "pt": "A demanda semanal oscila em torno de um nível que muda devagar e salta na semana 56. Sem tendência nem sazonalidade: o único estado é o nível."
+   },
+   {
+    "t": "Forecast error",
+    "d": "$e_t=y_t-\\ell_{t-1}$",
+    "cap": "The previous level is the one-step-ahead forecast. The adder compares the observation with it: the error is the surprise of the period.",
+    "pt": "O nível anterior é a previsão um passo à frente. O somador compara a observação com ela: o erro é a surpresa do período."
+   },
+   {
+    "t": "Gain and loop",
+    "d": "$\\ell_t=\\ell_{t-1}+\\alpha e_t$",
+    "cap": "Gain α sets what fraction of the surprise becomes level. Delay z⁻¹ returns the level next period, closing the loop: a first-order recursive filter.",
+    "pt": "O ganho α decide que fração da surpresa vira nível. O atraso z⁻¹ devolve o nível no período seguinte, fechando o laço: um filtro recursivo de primeira ordem."
+   },
+   {
+    "t": "Optimal α",
+    "d": "grid search",
+    "cap": "Each α on the grid runs the filter and measures the SSE. The curve has a clear minimum: low α absorbs the break slowly; high α copies noise.",
+    "pt": "Cada α da grade roda o filtro inteiro e mede a soma dos erros quadrados. A curva tem mínimo nítido: α baixo demora a absorver a quebra; α alto copia o ruído."
+   },
+   {
+    "t": "Exponential weights",
+    "d": "$\\alpha(1-\\alpha)^k$",
+    "cap": "Unrolled, the recursion is a weighted average of the history with weights falling at ratio (1−α). The band marks the weeks that add up to 90% of the weight.",
+    "pt": "Desenrolada, a recursão é uma média ponderada do histórico com pesos que caem à razão (1−α). A faixa marca as semanas que somam 90% do peso."
+   },
+   {
+    "t": "Flat forecast",
+    "d": "$\\hat y_{T+h}=\\ell_T$",
+    "cap": "The forecast repeats the last level over the whole horizon. The ETS(A,N,N) interval widens with σ√(1+(h−1)α²): each step accumulates unobserved shocks.",
+    "pt": "A previsão repete o último nível em todo o horizonte. O intervalo do ETS(A,N,N) abre com σ√(1+(h−1)α²): cada passo acumula choques não observados."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic weekly local-level series with a break in week 56. α comes from a <b>grid search</b> (0.01 to 1) minimizing one-step SSE; last 12 weeks are test.",
+   "pt": "Série semanal sintética de nível local com quebra na semana 56. α vem de <b>busca em grade</b> (0,01 a 1) que minimiza o SSE; 12 semanas finais são teste."
+  }
+ },
+ "holt": {
+  "name": "Damped Holt",
+  "full": "level and slope",
+  "summary": "One error corrects both states: level with gain α, slope with gain αβ*. Factor φ shrinks the slope, so the forecast bends toward an asymptote.",
+  "summary_pt": "Um erro corrige os dois estados: nível com ganho α e inclinação com ganho αβ*. O fator φ encolhe a inclinação e a previsão dobra rumo a uma assíntota.",
+  "steps": [
+   {
+    "t": "Series",
+    "d": "growth losing steam",
+    "cap": "Subscribers per quarter: the series grows, but ever more slowly. An extrapolated line would fit the start and miss the end: the typical case for a damped trend.",
+    "pt": "Assinantes por trimestre: a série cresce, mas cada vez mais devagar. Uma reta acertaria o começo e erraria o fim: caso típico de tendência amortecida."
+   },
+   {
+    "t": "Level",
+    "d": "$\\ell_t=\\hat y_t+\\alpha e_t$",
+    "cap": "Error times gain α and corrects the level. Delay z⁻¹ returns it next period, where it and the damped slope form the prior forecast $\\hat y_t$.",
+    "pt": "O erro passa pelo ganho α e corrige o nível. O atraso z⁻¹ o devolve depois e, com a inclinação amortecida, forma a previsão a priori $\\hat y_t$."
+   },
+   {
+    "t": "Slope",
+    "d": "$b_t=\\phi b_{t-1}+\\alpha\\beta^*e_t$",
+    "cap": "The slope is a second state with its own loop. It gets the same error, with gain β = αβ*, and changes only when observed growth differs from forecast.",
+    "pt": "A inclinação é um segundo estado com laço próprio. Recebe o mesmo erro, com ganho β = αβ*, e só muda quando o crescimento observado difere do previsto."
+   },
+   {
+    "t": "Damping φ",
+    "d": "$\\phi_h=\\phi+\\dots+\\phi^h$",
+    "cap": "The factor φ < 1 shrinks the slope at each step ahead. The weights $\\phi^h$ sum to a limit: the forecast tends to $\\ell_T+b_T\\phi/(1-\\phi)$, not rising forever.",
+    "pt": "O fator φ < 1 encolhe a inclinação a cada passo à frente. Os pesos $\\phi^h$ convergem: a previsão tende a $\\ell_T+b_T\\phi/(1-\\phi)$ em vez de subir sem limite."
+   },
+   {
+    "t": "Estimation",
+    "d": "grid and AICc",
+    "cap": "α, β* and φ are picked on the grid minimizing one-step SSE. AICc compares damped with linear Holt (φ = 1) and charges the extra parameter.",
+    "pt": "α, β* e φ são escolhidos na grade que minimiza o SSE um passo à frente. O AICc compara o amortecido ao Holt linear (φ = 1) e cobra o parâmetro extra."
+   },
+   {
+    "t": "Forecast",
+    "d": "linear vs damped",
+    "cap": "Linear Holt keeps rising; the damped one bends toward the asymptote. Interval from weights $c_j=\\alpha+\\alpha\\beta^*\\phi_j$ of the innovations model.",
+    "pt": "O Holt linear continua subindo; o amortecido dobra rumo à assíntota. O intervalo vem dos pesos $c_j=\\alpha+\\alpha\\beta^*\\phi_j$ do modelo de inovações."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic saturating quarterly series. α, β* and φ come from a <b>grid search</b> (1,800 combinations) minimizing one-step SSE; last 20 quarters are test.",
+   "pt": "Série trimestral sintética que satura. α, β* e φ saem de <b>busca em grade</b> (1.800 combinações) que minimiza o SSE; 20 trimestres finais são teste."
+  }
+ },
+ "holt_winters": {
+  "name": "Holt-Winters",
+  "full": "level, trend and seasonality",
+  "summary": "Observation is deseasonalized by last year index and feeds level and trend; the new index joins a 12-lag bank. Forecast: trend × index.",
+  "summary_pt": "A observação é dessazonalizada pelo índice do ano anterior e alimenta nível e tendência; o novo índice entra num banco de 12 atrasos.",
+  "steps": [
+   {
+    "t": "Seasonal series",
+    "d": "amplitude grows with level",
+    "cap": "Monthly sales with trend and an annual cycle whose amplitude grows with the level: a sign of multiplicative seasonality.",
+    "pt": "Vendas mensais com tendência e ciclo anual cuja amplitude cresce com o nível: sinal de sazonalidade multiplicativa."
+   },
+   {
+    "t": "Level",
+    "d": "deseasonalize and smooth",
+    "cap": "The observation is divided by last year index $s_{t-m}$ and mixed with the prior forecast $\\ell_{t-1}+b_{t-1}$: exponential average, deseasonalized.",
+    "pt": "A observação é dividida pelo índice do ano anterior $s_{t-m}$ e misturada à previsão a priori $\\ell_{t-1}+b_{t-1}$: média exponencial da série dessazonalizada."
+   },
+   {
+    "t": "Trend",
+    "d": "smooths $\\ell_t-\\ell_{t-1}$",
+    "cap": "The slope is the exponential average of level changes, with weight β*. Each state has its own delay z⁻¹ storing the value for the next month.",
+    "pt": "A inclinação é a média exponencial das variações do nível, com peso β*. Cada estado tem seu atraso z⁻¹, que guarda o valor para o mês seguinte."
+   },
+   {
+    "t": "Seasonal",
+    "d": "$m=12$ indices",
+    "cap": "The month index is updated with the ratio $y_t/(\\ell_{t-1}+b_{t-1})$ and enters a 12-lag bank. It is reused only a year later: each month has its own memory.",
+    "pt": "O índice do mês é atualizado com a razão $y_t/(\\ell_{t-1}+b_{t-1})$ e entra num banco de 12 atrasos. Só é reusado um ano depois: cada mês tem sua memória."
+   },
+   {
+    "t": "Additive vs mult.",
+    "d": "same grid, lowest SSE",
+    "cap": "Both methods run on the same grid of α, β* and γ. Since amplitude grows with the level, relative factors fit better than fixed deviations in units.",
+    "pt": "Os dois métodos rodam na mesma grade de α, β* e γ. Como a amplitude cresce com o nível, os fatores relativos ajustam melhor que desvios fixos em unidades."
+   },
+   {
+    "t": "Forecast and fan",
+    "d": "$(\\ell_T+hb_T)\\,s_{T+h-m}$",
+    "cap": "The forecast projects the trend and reapplies the same-month index. The 95% fan comes from 400 simulated paths of the equivalent innovations model.",
+    "pt": "A previsão projeta a tendência e reaplica o índice do mesmo mês. O leque de 95% vem de 400 trajetórias simuladas do modelo de inovações equivalente."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic monthly sales, <b>multiplicative</b> seasonality. Additive and multiplicative on one grid (300 combinations each); lowest SSE wins. 24 test months.",
+   "pt": "Vendas mensais sintéticas, sazonalidade <b>multiplicativa</b>. Aditivo e multiplicativo na mesma grade (300 combinações); vence o menor SSE."
+  }
+ },
+ "ets": {
+  "name": "ETS",
+  "full": "innovations state space",
+  "summary": "Yesterday state gives the forecast; the surprise (absolute or relative) is the innovation correcting all states. AICc chooses among 15 models.",
+  "summary_pt": "O estado de ontem gera a previsão; a surpresa (absoluta ou relativa) é a inovação que corrige todos os estados. O AICc escolhe entre 15 modelos.",
+  "steps": [
+   {
+    "t": "Series",
+    "d": "positive, seasonal",
+    "cap": "Monthly overnight stays: positive data, trend and seasonality whose amplitude follows the level. Additive and multiplicative errors are candidates.",
+    "pt": "Pernoites mensais: dados positivos, tendência e sazonalidade cuja amplitude acompanha o nível. Erros aditivos e multiplicativos são candidatos."
+   },
+   {
+    "t": "Observation and innovation",
+    "d": "$\\varepsilon_t$: single source of error",
+    "cap": "Yesterday state gives the forecast $\\hat y_t=w(x_{t-1})$. The innovation is the one-step error, absolute (error A, $r=1$) or relative (error M, $r=\\hat y_t$).",
+    "pt": "O estado de ontem gera a previsão $\\hat y_t=w(x_{t-1})$. A inovação é o erro um passo à frente, absoluto (erro A, $r=1$) ou relativo (erro M, $r=\\hat y_t$)."
+   },
+   {
+    "t": "State transition",
+    "d": "$x_t=f(x_{t-1})+g\\,\\varepsilon_t$",
+    "cap": "The same innovation feeds every state, each with its own gain: α on level, β on slope, γ on seasonality. That is what gives the method a likelihood.",
+    "pt": "A mesma inovação alimenta todos os estados, cada um com seu ganho: α no nível, β na inclinação, γ na sazonalidade. Isso dá ao método uma verossimilhança."
+   },
+   {
+    "t": "AICc selection",
+    "d": "15 admissible models",
+    "cap": "Each error, trend and seasonality combination is estimated by concentrated likelihood. Lowest AICc wins; additive error with multiplicative seasonality is out.",
+    "pt": "Cada combinação de erro, tendência e sazonalidade é estimada por verossimilhança. Vence o menor AICc; erro aditivo com sazonalidade multiplicativa sai."
+   },
+   {
+    "t": "Simulated forecast",
+    "d": "paths and quantiles",
+    "cap": "With multiplicative error there is no closed-form variance: 500 paths with drawn innovations are simulated, and quantiles per horizon form the fan.",
+    "pt": "Com erro multiplicativo não há variância em forma fechada: simulam-se 500 trajetórias com inovações sorteadas, e os quantis por horizonte formam o leque."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic monthly stays, multiplicative seasonality. The <b>15 admissible models</b> are estimated by concentrated likelihood; AICc picks. 12 test months.",
+   "pt": "Pernoites mensais sintéticos, sazonalidade multiplicativa. Os <b>15 modelos admissíveis</b> são estimados por verossimilhança concentrada; AICc escolhe."
+  }
+ },
+ "theta": {
+  "name": "Theta",
+  "full": "two curvature lines",
+  "summary": "The line carries the long-run trend, the θ = 2 line the short run, smoothed by SES; their average is the Theta forecast, equal to SES with drift b/2.",
+  "summary_pt": "A reta leva a tendência de longo prazo, a linha θ = 2 o curto prazo, suavizado por SES; a média das duas é o Theta, igual a SES com deriva b/2.",
+  "steps": [
+   {
+    "t": "Series",
+    "d": "trend and noise",
+    "cap": "Monthly index with no seasonality, with a drift and a wandering level. The method splits the series into two lines with different curvatures.",
+    "pt": "Índice mensal sem sazonalidade, com deriva e nível que vagueia. O método decompõe a série em duas linhas com curvaturas diferentes."
+   },
+   {
+    "t": "θ=0 line",
+    "d": "OLS line",
+    "cap": "With θ = 0 the curvature vanishes: the line is the least-squares line a + bt, carrying only the long-run trend, extrapolated unchanged.",
+    "pt": "Com θ = 0 a curvatura some: a linha é a reta de mínimos quadrados a + bt, só com a tendência de longo prazo, extrapolada sem mudanças."
+   },
+   {
+    "t": "θ=2 line",
+    "d": "doubled curvature",
+    "cap": "With θ = 2 the second differences double: Y₂ = 2y − (a + bt). The line amplifies the short run and has no trend.",
+    "pt": "Com θ = 2 as segundas diferenças dobram: Y₂ = 2y − (a + bt). A linha amplifica o curto prazo e não tem tendência."
+   },
+   {
+    "t": "SES on θ=2",
+    "d": "α by SSE",
+    "cap": "The θ = 2 line is smoothed by SES, with α chosen by grid search. Its forecast is flat at the last level.",
+    "pt": "A linha θ = 2 é suavizada por SES, com α escolhido em grade. A previsão dessa linha é plana no último nível."
+   },
+   {
+    "t": "½+½ average",
+    "d": "average of both lines",
+    "cap": "The Theta forecast is the simple average of the two extrapolations. Since (Y₀ + Y₂)/2 = y, the combination rebuilds the history.",
+    "pt": "A previsão Theta é a média simples das duas extrapolações. Como (Y₀ + Y₂)/2 = y, a combinação reconstrói a série no histórico."
+   },
+   {
+    "t": "Equivalence",
+    "d": "SES with drift b/2",
+    "cap": "Hyndman and Billah (2003): the same forecast comes from SES on the original series with drift equal to half the slope. The trend is extrapolated, but halved.",
+    "pt": "Hyndman e Billah (2003): a mesma previsão sai de uma SES na série original com deriva igual à metade da inclinação. A tendência é extrapolada pela metade."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic monthly index with drift and wandering level. θ = 2 line goes through SES with optimal α. Equivalence checked numerically; 12 test months.",
+   "pt": "Índice mensal sintético com deriva e nível errante. A linha θ = 2 passa por SES com α ótimo. Equivalência verificada numericamente; 12 meses de teste."
+  }
+ },
+ "croston": {
+  "name": "Croston, SBA and TSB",
+  "full": "intermittent demand",
+  "summary": "Separate SES for size and interval, frozen at zeros; their ratio is the weekly rate. SBA removes the ratio bias; TSB updates sale probability weekly.",
+  "summary_pt": "SES separadas para tamanho e intervalo, congeladas nos zeros; a razão é a taxa semanal. O SBA tira o viés; o TSB atualiza a probabilidade de venda.",
+  "steps": [
+   {
+    "t": "Demand",
+    "d": "ADI and CV²",
+    "cap": "Spare parts per week: about 7 of 10 weeks have no sale. The average interval between sales (ADI) and size variability (CV²) classify the series.",
+    "pt": "Peças de reposição por semana: em cerca de 7 de 10 semanas não há venda. O intervalo médio (ADI) e a variabilidade dos tamanhos (CV²) classificam a série."
+   },
+   {
+    "t": "Size",
+    "d": "SES only when $y_t>0$",
+    "cap": "The detector passes only weeks with a sale. The mean size $z_t$ is an SES over those values and stays frozen in weeks without a sale.",
+    "pt": "O detector deixa passar só as semanas com venda. O tamanho médio $z_t$ é uma SES sobre esses valores e fica congelado nas semanas sem venda."
+   },
+   {
+    "t": "Interval",
+    "d": "counter and SES",
+    "cap": "The counter $q_t$ counts weeks since the last sale. When a sale arrives, $q_t$ feeds a second SES, the interval $p_t$, and the counter resets.",
+    "pt": "O contador $q_t$ mede as semanas sem venda. Quando a venda chega, $q_t$ alimenta uma segunda SES, o intervalo $p_t$, e o contador zera."
+   },
+   {
+    "t": "Croston ratio",
+    "d": "$\\hat y=z_t/p_t$",
+    "cap": "The per-week forecast is size divided by interval: a rate. It changes only after a sale, unlike plain SES, which jumps at each sale and decays at zeros.",
+    "pt": "A previsão por semana é o tamanho dividido pelo intervalo: uma taxa. Só muda após uma venda, ao contrário da SES direta, que salta a cada venda."
+   },
+   {
+    "t": "SBA correction",
+    "d": "$\\times(1-\\alpha/2)$",
+    "cap": "The ratio of two estimates is biased upward. Syntetos and Boylan correct it by (1 − α/2), bringing the forecast closer to the true process rate.",
+    "pt": "A razão de duas estimativas é enviesada para cima. Syntetos e Boylan corrigem por (1 − α/2), aproximando a previsão da taxa verdadeira do processo."
+   },
+   {
+    "t": "TSB",
+    "d": "probability $\\pi_t$",
+    "cap": "TSB replaces the interval with the sale probability $\\pi_t$, updated every week. If the item stops selling, $\\pi_t$ falls: protection against obsolescence.",
+    "pt": "O TSB troca o intervalo pela probabilidade de venda $\\pi_t$, atualizada toda semana. Se o item para de vender, $\\pi_t$ cai: proteção contra obsolescência."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic weekly demand: sale probability 0.28, rounded log-normal size. Croston, SBA, TSB use $\\alpha=0.15$, initialized on 26 weeks; 24 test weeks.",
+   "pt": "Demanda semanal sintética: probabilidade de venda 0,28, tamanho log-normal. Croston, SBA e TSB com $\\alpha=0{,}15$, iniciados em 26 semanas."
+  }
+ },
+ "tbats": {
+  "name": "TBATS",
+  "full": "multiple trigonometric seasonalities",
+  "summary": "Load enters on the Box-Cox scale; the error corrects level and seven oscillators (3 daily, 4 weekly); an AR(1) takes the rest; then back-transform.",
+  "summary_pt": "A carga entra na escala Box-Cox; o erro corrige nível e sete osciladores (3 diários, 4 semanais); um AR(1) leva o resto; a soma é destransformada.",
+  "steps": [
+   {
+    "t": "Series and Box-Cox",
+    "d": "chooses $\\omega$",
+    "cap": "Hourly load with daily (24 h) and weekly (168 h) cycles; on weekends the whole profile drops. Box-Cox stabilizes variance; ω comes from the profile likelihood.",
+    "pt": "Carga horária com ciclos diário (24 h) e semanal (168 h): no fim de semana o perfil inteiro desce. A Box-Cox estabiliza a variância; ω vem da verossimilhança."
+   },
+   {
+    "t": "Error",
+    "d": "prior forecast",
+    "cap": "Yesterday states (level, harmonics, AR term) is the forecast $\\hat z_t$. The error $d_t=z_t-\\ell_{t-1}-\\sum s_{t-1}$ is the only signal updating all states.",
+    "pt": "A soma dos estados de ontem (nível, harmônicos, termo AR) é a previsão $\\hat z_t$. O erro $d_t=z_t-\\ell_{t-1}-\\sum s_{t-1}$ atualiza todos os estados."
+   },
+   {
+    "t": "Level",
+    "d": "$\\ell_t=\\ell_{t-1}+\\alpha d_t$",
+    "cap": "The level absorbs a fraction α of the error and tracks the slow drift of the load, already free of the daily and weekly cycle.",
+    "pt": "O nível absorve uma fração α do erro e acompanha a deriva lenta da carga, já sem o ciclo diário e semanal."
+   },
+   {
+    "t": "24 h harmonics",
+    "d": "$k_1=3$ oscillators",
+    "cap": "Each harmonic j is an oscillator: the pair $(s,s^*)$ rotates $\\lambda_j=2\\pi j/24$ per hour and gets correction $\\gamma d_t$. Three pairs fit the daily shape.",
+    "pt": "Cada harmônico j é um oscilador: o par $(s,s^*)$ gira $\\lambda_j=2\\pi j/24$ por hora e recebe a correção $\\gamma d_t$. Três pares bastam para o perfil diário."
+   },
+   {
+    "t": "168 h, AR(1)",
+    "d": "$k_2=4$ and ARMA error",
+    "cap": "Four 168 h harmonics draw the weekly pattern, weekend included. The rest is autocorrelated and becomes an AR(1) error: $\\phi_1 d_{t-1}$ enters the forecast.",
+    "pt": "Quatro harmônicos de 168 h desenham o padrão semanal. O resto ainda é autocorrelacionado e vira um erro AR(1): $\\phi_1 d_{t-1}$ entra na previsão."
+   },
+   {
+    "t": "48 h forecast",
+    "d": "rotate, sum, back-transform",
+    "cap": "Oscillators keep rotating uncorrected, the AR term decays and the sum is back-transformed. The fan uses 300 simulated paths.",
+    "pt": "Os osciladores seguem girando sem correções, o termo AR decai e a soma volta à escala original pela Box-Cox inversa. O leque vem de 300 trajetórias simuladas."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic hourly load (32 days): daily cycle, weekly trough, AR(1) noise. Lean TBATS: ω, α, φ₁, γ on a 250-point grid; $k_1=3$, $k_2=4$. 48 test h.",
+   "pt": "Carga horária sintética (32 dias): ciclo diário, vale semanal, ruído AR(1). TBATS enxuto: ω, α, φ₁, γ em grade; $k_1=3$, $k_2=4$. 48 h de teste."
+  }
+ },
+ "arch": {
+  "name": "ARCH(3)",
+  "full": "variance that remembers shocks",
+  "summary": "Squared shocks run through a 3-lag line, weighted by α̂ᵢ and added to floor ω̂, forming σ²ₜ. Big shocks widen the band for three days.",
+  "summary_pt": "Choques ao quadrado passam por três atrasos, ponderados por α̂ᵢ e somados ao piso ω̂, formando σ²ₜ. Choques grandes abrem a banda por três dias.",
+  "steps": [
+   {
+    "t": "Shocks",
+    "d": "$\\varepsilon_t=r_t-\\hat\\mu$",
+    "cap": "The daily return minus the mean becomes the shock ε. It looks like noise, but kurtosis well above 3 already reveals heavy tails.",
+    "pt": "O retorno diário menos a média vira o choque ε. Parece ruído, mas a curtose bem acima de 3 já revela caudas pesadas."
+   },
+   {
+    "t": "Squared shocks",
+    "d": "$\\varepsilon_t^2$ has memory",
+    "cap": "The shock has no autocorrelation; its square does. This is the ARCH effect, confirmed by the ARCH-LM test: ε² regressed on three lags, statistic T·R².",
+    "pt": "O choque não tem autocorrelação; o quadrado tem. É o efeito ARCH, confirmado pelo teste ARCH-LM: ε² regredido em três defasagens, estatística T·R²."
+   },
+   {
+    "t": "Delay line",
+    "d": "$q=3$ lags",
+    "cap": "Three delays z⁻¹ hold the last squared shocks, weighted by αᵢ, plus floor ω. A finite-response filter: a shock weighs on variance for exactly three days.",
+    "pt": "Três atrasos z⁻¹ guardam os últimos choques ao quadrado, cada um ponderado por αᵢ e somado ao piso ω. Filtro de resposta finita: um choque pesa três dias."
+   },
+   {
+    "t": "Maximum likelihood",
+    "d": "$\\hat\\theta$ on a grid",
+    "cap": "Each candidate (ω, α₁, α₂, α₃) generates a σ²ₜ path and a log-likelihood. The grid finds the peak; pattern search refines it. The map shows the (α₁, α₂) slice.",
+    "pt": "Cada candidato (ω, α₁, α₂, α₃) gera uma trajetória de σ²ₜ e uma log-verossimilhança. A grade acha o pico e a busca por padrões o refina. Mapa: fatia (α₁, α₂)."
+   },
+   {
+    "t": "Clustering and forecast",
+    "d": "band $\\pm2\\hat\\sigma_t$",
+    "cap": "With estimated parameters, σₜ jumps right after each large shock and recedes in three days. Out of sample, the forecast returns to the long-run level ω/(1−Σα).",
+    "pt": "Com os parâmetros estimados, σₜ salta após cada choque grande e recua em três dias. Fora da amostra, a previsão volta ao nível de longo prazo ω/(1−Σα)."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic daily ARCH(3) returns, $\\omega=0.40$, $\\alpha=(0.32;\\,0.18;\\,0.10)$. Four parameters <b>re-estimated</b> by Gaussian ML; last 25 days held out.",
+   "pt": "Retornos diários sintéticos de um ARCH(3), $\\omega=0{,}40$, $\\alpha=(0{,}32;\\,0{,}18;\\,0{,}10)$. Quatro parâmetros <b>reestimados</b> por MV; 25 dias fora."
+  }
+ },
+ "garch": {
+  "name": "GARCH(1,1)",
+  "full": "reaction, memory, mean reversion",
+  "summary": "Shock² enters via reaction α; yesterday variance returns via loop β. Persistence α+β sets long-run variance and half-life; forecasts revert to it.",
+  "summary_pt": "O choque² entra pela reação α; a variância de ontem volta pelo laço β. A persistência α+β define a variância de longo prazo e a meia-vida.",
+  "steps": [
+   {
+    "t": "Shocks",
+    "d": "$\\varepsilon_t=r_t-\\hat\\mu$",
+    "cap": "Daily returns minus the mean: calm and turbulent periods alternate. Volatility changes all the time but is not directly observed.",
+    "pt": "Retornos diários menos a média: períodos calmos e turbulentos se alternam. A volatilidade muda o tempo todo, mas não é observada diretamente."
+   },
+   {
+    "t": "Reaction",
+    "d": "$\\omega+\\alpha\\,\\varepsilon_{t-1}^2$",
+    "cap": "Yesterday squared shock goes through delay z⁻¹ and is weighted by α: reactivity to news. Added to floor ω, it forms the ARCH part of the variance.",
+    "pt": "O choque de ontem ao quadrado passa por um atraso z⁻¹ e é ponderado por α: a reatividade à notícia. Somado ao piso ω, forma a parte ARCH da variância."
+   },
+   {
+    "t": "Memory",
+    "d": "loop $\\beta\\,\\sigma_{t-1}^2$",
+    "cap": "Yesterday variance returns through a feedback loop with weight β: inertia. Unrolled, it is an ARCH(∞) with geometric weights αβʲ⁻¹, so three parameters suffice.",
+    "pt": "A variância de ontem volta por um laço com peso β: a inércia. Desenrolado, é um ARCH(∞) com pesos geométricos αβʲ⁻¹; por isso três parâmetros bastam."
+   },
+   {
+    "t": "ML estimation",
+    "d": "$(\\hat\\omega,\\hat\\alpha,\\hat\\beta)$",
+    "cap": "Each parameter triple generates a σ²ₜ path and a log-likelihood. A grid over (α, β), ω by variance targeting, finds the peak; pattern search refines it.",
+    "pt": "Cada trio de parâmetros gera uma trajetória de σ²ₜ e uma log-verossimilhança. Grade em (α, β), com ω pela variância-alvo, acha o pico; busca por padrões refina."
+   },
+   {
+    "t": "Persistence",
+    "d": "$\\alpha+\\beta$ and half-life",
+    "cap": "α + β is the share of the deviation surviving each day. Below 1 there is a long-run variance ω/(1−α−β); half the deviation fades in ln 0.5 / ln(α+β) days.",
+    "pt": "α + β é a parcela do desvio que sobrevive por dia. Abaixo de 1, há longo prazo ω/(1−α−β); metade do desvio some em ln 0,5 / ln(α+β) dias."
+   },
+   {
+    "t": "Forecast",
+    "d": "mean reversion",
+    "cap": "The variance forecast starts at σ²_{T+1} and converges geometrically to σ̄²: the ±2σ band narrows toward the long-run level. Test returns fall inside it.",
+    "pt": "A previsão da variância parte de σ²_{T+1} e converge geometricamente a σ̄²: a banda de ±2σ se estreita rumo ao longo prazo. Os retornos de teste caem nela."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic daily GARCH(1,1), $\\omega=0.03$, $\\alpha=0.09$, $\\beta=0.88$, starting in a turbulent spell. <b>Re-estimated</b> by ML on 730 days; 60 test.",
+   "pt": "GARCH(1,1) diário sintético, $\\omega=0{,}03$, $\\alpha=0{,}09$, $\\beta=0{,}88$, origem turbulenta. <b>Reestimado</b> por MV em 730 dias; 60 de teste."
+  }
+ },
+ "egarch": {
+  "name": "EGARCH and GJR",
+  "full": "the leverage effect",
+  "summary": "The standardized shock splits into magnitude and sign. In log-variance, negative sign weighs more; the news impact curve is asymmetric, as in GJR.",
+  "summary_pt": "O choque padronizado se divide em magnitude e sinal. Na log-variância, o sinal negativo pesa mais; a curva de impacto é assimétrica, como no GJR.",
+  "steps": [
+   {
+    "t": "Standardized shock",
+    "d": "$z_{t-1}=\\varepsilon_{t-1}/\\sigma_{t-1}$",
+    "cap": "Yesterday shock is divided by yesterday volatility. The result z is comparable across calm and turbulent days: news measured in standard deviations.",
+    "pt": "O choque de ontem é dividido pela volatilidade de ontem. O resultado z é comparável entre dias calmos e turbulentos: a notícia medida em desvios-padrão."
+   },
+   {
+    "t": "Magnitude",
+    "d": "$\\alpha(|z|-\\mathbb E|z|)$",
+    "cap": "The first branch measures the size of the news, without sign: |z| minus its mean √(2/π) ≈ 0.80. Larger-than-normal news raises log-variance; smaller lowers it.",
+    "pt": "O primeiro ramo mede o tamanho da notícia, sem sinal: |z| menos sua média √(2/π) ≈ 0,80. Notícias maiores que o normal elevam a log-variância; menores, reduzem."
+   },
+   {
+    "t": "Sign",
+    "d": "leverage $\\gamma z$",
+    "cap": "The second branch is linear in z. With γ < 0, a drop adds and a rise subtracts: the leverage effect. On the impact curve, the left branch climbs higher.",
+    "pt": "O segundo ramo é linear em z. Com γ < 0, uma queda soma e uma alta subtrai: o efeito alavancagem. Na curva de impacto, o ramo esquerdo sobe mais."
+   },
+   {
+    "t": "Log memory",
+    "d": "$\\beta\\ln\\sigma_{t-1}^2$ and ML",
+    "cap": "Yesterday log-variance returns through a loop with weight β; the exponential guarantees σ² > 0 without parameter restrictions. All four parameters come from ML.",
+    "pt": "A log-variância de ontem volta por um laço de peso β; a exponencial garante σ² > 0 sem restringir os parâmetros. Os quatro parâmetros saem da MV."
+   },
+   {
+    "t": "Impact curve",
+    "d": "*news impact curve*",
+    "cap": "The news impact curve varies only yesterday shock. GARCH: symmetric parabola. GJR: steeper negative branch. EGARCH: asymmetric exponential.",
+    "pt": "A curva de impacto varia só o choque de ontem. GARCH: parábola simétrica. GJR: ramo negativo mais íngreme. EGARCH: exponencial assimétrica."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic daily EGARCH(1,1) returns, $\\beta=0.97$, $\\alpha=0.14$, $\\gamma=-0.10$. EGARCH, GJR-GARCH and symmetric GARCH are <b>estimated</b> by Gaussian ML.",
+   "pt": "Retornos diários sintéticos de um EGARCH(1,1), $\\beta=0{,}97$, $\\alpha=0{,}14$, $\\gamma=-0{,}10$. EGARCH, GJR-GARCH e GARCH <b>estimados</b> por MV."
+  }
+ },
+ "har": {
+  "name": "HAR-RV",
+  "full": "realized volatility at three horizons",
+  "summary": "Intraday returns give realized variance; averages over 1, 5 and 22 days capture short, medium and long memory; four OLS coefficients forecast.",
+  "summary_pt": "Retornos intradiários dão a variância realizada; médias de 1, 5 e 22 dias resumem memórias curta, média e longa; quatro coeficientes OLS preveem.",
+  "steps": [
+   {
+    "t": "Realized variance",
+    "d": "$RV_t=\\sum_j r_{t,j}^2$",
+    "cap": "The session 78 five-minute returns, squared and summed, give the day realized variance: a nearly direct measure of integrated variance, latent in GARCH.",
+    "pt": "Os 78 retornos de 5 minutos do pregão, ao quadrado e somados, dão a variância realizada do dia: medida quase direta da variância integrada, latente no GARCH."
+   },
+   {
+    "t": "Horizon cascade",
+    "d": "1, 5 and 22 days",
+    "cap": "The RV ACF decays slowly: long memory. HAR approximates it with three moving averages (day, 5-day week, 22-day month), like agents at different horizons.",
+    "pt": "A ACF da RV decai devagar: memória longa. O HAR a aproxima com três médias móveis (dia, semana de 5 pregões, mês de 22), como agentes de horizontes diferentes."
+   },
+   {
+    "t": "OLS",
+    "d": "$\\hat\\beta=(X'X)^{-1}X'y$",
+    "cap": "An ordinary linear regression of RVₜ₊₁ on the three averages estimates the four coefficients. No numerical optimization: the reason for HAR popularity.",
+    "pt": "Uma regressão linear comum de RVₜ₊₁ nas três médias estima os quatro coeficientes. Sem otimização numérica: a razão da popularidade do HAR."
+   },
+   {
+    "t": "Forecast",
+    "d": "one-step $\\widehat{RV}_{t+1}$",
+    "cap": "With fixed coefficients, each test day is forecast with the averages up to the day before. The forecast follows regimes without chasing every spike.",
+    "pt": "Com coeficientes fixos, cada dia do teste é previsto com as médias até a véspera. A previsão acompanha os regimes sem perseguir cada pico."
+   },
+   {
+    "t": "Evaluation",
+    "d": "against the naive",
+    "cap": "The yardstick is repeating today RV (random walk). HAR reduces squared error and QLIKE loss, the most suitable for noisily measured variances.",
+    "pt": "A régua é repetir a RV de hoje (passeio aleatório). O HAR reduz o erro quadrático e a perda QLIKE, a mais adequada para variâncias medidas com ruído."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic long-memory daily variance; each session has <b>78 five-minute returns</b>. HAR by OLS on 500 days; last 60 forecast one step ahead.",
+   "pt": "Variância diária sintética de memória longa; cada pregão tem <b>78 retornos de 5 min</b>. HAR por OLS em 500 dias; 60 finais previstos um passo à frente."
+  }
+ },
+ "sv": {
+  "name": "Stochastic volatility",
+  "full": "variance as a latent state",
+  "summary": "A latent AR(1) state with its own shock, observed through heavy noise.",
+  "summary_pt": "Um estado latente AR(1) com choque próprio, observado com muito ruído.",
+  "steps": [
+   {
+    "t": "Observation",
+    "d": "$y_t=\\ln r_t^2$",
+    "cap": "Return is volatility times a normal shock. Taking ln r² turns the product into a sum: y = h + ln ε², noise with mean −1.27 and variance π²/2.",
+    "pt": "O retorno é a volatilidade vezes um choque normal. Com ln r², o produto vira soma: y = h + ln ε², ruído de média −1,27 e variância π²/2."
+   },
+   {
+    "t": "Latent state",
+    "d": "$h_t$ follows an AR(1)",
+    "cap": "Log-variance has its own dynamics: it reverts to mean μ with persistence φ and gets a shock η every day.",
+    "pt": "A log-variância tem dinâmica própria: volta à média μ com persistência φ e recebe um choque η por dia."
+   },
+   {
+    "t": "Kalman on ln r²",
+    "d": "quasi-likelihood",
+    "cap": "Treating ln ε² as normal makes the model linear Gaussian: the Kalman filter gives the likelihood and estimates μ, φ and σ_η.",
+    "pt": "Tratando ln ε² como normal, o modelo vira linear gaussiano: o Kalman dá a verossimilhança e estima μ, φ e σ_η."
+   },
+   {
+    "t": "Particle filter",
+    "d": "propagate, weight, resample",
+    "cap": "500 hypotheses for h advance through the AR(1); each is weighted by the exact return density N(0, eʰ); high-weight ones are replicated.",
+    "pt": "500 hipóteses para h avançam pelo AR(1); cada uma é ponderada pela densidade exata do retorno N(0, eʰ); as de peso alto são replicadas."
+   },
+   {
+    "t": "Volatility and forecast",
+    "d": "$\\hat\\sigma_t=e^{\\hat h_t/2}$",
+    "cap": "Filtered volatility tracks the true one; the h forecast reverts to mean μ at rate φ, and the ±2σ band follows that path.",
+    "pt": "A volatilidade filtrada acompanha a verdadeira; a previsão de h reverte à média μ na taxa φ, e a banda de ±2σ segue esse caminho."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic SV returns, $\\phi=0.97$, $\\sigma_\\eta=0.20$.",
+   "pt": "Retornos SV sintéticos, $\\phi=0{,}97$, $\\sigma_\\eta=0{,}20$."
+  }
+ },
+ "var": {
+  "name": "VAR",
+  "full": "the vector autoregressive system",
+  "summary": "Two series enter as a vector; delay lines and OLS matrices $\\hat A_1,\\hat A_2$ form the system; roots inside the unit circle ensure stability.",
+  "summary_pt": "As duas séries entram como vetor; linhas de atraso e matrizes $\\hat A_1,\\hat A_2$ por OLS formam o sistema; raízes no círculo garantem estabilidade.",
+  "steps": [
+   {
+    "t": "Vector of series",
+    "d": "$\\mathbf y_t=(y_{1t},y_{2t})'$",
+    "cap": "Activity gap and inflation enter together as a vector. Neither is treated as exogenous: the system is symmetric.",
+    "pt": "Hiato de atividade e inflação entram juntos, como vetor. Nenhuma é tratada como exógena: o sistema é simétrico."
+   },
+   {
+    "t": "Order by BIC",
+    "d": "$p=1,\\dots,4$",
+    "cap": "For each order p the VAR is fitted and BIC weighs fit (ln|Σ̂ᵤ|) against parameter count. The lowest bar sets how many delay lines the system has.",
+    "pt": "Para cada ordem p, o VAR é ajustado e o BIC pesa o ajuste (ln|Σ̂ᵤ|) contra o número de parâmetros. A menor barra define quantas linhas de atraso o sistema terá."
+   },
+   {
+    "t": "Equation-by-equation OLS",
+    "d": "$\\hat A_1,\\hat A_2$",
+    "cap": "With the same regressors in every equation, equation-by-equation OLS is efficient. Off-diagonal elements measure how one series responds to the other lag.",
+    "pt": "Com os mesmos regressores em todas as equações, o OLS equação a equação é eficiente. Os elementos fora da diagonal medem como uma série responde à outra."
+   },
+   {
+    "t": "Stability",
+    "d": "companion roots",
+    "cap": "The VAR(2) becomes a 4-dimensional VAR(1) (companion form). If all roots lie inside the unit circle, shocks die out and a long-run mean exists.",
+    "pt": "O VAR(2) vira um VAR(1) de dimensão 4 (forma companheira). Se todas as raízes ficam dentro do círculo unitário, choques se dissipam e há média de longo prazo."
+   },
+   {
+    "t": "Joint forecast",
+    "d": "iterated feedback",
+    "cap": "The one-step forecast re-enters the system as data and generates the next. Intervals sum Φᵢ Σᵤ Φᵢ′: one series uncertainty spills over to the other.",
+    "pt": "A previsão de um passo volta ao sistema como dado e gera a seguinte. Os intervalos somam Φᵢ Σᵤ Φᵢ′: a incerteza de uma série contamina a outra."
+   }
+  ],
+  "exec": {
+   "note": "Two synthetic quarterly series (activity gap, inflation) from a stable VAR(2).",
+   "pt": "Duas séries trimestrais sintéticas (hiato, inflação) de um VAR(2) estável."
+  }
+ },
+ "vecm": {
+  "name": "VECM",
+  "full": "cointegration and error correction",
+  "summary": "The deviation from equilibrium uses $\\hat\\beta$; each series reacts at its own speed $\\hat\\alpha$, and integrated changes rebuild levels.",
+  "summary_pt": "O desvio do equilíbrio usa $\\hat\\beta$; cada série reage à sua velocidade $\\hat\\alpha$ e as variações integradas reconstroem os níveis.",
+  "steps": [
+   {
+    "t": "Two I(1) series",
+    "d": "random walks",
+    "cap": "Long and short rates wander with no fixed mean: each level AR(1) coefficient is practically 1. Regressing one on the other risks a spurious regression.",
+    "pt": "Juro longo e curto vagam sem média fixa: o coeficiente AR(1) de cada nível é praticamente 1. Regredir uma na outra arrisca uma regressão espúria."
+   },
+   {
+    "t": "Long-run equilibrium",
+    "d": "$\\hat u_t=y_t-\\hat c-\\hat\\beta x_t$",
+    "cap": "The Engle-Granger regression estimates the cointegrating vector.",
+    "pt": "A regressão de Engle-Granger estima o vetor de cointegração."
+   },
+   {
+    "t": "Adjustment speeds",
+    "d": "$\\alpha_y,\\;\\alpha_x$",
+    "cap": "Each series reacts to yesterday deviation at its own speed. α_y < 0: the long rate falls when above equilibrium; α_x > 0: the short rate rises. Together they close the gap.",
+    "pt": "Cada série reage ao desvio de ontem à sua velocidade. α_y < 0: o juro longo cai quando acima do equilíbrio; α_x > 0: o curto sobe. Juntas, fecham o desvio."
+   },
+   {
+    "t": "Short run, integration",
+    "d": "$\\Gamma\\,\\Delta\\mathbf y_{t-1}$ e níveis",
+    "cap": "Lagged changes (Γ) bring short-run dynamics; added to the correction they give Δy and Δx, which a 1/(1−B) integrator accumulates back into levels.",
+    "pt": "As variações defasadas (Γ) trazem a dinâmica de curto prazo; somadas à correção, dão Δy e Δx, que um integrador 1/(1−B) acumula de volta em níveis."
+   },
+   {
+    "t": "Forecast: reconnection",
+    "d": "the deviation closes",
+    "cap": "From a large disequilibrium, the forecast moves both series toward each other; the forecast deviation decays at rate ρᵤ per month.",
+    "pt": "De um grande desequilíbrio, a previsão move as séries uma rumo à outra; o desvio previsto decai à taxa ρᵤ por mês."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic monthly long and short rates, cointegrated with $\\beta=1$, true $\\alpha_y=-0.08$, $\\alpha_x=0.04$.",
+   "pt": "Juros longo e curto mensais sintéticos, cointegrados com $\\beta=1$, $\\alpha_y=-0{,}08$, $\\alpha_x=0{,}04$."
+  }
+ },
+ "svar": {
+  "name": "SVAR",
+  "full": "structural shocks by Cholesky",
+  "summary": "Two orthogonal shocks pass through triangular $P$: the monetary shock does not move activity on impact.",
+  "summary_pt": "Dois choques ortogonais passam pela matriz triangular $P$: o monetário não move a atividade no impacto.",
+  "steps": [
+   {
+    "t": "Reduced-form VAR",
+    "d": "correlated residuals $u_t$",
+    "cap": "The OLS VAR(1) forecasts well, but its residuals are correlated: each mixes demand and policy shocks.",
+    "pt": "O VAR(1) por OLS prevê bem, mas seus resíduos são correlacionados: cada um mistura choques de demanda e de política."
+   },
+   {
+    "t": "Cholesky",
+    "d": "$\\hat\\Sigma_u=PP'$",
+    "cap": "The Cholesky decomposition factors the covariance into a lower-triangular matrix.",
+    "pt": "A decomposição de Cholesky fatora a covariância numa matriz triangular inferior."
+   },
+   {
+    "t": "Structural shocks",
+    "d": "$\\varepsilon_t=P^{-1}u_t$",
+    "cap": "Inverting P, the residuals become two orthogonal unit-variance shocks: ε₁ (demand) and ε₂ (monetary).",
+    "pt": "Invertendo P, os resíduos viram dois choques ortogonais de variância unitária: ε₁ (demanda) e ε₂ (monetário)."
+   },
+   {
+    "t": "Impulse response",
+    "d": "$\\Theta_h=\\hat A^hP$",
+    "cap": "The monetary shock enters through P and the VAR propagates it: rates rise on impact and fade slowly; activity, zero on impact by construction, sinks later.",
+    "pt": "O choque monetário entra por P e o VAR o propaga: os juros sobem no impacto e voltam devagar; a atividade, zero no impacto por construção, afunda depois."
+   },
+   {
+    "t": "FEVD",
+    "d": "who explains the uncertainty",
+    "cap": "The forecast-error variance decomposition sums squared responses.",
+    "pt": "A decomposição da variância do erro de previsão soma os quadrados das respostas."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic quarterly gap and rates from a VAR(1).",
+   "pt": "Hiato e juros trimestrais sintéticos de um VAR(1)."
+  }
+ },
+ "bvar": {
+  "name": "BVAR",
+  "full": "shrinkage with the Minnesota prior",
+  "summary": "OLS alone scatters 39 noisy coefficients; the Minnesota prior anchors each equation on a random walk; validation picks λ and the posterior beats both.",
+  "summary_pt": "O OLS tem 39 coeficientes ruidosos; o prior de Minnesota ancora cada equação num passeio aleatório; a validação escolhe λ e a posterior supera ambos.",
+  "steps": [
+   {
+    "t": "Short panel",
+    "d": "VAR(4) by OLS",
+    "cap": "Three series, four lags: 13 coefficients per equation, 39 in total, estimated with 56 quarters.",
+    "pt": "Três séries, quatro defasagens: 13 coeficientes por equação, 39 no total, com 56 trimestres."
+   },
+   {
+    "t": "Minnesota prior",
+    "d": "random walk as anchor",
+    "cap": "Mean 1 on the own first lag and 0 elsewhere.",
+    "pt": "Média 1 na própria primeira defasagem e 0 no resto."
+   },
+   {
+    "t": "Prior strength λ",
+    "d": "one-step validation",
+    "cap": "Small λ imposes the random walk; large λ returns OLS.",
+    "pt": "λ pequeno impõe o passeio aleatório; λ grande devolve o OLS."
+   },
+   {
+    "t": "Posterior",
+    "d": "between OLS and the prior",
+    "cap": "Per equation, the posterior combines precisions: β̄ = (V₀⁻¹ + X′X/σ²)⁻¹(V₀⁻¹β₀ + X′y/σ²).",
+    "pt": "Por equação, a posterior combina precisões: β̄ = (V₀⁻¹ + X′X/σ²)⁻¹(V₀⁻¹β₀ + X′y/σ²)."
+   },
+   {
+    "t": "Forecast",
+    "d": "BVAR vs OLS vs random walk",
+    "cap": "The iterated BVAR forecast is more stable than the OLS VAR, which amplifies coefficient noise, and more informative than a pure random walk.",
+    "pt": "A previsão iterada do BVAR é mais estável que a do VAR por OLS, que amplifica o ruído dos coeficientes, e mais informativa que o passeio aleatório puro."
+   }
+  ],
+  "exec": {
+   "note": "Three persistent synthetic quarterly series from a VAR(1); a VAR(4) with only <b>56 observations</b>.",
+   "pt": "Três séries trimestrais sintéticas persistentes de um VAR(1); VAR(4) com só <b>56 observações</b>."
+  }
+ },
+ "dfm": {
+  "name": "DFM",
+  "full": "common factor of an indicator panel",
+  "summary": "PCA compresses the panel: the first eigenvector weights the series, loadings show who follows the cycle, and an AR(1) factor rebuilds the panel ahead.",
+  "summary_pt": "A PCA comprime o painel: o primeiro autovetor pondera as séries, as cargas mostram quem segue o ciclo e um fator AR(1) reconstrói o painel adiante.",
+  "steps": [
+   {
+    "t": "Panel",
+    "d": "$N=12$ standardized series",
+    "cap": "Twelve monthly indicators, each with zero mean and unit variance. By eye they all look different; co-movement shows only when you view the whole panel.",
+    "pt": "Doze indicadores mensais, cada um com média zero e variância um. A olho, parecem todos diferentes; o comovimento só aparece olhando o painel inteiro."
+   },
+   {
+    "t": "Principal components",
+    "d": "eigenvectors of $\\hat\\Sigma_X$",
+    "cap": "The 12×12 covariance matrix is decomposed (Jacobi). The first eigenvalue dominates the rest: a single factor explains most of the common variation.",
+    "pt": "A matriz de covariância 12×12 é decomposta (Jacobi). O primeiro autovalor domina os demais: um único fator explica a maior parte da variação comum."
+   },
+   {
+    "t": "Loadings λᵢ",
+    "d": "factor = weighted combination",
+    "cap": "The factor is the series sum weighted by the first eigenvector; loading λᵢ is each series regression on the factor.",
+    "pt": "O fator é a soma das séries ponderada pelo primeiro autovetor; a carga λᵢ é a regressão de cada série no fator."
+   },
+   {
+    "t": "AR(1) factor",
+    "d": "$f_t=\\phi f_{t-1}+\\eta_t$",
+    "cap": "The estimated factor gets its own dynamics: an AR(1) by OLS.",
+    "pt": "O fator estimado ganha dinâmica própria: um AR(1) por OLS."
+   },
+   {
+    "t": "Panel projection",
+    "d": "$\\hat x_{i,T+h}=\\hat\\lambda_i\\hat f_{T+h}$",
+    "cap": "Multiplying the projected factor by the loadings forecasts the whole panel at once: *nowcasting* the common part of each indicator.",
+    "pt": "Multiplicar o fator projetado pelas cargas prevê o painel inteiro de uma vez: *nowcasting* da parte comum de cada indicador."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic panel of <b>12 monthly indicators</b> (180 months): AR(1) factor, a weak second factor, idiosyncratic noise.",
+   "pt": "Painel sintético de <b>12 indicadores mensais</b> (180 meses): fator AR(1), um segundo fator fraco e ruído idiossincrático."
+  }
+ },
+ "kalman": {
+  "name": "Kalman filter",
+  "full": "local level",
+  "summary": "Each reading goes through the loop: prediction, innovation (surprise), gain.",
+  "summary_pt": "Cada leitura passa pelo laço: predição, inovação (surpresa), ganho.",
+  "steps": [
+   {
+    "t": "Model and readings",
+    "d": "local level with a gap",
+    "cap": "True temperature $μ_t$ drifts as a random walk; the sensor measures it with noise $ε_t$. Six readings were lost.",
+    "pt": "A temperatura verdadeira $μ_t$ deriva como passeio aleatório; o sensor a mede com ruído $ε_t$. Seis leituras se perderam."
+   },
+   {
+    "t": "Prediction",
+    "d": "$a_{t|t-1}$ and $P_{t|t-1}$",
+    "cap": "The previous corrected state goes through the delay $z^{-1}$ and the transition ($T=1$ for local level): the mean stays and the variance grows by $σ^2_η$.",
+    "pt": "O estado corrigido anterior passa pelo atraso $z^{-1}$ e pela transição ($T=1$ no nível local): a média fica igual e a variância cresce $σ^2_η$."
+   },
+   {
+    "t": "Innovation",
+    "d": "$v_t$ and its variance $F_t$",
+    "cap": "The innovation is the surprise: reading minus prediction.",
+    "pt": "A inovação é a surpresa: leitura menos predição."
+   },
+   {
+    "t": "Kalman gain",
+    "d": "$K_t=P_{t|t-1}/F_t$",
+    "cap": "The gain is the fraction of the surprise that becomes correction.",
+    "pt": "O ganho é a fração da surpresa que vira correção."
+   },
+   {
+    "t": "Update",
+    "d": "$a_{t|t}$ and $P_{t|t}$",
+    "cap": "The correction adds $K_tv_t$ to the prediction and the variance shrinks by $(1-K_t)$.",
+    "pt": "A correção soma $K_tv_t$ à predição e a variância encolhe por $(1-K_t)$."
+   },
+   {
+    "t": "Likelihood",
+    "d": "$\\hat q$ and gain $K_\\infty$",
+    "cap": "Independent innovations give the log-likelihood, maximized over a grid of $q$.",
+    "pt": "As inovações independentes dão a log-verossimilhança, maximizada numa grade de $q$."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic temperature: random-walk level ($σ_η$ = 0.32) measured with noise ($σ_ε$ = 1.0) and <b>6 missing readings</b>.",
+   "pt": "Temperatura sintética: nível em passeio aleatório ($σ_η$ = 0,32) medido com ruído ($σ_ε$ = 1,0) e <b>6 leituras faltantes</b>."
+  }
+ },
+ "ucm": {
+  "name": "UCM",
+  "full": "structural components model",
+  "summary": "Trend, cycle and seasonal blocks form one block-diagonal transition $T$; Kalman with MLE estimates variances and the smoother returns each component.",
+  "summary_pt": "Tendência, ciclo e sazonal formam uma transição bloco-diagonal $T$; o Kalman com MLE estima as variâncias e o suavizador devolve cada componente.",
+  "steps": [
+   {
+    "t": "Measurement equation",
+    "d": "$y_t=Z\\alpha_t+\\varepsilon_t$",
+    "cap": "The series is the sum of three state components and an irregular.",
+    "pt": "A série é a soma de três componentes de estado e um irregular."
+   },
+   {
+    "t": "Local linear trend",
+    "d": "two integrators",
+    "cap": "The slope $ν_t$ is a random walk; the level $μ_t$ accumulates it: two cascaded integrators, each with delay $z^{-1}$ and its own shock.",
+    "pt": "A inclinação $ν_t$ é um passeio aleatório; o nível $μ_t$ a acumula: dois integradores em cascata, cada um com atraso $z^{-1}$ e choque próprio."
+   },
+   {
+    "t": "Stochastic cycle",
+    "d": "damped rotation $\\rho R(\\lambda_c)$",
+    "cap": "The cycle is a state pair rotating by angle $λ_c$ per quarter and shrinking by $ρ$: a damped oscillation refueled by shocks $κ_t$. The period is $2π/λ_c$.",
+    "pt": "O ciclo é um par de estados que gira o ângulo $λ_c$ por trimestre e encolhe por $ρ$: oscilação amortecida reabastecida por choques $κ_t$. O período é $2π/λ_c$."
+   },
+   {
+    "t": "Seasonality",
+    "d": "four quarters sum to zero",
+    "cap": "In dummy seasonality, the next effect is minus the sum of the previous three, plus a shock $ω_t$: the annual pattern evolves slowly but sums to (nearly) zero.",
+    "pt": "Na sazonal <i>dummy</i>, o próximo efeito é menos a soma dos três anteriores, mais um choque $ω_t$: o padrão anual evolui devagar, mas soma (quase) zero."
+   },
+   {
+    "t": "Kalman and MLE",
+    "d": "smoother and projection",
+    "cap": "The blocks form a 7×7 block-diagonal $T$.",
+    "pt": "Os blocos formam uma transição $T$ bloco-diagonal 7×7."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic quarterly index (1998–2025): local linear trend, damped cycle (ρ = 0.94, 22-quarter period), dummy seasonal.",
+   "pt": "Índice trimestral sintético (1998–2025): tendência local linear, ciclo amortecido (ρ = 0,94, 22 trimestres), sazonal <i>dummy</i>."
+  }
+ },
+ "dlm": {
+  "name": "DLM",
+  "full": "regression with time-varying β",
+  "summary": "The measurement is a regression; the transition lets the coefficient wander.",
+  "summary_pt": "A medida é uma regressão; a transição deixa o coeficiente passear.",
+  "steps": [
+   {
+    "t": "Regression",
+    "d": "$y_t=\\alpha+\\beta_t x_t+\\varepsilon_t$",
+    "cap": "The stock return responds to the market with sensitivity $β_t$. Fixed regression (OLS) estimates one β for three years: the average of a relation that changed.",
+    "pt": "O retorno da ação responde ao do mercado com sensibilidade $β_t$. A regressão fixa (MQO) estima um só β para três anos: a média de uma relação que mudou."
+   },
+   {
+    "t": "Transition",
+    "d": "$\\beta_{t+1}=\\beta_t+\\eta_t$",
+    "cap": "In the dynamic linear model the coefficient is a state: a random walk with variance $σ^2_η=q\\,σ^2_ε$. The intercept is a state with zero variance (fixed).",
+    "pt": "No modelo linear dinâmico o coeficiente é um estado: passeio aleatório com variância $σ^2_η=q\\,σ^2_ε$. O intercepto é um estado de variância zero (fixo)."
+   },
+   {
+    "t": "Innovation",
+    "d": "one-step surprise",
+    "cap": "Prediction uses last week β; the innovation is the unexplained return. Its variance $F_t=x_t^⊤P_tx_t+σ^2_ε$ grows with $|x_t|$.",
+    "pt": "A predição usa o β da semana anterior; a inovação é o retorno não explicado. Sua variância $F_t=x_t^⊤P_tx_t+σ^2_ε$ cresce com $|x_t|$."
+   },
+   {
+    "t": "Gain and correction",
+    "d": "$K_t=P_tx_t/F_t$",
+    "cap": "The gain on β is proportional to $x_t$: in a week the market barely moves, the stock return says nothing about β and the filter barely corrects.",
+    "pt": "O ganho de β é proporcional a $x_t$: numa semana em que o mercado quase não se mexe, nada diz sobre β e o filtro mal corrige."
+   },
+   {
+    "t": "Likelihood",
+    "d": "$\\hat q$ and effective memory",
+    "cap": "The ratio $q$ is chosen by innovations likelihood.",
+    "pt": "A razão $q$ é escolhida pela verossimilhança das inovações."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic weekly stock returns ($y_t$) vs market ($x_t$), with a <b>random-walk true β</b>.",
+   "pt": "Retornos semanais sintéticos de uma ação ($y_t$) vs mercado ($x_t$), com <b>β verdadeiro em passeio aleatório</b>."
+  }
+ },
+ "bsts": {
+  "name": "BSTS and CausalImpact",
+  "full": "the synthetic counterfactual",
+  "summary": "A local level plus regression on controls learns the treated series pre-intervention; simulated paths give the counterfactual; effects by difference.",
+  "summary_pt": "Nível local mais regressão nos controles aprende a série tratada antes da intervenção; trajetórias dão o contrafactual; efeitos por diferença.",
+  "steps": [
+   {
+    "t": "Treated and controls",
+    "d": "before and after $t_0$",
+    "cap": "The treated series (sales) and three control series the campaign does not reach.",
+    "pt": "A série tratada (vendas) e três controles que a campanha não atinge."
+   },
+   {
+    "t": "Structural model",
+    "d": "$\\mu_t+\\beta^\\top x_t$",
+    "cap": "A local level absorbs what the controls do not explain; the regression links treated to controls. The Kalman filter fits everything on the pre-period only.",
+    "pt": "Um nível local absorve o que os controles não explicam; a regressão liga a tratada aos controles. O filtro de Kalman ajusta tudo só com o pré-período."
+   },
+   {
+    "t": "Spike-and-slab",
+    "d": "which controls enter",
+    "cap": "Each control has an inclusion indicator $γ_j$. Here the Bayesian average is exact: all 8 subsets are fitted and weighted by marginal likelihood (BIC).",
+    "pt": "Cada controle tem um indicador de inclusão $γ_j$. A média bayesiana é exata: os 8 subconjuntos são ajustados e ponderados pela verossimilhança marginal (BIC)."
+   },
+   {
+    "t": "Counterfactual",
+    "d": "$\\tilde y_t$ after $t_0$",
+    "cap": "With controls observed post-period, 600 simulated paths give what sales would have been without the campaign, with a 95% band.",
+    "pt": "Com os controles observados no pós-período, 600 trajetórias simuladas dão o que as vendas teriam sido sem a campanha, com banda de 95%."
+   },
+   {
+    "t": "Pointwise effect",
+    "d": "$\\phi_t=y_t-\\tilde y_t$",
+    "cap": "Each week effect is the gap between observed and counterfactual. Before $t_0$ the same gap is just residual around zero: a built-in placebo test.",
+    "pt": "O efeito de cada semana é a distância entre observado e contrafactual. Antes de $t_0$ a diferença é só resíduo em torno de zero: um teste placebo embutido."
+   },
+   {
+    "t": "Cumulative effect",
+    "d": "$\\Phi_t$ and probability",
+    "cap": "Summing week by week, the cumulative effect gets an interval accounting for error correlation.",
+    "pt": "Somando semana a semana, o efeito acumulado ganha um intervalo que considera a correlação dos erros."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic weekly sales, three controls (only $x_1$, $x_2$ matter); from week 70 a campaign adds up to +5.",
+   "pt": "Vendas semanais sintéticas, três controles (só $x_1$, $x_2$ importam); da semana 70 uma campanha soma até +5."
+  }
+ },
+ "particle": {
+  "name": "Particle filter",
+  "full": "propagate, weight, resample",
+  "summary": "The cloud is pushed by the nonlinear transition, weighted by the observation and renewed when weights degenerate; it can carry two peaks, unlike EKF.",
+  "summary_pt": "A nuvem é empurrada pela transição não linear, pesada pela observação e renovada quando os pesos degeneram; carrega dois picos, ao contrário do EKF.",
+  "steps": [
+   {
+    "t": "Nonlinear model",
+    "d": "transition and measurement",
+    "cap": "The transition is strongly nonlinear near zero; the measurement $y_t=x_t^2/20$ loses the sign: $x=+12$ and $x=-12$ give the same reading. Kalman fails here.",
+    "pt": "A transição é fortemente não linear perto de zero; a medida $y_t=x_t^2/20$ perde o sinal: $x=+12$ e $x=-12$ dão a mesma leitura. Aqui o Kalman falha."
+   },
+   {
+    "t": "Propagate",
+    "d": "sample from the transition",
+    "cap": "Each particle is pushed by the transition and gets a drawn shock: the previous cloud spreads. Threads link each particle at $t-1$ to its descendant at $t$.",
+    "pt": "Cada partícula é empurrada pela transição e recebe um choque sorteado: a nuvem anterior se espalha. Fios ligam cada partícula de $t-1$ à sua descendente em $t$."
+   },
+   {
+    "t": "Weight",
+    "d": "$w\\propto p(y_t\\mid x)$",
+    "cap": "The reading $y_t$ weights each particle by its likelihood, which here has two symmetric peaks.",
+    "pt": "A leitura $y_t$ pesa cada partícula pela verossimilhança, aqui com dois picos simétricos."
+   },
+   {
+    "t": "Resample",
+    "d": "when ESS < N/2",
+    "cap": "When ESS falls below half, systematic resampling copies heavy particles and drops light ones; the cloud returns to equal weights.",
+    "pt": "Quando o ESS cai abaixo da metade, a reamostragem sistemática copia as partículas pesadas e descarta as leves; a nuvem volta a pesos iguais."
+   },
+   {
+    "t": "Estimate",
+    "d": "mean, band and EKF",
+    "cap": "The weighted mean and 5–95% quantiles summarize the cloud. The EKF, linearizing $h(x)=x^2/20$ around the estimate, picks one sign and sometimes errs badly.",
+    "pt": "A média ponderada e os quantis 5–95% resumem a nuvem. O EKF, que lineariza $h(x)=x^2/20$ em torno da estimativa, escolhe um sinal e às vezes erra feio."
+   }
+  ],
+  "exec": {
+   "note": "Kitagawa model (classic benchmark), 60 steps.",
+   "pt": "Modelo de Kitagawa (benchmark clássico), 60 passos."
+  }
+ },
+ "markov": {
+  "name": "Markov switching",
+  "full": "Hamilton filter",
+  "summary": "The Markov chain predicts tomorrow regime; two densities say which regime explains the data; the normalized product is the filtered probability.",
+  "summary_pt": "A cadeia de Markov prevê o regime de amanhã; duas densidades dizem qual regime explica o dado; o produto normalizado é a probabilidade filtrada.",
+  "steps": [
+   {
+    "t": "Markov chain",
+    "d": "regimes and matrix $P$",
+    "cap": "The hidden regime switches with fixed probabilities: expansion to recession with $p_{12}$, back with $p_{21}$.",
+    "pt": "O regime oculto troca com probabilidades fixas: da expansão para a recessão com $p_{12}$, e de volta com $p_{21}$."
+   },
+   {
+    "t": "Density per regime",
+    "d": "$\\eta_{jt}$",
+    "cap": "In each regime growth is normal with its own mean and deviation. A negative reading is far likelier under recession: the density ratio is the evidence.",
+    "pt": "Em cada regime o crescimento é normal com média e desvio próprios. Uma leitura negativa é bem mais provável na recessão: a razão das densidades é a evidência."
+   },
+   {
+    "t": "Prediction",
+    "d": "$\\xi_{t|t-1}=P^\\top\\xi_{t-1|t-1}$",
+    "cap": "Last quarter filtered probability goes through the delay and the transition matrix: before seeing data, the filter knows recessions are rare and persistent.",
+    "pt": "A probabilidade filtrada do trimestre anterior passa pelo atraso e pela matriz de transição: antes do dado, o filtro já sabe que recessões são raras."
+   },
+   {
+    "t": "Update",
+    "d": "Bayes and normalization",
+    "cap": "The prediction is multiplied, regime by regime, by the data density and normalized to sum to 1. The denominator is the quarter contribution to the likelihood.",
+    "pt": "A predição é multiplicada, regime a regime, pela densidade do dado e normalizada para somar 1. O denominador é a contribuição do trimestre à verossimilhança."
+   },
+   {
+    "t": "EM and smoother",
+    "d": "Baum-Welch and Kim",
+    "cap": "EM alternates filter (forward), smoother (backward) and re-estimation of $μ_j$, $σ_j$ and $P$ until the likelihood stops rising.",
+    "pt": "O EM alterna filtro (para frente), suavizador (para trás) e reestimação de $μ_j$, $σ_j$ e $P$ até a verossimilhança parar de subir."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic quarterly growth (160 quarters) from a 2-regime MS ($p_{11}$ = 0.95, $p_{22}$ = 0.80).",
+   "pt": "Crescimento trimestral sintético (160 trimestres) de um MS de 2 regimes ($p_{11}$ = 0,95, $p_{22}$ = 0,80)."
+  }
+ },
+ "setar": {
+  "name": "SETAR",
+  "full": "two regimes by threshold",
+  "summary": "The delay feeds $y_{t-1}$ to a comparator that flips a switch: each side of the threshold has its own line.",
+  "summary_pt": "O atraso entrega $y_{t-1}$ a um comparador que aciona a chave: cada lado do limiar tem sua reta.",
+  "steps": [
+   {
+    "t": "Lag",
+    "d": "pairs ($y_{t-1}$, $y_t$)",
+    "cap": "The delay $z^{-1}$ hands over the previous value. On the return map each point links a period to the next: if linear, one line would fit the cloud.",
+    "pt": "O atraso $z^{-1}$ entrega o valor anterior. No mapa de retorno, cada ponto liga um período ao seguinte: se fosse linear, uma só reta serviria à nuvem."
+   },
+   {
+    "t": "Regime rule",
+    "d": "$y_{t-1}\\le r$ ?",
+    "cap": "The comparator watches $y_{t-1}$ and flips the switch. As a benchmark, the linear AR(1) fits one line to the whole cloud: the null hypothesis.",
+    "pt": "O comparador olha $y_{t-1}$ e aciona a chave. Como referência, o AR(1) linear ajusta uma única reta à nuvem inteira: a hipótese nula do teste."
+   },
+   {
+    "t": "Threshold grid",
+    "d": "$\\hat r=\\arg\\min\\text{SSE}(r)$",
+    "cap": "For each candidate threshold (the central 70% of $y_{t-1}$) two lines are fitted and the error summed. The curve minimum is the estimated threshold.",
+    "pt": "Para cada limiar candidato (os 70% centrais de $y_{t-1}$), ajustam-se duas retas e soma-se o erro. O mínimo da curva é o limiar estimado."
+   },
+   {
+    "t": "Two AR(1)s",
+    "d": "OLS in each regime",
+    "cap": "Below the threshold the series is persistent; above, it reverts fast and oscillates.",
+    "pt": "Abaixo do limiar a série é persistente; acima, reverte depressa e oscila."
+   },
+   {
+    "t": "Linearity and equilibrium",
+    "d": "bootstrap sup-F",
+    "cap": "Since $r$ does not exist under the null, sup-F is nonstandard: the bootstrap simulates the linear AR(1) and redoes the grid.",
+    "pt": "Como $r$ não existe sob a nula, o sup-F não é padrão: o bootstrap simula o AR(1) linear e refaz a grade."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic 240-period SETAR(2;1,1), threshold 0 (low regime $φ$ = 0.85; high regime $φ$ = −0.45).",
+   "pt": "SETAR(2;1,1) sintético de 240 períodos, limiar 0 (regime baixo $φ$ = 0,85; alto $φ$ = −0,45)."
+  }
+ },
+ "dynreg": {
+  "name": "Dynamic regression",
+  "full": "regressors with ARIMA errors",
+  "summary": "Regressors pass through gains β; the regression error gets an AR(1) and the final residual is white noise.",
+  "summary_pt": "Os regressores passam por ganhos β; o erro de regressão ganha um AR(1) e o resíduo final é ruído branco.",
+  "steps": [
+   {
+    "t": "Series and regressors",
+    "d": "temperature, holiday, weekend",
+    "cap": "Daily load responds to three regressors: temperature and two calendar effects (holiday, weekend).",
+    "pt": "A carga diária responde a três regressores: temperatura e dois efeitos de calendário (feriado e fim de semana)."
+   },
+   {
+    "t": "Regressor gain",
+    "d": "marginal effect β of each $x$",
+    "cap": "Each regressor passes through a gain: β₁ megawatts per degree, β₂ on holidays, β₃ on weekends. With ARIMA errors, β keeps its regression meaning.",
+    "pt": "Cada regressor passa por um ganho: β₁ megawatts por grau, β₂ no feriado, β₃ no fim de semana. Com erros ARIMA, β mantém a leitura de regressão."
+   },
+   {
+    "t": "Error with memory",
+    "d": "$\\eta_t=y_t-\\beta^\\top x_t$",
+    "cap": "What the regression leaves unexplained has memory: the regression error ACF is high at lag 1.",
+    "pt": "O que a regressão não explica tem memória: a ACF do erro é alta no lag 1."
+   },
+   {
+    "t": "AR(1) errors",
+    "d": "β and φ estimated jointly",
+    "cap": "The error follows an AR(1), $\\eta_t=\\phi\\,\\eta_{t-1}+\\varepsilon_t$.",
+    "pt": "O erro segue um AR(1), $\\eta_t=\\phi\\,\\eta_{t-1}+\\varepsilon_t$."
+   },
+   {
+    "t": "Scenario forecast",
+    "d": "$\\hat y$ conditional on $x_{T+h}$",
+    "cap": "The forecast needs future regressors: the calendar is known (a holiday on day 4), temperature comes from scenarios.",
+    "pt": "A previsão exige regressores futuros: o calendário é conhecido (feriado no 4º dia), a temperatura vem de cenários."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic daily load (154 training days, 14 test), β = (9.5; −58; −42), AR(1) error φ = 0.72.",
+   "pt": "Carga diária sintética (154 dias de treino, 14 de teste), β = (9,5; −58; −42), erro AR(1) φ = 0,72."
+  }
+ },
+ "fourier": {
+  "name": "Dynamic harmonic regression",
+  "full": "Fourier + ARMA",
+  "summary": "24 h and 168 h harmonics rebuild the deterministic cycle; AIC picks how many pairs and an ARMA(1,1) absorbs short memory.",
+  "summary_pt": "Harmônicos de 24 h e 168 h reconstroem o ciclo determinístico; o AIC decide quantos pares e o ARMA(1,1) absorve a memória curta.",
+  "steps": [
+   {
+    "t": "Hourly series",
+    "d": "24 h and 168 h cycles",
+    "cap": "Four weeks of hourly load: a daily shape with morning and evening peaks, and a weekend trough.",
+    "pt": "Quatro semanas de carga horária: formato diário com picos de manhã e à noite e vale no fim de semana."
+   },
+   {
+    "t": "24 h Fourier",
+    "d": "$K_d$ sine/cosine pairs",
+    "cap": "Each sine/cosine pair of frequency $k/24$ is a wave with its own amplitude and phase, estimated by OLS. Summed, they draw the average daily shape.",
+    "pt": "Cada par seno/cosseno de frequência $k/24$ é uma onda com amplitude e fase próprias, estimadas por OLS. Somados, desenham o formato médio do dia."
+   },
+   {
+    "t": "168 h Fourier",
+    "d": "$K_w$ weekly pairs",
+    "cap": "The 168 h harmonics describe what changes between days: here, the Saturday and Sunday trough.",
+    "pt": "Os harmônicos de 168 h descrevem o que muda entre os dias: aqui, o vale de sábado e domingo."
+   },
+   {
+    "t": "K by AIC",
+    "d": "parsimony: $2K$ vs. $m-1$",
+    "cap": "The 60 pairs ($K_d$, $K_w$) are fitted on the same sample and AIC penalizes each extra coefficient. The AIC minimum balances fit and parsimony.",
+    "pt": "Os 60 pares ($K_d$, $K_w$) são ajustados na mesma amostra e o AIC pune cada coeficiente extra. O mínimo do AIC equilibra ajuste e parcimônia."
+   },
+   {
+    "t": "ARMA errors",
+    "d": "short memory in $\\eta_t$",
+    "cap": "The deterministic residual still has a few hours of inertia. An ARMA(1,1) estimated by CSS absorbs it; the leftover innovation is nearly white noise.",
+    "pt": "O resíduo da parte determinística ainda tem inércia de poucas horas. Um ARMA(1,1) estimado por CSS a absorve; a inovação restante é quase ruído branco."
+   },
+   {
+    "t": "24 h forecast",
+    "d": "future Fourier + ARMA",
+    "cap": "Sines and cosines are known ahead: just evaluate them at the next hours. The ARMA term corrects the first hours with the current deviation and fades to zero.",
+    "pt": "Senos e cossenos são conhecidos no futuro: basta avaliá-los nas horas seguintes. O termo ARMA corrige as primeiras horas com o desvio atual e converge a zero."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic 4-week hourly load (672 h training) with daily cycle, weekend trough, AR(1) noise; next 24 h test.",
+   "pt": "Carga horária sintética de 4 semanas (672 h de treino), ciclo diário, vale de fim de semana, ruído AR(1); teste nas 24 h seguintes."
+  }
+ },
+ "prophet": {
+  "name": "Prophet",
+  "full": "trend, seasonality and holidays",
+  "summary": "The trend bends only where the data ask; Fourier and holidays are added on top and the forecast is the sum of the three.",
+  "summary_pt": "A tendência dobra só onde os dados pedem; Fourier e feriados entram por cima e a previsão é a soma dos três.",
+  "steps": [
+   {
+    "t": "Weekly series",
+    "d": "sales, 3.5 years",
+    "cap": "Weekly sales with a trend changing slope, annual seasonality and holiday spikes.",
+    "pt": "Vendas semanais com tendência de inclinação variável, sazonalidade anual e picos de feriado."
+   },
+   {
+    "t": "Piecewise trend",
+    "d": "changepoints and Laplace prior",
+    "cap": "25 candidate changepoints over the first 80% of history can change the growth rate.",
+    "pt": "25 changepoints candidatos nos primeiros 80% do histórico podem mudar a taxa de crescimento."
+   },
+   {
+    "t": "Fourier seasonality",
+    "d": "$K=10$ annual harmonics",
+    "cap": "Annual seasonality is a Fourier series with a 52.18-week period and 10 sine/cosine pairs (Prophet default), with a normal prior smoothing the coefficients.",
+    "pt": "A sazonalidade anual é uma série de Fourier de período 52,18 semanas e 10 pares seno/cosseno (padrão do Prophet), com prior normal suavizando os coeficientes."
+   },
+   {
+    "t": "Holidays",
+    "d": "dummies with their own effect",
+    "cap": "Each event gets a coefficient κ, applied in the week it falls, including the future: Black Friday and Christmas lift sales, the movable Carnival lowers them.",
+    "pt": "Cada evento ganha um coeficiente κ, aplicado na semana em que cai, inclusive no futuro: Black Friday e Natal elevam as vendas, o Carnaval (móvel) as reduz."
+   },
+   {
+    "t": "Sum and uncertainty",
+    "d": "$\\hat y=g+s+h$ and fan",
+    "cap": "The forecast is the sum of components.",
+    "pt": "A previsão é a soma dos componentes."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic weekly sales (182 training weeks, 26 test), three trend segments, annual seasonality, three holidays.",
+   "pt": "Vendas semanais sintéticas (182 semanas de treino, 26 de teste), três trechos de tendência, sazonalidade anual, três feriados."
+  }
+ },
+ "gam": {
+  "name": "GAM",
+  "full": "penalized splines",
+  "summary": "Each effect is a weighted sum of basis functions; the penalty trades fit for smoothness and GCV picks the point.",
+  "summary_pt": "Cada efeito é uma soma ponderada de funções-base; a penalidade troca ajuste por suavidade e o GCV escolhe o ponto.",
+  "steps": [
+   {
+    "t": "Covariates",
+    "d": "temperature and hour",
+    "cap": "Hourly load depends nonlinearly on temperature (cold and heat raise use) and on hour of day (a cycle closing at 24 h).",
+    "pt": "A carga horária depende da temperatura de forma não linear (frio e calor aumentam o consumo) e da hora do dia (ciclo que fecha às 24 h)."
+   },
+   {
+    "t": "B-spline basis",
+    "d": "10 cubic + 12 cyclic",
+    "cap": "Each covariate is expanded in local basis functions: cubic B-splines for temperature and a cyclic basis for the hour (the last meets the first).",
+    "pt": "Cada covariável é expandida em funções-base locais: B-splines cúbicas para a temperatura e uma base cíclica para a hora (a última encosta na primeira)."
+   },
+   {
+    "t": "Penalty",
+    "d": "$\\lambda\\,\\beta^\\top S\\beta$",
+    "cap": "The penalty sums squared 2nd differences of neighboring coefficients: it punishes curvature, not level. With huge λ the temperature curve becomes a line.",
+    "pt": "A penalidade soma os quadrados das 2ª diferenças dos coeficientes vizinhos: pune curvatura, não nível. Com λ enorme a curva da temperatura vira reta."
+   },
+   {
+    "t": "GCV smoothness",
+    "d": "λ and effective degrees of freedom",
+    "cap": "For each pair (λ₁, λ₂) GCV is computed, penalizing error by the effective number of parameters (hat-matrix trace). The minimum sets each curve smoothness.",
+    "pt": "Para cada par (λ₁, λ₂) calcula-se o GCV, que pune o erro pelo número efetivo de parâmetros (traço da matriz chapéu). O mínimo define a suavidade de cada curva."
+   },
+   {
+    "t": "Partial functions",
+    "d": "$f_1(T)$ and $f_2(h)$",
+    "cap": "Partial effects read directly: load is lowest near 19 °C and rises on both sides, faster in heat; the daily cycle has a dawn trough and an evening peak.",
+    "pt": "Os efeitos parciais são lidos direto: a carga é mínima perto de 19 °C e sobe nos dois lados; o ciclo diário tem vale de madrugada e pico à noite."
+   },
+   {
+    "t": "Forecast",
+    "d": "24 h with forecast temperature",
+    "cap": "With next-day temperature, the forecast is the sum of the curves. A linear regression on temperature (with hour dummies) misses the U and errs more.",
+    "pt": "Com a temperatura do dia seguinte, a previsão é a soma das curvas. Uma regressão linear na temperatura (com dummies de hora) não capta o U e erra mais."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic 35-day hourly load (816 h training, 24 h test) with a U-shaped temperature effect.",
+   "pt": "Carga horária sintética de 35 dias (816 h de treino, 24 h de teste) com efeito em U da temperatura."
+  }
+ },
+ "hier": {
+  "name": "Hierarchical reconciliation",
+  "full": "bottom-up, OLS and MinT",
+  "summary": "Base forecasts do not add up. Matrix S encodes the hierarchy and each method picks G: bottom-up, OLS projection or MinT weighting.",
+  "summary_pt": "As previsões base não somam. A matriz S codifica a hierarquia e cada método escolhe G: bottom-up, projeção OLS ou ponderação MinT.",
+  "steps": [
+   {
+    "t": "Hierarchy",
+    "d": "Total → regions → stores",
+    "cap": "Seven series in three levels: the total, two regions and four stores. Data add up by definition; the numbers in the boxes are the last observed month.",
+    "pt": "Sete séries em três níveis: o total, duas regiões e quatro lojas. Os dados somam por definição; os números nas caixas são o último mês observado."
+   },
+   {
+    "t": "Summing matrix S",
+    "d": "$y_t=S\\,b_t$",
+    "cap": "The 7×4 matrix S maps the four stores, the base $b_t$, to all series: each row says which stores compose the series; the last four form the identity.",
+    "pt": "A matriz S (7×4) leva as quatro lojas, a base $b_t$, a todas as séries: cada linha diz quais lojas compõem a série; as quatro últimas formam a identidade."
+   },
+   {
+    "t": "Base forecasts",
+    "d": "series by series, incoherent",
+    "cap": "Each series gets its own log Holt-Winters. Since the model is nonlinear in the data, store forecasts do not add up to the total forecast.",
+    "pt": "Cada série recebe seu Holt-Winters no log. Como o modelo não é linear nos dados, a soma das previsões das lojas não bate com a previsão do total."
+   },
+   {
+    "t": "Bottom-up",
+    "d": "$G=[\\,0\\;I_4\\,]$",
+    "cap": "Bottom-up discards aggregate forecasts and sums the stores. It is coherent and uses local detail, but inherits the noise of low-level series.",
+    "pt": "O bottom-up descarta as previsões agregadas e soma as das lojas. É coerente e usa o detalhe local, mas herda o ruído das séries de baixo nível."
+   },
+   {
+    "t": "OLS",
+    "d": "$G=(S^\\top S)^{-1}S^\\top$",
+    "cap": "OLS reconciliation orthogonally projects the 7-forecast vector onto the coherent space: it uses all levels, with equal weight for each.",
+    "pt": "A reconciliação OLS projeta ortogonalmente o vetor de 7 previsões no espaço coerente: usa todos os níveis, com o mesmo peso para cada um."
+   },
+   {
+    "t": "MinT",
+    "d": "weights by $W_h$",
+    "cap": "MinT weights each forecast by its error covariance (W, with shrinkage): more predictable, correlated series weigh more.",
+    "pt": "O MinT pondera cada previsão pela covariância dos seus erros (W, com shrinkage): séries mais previsíveis e correlacionadas pesam mais."
+   }
+  ],
+  "exec": {
+   "note": "Four synthetic monthly stores (60 training months, 12 test) with common regional shocks.",
+   "pt": "Quatro lojas mensais sintéticas (60 meses de treino, 12 de teste) com choques regionais comuns."
+  }
+ },
+ "ridge": {
+  "name": "Ridge and Lasso",
+  "full": "regression on lags",
+  "summary": "A sliding window turns the series into a table; a time-validated penalty shrinks 12 weights; each forecast re-enters the window as the latest lag.",
+  "summary_pt": "A janela deslizante vira tabela; a penalidade escolhida por validação temporal encolhe os 12 pesos; cada previsão volta à janela como o lag recente.",
+  "steps": [
+   {
+    "t": "Reduction",
+    "d": "window → table",
+    "cap": "The series becomes a supervised table: each row is a window of 12 lags and the target is the next value.",
+    "pt": "A série vira uma tabela supervisionada: cada linha é uma janela de 12 defasagens e o alvo é o valor seguinte."
+   },
+   {
+    "t": "Ridge",
+    "d": "closed form",
+    "cap": "With standardized columns, Ridge adds λ to the diagonal of $X^\\top X$.",
+    "pt": "Com colunas padronizadas, o Ridge soma λ à diagonal de $X^\\top X$."
+   },
+   {
+    "t": "Path",
+    "d": "$\\hat\\beta_k(\\lambda)$",
+    "cap": "As λ goes from 0.01 to 10⁴, each coefficient shrinks continuously to zero.",
+    "pt": "Variando λ de 0,01 a 10⁴, cada coeficiente encolhe continuamente a zero."
+   },
+   {
+    "t": "Lasso and validation",
+    "d": "out-of-sample λ*",
+    "cap": "λ* minimizes one-step error over the last 24 training months. Lasso, with an ℓ₁ penalty, soft-thresholds: it zeros weak lags and chooses the order itself.",
+    "pt": "λ* minimiza o erro de 1 passo nos 24 meses finais do treino. O Lasso, com penalidade ℓ₁, faz soft-thresholding: zera os lags fracos e escolhe a ordem sozinho."
+   },
+   {
+    "t": "Recursion",
+    "d": "$\\hat y$ re-enters the window",
+    "cap": "To forecast 24 months with a one-step model, each forecast enters the window as the next $y_{t-1}$.",
+    "pt": "Para prever 24 meses com um modelo de 1 passo, cada previsão entra na janela como o $y_{t-1}$ seguinte."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic monthly series (trend, 12-month seasonality, AR(1) noise). Ridge in closed form for 25 values of λ, Lasso by coordinate descent.",
+   "pt": "Série mensal sintética (tendência, sazonalidade de 12 meses, ruído AR(1)). Ridge em forma fechada para 25 valores de λ, Lasso por descida coordenada."
+  }
+ },
+ "svr": {
+  "name": "SVR",
+  "full": "support vector regression",
+  "summary": "The RBF kernel compares the current window with each training hour; the dual zeroes points inside the tube; only support vectors forecast.",
+  "summary_pt": "O kernel RBF compara a janela atual a cada hora do treino; o dual zera os pontos dentro do tubo; só os vetores de suporte entram na previsão.",
+  "steps": [
+   {
+    "t": "Features",
+    "d": "standardized window",
+    "cap": "Each hour becomes a vector: load an hour ago, load at the same hour yesterday, hour of day as sine and cosine, and a weekend flag.",
+    "pt": "Cada hora vira um vetor: carga da hora anterior, da mesma hora de ontem, hora do dia em seno e cosseno e indicador de fim de semana."
+   },
+   {
+    "t": "RBF kernel",
+    "d": "similarity between windows",
+    "cap": "The Gaussian kernel turns distance into similarity: 1 for identical windows, near 0 for distant ones.",
+    "pt": "O kernel gaussiano transforma distância em semelhança: 1 para janelas idênticas, perto de 0 para distantes."
+   },
+   {
+    "t": "Insensitive tube",
+    "d": "ε-insensitive loss",
+    "cap": "Residuals inside the ±ε tube cost nothing; outside, the loss grows linearly.",
+    "pt": "Resíduos dentro do tubo de largura ±ε não custam nada; fora, a perda cresce linearmente."
+   },
+   {
+    "t": "Dual",
+    "d": "support vectors",
+    "cap": "The dual fits one weight β per training hour, bounded in [−C, C].",
+    "pt": "O dual ajusta um peso β por hora de treino, limitado a [−C, C]."
+   },
+   {
+    "t": "Forecast",
+    "d": "recursive, 24 h",
+    "cap": "The forecast sums similarities to the support vectors, weighted by β. Each forecast hour re-enters as $y_{t-1}$ of the next hour, until the day is complete.",
+    "pt": "A previsão soma as semelhanças com os vetores de suporte, ponderadas por β. Cada hora prevista volta como $y_{t-1}$ da hora seguinte, até completar o dia."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic hourly load; training on the last 168 h. The dual is solved by <b>coordinate descent</b> in β = α − α*, |β| ≤ C.",
+   "pt": "Carga horária sintética; treino nas últimas 168 h. O dual é resolvido por <b>descida coordenada</b> em β = α − α*, |β| ≤ C."
+  }
+ },
+ "knn": {
+  "name": "kNN",
+  "full": "forecasting by analogs",
+  "summary": "The normalized current window is compared with every historical window; the k closest lend their next 24 hours; the weighted average is the forecast.",
+  "summary_pt": "A janela atual normalizada é comparada ao histórico; as k mais próximas emprestam suas 24 horas seguintes; a média ponderada é a previsão.",
+  "steps": [
+   {
+    "t": "Current window",
+    "d": "local z-score",
+    "cap": "The last 24 hours form the lag vector. Each window is normalized by its own mean and deviation: shapes are compared, not levels.",
+    "pt": "As últimas 24 horas formam o vetor de atraso. Cada janela é normalizada pela própria média e desvio: comparam-se formas, não níveis."
+   },
+   {
+    "t": "Distances",
+    "d": "against all history",
+    "cap": "The current window is compared with each past window whose next 24 hours are known.",
+    "pt": "A janela atual é comparada a cada janela passada com as 24 horas seguintes conhecidas."
+   },
+   {
+    "t": "k neighbors",
+    "d": "the closest",
+    "cap": "The k = 4 lowest valleys are the analogs, at least 12 hours apart so the same day is not counted twice.",
+    "pt": "Os k = 4 menores vales são os análogos, separados por 12 horas no mínimo para não contar o mesmo dia duas vezes."
+   },
+   {
+    "t": "Continuations",
+    "d": "weights $1/d$",
+    "cap": "Each neighbor lends its next 24 hours, on its own window scale. The more similar weigh more: weight is proportional to inverse distance.",
+    "pt": "Cada vizinho empresta suas 24 horas seguintes, na escala da própria janela. Quem é mais parecido pesa mais: o peso é proporcional ao inverso da distância."
+   },
+   {
+    "t": "Forecast",
+    "d": "rescale and average",
+    "cap": "The weighted average of continuations returns to the current window scale (today μ and σ). The output is already a full 24-hour path, coherent across horizons.",
+    "pt": "A média ponderada das continuações volta à escala da janela atual (μ e σ de hoje). A saída já é uma trajetória inteira de 24 horas, coerente entre horizontes."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic hourly load with daily and weekend cycle; 10 days of history.",
+   "pt": "Carga horária sintética com ciclo diário e de fim de semana; 10 dias de histórico."
+  }
+ },
+ "cart": {
+  "name": "CART",
+  "full": "regression tree",
+  "summary": "Greedy splits partition the features and each leaf returns a mean: a stepwise fit that hits a ceiling at the largest target seen.",
+  "summary_pt": "Cortes gulosos particionam os atributos e cada folha devolve uma média: ajuste em degraus que bate no teto do maior alvo visto.",
+  "steps": [
+   {
+    "t": "Features",
+    "d": "lags and calendar",
+    "cap": "Each month becomes a row with last month value, the same month last year and the month number. The tree does not see time: only these three features.",
+    "pt": "Cada mês vira uma linha com o valor do mês anterior, o do mesmo mês do ano anterior e o número do mês. A árvore não vê o tempo: só esses três atributos."
+   },
+   {
+    "t": "1st split",
+    "d": "exhaustive search",
+    "cap": "For every feature and possible threshold, compute how much the sum of squares drops when splitting the data in two. The best pair becomes the root.",
+    "pt": "Para cada atributo e limiar possível, calcula-se quanto a soma de quadrados cai ao separar os dados em dois grupos. O melhor par (atributo, limiar) vira a raiz."
+   },
+   {
+    "t": "Recursion",
+    "d": "down to depth 3",
+    "cap": "The same procedure repeats inside each group, up to depth 3 or fewer than 12 observations. Each level doubles the number of fit steps.",
+    "pt": "O mesmo procedimento se repete em cada grupo, até a profundidade 3 ou menos de 12 observações. Cada nível dobra o número de degraus do ajuste."
+   },
+   {
+    "t": "Leaves",
+    "d": "constants $c_m$",
+    "cap": "Each leaf predicts the mean of the targets that fell in it. The in-sample fit becomes a staircase with as many levels as leaves.",
+    "pt": "Cada folha prevê a média dos alvos que caíram nela. O ajuste no treino vira uma escada com tantos níveis quanto folhas."
+   },
+   {
+    "t": "Ceiling",
+    "d": "does not extrapolate",
+    "cap": "In recursive forecasting, the trend pushes lags outside the training range and they always land in the extreme leaves.",
+    "pt": "Na previsão recursiva, a tendência leva os lags para fora do intervalo de treino e eles caem sempre nas folhas extremas."
+   },
+   {
+    "t": "Remedy",
+    "d": "trend + tree",
+    "cap": "Remove the linear trend first (by OLS) and let the tree model only the seasonal residual. The trend, which extrapolates, is added back to the forecast.",
+    "pt": "Tira-se a tendência linear antes (por MQO) e a árvore modela só o resíduo sazonal. A tendência, que extrapola, volta somada à previsão."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic monthly series with a strong trend. Features: $y_{t-1}$, $y_{t-12}$, month.",
+   "pt": "Série mensal sintética com tendência forte. Atributos: $y_{t-1}$, $y_{t-12}$, mês."
+  }
+ },
+ "rf": {
+  "name": "Random Forest",
+  "full": "forest of decorrelated trees",
+  "summary": "Each tree sees a different resample of rows and a few features per split; the mean of 30 is stable, and their spread shows where the model is unsure.",
+  "summary_pt": "Cada árvore vê uma reamostragem das linhas e poucos atributos por corte; a média das 30 é estável e a dispersão mostra onde o modelo está inseguro.",
+  "steps": [
+   {
+    "t": "Table",
+    "d": "lags, mean, month",
+    "cap": "The series becomes a table with five features: the two previous months, the same month last year, the mean of the last three months and the month number.",
+    "pt": "A série vira uma tabela com cinco atributos: os dois meses anteriores, o mesmo mês do ano anterior, a média dos últimos três meses e o número do mês."
+   },
+   {
+    "t": "Bootstrap",
+    "d": "rows with replacement",
+    "cap": "Each tree gets a same-size sample drawn with replacement: some rows enter two or three times, about a third stays out (out-of-bag).",
+    "pt": "Cada árvore recebe uma amostra do mesmo tamanho sorteada com reposição: algumas linhas entram duas ou três vezes, cerca de um terço fica de fora (out-of-bag)."
+   },
+   {
+    "t": "Trees",
+    "d": "2 of 5 features per split",
+    "cap": "At each split, the tree may choose only among two randomly drawn features. Different trees start with different splits: that is what decorrelates them.",
+    "pt": "A cada corte, a árvore só escolhe entre dois atributos sorteados. Árvores diferentes começam por cortes diferentes: é isso que as decorrelaciona."
+   },
+   {
+    "t": "Average",
+    "d": "$\\frac1B\\sum_b T_b$",
+    "cap": "The forest predicts the mean of 30 trees. Each tree alone is unstable; the average is far more accurate, as the test error shows.",
+    "pt": "A floresta prevê a média das 30 árvores. Cada árvore sozinha é instável; a média é bem mais precisa, como mostra o erro no teste."
+   },
+   {
+    "t": "Spread",
+    "d": "P10–P90 across trees",
+    "cap": "Disagreement between trees becomes a P10–P90 band. It measures model uncertainty, not series noise: actual coverage is usually below nominal.",
+    "pt": "A discordância entre as árvores vira uma faixa P10–P90. Mede a incerteza do modelo, não o ruído da série: a cobertura real costuma ficar abaixo da nominal."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic monthly series, weak trend. 30 trees (depth 5), each on a bootstrap of 108 rows, 2 of 5 features per split; recursive 24-month forecast.",
+   "pt": "Série mensal sintética, tendência fraca. 30 árvores (profundidade 5) em bootstraps de 108 linhas, 2 de 5 atributos por corte; previsão recursiva."
+  }
+ },
+ "gbm": {
+  "name": "Gradient boosting",
+  "full": "trees on the residual",
+  "summary": "Start from the mean; each tree learns what the ensemble still misses and enters with step η; training loss falls each iteration; recursive 24 h.",
+  "summary_pt": "Parte-se da média; cada árvore aprende o que o conjunto ainda erra e entra com passo η; a perda de treino cai a cada iteração; 24 h recursivas.",
+  "steps": [
+   {
+    "t": "Features",
+    "d": "lags · calendar",
+    "cap": "Time becomes columns: lags of 1, 2, 24 and 168 hours, hour of day and a weekend flag.",
+    "pt": "O tempo vira colunas: defasagens de 1, 2, 24 e 168 horas, hora do dia e indicador de fim de semana."
+   },
+   {
+    "t": "Residual",
+    "d": "$r=y-F_{m-1}$",
+    "cap": "The starting point is the training mean. Under squared loss, the negative gradient is the residual itself: what the current ensemble still misses on each row.",
+    "pt": "O ponto de partida é a média do treino. Na perda quadrática, o gradiente negativo é o próprio resíduo: o que o conjunto atual ainda erra em cada linha."
+   },
+   {
+    "t": "Tree",
+    "d": "fits the residual",
+    "cap": "A shallow tree (depth 3) is fitted to the residual.",
+    "pt": "Uma árvore rasa (profundidade 3) é ajustada ao resíduo."
+   },
+   {
+    "t": "Sum with step",
+    "d": "$F_m=F_{m-1}+\\eta h_m$",
+    "cap": "Each tree joins the sum with step η = 0.15: small corrections, many trees. Training loss falls each iteration; test loss falls and levels off.",
+    "pt": "Cada árvore entra na soma com passo η = 0,15: correções pequenas, muitas árvores. A perda de treino cai a cada iteração; a de teste cai e se estabiliza."
+   },
+   {
+    "t": "Recursion",
+    "d": "24 h, hour by hour",
+    "cap": "To cover the next day, each hour forecast becomes the 1-hour lag of the next hour; the 24 h and 168 h lags still come from real history.",
+    "pt": "Para cobrir o dia seguinte, a previsão de cada hora vira o lag de 1 hora da seguinte; os lags de 24 e 168 h continuam vindo do histórico real."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic hourly load, 21 training days. Lags 1, 2, 24, 168 h, hour, weekend. 80 depth-3 trees on the residual, η = 0.15, λ = 1.",
+   "pt": "Carga horária sintética, 21 dias de treino. Lags de 1, 2, 24, 168 h, hora, fim de semana. 80 árvores de profundidade 3 no resíduo, η = 0,15, λ = 1."
+  }
+ },
+ "multistep": {
+  "name": "Multi-step strategies",
+  "full": "recursive, direct and MIMO",
+  "summary": "Same base model: recursive feeds forecasts back, direct trains one model per horizon, MIMO returns the whole path; error by horizon shows each cost.",
+  "summary_pt": "Mesmo modelo: recursiva realimenta, a direta treina um modelo por horizonte, a MIMO devolve a trajetória; o erro por horizonte mostra o custo.",
+  "steps": [
+   {
+    "t": "Window and base",
+    "d": "CART on 12 lags",
+    "cap": "All three strategies use the same base model, a regression tree on the last 12 observations and the month. Only the way of covering the 12 steps changes.",
+    "pt": "As três estratégias usam o mesmo modelo base, uma árvore de regressão nas 12 últimas observações e no mês. Muda só a forma de cobrir os 12 passos."
+   },
+   {
+    "t": "Recursive",
+    "d": "1 model fed back",
+    "cap": "A single one-step model is applied 12 times; each forecast enters the next window. Cheap and coherent, but one-step error contaminates later steps.",
+    "pt": "Um único modelo de 1 passo é aplicado 12 vezes; cada previsão entra na janela seguinte. Barata e coerente, mas o erro de um passo contamina os seguintes."
+   },
+   {
+    "t": "Direct",
+    "d": "12 models",
+    "cap": "One tree per horizon, each trained on target $y_{t+h}$ from the same window.",
+    "pt": "Uma árvore por horizonte, cada uma treinada com o alvo $y_{t+h}$ da mesma janela."
+   },
+   {
+    "t": "MIMO",
+    "d": "1 model, vector output",
+    "cap": "A single multi-output tree: the split minimizes the summed error of the 12 horizons and each leaf stores a whole mean path. The forecast is coherent.",
+    "pt": "Uma única árvore multi-saída: o corte minimiza o erro somado dos 12 horizontes e cada folha guarda uma trajetória média inteira. A previsão sai coerente."
+   },
+   {
+    "t": "Error by horizon",
+    "d": "24 rolling origins",
+    "cap": "Each strategy forecasts from 24 consecutive origins, without refit, and absolute error is measured at each horizon.",
+    "pt": "Cada estratégia prevê de 24 origens consecutivas, sem reajuste, e o erro absoluto é medido em cada horizonte."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic monthly series. Base: CART (depth 4) on 12 lags and month. Recursive: 1 tree; direct: 12; MIMO: 1 multi-output tree.",
+   "pt": "Série mensal sintética. Base: CART (profundidade 4) em 12 lags e mês. Recursiva: 1 árvore; direta: 12; MIMO: 1 árvore multi-saída."
+  }
+ },
+ "rnn": {
+  "name": "Simple RNN",
+  "full": "the tanh cell unrolled in time",
+  "summary": "The window enters hour by hour; the same tanh cell updates the state with shared weights; a dense head reads the last state and emits 24 hours.",
+  "summary_pt": "A janela entra hora a hora; a mesma célula tanh atualiza o estado com pesos compartilhados; a cabeça densa lê o último estado e emite 24 horas.",
+  "steps": [
+   {
+    "t": "Input",
+    "d": "load and calendar",
+    "cap": "Each hour enters as a small vector: standardized load and calendar (two daily harmonics and weekday, known covariates).",
+    "pt": "Cada hora entra como um vetor pequeno: carga padronizada e calendário (dois harmônicos diários e dia da semana, covariáveis conhecidas)."
+   },
+   {
+    "t": "tanh cell",
+    "d": "$h_t=\\tanh(\\cdot)$",
+    "cap": "The cell adds two contributions, the previous state times $W_{hh}$ and the input times $W_{xh}$, and squashes the result into $(-1,1)$ with tanh.",
+    "pt": "A célula soma duas contribuições, o estado anterior vezes $W_{hh}$ e a entrada vezes $W_{xh}$, e comprime o resultado em $(-1,1)$ com a tangente hiperbólica."
+   },
+   {
+    "t": "Unrolling",
+    "d": "same weights in every copy",
+    "cap": "Unrolled, the network is a chain of copies of the same cell.",
+    "pt": "Desenrolada, a rede é uma cadeia de cópias da mesma célula."
+   },
+   {
+    "t": "Dense head",
+    "d": "24 hours at once",
+    "cap": "The last state feeds a linear layer with 24 outputs (MIMO strategy).",
+    "pt": "O último estado alimenta uma camada linear com 24 saídas (estratégia MIMO)."
+   },
+   {
+    "t": "BPTT",
+    "d": "the gradient decays",
+    "cap": "In backpropagation through time, the error signal returns multiplied each hour by $\\operatorname{diag}(1-h_j^2)W_{hh}$.",
+    "pt": "Na retropropagação no tempo, o sinal de erro volta multiplicado a cada hora por $\\operatorname{diag}(1-h_j^2)W_{hh}$."
+   }
+  ],
+  "exec": {
+   "note": "The recurrence really runs hour by hour with <b>32 units</b> and fixed random weights (spectral radius $\\rho=0.95$).",
+   "pt": "A recorrência roda de verdade, hora a hora, com <b>32 unidades</b> e pesos fixos sorteados (raio espectral $\\rho=0{,}95$)."
+  }
+ },
+ "lstm": {
+  "name": "LSTM",
+  "full": "memory cell with gates",
+  "summary": "The window enters hour by hour; gates regulate the memory $c_t$ that summarizes the daily cycle; a dense head emits all 24 hours at once.",
+  "summary_pt": "A janela entra hora a hora; as portas regulam a memória $c_t$, que resume o ciclo diário; a cabeça densa emite as 24 horas de uma vez.",
+  "steps": [
+   {
+    "t": "Input",
+    "d": "window and previous state",
+    "cap": "Each window hour enters standardized (training mean and deviation) and is concatenated with the previous hidden state: this vector feeds the four gates.",
+    "pt": "Cada hora da janela entra padronizada (média e desvio do treino) e é concatenada ao estado oculto anterior: esse vetor alimenta as quatro portas."
+   },
+   {
+    "t": "Forget",
+    "d": "gate $f_t$",
+    "cap": "The forget gate, between 0 and 1, multiplies the previous memory. Near 1 the memory passes intact; near 0 it is erased.",
+    "pt": "A porta de esquecimento, entre 0 e 1, multiplica a memória anterior. Perto de 1 a memória passa intacta; perto de 0 é apagada."
+   },
+   {
+    "t": "Write",
+    "d": "gate $i_t$ and candidate",
+    "cap": "The input gate decides how much of the tanh candidate is written; the product of the two is the hour new information.",
+    "pt": "A porta de entrada decide quanto do candidato tanh será gravado; o produto dos dois é a informação nova da hora."
+   },
+   {
+    "t": "Memory",
+    "d": "state $c_t$",
+    "cap": "The new memory is the sum of what was kept and what was written. This additive highway lets the gradient cross hundreds of steps without vanishing.",
+    "pt": "A nova memória é a soma do que foi mantido com o que foi gravado. Essa rodovia aditiva deixa o gradiente atravessar centenas de passos sem desaparecer."
+   },
+   {
+    "t": "Show",
+    "d": "gate $o_t$ and $h_t$",
+    "cap": "The output gate filters the tanh-squashed memory and produces the hidden state, which goes to the next hour and, at the last, to the dense head.",
+    "pt": "A porta de saída filtra a memória comprimida por tanh e produz o estado oculto, que segue para a próxima hora e, na última, para a cabeça densa."
+   },
+   {
+    "t": "Dense head",
+    "d": "24 hours at once",
+    "cap": "The last state feeds a linear layer with 24 outputs, one per hour of the next day (MIMO): no hour error contaminates the next.",
+    "pt": "O último estado alimenta uma camada linear com 24 saídas, uma por hora do dia seguinte (MIMO): nenhum erro de uma hora contamina a seguinte."
+   }
+  ],
+  "exec": {
+   "note": "The cell really runs hour by hour with <b>32 units</b> and fixed random recurrent weights.",
+   "pt": "A célula roda de verdade, hora a hora, com <b>32 unidades</b> e pesos recorrentes fixos sorteados."
+  }
+ },
+ "gru": {
+  "name": "GRU",
+  "full": "reset, update and interpolation",
+  "summary": "Reset decides how much past enters the candidate; update blends old state and candidate, like smoothing with $\\alpha=z_t$; a dense head emits 14 days.",
+  "summary_pt": "O reset decide quanto passado entra no candidato; a atualização mistura estado e candidato, como suavização com $\\alpha=z_t$; a cabeça emite 14 dias.",
+  "steps": [
+   {
+    "t": "Input",
+    "d": "sales and weekday",
+    "cap": "Each day enters standardized, with sine and cosine of the weekday, and is concatenated with the previous state: this vector feeds both gates and the candidate.",
+    "pt": "Cada dia entra padronizado, com seno e cosseno do dia da semana, e é concatenado ao estado do dia anterior: esse vetor alimenta as duas portas e o candidato."
+   },
+   {
+    "t": "Reset",
+    "d": "gate $r_t$",
+    "cap": "The reset gate, between 0 and 1, multiplies the previous state before it enters the candidate. Near 0, the candidate uses almost only the new input.",
+    "pt": "A porta de reset, entre 0 e 1, multiplica o estado anterior antes de ele entrar no candidato. Perto de 0, o candidato usa quase só a entrada nova."
+   },
+   {
+    "t": "Candidate",
+    "d": "$\\tilde h_t$ with $r_t\\odot h_{t-1}$",
+    "cap": "The candidate is a hyperbolic tangent of the input with the past already filtered by the reset. The reset wire crosses the update gate without touching it.",
+    "pt": "O candidato é uma tangente hiperbólica da entrada com o passado já filtrado pelo reset. O fio do reset cruza a porta de atualização sem tocá-la."
+   },
+   {
+    "t": "Update",
+    "d": "gate $z_t$",
+    "cap": "The update gate decides how much of the state is replaced by the candidate. With small $z_t$ the state is copied, opening a direct path for the gradient.",
+    "pt": "A porta de atualização decide quanto do estado é trocado pelo candidato. Com $z_t$ pequeno o estado é copiado, abrindo um caminho direto para o gradiente."
+   },
+   {
+    "t": "Interpolation",
+    "d": "$(1-z)h_{t-1}+z\\tilde h_t$",
+    "cap": "The new state is a weighted average of old and candidate.",
+    "pt": "O novo estado é uma média ponderada do antigo e do candidato."
+   },
+   {
+    "t": "Dense head",
+    "d": "14 days at once",
+    "cap": "The last state feeds a linear layer with 14 outputs, one per day of the next two weeks; only this part is trained, by ridge, tested on 4 weekly origins.",
+    "pt": "O último estado alimenta uma camada linear com 14 saídas, uma por dia das duas semanas seguintes; só ela é treinada, por ridge, e testada em 4 origens semanais."
+   }
+  ],
+  "exec": {
+   "note": "The cell really runs day by day with <b>24 units</b> and fixed random weights.",
+   "pt": "A célula roda de verdade, dia a dia, com <b>24 unidades</b> e pesos fixos sorteados."
+  }
+ },
+ "seq2seq": {
+  "name": "Seq2seq",
+  "full": "encoder, context and decoder",
+  "summary": "The encoder compresses 48 hours into $c$; the decoder starts from $c$ and generates hour by hour.",
+  "summary_pt": "O encoder comprime 48 horas em $c$; o decoder parte de $c$ e gera hora a hora.",
+  "steps": [
+   {
+    "t": "Encoder",
+    "d": "reads 48 hours",
+    "cap": "The encoder is a recurrent cell reading the window hour by hour (standardized load, hour of day, weekday).",
+    "pt": "O encoder é uma célula recorrente que lê a janela hora a hora (carga padronizada, hora do dia, dia da semana)."
+   },
+   {
+    "t": "Context",
+    "d": "$c=h_T^{\\text{enc}}$",
+    "cap": "The context vector is the encoder final state: a fixed-size summary, whatever the window length. Here, 24 numbers (8 of them drawn).",
+    "pt": "O vetor de contexto é o estado final do encoder: um resumo de dimensão fixa, seja qual for a janela. Aqui são 24 números (8 deles desenhados)."
+   },
+   {
+    "t": "Decoder",
+    "d": "generates hour by hour",
+    "cap": "The decoder starts from $s_0=\\tanh(Cc)$ and each hour takes the previous output and the calendar of the target hour. A linear readout gives $\\hat y_{T+h}$.",
+    "pt": "O decoder parte de $s_0=\\tanh(Cc)$ e, a cada hora, recebe a saída anterior e o calendário da hora prevista. Uma leitura linear devolve $\\hat y_{T+h}$."
+   },
+   {
+    "t": "Teacher forcing",
+    "d": "training with the true value",
+    "cap": "In training, each decoder step input is the <b>true</b> value of the previous hour. Optimization is stable and fast, but the model never sees its own errors.",
+    "pt": "No treino, a entrada de cada passo do decoder é o valor <b>verdadeiro</b> da hora anterior. A otimização é estável e rápida, mas o modelo nunca vê os próprios erros."
+   },
+   {
+    "t": "Autoregressive",
+    "d": "feeds $\\hat y$ back",
+    "cap": "At real forecast time there is no true value: each output returns as the next input.",
+    "pt": "Na previsão real não há valor verdadeiro: cada saída volta como entrada do passo seguinte."
+   }
+  ],
+  "exec": {
+   "note": "Encoder and decoder are tanh cells with <b>24 units</b> and fixed random weights.",
+   "pt": "Encoder e decoder são células tanh de <b>24 unidades</b> com pesos fixos sorteados."
+  }
+ },
+ "deepar": {
+  "name": "DeepAR",
+  "full": "probabilistic global RNN",
+  "summary": "Each store is scaled by $\\nu_i$; one RNN emits $\\mu$ and $\\sigma$ daily; 200 sampled paths give the quantile fan, with coverage checked on 8 stores.",
+  "summary_pt": "Cada loja é escalada por $\\nu_i$; uma RNN emite $\\mu$ e $\\sigma$ por dia; 200 trajetórias dão o leque de quantis, com cobertura medida em 8 lojas.",
+  "steps": [
+   {
+    "t": "Scale per series",
+    "d": "$z_{i,t}/\\nu_i$",
+    "cap": "Stores sell from tens to hundreds of units a day.",
+    "pt": "As lojas vendem de dezenas a centenas de unidades por dia."
+   },
+   {
+    "t": "Global RNN",
+    "d": "same weights for all",
+    "cap": "The same recurrent cell reads all stores: input is scaled sales of the previous day, weekday and log scale.",
+    "pt": "A mesma célula recorrente lê todas as lojas: a entrada é a venda escalada do dia anterior, o dia da semana e o log da escala."
+   },
+   {
+    "t": "Mean and deviation",
+    "d": "two heads: μ and σ",
+    "cap": "Two linear heads read the state: one gives the mean, the other the log standard deviation. The deviation changes by day: weekends are more uncertain.",
+    "pt": "Duas cabeças lineares leem o estado: uma dá a média e a outra o log do desvio-padrão. O desvio muda com o dia: o fim de semana tem mais incerteza."
+   },
+   {
+    "t": "Gaussian",
+    "d": "likelihood",
+    "cap": "Each day becomes a full normal distribution, not a point. In training, maximizing the log-likelihood fits each day mean and deviation at once.",
+    "pt": "Cada dia vira uma distribuição normal completa, não um ponto. No treino, maximizar a log-verossimilhança ajusta a média e o desvio de cada dia ao mesmo tempo."
+   },
+   {
+    "t": "Sampling",
+    "d": "feeds the sample back",
+    "cap": "To forecast, a value is drawn from the day Gaussian and becomes the next input; repeated 200 times, it gives 200 coherent paths.",
+    "pt": "Para prever, sorteia-se um valor da gaussiana do dia, que vira a entrada seguinte; repetido 200 vezes, dá 200 trajetórias coerentes."
+   },
+   {
+    "t": "Quantiles",
+    "d": "P10–P90 fan",
+    "cap": "Quantiles of the 200 samples at each horizon form the fan.",
+    "pt": "Os quantis das 200 amostras em cada horizonte formam o leque."
+   }
+  ],
+  "exec": {
+   "note": "Global tanh RNN (<b>24 units</b>, fixed random weights) really runs over 8 stores; both <b>heads</b> by ridge.",
+   "pt": "RNN global tanh (<b>24 unidades</b>, pesos fixos sorteados) roda de verdade nas 8 lojas; as duas <b>cabeças</b> por ridge."
+  }
+ },
+ "esrnn": {
+  "name": "ES-RNN",
+  "full": "local Holt-Winters + global network",
+  "summary": "Holt-Winters per series removes scale and seasonality; normalized windows train one network that learns trend shape; the forecast is rescaled back.",
+  "summary_pt": "O Holt-Winters de cada série tira escala e sazonalidade; janelas normalizadas treinam uma rede que aprende a tendência; a previsão volta à escala.",
+  "steps": [
+   {
+    "t": "Local Holt-Winters",
+    "d": "$\\ell_t$ and $s_t$ per series",
+    "cap": "Each series gets its own multiplicative Holt-Winters, no trend: level and seasonal indices updated month by month, with its own $\\alpha_i$, $\\gamma_i$.",
+    "pt": "Cada série tem seu Holt-Winters multiplicativo, sem tendência: nível e índices sazonais atualizados mês a mês, com $\\alpha_i$ e $\\gamma_i$ próprios."
+   },
+   {
+    "t": "Normalization",
+    "d": "divide by $\\ell_T s_t$, log",
+    "cap": "The 12-month window is divided by the current level and seasonal indices, then logged.",
+    "pt": "A janela de 12 meses é dividida pelo nível atual e pelos índices sazonais e vai ao log."
+   },
+   {
+    "t": "Global network",
+    "d": "same weights, 6 series",
+    "cap": "One recurrent network reads the normalized windows of all series.",
+    "pt": "Uma só rede recorrente lê as janelas normalizadas de todas as séries."
+   },
+   {
+    "t": "Head",
+    "d": "12 months in log",
+    "cap": "A linear layer reads the last state and, via a residual connection, the window, returning the next 12 months normalized: near zero means following the level.",
+    "pt": "Uma camada linear lê o último estado e, por conexão residual, a janela, e devolve os 12 meses seguintes normalizados: perto de zero é seguir o nível."
+   },
+   {
+    "t": "Denormalization",
+    "d": "$\\times\\,\\ell_T s_{T+h}$, exp",
+    "cap": "The forecast returns to series scale: exponential, times current level and seasonal index. sMAPE over the 6 series shows the gain over Holt-Winters.",
+    "pt": "A previsão volta à escala da série: exponencial, vezes o nível atual e o índice sazonal do mês."
+   }
+  ],
+  "exec": {
+   "note": "Six synthetic monthly series. Each Holt-Winters is <b>actually fitted</b>.",
+   "pt": "Seis séries mensais sintéticas. Cada Holt-Winters é <b>ajustado de verdade</b>."
+  }
+ },
+ "tcn": {
+  "name": "TCN",
+  "full": "dilated causal convolutions",
+  "summary": "The causal window enters from below; each layer combines two instants $d=1,2,4,8$ apart; the output at $T$ depends on exactly 16 readings.",
+  "summary_pt": "A janela causal entra por baixo; cada camada combina dois instantes separados por $d=1,2,4,8$; a saída em $T$ depende de exatamente 16 leituras.",
+  "steps": [
+   {
+    "t": "Causal window",
+    "d": "only the past enters",
+    "cap": "It sees readings up to $T$ and none after: each filter is shifted backward (left-only padding), so the forecast never uses the future, even in training.",
+    "pt": "A rede vê as leituras até $T$ e nenhuma depois: cada filtro é deslocado para trás (padding só à esquerda), então a previsão nunca usa o futuro, nem no treino."
+   },
+   {
+    "t": "Layer d=1",
+    "d": "kernel 2, neighbors",
+    "cap": "The first layer combines each reading with the previous one, in 16 channels, and applies ReLU; a $1\\times1$ projection of the input is added (residual).",
+    "pt": "A primeira camada combina cada leitura com a anterior, em 16 canais, e aplica ReLU; soma-se uma projeção $1\\times1$ da entrada (residual)."
+   },
+   {
+    "t": "Layers d=2,4",
+    "d": "skip 2 and 4 steps",
+    "cap": "Next layers use the same size-2 kernel with holes: $d=2$ combines $t$ and $t-2$, $d=4$ combines $t$ and $t-4$.",
+    "pt": "As camadas seguintes usam o mesmo kernel de tamanho 2, com furos: $d=2$ combina $t$ e $t-2$, $d=4$ combina $t$ e $t-4$."
+   },
+   {
+    "t": "Receptive field",
+    "d": "d = 8: 16 readings",
+    "cap": "With $d=8$ on top, the output at $T$ depends on exactly 16 readings. The bottom panel confirms: the forecast derivative w.r.t. $x_{T-j}$ is zero from $j=16$.",
+    "pt": "Com $d=8$ no topo, a saída em $T$ depende de exatamente 16 leituras. O painel inferior confirma: a derivada da previsão em $x_{T-j}$ é zero a partir de $j=16$."
+   },
+   {
+    "t": "Residual block",
+    "d": "$h+\\text{ReLU}(\\cdot)$",
+    "cap": "Each layer adds its input to the filter output: information crosses the stack by identity and each layer only adds a correction, allowing dozens of layers.",
+    "pt": "Cada camada soma sua entrada à saída do filtro: a informação atravessa a pilha pela identidade e cada camada só acrescenta uma correção."
+   },
+   {
+    "t": "Linear head",
+    "d": "12 readings at once",
+    "cap": "A linear layer reads the 16 top channels at $T$ and emits the whole next hour (12 readings).",
+    "pt": "Uma camada linear lê os 16 canais do topo em $T$ e emite a próxima hora inteira (12 leituras)."
+   }
+  ],
+  "exec": {
+   "note": "Four layers really run (16 channels, kernel 2, ReLU, residual) with <b>fixed random filters</b>; only the 12-output <b>linear head</b> is trained, by ridge.",
+   "pt": "Quatro camadas rodam de verdade (16 canais, kernel 2, ReLU, residual) com <b>filtros fixos</b>; só a <b>cabeça linear</b> de 12 saídas é treinada, por ridge."
+  }
+ },
+ "wavenet": {
+  "name": "WaveNet",
+  "full": "gated dilated convolution",
+  "summary": "The series enters 8 dilated layers; gate $\\sigma$ decides how much of the $\\tanh$ filter passes; skips are summed and a head emits 24 hours.",
+  "summary_pt": "A série entra em 8 camadas dilatadas; a porta $\\sigma$ decide quanto do filtro $\\tanh$ passa; os saltos são somados e a cabeça emite 24 horas.",
+  "steps": [
+   {
+    "t": "Dilated stack",
+    "d": "2 cycles of 1, 2, 4, 8",
+    "cap": "Eight causal layers with kernel 2 and dilations 1, 2, 4, 8, repeated twice: the output at $T$ sees 31 hours, over a full day, with just two weights per filter.",
+    "pt": "Oito camadas causais com kernel 2 e dilatações 1, 2, 4, 8, repetidas duas vezes: a saída em $T$ vê 31 horas, mais de um dia, com apenas dois pesos por filtro."
+   },
+   {
+    "t": "Gate tanh⊙σ",
+    "d": "filter times gate",
+    "cap": "Each layer computes two dilated filters: one through $\\tanh$ (content), one through $\\sigma$ (gate, between 0 and 1).",
+    "pt": "Cada camada calcula dois filtros dilatados: um por $\\tanh$ (o conteúdo) e outro por $\\sigma$ (a porta, entre 0 e 1)."
+   },
+   {
+    "t": "Residual",
+    "d": "$h+R\\,u$",
+    "cap": "The gate output goes through a $1\\times1$ projection and is added to the layer input: the signal crosses all 8 layers by identity, each adding a correction.",
+    "pt": "A saída da porta passa por uma projeção $1\\times1$ e é somada à entrada da camada: o sinal atravessa as 8 camadas pela identidade."
+   },
+   {
+    "t": "Summed skips",
+    "d": "$s=\\sum S^{(\\ell)}u^{(\\ell)}$",
+    "cap": "Each layer also sends a skip output straight to the end through another $1\\times1$ projection. The sum joins what each time scale (1 h to 31 h) detected.",
+    "pt": "Cada camada também envia, por outra projeção $1\\times1$, uma saída de salto direto ao fim. A soma junta o que cada escala de tempo (1 h a 31 h) detectou."
+   },
+   {
+    "t": "Head",
+    "d": "24 hours at 11 pm",
+    "cap": "The skip sum goes through a ReLU and a 24-output linear layer: tomorrow, hour by hour.",
+    "pt": "A soma dos saltos passa por uma ReLU e uma camada linear de 24 saídas: o dia seguinte, hora a hora."
+   }
+  ],
+  "exec": {
+   "note": "The 8 layers really run (8 channels, kernel 2, $\\tanh\\odot\\sigma$ gate), <b>fixed random weights</b>; only the 24-output <b>head</b> is trained, by ridge.",
+   "pt": "As 8 camadas rodam de verdade (8 canais, kernel 2, porta $\\tanh\\odot\\sigma$), <b>pesos fixos sorteados</b>; só a <b>cabeça</b> de 24 saídas é treinada, por ridge."
+  }
+ },
+ "timesnet": {
+  "name": "TimesNet",
+  "full": "the series folded into 2D",
+  "summary": "The spectrum picks dominant periods; each folds the series into a grid placing the same hour of consecutive cycles side by side; a 2D kernel learns.",
+  "summary_pt": "O espectro aponta os períodos dominantes; cada um dobra a série numa grade com o mesmo horário de ciclos seguidos lado a lado; um kernel 2D aprende.",
+  "steps": [
+   {
+    "t": "Spectrum",
+    "d": "FFT of the 4 weeks",
+    "cap": "The Fourier transform of the 4 training weeks measures how much of each frequency the series has.",
+    "pt": "A transformada de Fourier das 4 semanas de treino mede quanto de cada frequência há na série."
+   },
+   {
+    "t": "Top-2 periods",
+    "d": "$p=n/f$",
+    "cap": "The two highest peaks define two branches.",
+    "pt": "Os dois maiores picos definem dois ramos."
+   },
+   {
+    "t": "1D→2D fold",
+    "d": "phase × cycle",
+    "cap": "Each branch folds the series into a grid: rows are consecutive cycles, columns the phase inside the cycle.",
+    "pt": "Cada ramo dobra a série numa grade: as linhas são ciclos consecutivos e as colunas, a fase dentro do ciclo."
+   },
+   {
+    "t": "2D kernel",
+    "d": "2 cycles × 3 phases",
+    "cap": "A $2\\times3$ kernel looks at the two previous rows, same and neighboring phases, and predicts the next row.",
+    "pt": "Um kernel $2\\times3$ olha as duas linhas anteriores, na mesma fase e nas vizinhas, e prevê a próxima linha."
+   },
+   {
+    "t": "Aggregation",
+    "d": "softmax of amplitudes",
+    "cap": "Branches are summed with softmax-of-amplitude weights: the strongest period in the spectrum weighs more.",
+    "pt": "Os ramos são somados com pesos dados pelo softmax das amplitudes: o período mais forte no espectro pesa mais."
+   }
+  ],
+  "exec": {
+   "note": "The spectrum is the <b>real DFT</b> of the 4 training weeks; the two largest amplitudes pick the periods.",
+   "pt": "O espectro é a <b>DFT real</b> das 4 semanas de treino; as duas maiores amplitudes escolhem os períodos."
+  }
+ },
+ "cnn_lstm": {
+  "name": "CNN-LSTM",
+  "full": "local filters and memory",
+  "summary": "A 48 h window goes through four local filters; ReLU and MaxPool summarize 4 h blocks; an LSTM reads the 12 blocks; a dense head projects 12 hours.",
+  "summary_pt": "A janela de 48 h passa por quatro filtros locais; ReLU e MaxPool resumem cada bloco de 4 h; uma LSTM lê os 12 blocos; a cabeça densa projeta 12 horas.",
+  "steps": [
+   {
+    "t": "Window",
+    "d": "48 h of calls",
+    "cap": "The input is the last 48 hours, standardized.",
+    "pt": "A entrada é a janela das últimas 48 horas, padronizada."
+   },
+   {
+    "t": "Conv1D",
+    "d": "4 filters of 5 h",
+    "cap": "Four width-5 filters slide over the window: local mean, positive slope (rise), negative slope (fall) and peak.",
+    "pt": "Quatro filtros de largura 5 percorrem a janela: média local, inclinação positiva (subida), negativa (descida) e pico."
+   },
+   {
+    "t": "MaxPool",
+    "d": "4 h blocks",
+    "cap": "Max-pooling keeps the strongest response of each 4-hour block: 48 instants become 12 blocks by 4 channels.",
+    "pt": "O max-pooling guarda a resposta mais forte de cada bloco de 4 horas: 48 instantes viram 12 blocos por 4 canais."
+   },
+   {
+    "t": "LSTM",
+    "d": "12 blocks in order",
+    "cap": "The LSTM reads the 12 blocks in order, with each block calendar, and stores in its state whether a surge is under way and since when.",
+    "pt": "A LSTM lê os 12 blocos em ordem, com o calendário de cada um, e guarda no estado se há um surto em curso e desde quando."
+   },
+   {
+    "t": "Dense head",
+    "d": "12 hours",
+    "cap": "A linear layer reads the last state and the next hour calendar and emits the next 12 hours.",
+    "pt": "Uma camada linear lê o último estado e o calendário da próxima hora e emite as 12 horas seguintes."
+   }
+  ],
+  "exec": {
+   "note": "The <b>4 filters</b> are fixed and interpretable (mean, rise, fall, peak); a 16-unit <b>LSTM</b> with fixed random weights runs on the 12 blocks.",
+   "pt": "Os <b>4 filtros</b> são fixos e interpretáveis (média, subida, descida, pico); uma <b>LSTM</b> de 16 unidades com pesos fixos roda nos 12 blocos."
+  }
+ },
+ "nbeats": {
+  "name": "N-BEATS",
+  "full": "basis expansion, doubly residual",
+  "summary": "The trend stack removes the slow part; the seasonal stack removes the daily cycle; the forecast is the sum of the partial forecasts.",
+  "summary_pt": "A pilha de tendência tira o lento; a sazonal tira o ciclo diário; a previsão é a soma das previsões parciais, já decomposta.",
+  "steps": [
+   {
+    "t": "Window",
+    "d": "$L=72$ h, standardized",
+    "cap": "The block receives the last 72 hours (three times the horizon), standardized by training mean and deviation. The output is the next 24 hours.",
+    "pt": "O bloco recebe as últimas 72 horas (três vezes o horizonte), padronizadas pela média e pelo desvio do treino. A saída são as 24 horas seguintes."
+   },
+   {
+    "t": "Trend stack",
+    "d": "polynomial basis, backcast",
+    "cap": "The trend stack only produces degree-2 polynomials ($1,t,t^2$).",
+    "pt": "A pilha de tendência só produz polinômios de grau 2 ($1,t,t^2$)."
+   },
+   {
+    "t": "Seasonal stack",
+    "d": "Fourier basis, backcast",
+    "cap": "On the residual, the seasonal stack fits 24, 12 and 8 hour harmonics. After subtracting its backcast, what is left $x_3$ is almost noise.",
+    "pt": "Sobre o resíduo, a pilha sazonal ajusta harmônicos de 24, 12 e 8 horas. Depois de subtrair seu backcast, o que sobra $x_3$ é quase ruído."
+   },
+   {
+    "t": "Forecast heads",
+    "d": "$\\theta^f$ and horizon bases",
+    "cap": "Each block also emits $\\theta^f$, passed through the same basis at the horizon: $\\theta^f=A_\\ell[1;\\theta^b_\\ell]$, matrices trained jointly by least squares.",
+    "pt": "Cada bloco também emite $\\theta^f$, passado pela mesma base no horizonte: $\\theta^f=A_\\ell[1;\\theta^b_\\ell]$, matrizes treinadas juntas por mínimos quadrados."
+   },
+   {
+    "t": "Sum of stacks",
+    "d": "$\\hat y=\\hat y_1+\\hat y_2$",
+    "cap": "The final forecast is the sum of the partial forecasts, un-standardized.",
+    "pt": "A previsão final é a soma das previsões parciais, sem a padronização."
+   }
+  ],
+  "exec": {
+   "note": "Paper bases (degree-2 polynomial; 3 Fourier harmonics); the doubly residual stacking really runs.",
+   "pt": "Bases do artigo (polinômio de grau 2; 3 harmônicos de Fourier); o empilhamento duplamente residual roda de verdade."
+  }
+ },
+ "nhits": {
+  "name": "N-HiTS",
+  "full": "multi-rate hierarchical interpolation",
+  "summary": "The coarse stack sees daily averages and forecasts three nodes; the middle one shapes the day; the fine one adds detail.",
+  "summary_pt": "A pilha grossa vê médias diárias e prevê três nós; a intermediária desenha o dia; a fina acrescenta detalhes.",
+  "steps": [
+   {
+    "t": "Window",
+    "d": "$L=168$ h → $H=48$ h",
+    "cap": "Long horizon: 48 hours from one week of history, standardized.",
+    "pt": "Horizonte longo: 48 horas a partir de uma semana de histórico, padronizada."
+   },
+   {
+    "t": "Coarse stack",
+    "d": "$k=24$ · 3 nodes",
+    "cap": "24 h max-pooling reduces the week to 7 daily maxima: the stack sees only each day level. It forecasts 3 nodes, interpolated piecewise-linearly over 48 hours.",
+    "pt": "O max-pooling de 24 h reduz a semana a 7 máximos diários: a pilha só vê o nível de cada dia. Prevê 3 nós, interpolados em reta por partes nas 48 horas."
+   },
+   {
+    "t": "Middle stack",
+    "d": "$k=6$ · 13 nodes",
+    "cap": "On the residual, 6 h blocks preserve the day shape: 13 nodes, one every 4 hours; interpolation already reproduces morning and evening peaks.",
+    "pt": "Sobre o resíduo, blocos de 6 h preservam o desenho do dia: prevê 13 nós, um a cada 4 horas, e a interpolação já reproduz os picos da manhã e da noite."
+   },
+   {
+    "t": "Fine stack",
+    "d": "$k=1$ · 48 nodes",
+    "cap": "The last stack sees the residual at full resolution and forecasts one coefficient per hour. Little is left for it: the coarse stacks took most of the signal.",
+    "pt": "A última pilha vê o resíduo em resolução plena e prevê um coeficiente por hora. Sobra pouco: as pilhas grossas já levaram a maior parte do sinal."
+   },
+   {
+    "t": "Hierarchical sum",
+    "d": "$\\hat y=\\sum_\\ell\\hat y_\\ell$",
+    "cap": "The forecast is the sum of the three interpolated paths, coarse to fine, un-standardized: a learned multi-resolution decomposition, akin to wavelet analysis.",
+    "pt": "A previsão é a soma das três trajetórias interpoladas, do grosso ao fino: uma decomposição multirresolução aprendida, parente da análise por ondaletas."
+   }
+  ],
+  "exec": {
+   "note": "Pooling, interpolation and stacking really run.",
+   "pt": "Pooling, interpolação e empilhamento rodam de verdade."
+  }
+ },
+ "tide": {
+  "name": "TiDE",
+  "full": "dense encoder-decoder with covariates",
+  "summary": "A linear shortcut repeats the pattern; the encoder reads past and known future; the temporal decoder matches each hour to its forecast temperature.",
+  "summary_pt": "O atalho linear repete o padrão recente; o encoder lê passado e futuro conhecido; o decoder temporal casa cada hora à sua temperatura prevista.",
+  "steps": [
+   {
+    "t": "Past",
+    "d": "$y_{1:L}$, $L=48$ h",
+    "cap": "The target enters as a flattened window of the last 48 hours, standardized. By itself, the past does not know tomorrow will be hot.",
+    "pt": "O alvo entra como janela achatada das últimas 48 horas, padronizada. Sozinho, o passado não sabe que amanhã vai fazer calor."
+   },
+   {
+    "t": "Covariates",
+    "d": "feature projection",
+    "cap": "Hour of day, weekend and temperature are also known for the next 24 hours (temperature from the forecast).",
+    "pt": "Hora do dia, fim de semana e temperatura são conhecidas também nas 24 horas futuras (a temperatura vem da previsão)."
+   },
+   {
+    "t": "Dense encoder",
+    "d": "$e=\\mathrm{Enc}(y,\\tilde x)$",
+    "cap": "The encoder takes the flattened past and the projected covariates of the whole horizon and compresses them into a 64-unit latent vector $e$.",
+    "pt": "O encoder recebe o passado achatado e as covariáveis projetadas de todo o horizonte e as comprime num vetor latente $e$ de 64 unidades."
+   },
+   {
+    "t": "Decoders",
+    "d": "dense and temporal",
+    "cap": "The dense decoder unfolds $e$ into one contribution per horizon hour; the temporal decoder adds, hour by hour, the projected covariate effect of that same hour.",
+    "pt": "O decoder denso abre $e$ em uma contribuição por hora do horizonte; o decoder temporal soma, hora a hora, o efeito da covariável projetada daquela mesma hora."
+   },
+   {
+    "t": "Shortcut and sum",
+    "d": "$\\hat y=\\mathrm{TD}+Ay$",
+    "cap": "A global linear shortcut $A\\in\\mathbb R^{24\\times48}$ takes the past straight to the horizon and is added to the output: at least as good as a linear model.",
+    "pt": "Um atalho linear global $A\\in\\mathbb R^{24\\times48}$ leva o passado direto ao horizonte e é somado à saída: no mínimo tão bom quanto um modelo linear."
+   }
+  ],
+  "exec": {
+   "note": "Feature projection (12 ReLU) and dense encoder (64 ReLU) have <b>fixed random weights</b>; $A$, $D$ and $c$ trained by <b>least squares</b>.",
+   "pt": "A projeção (12 ReLU) e o encoder denso (64 ReLU) têm <b>pesos fixos sorteados</b>; $A$, $D$ e $c$ treinados por <b>mínimos quadrados</b>."
+  }
+ },
+ "dlinear": {
+  "name": "DLinear",
+  "full": "decomposition and two linear layers",
+  "summary": "A moving average splits slow from periodic; each linear layer learns how window hours weigh on horizon hours; the sum is the forecast.",
+  "summary_pt": "A média móvel separa o lento do periódico; cada camada linear aprende quanto cada hora da janela pesa em cada hora do horizonte; a soma é a previsão.",
+  "steps": [
+   {
+    "t": "Window",
+    "d": "$L=168$ h → $H=24$ h",
+    "cap": "The input is the last 168 hours of load (a full week so the weekly cycle fits); the output is the next 24 hours at once (direct strategy).",
+    "pt": "A entrada são as últimas 168 horas de carga (uma semana inteira, para o ciclo semanal caber); a saída são as 24 horas seguintes de uma vez (estratégia direta)."
+   },
+   {
+    "t": "Moving average",
+    "d": "trend $X_t$",
+    "cap": "A 25 hour moving average, edges padded by repeating the first and last values, extracts the slow component of the window: the trend.",
+    "pt": "Uma média móvel de 25 horas, com bordas preenchidas pela repetição do primeiro e do último valor, extrai a componente lenta da janela: a tendência."
+   },
+   {
+    "t": "Seasonal remainder",
+    "d": "$X_s=X-X_t$",
+    "cap": "What is left after removing the trend is the daily cycle: the seasonal remainder oscillates around zero and carries the morning and evening peaks.",
+    "pt": "O que sobra depois da tendência é o ciclo diário: o resto sazonal oscila em torno de zero e carrega os picos da manhã e da noite."
+   },
+   {
+    "t": "Linear layers",
+    "d": "$W_t,W_s$ by LS",
+    "cap": "Each component goes through a 168 → 24 linear layer, trained by ridge least squares on all historical windows.",
+    "pt": "Cada componente passa por uma camada linear 168 → 24, treinada por mínimos quadrados ridge em todas as janelas do histórico."
+   },
+   {
+    "t": "Sum",
+    "d": "$\\hat Y=\\hat Y_t+\\hat Y_s$",
+    "cap": "The forecast is the sum of both linear outputs plus bias. It is a linear model of the window, but the decomposition gives each part its own extrapolation rule.",
+    "pt": "A previsão é a soma das duas saídas lineares mais o viés. É um modelo linear da janela, mas a decomposição dá a cada parte sua própria regra de extrapolação."
+   }
+  ],
+  "exec": {
+   "note": "The exact model: 25-kernel moving average with repeated edges and two linear layers (with bias) trained by ridge <b>least squares</b>.",
+   "pt": "O modelo exato: média móvel de kernel 25 com bordas repetidas e duas camadas lineares (com viés) treinadas por <b>mínimos quadrados</b> ridge."
+  }
+ },
+ "tsmixer": {
+  "name": "TSMixer",
+  "full": "mixing across time and channels",
+  "summary": "Time-mixing reads each series with shared weights; channel mixing uses other regions to split the common factor from noise; projection gives 24 h.",
+  "summary_pt": "A mistura no tempo lê cada série com pesos comuns; a mistura entre canais separa fator comum e ruído local; a projeção dá 24 h.",
+  "steps": [
+   {
+    "t": "Time-channel matrix",
+    "d": "$X\\in\\mathbb R^{48\\times4}$",
+    "cap": "Four regions of one grid, 48 hours each: an input matrix where each column is a series and each row an instant.",
+    "pt": "Quatro regiões de uma rede, 48 horas cada: uma matriz em que cada coluna é uma série e cada linha um instante."
+   },
+   {
+    "t": "RevIN",
+    "d": "normalizes each channel",
+    "cap": "Reversible normalization (RevIN) removes each channel own window mean and deviation; different scales vanish and return only at the output.",
+    "pt": "A normalização reversível (RevIN) tira de cada canal a média e o desvio da própria janela; as escalas diferentes somem e voltam só na saída."
+   },
+   {
+    "t": "Time mixing",
+    "d": "MLP $L\\to L$ per channel",
+    "cap": "Time-mixing applies the same MLP along the time axis of each column, with residual: weights are shared across channels, like a channel-independent model.",
+    "pt": "A mistura no tempo aplica o mesmo MLP ao longo do tempo de cada coluna, com resíduo: pesos compartilhados entre canais, como num modelo independente por canal."
+   },
+   {
+    "t": "Channel mixing",
+    "d": "$B$ ($C\\times C$) per instant",
+    "cap": "Feature-mixing combines the four channels at each instant.",
+    "pt": "A mistura de atributos combina, a cada instante, os quatro canais."
+   },
+   {
+    "t": "Temporal projection",
+    "d": "$P$: 48 → 24, undo RevIN",
+    "cap": "A shared linear layer takes the 48 rows to the next 24 hours in each channel, and RevIN is undone. The same matrix $P$ serves all four channels.",
+    "pt": "Uma camada linear compartilhada leva as 48 linhas às 24 horas seguintes em cada canal, e a RevIN é desfeita. A mesma matriz $P$ serve aos quatro canais."
+   }
+  ],
+  "exec": {
+   "note": "RevIN, residuals and projection really run.",
+   "pt": "RevIN, resíduos e projeção rodam de verdade."
+  }
+ },
+ "transformer": {
+  "name": "Transformer",
+  "full": "attention over the series",
+  "summary": "Tokens add value, day type and position; head 1 finds the same hour on similar days, head 2 the recent level; a linear head emits 24 hours at once.",
+  "summary_pt": "Os tokens somam valor, tipo de dia e posição; a cabeça 1 acha a mesma hora em dias do mesmo tipo, a 2 o nível recente; cabeça linear emite 24 horas.",
+  "steps": [
+   {
+    "t": "Tokens",
+    "d": "value, day and position",
+    "cap": "Each hour of last week becomes a 13-dimension vector: standardized value, observed flag, day type and positional encoding.",
+    "pt": "Cada hora da semana passada vira um vetor de 13 dimensões: valor padronizado, indicador de observado, tipo de dia e codificação posicional."
+   },
+   {
+    "t": "Scores",
+    "d": "$QK^\\top/\\sqrt{d_k}$",
+    "cap": "Projections produce queries (24 future hours) and keys (168 observed hours).",
+    "pt": "As projeções geram consultas (24 horas futuras) e chaves (168 horas observadas)."
+   },
+   {
+    "t": "Softmax",
+    "d": "weights summing to 1",
+    "cap": "Row-wise softmax turns affinities into positive weights summing to 1.",
+    "pt": "O softmax por linha transforma afinidades em pesos positivos que somam 1."
+   },
+   {
+    "t": "Multi-head",
+    "d": "two parallel readings",
+    "cap": "A second head, with other projections, looks at the most recent hours (current level).",
+    "pt": "Uma segunda cabeça, com outras projeções, olha as horas mais recentes (nível atual)."
+   },
+   {
+    "t": "Residual and FFN",
+    "d": "add, normalize, refine",
+    "cap": "The residual adds attention output to the token; LayerNorm rescales; the FFN (13 → 24 → 13, GELU) processes each position alone.",
+    "pt": "O resíduo soma a saída da atenção ao token; a LayerNorm reescala; a FFN (13 → 24 → 13, GELU) processa cada posição isoladamente."
+   },
+   {
+    "t": "Head and forecast",
+    "d": "24 hours at once",
+    "cap": "The head reads the residual stream value channel and adds a linear correction of u. It is the only part trained: ridge on block outputs over all origins.",
+    "pt": "A cabeça lê o canal de valor do fluxo residual e soma uma correção linear de u. É a única parte treinada: ridge sobre as saídas do bloco em todas as origens."
+   }
+  ],
+  "exec": {
+   "note": "Attention really runs: softmax(QKᵀ/√d) between <b>24 queries</b> and <b>168 hourly keys</b>.",
+   "pt": "A atenção roda de verdade: softmax(QKᵀ/√d) entre <b>24 consultas</b> e <b>168 chaves</b> horárias."
+  }
+ },
+ "informer": {
+  "name": "Informer and Autoformer",
+  "full": "efficient attention",
+  "summary": "ProbSparse shows few queries carry the information; FFT autocorrelation finds dominant periods in O(L log L); shifted copies plus trend forecast.",
+  "summary_pt": "O ProbSparse mostra que poucas consultas concentram a informação; a autocorrelação por FFT acha os períodos; cópias deslocadas e tendência.",
+  "steps": [
+   {
+    "t": "Long window",
+    "d": "L = 512 h, cost $L^2$",
+    "cap": "Three weeks of hourly load: 512 tokens.",
+    "pt": "Três semanas de carga horária: 512 tokens."
+   },
+   {
+    "t": "ProbSparse",
+    "d": "top-$u$ queries",
+    "cap": "U sampled keys per query suffice to estimate sparsity M (max minus mean of scores).",
+    "pt": "U chaves sorteadas por consulta bastam para estimar a esparsidade M (máximo menos média dos escores)."
+   },
+   {
+    "t": "Decomposition",
+    "d": "trend + seasonal",
+    "cap": "Autoformer separates, inside the network, the trend (25 h moving average) from the seasonal part.",
+    "pt": "O Autoformer separa, dentro da rede, a tendência (média móvel de 25 h) da parte sazonal."
+   },
+   {
+    "t": "Autocorrelation",
+    "d": "FFT picks the lags",
+    "cap": "By Wiener-Khinchin, autocorrelation at all lags comes from an FFT, a conjugate product and an inverse FFT: O(L log L).",
+    "pt": "Pelo teorema de Wiener-Khinchin, a autocorrelação em todos os atrasos sai de uma FFT, do produto pelo conjugado e de uma FFT inversa: O(L log L)."
+   },
+   {
+    "t": "Aggregation",
+    "d": "Roll and weighted sum",
+    "cap": "Each chosen lag shifts the seasonal part (Roll) into the horizon; weights are the softmax of the correlations.",
+    "pt": "Cada atraso escolhido desloca a parte sazonal (Roll) para dentro do horizonte; os pesos são o softmax das correlações."
+   }
+  ],
+  "exec": {
+   "note": "Everything shown is computed: measure M(q, K) with <b>U = 32 sampled keys</b>, selection of <b>u = 32</b> queries, <b>FFT autocorrelation</b> (radix-2, L = 512).",
+   "pt": "Tudo é calculado: a medida M(q, K) com <b>U = 32 chaves sorteadas</b>, a seleção de <b>u = 32</b> consultas e a <b>autocorrelação por FFT</b> (radix-2, L = 512)."
+  }
+ },
+ "patchtst": {
+  "name": "PatchTST",
+  "full": "patches and channel independence",
+  "summary": "Each channel enters alone and normalized; patches give tokens local meaning; attention joins similar stretches; a shared flattened head emits 24 h.",
+  "summary_pt": "Cada canal entra sozinho e normalizado; patches dão sentido local aos tokens; a atenção junta trechos parecidos; cabeça achatada comum emite 24 h.",
+  "steps": [
+   {
+    "t": "Independent channels",
+    "d": "same weights, no mixing",
+    "cap": "Three series of very different scales go through the same model, one at a time.",
+    "pt": "Três séries de escalas muito diferentes passam pelo mesmo modelo, uma de cada vez."
+   },
+   {
+    "t": "RevIN and patches",
+    "d": "$P=16$, $S=8$ → 21",
+    "cap": "Each 168 h window is normalized by its own mean and deviation (RevIN), padded and cut into half-overlapping 16 h patches: 21 tokens, not 168.",
+    "pt": "Cada janela de 168 h é normalizada pela própria média e desvio (RevIN), preenchida e fatiada em patches de 16 h sobrepostos pela metade: 21 tokens, não 168."
+   },
+   {
+    "t": "Embedding",
+    "d": "$z_j=W_p\\,p_j$",
+    "cap": "Each 16-value patch is projected to 8 dimensions.",
+    "pt": "Cada patch de 16 valores é projetado em 8 dimensões."
+   },
+   {
+    "t": "Attention across patches",
+    "d": "$\\mathrm{softmax}(\\beta\\,\\hat z\\hat z^\\top)$",
+    "cap": "Attention compares all patches with all by the dot product of normalized embeddings.",
+    "pt": "A atenção compara todos os patches com todos pelo produto escalar dos embeddings normalizados."
+   },
+   {
+    "t": "Flattened head",
+    "d": "$21\\times8\\to24$",
+    "cap": "The encoder 21 outputs are flattened into a 168-position vector; a linear layer trained on the three channels emits 24 hours; RevIN is undone at the end.",
+    "pt": "As 21 saídas do encoder são achatadas num vetor de 168 posições; uma camada linear treinada nos três canais emite as 24 horas; a RevIN é desfeita no fim."
+   }
+  ],
+  "exec": {
+   "note": "RevIN, padding, patches ($P=16$, $S=8$) and attention are computed: $W_p$ is the patch <b>PCA</b>; head (168 → 24) by <b>least squares</b> on <b>three channels</b>.",
+   "pt": "RevIN, padding, patches ($P=16$, $S=8$) e atenção são calculados: $W_p$ é a <b>PCA</b> dos patches; cabeça (168 → 24) por <b>mínimos quadrados</b> nos <b>três canais</b>."
+  }
+ },
+ "itransformer": {
+  "name": "iTransformer",
+  "full": "variables as tokens",
+  "summary": "Attention across variables follows the observed correlation (commercial, net and solar form a block); with a fixed embedding, attention adds little.",
+  "summary_pt": "A atenção entre variáveis acompanha a correlação observada (comercial, líquida e solar formam um bloco); com embedding fixo, a atenção pouco muda.",
+  "steps": [
+   {
+    "t": "Inversion",
+    "d": "one series, one token",
+    "cap": "In the classic Transformer each instant is a token mixing the five variables.",
+    "pt": "No Transformer clássico cada instante é um token que mistura as cinco variáveis."
+   },
+   {
+    "t": "Embedding",
+    "d": "window → vector $h_n$",
+    "cap": "Each window becomes a 32-dimension vector.",
+    "pt": "Cada janela vira um vetor de 32 dimensões."
+   },
+   {
+    "t": "Attention across variables",
+    "d": "$\\mathrm{softmax}(HH^\\top/\\sqrt D)$",
+    "cap": "Self-attention compares the 5 tokens pairwise. Net load looks at commercial (its source) and solar (which reduces it by day).",
+    "pt": "A autoatenção compara os 5 tokens dois a dois. A carga líquida olha a comercial (de que deriva) e a solar (que a reduz de dia)."
+   },
+   {
+    "t": "FFN and projection",
+    "d": "24 h per variable",
+    "cap": "Residual and LayerNorm, then the FFN (32 → 32 → 32, GELU) on each token separately: it carries the temporal dynamics.",
+    "pt": "Resíduo e LayerNorm, depois a FFN (32 → 32 → 32, GELU) em cada token: ela carrega a dinâmica temporal."
+   },
+   {
+    "t": "Ablation",
+    "d": "$A=I$: no attention",
+    "cap": "To see what attention adds, the network is rebuilt with A = I (each token looks only at itself) and the head retrained.",
+    "pt": "Para saber o que a atenção acrescenta, a rede é refeita com A = I (cada token só olha para si) e a cabeça é retreinada."
+   }
+  ],
+  "exec": {
+   "note": "Really computed: <b>per-series normalization</b>, <b>attention over the 5 tokens</b>, shared ridge head, and error on <b>7 test days</b>.",
+   "pt": "Calculado de verdade: <b>normalização por série</b>, <b>atenção entre os 5 tokens</b>, cabeça ridge compartilhada e erro em <b>7 dias de teste</b>."
+  }
+ },
+ "tft": {
+  "name": "TFT",
+  "full": "Temporal Fusion Transformer",
+  "summary": "History (attention and LSTM) carries most weight, then holiday and promotion; the P10–P90 fan covers the test days in the three stores.",
+  "summary_pt": "O histórico (atenção e LSTM) leva a maior parte do peso, seguido de feriado e promoção; o leque P10–P90 cobre os dias de teste nas três lojas.",
+  "steps": [
+   {
+    "t": "Three input types",
+    "d": "static, past, future",
+    "cap": "Each store has a static input (size), inputs observed only in the past (sales, temperature) and inputs known ahead (weekday, promotions, holidays).",
+    "pt": "Cada loja tem uma entrada estática (o porte), entradas só do passado (vendas, temperatura) e conhecidas no futuro (dia da semana, promoções, feriados)."
+   },
+   {
+    "t": "Variable selection",
+    "d": "softmax weights",
+    "cap": "The VSN turns each variable into a vector and computes softmax weights from all of them and the static context: the network learns which inputs to use.",
+    "pt": "A VSN transforma cada variável num vetor e calcula pesos por softmax a partir de todas elas e do contexto estático: a rede aprende quais entradas usar."
+   },
+   {
+    "t": "Local LSTM",
+    "d": "neighborhood and static context",
+    "cap": "An encoder LSTM walks the 56 context days and a decoder follows through the horizon, capturing local patterns such as a promotion that just started.",
+    "pt": "Uma LSTM codificadora percorre os 56 dias de contexto e uma decodificadora segue pelo horizonte, captando padrões locais, como uma promoção recém-iniciada."
+   },
+   {
+    "t": "Interpretable attention",
+    "d": "heads with shared $V$",
+    "cap": "Each head has its own queries and keys but all share V, so the weight average is interpretable as one distribution over the past.",
+    "pt": "Cada cabeça tem suas consultas e chaves, mas todas usam o mesmo V; a média dos pesos é uma única distribuição sobre o passado."
+   },
+   {
+    "t": "Quantile output",
+    "d": "P10 · P50 · P90",
+    "cap": "The final head emits several quantiles at once, trained by pinball loss.",
+    "pt": "A cabeça final emite vários quantis de uma vez, treinados pela perda pinball."
+   }
+  ],
+  "exec": {
+   "note": "Computed: <b>interpretable attention</b> (2 heads, shared V), <b>LSTM</b> over 56 days, P10/P50/P90 <b>quantile regression</b> by IRLS in 3 stores; 14 test days.",
+   "pt": "Calculado: <b>atenção interpretável</b> (2 cabeças, V compartilhado), <b>LSTM</b> em 56 dias, <b>regressão quantílica</b> por IRLS em 3 lojas; 14 dias de teste."
+  }
+ },
+ "chronos": {
+  "name": "Chronos",
+  "full": "series as tokens",
+  "summary": "Scaled and quantized, load becomes integer tokens; sampling the next token 24 times in a chain gives paths whose quantiles form the fan.",
+  "summary_pt": "Escalada e quantizada, a carga vira tokens inteiros; amostrar o próximo token 24 vezes em cadeia gera trajetórias cujos quantis formam o leque.",
+  "steps": [
+   {
+    "t": "Mean scaling",
+    "d": "$\\tilde x=x/s$",
+    "cap": "The context (one week of hourly load) is divided by its mean absolute value s.",
+    "pt": "O contexto (uma semana de carga horária) é dividido pela média absoluta s."
+   },
+   {
+    "t": "Quantization",
+    "d": "values become integers",
+    "cap": "The scaled range is cut into B equal bins; each value becomes its bin index, a token.",
+    "pt": "A faixa escalada é cortada em B intervalos iguais; cada valor vira o índice do seu intervalo, um token."
+   },
+   {
+    "t": "Next token",
+    "d": "categorical distribution",
+    "cap": "The language model reads the token sequence and returns a distribution over the 64 possible next tokens; training uses cross-entropy.",
+    "pt": "O modelo de linguagem lê os tokens e devolve uma distribuição sobre os 64 tokens possíveis; o treino usa entropia cruzada."
+   },
+   {
+    "t": "Chained sampling",
+    "d": "autoregressive",
+    "cap": "A token is drawn, appended to the sequence and the model is called again, 24 times.",
+    "pt": "Sorteia-se um token, anexa-se à sequência e o modelo é chamado de novo, 24 vezes."
+   },
+   {
+    "t": "Detokenize and quantiles",
+    "d": "bin center × s",
+    "cap": "Each sampled token returns to its bin center and is multiplied by s. Hourly quantiles of the 100 paths give the P10–P90 fan and the median.",
+    "pt": "Cada token amostrado volta ao centro do seu intervalo e é multiplicado por s. Os quantis horários das 100 trajetórias dão o leque P10–P90 e a mediana."
+   }
+  ],
+  "exec": {
+   "note": "Real: <b>mean scaling</b>, <b>quantization</b> (B = 64), 100 sampled paths, quantiles. <b>Illustrative:</b> T5 is replaced by 10 nearest neighbors in the history.",
+   "pt": "Reais: <b>escala pela média</b>, <b>quantização</b> (B = 64), 100 trajetórias, quantis. <b>Ilustrativo:</b> o T5 é trocado por 10 vizinhos do histórico."
+  }
+ },
+ "timesfm": {
+  "name": "TimesFM",
+  "full": "patched decoder",
+  "summary": "Sixteen tokens summarize 512 hours; causal attention lets the last token query the whole past; the head emits 128 hours at once.",
+  "summary_pt": "Dezesseis tokens resumem 512 horas; a atenção causal deixa o último token consultar todo o passado; a cabeça emite 128 horas de uma vez.",
+  "steps": [
+   {
+    "t": "Input patches",
+    "d": "512 h → 16 × 32",
+    "cap": "The 512 h context is normalized and cut into 16 contiguous patches of 32 steps.",
+    "pt": "O contexto de 512 horas é normalizado e cortado em 16 patches contíguos de 32 passos."
+   },
+   {
+    "t": "Residual MLP",
+    "d": "patch → token",
+    "cap": "A residual MLP (32 → 64 → 32, linear shortcut) turns each patch into a 32-dimension vector; positional encoding of the patch index is added and normalized.",
+    "pt": "Um MLP residual (32 → 64 → 32, atalho linear) transforma cada patch num vetor de 32 dimensões; soma-se a codificação posicional e normaliza-se."
+   },
+   {
+    "t": "Causal decoder",
+    "d": "each token sees the past",
+    "cap": "Attention uses a triangular mask: token i queries only tokens 1..i.",
+    "pt": "A atenção usa máscara triangular: o token i só consulta os tokens 1..i."
+   },
+   {
+    "t": "Output patch",
+    "d": "128 steps at once",
+    "cap": "From the last token, a head generates 128 steps (output patch is 4 times the input, cutting autoregressive loops).",
+    "pt": "Do último token, uma cabeça gera 128 passos (o patch de saída é 4 vezes o de entrada, reduzindo as voltas autorregressivas)."
+   },
+   {
+    "t": "Uses the horizon",
+    "d": "first 24 of 128",
+    "cap": "For a 24 h horizon the first 24 patch positions are used; the rest is discarded (or, for longer horizons, fed back).",
+    "pt": "Para um horizonte de 24 h usam-se as 24 primeiras posições do patch; o resto é descartado (ou, para horizontes maiores, volta como entrada)."
+   }
+  ],
+  "exec": {
+   "note": "Real: <b>16 patches of 32</b>, residual MLP, <b>causal 16 × 16 attention</b>, <b>128-step output patch</b>, errors over <b>5 daily origins</b>.",
+   "pt": "Reais: <b>16 patches de 32</b>, MLP residual, <b>atenção causal 16 × 16</b>, <b>patch de saída de 128</b>, erros em <b>5 origens diárias</b>."
+  }
+ },
+ "moirai": {
+  "name": "Moirai",
+  "full": "any-variate and mixture",
+  "summary": "The masked net-load token queries its own past plus temperature and solar radiation; a mixture fitted by EM has heavier tails than the normal.",
+  "summary_pt": "O token mascarado da carga líquida consulta seu passado, a temperatura e a radiação solar; a mistura ajustada por EM tem caudas mais pesadas.",
+  "steps": [
+   {
+    "t": "Patch by frequency",
+    "d": "hourly → 32",
+    "cap": "Moirai picks the patch size by frequency: 32 or 64 steps for hourly data.",
+    "pt": "O Moirai escolhe o tamanho do patch pela frequência: 32 ou 64 passos para dados horários."
+   },
+   {
+    "t": "Flattened sequence",
+    "d": "variable id + time",
+    "cap": "All variables become a single token sequence.",
+    "pt": "Todas as variáveis viram uma única sequência de tokens."
+   },
+   {
+    "t": "Any-variate attention",
+    "d": "binary bias + RoPE",
+    "cap": "Attention need not know how many variables exist: time enters by rotation (RoPE), the variable by a binary bias (same variable or not).",
+    "pt": "A atenção não precisa saber quantas variáveis existem: o tempo entra por rotação (RoPE) e a variável por um viés binário (mesma variável ou não)."
+   },
+   {
+    "t": "EM mixture",
+    "d": "t · normal · log-normal",
+    "cap": "The output is not a number but the parameters of a mixture.",
+    "pt": "A saída não é um número, e sim os parâmetros de uma mistura."
+   },
+   {
+    "t": "Probabilistic forecast",
+    "d": "mixture quantiles",
+    "cap": "Quantiles come from the mixture CDF, rescaled by horizon.",
+    "pt": "Os quantis saem da CDF da mistura, reescalados por horizonte."
+   }
+  ],
+  "exec": {
+   "note": "Computed: <b>32-step patches</b>, flattened <b>3 variables × 9 patches + 3 masks</b>, attention with <b>binary bias</b> and <b>RoPE</b>, ridge head and <b>EM</b>.",
+   "pt": "Calculado: <b>patches de 32</b>, sequência de <b>3 variáveis × 9 patches + 3 máscaras</b>, atenção com <b>viés binário</b> e <b>RoPE</b>, cabeça ridge e <b>EM</b>."
+  }
+ },
+ "lagllama": {
+  "name": "Lag-Llama",
+  "full": "lags, pretraining and zero-shot",
+  "summary": "Without seeing the target, the pretrained head already beats the seasonal naive (zero-shot); with 7 target days, fine-tuning and scratch are close.",
+  "summary_pt": "Sem ver o alvo, a cabeça pré-treinada já supera o sazonal ingênuo (zero-shot); com 7 dias do alvo, ajuste fino e treino do zero dão erros próximos.",
+  "steps": [
+   {
+    "t": "Lag tokens",
+    "d": "lags + date + scale",
+    "cap": "Instead of patches, each instant is a token with the useful lagged values (1, 2, 3 h, 1 and 2 days, 1 week), divided by a robust scale, plus calendar terms.",
+    "pt": "Em vez de patches, cada instante vira um token com os lags úteis (1, 2, 3 h, 1 e 2 dias, 1 semana), divididos por uma escala robusta, mais termos de calendário."
+   },
+   {
+    "t": "LLaMA decoder",
+    "d": "RMSNorm · causal · SwiGLU",
+    "cap": "The block is that of open LLMs: RMSNorm before each sublayer, causal attention over the 16 latest tokens and an SwiGLU FFN, with residuals.",
+    "pt": "O bloco é o dos LLMs abertos: RMSNorm antes de cada subcamada, atenção causal sobre os 16 tokens mais recentes e FFN com SwiGLU, com resíduos."
+   },
+   {
+    "t": "Student t head",
+    "d": "μ, σ, ν",
+    "cap": "The output is the three parameters of a Student t: center μ, scale σ (positive, via exponential) and degrees of freedom ν, which control the tails.",
+    "pt": "A saída são os três parâmetros de uma t de Student: centro μ, escala σ (positiva, por exponencial) e graus de liberdade ν, que controlam as caudas."
+   },
+   {
+    "t": "Pretraining and zero-shot",
+    "d": "other series, target unseen",
+    "cap": "The head is fitted on a corpus of other series and applied directly to the target with no adjustment: zero-shot.",
+    "pt": "A cabeça é ajustada num corpus de outras séries e aplicada direto ao alvo, sem ajuste: o zero-shot."
+   },
+   {
+    "t": "Fine-tuning",
+    "d": "7 days, pulled to $\\beta_0$",
+    "cap": "With 7 target days, the head is refit by ridge pulled toward the pretrained weights (penalty on ‖β − β₀‖).",
+    "pt": "Com 7 dias do alvo, a cabeça é reajustada por ridge puxado aos pesos pré-treinados (penalidade em ‖β − β₀‖)."
+   }
+  ],
+  "exec": {
+   "note": "Computed: <b>lag tokens</b>, <b>decoder</b> with fixed random weights, <b>Student t head</b>, <b>pretraining</b>, <b>zero-shot</b>, <b>fine-tuning</b>.",
+   "pt": "Calculado: <b>tokens de lags</b>, <b>decoder</b> com pesos fixos sorteados, <b>cabeça t de Student</b>, <b>pré-treino</b>, <b>zero-shot</b>, <b>fine-tuning</b>."
+  }
+ },
+ "quantile": {
+  "name": "Quantile regression",
+  "full": "pinball loss",
+  "summary": "The asymmetric pinball loss pushes each head to its quantile; with seasonal-level weights the 10–90 band widens at peaks and narrows in valleys.",
+  "summary_pt": "A perda pinball assimétrica empurra cada cabeça ao seu quantil; com pesos que seguem o nível sazonal, a faixa 10–90 abre nos picos e fecha nos vales.",
+  "steps": [
+   {
+    "t": "Features",
+    "d": "known 12 months ahead",
+    "cap": "Each quantile is a linear combination of the intercept, the same month last year and that year mean level.",
+    "pt": "Cada quantil é uma combinação linear do intercepto, do valor do mesmo mês do ano anterior e do nível médio daquele ano."
+   },
+   {
+    "t": "Pinball loss",
+    "d": "asymmetric",
+    "cap": "For τ = 0.9, falling below the actual costs 0.9 per unit and above costs only 0.1: the optimum is exceeded by actuals only 10% of the time.",
+    "pt": "Para τ = 0,9, ficar abaixo do real custa 0,9 por unidade e acima custa só 0,1: o ótimo é superado pelo real em apenas 10% dos casos."
+   },
+   {
+    "t": "IRLS",
+    "d": "reweighting",
+    "cap": "Pinball loss is not differentiable at zero; IRLS solves it as weighted least squares, with weight τ/|u| for positive residuals and (1−τ)/|u| for negative.",
+    "pt": "A perda pinball não é diferenciável no zero; o IRLS a resolve por mínimos quadrados ponderados, com peso τ/|u| nos resíduos positivos e (1−τ)/|u| nos negativos."
+   },
+   {
+    "t": "Quantiles",
+    "d": "10 · 50 · 90",
+    "cap": "Three heads give the median and the 80% band.",
+    "pt": "Três cabeças dão a mediana e a faixa de 80%."
+   },
+   {
+    "t": "Coverage",
+    "d": "80% target",
+    "cap": "The fraction of actual values inside the band measures calibration.",
+    "pt": "A fração dos valores reais dentro da faixa mede a calibração."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic monthly series with asymmetric (log-normal) noise growing at seasonal peaks.",
+   "pt": "Série mensal sintética com ruído assimétrico (log-normal) crescente nos picos sazonais."
+  }
+ },
+ "conformal": {
+  "name": "Split conformal and ACI",
+  "full": "intervals with coverage",
+  "summary": "Split conformal turns calibration errors into a 90% interval; when scale shifts, coverage collapses; ACI reacts to each miss and recovers it.",
+  "summary_pt": "O split conformal transforma erros de calibração num intervalo de 90%; se a escala muda, a cobertura despenca; o ACI reage a cada erro e a recupera.",
+  "steps": [
+   {
+    "t": "Point forecaster",
+    "d": "any model $\\hat y_t$",
+    "cap": "Conformal does not depend on the model: here an AR(1) with seasonal terms, fitted by OLS on the first 200 points, produces the one-step forecast $\\hat y_t$.",
+    "pt": "O conformal não depende do modelo: aqui um AR(1) com termos sazonais, ajustado por OLS nos primeiros 200 pontos, produz a previsão de 1 passo $\\hat y_t$."
+   },
+   {
+    "t": "Calibration scores",
+    "d": "$s_i=|y_i-\\hat y_i|$",
+    "cap": "On a held-out stretch (calibration, unseen by the model) the absolute error of each point is measured: the nonconformity scores, sorted.",
+    "pt": "Num trecho reservado (calibração, que o modelo não viu) mede-se o erro absoluto de cada ponto: os escores de não conformidade, ordenados."
+   },
+   {
+    "t": "Conformal quantile",
+    "d": "$k=\\lceil(n+1)(1-\\alpha)\\rceil$",
+    "cap": "The half-width is the k-th smallest score, with the (n+1) finite-sample correction.",
+    "pt": "A meia-largura é o k-ésimo menor escore, com a correção (n+1) de amostra finita."
+   },
+   {
+    "t": "Split interval",
+    "d": "$\\hat y_t\\pm\\hat q$",
+    "cap": "The fixed interval covers well while the test resembles calibration.",
+    "pt": "O intervalo fixo cobre bem enquanto o teste se parece com a calibração."
+   },
+   {
+    "t": "ACI: adaptive level",
+    "d": "$\\alpha_{t+1}=\\alpha_t+\\gamma(\\alpha-\\text{err}_t)$",
+    "cap": "ACI treats the level as a state: each miss lowers $\\alpha_t$ (widening the interval); each hit raises it a little.",
+    "pt": "O ACI trata o nível como estado: cada ponto fora baixa $\\alpha_t$ (alarga o intervalo); cada acerto o sobe um pouco."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic 600-point series (period-40 seasonal, AR(1) noise) whose noise scale <b>jumps 2.2×</b> at t = 420.",
+   "pt": "Série sintética de 600 pontos (sazonal de período 40, ruído AR(1)) cuja escala do ruído <b>salta 2,2×</b> em t = 420."
+  }
+ },
+ "bootstrap": {
+  "name": "Block bootstrap and bagging",
+  "full": "series replicates",
+  "summary": "The remainder, recombined in blocks, keeps the autocorrelation i.i.d. would destroy; a Holt-Winters per replicate, bagged; 300 paths form the fan.",
+  "summary_pt": "O resto, recombinado em blocos, mantém a autocorrelação que o i.i.d. destruiria; um Holt-Winters por réplica, com bagging; 300 trajetórias no leque.",
+  "steps": [
+   {
+    "t": "Decomposition",
+    "d": "$z_t=T_t+S_t+R_t$",
+    "cap": "The (log) series is split into trend, seasonality and remainder by 2×12 moving average.",
+    "pt": "A série (em log) é separada em tendência, sazonalidade e resto por média móvel 2×12."
+   },
+   {
+    "t": "Moving blocks",
+    "d": "$b=24$ contiguous months",
+    "cap": "The remainder is cut into 24-month blocks with random starts and pasted back.",
+    "pt": "O resto é recortado em blocos de 24 meses com início sorteado e recolado."
+   },
+   {
+    "t": "Replicates",
+    "d": "$z^{*(b)}=T+S+R^{*(b)}$",
+    "cap": "Adding trend and seasonality to each resampled remainder gives B = 100 plausible series: same level and seasonal pattern, different noise paths.",
+    "pt": "Somar tendência e sazonalidade a cada resto reamostrado gera B = 100 séries plausíveis: mesmo nível e padrão sazonal, ruídos diferentes."
+   },
+   {
+    "t": "Model per replicate",
+    "d": "Holt-Winters refitted",
+    "cap": "A Holt-Winters is refitted on each replicate, parameters chosen by SSE.",
+    "pt": "Um Holt-Winters é reajustado em cada réplica, com parâmetros escolhidos por SSE."
+   },
+   {
+    "t": "Bagging and fan",
+    "d": "mean and quantiles",
+    "cap": "The mean of the 100 forecasts is the bagging.",
+    "pt": "A média das 100 previsões é o bagging."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic monthly (log) series of 132 months: trend, annual seasonality, AR(1) noise (φ = 0.55); 120 training, 12 test.",
+   "pt": "Série mensal sintética (log) de 132 meses: tendência, sazonalidade anual, ruído AR(1) (φ = 0,55); 120 de treino, 12 de teste."
+  }
+ },
+ "combination": {
+  "name": "Forecast combination",
+  "full": "average, inverse error and stacking",
+  "summary": "The three models err differently; time validation estimates the weights; on test, combination vs each single model shows what diversity earns.",
+  "summary_pt": "Os três modelos erram de formas diferentes; a validação temporal estima os pesos; no teste, a combinação contra cada modelo mostra o ganho.",
+  "steps": [
+   {
+    "t": "Base models",
+    "d": "3 out-of-sample forecasts",
+    "cap": "Seasonal naive, Holt-Winters and Ridge on lags are re-estimated at each origin and forecast 24 months: first in validation, then in test.",
+    "pt": "Sazonal ingênuo, Holt-Winters e Ridge nos lags são reestimados em cada origem e preveem 24 meses: primeiro na validação, depois no teste."
+   },
+   {
+    "t": "Simple average",
+    "d": "$w_m=1/3$",
+    "cap": "The simple average estimates nothing, which is exactly why it is robust. It works well when models have similar accuracy and weakly correlated errors.",
+    "pt": "A média simples não estima nada: é robusta exatamente por isso. Funciona bem quando os modelos têm precisão parecida e erros pouco correlacionados."
+   },
+   {
+    "t": "Inverse error",
+    "d": "$w_m\\propto 1/\\text{MSE}_m$",
+    "cap": "Each model weighs in inverse proportion to its validation error. A middle ground: it uses validation information without trying to optimize the weights.",
+    "pt": "Cada modelo pesa na proporção inversa do seu erro de validação. É um meio-termo: usa a informação da validação sem tentar otimizar os pesos."
+   },
+   {
+    "t": "Stacking",
+    "d": "weights on the simplex",
+    "cap": "A linear meta-model picks weights minimizing validation error, non-negative and summing to 1.",
+    "pt": "Um metamodelo linear escolhe os pesos que minimizam o erro de validação, não negativos e somando 1."
+   },
+   {
+    "t": "Compared errors",
+    "d": "MAE on test",
+    "cap": "On test, each combination is compared with each single model. The bottom panel accumulates mean absolute error month by month.",
+    "pt": "No teste, cada combinação é comparada com cada modelo isolado. O painel de baixo acumula o erro absoluto médio mês a mês."
+   }
+  ],
+  "exec": {
+   "note": "Synthetic monthly series. Base models re-estimated at each origin: seasonal naive, additive Holt-Winters, 12-lag Ridge (λ = 5).",
+   "pt": "Série mensal sintética. Modelos base reestimados a cada origem: sazonal ingênuo, Holt-Winters aditivo, Ridge com 12 lags (λ = 5)."
+  }
+ }
+}

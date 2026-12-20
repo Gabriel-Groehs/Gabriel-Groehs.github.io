@@ -1,0 +1,58 @@
+{
+  "name": "Resilience",
+  "full": "Retries, timeouts and circuit breakers",
+  "diaTitle": "retry loop, circuit breaker and idempotency",
+  "summary": "Tools fail. A robust runtime retries only what is transient, with backoff and jitter, cuts slow dependencies with timeouts and circuit breakers, and uses idempotency so retrying never duplicates effects.",
+  "summary_pt": "Ferramentas falham. O runtime repete só o transitório, com backoff e jitter, corta dependências lentas e usa idempotência para que repetir não duplique efeitos.",
+  "steps": [
+    {
+      "t": "Call with timeout",
+      "d": "10 s per attempt",
+      "cap": "The agent proposes <b>create_payment(amount=100)</b> and the runtime runs the call with a <b>10 s timeout</b>. Without a cap, one slow dependency traps the agent and exhausts the whole system's connections.",
+      "pt": "O agente propõe create_payment(amount=100) e o runtime executa a chamada com timeout de 10 s. Sem teto, uma dependência lenta prende o agente e esgota as conexões do sistema."
+    },
+    {
+      "t": "Classify the failure",
+      "d": "transient × permanent",
+      "cap": "Before retrying, the error is classified. <b>Transient</b> ones (429 rate limit, 503, timeout) go back to the loop; <b>permanent</b> ones (400, 404) will not improve with repetition and exit the loop.",
+      "pt": "Antes de repetir, o erro é classificado. Transitórios (429, 503, timeout) voltam ao loop; permanentes (400, 404) não melhoram com repetição e saem do loop."
+    },
+    {
+      "t": "Backoff + jitter",
+      "d": "$t_k=\\mathrm{U}(0,\\min(30,0{,}5\\cdot2^k))$",
+      "cap": "Between attempts the wait window doubles: 1, 2, 4, 8 and 16 s, capped at 30 s. <b>Full jitter</b> draws the delay inside the window and spreads clients out, avoiding a herd of synchronized retries.",
+      "pt": "Entre tentativas a janela de espera dobra: 1, 2, 4, 8 e 16 s, com teto de 30 s. O full jitter sorteia o atraso na janela e espalha os clientes, evitando a manada de retries."
+    },
+    {
+      "t": "k attempts",
+      "d": "$1-(1-p)^k$",
+      "cap": "With independent failures and a 0.7 success chance per attempt, three attempts already give 97.3% and five give 99.8%. That is why the loop stops at attempts = 5: the marginal gain vanishes while latency grows.",
+      "pt": "Com falhas independentes e p = 0,7 por tentativa, três tentativas dão 97,3% e cinco dão 99,8%. Por isso o loop para em attempts = 5: o ganho marginal some e a latência cresce."
+    },
+    {
+      "t": "Circuit breaker",
+      "d": "closed → open → half",
+      "cap": "If the dependency keeps failing, retrying only makes it worse. The <b>circuit breaker</b> opens after 5 failures, fails fast for 30 s without calling the API, then lets a single test call through (half-open).",
+      "pt": "Se a dependência segue falhando, repetir só piora. O circuit breaker abre após 5 falhas, falha rápido por 30 s sem chamar a API e depois libera uma única chamada de teste."
+    },
+    {
+      "t": "Idempotency",
+      "d": "key = run_id:step_id",
+      "cap": "Retrying is only safe if repeating does not duplicate effects. The <b>idempotency key</b> run42:step7 makes the API return the stored response (201, pay_8f2) instead of creating a second payment.",
+      "pt": "Retry só é seguro se repetir não duplicar efeitos. A chave de idempotência run42:step7 faz a API devolver a resposta salva (201, pay_8f2) em vez de criar um segundo pagamento."
+    },
+    {
+      "t": "Error as observation",
+      "d": "the model self-corrects",
+      "cap": "Permanent errors are not hidden: they return to the agent as an observation (“the API returned 404”) and the model replans. A limit of 3 errors per task prevents endless retry loops.",
+      "pt": "Erros permanentes voltam ao agente como observação (“a API retornou 404”) e o modelo replaneja. Um limite de 3 erros por tarefa impede loops infinitos de tentativa."
+    }
+  ],
+  "chart": {
+    "name": "Wait per attempt",
+    "note": "Exact t<sub>k</sub> = U(0, min(30, 0.5·2<sup>k</sup>)) with t<sub>0</sub> = 0.5 s: the window doubles until it hits the 30 s cap at attempt 6. With full jitter the mean wait is half the window.",
+    "pt": "t_k = U(0, min(30, 0,5·2^k)) exato com t₀ = 0,5 s: a janela dobra até o teto de 30 s na 6ª tentativa. Com full jitter, a espera média é metade da janela."
+  },
+  "intuicao": "Retrying helps when a failure is passing and hurts when it is structural. Backoff spaces, jitter desynchronizes, the breaker stops pushing, and the key prevents double charges.",
+  "intuicao_pt": "Repetir ajuda na falha passageira e atrapalha na estrutural. Backoff espaça, jitter desencontra, o breaker para de insistir e a chave evita cobrar duas vezes."
+}

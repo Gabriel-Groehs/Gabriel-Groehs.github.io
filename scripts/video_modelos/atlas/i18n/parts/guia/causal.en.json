@@ -1,0 +1,34 @@
+{
+  "name": "Causal Inference",
+  "full": "Selection bias, IPW, AIPW, DML and difference-in-differences on a credit-limit increase",
+  "diaTitle": "DAG and selection bias, backdoor adjustment, IPW, doubly robust AIPW, DML and difference-in-differences",
+  "summary": "The bank raises limits for high-score clients and the raw mean difference shows −2.84 p.p. of default when the true effect is +1.00. Backdoor, IPW, AIPW, DML and DiD recover the right sign.",
+  "summary_pt": "O banco aumenta o limite de quem tem score alto e a diferença de médias mostra −2,84 p.p. de inadimplência, quando o efeito real é +1,00. Backdoor, IPW, AIPW, DML e DiD recuperam o sinal.",
+  "steps": [
+    {"t": "Selection bias", "d": "$E[Y|D=1]-E[Y|D=0]$",
+     "cap": "The bigger limit was offered to high-score clients, who already default less. The raw mean difference is <b>−2.84 p.p.</b> and suggests the limit protects, but the real effect is +1.00 p.p.: the score confounds.",
+     "pt": "O limite maior foi oferecido a quem tem score alto, que já inadimple menos. A diferença de médias dá −2,84 p.p. e sugere que o limite protege, mas o efeito real é +1,00 p.p.: o score confunde."},
+    {"t": "Backdoor adjustment", "d": "$\\sum_x P(x)\\,\\Delta(x)$",
+     "cap": "Comparing within each score stratum, the limit increase raises default by 1.0 p.p. in both. Weighting by the 60/40 population shares gives <b>ATE = +1.00 p.p.</b>: the selection bias disappears.",
+     "pt": "Comparando dentro de cada estrato de score, o aumento de limite eleva a inadimplência em 1,0 p.p. nos dois. Ponderando pelos pesos populacionais 60/40, o ATE é +1,00 p.p., e o viés de seleção desaparece."},
+    {"t": "IPW", "d": "$\\hat\\tau=\\bar Y_1^{w}-\\bar Y_0^{w}$",
+     "cap": "The propensity score ê(x) is the chance of getting the increase (70% and 20%). Weighting by 1/ê builds a pseudo-population where score and treatment are independent: 6.20% minus 5.20% gives <b>+1.00</b>.",
+     "pt": "O escore de propensão ê(x) é a chance de receber o aumento (70% e 20%). Ponderar por 1/ê reconstrói uma pseudo-população em que score e tratamento são independentes: 6,20% menos 5,20% dá +1,00."},
+    {"t": "AIPW", "d": "$\\hat\\mu_1-\\hat\\mu_0+\\text{correction}$",
+     "cap": "AIPW adds the outcome-model prediction to a correction weighted by 1/ê. It is <b>right if either model is right</b>, and fails only when both are wrong (−2.84).",
+     "pt": "O AIPW soma a previsão do resultado a um termo de correção ponderado por 1/ê. Acerta se o modelo de propensão ou o de resultado estiver certo; só erra quando os dois falham (−2,84)."},
+    {"t": "DML", "d": "$\\hat\\theta=\\sum\\tilde D\\tilde Y/\\sum\\tilde D^2$",
+     "cap": "Double machine learning removes X from D and from Y with flexible learners, in cross-fitted folds, then regresses residual on residual. Here the four groups fall on a <b>line of slope 1.00</b>.",
+     "pt": "O double machine learning remove X de D e de Y com aprendizes flexíveis, em amostras cruzadas, e regride resíduo sobre resíduo. Aqui os quatro grupos caem sobre a reta de inclinação 1,00."},
+    {"t": "Diff-in-diff", "d": "$(\\bar Y_{1,1}-\\bar Y_{1,0})-(\\bar Y_{0,1}-\\bar Y_{0,0})$",
+     "cap": "With before-and-after data, the treated region goes from 4.0% to 5.8% and the control from 3.5% to 4.3%. Removing the common trend (+0.8) leaves <b>+1.0 p.p.</b>, assuming parallel trends.",
+     "pt": "Com dados antes e depois, a região tratada vai de 4,0% a 5,8% e a de controle de 3,5% a 4,3%. Descontar a tendência comum (+0,8) deixa o efeito de +1,0 p.p., sob a hipótese de tendências paralelas."}
+  ],
+  "chart": {
+    "name": "Selection bias vs propensity",
+    "note": "Raw mean difference when the low-score propensity e(B) varies from 5% to 95%, with e(A) = 70%. It equals the true effect (+1.00) only when e(B) = e(A).",
+    "pt": "Diferença ingênua de médias quando a propensão do score baixo e(B) varia de 5% a 95%, com e(A) = 70%. Só iguala o efeito (+1,00) quando e(B) = e(A)."
+  },
+  "intuicao": "Clients who get the bigger limit are not those who don't. Comparing within the same profile, or reweighting, removes the selection bias.",
+  "intuicao_pt": "Quem recebe o limite maior não é quem não recebe. Comparar dentro do mesmo perfil, ou reponderar, tira o viés de seleção."
+}

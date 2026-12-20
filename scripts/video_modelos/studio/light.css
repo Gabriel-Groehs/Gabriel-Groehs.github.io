@@ -1,0 +1,88 @@
+/* =====================================================================
+   V03 — tema claro, no visual nativo dos atlas: diagrama inteiro em cima,
+   fórmula animada no meio, gráfico de execução embaixo. Painéis retos,
+   colados nas bordas, para aproveitar o quadro inteiro.
+   Quadro 540×960 (9:16). Só vale com html.lt / .v.lt.
+   ===================================================================== */
+html.lt,html.lt body{background:#f3f1ec}
+.v.lt{--vt1:#14243a;--vt2:#46566a;--vt3:#7b8798;--vgold:#9a7419;--vgold2:#7d5d0f;--vline:rgba(20,36,58,.13);--vline2:rgba(20,36,58,.22);--paper:#fbfaf7;color:#14243a}
+.v.lt .bg{background:linear-gradient(180deg,#f6f4ef,#eeebe3)}
+.v.lt .bg::before{background-image:linear-gradient(rgba(20,36,58,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(20,36,58,.035) 1px,transparent 1px)}
+.v.lt .bg::after{display:none}
+
+/* marca e título */
+.v.lt .brand{left:14px;right:14px;top:9px;height:38px}
+.v.lt .brand svg.lg{width:32px;height:32px;color:#9a7419;filter:none}
+.v.lt .brand .nm b{font-size:19px;background:linear-gradient(92deg,#a8811f,#7d5d0f 50%,#a8811f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.v.lt .brand .nm span{color:#1c2c44;font-size:11px;margin-top:4px}
+.v.lt .brand .chip{color:#46566a;border-color:rgba(20,36,58,.22);background:#fff;border-radius:0}
+.v.lt .prog{left:0;right:0;top:52px;gap:2px}
+.v.lt .prog i{background:rgba(20,36,58,.1);border-radius:0}
+.v.lt .prog i b{box-shadow:none}
+.v.lt .ttl{left:14px;right:14px;top:61px}
+.v.lt .ttl .eye{color:#9a7419}
+.v.lt .ttl h1{color:#0f1e33;text-shadow:none}
+.v.lt .ttl .full{color:#46566a}
+.v.lt .ttl .rf{color:#46566a}
+.v.lt .ttl .rf b{color:#14243a}
+.v.lt .ttl .rf .yr{color:#7d5d0f}
+
+/* palco = diagrama (topo) + gráfico (base); a fórmula fica entre os dois */
+.v.lt .stage{left:0;right:0;top:166px;height:622px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+.v.lt .stage::before,.v.lt .stage::after{display:none}
+.v.lt .stage .dia{inset:0 0 auto 0;height:252px;background:var(--paper);border-top:1px solid var(--vline);border-bottom:1px solid var(--vline);padding:20px 4px 2px;box-sizing:border-box}
+.v.lt .stage .kick{left:10px;right:10px;top:5px;color:#7b8798;font-size:9.5px}
+.v.lt .stage .kick .pill{border-radius:0;box-shadow:none;color:#fff}
+.v.lt .stage .zoom{display:none}
+.v.lt .stage .res{inset:auto 0 0 0;top:344px;height:278px;opacity:1;transform:none;padding:6px 10px 4px;background:var(--paper);border-top:1px solid var(--vline);border-bottom:1px solid var(--vline);box-sizing:border-box}
+.v.lt.noRes .stage .res{display:none}
+.v.lt .res .rh{margin:0 0 4px}
+.v.lt .res .rh .prov{border-radius:0}
+.v.lt .res .rh .nm{color:#0f1e33;font-size:14px}
+.v.lt .res .lg{color:#46566a;font-size:11.5px;margin-top:3px}
+.v.lt .res .body .cur{position:absolute;top:4px;bottom:30px;width:2px;margin-left:-1px;background:var(--acc);opacity:0;pointer-events:none;z-index:2;box-shadow:0 0 8px color-mix(in srgb,var(--acc) 60%,transparent)}
+.v.lt #ctip{position:absolute;z-index:4;pointer-events:none;opacity:0;background:#14243a;color:#fff;font:600 11.5px/1.35 var(--vsans);padding:5px 8px;white-space:nowrap;box-shadow:0 4px 14px rgba(20,36,58,.25)}
+.v.lt #ctip.on{opacity:1}
+.v.lt #ctip b{color:#ffd87a}
+
+/* fórmula: faixa inteira, reta, com a cor da etapa no topo */
+.v.lt .fm,.v.lt.ts .fm{left:0;right:0;top:418px;height:92px;border-radius:0;border:0;border-top:3px solid var(--acc);background:#fff;box-shadow:none;padding:6px 14px 6px;transition:border-color .5s}
+.v.lt .fm .eq{color:#0f1e33;height:58px;font-size:30px}
+.v.lt .fm .ex{color:#46566a}
+.v.lt .fm .ex b{color:#7d5d0f}
+.v.lt .fm .katex .gl{color:color-mix(in srgb,#b07800 calc(var(--g) * 100%),#0f1e33);text-shadow:0 0 calc(var(--g) * 12px) color-mix(in srgb,#ffc44d 80%,transparent)}
+.v.lt .fm.pz{animation-name:fmPulseL}
+@keyframes fmPulseL{0%{background:#fff}25%{background:color-mix(in srgb,var(--acc) 14%,#fff)}100%{background:#fff}}
+.v.lt .fm::after{background:linear-gradient(100deg,transparent,rgba(255,196,77,.10) 40%,rgba(255,196,77,.24) 50%,rgba(255,196,77,.10) 60%,transparent)}
+.v.lt .fm .trk span{color:#14243a;background:#f3f1ec;border-radius:0}
+.v.lt .fm .fl .tx{color:#7d5d0f}
+
+/* explicação bilíngue: faixa reta embaixo do gráfico */
+.v.lt .cap,.v.lt.ts .cap{left:0;right:0;top:790px;height:86px;border-radius:0;border:0;border-top:1px solid var(--vline);background:#f8f6f1;padding:6px 58px 5px 14px}
+.v.lt .cap::before{top:0;bottom:0;border-radius:0;box-shadow:none}
+.v.lt .cap .ct{color:#0f1e33;font-size:16px}
+.v.lt .cap .ct .tp{color:#7b8798}
+.v.lt .cap .ct .d{color:#46566a}
+.v.lt .cap .lbl{color:#7d5d0f}
+.v.lt .bi{margin-top:3px}
+.v.lt .bi .en{color:#14243a}
+.v.lt .bi .en b{color:#0b1628}
+.v.lt .bi .pt{color:#6b7787}
+.v.lt .bi .pt b{color:#46566a}
+.v.lt .foot{left:14px;right:14px;top:882px;color:#7b8798}
+.v.lt .foot .url b{color:#7d5d0f}
+
+/* encerramento claro */
+.v.lt .ov.end{background:linear-gradient(180deg,rgba(243,241,236,0) 0%,rgba(243,241,236,0) 44%,rgba(243,241,236,.95) 47%,#f3f1ec 53%)}
+.v.lt .ov.end .box{top:470px}
+.v.lt .ov.end .nm{background:linear-gradient(92deg,#a8811f,#7d5d0f 50%,#a8811f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.v.lt .ov.end .cred{color:#1c2c44}
+.v.lt .ov.end .t{color:#7b8798}
+.v.lt .ov.end .ref{color:#14243a}
+.v.lt .ov.end .ref b{color:#7d5d0f}
+.v.lt .ov.end .ref b.au{color:#0f1e33}
+.v.lt .ov.end .ref .yr{color:#7d5d0f}
+.v.lt .ov.end .cta{border-radius:0;background:#14243a;color:#fff;box-shadow:none}
+.v.lt .ov.end .url{color:#14243a}
+.v.lt .ov.end .nx{color:#46566a}
+.v.lt .ov.end .nx b{color:#0f1e33 !important}

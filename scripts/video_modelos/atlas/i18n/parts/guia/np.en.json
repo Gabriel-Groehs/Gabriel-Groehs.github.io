@@ -1,0 +1,52 @@
+{
+  "name": "Nonparametric",
+  "full": "Ranks, AUC, KS and permutation: the Mann–Whitney U statistic",
+  "diaTitle": "ranks, U statistic, ROC curve, KS and the exact permutation test",
+  "summary": "A credit score only needs to rank: the AUC is the Mann–Whitney U statistic. With 6 bad and 14 good borrowers, U = 64 gives AUC 0.762, and the exact permutation test needs no distributional assumption.",
+  "summary_pt": "Um escore de crédito só precisa ordenar: a AUC é a estatística U de Mann–Whitney. Com 6 maus e 14 bons, U = 64 dá AUC 0,762, e a permutação exata dispensa hipóteses.",
+  "steps": [
+    {
+      "t": "Ranks of the scores",
+      "d": "$R_i$: a ordem, não o valor",
+      "cap": "A credit score has an arbitrary scale, so only <b>order</b> matters. Among 20 borrowers, 6 bad and 14 good, the bad ones hold ranks 7, 11, 13, 16, 18 and 20, which sum to R₁ = 85.",
+      "pt": "Escore de crédito tem escala arbitrária, então só a ordem importa. Com 20 tomadores, 6 maus e 14 bons, os maus ocupam os postos 7, 11, 13, 16, 18 e 20, que somam R₁ = 85."
+    },
+    {
+      "t": "Mann–Whitney U",
+      "d": "$U=R_1-n_1(n_1+1)/2$",
+      "cap": "U counts, for each bad borrower, how many good ones score lower: 6, 9, 10, 12, 13 and 14, total <b>64 of 84 pairs</b>. AUC is U/(n₁n₀) = 0.762 and Gini is 2·AUC − 1 = 0.524.",
+      "pt": "U conta, para cada mau, quantos bons têm escore menor: 6, 9, 10, 12, 13 e 14, soma 64 de 84 pares. A AUC é U/(n₁n₀) = 0,762 e o Gini, 0,524."
+    },
+    {
+      "t": "ROC curve",
+      "d": "$\\mathrm{AUC}=\\text{área}$",
+      "cap": "From the highest score down, each bad borrower lifts the curve 1/6 and each good one moves it 1/14 right. The <b>area under the staircase</b> is exactly the AUC: 0.762, against 0.5 for a random score.",
+      "pt": "Do escore mais alto ao mais baixo, cada mau sobe a curva 1/6 e cada bom a move 1/14 para a direita. A área sob a escada é exatamente a AUC: 0,762, contra 0,5 aleatório."
+    },
+    {
+      "t": "Credit KS",
+      "d": "$KS=\\max_s|F_b-F_m|$",
+      "cap": "KS is the largest distance between the cumulative score distributions of good and bad: at s = 45, 64.3% of good and 16.7% of bad borrowers lie below. With 20 cases, <b>0.476</b> is under the 5% critical value (0.663).",
+      "pt": "O KS é a maior distância entre as acumuladas de bons e maus: em s = 45, 64,3% dos bons e 16,7% dos maus estão abaixo. Com 20 casos, 0,476 fica abaixo do crítico de 5% (0,663)."
+    },
+    {
+      "t": "Permutation test",
+      "d": "$p=\\#\\{U^*\\ge U\\}/\\tbinom{20}{6}$",
+      "cap": "Under H₀ the labels are exchangeable: of C(20, 6) = 38,760 assignments, <b>1,468</b> have U ≥ 64, so p = 0.038. The test is exact, assumes no normality, and rejects H₀ at 5%, unlike the KS.",
+      "pt": "Sob H₀ os rótulos são trocáveis: das C(20, 6) = 38.760 atribuições, 1.468 têm U ≥ 64, então p = 0,038. O teste é exato e rejeita H₀ a 5%, ao contrário do KS."
+    },
+    {
+      "t": "Ranking only",
+      "d": "$\\mathrm{AUC}=\\Phi(d/\\sqrt2)$",
+      "cap": "In the equal-variance binormal model, AUC = Φ(d/√2) and KS = 2Φ(d/2) − 1. An AUC of 0.762 implies d = 1.01 and KS = 0.386. <b>Neither says whether the PDs are at the right level.</b>",
+      "pt": "No modelo binormal de variâncias iguais, AUC = Φ(d/√2) e KS = 2Φ(d/2) − 1. A AUC de 0,762 implica d = 1,01 e KS = 0,386. Nenhum diz se as PDs estão no nível certo."
+    }
+  ],
+  "chart": {
+    "name": "Empirical ROC curve",
+    "note": "ROC staircase of the diagram's 20 borrowers (6 bad, 14 good): each point is a score cutoff. The area under it is U/(n₁n₀) = 64/84 = 0.762; the diagonal is a random score.",
+    "pt": "Escada ROC dos 20 tomadores do diagrama: cada ponto é um corte do escore. A área é U/(n₁n₀) = 64/84 = 0,762; a diagonal é o escore aleatório."
+  },
+  "intuicao": "AUC is the chance that a random bad borrower scores above a random good one: only order matters, so any monotone transform of the score gives the same AUC.",
+  "intuicao_pt": "A AUC é a chance de um mau sorteado ter escore maior que um bom sorteado: só a ordem importa, qualquer transformação monótona dá a mesma AUC."
+}

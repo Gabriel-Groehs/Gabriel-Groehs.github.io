@@ -1,0 +1,52 @@
+{
+  "name": "Agent tracing",
+  "full": "Spans, GenAI attributes, cost, self time and trace storage",
+  "diaTitle": "span waterfall, parent_id, GenAI attributes, cost, self time and sampling",
+  "summary": "A trace records the whole run as a tree of spans. In this example, 9 spans in 8.6 s: the get_invoice tool has 2.8 s of its own (33%) and the trace costs US$ 0.0105.",
+  "summary_pt": "Um trace registra o run inteiro como árvore de spans. Aqui, 9 spans em 8,6 s: a ferramenta get_invoice tem 2,8 s próprios (33%) e o custo é US$ 0,0105.",
+  "steps": [
+    {
+      "t": "Span tree",
+      "d": "one trace, 9 spans",
+      "cap": "A trace records the whole run as a <b>tree of spans</b>: task, agents, generations, handoff and tool. All carry the same trace_id; the waterfall shows 9 spans in 8.6 s.",
+      "pt": "Um trace registra o run inteiro como árvore de spans: task, agentes, gerações, handoff e ferramenta. Todos levam o mesmo trace_id; o waterfall mostra 9 spans em 8,6 s."
+    },
+    {
+      "t": "Parent and child",
+      "d": "span_id and parent_id",
+      "cap": "Each span has a <b>span_id</b> and a <b>parent_id</b>, and the parent_id builds the tree. Generations s7 and s9 and tool s8 are children of the Billing agent (s6), itself a child of the task (s1).",
+      "pt": "Cada span tem span_id e parent_id, e é o parent_id que monta a árvore. As gerações s7 e s9 e a ferramenta s8 são filhas do agente Billing (s6), que é filho da task (s1)."
+    },
+    {
+      "t": "GenAI attributes",
+      "d": "model and tokens",
+      "cap": "The OpenTelemetry GenAI conventions standardize attributes: operation, model and input and output tokens. The final generation (s9) used 1,420 input tokens and 310 output tokens.",
+      "pt": "As convenções GenAI do OpenTelemetry padronizam os atributos: operação, modelo e tokens de entrada e saída. A geração final (s9) usou 1.420 tokens de entrada e 310 de saída."
+    },
+    {
+      "t": "Duration and cost",
+      "d": "$D$ and $C$ from spans",
+      "cap": "Duration runs from the first span's start to the last one's end: <b>8.6 s</b>. Cost sums only generations: 3,372 input and 470 output tokens, at US$ 2 and US$ 8 per million, give <b>US$ 0.0105</b>.",
+      "pt": "A duração vai do início do primeiro span ao fim do último: 8,6 s. O custo soma só as gerações: 3.372 tokens de entrada e 470 de saída, a US$ 2 e US$ 8 por milhão, dão US$ 0,0105."
+    },
+    {
+      "t": "Self time",
+      "d": "own time",
+      "cap": "Self time is the duration minus the union of the children's intervals. The Billing agent takes 6.3 s but only 0.2 s is its own; the get_invoice tool has <b>2.8 s of its own, 33%</b> of the trace: the bottleneck.",
+      "pt": "O tempo próprio é a duração menos a união dos intervalos dos filhos. O agente Billing leva 6,3 s mas só 0,2 s é dele; a ferramenta get_invoice tem 2,8 s próprios, 33% do trace: o gargalo."
+    },
+    {
+      "t": "Store",
+      "d": "sample, mask, keep",
+      "cap": "Stored traces enable replay, root cause and offline evals. Keep 100% of errors and 10% of successes: of 100,000 runs a day, 13,600 remain. Masking and retention protect the data.",
+      "pt": "Traces guardados permitem replay, causa raiz e evals offline. Guarda-se 100% dos erros e 10% dos sucessos: de 100.000 runs por dia ficam 13.600. Máscara e retenção protegem os dados."
+    }
+  ],
+  "chart": {
+    "name": "Self time per span",
+    "note": "Self time of each span in the example trace, computed from the intervals. The get_invoice tool has 2.80 s, 33% of the 8.6 s; the three generations add up to 4.75 s. Only the waterfall shows this at a glance.",
+    "pt": "Tempo próprio de cada span do trace de exemplo, calculado dos intervalos. A ferramenta get_invoice tem 2,80 s, 33% dos 8,6 s; as três gerações somam 4,75 s."
+  },
+  "intuicao": "It is an airplane's black box, with a map: each leg of the flight has a start, an end and an owner, and the whole path can be rebuilt later, step by step.",
+  "intuicao_pt": "É a caixa-preta de um avião, com mapa: cada trecho tem início, fim e responsável, e dá para reconstruir o percurso depois, passo a passo."
+}

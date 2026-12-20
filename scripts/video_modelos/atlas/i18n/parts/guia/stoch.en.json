@@ -1,0 +1,52 @@
+{
+  "name": "Stochastic Processes",
+  "full": "Rating migration: a Markov chain with an absorbing default",
+  "diaTitle": "generator Q, migration matrix P, Chapman–Kolmogorov, cumulative PD and intensity",
+  "summary": "Ratings migrate as a Markov chain and default is absorbing: P^n gives the cumulative PD at any horizon. A BB has 2.07% in 1 year, 13.3% in 5 and 28.2% in 10, and the generator Q reaches quarters.",
+  "summary_pt": "O rating migra como cadeia de Markov e o default é absorvente: P^n dá a PD acumulada. Um BB tem 2,07% em 1 ano, 13,3% em 5 e 28,2% em 10.",
+  "steps": [
+    {
+      "t": "Migration matrix",
+      "d": "$P=e^{Q},\\ \\sum_j p_{ij}=1$",
+      "cap": "Each row of P is the rating distribution one year ahead, and D is <b>absorbing</b>: whoever gets there never leaves. A BB stays BB with 84.8% and defaults with 2.07%; rows sum to 100%.",
+      "pt": "Cada linha de P é a distribuição do rating em um ano, e D é absorvente. Um BB fica BB com 84,8% e vai a default com 2,07%; as linhas somam 100%."
+    },
+    {
+      "t": "Chapman–Kolmogorov",
+      "d": "$P^{(m+n)}=P^{(m)}P^{(n)}$",
+      "cap": "Horizons compose by matrix multiplication: P² is the two-year matrix. For a BB, two-year default adds the paths through every rating and gives <b>4.57%</b>, more than double one year because of downgrades.",
+      "pt": "Horizontes se compõem por produto de matrizes: P² é a matriz de dois anos. O default do BB em dois anos soma os caminhos via cada rating: 4,57%."
+    },
+    {
+      "t": "Cumulative PD",
+      "d": "$PD_i(n)=[(I-L^n)\\mathbf 1]_i$",
+      "cap": "With P in blocks [L r; 0 1], the n-year PD is the last column of Pⁿ. A BB accumulates 13.3% in 5 years and <b>28.2%</b> in 10, far more than adding up the annual PDs.",
+      "pt": "Com P em blocos [L r; 0 1], a PD em n anos é a última coluna de Pⁿ. O BB acumula 13,3% em 5 anos e 28,2% em 10, bem mais que somar PDs anuais."
+    },
+    {
+      "t": "Time to default",
+      "d": "$E[\\tau]=(I-L)^{-1}\\mathbf 1$",
+      "cap": "The fundamental matrix N = (I − L)⁻¹ counts expected years in each rating before absorption. The BB row sums to <b>29.4 years</b> until default, against 47.6 for an A.",
+      "pt": "A matriz fundamental N = (I − L)⁻¹ conta os anos esperados em cada rating antes da absorção. A linha BB soma 29,4 anos até o default, contra 47,6 do A."
+    },
+    {
+      "t": "Generator, quarter",
+      "d": "$P(t)=e^{tQ}$",
+      "cap": "The generator Q holds annual migration rates with rows summing to zero, and e^{tQ} delivers any horizon. A BB has 0.469% default in one quarter, which P alone cannot give.",
+      "pt": "O gerador Q guarda as taxas anuais de migração, com linhas somando zero, e e^{tQ} entrega qualquer horizonte. O BB tem 0,469% de default em um trimestre."
+    },
+    {
+      "t": "Default intensity",
+      "d": "$S(t)=E[e^{-\\int\\lambda}]$",
+      "cap": "Default is the first jump of a Cox process whose intensity λ = q(i, D) changes with the rating. The BB hazard rises from 1.80% to 3.89% in 10 years, and the spread is ≈ λ·LGD.",
+      "pt": "O default é o primeiro salto de um processo de Cox, com λ = q(i, D) que muda com o rating. O hazard do BB sobe de 1,80% para 3,89% em 10 anos."
+    }
+  ],
+  "chart": {
+    "name": "Cumulative PD by rating",
+    "note": "Last column of Pⁿ, with P = e^Q from the diagram's illustrative matrix (not an agency matrix). Worse ratings accumulate fast then slow down; good ones accumulate convexly.",
+    "pt": "Última coluna de Pⁿ, com P = e^Q da matriz ilustrativa do diagrama. Ratings piores acumulam rápido e desaceleram; os bons acumulam de forma convexa."
+  },
+  "intuicao": "P^n composes horizons and default is a sink: whoever falls in never returns. The generator Q gives the same process in continuous time and reaches quarters.",
+  "intuicao_pt": "P^n compõe horizontes e o default é um poço: quem cai não volta. O gerador Q dá o mesmo processo em tempo contínuo e alcança trimestres."
+}

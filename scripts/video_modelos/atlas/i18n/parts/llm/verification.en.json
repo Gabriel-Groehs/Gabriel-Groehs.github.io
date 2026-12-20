@@ -1,0 +1,52 @@
+{
+  "name": "Verification and voting",
+  "full": "Self-consistency, verifier critic and conflict resolution",
+  "diaTitle": "samples, voting, Condorcet, critic and conflict resolver",
+  "summary": "Checking is easier than generating: independent samples vote, a critic with tests looks for flaws and a resolver handles disagreements. With p > 50% and independent errors, the majority is right more often.",
+  "summary_pt": "Conferir é mais fácil do que gerar: amostras votam, um crítico com testes procura falhas e um resolvedor trata divergências. Com p > 50%, a maioria acerta mais.",
+  "steps": [
+    {
+      "t": "Samples",
+      "d": "$n=7,\\ T=0{,}8$",
+      "cap": "The same LLM answers the question <b>n = 7</b> times at temperature 0.8, producing different chains of thought. Only the final answer <b>yᵢ</b> is extracted from each, and it must be comparable.",
+      "pt": "O mesmo LLM responde n = 7 vezes com temperatura 0,8, gerando cadeias de raciocínio diferentes. De cada uma extrai-se só a resposta final yᵢ, que precisa ser comparável."
+    },
+    {
+      "t": "Voting",
+      "d": "self-consistency",
+      "cap": "A counter tallies the votes for each answer and the majority wins: <b>42</b> gets 5 of 7 votes. The vote share becomes an empirical confidence, useful to decide when to escalate to a human.",
+      "pt": "Um contador soma os votos de cada resposta e a maioria vence: 42 recebe 5 de 7. A fração de votos vira uma confiança empírica, útil para escalar a um humano."
+    },
+    {
+      "t": "Condorcet",
+      "d": "$P_{\\text{maj}}(n)$",
+      "cap": "If each voter is right with p > 0.5 and errors are independent, the majority's accuracy grows with n. With p = 0.65 and n = 7, summing the cases with 4 or more correct gives <b>0.80</b>.",
+      "pt": "Se cada votante acerta com p > 0,5 e os erros são independentes, a maioria acerta mais com n. Com p = 0,65 e n = 7, somar os casos com 4 ou mais acertos dá 0,80."
+    },
+    {
+      "t": "Correlation",
+      "d": "$n_{\\text{ef}}<n$",
+      "cap": "Samples from the same model err together: with error correlation ρ = 0.3, 7 votes are worth <b>2.5</b> independent ones and the gain saturates. Diverse models and prompts lower ρ and recover part of the effect.",
+      "pt": "Amostras do mesmo modelo erram juntas: com ρ = 0,3, 7 votos valem como 2,5 independentes e o ganho satura. Modelos e prompts diversos baixam ρ."
+    },
+    {
+      "t": "Critic",
+      "d": "verifier with tools",
+      "cap": "A critic agent gets the draft and the evidence with adversarial instructions and hunts for flaws, ideally by running tests and fetching sources. An executable verifier beats opinion: here test 4 fails.",
+      "pt": "Um agente crítico recebe o rascunho e as evidências com instruções adversariais e procura falhas, de preferência rodando testes e buscando fontes. Aqui o teste 4 falha."
+    },
+    {
+      "t": "Debate and conflicts",
+      "d": "resolve disagreements",
+      "cap": "In multi-agent debate each agent revises its own answer after reading the others' for a few rounds. What still disagrees goes to the resolver: rule, vote, new evidence or selective re-run.",
+      "pt": "No debate multiagente, cada agente revisa a própria resposta lendo as dos outros por algumas rodadas. O que ainda diverge vai ao resolvedor: regra, voto, evidência ou re-run."
+    }
+  ],
+  "chart": {
+    "name": "Majority vs number of voters",
+    "note": "Condorcet's formula for odd n from 1 to 25: with p = 0.65 the majority rises from 65% to 94%; with p = 0.45 it gets worse. The dashed curve assumes correlated errors (beta-binomial, ρ = 0.3) and saturates near 71%.",
+    "pt": "Fórmula de Condorcet para n ímpar de 1 a 25: com p = 0,65 a maioria sobe de 65% para 94%; com p = 0,45 piora. A curva tracejada (ρ = 0,3) satura perto de 71%."
+  },
+  "intuicao": "Many independent guesses err in different places, so the majority beats each one. But guesses from the same model err together: diversity and tests are worth more.",
+  "intuicao_pt": "Vários palpites independentes erram em lugares diferentes. Mas palpites do mesmo modelo erram juntos: diversidade e testes valem mais."
+}

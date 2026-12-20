@@ -1,0 +1,52 @@
+{
+  "name": "LoRA and QLoRA",
+  "full": "Low-rank fine-tuning on frozen, quantized weights",
+  "diaTitle": "frozen W₀ + BA branch, parameter count, target modules, 4-bit base and merge",
+  "summary": "LoRA freezes the weight matrix and learns only a low-rank update BA: 131 thousand parameters instead of 16.8 million. QLoRA quantizes the base to 4 bits and fits one 24 GB GPU.",
+  "summary_pt": "O LoRA congela os pesos e aprende só uma atualização de posto baixo BA: 131 mil parâmetros, não 16,8 milhões. O QLoRA usa base em 4 bits e cabe em 24 GB.",
+  "steps": [
+    {
+      "t": "Frozen W₀",
+      "d": "$h=W_0x$",
+      "cap": "In <b>full fine-tuning</b> every weight of W₀ gets a gradient. With LoRA, W₀ (4096 × 4096, 16.8 million weights) stays <b>frozen</b> and keeps computing the original output W₀x.",
+      "pt": "No fine-tuning completo, todo peso de W₀ recebe gradiente. No LoRA, W₀ (4096 × 4096, 16,8 milhões de pesos) fica congelado e continua a calcular a saída original W₀x."
+    },
+    {
+      "t": "Low-rank branch",
+      "d": "$\\Delta W=BA$",
+      "cap": "In parallel, the trainable branch compresses x with A (r × k) and expands with B (d × r), r = 16 ≪ 4096. The sum is scaled by <b>α/r = 2</b>, and B = 0 at the start, so the model begins identical to the original.",
+      "pt": "Em paralelo, o ramo treinável comprime x com A (r × k) e expande com B (d × r), r = 16. A soma é escalada por α/r = 2, e B = 0 no início: o modelo parte idêntico ao original."
+    },
+    {
+      "t": "Parameters",
+      "d": "$r(d+k)\\ \\text{vs}\\ dk$",
+      "cap": "Only A and B train: <b>r(d + k)</b> = 16 × 8192 = 131,072 parameters, 0.78% of the matrix's 16.8 million. It grows linearly with r: doubling the rank doubles the cost.",
+      "pt": "Só A e B treinam: r(d + k) = 16 × 8192 = 131 072 parâmetros, 0,78% dos 16,8 milhões da matriz. Cresce linearmente com r: dobrar o posto dobra o custo."
+    },
+    {
+      "t": "Target modules",
+      "d": "7 projections × 32",
+      "cap": "Adapting all <b>7 linear projections</b> of each layer (q, k, v, o, gate, up, down) works better than q and v alone. In an 8 B model that adds up to 41.9 million trainable parameters, 0.52%.",
+      "pt": "Adaptar as 7 projeções lineares de cada camada (q, k, v, o, gate, up, down) funciona melhor do que só q e v. Num modelo de 8 B, são 41,9 milhões treináveis, 0,52%."
+    },
+    {
+      "t": "QLoRA in 4 bits",
+      "d": "$P\\cdot\\text{bits}/8$",
+      "cap": "<b>QLoRA</b> keeps the frozen base in 4 bits (NF4), with double quantization of the scales and paged optimizers. The 8 B weights drop from 16.1 GB to 4.0 GB and fit a 24 GB GPU.",
+      "pt": "O QLoRA guarda a base congelada em 4 bits (NF4), com double quantization das escalas e paged optimizers. Os pesos de 8 B caem de 16,1 GB para 4,0 GB e cabem numa GPU de 24 GB."
+    },
+    {
+      "t": "Merge and swap",
+      "d": "$W=W_0+\\tfrac{\\alpha}{r}BA$",
+      "cap": "After training, the adapter can be <b>merged</b> into W₀ so inference has no extra cost. Or it is swapped per task: the base stays loaded and each adapter weighs about 84 MB.",
+      "pt": "Depois do treino, o adaptador pode ser fundido a W₀, sem custo extra na inferência. Ou é trocado por tarefa: a base fica carregada e cada adaptador pesa cerca de 84 MB."
+    }
+  ],
+  "chart": {
+    "name": "Trainable × rank r",
+    "note": "Trainable share of a d × d matrix: r(d+k)/(dk) = 2r/d. With d = 4096 and r = 16 it is 0.78%; larger layers (d = 8192) are even more efficient for the same r.",
+    "pt": "Fração treinável de uma matriz d × d: 2r/d. Com d = 4096 e r = 16, 0,78%; camadas maiores (d = 8192) ficam ainda mais eficientes para o mesmo r."
+  },
+  "intuicao": "Instead of rewriting the whole encyclopedia, you paste a small erratum on each page: the base stays intact, and the erratum is what you train, store and swap.",
+  "intuicao_pt": "Em vez de reescrever a enciclopédia, você cola uma errata pequena em cada página: a base fica intacta e a errata é o que se treina e troca."
+}

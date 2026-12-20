@@ -1,0 +1,52 @@
+{
+ "name": "Chat templates and mask",
+ "full": "Chat templates and loss masking: the format is part of the model",
+ "diaTitle": "messages, Llama 3 template, families, tokens and mask, loss and EOS",
+ "summary": "The LLM only sees tokens. The chat template turns roles into text with special tokens, identical in training and inference; SFT loss covers only the answer, and EOS teaches it to stop.",
+ "summary_pt": "O LLM só vê tokens. O template vira papéis em texto, igual no treino e na inferência; a perda cobre só a resposta, e o EOS ensina a parar.",
+ "steps": [
+  {
+   "t": "Roles",
+   "d": "$m=[(r_i,c_i)]$",
+   "cap": "A conversation is a list of messages with a role (system, user, assistant) and content. But the model sees only a flat token sequence: something must decide how that becomes text.",
+   "pt": "Uma conversa é uma lista de mensagens com papel e conteúdo. O modelo só vê tokens planos: alguém decide como isso vira texto."
+  },
+  {
+   "t": "Template",
+   "d": "$x=\\mathrm{template}(m)$",
+   "cap": "The chat template renders the messages into one text with <b>special tokens</b> marking role and end of turn. In Llama 3: start_header_id, end_header_id and eot_id around each message.",
+   "pt": "O template renderiza as mensagens num texto com tokens especiais que marcam papel e fim de fala. No Llama 3: start_header_id, end_header_id e eot_id."
+  },
+  {
+   "t": "Families",
+   "d": "$\\mathrm{tpl}_{\\text{tr}}=\\mathrm{tpl}_{\\text{inf}}$",
+   "cap": "Each family has its own format: ChatML, Llama 3, Alpaca. The wrong template does not break the code, but the model stops recognizing where its own answer begins, and quality drops <b>silently</b>.",
+   "pt": "Cada família tem seu formato. O template errado não quebra o código, mas o modelo perde o início da resposta e a qualidade cai em silêncio."
+  },
+  {
+   "t": "Tokens and mask",
+   "d": "$m_t=\\mathbf 1[x_t\\in\\text{ans.}]$",
+   "cap": "The sequence has 100 tokens: system 22, user 33, assistant 45. The mask is 1 only from token 59 on: <b>41 of 100 tokens</b> (41%) enter the loss; the rest gets label −100.",
+   "pt": "A sequência tem 100 tokens. A máscara vale 1 só do token 59 em diante: 41 de 100 (41%) entram na perda; o resto recebe label −100."
+  },
+  {
+   "t": "Masked loss",
+   "d": "$\\mathcal L=-\\frac{\\sum m_t\\log p}{\\sum m_t}$",
+   "cap": "The loss averages −log p only over tokens with m = 1. On a 5-token answer sample the sum is 1.897 and <b>L = 0.379</b>; the model learns to answer, not to reproduce questions.",
+   "pt": "A perda é a média de −log p só onde m = 1. Numa amostra de 5 tokens, a soma é 1,897 e L = 0,379."
+  },
+  {
+   "t": "EOS and stopping",
+   "d": "$m_T=1$ at $x_T=\\mathrm{EOS}$",
+   "cap": "The end token must be in the labels. With EOS trained, p(eot) is high at the end of the answer and the model <b>stops by itself</b>; without it, generation only ends at the max_tokens limit.",
+   "pt": "O token de fim precisa estar nos rótulos. Com o EOS treinado, o modelo para sozinho; sem ele, só no limite de max_tokens."
+  }
+ ],
+ "chart": {
+  "name": "What enters the loss",
+  "note": "Tokenized sequence of the example (100 tokens, illustrative positions from the atlas page). Only the answer and EOS, from token 59 on, contribute to the gradient; the rest has label −100.",
+  "pt": "Sequência de 100 tokens (posições ilustrativas): só a resposta e o EOS, do token 59 em diante, contribuem para o gradiente."
+ },
+ "intuicao": "Meeting minutes with a fixed format: each turn has a header and a full stop; in the exam only the answer is graded, not the question.",
+ "intuicao_pt": "Uma ata com formato fixo: cada fala tem cabeçalho e ponto final; na prova, só a resposta é corrigida."
+}

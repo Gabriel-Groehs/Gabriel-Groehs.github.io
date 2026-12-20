@@ -1,0 +1,9 @@
+/* V05 · 9:16: sem faixa vazia na base. O rodapé encosta no pé do quadro, a legenda desce junto
+   e os ~48 px liberados vão para o diagrama (quando ele é alto; --dH até 428) ou para o gráfico */
+.v.lt:not(.f45) .foot{top:930px}
+.v.lt:not(.f45) .cap,.v.lt:not(.f45).ts .cap{top:832px}
+.v.lt:not(.f45) .stage .res{height:calc(590px - var(--dH))}
+/* tela final 9:16: o cartão de créditos ocupa o espaço inteiro abaixo do diagrama, centrado (antes sobrava ~200 px vazios na base) */
+.v.lt:not(.f45) .ov.end{background:linear-gradient(180deg,rgba(243,241,236,0) 0,rgba(243,241,236,0) calc(146px + var(--dH)),#f3f1ec calc(158px + var(--dH)))}
+.v.lt:not(.f45) .ov.end .box{top:calc(150px + var(--dH));bottom:10px;left:14px;right:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;zoom:1.15}
+.foot .url{white-space:nowrap}   /* endereços longos (guia) não quebram em duas linhas */

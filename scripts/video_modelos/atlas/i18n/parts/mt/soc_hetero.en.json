@@ -1,0 +1,52 @@
+{
+  "name": "Heterogeneous SoC",
+  "full": "Snapdragon-class (illustrative): many cores, accelerators and energy per task",
+  "diaTitle": "illustrative floor plan of a mobile SoC and the load-based scheduler",
+  "summary": "In a mobile SoC parallelism comes from many different cores and accelerators, not SMT. The scheduler puts each thread where energy per task is lowest.",
+  "summary_pt": "No SoC móvel o paralelismo vem de muitos núcleos e aceleradores, não de SMT. O escalonador põe cada thread onde a energia é menor.",
+  "steps": [
+    {
+      "t": "SoC floor plan",
+      "d": "blocks + shared memory",
+      "cap": "A SoC (system on chip) puts CPU, GPU, NPU, ISP and modem on one die, linked by an interconnect and a common LPDDR memory. The drawing is <b>illustrative</b>, Snapdragon-class style.",
+      "pt": "Um SoC reúne CPU, GPU, NPU, ISP e modem no mesmo die, ligados por uma interconexão e por memória LPDDR comum. Desenho ilustrativo."
+    },
+    {
+      "t": "CPU clusters",
+      "d": "prime + performance",
+      "cap": "The CPU drawn has two clusters: 2 prime cores and 6 performance cores, each cluster with its shared L2. There is <b>no SMT</b> here: 8 cores give 8 hardware threads.",
+      "pt": "A CPU tem dois clusters: 2 núcleos prime e 6 performance, cada um com L2 compartilhada. Não há SMT: 8 núcleos dão 8 threads."
+    },
+    {
+      "t": "Accelerators",
+      "d": "GPU, NPU, ISP, modem",
+      "cap": "GPU and NPU run thousands of operations in parallel, the ISP handles camera images and the modem the radio. Each block does its job with far less energy than the CPU would.",
+      "pt": "GPU e NPU rodam milhares de operações em paralelo, o ISP trata a imagem e o modem o rádio, com muito menos energia que a CPU."
+    },
+    {
+      "t": "Scheduler",
+      "d": "threads by load",
+      "cap": "The energy-aware scheduler measures each thread's load and places it on a cluster. In this example loads above 60% go to prime and the rest to performance, at lower frequency.",
+      "pt": "O escalonador mede a carga de cada thread e a coloca num cluster: acima de 60% vai ao prime, o resto ao performance, em f menor."
+    },
+    {
+      "t": "Dynamic power",
+      "d": "$P=C\\,V^2 f$",
+      "cap": "Dynamic power grows with frequency <b>and</b> with the square of the voltage, which rises with it. In the model, lowering the big core from 3.0 to 1.5 GHz cuts power from 2.76 W to 0.91 W.",
+      "pt": "A potência cresce com a frequência e com o quadrado da tensão. Baixar o núcleo grande de 3,0 para 1,5 GHz corta de 2,76 W para 0,91 W."
+    },
+    {
+      "t": "Energy per task",
+      "d": "$E=P\\cdot t$",
+      "cap": "Energy is power times time. For 1 G instructions the efficient core takes 0.667 s and spends 0.21 J; the big one, 0.167 s and 0.46 J. If the deadline allows, the efficient one wins.",
+      "pt": "Energia é potência vezes tempo. Para 1 G instruções o eficiente leva 0,667 s e gasta 0,21 J; o grande, 0,167 s e 0,46 J."
+    }
+  ],
+  "chart": {
+    "name": "Energy vs time",
+    "note": "Didactic simulation of P = C·V²·f with V = 0.6 + 0.12·f and relative C and IPC (not real chip data). The efficient core is cheaper, but only the big one meets short deadlines.",
+    "pt": "Simulação didática de P = C·V²·f com C e IPC relativos, não medidas de chip real. O eficiente é mais barato, mas só o grande cumpre prazos curtos."
+  },
+  "intuicao": "A workshop with specialists: heavy work goes to the fast master, light work to the slow apprentice, and special machines handle what they know best.",
+  "intuicao_pt": "Uma oficina com especialistas: o pesado vai ao mestre rápido, o leve ao aprendiz, e cada máquina faz o que sabe."
+}

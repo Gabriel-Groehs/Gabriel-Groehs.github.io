@@ -1,0 +1,557 @@
+[
+ {
+  "id": "obz",
+  "name": "Orçamento base zero",
+  "full": "Orçamento base zero (zero-base budgeting) da estrutura de custos do banco",
+  "fam": "Orçamento e variações",
+  "diaTitle": "despesas do Banco · pacotes de decisão ranqueados · teto e índice de eficiência",
+  "summary": "Cada gestor justifica as despesas do zero, em pacotes de decisão com custo e benefício. Os pacotes são ranqueados e financiados até o teto, e o corte vem do ranking, não de um percentual igual para todos.",
+  "steps": [
+   {
+    "t": "Pacotes de decisão",
+    "d": "cada gestor justifica do zero",
+    "cap": "No <b>orçamento base zero</b> (zero-base budgeting) nada é herdado do ano anterior. Cada unidade do <b>Banco</b> propõe pacotes com <b>custo</b> e <b>benefício</b> esperado (receita gerada ou perda evitada). São 12 pacotes que pedem <b>R$ 655 mi</b>, enquanto o ano anterior gastou 620. Um pacote é obrigatório: risco, compliance e prevenção à lavagem de dinheiro (PLD)."
+   },
+   {
+    "t": "Custo e benefício",
+    "d": "razão benefício ÷ custo",
+    "cap": "Cada pacote é medido pela <b>razão benefício/custo</b>: crédito e cobrança (4,0x cada) devolvem muito por real gasto; eventos, consultorias e expansão ficam entre 0,7x e 0,8x e não pagam o que custam. O obrigatório entra mesmo sem esta conta, porque é exigência regulatória."
+   },
+   {
+    "t": "Ranking",
+    "d": "obrigatório primeiro, depois r",
+    "cap": "Os pacotes são ordenados: <b>obrigatórios</b> primeiro e depois pela razão r, do maior para o menor. A coluna do acumulado soma o custo na ordem do ranking. É essa ordem, e não um corte linear de 10 % em todas as áreas, que decide onde o dinheiro vai."
+   },
+   {
+    "t": "Corte no teto",
+    "d": "financia até C ≤ teto",
+    "cap": "Com o teto de <b>R$ 560 mi</b>, o financiamento para quando o acumulado passaria do teto: ficam de fora consultorias, expansão, eventos, que pedem <b>R$ 95 mi</b> e rendem 72. O Banco poupa 23 líquidos e mantém o que mais devolve. Cortes lineares tirariam também crédito e cobrança."
+   },
+   {
+    "t": "Índice de eficiência",
+    "d": "despesas ÷ receitas",
+    "cap": "O <b>índice de eficiência</b> compara despesas e receitas: o ano anterior ficou em <b>62,0 %</b> (620 sobre 1.000). Com o orçamento base zero a despesa fixa em <b>560</b> e o índice cai para <b>56,0 %</b>. Se os pacotes cortados levassem toda a receita que prometiam, o pior caso seria 60,3 %."
+   },
+   {
+    "t": "Leitura",
+    "d": "o que o corte leva e o que deixa",
+    "cap": "O corte retira <b>14,5 %</b> do custo pedido e só <b>4,6 %</b> do benefício esperado: ficou com 95,4 % do benefício gastando 85,5 % do pedido. A despesa fica 60 abaixo do ano anterior (−9,7 %). A cautela é que o benefício dos pacotes é estimado pelo gestor e precisa de auditoria."
+   }
+  ],
+  "chart": {
+   "name": "Ranking dos pacotes",
+   "note": "<b>Cálculo exato</b> da razão benefício/custo de cada pacote sobre o exemplo (dados fictícios do Banco, R$ mi). A cor mostra o resultado do corte: azul = financiado até o teto de 560; cinza = fora. O pacote obrigatório (risco, compliance e PLD) entra antes do ranking, mesmo com r = 3,00. Os benefícios são estimativas dos gestores, usadas aqui como dado."
+  },
+  "intuicao": "Em vez de perguntar “quanto a mais?”, pergunta “o que vale a pena pagar, em ordem de retorno?”. O corte sai do ranking, não de um percentual igual para todos."
+ },
+ {
+  "id": "pvm",
+  "name": "Ponte preço × volume × mix",
+  "full": "Análise de variações da margem financeira: volume, mix, taxa e custo de crédito",
+  "fam": "Orçamento e variações",
+  "diaTitle": "carteira de 4 produtos · orçado × realizado · ponte da margem após risco",
+  "summary": "Separa orçado × realizado da margem em volume, mix e taxa, com soma exata, e soma o custo de crédito (PD × LGD × saldo): crescer em mix mais arriscado vence na margem bruta e perde depois das provisões.",
+  "steps": [
+   {
+    "t": "Orçado × realizado",
+    "d": "$NII=\\sum_i B_i\\,s_i$",
+    "cap": "A cooperativa orçou uma carteira de <b>R$ 1.000 mi</b> em quatro produtos e rendeu <b>R$ 74,00 mi</b> de margem financeira (NII, net interest income, aqui spread × saldo médio). O realizado fechou em <b>R$ 1.100 mi</b> e <b>R$ 90,44 mi</b>. Cada produto tem seu saldo (B), seu spread (s), sua PD e sua LGD. A ponte explica os <b>+16,44</b> em quatro efeitos que somam exatamente."
+   },
+   {
+    "t": "Efeito volume",
+    "d": "$\\Delta V=(B^R-B^O)\\,\\bar s^O$",
+    "cap": "A carteira cresceu <b>R$ 100 mi (+10 %)</b>. O efeito volume valora esse crescimento como se o <b>mix e os spreads do orçamento</b> tivessem sido mantidos: saldo a mais vezes o spread médio orçado. É o efeito “bom”, mas só se o saldo novo tiver o risco do saldo velho."
+   },
+   {
+    "t": "Efeito mix",
+    "d": "$\\Delta M=B^R\\sum_i(w_i^R-w_i^O)\\,s_i^O$",
+    "cap": "O saldo mudou de lugar: o <b>cartão</b> foi de 10,0 % para 20,0 % da carteira, enquanto consignado, giro e rural perderam peso. Como o cartão tem spread orçado de 18 % a.a. contra 7,4 % da média, o mix puxa a margem para cima em <b>+13,00</b>, o maior dos efeitos. Mas é exatamente o produto de maior PD."
+   },
+   {
+    "t": "Efeito taxa (spread)",
+    "d": "$\\Delta T=\\sum_i B_i^R\\,(s_i^R-s_i^O)$",
+    "cap": "Todos os spreads comprimiram uns 0,2 ponto percentual, e o cartão perdeu 1,0 ponto. Aplicados aos saldos realizados, isso custa <b>−3,96</b>. Com isso o NII fecha em <b>R$ 90,44 mi</b>, acima dos R$ 74,00 mi orçados: na linha da margem financeira a gestão parece ter batido a meta."
+   },
+   {
+    "t": "Custo de crédito",
+    "d": "$PDD_i=B_i\\,PD_i\\,LGD_i$",
+    "cap": "O orçamento do banco é feito na margem <b>após risco</b>. A perda esperada de cada produto é saldo × PD × LGD: cartão com PD de 20 % e LGD de 75 % perde <b>15 %</b> do saldo ao ano em perda esperada, e seu spread líquido de risco cai de 18 − 15 = 3 % (orçado) para 17 − 15 = 2 % (realizado). A PDD sobe de R$ 24,00 mi para <b>R$ 41,84 mi</b>, quase tudo no cartão."
+   },
+   {
+    "t": "Ponte e leitura",
+    "d": "margem após risco $M=NII-PDD$",
+    "cap": "Somando tudo: a margem bruta ficou <b>+16,44</b> acima do orçado, mas o custo de crédito subiu <b>17,84</b> e a margem <b>após risco</b> fechou em <b>R$ 48,60 mi contra 50,00 orçados (−1,40)</b>. A ponte acusa onde nasceu: o mix. Crescer empurrando o produto de maior PD melhora o NII e piora o resultado depois das provisões. A leitura de risco é olhar spread líquido (spread − PD × LGD) e não só spread."
+   }
+  ],
+  "chart": {
+   "name": "Ponte da margem após risco",
+   "note": "<b>Cálculo exato</b> das fórmulas sobre o exemplo (R$ mi, cooperativa fictícia, PD e LGD iguais no orçado e no realizado). Parte da margem após risco orçada, 50,00 (NII 74,00 − PDD 24,00), soma volume +7,40, mix +13,00, taxa −3,96 e custo de crédito −17,84 e chega a 48,60. O NII bruto bate a meta (90,44 contra 74,00); depois do risco, não. Passe o mouse nas barras."
+  },
+  "intuicao": "Uma conta com troco certo: quanto da margem veio de vender mais, de vender outra coisa ou de vender por outro preço. E a pergunta do risco só aparece depois das provisões."
+ },
+ {
+  "id": "cvp",
+  "name": "Custo-volume-lucro",
+  "full": "Análise custo-volume-lucro e ponto de equilíbrio de um produto de crédito",
+  "fam": "Orçamento e variações",
+  "diaTitle": "produto de crédito novo · margem de contribuição · ponto de equilíbrio",
+  "summary": "Acha o saldo em que um produto de crédito novo paga o custo fixo: spread menos perda esperada (custo variável) e menos custo operacional dá a margem de contribuição. Aqui o equilíbrio fica em R$ 200 mi.",
+  "steps": [
+   {
+    "t": "Premissas do produto",
+    "d": "$s,\\;PD,\\;LGD,\\;c_v,\\;F$",
+    "cap": "A cooperativa vai lançar um <b>consignado digital</b> e quer saber a partir de que saldo ele se paga. Por R$ 1 de saldo médio o produto rende <b>9,0 % a.a.</b> de spread (taxa menos funding), perde em média <b>3,0 % × 50 % = 1,5 %</b> por inadimplência e gasta 1,0 % em comissão e cobrança. Há ainda um custo fixo de <b>R$ 13,0 mi</b> por ano."
+   },
+   {
+    "t": "Contribuição",
+    "d": "$m=s-PD\\,LGD-c_v$",
+    "cap": "Tudo o que cresce com o saldo é custo variável, <b>inclusive a perda esperada</b>: cada real emprestado traz sua própria PD × LGD. Sobram <b>6,5 %</b> do saldo como margem de contribuição (9,0 − 1,5 − 1,0). Com saldo de R$ 300 mi, a contribuição é de <b>R$ 19,50 mi</b>."
+   },
+   {
+    "t": "Custo fixo",
+    "d": "$F=\\sum F_j$",
+    "cap": "A equipe, a plataforma, o marketing e o compliance custam <b>R$ 13,0 mi</b> por ano, vendendo pouco ou muito. É o custo que a contribuição precisa cobrir antes de sobrar lucro. No gráfico, o custo total parte do fixo e sobe com a perda e o custo operacional do saldo."
+   },
+   {
+    "t": "Ponto de equilíbrio",
+    "d": "$B^*=F/m$",
+    "cap": "O lucro é zero quando a contribuição iguala o fixo: <b>B* = 13,0 ÷ 6,5 % = R$ 200 mi</b> de saldo médio. Abaixo disso o produto dá prejuízo, acima dá lucro. Para um lucro-alvo de R$ 10 mi seria preciso um saldo de R$ 354 mi."
+   },
+   {
+    "t": "Margem de segurança",
+    "d": "$MS=(B-B^*)/B$",
+    "cap": "O plano é de R$ 300 mi, <b>R$ 100 mi acima</b> do equilíbrio: a margem de segurança é de <b>33,3 %</b>. Com lucro de R$ 6,50 mi, a alavancagem operacional é <b>GAO = MC ÷ lucro = 3,0</b>: se o saldo vier 10 % abaixo, o lucro cai 30 %."
+   },
+   {
+    "t": "Perda como variável",
+    "d": "$B^*(PD)=F/(s-PD\\,LGD-c_v)$",
+    "cap": "Como a perda esperada é custo variável, uma PD maior <b>achata a contribuição e empurra o equilíbrio para cima</b>. Com PD de 4,0 %, a contribuição cai para 6,0 %, o equilíbrio vai a R$ 216,7 mi e o lucro no plano cai de 6,50 para 5,00. Com PD de 6,0 % o lucro encolhe a 2,00: o risco de crédito pode comer a margem de segurança."
+   }
+  ],
+  "chart": {
+   "name": "Lucro × saldo (CVP)",
+   "note": "<b>Cálculo exato</b> das fórmulas sobre o exemplo (R$ mi, produto fictício da cooperativa): receita 9,0 % do saldo, custo fixo 13,0 e custo variável de 2,5 % com PD 3,0 %. O equilíbrio é B* = 200. A linha tracejada refaz o custo total com PD de 4,5 % (variável de 3,25 %): o cruzamento vai a 226,1. A linha vertical marca o plano, B = 300."
+  },
+  "intuicao": "Cada real emprestado deixa uma contribuição pequena; o fixo é uma conta que já chegou. O equilíbrio é quantos reais emprestados pagam essa conta."
+ },
+ {
+  "id": "rolling",
+  "name": "Rolling forecast por drivers",
+  "full": "Previsão contínua de 12 meses orientada a drivers da margem após risco",
+  "fam": "Orçamento e variações",
+  "diaTitle": "carteira de crédito do Banco · drivers mensais · janela rolante de 12 meses",
+  "summary": "Em vez de um orçamento fixo, o rolling forecast mantém sempre 12 meses à frente: a cada fechamento entra o realizado e a janela anda. A margem do banco é prevista pelos drivers saldo, spread, PD e LGD.",
+  "steps": [
+   {
+    "t": "Drivers do mês",
+    "d": "saldo, spread, PD e LGD",
+    "cap": "O <b>Banco</b> prevê a margem da carteira por quatro drivers: <b>saldo médio</b>, <b>spread</b> líquido de funding, <b>PD</b> e <b>LGD</b>. A margem do mês após risco é saldo × (spread − PD × LGD) ÷ 12. Em março o orçado era <b>R$ 9,69 mi</b> e o realizado fechou em <b>8,10</b>: spread de 6,8 % e PD de 4,0 %, contra 7,2 % e 3,0 %."
+   },
+   {
+    "t": "Janela de 12 meses",
+    "d": "sempre 12 meses à frente",
+    "cap": "Um orçamento anual encurta a cada mês: em março só restam nove meses de visão. O <b>rolling forecast</b> mantém sempre 12 meses à frente. No fechamento de março, a janela vai de abril a março do ano seguinte e soma <b>R$ 107,1 mi</b>, contra 123,7 do orçamento nos mesmos meses."
+   },
+   {
+    "t": "Entra o realizado",
+    "d": "a janela anda um mês",
+    "cap": "A cada fechamento sai o mês que passou, <b>entra o realizado</b> no histórico e a janela ganha um mês novo no fim. O diagrama mostra as quatro janelas: do orçamento (dezembro) a março. Cada uma parte de um ponto de vista mais recente, e a cobertura nunca fica menor que 12 meses."
+   },
+   {
+    "t": "Previsão dos drivers",
+    "d": "reversão linear à meta",
+    "cap": "O que muda a cada mês são os <b>drivers</b>, não a margem à mão. Cada driver parte do último realizado e caminha linearmente até a meta em 12 meses: spread de 6,8 % para 7,0 %, PD de 4,0 % para 3,5 %, saldo +15 por mês. A margem mensal sobe de 8,10 para 9,65."
+   },
+   {
+    "t": "Margem após risco",
+    "d": "realizado + previsto",
+    "cap": "Somando o realizado de janeiro a março (<b>25,8</b>) e a previsão de abril a dezembro (<b>78,6</b>), o ano projetado é <b>R$ 104,4 mi</b>, 15,9 abaixo dos 120,3 orçados (−13,2 %). Só 3,0 da diferença já aconteceu; os outros 12,9 vêm da previsão, que carrega spread e PD piores."
+   },
+   {
+    "t": "Revisão da janela",
+    "d": "a previsão da janela cai",
+    "cap": "A cada fechamento a soma dos 12 meses à frente cai: <b>120,3 → 112,5 → 109,2 → 107,1</b>. O rolling forecast avisa cedo que o orçamento não se sustenta e mostra qual driver mudou, spread ou PD, para o comitê agir na reprecificação ou na política de crédito antes do fim do ano."
+   }
+  ],
+  "chart": {
+   "name": "Margem mensal: orçado, realizado e rolling",
+   "note": "<b>Cálculo exato</b> das fórmulas sobre o exemplo (R$ mi por mês, carteira fictícia). A linha tracejada é o orçado (saldo crescendo 20 por mês, spread 7,2 %, PD 3,0 %). Os três primeiros meses são o realizado, com spread caindo e PD subindo. A partir de abril, a previsão rolante reverte os drivers às metas (spread 7,0 %, PD 3,5 %) e fica abaixo do orçado nos 12 meses seguintes. Passe o mouse."
+  },
+  "intuicao": "Dirigir olhando os próximos 12 meses, e não o que sobrou do ano. Cada mês o mapa se atualiza com a estrada que já passou."
+ },
+ {
+  "id": "dupont",
+  "name": "DuPont de banco",
+  "full": "Decomposição DuPont do ROE de um banco: margem, tarifas, despesas, risco e alavancagem",
+  "fam": "Rentabilidade e alavancagem",
+  "diaTitle": "DRE em % do ativo · ROA × (ativo ÷ PL) = ROE · estresse do custo do risco",
+  "summary": "O ROE de banco é ROA × alavancagem, e o ROA já desconta o custo do risco. Dois bancos fazem ROE de 12,0 %: um por margem e eficiência, o outro por 12x de alavancagem e mais risco.",
+  "steps": [
+   {
+    "t": "DRE em % do ativo",
+    "d": "DRE ÷ ativo médio",
+    "cap": "O DuPont de banco começa pela DRE medida em <b>% do ativo médio</b>. O <b>Banco E</b> (eficiente) tem margem financeira de 3,60 %, tarifas de 1,00 %, despesas de 1,80 % e custo do risco de 0,80 %. O <b>Banco A</b> (alavancado) tem margem maior (4,30 %), tarifas menores e um custo do risco quase duas vezes maior (1,55 %)."
+   },
+   {
+    "t": "ROA do banco",
+    "d": "$ROA=(\\ldots)(1-\\tau)$",
+    "cap": "Somando e subtraindo, o resultado antes do imposto é <b>2,00 %</b> do ativo no E e <b>1,25 %</b> no A. Com imposto efetivo de 20 %, o <b>ROA</b> é <b>1,60 %</b> no E e <b>1,00 %</b> no A. Note que o custo do risco já está dentro do ROA: no banco, a provisão é custo operacional."
+   },
+   {
+    "t": "Alavancagem",
+    "d": "$\\frac{A}{PL}$",
+    "cap": "O banco financia quase todo o ativo com dívida (depósitos, captações). O E tem ativo de <b>7,5x</b> o patrimônio líquido, ou PL de 13,3 % do ativo. O A é mais alavancado: <b>12,0x</b>, PL de 8,3 % do ativo. Menos capital próprio por real de ativo, e menor colchão contra perdas."
+   },
+   {
+    "t": "ROE = ROA × alav.",
+    "d": "$ROE=ROA\\cdot\\frac{A}{PL}$",
+    "cap": "O ROE é o ROA multiplicado pela alavancagem: <b>E: 1,60 % × 7,5 = 12,0 %</b>; <b>A: 1,00 % × 12,0 = 12,0 %</b>. Os dois bancos entregam o mesmo ROE ao acionista por caminhos opostos: E por margem líquida do ativo, A por mais alavancagem."
+   },
+   {
+    "t": "Dois caminhos",
+    "d": "qualidade do ROE",
+    "cap": "Mesmo ROE, qualidades diferentes. O E tem eficiência de <b>39,1 %</b> (despesas ÷ receitas), custo do risco de 0,80 % e PL de 13,3 % do ativo. O A paga <b>1,55 %</b> de custo do risco, tem PL de <b>8,3 %</b> e depende da alavancagem para chegar aos 12,0 %. O ROE sozinho esconde isso; o DuPont mostra de onde veio."
+   },
+   {
+    "t": "Estresse de risco",
+    "d": "$\\Delta ROE=\\Delta r(1-\\tau)\\frac{A}{PL}$",
+    "cap": "Se o custo do risco sobe <b>0,5 ponto do ativo</b> (PD maior), o ROE cai <b>3,0 p.p.</b> no E, para 9,0 %, e <b>4,8 p.p.</b> no A, para <b>7,2 %</b>. A alavancagem multiplica o choque. Dois bancos com o mesmo ROE hoje não têm o mesmo risco de ROE amanhã."
+   }
+  ],
+  "chart": {
+   "name": "ROE × custo do risco",
+   "note": "<b>Cálculo exato</b> da fórmula ROE = (margem + tarifas − despesas − r) × (1 − 20 %) × A/PL para custo do risco r de 0,4 % a 2,8 % do ativo (bancos fictícios). Os pontos marcam a situação-base: os dois em 12,0 %, E com r = 0,80 % e A com r = 1,55 %. A inclinação é 6,0 p.p. de ROE por p.p. de risco no E e 9,6 no A: a alavancagem torna o ROE de A mais sensível."
+  },
+  "intuicao": "Dois bancos podem entregar o mesmo ROE: um dirige devagar num carro bom, o outro corre num carro mais frágil. O DuPont diz quem é quem."
+ },
+ {
+  "id": "alavancagem",
+  "name": "Alavancagem GAO, GAF e GAT",
+  "full": "Alavancagem operacional, financeira e total do tomador de crédito",
+  "fam": "Rentabilidade e alavancagem",
+  "diaTitle": "DRE do tomador · GAO × GAF = GAT · ICR, DSCR e covenant",
+  "summary": "Custo fixo e dívida multiplicam o choque de receita: GAO 4,17 e GAF 2,00 dão GAT 8,33, e −10 % de receita vira −83,3 % do lucro antes do imposto. O banco usa isso para calibrar o covenant de ICR.",
+  "steps": [
+   {
+    "t": "Estrutura de custos",
+    "d": "$MC=R-CV$",
+    "cap": "O tomador é uma indústria com <b>receita de R$ 1.000 mi</b>, custo variável de 50 % e <b>custo fixo de R$ 380 mi</b> (com depreciação de 40). Sobram R$ 500 de margem de contribuição e <b>LAJIR de R$ 120 mi</b>. Com juros de R$ 60 mi, o LAIR é R$ 60 mi. O banco quer saber quanto isso aguenta de queda de receita."
+   },
+   {
+    "t": "GAO operacional",
+    "d": "$GAO=MC/LAJIR$",
+    "cap": "O grau de alavancagem operacional mede quanto o <b>custo fixo</b> amplifica a variação de receita: <b>GAO = 500 ÷ 120 = 4,17</b>. Receita −10 % tira R$ 50 mi de contribuição, e como o fixo não cede, o LAJIR cai de 120 para 70: <b>−41,7 %</b>."
+   },
+   {
+    "t": "GAF financeira",
+    "d": "$GAF=LAJIR/LAIR$",
+    "cap": "Os juros são um segundo custo fixo, agora financeiro: <b>GAF = 120 ÷ 60 = 2,00</b>. Um LAJIR que cai 41,7 % deixa os juros de 60 intactos e leva o LAIR de 60 para <b>10 (−83,3 %)</b>."
+   },
+   {
+    "t": "GAT combinada",
+    "d": "$GAT=GAO\\cdot GAF$",
+    "cap": "As duas alavancagens se multiplicam: <b>GAT = 4,17 × 2,00 = 8,33</b>. Cada 1 % de receita vira 8,33 % do LAIR. Uma queda de 10 % na receita, que parece administrável, <b>quase zera o lucro antes do imposto</b> (−83,3 %). É o que o banco enxerga num tomador com custo fixo alto e dívida."
+   },
+   {
+    "t": "ICR e DSCR",
+    "d": "$ICR=\\frac{LAJIR}{J}$",
+    "cap": "O banco acompanha a cobertura. <b>ICR = LAJIR ÷ juros</b> cai de 2,00x para <b>1,17x</b>, abaixo do covenant de 1,50x. <b>DSCR = (LAJIR + depreciação) ÷ (juros + amortização)</b> cai de 1,45x para <b>1,00x</b>, abaixo de 1,20x: sobra caixa exatamente igual ao serviço da dívida."
+   },
+   {
+    "t": "Covenant do banco",
+    "d": "$\\Delta R^*=(LAJIR-k\\,J)/MC$",
+    "cap": "Calibrar o covenant é escolher quanta queda de receita o tomador pode sofrer antes de o banco poder exigir ação. Com ICR mínimo de 1,50x, a receita pode cair só <b>6,0 %</b>. Para tolerar <b>−10 %</b> o piso teria de ser 1,17x. O banco escolhe: piso mais frouxo, garantia adicional ou limite menor."
+   }
+  ],
+  "chart": {
+   "name": "ICR e DSCR × receita",
+   "note": "<b>Cálculo exato</b> das fórmulas sobre o exemplo (R$ mi, tomador fictício): ICR = LAJIR ÷ 60 e DSCR = (LAJIR + 40) ÷ 110 para variações de receita de −20 % a +10 %. As linhas tracejadas são os covenants (ICR 1,50x, DSCR 1,20x). O ICR cruza o covenant com receita −6,0 %; em −10 % o ICR vale 1,17x e o DSCR, 1,00x."
+  },
+  "intuicao": "Uma gangorra: o custo fixo é o apoio. Quanto mais perto o apoio fica da ponta, mais a queda de receita sacode o lucro."
+ },
+ {
+  "id": "unit_econ",
+  "name": "Unit economics",
+  "full": "Unit economics de um cliente de cartão e conta digital: margem, retenção, LTV, CAC e payback",
+  "fam": "Rentabilidade e alavancagem",
+  "diaTitle": "cliente de cartão e conta digital · margem por ano, retenção, LTV, CAC e payback",
+  "summary": "Mede o valor de um cliente: margem após funding e perda esperada, retenção e desconto dão o LTV de 783 contra um CAC de 450; com PD acima de 30 % o cliente deixa de pagar o custo de aquisição.",
+  "steps": [
+   {
+    "t": "Unit economics",
+    "d": "$LTV-CAC$",
+    "cap": "<b>Unit economics</b> mede o valor de <b>um cliente</b> ao longo da vida: a margem que ele gera depois de funding, perda de crédito e custo de servir, somada no tempo (<b>LTV</b>, lifetime value), contra o que custou conquistá-lo (<b>CAC</b>). Exemplo: cliente ativo de cartão e conta digital da Cooperativa, com saldo financiado médio de R$ 1.500 e CAC de R$ 450."
+   },
+   {
+    "t": "Margem do cliente",
+    "d": "$NII=B\\,(r-f)$",
+    "cap": "O cliente financia em média <b>R$ 1.500</b> a 48 % a.a. e a Cooperativa capta esse saldo a 12 %: a margem financeira (NII) é 1.500 × 36 % = <b>R$ 540,0</b> por ano. Somam-se R$ 90 de interchange líquida do cartão, chegando a 630,0 antes do risco e do custo de servir. É a parte do negócio que o marketing enxerga."
+   },
+   {
+    "t": "Custo de crédito",
+    "d": "$m=NII+IC-PDD-C_s$",
+    "cap": "A perda esperada é saldo × PD × LGD: 1.500 × 18 % × 75 % = <b>R$ 202,5</b> por ano, 32 % da margem antes do risco. Tirando também o custo de servir (R$ 100), a <b>margem anual do cliente</b> é <b>R$ 327,5</b>. A margem após risco é a que importa: quem olha só a margem antes do risco superestima o cliente em 92 %."
+   },
+   {
+    "t": "Retenção",
+    "d": "$S_t=(1-q)^{t-1}$",
+    "cap": "O cliente não fica para sempre: com <b>churn de 20 % a.a.</b>, a probabilidade de estar ativo no início do ano t é 100 %, 80 %, 64 %, 51 % e 41 %. A margem esperada de cada ano é m × S: de R$ 327,5 no ano 1 para R$ 134,1 no ano 5. O horizonte de cinco anos é uma escolha de prudência, não da natureza do cliente."
+   },
+   {
+    "t": "LTV descontado",
+    "d": "$LTV=\\sum m S_t/(1+d)^t$",
+    "cap": "Cada margem esperada é trazida a valor presente a <b>15 % a.a.</b> (custo de capital da operação). Os cinco valores presentes somam o <b>LTV de R$ 783,3</b>, e a primeira parcela já vale R$ 284,8. O desconto pesa mais nos anos distantes, justamente onde a retenção já é menor: por isso o LTV é bem menor que a soma simples de 1.100,9."
+   },
+   {
+    "t": "CAC e payback",
+    "d": "$\\sum_{\\tau\\le T}m S_\\tau\\ge CAC$",
+    "cap": "Conquistar o cliente custou <b>R$ 450</b>. A margem acumulada por cliente adquirido, ponderada pela retenção, cobre o CAC em <b>17,6 meses</b> (payback simples); com o valor presente, em <b>22,0 meses</b>. Até lá o cliente consome caixa e capital: para o banco, o payback define quanto da carteira nova está ainda em fase de investimento."
+   },
+   {
+    "t": "LTV/CAC e risco",
+    "d": "$LTV/CAC,\\;PD^{*}$",
+    "cap": "O <b>LTV/CAC</b> é 1,74× e o <b>LTV líquido</b> é de +333 por cliente. Como a PD entra direto na margem, a conta vira ao contrário: com <b>PD acima de 30,4 %</b> o LTV fica abaixo do CAC e, acima de 47,1 %, o LTV passa a ser <b>negativo</b>. Crescer em clientes de maior PD pode aumentar a receita e destruir valor: a meta de aquisição precisa vir com um teto de PD."
+   }
+  ],
+  "chart": {
+   "name": "Payback do CAC",
+   "note": "<b>Cálculo exato</b> sobre o cliente-tipo da Cooperativa fictícia (R$ por cliente adquirido, churn de 20 % a.a., desconto de 15 % a.a., acumulação linear dentro de cada ano). A margem acumulada ponderada pela retenção cruza o CAC de 450 em 17,6 meses; o valor presente acumulado, em 22,0 meses. Aos 60 meses o valor presente soma o LTV de 783,3. Passe o mouse para ver os valores."
+  },
+  "intuicao": "É a conta de uma loja que compra clientes: gasta 450 para trazer alguém que devolve 327 por ano, mas que pode sumir ou não pagar. O que sobra, descontado, é o que o cliente vale."
+ },
+ {
+  "id": "ebitda_bridge",
+  "name": "Ponte de EBITDA",
+  "full": "Ponte de EBITDA do tomador e triagem de add-backs para o covenant de alavancagem",
+  "fam": "Rentabilidade e alavancagem",
+  "diaTitle": "Alvo S.A. · ponte de EBITDA, triagem de add-backs e alavancagem do covenant",
+  "summary": "Abre a variação do EBITDA em volume, preço, custo e despesas e expurga add-backs frágeis: o ajustado de 126,2 cai a 112,2 e a alavancagem sobe de 4,44× a 4,99×, acima do teto de 4,75×.",
+  "steps": [
+   {
+    "t": "Ponte de EBITDA",
+    "d": "$\\Delta E=E_1-E_0$",
+    "cap": "O Banco financia a <b>Alvo S.A.</b> e acompanha o covenant de <b>dívida líquida / EBITDA ≤ 4,75×</b> (dívida líquida de R$ 560,0 mi). O EBITDA operacional foi de <b>R$ 100,0 mi</b> para <b>108,2</b>, mas a gestão apresenta <b>126,2</b>, depois de add-backs. A ponte explica de onde veio a variação, peça por peça."
+   },
+   {
+    "t": "Volume e preço",
+    "d": "$\\Delta V=\\Delta Q\\,(p_0-c_0)$",
+    "cap": "O volume subiu de 100 para 105 milhões de unidades. Valorado à <b>margem unitária do ano anterior</b> (6,00 − 3,60 = 2,40), vale <b>+12,0</b>. O preço subiu R$ 0,20 por unidade (+3,3 %) e, aplicado ao volume atual, soma <b>+21,0</b>. Os dois efeitos juntos explicam 33,0 de aumento."
+   },
+   {
+    "t": "Custo e despesas",
+    "d": "$\\Delta C=-Q_1\\,\\Delta c$",
+    "cap": "O custo variável por unidade subiu de 3,60 para 3,76 (+4,4 %) e devolve <b>−16,8</b> do EBITDA, 80 % do ganho de preço. As despesas fixas passaram de 140 para 148 (<b>−8,0</b>). A soma fecha o EBITDA operacional em <b>R$ 108,2 mi</b>, +8,2 % sobre o ano anterior."
+   },
+   {
+    "t": "Add-backs da gestão",
+    "d": "$E^{aj}=E_1+\\sum_k a_k$",
+    "cap": "A gestão apresenta ao banco um <b>EBITDA ajustado de R$ 126,2 mi</b>: o operacional mais três add-backs (reestruturação 6,0, sinergias pro forma 8,0 e provisão de litígio 4,0, total <b>18,0</b>). Com ele a alavancagem é 560,0 / 126,2 = <b>4,44×</b>, abaixo do teto de 4,75×, e o covenant aparece folgado em 6,6 %."
+   },
+   {
+    "t": "Triagem dos add-backs",
+    "d": "$\\delta_k\\in\\{0,1\\}$",
+    "cap": "O analista testa cada ajuste contra critérios: não recorrente, realizado, documentado e que não esconda custo normal. A <b>reestruturação</b> aparece três anos seguidos e as <b>sinergias</b> ainda não aconteceram: ambas são <b>expurgadas</b> (14,0). A <b>provisão de litígio</b> é pontual e tem laudo: fica (4,0). Add-backs somam 14,3 % do EBITDA ajustado."
+   },
+   {
+    "t": "EBITDA do banco",
+    "d": "$E^{b}=E_1+\\sum a_k\\delta_k$",
+    "cap": "O <b>EBITDA do banco</b> é o operacional mais só os add-backs aceitos: 108,2 + 4,0 = <b>R$ 112,2 mi</b>, 14,0 abaixo do ajustado da gestão (−11,1 %). O crescimento sobre o ano anterior cai de +26,2 % (gestão) para <b>+12,2 %</b>: a qualidade do lucro é menor que a que o relatório sugere."
+   },
+   {
+    "t": "Covenant refeito",
+    "d": "$ND/E^{b}\\le L$",
+    "cap": "Com o EBITDA do banco, a alavancagem é 560,0 / 112,2 = <b>4,99×</b>: <b>acima do teto de 4,75×</b>, onde a gestão mostrava 4,44×. Para cumprir seria preciso EBITDA de R$ 117,9 mi: faltam <b>5,7</b>. O ponto não é rescindir o contrato: é discutir waiver, definição de EBITDA no contrato e preço do risco antes que o covenant rompa de fato."
+   }
+  ],
+  "chart": {
+   "name": "Ponte de EBITDA",
+   "note": "<b>Cálculo exato</b> das fórmulas sobre o exemplo da Alvo S.A. (R$ mi, empresa fictícia). Do EBITDA operacional do ano anterior (100,0), soma volume +12,0 e preço +21,0, subtrai custo −16,8 e despesas −8,0, e chega a 108,2. A coluna laranja são os add-backs da gestão (+18,0) que levam ao ajustado de 126,2; o expurgo de 14,0 leva ao EBITDA do banco, 112,2. Passe o mouse nas colunas."
+  },
+  "intuicao": "Como conferir o troco: a ponte mostra de onde veio o lucro e a triagem separa o que é lucro do que é promessa. Um covenant folgado no papel pode estourar na conta do credor."
+ },
+ {
+  "id": "mc_orcamento",
+  "name": "Monte Carlo do orçamento",
+  "full": "Simulação de Monte Carlo do orçamento: distribuição da margem após risco",
+  "fam": "Caixa, projeção e risco do plano",
+  "diaTitle": "3 drivers correlacionados · 10.000 sorteios · distribuição da margem após risco",
+  "summary": "Troca o orçamento de um número por uma distribuição: sorteia volume, spread e PD correlacionados e mostra que a meta de 66,5 é um cara ou coroa (falha em 49 % dos cenários) e que o pior 5 % começa em 51,1.",
+  "steps": [
+   {
+    "t": "Drivers aleatórios",
+    "d": "$V,\\;s,\\;PD$",
+    "cap": "O orçamento de uma Cooperativa traz um número só: <b>R$ 66,5 mi</b> de margem após risco, com volume de R$ 1.000 mi, spread de 8,00 % e PD de 3,00 % (LGD 45 %). O Monte Carlo trata os três como <b>variáveis aleatórias</b>: volume e spread normais, PD lognormal (nunca negativa, com cauda longa à direita)."
+   },
+   {
+    "t": "Correlação",
+    "d": "$R=LL^{\\top}$",
+    "cap": "Os drivers andam juntos. Com <b>ρ(V, PD) = −0,50</b> (na recessão o volume cai e a PD sobe), ρ(V, s) = +0,20 e ρ(s, PD) = +0,30, a matriz <b>R</b> é decomposta por Cholesky em <b>L</b> (triangular inferior, L Lᵀ = R). Ignorar a correlação subestima o risco: o desvio-padrão da margem iria de 9,53 para 8,45, e o P5 de 51,1 para 52,7."
+   },
+   {
+    "t": "Sorteio",
+    "d": "$x=\\mu+\\sigma\\,(Lz)$",
+    "cap": "Cada sorteio gera três normais independentes <b>z</b> com um PRNG de semente fixa (o resultado é reproduzível), multiplica por <b>L</b> para impor a correlação e converte cada uma na escala do driver. São <b>10.000 cenários</b> de (V, s, PD); o gráfico mostra 160 deles em (V, PD): a nuvem inclina para baixo, como pede ρ = −0,50."
+   },
+   {
+    "t": "Margem após risco",
+    "d": "$M=V(s-PD\\cdot LGD)$",
+    "cap": "Para cada cenário a margem após risco é a margem financeira menos a perda esperada: <b>M = V · (s − PD · LGD)</b>. No ponto orçado, 1.000 × (8,00 % − 1,35 %) = 66,50. A média dos 10.000 cenários é 66,70, <b>quase igual ao orçado</b>: o orçamento por ponto acerta o centro e esconde a dispersão."
+   },
+   {
+    "t": "Distribuição",
+    "d": "$\\hat F(M)=\\tfrac1N\\sum\\mathbb 1[M_i\\le m]$",
+    "cap": "Os 10.000 valores de M formam a <b>distribuição</b> da margem, em colunas de R$ 3 mi. Ela é quase simétrica em torno de 66,7, mas larga: o desvio-padrão é <b>R$ 9,53 mi</b>, 14 % da margem orçada, e o pior cenário sorteado fica em 28,4."
+   },
+   {
+    "t": "P(falhar) e P5",
+    "d": "$P(M<M^O),\\;P_5$",
+    "cap": "Duas leituras para o comitê: a <b>probabilidade de não bater o orçado</b>, 49,5 %, e o <b>percentil 5</b>, R$ 51,1 mi, o pior cenário dos 95 %. A diferença para o orçado é a <b>margem em risco (MaR) de R$ 15,4 mi</b>: quanto do orçamento um banco deveria conseguir absorver sem recorrer a capital ou a corte de despesa."
+   },
+   {
+    "t": "Convergência",
+    "d": "$\\varepsilon\\approx\\sqrt{p(1-p)/N}$",
+    "cap": "Quantos sorteios bastam? O erro padrão da probabilidade estimada cai com 1/√N: com 100 cenários a estimativa é 52 %; com 10.000, 49,5 %, com erro de cerca de 0,5 ponto percentual. Quadruplicar a precisão custa 16 vezes mais sorteios, e a semente fixa torna o relatório auditável."
+   }
+  ],
+  "chart": {
+   "name": "Distribuição da margem",
+   "note": "<b>Simulação didática</b>: 10.000 sorteios (PRNG de semente fixa) de volume, spread e PD correlacionados, sobre uma cooperativa fictícia; as contas por cenário são exatas, mas os parâmetros das distribuições são ilustrativos. A linha tracejada é o orçado (66,5); as colunas vermelhas são o pior 5 % (abaixo de 51,1). Passe o mouse nas colunas."
+  },
+  "intuicao": "Em vez de apostar num único futuro, joga-se o ano 10.000 vezes. A meta deixa de ser um ponto e vira uma faixa com chances."
+ },
+ {
+  "id": "ccc",
+  "name": "Ciclo de conversão de caixa",
+  "full": "Ciclo de conversão de caixa (PMR + PME − PMP) e limite de capital de giro",
+  "fam": "Caixa, projeção e risco do plano",
+  "diaTitle": "linha do tempo do caixa · CCC · necessidade de giro · limite do banco",
+  "summary": "O caixa do tomador fica descoberto entre pagar o fornecedor e receber do cliente: CCC = PMR + PME − PMP = 75 dias. Isso vira necessidade de giro de R$ 720 mi e o limite que o banco dimensiona: R$ 504 mi.",
+  "steps": [
+   {
+    "t": "Ciclo operacional",
+    "d": "compra → venda → caixa",
+    "cap": "Uma distribuidora compra mercadoria, a mantém em estoque, vende a prazo e só depois recebe. Enquanto isso paga seus fornecedores. Com <b>receita de R$ 3.600 mi</b> (R$ 10,0 mi por dia) e <b>CMV de R$ 2.880 mi</b> (R$ 8,0 mi por dia), o tempo entre o desembolso e o recebimento é o que o banco financia como capital de giro."
+   },
+   {
+    "t": "PMR · receber",
+    "d": "$PMR=\\frac{CR}{R}\\cdot360$",
+    "cap": "Os clientes pagam em média <b>60 dias</b> depois da venda: R$ 10,0 mi por dia × 60 = <b>R$ 600 mi</b> de contas a receber (duplicatas). É dinheiro vendido, não recebido: o tomador o financia sozinho até o cliente pagar."
+   },
+   {
+    "t": "PME · estoque",
+    "d": "$PME=\\frac{E}{CMV}\\cdot360$",
+    "cap": "A mercadoria fica <b>45 dias</b> no estoque antes de ser vendida: R$ 8,0 mi de CMV por dia × 45 = <b>R$ 360 mi</b> parados. Quanto maior o prazo de estoque, mais caixa preso e mais risco de obsolescência."
+   },
+   {
+    "t": "PMP · pagar",
+    "d": "$PMP=\\frac{F}{CMV}\\cdot360$",
+    "cap": "Os fornecedores financiam parte do ciclo: o tomador os paga em <b>30 dias</b>, o que representa R$ 8,0 × 30 = <b>R$ 240 mi</b> de dívida sem juros explícitos. Esse prazo reduz a necessidade de capital de giro e deve ser negociado com cuidado: alongar demais pode custar desconto ou fornecimento."
+   },
+   {
+    "t": "CCC e necessidade",
+    "d": "$CCC=PMR+PME-PMP$",
+    "cap": "O <b>CCC</b> soma o que o tomador espera para receber e o que o estoque fica parado, menos o que o fornecedor financia: <b>60 + 45 − 30 = 75 dias</b> com o caixa descoberto. Em reais, a <b>necessidade de capital de giro</b> é recebíveis mais estoque menos fornecedores: <b>R$ 600 + 360 − 240 = R$ 720 mi</b>."
+   },
+   {
+    "t": "Limite do banco",
+    "d": "$L=\\theta\\cdot NCG$",
+    "cap": "O banco não financia toda a NCG: o tomador usa 30 % de recursos próprios. O <b>limite</b> sugerido é 70 % de R$ 720 = <b>R$ 504 mi</b>, a 14 % a.a. (custo de R$ 70,56 mi) e perda esperada de R$ 4,03 mi. Se os clientes demorarem <b>+15 dias</b> para pagar, a NCG vai a R$ 870 mi e o limite pedido sobe <b>R$ 105 mi</b>: o tomador pede mais crédito para financiar o mesmo negócio."
+   }
+  ],
+  "chart": {
+   "name": "NCG e limite × PMR",
+   "note": "<b>Cálculo exato</b> de NCG = 10,0 × PMR + 8,0 × (PME − PMP) e limite = 70 % da NCG, com PME = 45 e PMP = 30 (R$ mi, distribuidora fictícia). Cada dia a mais de PMR consome R$ 10,0 mi de caixa, e R$ 7,0 mi de limite bancário. Os pontos marcam PMR de 60 e 75 dias."
+  },
+  "intuicao": "O ciclo é um empréstimo involuntário que o tomador faz aos clientes e ao estoque. Cada dia a mais é um dia de vendas que alguém precisa financiar: ou o dono, ou o banco."
+ },
+ {
+  "id": "tornado",
+  "name": "Sensibilidade e tornado",
+  "full": "Sensibilidade um-a-um da margem após risco e gráfico tornado",
+  "fam": "Caixa, projeção e risco do plano",
+  "diaTitle": "margem após risco do Banco · choque de ±10 % em cada driver · tornado e ruptura",
+  "summary": "Muda um driver por vez em ±10 % e mede o efeito na margem após risco. O gráfico tornado ordena os drivers pela amplitude e mostra onde a gestão deve olhar primeiro: spread, volume, PD e LGD.",
+  "steps": [
+   {
+    "t": "Modelo da margem",
+    "d": "M = B(s − PD·LGD) − C",
+    "cap": "O <b>Banco</b> mede o resultado de uma carteira de <b>R$ 4.000 mi</b> pela margem após risco e custos: spread 12,0 % sobre o saldo, menos a perda esperada (PD 8,0 % × LGD 60 %) e menos o custo operacional de 130. Resultado base: <b>M = R$ 158,0 mi</b>. A sensibilidade responde a uma pergunta: qual driver mexe mais em M?"
+   },
+   {
+    "t": "Choque de ±10 %",
+    "d": "um driver por vez",
+    "cap": "Cada driver sobe e cai <b>10 %</b> em termos relativos, com os outros fixos. O spread move M em ±48,0 (de 110,0 a 206,0), o volume em ±28,8, PD e LGD em ±19,2 e o custo em ±13,0. O efeito vai ao sentido contrário para PD, LGD e custo."
+   },
+   {
+    "t": "Tornado",
+    "d": "ordenado por amplitude",
+    "cap": "O <b>gráfico tornado</b> ordena os drivers pela amplitude do efeito: spread (96,0), volume (57,6), pd (38,4), lgd (38,4), custo operacional (26,0). Com choques iguais, o spread lidera porque a margem financeira (NII 480,0) é a maior linha da conta. PD e LGD empatam, já que entram como produto."
+   },
+   {
+    "t": "Faixas plausíveis",
+    "d": "cada driver na sua faixa",
+    "cap": "Choques iguais enganam: a PD pode subir 50 % numa crise e cair 20 % numa melhora, enquanto o custo operacional varia pouco. Com faixas plausíveis e assimétricas a ordem muda: a <b>PD</b> passa à frente, com amplitude de <b>134,4</b> (M de 62,0 a 196,4), e o spread perde posição. A pergunta certa é “quanto cada driver realisticamente varia?”."
+   },
+   {
+    "t": "Ponto de ruptura",
+    "d": "valor do driver em que M = 0",
+    "cap": "A mesma conta, invertida, dá o <b>ponto de ruptura</b>: a PD que zera a margem é <b>14,6 %</b> (+82 % sobre os 8,0 % atuais). O spread aguenta cair até 8,05 %, o volume até 1.806. A LGD sozinha não chega lá, pois exigiria 109 %. Esses números viram a <b>margem de segurança</b> da carteira."
+   },
+   {
+    "t": "Leitura e limite",
+    "d": "os efeitos não se somam",
+    "cap": "A limitação: o tornado muda um driver por vez e <b>ignora as interações</b>. Se PD +50 %, spread −6 % e volume −12 % ocorrerem juntos, M cai para <b>13,6</b>, e não para os -1,4 que a soma dos efeitos isolados indicaria. Para o comitê: use o tornado para escolher onde olhar e cenários conjuntos para decidir o limite."
+   }
+  ],
+  "chart": {
+   "name": "Tornado com choque de ±10 %",
+   "note": "<b>Cálculo exato</b> de M = B (s − PD × LGD) − C com um driver por vez variando ±10 % (Banco fictício, R$ mi; M base 158,0). Cinza: o valor de M quando o driver piora a margem; cor: quando melhora. O spread lidera (amplitude 96,0); PD e LGD empatam (38,4). Passe o mouse nas linhas."
+  },
+  "intuicao": "Um painel de alavancas: empurre cada uma um pouco, veja qual faz a margem mexer mais e qual ela suporta antes de quebrar."
+ },
+ {
+  "id": "tres_dem",
+  "name": "Três demonstrações integradas",
+  "full": "Modelo integrado DRE, balanço e fluxo de caixa projetado, com DSCR do financiamento",
+  "fam": "Caixa, projeção e risco do plano",
+  "diaTitle": "Alvo S.A. · DRE, balanço e fluxo de caixa de 3 anos · DSCR do financiamento",
+  "summary": "Projeta DRE, balanço e fluxo de caixa de um tomador por três anos, com o caixa como resultado do fluxo, e confere se o balanço fecha. Daí sai o DSCR do ano a ano contra o covenant do contrato.",
+  "steps": [
+   {
+    "t": "Premissas",
+    "d": "drivers e balanço de abertura",
+    "cap": "O <b>Banco</b> analisa um financiamento de <b>R$ 400 mi</b> a <b>Alvo S.A.</b> (tomador fictício). O modelo parte de poucos drivers: receita de 1.000 a 1.200, margem EBITDA de 20 %, capex, capital de giro como % da receita, juros e imposto. Um único conjunto de premissas alimenta as três demonstrações."
+   },
+   {
+    "t": "DRE projetada",
+    "d": "EBITDA → juros → lucro líquido",
+    "cap": "A DRE desce da receita ao <b>lucro líquido</b>. Os juros usam a dívida do <b>início</b> do ano (400, 360, 320) e por isso caem conforme a amortização. No ano 1: EBITDA 200,0, EBIT 150,0, juros 40,0, LAIR 110,0, imposto 33,0, lucro de <b>R$ 77,0 mi</b>."
+   },
+   {
+    "t": "Balanço",
+    "d": "ativo = dívida + PL",
+    "cap": "Cada linha do balanço evolui por uma regra: o imobilizado ganha o capex e perde a depreciação, a dívida cai a amortização, o patrimônio líquido recebe o lucro e paga dividendos, o capital de giro acompanha a receita. O <b>caixa não tem regra própria</b>: ele vem do fluxo de caixa, no passo seguinte."
+   },
+   {
+    "t": "Fluxo de caixa",
+    "d": "CFO + CFI + CFF = Δ caixa",
+    "cap": "O fluxo de caixa indireto parte do lucro, soma a depreciação (não é saída de caixa) e subtrai o aumento do capital de giro e o capex. Depois saem amortização e dividendos. No ano 1: CFO <b>112,0</b>, CFI -60,0, CFF -60,0, variação <b>−8,0</b>. O caixa passa de 50,0 para <b>42,0</b>."
+   },
+   {
+    "t": "Fecha o caixa",
+    "d": "conferência do balanço",
+    "cap": "O teste de integridade: <b>ativo = dívida + patrimônio líquido</b> nos três anos, com o caixa vindo do fluxo e não de um plug. Ano 1: ativo 702,0 = 702,0. Se a diferença não for zero, há erro de modelagem (um sinal trocado, uma linha esquecida) e o DSCR que sai dele não vale."
+   },
+   {
+    "t": "DSCR e covenant",
+    "d": "CFADS ÷ serviço da dívida",
+    "cap": "O <b>DSCR</b> (debt service coverage ratio) mede quantas vezes o caixa disponível paga juros mais amortização: 1,15x, 1,38x e 1,63x. O covenant de 1,20x é <b>violado no ano 1</b>, embora o lucro seja alto: o ano de maior dívida e capex pesa no caixa. A margem de manobra do Banco está na amortização do primeiro ano."
+   }
+  ],
+  "chart": {
+   "name": "DSCR por ano × covenant",
+   "note": "<b>Cálculo exato</b> das fórmulas sobre o exemplo (Alvo S.A., tomador fictício, R$ mi). As barras claras são o caso base (1,15x, 1,38x, 1,63x); as escuras, o mesmo modelo com EBITDA 10 % menor, que derruba os três anos (0,98x, 1,18x, 1,40x). A linha tracejada é o covenant de 1,20x."
+  },
+  "intuicao": "Três fotografias do mesmo negócio que precisam bater entre si. Se o balanço fecha, o DSCR que sai do caixa merece confiança."
+ }
+]

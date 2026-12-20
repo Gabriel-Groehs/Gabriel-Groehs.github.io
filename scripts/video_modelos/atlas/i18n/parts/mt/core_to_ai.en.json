@@ -1,0 +1,52 @@
+{
+  "name": "Core to AI",
+  "full": "Threads, GPU/NPU and Little's Law in an LLM response",
+  "diaTitle": "CPU threads, GPU/NPU batch and the timeline of one response",
+  "summary": "An LLM response crosses CPU threads, a queue, a GPU/NPU and a token stream. Little's Law, L = λ·W, ties server concurrency to latency and throughput.",
+  "summary_pt": "Uma resposta de LLM cruza threads de CPU, fila, GPU/NPU e tokens. A Lei de Little, L = λ·W, liga concorrência, latência e vazão.",
+  "steps": [
+    {
+      "t": "Threads and I/O",
+      "d": "$N=1+w/c$",
+      "cap": "Each request spends c = 10 ms of CPU, then waits w = 40 ms for I/O (network, disk). With <b>5 threads</b> in phase, while one waits another uses the CPU, so the core is never idle.",
+      "pt": "Cada requisição gasta 10 ms de CPU e espera 40 ms de E/S. Com 5 threads em fase, enquanto uma espera outra usa a CPU."
+    },
+    {
+      "t": "Queue and batch",
+      "d": "λ arrives, slots serve",
+      "cap": "Requests arrive at λ = 8 per second and wait in a queue. At each iteration the scheduler fits them into a batch of <b>32 slots</b> on the GPU/NPU, each keeping its state in the KV cache.",
+      "pt": "As requisições chegam a 8 por segundo e esperam numa fila. A cada iteração entram num lote de 32 slots na GPU/NPU, com estado no KV cache."
+    },
+    {
+      "t": "Prefill and TTFT",
+      "d": "time to 1st token",
+      "cap": "Before the 1st token there is queueing, tokenization and prompt prefill: 0.04 + 0.01 + 0.25 s. This total is the <b>TTFT</b> (time to first token), what the user feels as waiting.",
+      "pt": "Antes do 1º token há fila, tokenização e prefill: 0,04 + 0,01 + 0,25 s. Esse total é o TTFT, a espera que o usuário sente."
+    },
+    {
+      "t": "Decode",
+      "d": "tokens per second",
+      "cap": "After prefill the answer streams token by token: 1 every 20 ms. For the user that is <b>50 tokens/s</b>, and total latency adds the TTFT and the remaining 99 tokens.",
+      "pt": "Depois do prefill a resposta sai token a token, 1 a cada 20 ms: 50 tokens/s. A latência soma o TTFT e os 99 tokens restantes."
+    },
+    {
+      "t": "Little's Law",
+      "d": "$L=\\lambda W$",
+      "cap": "By Little's Law the average number of requests in flight is the arrival rate times time in system. With 8 req/s and 2.28 s there are on average <b>18 requests</b> holding slots.",
+      "pt": "Pela Lei de Little, as requisições em voo são a taxa de chegada vezes o tempo no sistema: com 8 req/s e 2,28 s, cerca de 18."
+    },
+    {
+      "t": "Capacity",
+      "d": "$\\lambda_{\\max}=L_{\\max}/W$",
+      "cap": "With 32 slots and W = 2.28 s the server sustains at most 14 req/s, about 1,404 tokens/s. Beyond that the queue grows and TTFT rises, even with CPU and GPU \"busy\".",
+      "pt": "Com 32 slots e W = 2,28 s o servidor sustenta no máximo 14 req/s, cerca de 1.404 tokens/s. Acima disso a fila cresce e o TTFT sobe."
+    }
+  ],
+  "chart": {
+    "name": "Throughput vs concurrency",
+    "note": "Little's Law λ = L/W for three latencies (example values). With W = 2.28 s and 32 slots, λmax = 14 req/s, about 1,404 tokens/s with 100-token answers. Lower latency lifts the ceiling.",
+    "pt": "Lei de Little λ = L/W para três latências de exemplo. Com W = 2,28 s e 32 slots, λmax = 14 req/s. Latência menor eleva o teto."
+  },
+  "intuicao": "A restaurant: waiters (threads) take orders while the kitchen works, and a full room equals arrivals times how long each table stays.",
+  "intuicao_pt": "Um restaurante: garçons (threads) anotam pedidos enquanto a cozinha trabalha; salão cheio = chegada × tempo."
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Stress Testing",
+  "full": "Macro satellite, scenario, CET1 and reverse stress",
+  "diaTitle": "ARDL satellite, multipliers, macro scenario, stressed PD, CET1 and reverse stress",
+  "summary": "An ARDL satellite links unemployment and rates to default; in the adverse case CET1 falls to 8.6%, and reverse stress finds the likeliest shock that crosses 7%.",
+  "summary_pt": "O teste de estresse leva a macro ao capital: no adverso o CET1 cai a 8,6%, e o estresse reverso acha o choque mais plausível que cruza 7%.",
+  "steps": [
+    {
+      "t": "Satellite model",
+      "d": "$\\text{logit}(DR_t)=\\alpha+\\phi\\,y_{t-1}+\\beta^\\top x_t$",
+      "cap": "Over 40 simulated quarters, OLS links the default-rate logit to unemployment and the policy rate, with φ̂ = <b>0.66</b> and R² = 0.93. The impact of +1 pp is 0.132.",
+      "pt": "Em 40 trimestres simulados, o MQO liga o logit da taxa de default ao desemprego e à Selic, com φ̂ = 0,66 e R² = 0,93."
+    },
+    {
+      "t": "Multipliers",
+      "d": "$m_h=\\beta\\,\\phi^{\\,h}$",
+      "cap": "+1 pp of unemployment moves the logit by 0.132, decays with a half-life of <b>1.7 quarters</b> and multiplies the PD by 1.48 in the long run. This is the multiplier βφʰ, summing to β/(1 − φ).",
+      "pt": "+1 pp de desemprego move o logit em 0,132, decai com meia-vida de 1,7 trimestres e multiplica a PD por 1,48 no longo prazo."
+    },
+    {
+      "t": "Macro scenario",
+      "d": "$x^{(s)}_t$",
+      "cap": "The adverse case adds <b>+2.0 pp</b> to unemployment and +1.5 pp to the policy rate over 4 quarters, then recedes 15% per quarter. The baseline stays at current levels (7.8% and 10.6%).",
+      "pt": "O adverso soma +2,0 pp ao desemprego e +1,5 pp à Selic em 4 trimestres e recua 15% ao trimestre. A base fica no nível atual."
+    },
+    {
+      "t": "Stressed PD",
+      "d": "$\\widehat{DR}^{(s)}_t=\\Lambda(\\hat y^{(s)}_t)$",
+      "cap": "The annualized default rate goes from 3.1% in the baseline to a peak of <b>6.6%</b> in quarter 6, with provisions of up to R$ 1.82 bn per quarter.",
+      "pt": "A taxa de default anualizada vai de 3,1% na base a um pico de 6,6% no 6º trimestre, com provisão de até R$ 1,82 bi por trimestre."
+    },
+    {
+      "t": "CET1 capital",
+      "d": "$\\kappa_t=\\text{CET1}_t/\\text{RWA}_t$",
+      "cap": "In the adverse case CET1 falls from 12.0% to a minimum of <b>8.6%</b> (baseline 13.2%), still R$ 2.4 bn above the 7% requirement. Profit less provisions and tax feeds capital.",
+      "pt": "No adverso o CET1 cai de 12,0% a um mínimo de 8,6% (base: 13,2%), ainda R$ 2,4 bi acima do requisito de 7%."
+    },
+    {
+      "t": "Reverse stress",
+      "d": "$x^\\star=\\mu+\\tfrac{k-a-b^\\top\\mu}{b^\\top\\Sigma b}\\Sigma b$",
+      "cap": "The likeliest shock that takes CET1 to 7% is <b>Δu = 2.77 pp and Δrate = 1.32 pp</b>, 1.93σ from the baseline. The adverse case sits at 1.67σ; linearizing would say 3.56σ.",
+      "pt": "O choque mais plausível que leva o CET1 a 7% é Δu = 2,77 pp e ΔSelic = 1,32 pp, a 1,93σ do cenário base."
+    }
+  ],
+  "chart": {
+    "name": "CET1 by scenario",
+    "note": "Fictional bank (R$ 200 bn book, RWA R$ 150 bn), simulated history, OLS satellite. The adverse case ends at 8.6%; the reverse-stress shock takes CET1 to the 7.0% requirement.",
+    "pt": "Banco fictício sobre histórico simulado. O choque do estresse reverso leva o índice ao requisito de 7%."
+  },
+  "intuicao": "The satellite turns macro into default, the scenario pushes it, capital shows the cushion. Reverse stress asks which shock exhausts it.",
+  "intuicao_pt": "O satélite traduz macro em default e o capital mostra a folga. O reverso pergunta qual choque a esgota."
+}

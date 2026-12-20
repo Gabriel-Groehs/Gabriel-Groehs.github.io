@@ -1,0 +1,52 @@
+{
+ "name": "Cleaning and deduplication",
+ "full": "Normalization, exact hash, MinHash + LSH, quality filters and perplexity",
+ "diaTitle": "clean → hash → MinHash + LSH → filters → curated corpus",
+ "summary": "Duplicate or noisy data make RAG repeat itself and fine-tuning memorize. Cleaning, exact hashing, MinHash with LSH and quality filters trim the corpus first.",
+ "summary_pt": "Dados duplicados ou ruidosos fazem o RAG repetir e o fine-tuning memorizar; limpeza, hash, MinHash + LSH e filtros enxugam o corpus.",
+ "steps": [
+  {
+   "t": "Normalization",
+   "d": "no HTML, URL, emoji",
+   "cap": "<b>Cleaning</b> standardizes the text: it strips HTML, URLs, emojis and non-printable characters and normalizes spaces. Here 33 characters become 9, and embeddings follow the content more closely.",
+   "pt": "A limpeza remove HTML, URLs, emojis e caracteres não imprimíveis e normaliza espaços. Aqui 33 caracteres viram 9, e os embeddings ficam mais fiéis."
+  },
+  {
+   "t": "Exact dedup",
+   "d": "hash of the clean text",
+   "cap": "<b>Exact deduplication</b> hashes the clean text and drops repeats: it is cheap and removes most duplicates. Of the 5 example documents, 2 repeat a hash and go.",
+   "pt": "A dedup exata calcula o hash do texto limpo e descarta o que repete: barata, remove a maior parte. Dos 5 documentos, 2 repetem um hash e saem."
+  },
+  {
+   "t": "MinHash",
+   "d": "$\\Pr=J(A,B)$",
+   "cap": "For near-duplicates, <b>MinHash</b> summarizes each document as 16 hash minima. The share of equal positions estimates Jaccard: A and A′ agree on 14 of 16, A and B on only 5.",
+   "pt": "Para quase-duplicatas, o MinHash resume cada documento em 16 mínimos de hash. A fração de posições iguais estima a Jaccard: A e A′ 14 de 16, A e B 5."
+  },
+  {
+   "t": "LSH and S-curve",
+   "d": "$1-(1-s^r)^b$",
+   "cap": "<b>LSH</b> splits the signature into b = 4 bands of r = 4 rows, and any band match makes a candidate. The S-curve gives 0.91 for A′ (J = 0.82) and 0.13 for B (J = 0.43).",
+   "pt": "O LSH divide a assinatura em b = 4 bandas de r = 4 linhas; coincidir numa banda vira candidato. A curva S dá 0,91 para A′ e 0,13 para B."
+  },
+  {
+   "t": "Filters and PPL",
+   "d": "length, language, PPL",
+   "cap": "Quality filters complete the picture: length, symbol ratio, language and <b>perplexity</b> under a reference model. A sentence averaging 1.16 of −log p has PPL 3.19.",
+   "pt": "Filtros de comprimento, símbolos, idioma e perplexidade sob um modelo de referência. Média 1,16 de −log p dá PPL de 3,19."
+  },
+  {
+   "t": "Corpus funnel",
+   "d": "10k → 6.5k",
+   "cap": "Chained, hash, LSH, <b>decontamination</b> and filters trim 10,000 documents to 6,500 (illustrative values). Over-aggressive cleaning erases signal, so measure each filter.",
+   "pt": "Hash, LSH, descontaminação e filtros enxugam 10 000 documentos em 6 500 (valores ilustrativos). Limpeza demais apaga sinal: meça cada filtro."
+  }
+ ],
+ "chart": {
+  "name": "LSH S-curve",
+  "note": "P(s) = 1 − (1 − sʳ)ᵇ for b = 4, r = 4 (the diagram) and b = 16, r = 8. Both threshold near 0.71; the 128-hash curve is much steeper and separates duplicates almost cleanly.",
+  "pt": "P(s) = 1 − (1 − sʳ)ᵇ para b = 4, r = 4 e b = 16, r = 8. Ambas têm limiar ≈ 0,71; a de 128 hashes é bem mais íngreme."
+ },
+ "intuicao": "Library triage: pulling identical copies is easy; spotting near-identical editions needs a fingerprint that tolerates small differences.",
+ "intuicao_pt": "Triagem de biblioteca: cópias idênticas saem fácil; edições quase iguais pedem uma impressão digital tolerante."
+}

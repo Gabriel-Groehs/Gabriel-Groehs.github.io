@@ -1,0 +1,52 @@
+{
+ "name": "Reranking",
+ "full": "Cross-encoder reranking: reorder candidates before the prompt",
+ "diaTitle": "bi-encoder, pair (q, d), score σ, reorder, top-k cut and nDCG",
+ "summary": "The bi-encoder retrieves fast but shallow. The cross-encoder reads query and document together, reorders the candidates, and only the best k enter the prompt: sharper, cheaper context.",
+ "summary_pt": "O bi-encoder recupera rápido, mas raso; o cross-encoder lê q e d juntos, reordena, e só os k melhores entram no prompt.",
+ "steps": [
+  {
+   "t": "Bi-encoder: recall",
+   "d": "$\\cos(\\mathbf q,\\mathbf d)$",
+   "cap": "The bi-encoder compares the query vector with <b>precomputed</b> document vectors: fast but shallow. It returns N = 8 candidates; the relevant d12 shows up only 3rd, with cosine 0.79.",
+   "pt": "O bi-encoder compara q com vetores pré-calculados: rápido, mas raso. Devolve N = 8; o relevante d12 aparece em 3º (cos 0,79)."
+  },
+  {
+   "t": "Cross-encoder",
+   "d": "$[\\text{CLS}]\\,q\\,[\\text{SEP}]\\,d$",
+   "cap": "The cross-encoder concatenates query and document into one sequence. <b>Cross-attention</b> lets every token of q look at those of d (and back), which a precomputed vector cannot do.",
+   "pt": "O cross-encoder concatena q e d numa sequência. A atenção cruzada deixa cada token de q olhar os de d, e vice-versa."
+  },
+  {
+   "t": "Score σ",
+   "d": "$\\sigma(\\mathbf w^\\top\\mathbf h_{\\text{CLS}})$",
+   "cap": "A linear layer over h_CLS yields the logit z, and the sigmoid turns it into relevance. For (q, d12): z = 2.75 and <b>σ = 0.94</b>. That is 8 forwards, one per pair, about 4 ms each.",
+   "pt": "Uma camada linear sobre h_CLS dá o logit z; a sigmoide, a relevância. Para (q, d12): z = 2,75, σ = 0,94. São 8 forwards de ~4 ms."
+  },
+  {
+   "t": "Reorder",
+   "d": "$\\operatorname{argsort}_d\\,s$",
+   "cap": "We sort candidates by σ, highest first. d12 (0.94), d9 (0.88) and d15 (0.81) climb to the top; d7, <b>1st by cosine</b>, drops to 4th.",
+   "pt": "Ordenamos por σ: d12 (0,94), d9 (0,88) e d15 (0,81) sobem; d7, 1º pelo cosseno, cai para 4º."
+  },
+  {
+   "t": "Top-k cut",
+   "d": "$T=k\\cdot\\bar t$",
+   "cap": "Only the best k = 3 enter the prompt. With 220-token chunks, context falls from 1,760 to 660 tokens (<b>62.5% less</b>), for 32 ms of reranking.",
+   "pt": "Só os k = 3 melhores entram no prompt. Com chunks de 220 tokens, o contexto cai de 1.760 para 660 (62,5% a menos), por 32 ms."
+  },
+  {
+   "t": "nDCG",
+   "d": "$\\mathrm{DCG}/\\mathrm{IDCG}$",
+   "cap": "nDCG rewards relevant items in the first positions. With graded relevance, <b>nDCG@5</b> rises from 0.505 (bi-encoder order) to 0.965 (cross-encoder order).",
+   "pt": "O nDCG recompensa relevantes no topo. O nDCG@5 sobe de 0,505 (bi-encoder) para 0,965 (cross-encoder)."
+  }
+ ],
+ "chart": {
+  "name": "Weight of each position in DCG",
+  "note": "Weight 1/log₂(i+1) of each position. The 1st is worth 1.00, the 3rd 0.50 and the 10th 0.29: the top holds the value, so paying for a reranker there makes sense.",
+  "pt": "Peso 1/log₂(i+1): a 1ª vale 1,00, a 3ª 0,50 e a 10ª 0,29; o topo concentra o valor."
+ },
+ "intuicao": "The bi-encoder is the résumé screen; the cross-encoder is the interview: slower and sharper, only for those who passed the screen.",
+ "intuicao_pt": "O bi-encoder é a triagem por currículo; o cross-encoder, a entrevista: mais lenta e certeira."
+}

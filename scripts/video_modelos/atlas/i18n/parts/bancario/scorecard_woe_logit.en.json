@@ -1,0 +1,34 @@
+{
+  "name": "WOE + Logit Scorecard",
+  "full": "Bins, WoE, IV, logistic regression and points with PDO 20",
+  "diaTitle": "bins and WoE, information value, transformation, logistic on WoE, points scale and reason codes",
+  "summary": "Bins become WoE, the logit adds the evidence and a PDO of 20 turns it into points: the client scores 560, a 7.5% PD, below the 580 cutoff. Reason codes say why.",
+  "summary_pt": "Faixas viram WoE, a logística soma e o PDO de 20 vira pontos: o cliente faz 560, PD de 7,5%, abaixo do corte de 580.",
+  "steps": [
+    {"t": "Bins and WoE", "d": "$WoE_i=\\ln(\\%goods_i/\\%bads_i)$",
+     "cap": "Utilization is cut into 5 bins and each gets its <b>WoE</b> (weight of evidence), the log of the goods-to-bads share ratio: 0.963 in the lowest bin, −0.803 in the highest.",
+     "pt": "A utilização é cortada em 5 faixas e cada uma recebe o WoE, o log da razão entre a fração de bons e de maus: 0,963 na mais baixa, −0,803 na mais alta."},
+    {"t": "Information value", "d": "$IV=\\sum(\\%goods-\\%bads)\\,WoE$",
+     "cap": "The <b>IV</b> sums up each variable's power: 0.340 for utilization, 0.476 for arrears, 0.308 for income, 0.119 for tenure. 0.1–0.3 is medium, 0.3–0.5 strong; above, suspect leakage.",
+     "pt": "O IV resume o poder da variável: 0,340 na utilização, 0,476 nos atrasos, 0,308 na renda e 0,119 no tempo de conta. Acima de 0,5, desconfie de vazamento."},
+    {"t": "Transformation", "d": "$x\\mapsto WoE(x)$",
+     "cap": "The raw value is swapped for its bin's WoE: 72% utilization lands in 60–80% (−0.245), 1 arrear gives −0.245, income of R$ 4.5k gives +0.415 and 4 years of tenure +0.197.",
+     "pt": "O valor bruto é trocado pelo WoE da faixa: utilização de 72% vale −0,245, 1 atraso −0,245, renda de R$ 4,5 mil +0,415 e 4 anos de conta +0,197."},
+    {"t": "Logit on WoE", "d": "$\\ln\\tfrac{goods}{bads}=\\beta_0+\\sum\\beta_j WoE_j$",
+     "cap": "Logistic regression combines the WoE with one coefficient per variable (near 1, illustrative) and the intercept ln(9,200/800) = 2.442. The client's log-odds of being good: <b>2.512</b>, a 7.5% PD.",
+     "pt": "A logística combina os WoE com um coeficiente por variável (perto de 1, ilustrativos) e o intercepto 2,442. O log das chances de bom é 2,512: PD de 7,5%."},
+    {"t": "Points and PDO", "d": "$S=O+F\\ln(\\text{odds})$",
+     "cap": "The scale fixes 600 points at 50:1 odds and a PDO of 20: every 20 points double the odds. Factor = 28.85, Offset = 487.12; utilization bins are worth <b>117.4 to 165.8</b> points.",
+     "pt": "A escala fixa 600 pontos para odds de 50:1 e PDO de 20: a cada 20 pontos as chances dobram. Fator 28,85, Offset 487,12; faixas de 117,4 a 165,8."},
+    {"t": "Score and reasons", "d": "$PD=1/(1+e^{(S-O)/F})$",
+     "cap": "The client totals 560 points, below the 580 cutoff (3.85% PD), with a 7.5% PD. <b>Reason codes</b> show where points were lost: utilization (−33.1) and arrears (−26.4).",
+     "pt": "O cliente soma 560 pontos, abaixo do corte de 580 (PD de 3,85%), com PD de 7,5%. Os códigos de razão mostram a perda: utilização (−33,1) e atrasos (−26,4)."}
+  ],
+  "chart": {
+    "name": "IV by variable",
+    "note": "Information value of the four variables, computed from the goods and bads counts (10,000 contracts, 800 bads). Lines mark 0.3 (strong); above 0.5 is suspect leakage.",
+    "pt": "Valor de informação das quatro variáveis, calculado das contagens de bons e maus (10.000 contratos, 800 maus). A linha marca 0,3 (forte)."
+  },
+  "intuicao": "Each bin is worth some points; adding points is adding log-odds. Who lost points, and where, comes straight from the table.",
+  "intuicao_pt": "Cada faixa vale uma quantidade de pontos; somar pontos é somar log-odds. Quem perdeu pontos, e onde, sai da tabela."
+}

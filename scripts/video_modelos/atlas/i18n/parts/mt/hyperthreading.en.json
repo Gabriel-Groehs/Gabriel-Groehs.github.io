@@ -1,0 +1,52 @@
+{
+  "name": "Hyper-Threading",
+  "full": "Inside an SMT core: what is replicated, split and shared",
+  "diaTitle": "one physical core, two logical processors: replicated, partitioned, shared",
+  "summary": "A Hyper-Threading core shows up as two logical processors. It replicates only each thread's state, splits the queues and shares the execution units and caches.",
+  "summary_pt": "Um núcleo com Hyper-Threading aparece como dois processadores lógicos: replica o estado, divide as filas e compartilha unidades e caches.",
+  "steps": [
+    {
+      "t": "Two logicals",
+      "d": "1 physical = 2 logical",
+      "cap": "With Hyper-Threading the operating system sees <b>two logical processors</b> (LP) per physical core. Each LP holds one context, but both share the same pipeline.",
+      "pt": "O sistema operacional enxerga dois processadores lógicos por núcleo físico. Cada um guarda um contexto, mas dividem o pipeline."
+    },
+    {
+      "t": "Replicated",
+      "d": "each thread's state",
+      "cap": "Each LP has its own copy of the architectural registers, the program counter (PC), the register alias table (RAT) and the return stack. It is the minimum to be an independent thread.",
+      "pt": "Cada LP tem sua cópia de registradores, PC, RAT e pilha de retorno: o mínimo para ser uma thread independente."
+    },
+    {
+      "t": "Partitioned",
+      "d": "queues split in half",
+      "cap": "Structures that hold in-flight instructions, like the ROB and the load/store queues, are <b>split</b>: each LP gets half. This way a stalled thread cannot block the other.",
+      "pt": "ROB e filas de load/store são divididos: cada LP fica com metade, e uma thread parada não trava a outra."
+    },
+    {
+      "t": "Shared",
+      "d": "units and caches",
+      "cap": "Execution units, caches, the data TLB and the branch predictor are <b>shared</b>: first come, first served. That is where the gain comes from, and also the contention between threads.",
+      "pt": "Unidades de execução, caches, TLB e preditor são compartilhados: de onde vem o ganho e a disputa entre threads."
+    },
+    {
+      "t": "Alternating fetch",
+      "d": "round-robin with stalls",
+      "cap": "Each cycle the core fetches from one LP, alternating. If one waits on a miss, the other takes the cycle: in this example LP0 fetches in 5 of 8 cycles and LP1 in 3.",
+      "pt": "A cada ciclo o núcleo busca de um LP, alternando. Se um espera um miss, o outro fica com o ciclo: LP0 busca em 5 de 8 e LP1 em 3."
+    },
+    {
+      "t": "Gain vs load",
+      "d": "$U_2=1-(1-u)^2$",
+      "cap": "The gain depends on how much of the core one thread already uses: at <b>u = 0.5</b>, two threads would reach 0.75 and an ideal 1.5x. Cache and queue contention cut it, and near u = 1 it vanishes.",
+      "pt": "O ganho depende do uso do núcleo: com u = 0,5, duas threads chegam a 0,75 e ao ganho ideal de 1,5x; a disputa o reduz."
+    }
+  ],
+  "chart": {
+    "name": "Gain vs core use",
+    "note": "Didactic simulation, not a measurement: gain = κ·U2/u with U2 = 1 − (1 − u)². With κ = 1 (ideal) and κ = 0.85 (cache and queue contention). The fuller the core, the smaller the gain.",
+    "pt": "Simulação didática: ganho = κ·U2/u, com κ = 1 (ideal) e 0,85 (disputa). Quanto mais cheio o núcleo, menor o ganho."
+  },
+  "intuicao": "Two cooks with their own recipe notebooks (replicated state) sharing the same stove and counter (units and caches).",
+  "intuicao_pt": "Dois cozinheiros com cadernos próprios (estado replicado) dividindo o mesmo fogão e a mesma bancada."
+}

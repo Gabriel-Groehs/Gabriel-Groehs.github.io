@@ -1,0 +1,52 @@
+{
+  "name": "Amdahl and Gustafson",
+  "full": "The limit of parallelism: fixed workload vs fixed time",
+  "diaTitle": "fixed workload (Amdahl) vs fixed time (Gustafson) with p = 0.90",
+  "summary": "With 90% of the work parallel, 64 cores speed up a fixed workload only 8.8 times (Amdahl). If the workload grows with the machine, the same case yields 57.7 (Gustafson).",
+  "summary_pt": "Com 90% do trabalho paralelo, 64 núcleos aceleram só 8,8x uma carga fixa (Amdahl); se a carga cresce, o mesmo caso rende 57,7x (Gustafson).",
+  "steps": [
+    {
+      "t": "Serial vs parallel",
+      "d": "$1-p$ and $p$",
+      "cap": "Every task has a <b>serial</b> fraction (1 − p) that cannot be split and a <b>parallel</b> fraction p shared among N processors. In the example p = 0.90: 10% serial and 90% parallel.",
+      "pt": "Toda tarefa tem uma fração serial (1 − p) que não se divide e uma paralela p repartida entre N processadores. No exemplo, p = 0,90."
+    },
+    {
+      "t": "Amdahl",
+      "d": "fixed load, S(N)",
+      "cap": "With a fixed workload only the parallel part shrinks: time goes to 0.1 + 0.9/N. With 8 processors the gain is just <b>4.71x</b>, far from the 8x the core count suggests.",
+      "pt": "Com a carga fixa só a parte paralela encolhe: com 8 processadores o ganho é só 4,71x, longe dos 8x que o número de núcleos sugere."
+    },
+    {
+      "t": "The ceiling",
+      "d": "$S_{\\max}=1/(1-p)$",
+      "cap": "Even with infinite processors the serial part remains: the gain never exceeds 1/(1 − p). With p = 0.90 the ceiling is <b>10x</b>; with p = 0.99 it is 100x.",
+      "pt": "Mesmo com infinitos processadores a parte serial permanece: o ganho nunca passa de 1/(1 − p), 10x com p = 0,90 e 100x com 0,99."
+    },
+    {
+      "t": "Gustafson",
+      "d": "fixed time",
+      "cap": "Gustafson observes that with more processors the problem tends to <b>grow</b> until it fills the same time. Only the parallel part grows, and the scaled gain is almost linear.",
+      "pt": "Com mais processadores o problema costuma crescer até ocupar o mesmo tempo. Só a parte paralela cresce e o ganho fica quase linear."
+    },
+    {
+      "t": "N = 64",
+      "d": "the two views",
+      "cap": "With 64 processors and p = 0.90, Amdahl gives 8.77x and Gustafson 57.7x. The gap is not an error: one question fixes the work, the other fixes the time.",
+      "pt": "Com 64 processadores e p = 0,90, Amdahl dá 8,77x e Gustafson 57,7x: uma pergunta fixa o trabalho, a outra fixa o tempo."
+    },
+    {
+      "t": "Efficiency",
+      "d": "$E=S/N$",
+      "cap": "Efficiency E = S/N shows how much of each processor pays off. In Amdahl with N = 64 it falls to 13.7%: beyond some N, more cores cost far more than they deliver.",
+      "pt": "A eficiência E = S/N mostra quanto cada processador rende. Em Amdahl com N = 64 cai a 13,7%: mais núcleos custam mais do que entregam."
+    }
+  ],
+  "chart": {
+    "name": "Speedup vs processors",
+    "note": "Exact calculation of both formulas, N from 1 to 64. Amdahl saturates at 1/(1 − p): 2x, 10x, 20x and 100x (the last still at 39.3x with N = 64). Gustafson, with p = 0.90, reaches 57.7x.",
+    "pt": "Cálculo exato das duas fórmulas, N de 1 a 64. Amdahl satura em 1/(1 − p); Gustafson, com p = 0,90, chega a 57,7x."
+  },
+  "intuicao": "A checkout line: opening more registers speeds up service, but whoever must pass through the one single desk keeps waiting.",
+  "intuicao_pt": "Uma fila de caixas: abrir mais caixas acelera, mas quem precisa passar pelo mesmo guichê único continua esperando."
+}

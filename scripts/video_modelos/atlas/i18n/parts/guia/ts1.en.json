@@ -1,0 +1,58 @@
+{
+  "name": "Time Series I",
+  "full": "Unit root: augmented Dickey–Fuller and KPSS",
+  "diaTitle": "AR(1), ADF regression, Dickey–Fuller distribution and the joint decision with KPSS",
+  "summary": "Does a shock to the spread fade or stay forever? The answer lies in a unit root, and the test does not use the normal ruler: under the null, t follows the Dickey–Fuller law, shifted left.",
+  "summary_pt": "Um choque no spread passa ou fica? A resposta está numa raiz unitária, e o teste não usa a régua normal: sob a nula, t segue a distribuição de Dickey–Fuller.",
+  "steps": [
+    {
+      "t": "AR(1) process",
+      "d": "$y_t=\\phi\\,y_{t-1}+\\varepsilon_t$",
+      "cap": "A spread or a default rate follows an AR(1): today is φ times yesterday plus a shock. With <b>φ = 0.9</b> the shock fades and the series returns to its mean; with φ = 1 it stays and the series is a random walk.",
+      "pt": "Um spread ou taxa de default segue um AR(1): hoje é φ vezes ontem mais um choque. Com φ = 0,9 o choque se dissipa; com φ = 1 ele fica e a série vira passeio aleatório."
+    },
+    {
+      "t": "Characteristic root",
+      "d": "$z^*=1/\\phi$",
+      "cap": "Stationarity is read from the root of 1 − φz: <b>outside the unit circle</b> the process is stationary; on it (φ = 1) there is a unit root. Testing stationarity is testing where the root sits.",
+      "pt": "A estacionariedade se lê na raiz de 1 − φz: fora do círculo unitário, o processo é estacionário; sobre ele (φ = 1), há raiz unitária."
+    },
+    {
+      "t": "ADF regression",
+      "d": "$\\Delta y_t$ on $y_{t-1}$ and lags",
+      "cap": "Subtracting y(t−1) from both sides turns the question into one coefficient: Δy is regressed on a constant, y(t−1) and lagged Δy. The coefficient <b>γ = φ − 1</b> is zero under a unit root.",
+      "pt": "Subtraindo y(t−1) dos dois lados, a pergunta vira um coeficiente: Δy contra constante, y(t−1) e defasagens de Δy. O coeficiente γ = φ − 1 é zero sob raiz unitária."
+    },
+    {
+      "t": "t statistic",
+      "d": "$t=\\hat\\gamma/\\mathrm{ep}(\\hat\\gamma)$",
+      "cap": "OLS gives γ̂ and its standard error, and the statistic is the usual ratio. For a daily spread with 250 observations, γ̂ = −0.031 and se = 0.0125 give <b>t = −2.48</b>: looks strong, but the ruler is not normal.",
+      "pt": "Por MQO estima-se γ̂ e seu erro-padrão. Num spread diário com 250 observações, γ̂ = −0,031 e ep = 0,0125 dão t = −2,48: parece forte, mas a régua não é a normal."
+    },
+    {
+      "t": "DF distribution",
+      "d": "Brownian functional",
+      "cap": "Under a unit root OLS converges at rate T, not √T, and t tends to a <b>functional of Brownian motion</b>, shifted left. This is the Dickey–Fuller distribution, tabulated by simulation.",
+      "pt": "Sob raiz unitária o MQO converge à taxa T, não √T, e t tende a um funcional do movimento browniano, deslocado à esquerda: a distribuição de Dickey–Fuller."
+    },
+    {
+      "t": "Critical value",
+      "d": "$-2{,}86$, not $-1{,}645$",
+      "cap": "With a constant, the 5% critical value is <b>−2.86</b>. Since −2.48 > −2.86, the unit root is not rejected; the normal ruler (−1.645) would reject a true null 45% of the time.",
+      "pt": "Com constante, o crítico de 5% é −2,86. Como −2,48 > −2,86, não se rejeita a raiz unitária; a régua normal (−1,645) rejeitaria uma nula verdadeira em 45% das vezes."
+    },
+    {
+      "t": "ADF + KPSS",
+      "d": "opposite nulls",
+      "cap": "KPSS flips the null: stationarity. A KPSS of 0.74 above the 0.463 critical value rejects stationarity and, with ADF, the robust conclusion is <b>I(1)</b>: the spread shock is permanent.",
+      "pt": "O KPSS inverte a nula: estacionariedade. KPSS = 0,74 acima do crítico de 0,463 rejeita a estacionariedade e, com o ADF, a conclusão robusta é I(1)."
+    }
+  ],
+  "chart": {
+    "name": "t under a unit root",
+    "note": "Browser Monte Carlo: 4,000 random walks with T = 100 and the ADF t statistic with a constant (fixed seed). Simulated 5% quantile versus the asymptotic −2.86; with −1.645 the true null is rejected 45% of the time.",
+    "pt": "Monte Carlo no navegador: 4.000 passeios aleatórios com T = 100 e a estatística t do ADF com constante (semente fixa). Com −1,645 a nula verdadeira é rejeitada em 45% das vezes."
+  },
+  "intuicao": "Without an anchor the series wanders and the normal ruler lies: only the Dickey–Fuller law, shifted left, measures the evidence against a unit root.",
+  "intuicao_pt": "Sem âncora a série vagueia e a régua normal mente: só a distribuição de Dickey–Fuller mede a evidência contra a raiz unitária."
+}

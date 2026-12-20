@@ -1,0 +1,52 @@
+{
+  "name": "KV cache",
+  "full": "Attention memory: K and V per layer, GQA and the HBM budget",
+  "diaTitle": "per-layer K and V cache, new-token attention and GQA",
+  "summary": "In generation, the keys and values of earlier tokens never change. Caching them per layer avoids recomputing the prefix, but creates the biggest memory bill of inference.",
+  "summary_pt": "Na geração, chaves e valores dos tokens anteriores não mudam. Guardá-los poupa recomputar o prefixo, mas cria a maior conta de memória da inferência.",
+  "steps": [
+    {
+      "t": "Prefill",
+      "d": "$K=XW_K,\\;V=XW_V$",
+      "cap": "The whole prompt goes through the model at once (<b>prefill</b>). In each layer, the W<sub>K</sub> and W<sub>V</sub> projections produce keys and values for every token, stored in the cache instead of discarded.",
+      "pt": "O prompt inteiro passa de uma vez pelo modelo (prefill). Em cada camada, W<sub>K</sub> e W<sub>V</sub> geram chaves e valores, gravados no cache."
+    },
+    {
+      "t": "Decode: only the new one",
+      "d": "append $k_t$ and $v_t$",
+      "cap": "In decoding, only the newly generated token goes through the projections: it yields q<sub>t</sub>, k<sub>t</sub> and v<sub>t</sub>, and <b>one new row</b> joins the cache. Without a cache the whole prefix would be reprojected, O(n²).",
+      "pt": "Na decodificação, só o token novo passa pelas projeções e uma linha nova entra no cache. Sem cache, o prefixo seria reprojetado a cada token, O(n²)."
+    },
+    {
+      "t": "Attention on cache",
+      "d": "$q_tK_t^\\top$, 1 × t",
+      "cap": "The new token's query q<sub>t</sub> is compared with <b>all stored keys</b>, and the softmax of the scores weights V. Each step computes a 1 × t row of attention, never the t × t matrix.",
+      "pt": "A consulta q<sub>t</sub> é comparada com todas as chaves guardadas e a softmax pondera V. Cada passo calcula uma linha 1 × t, nunca a matriz t × t."
+    },
+    {
+      "t": "One per layer",
+      "d": "$\\times32$ layers",
+      "cap": "Each of the 32 layers keeps its own K and V. In the 8B model with GQA, one token takes 2 × 8 × 128 × 2 bytes = 4 KiB per layer, or <b>128 KiB</b> for the whole model.",
+      "pt": "Cada uma das 32 camadas guarda seu K e V. No 8B com GQA, um token ocupa 4 KiB por camada, ou 128 KiB no modelo inteiro."
+    },
+    {
+      "t": "GQA",
+      "d": "32 queries, 8 K/V",
+      "cap": "In grouped-query attention (<b>GQA</b>), each group of 4 query heads shares one K/V head. The cache shrinks 4×, from 32 to 8 heads, with little quality loss; MQA uses a single head.",
+      "pt": "Na atenção de consultas agrupadas (GQA), cada grupo de 4 cabeças de consulta divide uma cabeça K/V. O cache encolhe 4×, com pouca perda de qualidade."
+    },
+    {
+      "t": "HBM budget",
+      "d": "cache × weights",
+      "cap": "Memory grows linearly with context and batch: 8 sequences of 8k tokens take <b>8.6 GB</b> with GQA and 34.4 GB without it, more than the 16 GB of weights. This budget caps how many sequences fit.",
+      "pt": "A memória cresce linear no contexto e no lote: 8 sequências de 8k tokens ocupam 8,6 GB com GQA e 34,4 GB sem ela. Esse orçamento limita quantas sequências cabem."
+    }
+  ],
+  "chart": {
+    "name": "KV cache × context",
+    "note": "Cache memory from the M<sub>KV</sub> formula for an 8B model (32 layers, d<sub>h</sub> = 128, FP16) with batch 8. Beyond ~15k tokens the GQA cache already exceeds the 16 GB of weights; without GQA it does before 4k.",
+    "pt": "Memória do cache pela fórmula M<sub>KV</sub> num 8B com lote 8. Acima de ~15k tokens o cache GQA passa dos 16 GB de pesos; sem GQA, antes de 4k."
+  },
+  "intuicao": "It is like noting down finished calculations: the new token does only its own math and consults the notes. The price is the notebook, which grows with every token and user.",
+  "intuicao_pt": "É como anotar as contas já feitas: o token novo faz só a sua e consulta as anotações. O preço é o caderno, que cresce a cada token e usuário."
+}

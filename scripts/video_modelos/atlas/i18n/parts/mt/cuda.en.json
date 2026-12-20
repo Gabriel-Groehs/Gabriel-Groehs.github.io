@@ -1,0 +1,52 @@
+{
+  "name": "CUDA",
+  "full": "Grid, blocks, threads and warps: the GPU programming model",
+  "diaTitle": "host, grid of blocks, threads, masked warp and mapping onto SMs",
+  "summary": "In CUDA a kernel runs as a grid of thread blocks. Each thread computes its global index, 32-thread warps advance together and blocks spread across the SMs.",
+  "summary_pt": "Em CUDA, um kernel roda como grid de blocos de threads. Cada thread calcula seu índice, warps de 32 avançam juntos e blocos vão para os SMs.",
+  "steps": [
+    {
+      "t": "Host and kernel",
+      "d": "H2D → kernel → D2H",
+      "cap": "The CPU (host) copies A and B to GPU memory with <b>cudaMemcpy</b>, launches the kernel, then copies C back (D2H). The GPU is an accelerator: the host commands each stage.",
+      "pt": "A CPU (host) copia A e B para a GPU com cudaMemcpy, lança o kernel e copia C de volta (D2H). O host comanda cada etapa."
+    },
+    {
+      "t": "Grid, block, thread",
+      "d": "blockIdx and threadIdx",
+      "cap": "The kernel runs as a <b>grid</b> of blocks, and each block is a set of threads. Each thread is one work item; here block (1, 1) has 256 threads, or 8 warps of 32.",
+      "pt": "O kernel roda como um grid de blocos, e cada bloco é um conjunto de threads. O bloco (1, 1) tem 256 threads, ou 8 warps de 32."
+    },
+    {
+      "t": "Global index",
+      "d": "$i=b_xB+t_x$",
+      "cap": "Each thread computes its element: <b>i = blockIdx.x·blockDim.x + threadIdx.x</b>. With N = 1,000,000 and 256 per block the grid has 3,907 blocks; 192 threads spare, cut by if (i &lt; N).",
+      "pt": "Cada thread calcula i = blockIdx.x·blockDim.x + threadIdx.x. Com N = 1.000.000 e 256 por bloco: 3.907 blocos e 192 threads sobrando."
+    },
+    {
+      "t": "Warps and SIMT",
+      "d": "32 lanes in lockstep",
+      "cap": "A block splits into <b>warps</b> of 32 threads that run the same instruction together (SIMT). On a branch both paths run in series with masked lanes: only 50% efficiency.",
+      "pt": "Um bloco se divide em warps de 32 threads que executam a mesma instrução (SIMT). Num desvio, os caminhos rodam em série: 50% de eficiência."
+    },
+    {
+      "t": "Hardware mapping",
+      "d": "$\\mathrm{occ}=w_a/w_{\\max}$",
+      "cap": "Blocks are scheduled onto <b>SMs</b>, and software threads are not physical cores. Each SM keeps many resident warps to hide memory latency: here 6 blocks, 48 of 64 warps (75%).",
+      "pt": "Blocos vão para os SMs, e threads de software não são núcleos físicos. O SM mantém muitos warps para esconder a latência: 48 de 64 (75%)."
+    },
+    {
+      "t": "Result",
+      "d": "C[i]=A[i]+B[i]",
+      "cap": "All elements are added in parallel, one thread per element, in waves of blocks (33 on the 20-SM model). The CPU has few strong cores; the GPU trades strength for thousands of threads.",
+      "pt": "Todos os elementos são somados em paralelo, uma thread cada, em 33 ondas de blocos. A CPU tem poucos núcleos potentes; a GPU tem milhares de threads."
+    }
+  ],
+  "chart": {
+    "name": "Occupancy vs blockDim",
+    "note": "Illustration with made-up limits, not a real chip: 2,048 threads, 16 blocks and 65,536 registers per SM. Occupancy = active warps / 64, for 32, 40 and 64 registers per thread.",
+    "pt": "Ilustração com limites inventados: 2.048 threads, 16 blocos e 65.536 registros por SM. Ocupação = warps ativos / 64, com 32, 40 e 64 registros."
+  },
+  "intuicao": "A huge classroom: each row (warp) follows the same command from the teacher, and several classes (blocks) fill the rooms (SMs) as they free up.",
+  "intuicao_pt": "Uma sala enorme: cada fileira (warp) segue o mesmo comando, e turmas (blocos) ocupam as salas (SMs) conforme vagam."
+}

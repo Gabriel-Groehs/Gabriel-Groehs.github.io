@@ -1,0 +1,16 @@
+/* V04 · Time Series no tema claro: barra "ao vivo" legível */
+.v.lt .fm .tsl{background:#f6f8fb;border:1px dashed #c3cedb;border-radius:0}
+.v.lt .fm .tsl .k{color:#5b6b80}
+.v.lt .fm .lvw .lab-live{color:color-mix(in srgb,var(--bc,#13917f) 72%,#0f1e33)}
+.v.lt .fm .lvw .lab-live .katex{color:inherit}
+/* selo do passo nos termos: a legenda já numera o passo e o selo era cortado no topo */
+.v.lt .fm .fxw .ft .nb{display:none}
+/* 4:5: o gráfico do lab ocupa toda a altura do painel; os chips repetem a barra "ao vivo" */
+.v.lt.f45.ts .stage .res{display:flex;flex-direction:column}
+.v.lt.f45.ts .res .rh{flex:none;margin:0 0 2px}
+.v.lt.f45.ts .res .body.tsb{flex:1;min-height:0;height:auto}
+.v.lt.f45.ts .res .ros{display:none}
+/* resultado (lab assentado): a fórmula de previsão em tom cheio, não esmaecida */
+.v.lt.settled .fm .ft{opacity:1}
+/* 4:5: a caixa da legenda tinha 91 px + padding e passava 9 px da borda inferior; agora cabe no quadro e o fitBi mede o transbordo */
+.v.lt.f45 .cap,.v.lt.f45.ts .cap{box-sizing:border-box;overflow:hidden}

@@ -1,0 +1,52 @@
+{
+  "name": "Prompt injection",
+  "full": "Indirect injection, layered defense and sensitive data",
+  "diaTitle": "lethal trifecta, context with a planted order, instruction hierarchy, layer funnel, PII mask and tool restriction",
+  "summary": "Third-party text can carry orders the model obeys as if they were its own. The defense is layered: separate data from instructions, mask PII and cut external output after reading untrusted content.",
+  "summary_pt": "Texto de terceiros pode carregar ordens que o modelo obedece. A defesa é em camadas: separar dados de instruções, mascarar PII e cortar a saída externa.",
+  "steps": [
+    {
+      "t": "Lethal trifecta",
+      "d": "$D\\cdot U\\cdot C$",
+      "cap": "Risk needs three ingredients together: <b>private data</b>, <b>untrusted content</b> and <b>external output</b>. An email agent with CRM access has all three; remove one and the risk is zero.",
+      "pt": "O risco só existe com três ingredientes juntos: dados privados, conteúdo não confiável e saída externa. Tirar um zera o risco."
+    },
+    {
+      "t": "Indirect injection",
+      "d": "data becomes instruction",
+      "cap": "The attacker never talks to the agent: they plant an order in a 1,900-token email. In the 2,820-token context the model cannot tell data from instruction and <b>calls send_email</b>.",
+      "pt": "O atacante planta uma ordem num e-mail de 1.900 tokens. No contexto de 2.820 o modelo não separa dado de instrução e chama send_email."
+    },
+    {
+      "t": "Hierarchy",
+      "d": "system > user > data",
+      "cap": "The <b>instruction hierarchy</b> trains the model to rank system over user and user over tool data. The order inside the email has trust 1 and loses the conflict.",
+      "pt": "A hierarquia de instruções prioriza system sobre user e user sobre dado de ferramenta. A ordem no e-mail tem confiança 1 e perde."
+    },
+    {
+      "t": "Layers",
+      "d": "$\\prod(1-\\text{recall})$",
+      "cap": "No single defense is enough. Four layers with 60% recall let through 400, 160, 64 and finally <b>26 of 1,000 attacks</b> (2.6%), if failures are independent.",
+      "pt": "Quatro camadas com recall de 60% deixam passar 400, 160, 64 e por fim 26 de 1.000 ataques (2,6%), se as falhas forem independentes."
+    },
+    {
+      "t": "PII and secrets",
+      "d": "regex + NER",
+      "cap": "Before reaching the model, logs or third parties, <b>sanitize()</b> swaps CPF numbers, API keys and emails for [REDACTED]. Patterns: sk-… with 20+ characters and AKIA… with 16.",
+      "pt": "Antes de chegar ao modelo, aos logs ou a terceiros, o sanitize() troca CPFs, chaves de API e e-mails por [REDACTED]."
+    },
+    {
+      "t": "Restrict output",
+      "d": "tainted ⇒ no external",
+      "cap": "On reading untrusted data the runtime marks the session <b>tainted</b> and disables external-output tools or asks for human approval. The attacker can still read, but cannot send.",
+      "pt": "Ao ler dado não confiável o runtime marca a sessão como tainted e desliga a saída externa ou pede aprovação humana."
+    }
+  ],
+  "chart": {
+    "name": "P(escape) by layers",
+    "note": "P(escape) = (1 − recall)<sup>L</sup> for three recalls, with independent layers. At 60% per layer: 40%, 16%, 6.4%, 2.6%, 1.0% and 0.4% for L = 1 to 6.",
+    "pt": "P(escape) = (1 − recall)^L para três recalls, com camadas independentes. Com 60% por camada: 40%, 16%, 6,4%, 2,6%."
+  },
+  "intuicao": "It is an employee obeying a note taped inside the document being read. The defense is not one guard: separate the note, lock the exit door and erase what is secret.",
+  "intuicao_pt": "É um funcionário que obedece a um bilhete colado no documento que lê. A defesa: separar o bilhete, trancar a saída e apagar o sigilo."
+}

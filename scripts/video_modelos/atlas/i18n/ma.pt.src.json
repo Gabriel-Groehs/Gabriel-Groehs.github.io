@@ -1,0 +1,577 @@
+[
+ {
+  "id": "apv",
+  "name": "APV",
+  "full": "Valor presente ajustado: valor desalavancado, benefício fiscal e custo de dificuldade financeira",
+  "fam": "Valuation",
+  "diaTitle": "Alvo S.A. · Vu, benefício fiscal, custo de distress, APV e estrutura ótima",
+  "summary": "O APV soma o valor da empresa sem dívida, o benefício fiscal dos juros e subtrai o custo esperado de quebra. Na Alvo S.A. o ganho líquido da dívida chega ao máximo perto de 4,35× o EBITDA e depois cai.",
+  "steps": [
+   {
+    "t": "Valor sem dívida",
+    "d": "$V_u=\\dfrac{FCFF_1}{\\rho-g}$",
+    "cap": "Primeiro avalia-se a Alvo S.A. como se não tivesse dívida. O custo de capital sem alavancagem é <b>ρ = 11,4%</b> (rf 6,0% + βu 0,90 × ERP 6,0%). Com FCFF de 60,0 no ano 1 e g = 3,0%, o <b>valor desalavancado</b> é Vu = 714,3, ou 7,1× o EBITDA. Esse número não depende de como a empresa se financia."
+   },
+   {
+    "t": "Benefício fiscal",
+    "d": "$PV(TS)=\\tau\\,D$",
+    "cap": "Os juros reduzem o imposto. Com dívida perpétua D e alíquota τ = 34%, o <b>valor presente do escudo fiscal</b> é τ·D, descontado à taxa da própria dívida. Numa proposta de 4,0× o EBITDA, D = 400,0 e o benefício é <b>136,0</b>. Ele cresce em linha reta com a dívida: sozinho, mandaria endividar sem limite."
+   },
+   {
+    "t": "Custo de distress",
+    "d": "$E[CD]=PD(D)\\cdot c\\,V_u$",
+    "cap": "Mais dívida eleva a chance de quebra. A PD acumulada em cinco anos sobe com a alavancagem (33,5% em 2,0×, 19,2% em 4,0×, 52,9% em 6,0×; curva ilustrativa). Se a quebra destrói <b>c = 35%</b> do valor (250,0), o <b>custo esperado</b> em 4,0× é 19,2% × 250,0 = <b>48,0</b>."
+   },
+   {
+    "t": "APV total",
+    "d": "$APV=V_u+PV(TS)-E[CD]$",
+    "cap": "Somando as três peças na proposta de 4,0×: Vu 714,3 + escudo 136,0 − distress 48,0 = <b>APV de 802,3</b>. Diferente do WACC, cada efeito do financiamento entra separado, com a sua taxa e o seu risco. O ganho líquido da dívida é 88,0, 12,3% de Vu."
+   },
+   {
+    "t": "Estrutura ótima",
+    "d": "$\\max_D\\;\\big(\\tau D-PD(D)\\,cV_u\\big)$",
+    "cap": "O ganho líquido τD − E[CD] sobe, atinge o máximo e cai. Aqui o <b>ótimo está em 4,35×</b> (D = 435,0), com ganho de 88,7 contra 88,0 em 4,0×. A curva é plana perto do topo: errar a alavancagem em meio turno custa quase nada, mas passar de 6× destrói valor rápido. É o <i>trade-off</i> clássico de Myers."
+   },
+   {
+    "t": "Visão do banco",
+    "d": "$EL=PD\\cdot LGD\\cdot EAD$",
+    "cap": "O credor olha o mesmo D por outro ângulo. Em 4,0×, PD 19,2% × LGD 45% × EAD 400 = <b>perda esperada 34,6</b> (8,6% do saldo, 1,7% a.a.) e <b>LTV 49,9%</b> sobre o APV. O ótimo do acionista é flat; o preço do crédito (spread ≥ 1,7% a.a.) e os covenants decidem se vale ir além."
+   }
+  ],
+  "chart": {
+   "name": "Ganho da dívida",
+   "note": "<b>Cálculo exato</b> sobre a Alvo S.A. A PD de 5 anos (0,006 × alav.^2,5) e o custo de quebra de 35% de Vu são <b>premissas ilustrativas</b>, não estimativas de mercado. Azul: escudo fiscal τD; laranja: custo esperado de distress; verde: ganho líquido, com o máximo em 4,35× (88,7). A PD satura em 95% acima de 8×. Em 4,0× o ganho é 88,0, quase igual ao do ótimo. Passe o mouse para ler os valores."
+  },
+  "intuicao": "Dívida é um remédio com dose: o escudo fiscal cura até certo ponto e depois o <b>risco de quebra</b> pesa mais. O APV mede onde o ganho líquido pára de crescer."
+ },
+ {
+  "id": "dcf",
+  "name": "DCF",
+  "full": "Fluxo de caixa descontado (FCFF), WACC e perpetuidade de Gordon, com o valor como cobertura da dívida",
+  "fam": "Valuation",
+  "diaTitle": "Alvo S.A. · FCFF, WACC, perpetuidade, EV e LTV do financiamento de aquisição",
+  "summary": "Projeta o FCFF, desconta ao WACC e soma a perpetuidade para chegar ao EV de 813,6; o banco compara a dívida a esse valor: LTV sênior de 43,0 %, que passa a 53,5 % se o WACC sobe 1 p.p. e g cai 1 p.p.",
+  "steps": [
+   {
+    "t": "FCFF projetado",
+    "d": "$FCFF=EBIT(1-t)+D\\&A-\\ldots$",
+    "cap": "O <b>fluxo de caixa livre da firma</b> (FCFF) é o caixa disponível para <b>todos</b> os financiadores, antes de juros. Para a Alvo S.A. (EBITDA de R$ 100 mi, +6 % a.a.), do EBITDA tiram-se D&amp;A, imposto sobre o EBIT, capex e capital de giro: o FCFF vai de <b>R$ 54,3 mi</b> no ano 1 a <b>66,3</b> no ano 5."
+   },
+   {
+    "t": "Custo de capital",
+    "d": "$WACC=\\rho-L\\,t\\,K_d\\tfrac{1+\\rho}{1+K_d}$",
+    "cap": "Os fluxos são descontados ao <b>WACC</b>. Miles e Ezzell (1980) mostram que, com a dívida <b>rebalanceada a cada ano</b> para manter D/V = 40 %, o benefício fiscal é descontado a Kd no primeiro ano e a ρ depois. Com ρ = 11,4 % (CAPM sem dívida) e Kd = 9,0 %, o <b>WACC fica em 10,15 %</b>: a dívida barateia o capital em 1,25 ponto percentual."
+   },
+   {
+    "t": "Valor presente",
+    "d": "$VP_t=FCFF_t/(1+WACC)^t$",
+    "cap": "Cada FCFF é trazido a valor presente pelo fator 1/(1 + 10,15 %)ᵗ: de 0,908 no ano 1 a 0,617 no ano 5. Os cinco valores presentes somam <b>R$ 224,7 mi</b>, só <b>28 %</b> do valor final: o horizonte explícito é curto diante da vida da empresa, e o resto depende da perpetuidade."
+   },
+   {
+    "t": "Perpetuidade",
+    "d": "$TV=\\dfrac{FCFF_{6}}{WACC-g}$",
+    "cap": "Depois do ano 5, a empresa segue gerando caixa. O <b>valor terminal de Gordon</b> supõe FCFF crescendo a <b>g = 3,0 %</b> para sempre: TV = 68,3 / (10,15 % − 3,0 %) = <b>R$ 954,8 mi</b> no ano 5, ou <b>R$ 588,9 mi</b> em valor presente. Como WACC − g é só 7,15 pontos percentuais, o resultado é muito sensível a ambos."
+   },
+   {
+    "t": "Valor da empresa",
+    "d": "$EV=\\sum VP_t+VP(TV)$",
+    "cap": "O <b>valor da empresa</b> (EV, enterprise value) é a soma: 224,7 + 588,9 = <b>R$ 813,6 mi</b>, ou <b>8,14×</b> o EBITDA de 100. A perpetuidade responde por <b>72 %</b> do valor. Isso é normal em DCF, mas é também onde mora o risco: três quartos do EV dependem de premissas sobre depois do ano 5."
+   },
+   {
+    "t": "Cobertura da dívida",
+    "d": "$LTV=D/EV$",
+    "cap": "O Banco financia a aquisição com <b>R$ 350 mi de dívida sênior</b>; a sub soma 150. O EV é a garantia econômica: <b>LTV sênior = 350 / 813,6 = 43,0 %</b>, LTV total de 61,5 % e cobertura de 1,63× a dívida total. Há um colchão de equity de R$ 313,6 mi que absorve a perda de valor antes de a dívida sênior ser tocada. A política do exemplo é de LTV sênior máximo de 50 %."
+   },
+   {
+    "t": "Estresse do valor",
+    "d": "$EV(WACC+1,\\;g-1)$",
+    "cap": "Com WACC <b>1 ponto percentual maior</b> (11,15 %) e g <b>1 ponto menor</b> (2,0 %), o EV cai para <b>R$ 654,5 mi</b> (−20 %) e o <b>LTV sênior vai a 53,5 %</b>, acima do teto de 50 %. Uma mudança modesta nas premissas consome o colchão: o banco deve fixar o LTV com o EV estressado, não com o caso base."
+   }
+  ],
+  "chart": {
+   "name": "Do FCFF ao EV",
+   "note": "<b>Cálculo exato</b> sobre a Alvo S.A. (R$ mi, empresa fictícia): os cinco valores presentes do FCFF a 10,15 % somam 224,7 e a perpetuidade de Gordon (g = 3,0 %) soma 588,9 em valor presente, para um EV de 813,6. A coluna laranja, a perpetuidade, é 72 % do valor. Premissas ilustrativas (crescimento, margens, ρ, Kd, estrutura de capital). Passe o mouse nas colunas."
+  },
+  "intuicao": "O valor de uma empresa é o caixa que ela vai gerar, trazido a hoje. A dívida é quanto desse valor o banco empresta: quanto menor o LTV, maior a folga."
+ },
+ {
+  "id": "multiplos",
+  "name": "Múltiplos",
+  "full": "Múltiplos e comparáveis: bancos se avaliam por P/VP, e P/VP justificado = (ROE − g)/(Ke − g)",
+  "fam": "Valuation",
+  "diaTitle": "Banco-Alvo · comparáveis, P/VP justificado, regressão, valor e ROE abaixo do Ke",
+  "summary": "Banco se avalia pelo patrimônio: o P/VP justificado (ROE − g)/(Ke − g) vale 1,25× para ROE 14,0% e Ke 12,0%. Com ROE abaixo do Ke o banco vale menos que o PL.",
+  "steps": [
+   {
+    "t": "Comparáveis",
+    "d": "$P/VP,\\;P/L$",
+    "cap": "Avaliar por múltiplos é pegar bancos parecidos e usar o preço que o mercado paga. Cinco comparáveis sintéticos têm ROE de 8% a 18% e P/VP de 0,62× a 1,66×; a média é 1,07×. O Banco-Alvo tem PL de 1.000, lucro de 140 e ROE de 14,0%."
+   },
+   {
+    "t": "Múltiplo de banco",
+    "d": "$P/VP$ no lugar de EV/EBITDA",
+    "cap": "<b>Banco não se avalia por EV/EBITDA.</b> Depósitos e dívida são a matéria-prima do negócio, então EV e EBITDA ficam mal definidos, e o capital que limita o crescimento é o regulatório. Os múltiplos certos olham só o acionista: <b>P/VP</b> (preço sobre o patrimônio) e <b>P/L</b>. Liu, Nissim e Thomas (2002) comparam o desempenho de vários múltiplos na avaliação de ações."
+   },
+   {
+    "t": "P/VP justificado",
+    "d": "$\\dfrac{ROE-g}{K_e-g}$",
+    "cap": "Do modelo de dividendos de Gordon: com payout que sustenta o crescimento g, o <b>P/VP justificado = (ROE − g)/(Ke − g)</b>. Com ROE 14,0%, Ke 12,0% (6% + 1,0 × 6%) e g 4,0%: (14% − 4%) ÷ (12% − 4%) = <b>1,25×</b>. O banco que rende acima do custo do capital vale mais que o patrimônio, e o valor sobe com o ROE."
+   },
+   {
+    "t": "Regressão dos pares",
+    "d": "$P/VP=a+b\\cdot ROE$",
+    "cap": "A média simples ignora que bancos diferentes rendem diferente. Regredir P/VP no ROE dos cinco pares dá <b>P/VP = −0,24 + 10,4 × ROE</b> (R² 0,99). Para ROE 14,0% o ajuste é <b>1,22×</b>, próximo do justificado (1,25×); a média dos pares seria 1,07×. Cinco pontos sintéticos dão só a ideia do método."
+   },
+   {
+    "t": "Valor do alvo",
+    "d": "$V=P/VP\\times PL$",
+    "cap": "Multiplicando pelo PL de 1.000: média simples <b>1.070</b>, regressão <b>1.216</b> e justificado <b>1.250</b>. Em P/L, o justificado equivale a 8,9× o lucro de 140. A faixa de 1.070 a 1.250 é a discussão de preço: qual múltiplo reflete o ROE do alvo."
+   },
+   {
+    "t": "ROE abaixo do Ke",
+    "d": "$ROE<K_e\\Rightarrow P/VP<1$",
+    "cap": "Se o ROE cai para 9,0% com o mesmo Ke de 12,0%, o P/VP justificado é (9% − 4%) ÷ (12% − 4%) = <b>0,63×</b>: o banco vale <b>625</b>, 375 abaixo do patrimônio. Crescer só destrói valor se o retorno não paga o capital. Para o credor, P/VP abaixo de 1 pode sinalizar carteira ou capital mais fracos do que o balanço mostra."
+   }
+  ],
+  "chart": {
+   "name": "P/VP × ROE",
+   "note": "<b>Cálculo exato</b> sobre o exemplo; os <b>cinco bancos comparáveis são sintéticos</b> (ROE e P/VP escolhidos para ilustrar, sem dados de mercado). Laranja: P/VP justificado (ROE − g)/(Ke − g) com Ke 12,0% e g 4,0%; azul: regressão dos pares (−0,24 + 10,4·ROE, R² 0,99). As duas linhas se cruzam perto do ROE dos pares; o Banco-Alvo (ROE 14,0%) fica em 1,25×. A linha laranja cruza 1,0× quando o ROE iguala o Ke (12%)."
+  },
+  "intuicao": "Um banco que ganha mais que o custo do capital vale mais que o seu patrimônio; um que ganha menos <b>vale menos que o PL</b>. O ROE em relação ao Ke separa os dois casos."
+ },
+ {
+  "id": "football",
+  "name": "Football field",
+  "full": "Football field: faixas de valor por método e a ponta baixa que o crédito usa",
+  "fam": "Valuation",
+  "diaTitle": "4 métodos → 4 faixas de EV → eixo único com a oferta → ponta baixa e LTV",
+  "summary": "Comparáveis, transações, DCF e LBO dão quatro faixas de valor da Alvo S.A. A oferta de R$ 790,0 mi cai na zona comum; o comitê de crédito mede a cobertura da dívida pela ponta baixa (R$ 694,8 mi).",
+  "steps": [
+   {
+    "t": "Comparáveis",
+    "d": "$EV=m\\cdot EBITDA$",
+    "cap": "A Alvo S.A. tem <b>EBITDA de R$ 100 mi</b>. Seis pares listados (dados sintéticos) negociam entre 6,4× e 8,6× o EBITDA. No intervalo interquartil, 7,00× a 8,00×, o <b>EV por comparáveis</b> fica entre R$ 700,0 e 800,0 mi. Reflete empresas parecidas, sem prêmio de controle."
+   },
+   {
+    "t": "Transações",
+    "d": "$EV=m_{tr}\\cdot EBITDA$",
+    "cap": "Cinco aquisições recentes do setor (sintéticas) pagaram de 7,5× a 9,1× o EBITDA. No intervalo interquartil, 7,80× a 8,70×, o EV é de <b>R$ 780,0 a 870,0 mi</b>. A faixa fica acima da de comparáveis porque o preço pago por controle embute <b>prêmio de controle</b> e sinergias."
+   },
+   {
+    "t": "DCF",
+    "d": "$EV=\\sum\\dfrac{FCFF_t}{(1+w)^t}+VT$",
+    "cap": "O FCFF é de R$ 56,0 mi no ano 1 e cresce 6% a.a. por cinco anos; depois, perpetuidade a g. Com WACC de 11,0% e g de 3,0%, o <b>EV é R$ 770,7 mi</b>. Variando WACC (10,5% a 11,5%) e g (2,5% a 3,5%), a faixa vai de 694,8 a 868,1. O valor terminal pesa 70% do EV, por isso a faixa é larga."
+   },
+   {
+    "t": "LBO: capacidade",
+    "d": "$EV=\\dfrac{E_5}{(1+r)^5}+D_0$",
+    "cap": "Quanto um fundo pagaria? Vende no ano 5 a 8,0× o EBITDA de 133,8 (EV 1.070,6), quita a dívida de 300,0 e fica com <b>equity de 770,6</b>. Para TIR de 25% e de 20% a.a., o equity de entrada é 252,5 a 309,7; somando a dívida de 500,0 (5,0×), o <b>EV máximo</b> é R$ 752,5 a 809,7 mi."
+   },
+   {
+    "t": "Football field",
+    "d": "$[\\max L_i,\\;\\min H_i]$",
+    "cap": "As quatro faixas vão ao mesmo eixo. A <b>zona comum</b> a todas vai de R$ 780 a 800 mi, e a oferta de <b>R$ 790,0 mi (7,9×)</b> cai nela. Fica acima do ponto médio de comparáveis (750) e abaixo do de transações (820,0), compatível com um prêmio de controle moderado. O ponto médio das quatro faixas é 780,0."
+   },
+   {
+    "t": "Ponta baixa e LTV",
+    "d": "$LTV=D/V_{baixo}$",
+    "cap": "O comitê de crédito não mede cobertura pelo preço, e sim pela <b>ponta baixa</b>: R$ 694,8 mi (DCF). A dívida total de R$ 500,0 mi tem LTV de <b>72,0%</b> nela, contra 63,3% na oferta; o sênior do Banco (350,0), 50,4%. Se a ponta baixa cair mais 10%, o LTV total vai a <b>80,0%</b>, acima do covenant de 75%."
+   }
+  ],
+  "chart": {
+   "name": "DCF: WACC × g",
+   "note": "<b>Cálculo exato</b> do EV por DCF (R$ mi) para o exemplo da Alvo S.A.: FCFF de 56,0 no ano 1, +6% a.a. por cinco anos, valor terminal de Gordon. Linhas: WACC de 10,0% a 12,0%; colunas: g de 2,0% a 4,0%. O centro do exemplo (11,0%; 3,0%) vale 770,7. Uma variação de 1 p.p. no WACC move o EV mais de 10%: por isso o DCF desenha a faixa mais larga do football field e a ponta baixa costuma vir dele. A cor mais forte indica EV maior."
+  },
+  "intuicao": "Quatro réguas medem a mesma empresa e nenhuma é exata. Onde as faixas se cruzam o preço é defensável; para o crédito, a régua que importa é a de baixo."
+ },
+ {
+  "id": "lbo",
+  "name": "LBO",
+  "full": "Leveraged buyout pelo lado do banco credor: estrutura, desalavancagem, retorno e covenants",
+  "fam": "Estrutura da transação",
+  "diaTitle": "Alvo S.A. · fontes e usos, cronograma de dívida, FCF, retorno e covenants",
+  "summary": "O sponsor compra a empresa com muita dívida e o caixa dela amortiza o term loan do banco (cash sweep). Para o credor importa a desalavancagem e a folga dos covenants: um choque de −25% rompe o teto no ano 2.",
+  "steps": [
+   {
+    "t": "Fontes e usos",
+    "d": "$S+B+E=EV$",
+    "cap": "O <b>leveraged buyout</b> (LBO) compra a Alvo S.A. por 8,0× o EBITDA de R$ 100 mi: <b>EV de R$ 800 mi</b>. Os <b>usos</b> são o EV; as <b>fontes</b> são o term loan sênior do Banco (3,5× = 350), notes subordinadas (1,5× = 150) e o equity do patrocinador (300, 37,5%). A dívida soma 5,0× o EBITDA. O Banco é o credor sênior: financia 43,8% do preço e é o primeiro a receber."
+   },
+   {
+    "t": "Estrutura da dívida",
+    "d": "$J_S=r_S\\,S_{t-1}$",
+    "cap": "Duas tranches com preços e prioridades diferentes. O <b>sênior</b> paga 14% a.a. em caixa (R$ 49,0 no ano 1) e recebe o <b>cash sweep</b>. A <b>subordinada</b> paga 17% a.a. em PIK (payment-in-kind): os juros capitalizam em vez de sair do caixa (R$ 25,5 no ano 1). Custo médio ponderado: 14,9% a.a. Jensen (1986) vê na dívida um disciplinador do fluxo de caixa livre: o serviço da dívida tira dinheiro das mãos dos gestores."
+   },
+   {
+    "t": "FCF e cash sweep",
+    "d": "$S_t=S_{t-1}-\\min(FCF,\\,S_{t-1})$",
+    "cap": "No ano 1: EBITDA 106,0 − capex 21,2 − imposto 2,2 − juros do sênior 49,0 − ΔNWC 3,0 = <b>FCF de R$ 30,6 mi</b>. O <b>cash sweep</b> destina 100% do FCF à amortização do sênior, que cai de 350,0 para 319,4. Como o juro cai com o saldo, o FCF cresce: 30,6 no ano 1 e 65,8 no ano 5."
+   },
+   {
+    "t": "Desalavancagem",
+    "d": "$\\text{Dív. líq.}_t/EBITDA_t$",
+    "cap": "Duas forças puxam a alavancagem para baixo: o EBITDA cresce 6% a.a. e o sênior é amortizado, de 5,00× para <b>3,32×</b> no ano 5. A subordinada trabalha ao contrário (PIK: 150,0 → 328,9), por isso só o sênior cai de verdade, de 3,50× para 0,86×. O <b>ICR</b> (EBITDA / juros em caixa) sobe de 2,16× para 5,28×. Sem caixa acumulado, dívida líquida = dívida bruta."
+   },
+   {
+    "t": "Saída: TIR e MOIC",
+    "d": "$MOIC=E_5/E_0$",
+    "cap": "No ano 5 a empresa é vendida a 8,0× o EBITDA de 133,8: EV de saída R$ 1.070,6 mi. Pagas as dívidas (sênior 115,1 e sub 328,9), sobra <b>equity de R$ 626,6 mi</b> para os 300 aportados: <b>MOIC 2,09×</b> e <b>TIR 15,9% a.a.</b> O retorno vem do crescimento do EBITDA e da amortização da dívida; a múltipla de saída é igual à de entrada. Para o banco, a TIR do sponsor mostra se o patrocinador tem incentivo para manter o equity."
+   },
+   {
+    "t": "Covenants e estresse",
+    "d": "$\\text{Alav.}_t\\le L_t,\\;ICR_t\\ge2{,}0$",
+    "cap": "O contrato fixa um teto de alavancagem em degraus (5,50× → 4,00×) e um ICR mínimo de 2,0×. Na <b>base</b> todos os testes passam, com folga mínima de 11,1% do EBITDA no ano 3. Num <b>estresse</b> de −25% no EBITDA a partir do ano 2, a alavancagem vai a 5,96× contra o teto de 5,00× e o ICR a 1,88×: <b>os dois covenants rompem no ano 2</b>, quando o Banco ainda tem 296,7 de saldo sênior e pode renegociar. Contexto: alavancagem acima de 6× é tratada como elevada por supervisores (Interagency Guidance on Leveraged Lending, EUA, 2013; Guidance on Leveraged Transactions, BCE, 2017); a estrutura de entrada, com 5,0×, fica abaixo."
+   }
+  ],
+  "chart": {
+   "name": "Alavancagem × covenant",
+   "note": "<b>Cálculo exato</b> sobre o exemplo da Alvo S.A. (dívida líquida / EBITDA, sênior + sub com PIK, caixa zero). Base: EBITDA +6% a.a.; estresse: EBITDA −25% sobre a base a partir do ano 2, com o resto das premissas iguais. A linha tracejada é o teto do covenant (5,50× → 4,00×). O estresse rompe no ano 2 (5,96× contra 5,00×) e nunca volta ao teto; a base fica abaixo dele nos cinco anos. Passe o mouse para ver os valores."
+  },
+  "intuicao": "Como uma casa comprada com hipoteca alta e paga com o aluguel. Se o aluguel cai 25%, a prestação pesa e o credor confere os <b>covenants</b> antes que o buraco alcance o principal."
+ },
+ {
+  "id": "sinergias",
+  "name": "Sinergias",
+  "full": "Sinergias de custo e receita, custo de integração, prêmio de controle e quem fica com o ganho",
+  "fam": "Estrutura da transação",
+  "diaTitle": "Fusão de bancos · sinergias de custo e receita, integração, valor líquido, divisão e risco",
+  "summary": "Fechar 60 agências sobrepostas rende 424 de valor líquido; o prêmio de 220 leva 52% ao alvo e deixa 204 ao comprador. Se a execução falhar, o comprador perde 73.",
+  "steps": [
+   {
+    "t": "Sinergia de custo",
+    "d": "$S_c=n\\cdot c\\cdot p$",
+    "cap": "A sinergia mais confiável em fusão de bancos é fechar agências sobrepostas. Das 200 agências do alvo, <b>60</b> ficam ao lado de agências do comprador; cada uma custa R$ 1,5 mi ao ano: <b>R$ 90,0 mi</b>. Com êxito de 85% o valor esperado é <b>76,5</b> por ano, atingido em rampa de 40%, 80% e 100% nos três primeiros anos."
+   },
+   {
+    "t": "Sinergia de receita",
+    "d": "$S_r=R\\cdot x\\cdot m\\cdot q$",
+    "cap": "A venda cruzada aos clientes do alvo pesa pouco: 3% de R$ 900 mi é <b>27</b> de receita. Com margem líquida de 50% (depois de custo de crédito e de distribuição) fica 13,5, e com 50% de probabilidade, <b>6,75</b> por ano. Por isso a receita entra com margem e êxito bem menores que o corte de custo."
+   },
+   {
+    "t": "Custo de integração",
+    "d": "$I=I_0\\,(1-\\tau)$",
+    "cap": "Para colher as sinergias é preciso gastar: rescisões, fechamento de agências e migração de sistemas somam <b>R$ 150 mi</b> antes do imposto, pagos em 60%, 30% e 10% nos três primeiros anos. Depois do IR de 34% são 99: 59,4, 29,7 e 9,9. O custo vem primeiro e as economias depois; por isso o primeiro ano é negativo."
+   },
+   {
+    "t": "Valor presente líquido",
+    "d": "$VP=\\sum\\dfrac{S_t(1-\\tau)-I_t}{(1+r)^t}$",
+    "cap": "Depois do IR, a sinergia esperada é <b>54,9 por ano</b> (83,3 × 66%). Descontada a 10%, com a rampa e a perpetuidade a partir do ano 4, vale <b>510,4</b>; a integração vale 86,0 em valor presente. O <b>valor líquido das sinergias é R$ 424,4 mi</b>, 39% do valor de mercado do alvo."
+   },
+   {
+    "t": "Prêmio e divisão",
+    "d": "$G_C=VP-\\pi\\,V_A$",
+    "cap": "O comprador paga um prêmio de controle de 20% sobre 1.100: <b>220</b>, que vai para os acionistas do alvo. Do ganho de 424,4, o alvo fica com 52% e o comprador com <b>204,4</b>. O limite está no <b>prêmio de equilíbrio de 38,6%</b>: acima dele a fusão transfere valor do comprador ao alvo. Bradley, Desai e Kim (1988) estudam essa divisão do ganho conjunto."
+   },
+   {
+    "t": "Risco de execução",
+    "d": "$VP\\big|_{\\text{estresse}}$",
+    "cap": "Sinergia é promessa. Num cenário de estresse (êxito de custo de 50%, nenhuma receita e integração de 225), o VP das sinergias cai para 275,9 e a integração sobe a 129,0: <b>VP líquido de 146,9</b>, abaixo do prêmio de 220. O comprador <b>perde 73,1</b> e o prêmio de equilíbrio cai a 13,4%. Credor e supervisor perguntam se o plano de integração suporta esse estresse."
+   }
+  ],
+  "chart": {
+   "name": "Ganho × prêmio",
+   "note": "<b>Cálculo exato</b> do ganho do comprador (VP líquido das sinergias − prêmio pago) para prêmios de 0% a 50% sobre 1.100, no cenário base e no de estresse. A linha base cruza zero no prêmio de equilíbrio de 38,6%; no estresse, em 13,4%. Os parâmetros (60 agências, R$ 1,5 mi por agência, êxito de 85%, integração de 150, taxa de 10%) são <b>premissas ilustrativas</b>, não dados de uma fusão real. Em 20% de prêmio, o base dá +204,4 e o estresse −73,1."
+  },
+  "intuicao": "O prêmio é pago <b>agora e com certeza</b>; as sinergias chegam <b>depois e com risco</b>. Quem paga um prêmio maior que a sinergia líquida entrega o ganho ao outro lado da mesa."
+ },
+ {
+  "id": "earnout",
+  "name": "Earn-out",
+  "full": "Earn-out como opção sobre o EBITDA futuro: árvore binomial, Black–Scholes e liquidez do Banco",
+  "fam": "Estrutura da transação",
+  "diaTitle": "Alvo Financeira S.A. · earn-out: payoff, árvore, valor, pagamento esperado e liquidez do Banco",
+  "summary": "O earn-out paga 5× o EBITDA que passar de 100 no ano 3, com teto de 200: um call spread. Vale 62,0 hoje, mas o Banco precisa de caixa para o pior caso (200), que ocorre em 27% das trajetórias.",
+  "steps": [
+   {
+    "t": "Contrato do earn-out",
+    "d": "$\\min(m\\,(E_3-K)^+,\\,teto)$",
+    "cap": "O Banco compra a Alvo Financeira S.A. por <b>R$ 800 mi à vista</b> e promete um <b>earn-out</b> (parcela do preço condicionada ao desempenho, Kohers e Ang, 2000): 5,0 vezes o EBITDA do ano 3 que exceder 100, com teto de 200. O vendedor fica no negócio e o comprador reduz o risco de pagar demais; o EBITDA hoje é 100. A quanto vale essa promessa, e de onde sai o caixa?"
+   },
+   {
+    "t": "Payoff = call spread",
+    "d": "$m\\,[C(K)-C(K_2)]$",
+    "cap": "O pagamento é zero até o EBITDA chegar a 100, sobe 5 por 1 até 140 e trava em 200. Isso é uma posição comprada em 5 <b>opções de compra</b> (call) com preço de exercício 100 e vendida em 5 com 140: um <b>call spread</b>. O vendedor é o comprador da opção; o Banco é o lançador. Os quatro pontos do gráfico são os EBITDAs possíveis do ano 3 na árvore."
+   },
+   {
+    "t": "Árvore do EBITDA",
+    "d": "$E\\,u^j d^{n-j}$",
+    "cap": "O EBITDA vai a cada ano para cima (<b>u = e^σ = 1,284</b>) ou para baixo (<b>d = 1/u = 0,779</b>), com volatilidade σ de 25% a.a. Em 3 anos há quatro EBITDAs finais: 47,2, 77,9, 128,4, 211,7. Dois deles passam da meta de 100 e pagam 142 e 200; os outros dois não pagam nada."
+   },
+   {
+    "t": "Valor na árvore",
+    "d": "$e^{-rT}\\sum_j q_j\\,\\Pi_j$",
+    "cap": "Para avaliar, usa-se a <b>medida neutra ao risco</b>: a probabilidade de alta vira <b>p = 0,560</b>, que faz o EBITDA crescer 6% ao ano (premissa de crescimento ajustado ao risco, pois o EBITDA não é negociado). A esperança dos pagamentos é 94,0, e descontada a 10% por 3 anos vale <b>R$ 69,6 mi</b> na árvore de 3 passos."
+   },
+   {
+    "t": "Black–Scholes",
+    "d": "$m\\,[C(K)-C(K_2)]$",
+    "cap": "Com passos menores a árvore converge ao valor contínuo da forma de Black (1976, variante de Black e Scholes, 1973) sobre a forward do EBITDA: <b>R$ 62,0 mi</b>. A árvore de 3 passos dá 69,6, 12% a mais: a discretização grossa distorce o kink do payoff. O valor justo do passivo contingente adotado é <b>62,0</b>."
+   },
+   {
+    "t": "Pagamento esperado",
+    "d": "$E^P[\\Pi]=\\sum_j \\pi_j\\,\\Pi_j$",
+    "cap": "Para a liquidez importa a <b>medida real</b> P, com o crescimento esperado de 10% a.a. (probabilidade de alta 0,646). Agora a probabilidade de pagar sobe a <b>71,3%</b>, o pagamento máximo de 200 sai em 27,0% dos casos e o pagamento esperado é <b>116,9</b>, quase o dobro do valor justo de 62,0: o preço na medida Q desconta tempo e risco; o caixa do dia é o que sai."
+   },
+   {
+    "t": "Liquidez do Banco",
+    "d": "$Falta=(\\Pi_{max}-Colchão)^+$",
+    "cap": "O Banco reservou um colchão de <b>R$ 150 mi</b> para o ano 3. No pior caso (EBITDA 211,7) o earn-out pede 200: faltam <b>50</b>, com probabilidade real de 27,0%; déficit esperado de 13,5. Uma linha contingente de 50 cobre o teto. Na contabilidade (IFRS 3) o preço é 800 + 62,0 = <b>862,0</b>, e a cada ano o passivo é remensurado no resultado: com EBITDA 128,4 no ano 1 ele vai a 104,5, com 77,9, a 25,6."
+   }
+  ],
+  "chart": {
+   "name": "Payoff × valor hoje",
+   "note": "<b>Cálculo exato</b> sobre o contrato do exemplo. A linha tracejada é o pagamento no ano 3 em função do EBITDA daquele ano (zero até 100, sobe 5 por 1 até 140, teto de 200); a linha cheia é o valor hoje pela forma de Black (σ 25%, r 10%, g_Q 6%, T 3 anos) em função do EBITDA de partida E₀. Com E₀ = 100 o valor é <b>62,0</b>, abaixo do payoff esperado (116,9) por causa do desconto e do ajuste ao risco. Quanto maior o EBITDA de partida, mais o valor chega perto do teto descontado."
+  },
+  "intuicao": "Como pagar o corretor só se a venda sair: o comprador divide o risco com o vendedor, mas assume uma conta que pode chegar no pior momento. O banco confere se o caixa chega."
+ },
+ {
+  "id": "ppa",
+  "name": "PPA",
+  "full": "Alocação do preço de compra (PPA): valor justo, intangíveis, goodwill e dedução do CET1",
+  "fam": "Estrutura da transação",
+  "diaTitle": "Alvo Financeira S.A. · do preço ao goodwill, impairment e CET1 do Banco",
+  "summary": "Na compra do Alvo por 1.200,0, a PPA coloca ativos e passivos a valor justo; o que sobra é goodwill (387,0). No banco, goodwill e intangíveis saem do CET1: o índice cai de 14,00% para 8,56%.",
+  "steps": [
+   {
+    "t": "Preço e PL contábil",
+    "d": "$P/VP=P/PL_c$",
+    "cap": "O Banco paga <b>R$ 1.200,0 mi</b> à vista pela Alvo Financeira S.A., cujo patrimônio líquido contábil é 800,0: <b>P/VP de 1,50×</b>. O ágio sobre o PL (400,0) ainda <b>não é goodwill</b>. Antes, a PPA (purchase price allocation, alocação do preço de compra, IFRS 3) leva cada ativo e passivo identificável a valor justo; só o resíduo vira goodwill. O PL de 800,0 traz 20,0 de intangível legado, que é baixado."
+   },
+   {
+    "t": "Valor justo",
+    "d": "$\\Delta_i=VJ_i-VC_i$",
+    "cap": "Cada item vai do valor contábil ao valor justo. A <b>carteira de crédito</b> cai 100,0 (a perda esperada não estava no balanço), os imóveis sobem 40,0 e os depósitos a prazo, a taxas abaixo do mercado, valem 20,0 mais como passivo. O ajuste a valor justo soma <b>−80,0</b> e entra nos ativos líquidos antes de qualquer intangível."
+   },
+   {
+    "t": "Intangíveis",
+    "d": "$Int=\\sum_k VJ_k$",
+    "cap": "A PPA reconhece o que a contabilidade do alvo nunca registrou: <b>core deposits</b> (60,0), relacionamento com clientes (40,0) e marca (30,0), total de <b>130,0</b>. Cada um precisa ser separável ou nascer de direito contratual. A amortização de 13,50 por ano reduz o lucro do Banco e o intangível a deduzir do CET1."
+   },
+   {
+    "t": "IR diferido",
+    "d": "$IRD=\\tau\\cdot\\Delta_{trib}$",
+    "cap": "O valor justo sobe a base contábil, mas a <b>base fiscal</b> do alvo continua a mesma: nasce uma diferença temporária. Sobre o ajuste líquido de +50,0 (crédito, imóveis, depósitos e intangíveis), a alíquota de 34% gera <b>IR diferido passivo de 17,0</b>. Esse passivo reduz os ativos líquidos e, por isso, aumenta o goodwill."
+   },
+   {
+    "t": "Goodwill residual",
+    "d": "$GW=P-AL$",
+    "cap": "Ativos líquidos identificáveis a valor justo: 800,0 − 20,0 +50,0 − 17,0 = <b>813,0</b>. O <b>goodwill</b> é o resíduo: 1.200,0 − 813,0 = <b>R$ 387,0 mi</b>, 32,3% do preço. Ele não se amortiza no IFRS; fica no balanço e é testado por impairment. É o ágio que o Banco paga por sinergias e crescimento que não se identificam separadamente."
+   },
+   {
+    "t": "Teste de impairment",
+    "d": "$Imp=\\min(GW,\\,VC-VU)$",
+    "cap": "Todo ano a unidade geradora de caixa (UGC) é testada: se o valor contábil (1.200,0) passa do <b>valor recuperável</b>, há perda. Com lucro de 100, o valor em uso é 1.287,5 (sem perda). Com lucro de 80, cai a <b>1.030,0</b>: perda de <b>170,0</b>, que baixa o goodwill de 387,0 para 217,0. O impairment não reverte e é sinal de que o Banco pagou caro."
+   },
+   {
+    "t": "Dedução do CET1",
+    "d": "$CET1_{pf}=\\dfrac{CET1-GW-Int_{liq}}{RWA}$",
+    "cap": "Para o supervisor, goodwill e intangíveis não absorvem perdas: <b>saem do CET1</b> (Basileia III), os intangíveis líquidos do IR diferido. Pagando à vista, o capital do Banco (2.100) fica, mas a dedução é 387,0 + 85,8 = <b>472,8</b> e o RWA sobe com o alvo (19.000). O CET1 cai de 14,00% para <b>8,56%</b>, folga de 1,56 p.p. sobre o mínimo ilustrativo de 7,0%."
+   }
+  ],
+  "chart": {
+   "name": "Impairment × lucro",
+   "note": "<b>Cálculo exato</b> sobre o exemplo: valor em uso da UGC, VU = L(1+g)/(ke−g) com ke de 11% e g de 3%, para o lucro anual normalizado L de 60 a 120 (a distribuição integral do lucro é uma simplificação; num banco parte dele fica retida para capital). A linha tracejada é o valor contábil de 1.200,0. Abaixo dela há perda: o ponto de equilíbrio é L = 93,2. Com L = 100 o VU é 1.287,5 (folga de 87,5); com L = 80, 1.030,0 e perda de 170,0. Passe o mouse para ver os valores."
+  },
+  "intuicao": "Como comprar uma casa mobiliada: o preço se divide entre as peças pelo valor de mercado. O que sobra é o <b>ágio</b>, que o regulador não conta como capital."
+ },
+ {
+  "id": "accretion",
+  "name": "Accretion",
+  "full": "Accretion/dilution do LPA na compra de um banco menor e o impacto no CET1 do comprador",
+  "fam": "Estrutura da transação",
+  "diaTitle": "Compra de banco · preço, fontes, LPA pro forma, regra, goodwill e CET1",
+  "summary": "O Banco Comprador paga 1.320 por um alvo de lucro 120: o LPA sobe 4,5% com o mix 40/30/30, mas o goodwill de 520 é deduzido do capital e o CET1 cai de 15,0% para 10,98%.",
+  "steps": [
+   {
+    "t": "Preço e goodwill",
+    "d": "$P=(1+\\pi)\\,V_{mkt}$",
+    "cap": "O Banco Comprador paga um <b>prêmio de controle</b> de 20% sobre o valor de mercado de 1.100 do Banco Alvo: <b>preço de 1.320</b>, 11,0× o lucro de 120 e 1,65× o PL de 800. O que excede o PL é <b>goodwill (520)</b>, simplificado aqui sem alocação do preço (PPA)."
+   },
+   {
+    "t": "Fontes do preço",
+    "d": "$\\text{caixa}+\\text{dívida}+\\text{ações}$",
+    "cap": "O preço de 1.320 sai de três fontes: <b>528,0 de caixa</b> (40%), <b>396,0 de dívida nova</b> (30%) e <b>396,0 em ações</b> (30%). Emitir ações a R$ 24,00 cria <b>16,5 mi de ações novas</b>, 3,3% a mais sobre 500 mi. Caixa e dívida não aumentam o número de ações, mas custam juros ou receita perdida."
+   },
+   {
+    "t": "Custo das fontes",
+    "d": "$k\\,(1-\\tau)$",
+    "cap": "Cada fonte tem um custo no lucro do comprador, já depois do imposto de 34%: o <b>caixa</b> rende 5,0% e perdê-lo custa <b>3,30%</b>; a <b>dívida</b> a 9,0% custa <b>5,94%</b>; as <b>ações</b> custam o inverso do P/L do comprador (12×), <b>8,33%</b>. Em R$: 17,4 de receita perdida do caixa e 23,5 de juros líquidos, soma de 40,9."
+   },
+   {
+    "t": "LPA pro forma",
+    "d": "$LPA=\\dfrac{NI_C+NI_A-C_{fin}}{N_C+N_{novas}}$",
+    "cap": "Somando os lucros e descontando o custo financeiro: 1.000,0 + 120,0 − 40,9 = <b>1.079,1</b>, sobre 516,5 mi de ações. O <b>LPA pro forma é R$ 2,089</b> contra R$ 2,00 antes: <b>+4,5%, accretive</b>. Não há sinergias nem amortização de intangíveis neste exemplo (veja os modelos de sinergias e de PPA)."
+   },
+   {
+    "t": "Regra do LPA",
+    "d": "$\\dfrac{NI_A}{P}>k_{fonte}$",
+    "cap": "A conta se resume a uma regra: o negócio é <b>accretive</b> quando o rendimento do preço pago (lucro do alvo ÷ preço = 9,09%) supera o custo da fonte. Vale para o caixa (3,30%), a dívida (5,94%) e as ações (8,33%). Só em ações o negócio dilui se o prêmio passar de 31% (P/L pago acima de 12×); no mix 40/30/30 o limite é 95%."
+   },
+   {
+    "t": "Goodwill e CET1",
+    "d": "$CET1_{pf}=CET1+E_{emit}-GW$",
+    "cap": "O que importa ao supervisor: o goodwill de 520 é <b>deduzido do CET1</b> e a RWA do alvo entra (14.000 + 4.000). O capital vai de 2.100 para 2.100 + 396,0 (ações) − 520 = <b>1.976</b>, e o índice cai de 15,0% para <b>10,98%</b>, com folga de 176 sobre o mínimo de 10,0%. Pagar tudo em caixa ou dívida daria 8,78%: abaixo do mínimo."
+   },
+   {
+    "t": "Mix e prêmio",
+    "d": "$\\text{accretion}(\\pi,\\;w)$",
+    "cap": "O quadro completo cruza duas tensões. <b>Caixa e dívida</b> maximizam o LPA (+7,6% e +4,2%) mas gastam capital (CET1 de 8,78%). <b>Ações</b> preservam o CET1 (16,11%) e rendem só +0,9%. O mix 40/30/30 busca 10,98% de CET1 com +4,5% de LPA. Prêmio maior encolhe o accretion em todas as fontes e eleva o goodwill."
+   }
+  ],
+  "chart": {
+   "name": "LPA × CET1 por fonte",
+   "note": "<b>Cálculo exato</b> sobre o exemplo: cada ponto é uma forma de pagar os 1.320 (preço com prêmio de 20%), com eixo x = CET1 pro forma e eixo y = accretion do LPA. Só caixa, só dívida e só ações são os extremos; “50% caixa, 50% ações” e o mix 40/30/30 ficam no meio. Os pontos cinza marcam o CET1 mínimo com buffers (10,0%, <b>premissa ilustrativa</b>). Caixa e dívida dão mais LPA, mas só o mix e as ações deixam o banco acima do mínimo. A taxa do caixa (5%) e da dívida (9%) são hipóteses."
+  },
+  "intuicao": "Comprar um lucro de 9,1% de rendimento com dinheiro que custa 3 a 8% sobe o LPA, mas gasta capital. O banco só ganha de verdade se o <b>índice de capital</b> aguentar o ágio."
+ },
+ {
+  "id": "event",
+  "name": "Estudo de evento",
+  "full": "Estudo de evento: retorno anormal, CAR e a reação do mercado ao anúncio de uma aquisição bancária",
+  "fam": "Mercado e opções",
+  "diaTitle": "Banco anuncia a compra da Alvo S.A. · janelas, modelo de mercado, AR, CAR, teste t e CAAR (dados sintéticos)",
+  "summary": "O retorno anormal é o retorno da ação menos o que o modelo de mercado previa. Na compra anunciada, o Banco tem CAR de −4,06% em 3 dias (t = −2,68): o mercado desconta o preço pago. Dados sintéticos.",
+  "steps": [
+   {
+    "t": "Evento e janelas",
+    "d": "$[-130,-11]$ e $[-5,+5]$",
+    "cap": "O <b>estudo de evento</b> (Fama, Fisher, Jensen e Roll, 1969) mede se uma notícia move o preço. O Banco anuncia, no dia 0, a compra da Alvo Financeira S.A. por R$ 1.200 mi. A <b>janela de estimação</b> (120 dias, t de −130 a −11) calibra o retorno normal; a <b>janela do evento</b> (t de −5 a +5) mede o anormal. Os retornos são sintéticos, de um PRNG com semente fixa."
+   },
+   {
+    "t": "Modelo de mercado",
+    "d": "$R_i=\\alpha+\\beta R_m+\\varepsilon$",
+    "cap": "Na janela de estimação, uma regressão por mínimos quadrados liga o retorno do Banco ao do mercado: <b>α = −0,01%</b> ao dia, <b>β = 1,11</b>, R² de 0,56 e desvio dos resíduos σ = 0,88%. Esse é o <b>retorno normal</b>: o que a ação faria sem a notícia. O β um pouco acima de 1 diz que o Banco amplifica o mercado. Os valores verdadeiros do gerador são α 0,02%, β 1,10 e σ 0,80%."
+   },
+   {
+    "t": "Retorno anormal",
+    "d": "$AR_t=R_t-\\hat\\alpha-\\hat\\beta R_{m,t}$",
+    "cap": "Em cada dia do evento, o <b>retorno anormal</b> é o retorno observado menos o previsto pelo modelo. No dia 0, o AR é <b>−3,04%</b>, 3,5 vezes o desvio-padrão dos resíduos: fora da faixa de ±2σ (1,75%). Nos dias −1 e +1 o AR é 0,45% e −1,47%; os demais ficam dentro da faixa, como o acaso permite."
+   },
+   {
+    "t": "CAR acumulado",
+    "d": "$CAR=\\sum AR_t$",
+    "cap": "O <b>retorno anormal acumulado</b> (CAR) soma os AR da janela. Em três dias, <b>CAR[−1,+1] = −4,06%</b>; na janela inteira, <b>CAR[−5,+5] = −2,77%</b>. Janelas curtas capturam o anúncio; janelas longas misturam outras notícias e ruído. Se a ação já se movia antes do dia 0 (vazamento), o CAR de dias −5 a −1 mostra."
+   },
+   {
+    "t": "Teste de significância",
+    "d": "$t=CAR/(\\hat\\sigma\\sqrt L)$",
+    "cap": "Sob a hipótese nula (sem notícia), o CAR tem desvio σ√L. Com σ = 0,88%: <b>t = −2,68</b> para L = 3, significativo a 5% (|t| > 1,98); mas para L = 11, <b>t = −0,95</b>, que <b>não</b> rejeita a nula. O mesmo anúncio parece forte ou fraco conforme a janela: o sinal de 3 dias se dilui em 11 dias de ruído."
+   },
+   {
+    "t": "Vários eventos: CAAR",
+    "d": "$CAAR=\\tfrac1N\\sum CAR_i$",
+    "cap": "Um evento pode ser acaso. Com <b>30 anúncios sintéticos</b>, o <b>CAAR</b> (CAR médio) é <b>−1,40%</b>, com desvio entre eventos de 1,99% e <b>t = −3,84</b> (corte transversal): 23 dos 30 CARs são negativos. A média negativa é compatível com o resultado clássico de que compradores tendem a perder no anúncio, mas aqui é uma simulação, não evidência empírica."
+   },
+   {
+    "t": "Valor de mercado",
+    "d": "$\\Delta V=CAR\\cdot V$",
+    "cap": "O CAR vira dinheiro: −4,06% sobre o valor de mercado do Banco (R$ 20.000 mi) é uma variação de <b>R$ −811 mi</b> em três dias, 68% do preço pago de 1.200. O mercado diz que o negócio destrói valor para os acionistas do Banco (preço acima das sinergias esperadas). É perda de valor de mercado, não contábil: o capital regulatório (CET1) só muda pelas regras de contabilização e dedução de goodwill."
+   }
+  ],
+  "chart": {
+   "name": "AR e CAR por dia",
+   "note": "<b>Dados sintéticos</b>: retornos gerados por um PRNG (mulberry32, sementes 5 e 8) com α 0,02%, β 1,10, σ 0,80% e choques de +0,4%, −3,0% e −0,8% nos dias −1, 0 e +1; não são dados de nenhum banco. As barras do diagrama mostram o mesmo AR. Aqui, a linha cheia é o AR diário (%) e a tracejada é o CAR acumulado a partir do dia −5. O AR cai a −3,04% no dia 0 e o CAR chega a −2,77% no dia +5. Os parâmetros do modelo de mercado foram estimados nos 120 dias anteriores (α −0,01%, β 1,11)."
+  },
+  "intuicao": "Como medir o efeito de um remédio comparando com o que aconteceria sem ele: o modelo de mercado diz o que a ação faria; a diferença, no dia da notícia, é a reação à informação."
+ },
+ {
+  "id": "opcoes_reais",
+  "name": "Opções reais",
+  "full": "Opções reais de abandono e expansão num projeto financiado pelo Banco: árvore binomial e proteção do credor",
+  "fam": "Mercado e opções",
+  "diaTitle": "Projeto da Alvo S.A. · árvore binomial, opções de abandono e expansão e recuperação do Banco",
+  "summary": "Num projeto com VPL estático zero, a flexibilidade de abandonar (salvamento 75) e expandir vale 18,7. Para o Banco, o salvamento acima da dívida (64,8) elimina o default e o spread justo cai de 0,99 p.p. a zero.",
+  "steps": [
+   {
+    "t": "Projeto e empréstimo",
+    "d": "$VPL_{est}=V_0-I=0$",
+    "cap": "O Banco financia <b>R$ 50,0 mi</b> de um projeto de R$ 100,0 mi cujo valor presente é 100,0: o <b>VPL estático</b> é zero. A dívida paga 9% a.a. e vence em 3 anos, com pagamento prometido <b>F = 64,8</b>. Myers (1977) vê o valor de uma empresa como ativos em operação mais <b>opções de crescimento</b>, e a dívida pesa sobre elas. Aqui o projeto tem duas opções reais: abandonar (por 75) e expandir."
+   },
+   {
+    "t": "Árvore do projeto",
+    "d": "$V_{t,j}=V_0\\,u^jd^{t-j}$",
+    "cap": "O valor do projeto sobe por <b>u = 1,30</b> ou desce por <b>d = 1/u = 0,769</b> a cada ano, por 3 anos: quatro valores finais, de 45,5 a 219,7. Os fatores equivalem a uma volatilidade anual de cerca de 26% (ln 1,30). A árvore é a malha em que as decisões de abandonar e expandir são avaliadas por indução retroativa."
+   },
+   {
+    "t": "Valor sem opções",
+    "d": "$q=\\dfrac{1+r-d}{u-d}$",
+    "cap": "Na <b>medida neutra ao risco</b> a probabilidade de alta é <b>q = 0,548</b> e todo valor se desconta à taxa livre de risco de 6%. Sem opções, a indução retroativa devolve exatamente o valor presente: <b>W₀ = 100,0 = V₀</b>, e o VPL é zero. É o teste de consistência da árvore: qualquer valor acima de 100 vem das opções, não de erro de precificação."
+   },
+   {
+    "t": "Abandono",
+    "d": "$W=\\max(A,\\,\\text{continuar})$",
+    "cap": "A <b>opção de abandono</b> é uma venda do projeto pelo salvamento <b>A = 75</b> a qualquer momento: um <b>put</b> americano. Ela é exercida onde o valor cai abaixo de 75: no ano 2 (V = 59,2) e no ano 3 (V = 45,5). Com ela, o valor do projeto sobe de 100,0 para <b>102,9</b>: a opção vale 2,9 e limita a perda do pior caso a 75 em vez de 45,5."
+   },
+   {
+    "t": "Expansão",
+    "d": "$W_3=\\max(V,\\,\\eta V-X)$",
+    "cap": "A <b>opção de expansão</b> permite, no ano 3, pagar <b>X = 45</b> para aumentar o projeto em <b>η = 1,5×</b>. Vale a pena quando 1,5V − 45 > V, isto é, V > 90: ocorre nos dois nós de cima (V = 130,0 e 219,7). É uma opção de compra (call) sobre o projeto: o valor sobe de 100,0 para <b>115,8</b>, ganho de 15,8. É a opção de crescimento de Myers (1977)."
+   },
+   {
+    "t": "Valor com opções",
+    "d": "$VPL_{opç}=W_0-I$",
+    "cap": "Com as duas opções, a árvore dá <b>W₀ = 118,7</b>: o <b>VPL com opções</b> é +18,7, embora o VPL estático seja zero (2,9 do abandono e 15,8 da expansão; as regiões de exercício não se sobrepõem e os ganhos se somam). Projetos marginais viram viáveis pela flexibilidade, mas o valor depende de A e de X serem realizáveis, não só de uma planilha."
+   },
+   {
+    "t": "Proteção do credor",
+    "d": "$R_3=\\min[F,\\,\\max(V,A)]$",
+    "cap": "Para o Banco, o abandono é uma <b>garantia</b>. Sem salvamento, o pior nó (V = 45,5) recupera 45,5 de 64,8: <b>LGD de 29,7%</b>, com PD real de 3,9% e perda esperada de 0,75. Com <b>A = 75 ≥ F</b>, a recuperação é sempre F: PD e perda zeram, a dívida vale 54,4 (F descontado a 6%) e o spread justo cai de 0,99 p.p. para zero. Isso exige garantia real sobre o salvamento."
+   }
+  ],
+  "chart": {
+   "name": "Valor × salvamento",
+   "note": "<b>Cálculo exato</b> da árvore de 3 anos do exemplo (u 1,30, r 6%, q 0,548) para valores de salvamento A de 40 a 100. A linha com a opção de abandono sobe com A; a linha “abandono + expansão” soma a opção de crescimento (+15,8). A tracejada é o valor sem opções (100,0). Com A = 75, o valor é 102,9 só com abandono e 118,7 com as duas. Abaixo de A ≈ 46 a opção não vale nada, porque o pior nó da árvore (45,5) já está acima do salvamento."
+  },
+  "intuicao": "Como um contrato que deixa sair se der errado e dobrar a aposta se der certo: vale mais que o mesmo projeto sem escolhas. Para o banco, a saída é a garantia que limita a perda."
+ },
+ {
+  "id": "merger_arb",
+  "name": "Arbitragem de fusões",
+  "full": "Arbitragem de fusões: spread do negócio, probabilidade implícita e perda no rompimento",
+  "fam": "Mercado e opções",
+  "diaTitle": "oferta e spread → probabilidade implícita → payoff → posição financiada → rompimento e perda do Banco",
+  "summary": "O spread entre a oferta e o preço é o prêmio pelo risco de o negócio romper. Dele sai a probabilidade implícita de conclusão (93,5%); o Banco que financia o fundo mede a perda se a ação voltar a R$ 80 ou menos.",
+  "steps": [
+   {
+    "t": "Spread do negócio",
+    "d": "$S=P_o-P_m$",
+    "cap": "O Adquirente S.A. oferece <b>R$ 100,00 em dinheiro</b> por ação da Alvo S.A., hoje a R$ 94,00; sem o negócio ela valeria R$ 80,00. O <b>spread bruto</b> é R$ 6,00, ou 6,38% em 6 meses: <b>12,77% a.a.</b> contra um CDI de 10,00%, excesso de 2,77 p.p. Mitchell e Pulvino (2001) tratam esse excesso como compensação pelo risco de o negócio romper."
+   },
+   {
+    "t": "Prob. implícita",
+    "d": "$p=\\dfrac{P_m(1+r_fT)-P_u}{P_o-P_u}$",
+    "cap": "Se o preço é o valor esperado descontado, <b>p · 100 + (1 − p) · 80 = 94 · 1,05</b>, e a <b>probabilidade implícita de conclusão</b> é <b>93,5%</b>. Cada R$ 1 a mais no preço soma 5,25 p.p. de probabilidade; acima de R$ 95,24 (100 descontado) o preço seria inconsistente, sem arbitragem possível."
+   },
+   {
+    "t": "Payoff assimétrico",
+    "d": "$+6{,}38\\%\\ \\text{ou}\\ -14{,}89\\%$",
+    "cap": "A posição ganha pouco se o negócio fecha (+6,38%) e perde muito se rompe (−14,89%, de volta a R$ 80). É <b>vender seguro</b>: equivale a comprar um título de R$ 100 (valor presente 95,24) e vender uma put de R$ 20 sobre o rompimento, avaliada em R$ 1,24. Mitchell e Pulvino (2001) mostram retornos de arbitragem de fusões parecidos com os de vender puts de índice sem cobertura."
+   },
+   {
+    "t": "Retorno esperado",
+    "d": "$E[R]=pR_++(1-p)R_-$",
+    "cap": "Se a analista do Banco estima a probabilidade em 90%, e não nos 93,5% do mercado, o retorno esperado em 6 meses é <b>+4,26%</b>, abaixo dos 5,00% do CDI: excesso de −0,74 p.p. O equilíbrio ocorre em p* = 93,5%, igual à probabilidade implícita; abaixo disso o arbitrador recebe menos do que o risco que carrega."
+   },
+   {
+    "t": "Posição financiada",
+    "d": "$L=\\lambda\\,n\\,P_m$",
+    "cap": "O fundo compra <b>1 milhão de ações</b> (V = R$ 94,0 mi) e o Banco empresta 70%: <b>L = R$ 65,8 mi</b>, com R$ 28,2 mi de capital do fundo. O covenant é de LTV até 80%. Juros de 6 meses ao CDI: R$ 3,29 mi. A garantia são as próprias ações da Alvo, cujo preço depende do negócio que se financia."
+   },
+   {
+    "t": "Rompimento",
+    "d": "$LTV=\\dfrac{L}{n\\,P_u}$",
+    "cap": "Se o negócio rompe, a ação volta a R$ 80,00 e a garantia cai de 94,0 para 80,0. O LTV sobe a <b>82,3%</b>, acima do covenant de 80%: <b>chamada de margem de R$ 1,8 mi</b>. O fundo perde R$ 17,29 mi (14,0 de preço mais 3,29 de juros), −61,3% do capital, contra +9,6% se o negócio fechasse."
+   },
+   {
+    "t": "Gap e perda do Banco",
+    "d": "$EL=PD\\times E[\\text{falta}]$",
+    "cap": "Na ruptura o preço pode cair abaixo de 80,0 (venda forçada de outros fundos, mercado em estresse). Em três cenários (80, 72 e 60, com 60%, 30% e 10% de peso), só o de 60 deixa o Banco no prejuízo: <b>falta de R$ 5,8 mi</b> (LGD de 8,8%). Com PD de ruptura de 6,5%, a probabilidade de perda é 0,65% e a perda esperada, <b>R$ 37,7 mil</b>. Pior caso: o fundo não cobre a chamada."
+   }
+  ],
+  "chart": {
+   "name": "Probabilidade implícita",
+   "note": "<b>Cálculo exato</b> de p = (P·(1 + CDI·T) − 80) / (100 − 80), com CDI de 10% a.a., para três prazos até o fechamento. O ponto marca o exemplo (R$ 94,00, 6 meses, p = 93,5%). Quanto mais longo o prazo, mais caro fica o dinheiro no tempo e menor o preço compatível com a mesma probabilidade; as linhas só vão até p = 100%, onde o preço deixaria de ser compatível com qualquer probabilidade. Aproxima o preço por valor esperado neutro ao risco, sem custo de capital da arbitragem."
+  },
+  "intuicao": "Vender seguro contra o fracasso do negócio: ganha-se um prêmio pequeno quase sempre e perde-se muito quando o negócio rompe. O Banco financia esse prêmio e fica com a cauda."
+ }
+]

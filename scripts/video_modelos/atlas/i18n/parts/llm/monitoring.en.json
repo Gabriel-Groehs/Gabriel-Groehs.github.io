@@ -1,0 +1,52 @@
+{
+  "name": "LLM monitoring",
+  "full": "Traces, three layers, sampled evaluation, SLO, error budget and burn rate",
+  "diaTitle": "span trace, three layers, sampled judge, error budget, burn rate and cost per request",
+  "summary": "Latency and errors do not say whether an answer is good. Monitoring an LLM means logging traces, scoring a sample with a judge and alerting on error-budget burn, not on isolated spikes.",
+  "summary_pt": "Latência e erros não dizem se a resposta é boa. Monitorar um LLM é registrar traces, avaliar uma amostra com um juiz e alertar pelo error budget, não por picos soltos.",
+  "steps": [
+    {
+      "t": "Trace of one call",
+      "d": "spans: retrieve, prompt, llm",
+      "cap": "<b>Opik</b> logs each request as a trace: input, retrieved context, final prompt and answer, with tokens and time per stage (span). Here the call takes 2.14 s and the llm accounts for 1.95 s.",
+      "pt": "O Opik registra cada requisição como um trace: entrada, contexto, prompt final e resposta, com tokens e tempo de cada etapa (span). A chamada leva 2,14 s e o llm responde por 1,95 s."
+    },
+    {
+      "t": "Three layers",
+      "d": "system, data, quality",
+      "cap": "There are <b>three layers</b>: system (latency, errors, cost), data (input drift) and quality (is the answer good?). The last two do not show up in a classic APM, and that is where an LLM fails silently.",
+      "pt": "Há três camadas: sistema (latência, erros, custo), dados (drift das entradas) e qualidade (a resposta é boa?). As duas últimas não aparecem num APM clássico, e é nelas que um LLM falha em silêncio."
+    },
+    {
+      "t": "Sampled judge",
+      "d": "5% of traffic scored",
+      "cap": "Scoring everything costs too much: a <b>judge</b> (LLM-as-judge) scores a 5% sample, 5,000 answers a day. Mean faithfulness is 0.86, and 9% of answers fall below 0.70.",
+      "pt": "Avaliar tudo custaria demais: um juiz (LLM-as-judge) pontua uma amostra de 5% do tráfego, 5.000 respostas por dia. A faithfulness média é 0,86, e 9% ficam abaixo de 0,70."
+    },
+    {
+      "t": "SLO and error budget",
+      "d": "$\\text{budget}=1-\\text{SLO}$",
+      "cap": "The SLO says 99% of answers return in under 4 s. The <b>error budget</b> is what is left: 1% of requests, or 30 thousand of 3 million a month, may fail without breaking the agreement.",
+      "pt": "O SLO diz que 99% das respostas saem em menos de 4 s. O error budget é o que sobra: 1% das requisições, ou 30 mil de 3 milhões por mês, que podem falhar sem quebrar o acordo."
+    },
+    {
+      "t": "Burn rate and alert",
+      "d": "observed error ÷ budget",
+      "cap": "<b>Burn rate</b> is the speed of consumption: 3.3% errors against a 1% budget gives 3.3×. With 68% of the budget left it runs out in 6.2 days: alert on the pace, not on one spike.",
+      "pt": "O burn rate mede a velocidade do consumo: 3,3% de erro contra 1% de budget dá 3,3×. Com 68% do budget restante, ele acaba em 6,2 dias: alerta pelo ritmo, não por um pico."
+    },
+    {
+      "t": "Cost per request",
+      "d": "$C=p_{in}t_{in}+p_{out}t_{out}$",
+      "cap": "Cost sits on the same dashboard: input and output tokens are priced differently. With 1,850 input and 320 output tokens, each request costs <b>US$ 0.0078</b>, or US$ 783 a day.",
+      "pt": "O custo entra no mesmo painel: tokens de entrada e de saída têm preços diferentes. Com 1.850 de entrada e 320 de saída, cada requisição custa US$ 0,0078, ou US$ 783 por dia."
+    }
+  ],
+  "chart": {
+    "name": "Error budget burn",
+    "note": "Didactic simulation (99% SLO, 30-day window): burn 0.8× until day 12, 3.3× from day 12 to 15 and 0.5× after. The budget drops to 68%, then 35% in three days, and ends the month at 10%; the grey line is ideal consumption.",
+    "pt": "Simulação didática (SLO 99%, 30 dias): burn de 0,8× até o dia 12, 3,3× do dia 12 ao 15 e 0,5× depois. O budget cai a 68%, depois a 35% em três dias e termina o mês com 10%."
+  },
+  "intuicao": "It is a car dashboard showing fuel (system), road (data) and whether the passenger arrived happy (quality): only the first appears in a plain APM.",
+  "intuicao_pt": "É o painel de um carro com combustível (sistema), estrada (dados) e se o passageiro chegou satisfeito (qualidade): só o primeiro aparece no APM."
+}

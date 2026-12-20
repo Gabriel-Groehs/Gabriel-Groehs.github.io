@@ -1,0 +1,52 @@
+{
+  "name": "Budgets",
+  "full": "Turns, tokens, time and cost: the runtime's brake",
+  "diaTitle": "loop with 4 limits, resent context, quadratic cost, cache, graceful stop and tool loop",
+  "summary": "Every turn resends the whole accumulated context, so an agent's cost grows with the square of the turns. Budgets for turns, tokens, time and cost are the runtime's safety brake.",
+  "summary_pt": "Cada turno reenvia todo o contexto, então o custo cresce com o quadrado dos turnos. Orçamentos de turnos, tokens, tempo e custo são o freio do runtime.",
+  "steps": [
+    {
+      "t": "Four limits",
+      "d": "turns · tokens · time · $",
+      "cap": "Every turn the runtime calls <b>budget.check()</b>. Four meters run together: turns, input tokens, wall-clock time and cost. At turn 12 the turn meter hits 100% and stops the run.",
+      "pt": "A cada turno o runtime chama budget.check(). Quatro medidores correm juntos: turnos, tokens de entrada, tempo e custo. No turno 12 o de turnos chega a 100% e para o run."
+    },
+    {
+      "t": "Resent context",
+      "d": "$T_{in}(i)=c_0+(i-1)t$",
+      "cap": "Each turn resends all accumulated context: the initial prompt c₀ = 4,000 tokens plus 1,500 per turn. Turn 12 sends 20,500 tokens, and the 12 turns add up to <b>147,000</b>.",
+      "pt": "Cada turno reenvia todo o contexto: o prompt inicial c₀ = 4.000 tokens mais 1.500 por turno. A entrada do turno 12 é 20.500 tokens; a soma dos 12 turnos dá 147.000."
+    },
+    {
+      "t": "Quadratic cost",
+      "d": "$C(n)\\sim n^2$",
+      "cap": "Because input grows every turn, cumulative cost is <b>quadratic</b>. Without caching the run costs US$ 0.51 over 12 turns and blows the US$ 1.00 budget at turn 18.",
+      "pt": "Como a entrada cresce a cada turno, o custo acumulado é quadrático. Sem cache, o run custa US$ 0,51 em 12 turnos e estoura o orçamento de US$ 1,00 no turno 18."
+    },
+    {
+      "t": "Prompt caching",
+      "d": "prefix at 10% of price",
+      "cap": "The repeated prefix (the previous turn's context) is re-read from <b>cache</b> at 10% of the input price. The same 12-turn run drops from US$ 0.51 to US$ 0.17, 67% cheaper.",
+      "pt": "O prefixo repetido (o contexto do turno anterior) é relido do cache a 10% do preço de entrada. O mesmo run cai de US$ 0,51 para US$ 0,17, 67% mais barato."
+    },
+    {
+      "t": "Graceful stop",
+      "d": "partial result + reason",
+      "cap": "When a limit trips, the runtime should not just fail: <b>MaxTurnsExceeded</b> is handled, returning the best partial result, the stop reason and, if needed, an escalation to a human.",
+      "pt": "Ao estourar o limite o runtime não deve falhar: o MaxTurnsExceeded é tratado e devolve o melhor resultado parcial, o motivo da parada e, se preciso, uma escalação."
+    },
+    {
+      "t": "Tool loop",
+      "d": "same call repeated",
+      "cap": "The costliest failure pattern is repeating the same call with the same arguments. A hash of (tool, args) counts repeats and on the third one <b>aborts the run</b> before more is spent.",
+      "pt": "O padrão de falha mais caro é repetir a mesma chamada com os mesmos argumentos. Um hash de (ferramenta, args) conta as repetições e, na terceira, interrompe o run."
+    }
+  ],
+  "chart": {
+    "name": "Cumulative cost per turn",
+    "note": "Exact C(n) with c₀ = 4,000, +1,500 tokens per turn and 400 output, at US$ 3/M (input) and US$ 15/M (output). Cache reads the prefix at 10% of the price; cache-write cost is ignored.",
+    "pt": "C(n) exato com c₀ = 4.000, +1.500 tokens por turno e 400 de saída, a US$ 3/M (entrada) e US$ 15/M (saída). O cache lê o prefixo a 10% do preço."
+  },
+  "intuicao": "It is a taxi meter with a flag-down fee: each turn resends the whole route, so the fare bends upward, and the driver stops before the agreed ceiling.",
+  "intuicao_pt": "É um taxímetro: cada turno reenvia o trajeto inteiro, então a corrida encarece em curva, e o motorista para antes do teto combinado."
+}

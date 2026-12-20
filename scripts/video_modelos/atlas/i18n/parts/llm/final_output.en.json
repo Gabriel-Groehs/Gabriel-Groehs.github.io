@@ -1,0 +1,52 @@
+{
+  "name": "Final output",
+  "full": "Compose, validate, dispatch actions and deliver a self-describing result",
+  "diaTitle": "output types, composition and validation, action dispatcher, result envelope and stop reasons",
+  "summary": "The final output can be text, an object, an artifact or a real-world effect. Composing, validating and dispatching under policy yields a self-describing result: output, last agent, stop_reason, usage and trace_id.",
+  "summary_pt": "A saída final pode ser texto, objeto, artefato ou efeito no mundo. Compor, validar e despachar com política dá um resultado auto-descritivo: saída, agente, stop_reason, uso e trace_id.",
+  "steps": [
+    {
+      "t": "Output types",
+      "d": "text, object, artifact, effect",
+      "cap": "An agent's output can be <b>text</b>, a structured object, an artifact (file, PR, report) or a side effect in the world. Each type calls for a different final treatment.",
+      "pt": "A saída de um agente pode ser texto, objeto estruturado, artefato (arquivo, PR, relatório) ou efeito colateral no mundo. Cada tipo pede um tratamento final diferente."
+    },
+    {
+      "t": "Compose, validate",
+      "d": "contract and repair",
+      "cap": "The <b>composer</b> formats the answer for the channel, attaches 2 citations and validates against the contract. On failure, a repair resends the error to the model: with q = 0.9 and up to 2 repairs, 99.9% come out valid.",
+      "pt": "O compositor formata a resposta para o canal, anexa 2 citações e valida contra o contrato. Se falhar, um reparo reenvia o erro ao modelo: com q = 0,9 e até 2 reparos, 99,9% saem válidas."
+    },
+    {
+      "t": "Action under policy",
+      "d": "approve before executing",
+      "cap": "The <b>action dispatcher</b> applies the same policy as tools. The US$ 120 refund exceeds the US$ 100 limit: it asks for human approval and only then executes, with an idempotency key.",
+      "pt": "O despachante de ações aplica a mesma política das ferramentas. O estorno de US$ 120 passa do limite de US$ 100: pede aprovação humana e só então executa, com chave idempotente."
+    },
+    {
+      "t": "Run result",
+      "d": "self-describing envelope",
+      "cap": "The result is <b>self-describing</b>: validated output, last agent, stop_reason, usage (3,372 + 470 tokens, US$ 0.0105), trace_id and evidence. The caller decides without guessing.",
+      "pt": "O resultado é auto-descritivo: saída validada, último agente, stop_reason, uso (3.372 + 470 tokens, US$ 0,0105), trace_id e evidências. O chamador decide sem adivinhar."
+    },
+    {
+      "t": "Stop reasons",
+      "d": "$\\hat\\pi_r$ per stop_reason",
+      "cap": "Tracking the stop_reason distribution shows where the agent fails: of every 100 runs, 86.5 end in success, 6.2 hit max_turns and 4.0 fail on a tool (dashboard example).",
+      "pt": "Acompanhar a distribuição de stop_reason mostra onde o agente falha: de cada 100 runs, 86,5 terminam em sucesso, 6,2 estouram max_turns e 4,0 falham em ferramenta."
+    },
+    {
+      "t": "Delivery",
+      "d": "each reason, one action",
+      "cap": "Each reason leads to a caller action: deliver, mark as partial, block, reprocess or inform. A partial answer must be <b>marked as partial</b>, so nobody mistakes it for complete.",
+      "pt": "Cada motivo leva a uma ação do chamador: entregar, marcar como parcial, bloquear, reprocessar ou informar. A resposta parcial precisa ser marcada como parcial."
+    }
+  ],
+  "chart": {
+    "name": "Stop reasons",
+    "note": "Dashboard example, not measured: 86.5% end in final_output and 13.5% do not. Max_turns (6.2%) and tool error (4.0%) are the biggest culprits; each reason calls for a different caller action.",
+    "pt": "Exemplo de dashboard, não medido: 86,5% terminam em final_output e 13,5% não. Max_turns (6,2%) e erro de ferramenta (4,0%) são os maiores culpados."
+  },
+  "intuicao": "It is a parcel delivery with a receipt: they check the order (validate), ask for a signature on costly items (approval), and the receipt says who delivered, when and at what cost.",
+  "intuicao_pt": "É a entrega de uma encomenda com nota: conferem o pedido, pedem assinatura para o que é caro e o recibo diz quem entregou, quando e quanto custou."
+}

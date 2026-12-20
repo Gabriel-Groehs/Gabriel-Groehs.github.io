@@ -1,0 +1,52 @@
+{
+  "name": "GLM",
+  "full": "IRLS for a logistic PD and scorecard scaling",
+  "diaTitle": "exponential family, grouped data, working response, weighted least squares, convergence and scorecard",
+  "summary": "IRLS fits the logistic PD as a sequence of weighted regressions: in four iterations the deviance falls from 487.8 to 2.7, and a PDO of 20 turns fitted PDs into scorecard points.",
+  "summary_pt": "O IRLS ajusta a logística de PD como regressões ponderadas: em quatro iterações a deviance cai de 487,8 para 2,7, e o PDO de 20 converte PDs em pontos de scorecard.",
+  "steps": [
+    {
+      "t": "Exponential family",
+      "d": "$V(\\mu)=\\mu(1-\\mu)$",
+      "cap": "For the Bernoulli, the cumulant is b(θ) = ln(1 + eᶿ): the mean is <b>b′(θ) = expit(θ)</b> and the variance b″(θ) = μ(1 − μ). With a low PD the variance is tiny, and it weights the fit.",
+      "pt": "Na Bernoulli, a cumulante é b(θ) = ln(1 + eᶿ): a média é b′(θ) = expit(θ) e a variância, b″(θ) = μ(1 − μ). Com PD baixa a variância é minúscula, e é ela que pondera o ajuste."
+    },
+    {
+      "t": "Grouped data",
+      "d": "$\\ln\\tfrac{p_j}{1-p_j}=\\beta_0+\\beta_1x_j$",
+      "cap": "Six income-commitment bands gather <b>14,800 borrowers and 706 defaults</b> (4.77%). The bad rate rises from 1.2% in the 5% band to 17.0% in the 60% band, and the model ties the logit to the band.",
+      "pt": "Seis faixas de comprometimento de renda reúnem 14.800 tomadores e 706 defaults (4,77%). A taxa de maus sobe de 1,2% na faixa de 5% para 17,0% na de 60%."
+    },
+    {
+      "t": "Working response",
+      "d": "$z=\\eta+\\tfrac{\\hat p-\\mu}{\\mu(1-\\mu)}$",
+      "cap": "IRLS starts from μ = 4.77% in every band and linearizes the link: <b>z corrects the predictor</b> and the weight W = n·μ(1 − μ) is larger where cases abound (163.5 in band 2, 45.4 in the 60% band).",
+      "pt": "O IRLS parte de μ = 4,77% em todas as faixas e lineariza a ligação: z corrige o preditor e o peso W = n·μ(1 − μ) é maior onde há mais casos (163,5 na faixa 2, 45,4 na de 60%)."
+    },
+    {
+      "t": "Weighted LS",
+      "d": "$\\beta^{+}=(X^\\top WX)^{-1}X^\\top Wz$",
+      "cap": "Each iteration solves weighted normal equations: XᵀWX is a 2×2 matrix with 672.3, 1,658.1 and 5,753.3. <b>The first solution</b> already moves β from (−2.99; 0) to (−4.39; 0.565).",
+      "pt": "Cada iteração resolve as equações normais ponderadas: XᵀWX é uma matriz 2×2 com 672,3, 1.658,1 e 5.753,3. A primeira solução leva β de (−2,99; 0) para (−4,39; 0,565)."
+    },
+    {
+      "t": "Convergence",
+      "d": "$D_k$: deviance",
+      "cap": "The deviance falls from 487.75 (null model) to 112.00, 4.45 and 2.73: after <b>4 iterations</b> the step vanishes and β̂ = (−4.559; 0.509). The odds ratio per +10 pp of commitment is e^0.509 = 1.66.",
+      "pt": "A deviance cai de 487,75 (modelo nulo) para 112,00, 4,45 e 2,73: em 4 iterações o passo some e β̂ = (−4,559; 0,509). A razão de chances por +10 p.p. é e^0,509 = 1,66."
+    },
+    {
+      "t": "Scorecard",
+      "d": "$\\text{Score}=O+F\\ln(\\text{odds})$",
+      "cap": "With 600 points at 50:1 odds and a PDO of 20, Factor = 28.85 and Offset = 487.12. Fitted PDs become <b>scores from 611 (5% band) to 531 (60%)</b>; Pearson χ² of 2.72 on 4 d.f. shows no lack of fit.",
+      "pt": "Com 600 pontos para odds de 50:1 e PDO de 20, Factor = 28,85 e Offset = 487,12. As PDs ajustadas viram escores de 611 a 531; o χ² de Pearson, 2,72 com 4 g.l., não indica falta de ajuste."
+    }
+  ],
+  "chart": {
+    "name": "Observed vs fitted PD",
+    "note": "Observed bad rate in the 6 bands and the IRLS-fitted logistic, with the diagram's data (14,800 borrowers, 706 defaults). The curve follows the observed rates, deviance 2.73 on 4 degrees of freedom.",
+    "pt": "Taxa de maus observada nas 6 faixas e a logística ajustada por IRLS, com os dados do diagrama. A curva acompanha as taxas observadas, deviance 2,73 com 4 graus de liberdade."
+  },
+  "intuicao": "At each step IRLS swaps the nonlinear problem for a weighted linear regression: cases with PD near 50% weigh more, and the deviance says when to stop.",
+  "intuicao_pt": "A cada passo, o IRLS troca o problema não linear por uma regressão ponderada: casos com PD perto de 50% pesam mais, e a deviance mostra quando parar."
+}

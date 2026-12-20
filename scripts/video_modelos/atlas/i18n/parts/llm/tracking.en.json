@@ -1,0 +1,52 @@
+{
+ "name": "Experiment tracking",
+ "full": "Runs, metrics, artifacts and comparison (Comet ML)",
+ "diaTitle": "a run, its metrics, the comparison and the chosen checkpoint",
+ "summary": "Each training is a run with parameters, dataset, commit, curves and artifacts. The tracker makes runs searchable and shows which setup produced the production model.",
+ "summary_pt": "Cada treino é um run com parâmetros, dataset, commit, curvas e artefatos, pesquisável e comparável.",
+ "steps": [
+  {
+   "t": "Run",
+   "d": "params + dataset + commit",
+   "cap": "Each training is a <b>run</b> logged in Comet ML with hyperparameters (lr 2e-4, r 16), the dataset hash and the code commit. Tags like sweep-lr make it findable months later.",
+   "pt": "Cada treino é um run no Comet ML, com hiperparâmetros (lr 2e-4, r 16), hash do dataset e commit. Tags o tornam encontrável."
+  },
+  {
+   "t": "Metrics over time",
+   "d": "$(t,\\ell_t)$ per step",
+   "cap": "At every step the training loop calls <b>log_metric</b> and the tracker accumulates the loss series. Each point is noisy, because every batch holds different examples.",
+   "pt": "A cada passo o laço chama log_metric e o tracker acumula a série da loss. Cada ponto é ruidoso: cada lote é diferente."
+  },
+  {
+   "t": "EMA smoothing",
+   "d": "$\\tilde\\ell_t=\\alpha\\ell_t+(1-\\alpha)\\tilde\\ell_{t-1}$",
+   "cap": "The <b>exponential moving average</b> filters the noise and reveals the trend. The smaller α is, the smoother the line, but the more it lags behind the points.",
+   "pt": "A média móvel exponencial filtra o ruído e mostra a tendência. Quanto menor o α, mais suave a linha e maior o atraso."
+  },
+  {
+   "t": "Compare runs",
+   "d": "$m^\\star=\\min_t\\ell^{\\text{val}}_t$",
+   "cap": "With runs side by side the question becomes objective. At lr 1e-4 the loss is still falling; at 5e-4 it passes its minimum at step 650 and rises; at <b>2e-4</b> the minimum is 1.059.",
+   "pt": "Com os runs lado a lado, a pergunta vira objetiva: com lr 1e-4 a loss ainda cai; com 5e-4 sobe após o passo 650; 2e-4 chega a 1,059."
+  },
+  {
+   "t": "Artifacts",
+   "d": "checkpoint at step $t^\\star$",
+   "cap": "The tracker stores the best-step <b>checkpoint</b>, generation samples and the GPU usage curve. The checkpoint goes to the Model Registry with full lineage: run, dataset and commit.",
+   "pt": "O tracker guarda o checkpoint do melhor passo, amostras e a curva de GPU. O checkpoint segue ao Model Registry com lineage completo."
+  },
+  {
+   "t": "Sweep and selection",
+   "d": "$\\lambda^\\star=\\arg\\min m^\\star(\\lambda)$",
+   "cap": "In a hyperparameter search the tracker aggregates each run's minimum and points to the best: <b>lr 2e-4</b>. Logging runs per promoted model reveals the real cost of the search.",
+   "pt": "Na busca de hiperparâmetros, o tracker agrega o mínimo de cada run e aponta o melhor: lr 2e-4."
+  }
+ ],
+ "chart": {
+  "name": "Run comparison",
+  "note": "Illustrative validation-loss curves (page data) for three learning rates. Each run's minimum, marked on the plot, is what the tracker compares: 1.143 (1e-4), 1.059 (2e-4) and 1.226 (5e-4).",
+  "pt": "Curvas ilustrativas de val loss para três taxas. O mínimo de cada run: 1,143 (1e-4), 1,059 (2e-4) e 1,226 (5e-4)."
+ },
+ "intuicao": "The training lab notebook: each experiment records what was done and what came out, so nobody has to remember which recipe worked.",
+ "intuicao_pt": "O caderno de laboratório do treino: cada experimento anota o que foi feito e o que saiu."
+}

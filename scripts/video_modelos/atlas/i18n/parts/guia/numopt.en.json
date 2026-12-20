@@ -1,0 +1,52 @@
+{
+  "name": "Numerical Methods",
+  "full": "Newton–Raphson as IRLS in logistic PD regression",
+  "diaTitle": "data, gradient and Hessian, Newton step, IRLS, estimate and convergence",
+  "summary": "Logistic PD has no closed form, but its log-likelihood is concave: the Newton step is a weighted regression (IRLS) and reaches the maximum in 6 iterations, squaring the error at each step.",
+  "summary_pt": "A PD logística não tem fórmula fechada, mas a log-verossimilhança é côncava: o passo de Newton é uma regressão ponderada (IRLS) e chega ao máximo em 6 iterações.",
+  "steps": [
+    {
+      "t": "Likelihood",
+      "d": "Bernoulli $\\ell(\\beta)$",
+      "cap": "Twenty loans, with DTI (debt-to-income) centered at 40% and scaled by 10 points, and 8 defaults. The logit log-likelihood starts at ℓ(0) = 20·ln ½ = −13.86 and is <b>concave</b>: the maximum is unique.",
+      "pt": "Vinte contratos, com DTI (comprometimento de renda) centrado em 40% e escalado por 10 pontos, e 8 defaults. A log-verossimilhança logit parte de ℓ(0) = −13,86 e é côncava: o máximo é único."
+    },
+    {
+      "t": "Gradient, Hessian",
+      "d": "$g=X^\\top(y-p)$, $H=X^\\top WX$",
+      "cap": "At β = 0 every p is 0.5 and W = 0.25·I. The gradient is (−2.00, 10.95), with norm <b>11.13</b>, and −H = −XᵀWX = [[−5.00, 0.72], [0.72, −11.69]] is negative definite.",
+      "pt": "Em β = 0 todo p vale 0,5 e W = 0,25·I. O gradiente é (−2,00; 10,95), de norma 11,13, e −H = −XᵀWX = [[−5,00; 0,72], [0,72; −11,69]] é negativa definida."
+    },
+    {
+      "t": "Newton step",
+      "d": "$\\beta^{(1)}=\\beta^{(0)}+H^{-1}g$",
+      "cap": "Solving H·Δβ = g gives Δβ = (−0.27, 0.92), so β¹ = (−0.27, 0.92). One step lifts ℓ from −13.86 to <b>−7.82</b> and cuts the gradient norm from 11.13 to 2.71.",
+      "pt": "Resolver H·Δβ = g dá Δβ = (−0,27; 0,92), e então β¹ = (−0,27; 0,92). Um passo leva ℓ de −13,86 a −7,82 e reduz a norma do gradiente de 11,13 para 2,71."
+    },
+    {
+      "t": "IRLS",
+      "d": "weighted least squares",
+      "cap": "The same step is a weighted regression of z = Xβ + (y−p)/w, with weights w = p(1−p). At β¹ the extremes weigh little (0.07) and the middle a lot (0.25); the fit returns <b>β² = (−0.51, 1.43)</b>.",
+      "pt": "O mesmo passo é uma regressão ponderada de z = Xβ + (y−p)/w, com pesos w = p(1−p). Em β¹ as pontas pesam pouco (0,07) e o meio, muito (0,25); a regressão entrega β² = (−0,51; 1,43)."
+    },
+    {
+      "t": "Estimate and PD",
+      "d": "OR, SE and fitted PD",
+      "cap": "In 6 iterations, β̂ = (−0.717, 1.825): every +10 points of DTI multiplies the odds of default by e^1.825 = <b>6.2</b> (95% CI 1.3 to 29.3). Fitted PD goes from 1.3% at DTI 20% to 75.2% at 50%.",
+      "pt": "Em 6 iterações, β̂ = (−0,717; 1,825): cada +10 pontos de DTI multiplicam as chances de default por e^1,825 = 6,2 (IC 95% de 1,3 a 29,3). A PD vai de 1,3% em DTI 20% a 75,2% em 50%."
+    },
+    {
+      "t": "Newton vs gradient",
+      "d": "quadratic convergence",
+      "cap": "Newton squares the error at each step: 0.145, 0.0077, 2.5×10⁻⁵. Gradient descent with step 1/λmax still has norm <b>0.29</b> after 11 steps; Newton reaches 2×10⁻¹⁶ in 7.",
+      "pt": "Newton eleva o erro ao quadrado a cada passo: 0,145, 0,0077, 2,5×10⁻⁵. A descida de gradiente com passo 1/λmax ainda tem norma 0,29 após 11 passos; Newton chega a 2×10⁻¹⁶ em 7."
+    }
+  ],
+  "chart": {
+    "name": "Newton vs gradient",
+    "note": "log₁₀ of the log-likelihood gradient norm per iteration from β = 0: full Newton step against gradient descent with step 1/λmax(H₀). Same sample of 20 loans.",
+    "pt": "log₁₀ da norma do gradiente por iteração a partir de β = 0: Newton contra descida de gradiente com passo 1/λmax(H₀). Mesma amostra de 20 contratos."
+  },
+  "intuicao": "Near the optimum, the curvature of the log-likelihood gives the right step size: the error becomes the square of the previous one and a few iterations suffice.",
+  "intuicao_pt": "Perto do ótimo, a curvatura dá o tamanho certo do passo: o erro vira o quadrado do anterior e poucas iterações bastam."
+}

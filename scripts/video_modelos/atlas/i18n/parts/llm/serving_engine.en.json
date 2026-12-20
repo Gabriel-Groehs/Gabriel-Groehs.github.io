@@ -1,0 +1,52 @@
+{
+ "name": "Inference engines",
+ "full": "vLLM · TGI · TensorRT-LLM: prefill, decode, TTFT and TPOT",
+ "diaTitle": "serving engine: queue, continuous batching, prefill, paged KV cache and decode",
+ "summary": "A serving engine has two phases with opposite bottlenecks: prefill is compute-bound and sets TTFT; decode is memory-bandwidth-bound and sets TPOT, token by token.",
+ "summary_pt": "O prefill lê o prompt de uma vez e é limitado por computação (TTFT); o decode gera token a token e é limitado por banda (TPOT).",
+ "steps": [
+  {
+   "t": "Requests",
+   "d": "container limits",
+   "cap": "Prompts of very different sizes reach the <b>TGI</b> container on SageMaker, serving TwinLlama-3.1-8B. Each request has limits: 3,072 input tokens and 4,096 in total.",
+   "pt": "Prompts de tamanhos muito diferentes chegam ao contêiner TGI no SageMaker. Cada requisição tem limite: 3.072 tokens de entrada e 4.096 no total."
+  },
+  {
+   "t": "Continuous batching",
+   "d": "$\\sum_i(p_i+g_i)\\le 16\\,384$",
+   "cap": "The scheduler rebuilds the batch at <b>every iteration</b> (continuous batching, from Orca): when R2 finishes, R5 takes its slot at once. Admission respects the batch token budget, 16,384.",
+   "pt": "O scheduler remonta o lote a cada iteração (batching contínuo, do Orca): quando R2 termina, R5 entra na vaga. A admissão respeita o orçamento de 16.384 tokens."
+  },
+  {
+   "t": "Prefill",
+   "d": "TTFT, compute-bound",
+   "cap": "<b>Prefill</b> processes the whole prompt in parallel, as one big matrix multiplication, and dominates TTFT (time to first token). It costs about 2 FLOPs per parameter per prompt token.",
+   "pt": "O prefill processa o prompt inteiro em paralelo, como uma grande multiplicação de matrizes, e domina o TTFT. Custa cerca de 2 FLOPs por parâmetro por token."
+  },
+  {
+   "t": "Paged KV cache",
+   "d": "16-token blocks",
+   "cap": "Every token stores keys and values (K, V) for all layers: <b>128 KiB per token</b> on Llama 3.1 8B. PagedAttention (vLLM) allocates this memory in fixed blocks, like virtual-memory pages.",
+   "pt": "Cada token guarda K e V de todas as camadas: 128 KiB por token no Llama 3.1 8B. O PagedAttention aloca essa memória em blocos fixos, como páginas de memória virtual."
+  },
+  {
+   "t": "Decode",
+   "d": "TPOT, bandwidth-bound",
+   "cap": "In <b>decode</b>, each step emits one token per sequence and rereads the 16 GB of weights plus the KV cache: memory bandwidth is the bottleneck, not compute. That step time is TPOT.",
+   "pt": "No decode, cada passo gera um token por sequência e relê os 16 GB de pesos e o KV cache: o gargalo é a banda de memória. Esse tempo por passo é o TPOT."
+  },
+  {
+   "t": "Latency × throughput",
+   "d": "$T(n)=\\text{TTFT}+(n-1)\\,\\text{TPOT}$",
+   "cap": "A response of n tokens takes <b>TTFT + (n − 1) × TPOT</b>. Larger batches raise aggregate throughput but worsen each user's TPOT: the SLA picks the operating point.",
+   "pt": "Uma resposta de n tokens leva TTFT + (n − 1) × TPOT. Lotes maiores elevam o throughput, mas pioram o TPOT de cada usuário: o SLA escolhe o ponto."
+  }
+ ],
+ "chart": {
+  "name": "Latency × throughput",
+  "note": "Illustrative curves, not measured: relative throughput ∝ <b>B/(1 + B/28)</b>, relative TPOT = 0.2 + 0.8·(B/128)^1.3. Throughput saturates while each user's TPOT worsens.",
+  "pt": "Curvas ilustrativas, não medidas: o throughput satura enquanto o TPOT de cada usuário piora, e o SLA define o ponto de operação."
+ },
+ "intuicao": "Reading the prompt is photocopying a whole book at once: lots of math, little time. Answering is dictating letter by letter, fetching the whole book from memory each time.",
+ "intuicao_pt": "Ler o prompt é fotocopiar um livro de uma vez; responder é ditar letra por letra, buscando o livro todo na memória a cada letra."
+}
