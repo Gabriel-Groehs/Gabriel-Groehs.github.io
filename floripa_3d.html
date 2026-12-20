@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Reconstrução geográfica em 3D de Açores, Pântano do Sul, Centro, Jurerê e Canasvieiras, Florianópolis.">
+  <title>Floripa 3D | Maquete territorial</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='5' fill='%2318272d'/%3E%3Cpath d='M19 3 13 11l5 4-8 12 6 6 8-7-4-7 5-8-6-8Z' fill='none' stroke='%23e5ce99' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/floripa-3d/visualizador.css">
+</head>
+<body>
+  <main id="mundo" aria-label="Visualização tridimensional interativa de Florianópolis" tabindex="0"></main>
+  <div id="rotulos" aria-label="Locais no mapa"></div>
+
+  <header class="topo">
+    <div class="marca">
+      <span class="marca-simbolo" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M19 3 13 11l5 4-8 12 6 6 8-7-4-7 5-8-6-8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 26h24M6 10h24" stroke="currentColor" stroke-width=".55" opacity=".5"/></svg></span>
+      <div><strong>Floripa<span>3D</span></strong><small>Maquete territorial</small></div>
+    </div>
+    <nav class="regioes" aria-label="Regiões da ilha">
+      <button type="button" data-region="sul" aria-pressed="false"><span>Sul</span><small>Açores · Pântano</small></button>
+      <button type="button" data-region="centro" aria-pressed="true"><span>Centro</span><small>Centro · Beira-Mar</small></button>
+      <button type="button" data-region="norte" aria-pressed="false"><span>Norte</span><small>Jurerê · Canasvieiras</small></button>
+    </nav>
+    <div class="topo-direita"><span class="status-ponto" aria-hidden="true"></span><span id="status-regiao">Preparando cena</span></div>
+  </header>
+
+  <aside class="painel" id="painel" aria-label="Explorar a região">
+    <div class="painel-cabecalho"><span class="local">Florianópolis · SC</span><button id="recolher" type="button" title="Recolher painel" aria-label="Recolher painel" aria-expanded="true">−</button></div>
+    <div id="painel-conteudo">
+      <h1 id="titulo-regiao">Centro e<br>Beira-Mar</h1>
+      <p id="descricao-regiao" class="descricao">Ruas e edifícios no coração histórico da ilha.</p>
+      <div class="metricas">
+        <div><strong id="total-vias">—</strong><span>Trechos de vias</span></div>
+        <div><strong id="total-predios">—</strong><span>Edificações</span></div>
+        <div><strong id="area">—</strong><span>Área do recorte</span></div>
+        <div><strong id="alturas">—</strong><span>Alturas de referência</span></div>
+      </div>
+      <div class="secao">
+        <h2>Locais para explorar</h2>
+        <div id="atalhos" class="atalhos"></div>
+      </div>
+      <div class="secao busca-secao">
+        <h2>Ruas e lugares</h2>
+        <label class="busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="busca" type="search" placeholder="Buscar uma rua ou prédio" autocomplete="off" aria-label="Buscar uma rua ou prédio"></label>
+        <div id="resultados" class="resultados" role="list"></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="controles" aria-label="Controles de visualização">
+    <div class="orientacao" title="Norte geográfico"><span>N</span><div id="agulha"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 7 22-7-5-7 5 7-22" fill="#e9d6a4"/><path d="m16 3 0 17-7 5 7-22" fill="#fff" opacity=".7"/></svg></div></div>
+    <div class="botoes-zoom"><button id="zoom-mais" type="button" title="Aproximar" aria-label="Aproximar">+</button><button id="zoom-menos" type="button" title="Afastar" aria-label="Afastar">−</button></div>
+    <button class="icone" id="reenquadrar" type="button" title="Enquadrar região" aria-label="Enquadrar região"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="icone" id="camadas-toggle" type="button" title="Camadas" aria-label="Mostrar camadas" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg></button>
+  </div>
+
+  <section id="camadas" class="camadas" aria-label="Camadas da maquete" hidden>
+    <h2>Camadas</h2>
+    <label><input type="checkbox" data-layer="photography" checked>Fotografia aérea</label>
+    <label><input type="checkbox" data-layer="buildings" checked>Edificações</label>
+    <label><input type="checkbox" data-layer="roads" checked>Ruas e calçadas</label>
+    <label><input type="checkbox" data-layer="trees" checked>Vegetação</label>
+    <label><input type="checkbox" data-layer="context" checked>Relevo ao redor</label>
+    <label><input type="checkbox" data-layer="labels" checked>Identificação de locais</label>
+    <label><input type="checkbox" data-layer="shadows" checked>Sombras detalhadas</label>
+    <label><input type="checkbox" data-layer="wireframe">Malha triangulada</label>
+  </section>
+
+  <section class="mapa-inset" aria-label="Minimapa da região">
+    <div class="mapa-cabecalho"><span>Mapa de localização</span><span id="escala">—</span></div>
+    <canvas id="minimapa" aria-label="Clique para centralizar outra área da região"></canvas>
+    <div class="mapa-rodape"><span id="coords">UTM 22S</span><button id="reset-norte" type="button" title="Orientar para o norte">N ↑</button></div>
+  </section>
+
+  <div class="selecao" id="selecao" hidden>
+    <div><small id="tipo-selecao">Via</small><strong id="nome-selecao"></strong><span id="detalhe-selecao"></span></div>
+    <button id="selecionar-rua" type="button">Ir ao nível da rua</button><button id="limpar-selecao" type="button" title="Limpar seleção" aria-label="Limpar seleção">×</button>
+  </div>
+
+  <div id="movimento" class="movimento" hidden aria-label="Mover câmera ao nível da rua">
+    <button type="button" data-key="KeyW" aria-label="Avançar">↑</button>
+    <div><button type="button" data-key="KeyA" aria-label="Mover para a esquerda">←</button><button type="button" data-key="KeyS" aria-label="Recuar">↓</button><button type="button" data-key="KeyD" aria-label="Mover para a direita">→</button></div>
+  </div>
+
+  <div class="barra-inferior">
+    <div class="modos" aria-label="Modo de câmera">
+      <button type="button" data-view="aerea" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 17 8-12 8 12H4ZM4 17l8 3 8-3M12 5v15"/></svg> Aérea</button>
+      <button type="button" data-view="planta" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M12 4v16M4 12h16"/></svg> Planta</button>
+      <button type="button" data-view="rua" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 21 5-18M18 21 13 3M12 10v3M12 16v3"/></svg> Rua</button>
+    </div>
+    <p id="dica-controle">Arraste para girar · Role para aproximar · Shift + arraste para mover</p>
+  </div>
+
+  <footer class="rodape">
+    <details class="fontes"><summary>Fontes e precisão</summary><div>
+      <h2>Reconstrução geográfica</h2>
+      <p>Ruas e contornos OSM © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL).</p>
+      <p>Contornos complementares e ortomosaico de 2016 da <a href="https://geoportal.pmf.sc.gov.br/" target="_blank" rel="noopener">Prefeitura de Florianópolis</a>. Relevo, alturas e fotografia complementar de 2012 do <a href="https://sigsc.sc.gov.br/" target="_blank" rel="noopener">SIGSC</a>. Relevo distante <a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM" target="_blank" rel="noopener">Copernicus DEM</a>.</p>
+      <p id="precisao">As fachadas, os telhados, as larguras viárias sem cadastro e a vegetação são reconstruídos de forma aproximada.</p>
+      <p>Escala horizontal e vertical em metros. Sistema UTM 22S (EPSG:32722). Os recortes possuem origens geográficas próprias para possível integração a outros projetos.</p>
+      <p id="data-osm"></p>
+    </div></details>
+    <div class="exportacao"><button id="exportar-dados" type="button" title="Baixar dados georreferenciados da região">Dados JSON</button><button class="exportar" id="exportar-glb" type="button" title="Baixar a malha local da região em GLB">Exportar GLB <span aria-hidden="true">↓</span></button></div>
+  </footer>
+
+  <div id="carregando" class="carregando" role="status" aria-live="polite"><div class="carregando-card"><span class="carregando-linha"></span><strong>Floripa 3D</strong><p id="mensagem-carga">Carregando a cartografia…</p><button type="button" id="tentar-novamente" hidden>Tentar novamente</button></div></div>
+  <div id="aviso" class="aviso" role="status" hidden></div>
+  <noscript><p class="aviso">Ative o JavaScript para explorar a reconstrução 3D.</p></noscript>
+
+  <script defer src="assets/floripa-3d/three-r159.min.js?v=f7b3264e63d4"></script>
+  <script defer src="assets/floripa-3d/malha.js?v=6165fd9ce8de"></script>
+  <script defer src="assets/floripa-3d/visualizador.js?v=98db06f6811a"></script>
+</body>
+</html>

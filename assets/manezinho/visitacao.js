@@ -196,7 +196,7 @@ window.MTAVisitacao = (() => {
     floor(0,-4.18,10.3,3.16,.28,0x393748,.28);
     piece(0,.24,-2.59,10.26,.064,.053,0,false,clubLights[0]);
     piece(0,2.13,-5.99,11,3.6,.065,0x30253c);
-    label("PALCO DA ILHA",0,3.63,-5.88,6.25,.55);
+    label("PALCO DA ILHA · SHOW ADULTO",0,3.63,-5.88,7.6,.55);
     piece(-3.34,3.45,club.D+.20,.052,.63,.06,0,false,clubLights[1]);
     piece(3.34,3.45,club.D+.20,.052,.63,.06,0,false,clubLights[0]);
     for (const side of [-1,1]) {
@@ -213,8 +213,9 @@ window.MTAVisitacao = (() => {
     }
     piece(0,.90,-5.29,1.95,.97,.58,0x202631,true);
     piece(0,1.40,-5.29,1.99,.084,.62,0x6c6178);
-    const dancers = [0xf87b9e,0xa093f4,0xdfb460,0x5bbdb6].map((shirt,i) => {
-      const dancer=makePerson(94021+i*31,{female:true,dress:true,shirt,hat:null,prop:true});
+    const dancers = Array.from({length:4},(_,i) => {
+      const dancer=makePerson(94021+i*31,{female:true,nude:true,hat:null,prop:true});
+      dancer.root.name="Dançarina adulta · Balada da Ilha";
       const x=(i-1.5)*1.83, z=-3.61+(i%2)*.12;
       dancer.root.position.set(x+clubX,clubY+.28,z+clubZ);
       group.add(dancer.root);

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c32">
+  <meta name="description" content="Explore o traçado real do Centro de Florianópolis no piloto geográfico do Manezinho TA 2.0.">
+  <title>Manezinho TA 2.0 · Floripa em escala real</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/manezinho/geo-piloto/piloto.css">
+</head>
+<body data-view="aerea">
+  <main id="mundo" aria-label="Mapa tridimensional do Centro de Florianópolis"></main>
+  <header class="topo">
+    <a class="marca" href="manezinhogta.html"><span class="monograma" aria-hidden="true">M</span><span>Manezinho TA <strong>2.0</strong></span></a>
+    <nav aria-label="Câmeras" class="cameras">
+      <button type="button" data-camera="aerea" aria-pressed="true">Aérea</button>
+      <button type="button" data-camera="planta" aria-pressed="false">Planta</button>
+      <button type="button" data-camera="rua" aria-pressed="false">Rua</button>
+    </nav>
+  </header>
+
+  <section class="painel" aria-labelledby="titulo">
+    <p class="local">Florianópolis <span>SC</span></p>
+    <h1 id="titulo">Floripa em<br> escala real</h1>
+    <p class="intro">Dirija da Ponte Hercílio Luz à Mauro Ramos pela Beira-Mar Norte.</p>
+    <div class="trajeto">
+      <h2>Entrar no circuito</h2>
+      <button type="button" data-start="ponte"><i></i>Ponte Hercílio Luz<span>↗</span></button>
+      <button type="button" data-start="orla"><i></i>Beira-Mar Norte<span>↗</span></button>
+      <button type="button" data-start="mauro"><i></i>Avenida Mauro Ramos<span>↗</span></button>
+    </div>
+    <button id="dirigir" class="acao" type="button">Dirigir pela cidade <span aria-hidden="true">↗</span></button>
+    <a class="jogo-integrado" href="manezinhogta.html?mapa=integrado">Jogar no Centro integrado <span aria-hidden="true">↗</span></a>
+  </section>
+
+  <div class="orientacao" aria-hidden="true"><span>↑</span>N</div>
+  <aside class="mapa" aria-label="Localização e percurso">
+    <button id="ampliar" type="button" aria-pressed="false" aria-label="Ampliar minimapa">
+      <canvas id="minimapa" aria-label="Minimapa do circuito Ponte Hercílio Luz, Beira-Mar Norte e Avenida Mauro Ramos" role="img"></canvas>
+      <span class="mapa-acao" aria-hidden="true">⛶</span>
+    </button>
+    <div class="mapa-legenda"><span>Centro · Florianópolis</span><span><i></i><b id="distancia"></b></span></div>
+  </aside>
+
+  <section class="conducao" aria-label="Painel de condução" hidden>
+    <div class="velocimetro"><strong id="velocidade">0</strong><small>km/h</small></div>
+    <div class="via"><strong id="via">Ponte Hercílio Luz</strong><span id="destino" aria-live="polite"></span></div>
+    <button id="retomar" type="button" aria-label="Voltar ao último ponto de partida" title="Voltar ao último ponto (R)">↺</button>
+  </section>
+  <div class="toque" aria-label="Controles por toque" hidden>
+    <div><button type="button" data-key="left" aria-label="Virar à esquerda">←</button><button type="button" data-key="right" aria-label="Virar à direita">→</button></div>
+    <div><button type="button" data-key="down" aria-label="Frear ou dar ré">↓</button><button type="button" data-key="up" aria-label="Acelerar">↑</button></div>
+  </div>
+  <footer class="rodape">
+    <p id="ajuda">Arraste para girar · Role para aproximar</p>
+    <details class="fontes">
+      <summary>Dados do mapa</summary>
+      <p>Ruas, costa e parte dos edifícios © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). Contornos complementares da <a href="https://geoportal.pmf.sc.gov.br/downloads/camadas-em-sig-do-mapa" target="_blank" rel="noopener">Prefeitura de Florianópolis</a>. <a href="assets/manezinho/geo-piloto/florianopolis.js" download>Baixar recorte geográfico</a>.</p>
+      <p>Ortofoto e altimetria do levantamento de 2012, Governo de Santa Catarina / <a href="https://sigsc.sc.gov.br/wms-urls.html" target="_blank" rel="noopener">SIGSC</a>. A foto retrata a cidade naquele período. Larguras sem medição e alturas sem cobertura seguem estimativas. O tabuleiro da Ponte Hercílio Luz segue as dimensões publicadas pela <a href="https://www.alesc.sc.gov.br/agencia/noticia/ponte-hercilio-luz-completa-90-anos-em-meio-a-expectativas-sobre-sua-reaber/" target="_blank" rel="noopener">Alesc</a>.</p>
+      <p lang="en">Produced using <a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM" target="_blank" rel="noopener">Copernicus WorldDEM-30</a> © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
+      <p>Texturas de pavimento e modelo-base do Cruze por <a href="https://tevy.dev/models/family-sedan" target="_blank" rel="noopener">Tevy</a> (CC0). Fachadas e adaptação do carro do Manezinho TA.</p>
+    </details>
+    <span class="credito"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://sigsc.sc.gov.br/wms-urls.html" target="_blank" rel="noopener">SIGSC</a></span>
+  </footer>
+  <div id="carregando" class="carregando" role="status">Preparando o mapa de Florianópolis…</div>
+  <noscript>Ative o JavaScript para explorar o mapa.</noscript>
+
+  <script defer src="assets/manezinho/geo-piloto/three-r159.min.js?v=f7b3264e63d4"></script>
+  <script defer src="assets/manezinho/casario.js?v=03ca6db40c10"></script>
+  <script defer src="assets/manezinho/ruas-texturas.js"></script>
+  <script defer src="assets/manezinho/geo-piloto/florianopolis.js?v=8de0e0a58361"></script>
+  <script defer src="assets/manezinho/geo-piloto/fotografia.js?v=8ac8eab07e4f"></script>
+  <script defer src="assets/manezinho/geo-piloto/cidade.js?v=e6e5227bfadc"></script>
+  <script defer src="assets/manezinho/geo-piloto/piloto.js?v=2cd407b11648"></script>
+</body>
+</html>

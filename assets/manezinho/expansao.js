@@ -38,10 +38,11 @@ window.MTAExpansion = (() => {
     ["white-sailboat","Veleiro branco","veleiro",8.7,2.78,10.5],
     ["light-plane","Monomotor Vinish","tecoteco",8.3,2.6,2.92],
     ["airliner","Jato comercial Vinish","boeing_737",38,3.9,11.23],
-    ["police-helicopter","Helicóptero de patrulha policial","beijaflor",9.6,2.13,4.88],
   ];
   const featured = road.slice(17).map(([key])=>key);
-  const publicRoad = [...road.slice(8,17).map(([key])=>key),"jdm-tuner-sports-car"];
+  // A viatura japonesa e o SUV blindado saíram da fila parada do Centro e passaram a circular.
+  const publicRoad = [...road.slice(8,17).map(([key])=>key),"jdm-tuner-sports-car",
+    "japanese-style-police-car","armored-black-suv"];
   const bikes = ["cafe-racer-motorcycle","sport-motorcycle","street-motorcycle","chopper-motorcycle"];
 
   function register(catalog) {
@@ -70,14 +71,14 @@ window.MTAExpansion = (() => {
   }
 
   const parked = [
-    ["japanese-style-police-car",23.1,156,0],["aerial-ladder-fire-truck",-563,695,0],
+    ["aerial-ladder-fire-truck",-563,695,0],
     ["fire-chief-suv",-563,685,0],["armored-security-van",-532,85,0],
-    ["armored-black-suv",23.1,164,0],["armored-personnel-carrier",-570,718,0],
+    ["armored-personnel-carrier",-570,718,0],
     ["army-cargo-truck",-573,680,0],["military-utility-truck",-573,690,0],
-    ["chopper-motorcycle",-37,55,0],["sport-motorcycle",-32,55,0],
-    ["street-motorcycle",-27,55,0],["cafe-racer-motorcycle",-22,55,0],
-    ["light-plane",157,610,-Math.PI/2],["airliner",187,483,0],
-    ["police-helicopter",210,674,0],
+    ["tecoteco",153,582,-Math.PI/2],["light-plane",157,624,-Math.PI/2],
+    ["tecoteco",157,674,-Math.PI/2],["light-plane",155,715,-Math.PI/2],
+    ["airliner",195,545,Math.PI/2],["airliner",219,610,Math.PI/2],
+    ["airliner",219,668,Math.PI/2],["airliner",194,759,Math.PI/2],
     ["red-speedboat",-116,70,-Math.PI/2],["fishing-trawler",-123,92,-Math.PI/2],
     ["luxury-motor-yacht",-129,110,-Math.PI/2],["wooden-rowboat",-109,80,-Math.PI/2],
     ["white-sailboat",-130,132,-Math.PI/2],
@@ -294,8 +295,9 @@ window.MTAExpansion = (() => {
     if(!id)return;
     const special=vehicle.special;
     const distance=Math.hypot(vehicle.pos.x-camera.position.x,vehicle.pos.z-camera.position.z);
-    const near=vehicle.driver==="player"||distance<(vehicle.isJet||vehicle.isHeli?155:70);
-    if(!special.approvedRequest&&distance<(vehicle.isJet||vehicle.isHeli?200:92)){
+    const civilAircraft=id==="airliner"||id==="light-plane";
+    const near=civilAircraft||vehicle.driver==="player"||distance<(vehicle.isJet||vehicle.isHeli?155:70);
+    if(!special.approvedRequest&&(civilAircraft||distance<(vehicle.isJet||vehicle.isHeli?200:92))){
       special.approvedRequest=true;
       load(id)?.then(source=>{
         if(!source||!vehicle.group.parent)return;

@@ -100,7 +100,7 @@ window.MTAActors = (() => {
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
       script.async = true;
-      script.src = "assets/manezinho/modelos-extras/" + profile + ".js";
+      script.src = "assets/manezinho/modelos-extras/" + profile + ".js?v=20261212";
       script.onload = () => {
         const data = window.MTAExtraModelData?.[profile];
         if (data) delete window.MTAExtraModelData[profile];
@@ -133,6 +133,7 @@ window.MTAActors = (() => {
           mesh.geometry.boundingSphere.radius *= 1.65;
         }
         models.set(profile, model);
+        window.MTALocalModels?.track("visual:" + profile, model.scene);
         diagnostics.ok.push("visual:" + profile);
         return model;
       } catch (error) {

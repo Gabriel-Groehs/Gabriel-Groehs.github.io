@@ -1,0 +1,112 @@
+:root {
+  color-scheme: dark;
+  --deep: #102d34;
+  --ink: #f3f3e5;
+  --muted: #b0c7c6;
+  --gold: #f2dc8b;
+  --line: #cbded538;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #527e81;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; overflow: hidden; }
+button, a, summary { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+#mundo { position: fixed; inset: 0; background: linear-gradient(145deg,#123d44,#68948b); }
+#mundo canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#mundo canvas:active { cursor: grabbing; }
+body[data-view="rua"] #mundo canvas { cursor: default; }
+.topo { position: fixed; z-index: 3; top: 18px; left: 24px; right: 24px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.marca, .cameras { pointer-events: auto; border: 1px solid #b2d0cb44; background: #0d2b32ed; box-shadow: 0 4px 24px #10292a34; }
+.marca { min-height: 49px; padding: 5px 15px 5px 6px; display: inline-flex; gap: 10px; align-items: center; white-space: nowrap; text-decoration: none; font-weight: 730; }
+.marca strong { color: var(--gold); padding-left: 3px; }
+.monograma { display: grid; place-items: center; width: 34px; height: 34px; background: var(--gold); color: #15363b; font-size: 19px; font-weight: 930; }
+.cameras { display: flex; padding: 4px; gap: 2px; }
+.cameras button { min-width: 68px; min-height: 37px; padding: 0 12px; border: 0; background: transparent; color: #d0e3db; font-size: 13px; font-weight: 670; }
+.cameras button[aria-pressed="true"] { color: #112d31; background: #e9eadd; }
+.cameras button:hover:not([aria-pressed="true"]) { background: #95bab533; }
+.painel { position: fixed; top: 50%; left: 24px; width: min(304px, calc(100% - 48px)); transform: translateY(-46%); padding: 22px; border: 1px solid #bbd5cb56; background: linear-gradient(155deg,#193b43f7,#0e2c34fa); box-shadow: 0 12px 50px #17272235; }
+.local { margin: 0 0 14px; font-size: 11px; letter-spacing: .17em; text-transform: uppercase; color: #c3d9d4; font-weight: 720; }
+.local span { color: var(--gold); padding-left: 9px; border-left: 1px solid var(--line); margin-left: 6px; }
+h1 { margin: 0 0 14px; color: #f3f3e6; font-family: Georgia, serif; font-weight: 500; font-size: clamp(37px, 4vw, 57px); line-height: .96; letter-spacing: -.065em; }
+.intro { margin: 0 0 19px; color: var(--muted); line-height: 1.5; font-size: 13px; }
+.trajeto { border-top: 1px solid var(--line); padding: 13px 0 12px; }
+.trajeto h2 { margin: 0 0 5px; font-size: 10px; color: var(--muted); letter-spacing: .14em; text-transform: uppercase; }
+.trajeto button { display: grid; grid-template-columns: 10px 1fr 15px; align-items: center; gap: 7px; min-height: 30px; width: 100%; padding: 2px 0; background: transparent; border: 0; text-align: left; font-size: 13px; }
+.trajeto button:hover { color: var(--gold); }
+.trajeto button i, .mapa-legenda i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.trajeto button span { color: var(--muted); }
+.acao { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 40px; padding: 4px 11px; background: var(--gold); color: #19343a; border: 0; font-weight: 750; font-size: 13px; }
+.acao:is(:focus-visible,:hover) { background: #fff0ac; }
+.jogo-integrado { display: flex; justify-content: space-between; align-items: center; min-height: 34px; margin-top: 6px; padding: 3px 10px; border: 1px solid var(--line); font-size: 12px; color: var(--ink); text-decoration: none; }
+.jogo-integrado:is(:focus-visible,:hover) { color: var(--gold); border-color: var(--gold); }
+.orientacao { position: fixed; top: 83px; right: 25px; display: grid; place-items: center; width: 38px; height: 50px; border: 1px solid #bfd8d352; color: #edf1e3; background: #0d2b32e5; font-size: 10px; font-weight: 750; }
+.orientacao span { color: var(--gold); font-size: 17px; line-height: .8; }
+.mapa { width: min(266px, 32vw); position: fixed; bottom: 52px; right: 24px; background: #0d2b32f4; border: 1px solid #bbd5cb67; box-shadow: 0 8px 40px #0d272b43; }
+.mapa button { display: block; width: 100%; border: 0; padding: 0; position: relative; background: #183a43; }
+.mapa canvas { width: 100%; aspect-ratio: 1.8; display: block; }
+.mapa-acao { position: absolute; top: 6px; right: 7px; background: #102d34e8; width: 24px; line-height: 24px; }
+.mapa-legenda { display: flex; justify-content: space-between; gap: 8px; padding: 7px 9px; color: var(--muted); font-size: 10px; }
+.mapa-legenda span:last-child { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.mapa.ampliado { z-index: 2; width: min(560px, calc(100vw - 48px)); }
+.rodape { position: fixed; bottom: 0; left: 0; right: 0; z-index: 3; display: flex; align-items: center; gap: 14px; padding: 7px 24px; background: #102c33f5; color: var(--muted); border-top: 1px solid var(--line); font-size: 11px; min-height: 36px; }
+.rodape p { margin: 0; }
+.rodape .credito { margin-left: auto; white-space: nowrap; text-underline-offset: 3px; }
+.fontes { position: relative; }
+.fontes summary { cursor: pointer; white-space: nowrap; }
+.fontes[open] { position: fixed; left: 24px; bottom: 42px; width: min(420px, calc(100% - 48px)); background: var(--deep); border: 1px solid var(--line); padding: 13px; }
+.fontes[open] p { margin: 9px 0 0; }
+.fontes a { color: var(--ink); }
+.conducao { position: fixed; bottom: 52px; left: 24px; display: flex; align-items: center; gap: 13px; padding: 10px 13px; background: #0e2c34f5; border: 1px solid var(--line); max-width: calc(100vw - 48px); }
+.velocimetro { min-width: 61px; display: flex; gap: 4px; align-items: baseline; border-right: 1px solid var(--line); padding-right: 10px; }
+.velocimetro strong { font-size: 27px; line-height: 1; font-variant-numeric: tabular-nums; }
+.velocimetro small, .via span { color: var(--muted); }
+.via { display: grid; gap: 2px; font-size: 13px; }
+.via span { font-size: 10px; }
+#retomar { border: 1px solid var(--line); background: #1a4149; color: var(--gold); min-width: 33px; min-height: 33px; }
+body[data-view="rua"] .painel { display: none; }
+.toque { display: none; }
+.carregando { position: fixed; inset: 0; z-index: 5; display: grid; place-content: center; padding: 24px; text-align: center; background: #102f35; color: var(--gold); }
+@media (max-width: 750px) {
+  .topo { top: 12px; left: 12px; right: 12px; }
+  .marca { min-height: 43px; padding-right: 8px; gap: 6px; font-size: 12px; }
+  .monograma { width: 27px; height: 27px; font-size: 16px; }
+  .cameras button { min-width: 44px; min-height: 33px; padding: 0 7px; font-size: 11px; }
+  .orientacao { top: 64px; right: 12px; }
+  .painel { left: 12px; bottom: 48px; top: auto; transform: none; width: min(246px, calc(100% - 24px)); padding: 13px; }
+  .local { margin-bottom: 8px; }
+  .painel h1 { font-size: 34px; margin-bottom: 7px; }
+  .painel h1 br { display: none; }
+  .intro { margin-bottom: 9px; font-size: 12px; }
+  .trajeto { padding: 6px 0; }
+  .trajeto button { min-height: 27px; font-size: 12px; }
+  .acao { min-height: 35px; }
+  .mapa { right: 12px; width: min(168px, 38vw); bottom: 48px; }
+  body:not([data-view="rua"]) .mapa { bottom: auto; top: 121px; }
+  .mapa.ampliado { width: min(560px, calc(100vw - 24px)); }
+  .mapa-legenda { padding: 5px; font-size: 8px; }
+  .mapa-legenda span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .conducao { bottom: 48px; left: 12px; padding: 7px; max-width: calc(62vw - 24px); gap: 5px; }
+  .velocimetro { min-width: 40px; padding-right: 4px; gap: 2px; }
+  .velocimetro strong { font-size: 18px; }
+  .velocimetro small, .via span { font-size: 8px; }
+  .via { font-size: 10px; }
+  #retomar { min-width: 23px; min-height: 28px; padding: 0; }
+  .rodape { padding: 6px 12px; gap: 7px; font-size: 9px; }
+  .fontes[open] { left: 12px; }
+}
+@media (pointer: coarse) {
+  .toque:not([hidden]) { position: fixed; bottom: 155px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; }
+  .toque button { min-width: 43px; height: 43px; touch-action: none; pointer-events: auto; border: 1px solid #d4e6dd85; background: #163941d9; font-size: 21px; }
+  .toque button:active { background: #706943; }
+}
+@media (max-height: 540px) and (min-width: 751px) {
+  .painel { top: 76px; bottom: 49px; transform: none; overflow: auto; padding: 12px; }
+  .painel h1 { font-size: 31px; }
+  .painel h1 br { display: none; }
+  .intro { margin-bottom: 6px; }
+}

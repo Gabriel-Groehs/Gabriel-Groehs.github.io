@@ -71,6 +71,12 @@ window.MTAFleet = (() => {
   const moorings = [
     ["pirata_escuna", -124, 49, -Math.PI / 2, 0x683f29],
     ["pirata_brigue", -210, -261, -Math.PI / 2, 0x332d29],
+    // Frota de galeões no canal, em água funda e longe dos outros barcos.
+    ["pirata_brigue", -250, -221, -Math.PI / 2, 0x332d29],
+    ["pirata_brigue", -170, -221, -Math.PI / 2, 0x4a3426],
+    ["pirata_brigue", -290, -261, -Math.PI / 2, 0x332d29],
+    ["pirata_brigue", -210, -181, -Math.PI / 2, 0x3b2f2a],
+    ["pirata_brigue", -250, -341, -Math.PI / 2, 0x332d29],
     ["pirata_escuna", 628, -1539, Math.PI, 0x753e2e],
   ];
 
@@ -99,6 +105,14 @@ window.MTAFleet = (() => {
       L:5.5, Wd:2.01, H:.95, wb:3.6, wr:.36, mass:800, accel:23, brake:28, top:80, steer:.53,
       seat:{x:0,y:.44,z:.36,s:.65}, colors:[0x1d51a0], detailRange:18,
     };
+    for(const team of garageFormulas)catalog[team.key]={...catalog.formula_ilha,
+      name:team.key==="formula_ouro"?"Fórmula dourado":`Fórmula · ${team.name}`,colors:[team.primary],livery:team};
+    {
+      // A viatura agora é o Grand Tourer branco; mantém sirene, polícia e comportamento da viatura.
+      const gt = catalog.grand_tourer;
+      Object.assign(catalog.viatura, { L: gt.L, Wd: gt.Wd, H: gt.H, yb: gt.yb, wb: gt.wb, wr: gt.wr,
+        seat: { ...gt.seat }, mirrorWidth: 2.08, colors: [0xf4f3ef], detailRange: 17 });
+    }
     catalog.viatura_classica = {
       ...catalog.viatura,
       name: "Viatura da Polícia da Ilha · clássica",
@@ -189,7 +203,7 @@ window.MTAFleet = (() => {
   const preferredTraffic = {
     grand_tourer: 60, muscle_coupe: 70, mint_muscle: 60, ferrari_458: 70,
     cruze_ltz_2014: 60, vinish_sport_sedan: 60, vinish_supercar: 60,
-    ...Object.fromEntries((window.MTAExpansion?.featured??[]).map(key=>[key,60])),
+    // Os carros-vitrine da expansão ficam só no estacionamento (locais.js), fora do trânsito.
   };
   const featuredPaint = {
     grand_tourer: 0x6e2439, muscle_coupe: 0xe46624, mint_muscle: 0xb9bdc2,
@@ -1474,57 +1488,41 @@ window.MTAFleet = (() => {
 
   const parked = [
     ...(window.MTAExpansion?.parked??[]),
-    ["boeing_737", 142, 485, 0, 0xf7f5f0],
-    ["jumbo_ilha", 235, 489, 0, 0xf7f5f0, 260],
-    ["mint_muscle", 23.1, 114, 0, 0xb9bdc2, 245],
-    ["muscle_coupe", 23.1, 121.2, 0, 0xe46624, 250],
-    ["grand_tourer", 23.1, 128.4, 0, 0x6e2439, 260],
-    ["ferrari_458", 23.1, 99.6, 0, 0xad151c, 260],
-    ["ferrari_458", 23.1, 106.8, 0, 0xad151c, 260],
-    ["vinish_sport_sedan", 23.1, 135.6, 0, 0x858d97, 260],
-    ["vinish_supercar", 23.1, 142.8, 0, 0xf3c329, 260],
     ["bicicleta_urbana", 24.4, 13, 0, 0x4b746d],
     ["patinete", 24.4, 22, Math.PI, 0x4e807b],
     ["patinete", -529, 26, 0, 0xe2973d],
     ["camaro_ss", 16.9, 31, Math.PI, 0xf8ae25],
-    ["cruze", 23.1, 49, 0, 0x9c2931],
-    ["cruze_ltz_2014", 23.1, 56.4, 0, 0xf6f4f1],
     ["cruze_ltz_2014", 170, 726, Math.PI / 2, 0xf6f4f1],
-    ["cruze_ltz_2014", -546, 46.5, 0, 0xf6f4f1],
-    ["cruze_ltz_2014", 638, -1400, 0, 0xf6f4f1],
-    ["cruze_ltz_2014", 878, 37, 0, 0xf6f4f1],
-    ["urus", 380, -1343, -Math.PI / 2, 0x292b37],
+    ["grand_tourer", -546, 46.5, 0, 0x6e2439],
+    ["vinish_sport_sedan", 638, -1400, 0, 0x858d97],
+    ["vinish_supercar", 878, 37, 0, 0xf3c329],
+    ["vinish_supercar", 380, -1343, -Math.PI / 2, 0xf3c329],
     ["ferrari_458", 174, 719, Math.PI / 2, 0xad151c],
     // Vagas adicionais perto dos pontos onde estes carros já aparecem.
-    ["ferrari_458", 23.1, 63.6, 0, 0xad151c],
-    ["camaro_ss", 23.1, 70.8, 0, 0xf8ae25],
-    ["cruze_ltz_2014", 23.1, 78, 0, 0xf6f4f1],
     ["ferrari_458", 153, 719, Math.PI / 2, 0xad151c],
     ["camaro_ss", 162, 726, Math.PI / 2, 0xf8ae25],
     ["cruze_ltz_2014", 154, 726, Math.PI / 2, 0xf6f4f1],
     ["ferrari_458", -546, 60.2, 0, 0xad151c],
-    ["camaro_ss", -546, 67.4, 0, 0xc83732],
-    ["cruze_ltz_2014", -546, 74.6, 0, 0xf6f4f1],
+    ["grand_tourer", -546, 67.4, 0, 0x6e2439],
+    ["muscle_coupe", -546, 74.6, 0, 0xe46624],
     ["ferrari_458", 300, -1422, Math.PI / 2, 0xad151c],
-    ["camaro_ss", 300, -1406, Math.PI / 2, 0xd8dbe2],
-    ["cruze_ltz_2014", 300, -1414, Math.PI / 2, 0xf6f4f1],
+    ["vinish_sport_sedan", 300, -1406, Math.PI / 2, 0x858d97],
+    ["vinish_sport_sedan", 300, -1414, Math.PI / 2, 0x858d97],
     ["ferrari_458", 631, -1400, Math.PI / 2, 0xad151c],
-    ["camaro_ss", 624, -1400, Math.PI / 2, 0xf8ae25],
-    ["cruze_ltz_2014", 617, -1400, Math.PI / 2, 0xf6f4f1],
+    ["muscle_coupe", 624, -1400, Math.PI / 2, 0xe46624],
+    ["vinish_supercar", 617, -1400, Math.PI / 2, 0xf3c329],
     ["ferrari_458", 878, 45.5, 0, 0xad151c],
-    ["camaro_ss", 878, 53, 0, 0xc83732],
-    ["cruze_ltz_2014", 878, 60.4, 0, 0xf6f4f1],
+    ["vinish_supercar", 878, 53, 0, 0xf3c329],
+    ["vinish_supercar", 878, 60.4, 0, 0xf3c329],
     ["ferrari_458", 388, 1000, Math.PI, 0xad151c],
-    ["camaro_ss", 396, 1000, Math.PI, 0xf8ae25],
-    ["cruze_ltz_2014", 404, 1000, Math.PI, 0xf6f4f1],
+    ["muscle_coupe", 396, 1000, Math.PI, 0xe46624],
+    ["muscle_coupe", 404, 1000, Math.PI, 0xe46624],
     ["viatura_classica", 108, 97, 0],
     ["viatura_classica", 712, -1404, Math.PI / 2],
     ["viatura_classica", 884, 836, Math.PI],
     ["viatura_classica", 586, 34, 0],
     ["viatura_classica", -513, 20, 0],
     // Vagas dos favoritos em áreas que já têm acesso pela rua.
-    ["ferrari_458", 23.1, 85.2, 0, 0xad151c, 320],
-    ["ferrari_458", 23.1, 92.4, 0, 0xf6f4f1, 320],
     ["ferrari_458", 145, 719, Math.PI / 2, 0xad151c, 320],
     ["ferrari_458", 137, 719, Math.PI / 2, 0xf3ad2b, 320],
     ["ferrari_458", 129, 719, Math.PI / 2, 0xad151c, 320],
@@ -1541,8 +1539,8 @@ window.MTAFleet = (() => {
     ["ferrari_458", 412, 1000, Math.PI, 0xf3ad2b, 320],
     ["ferrari_458", 420, 1000, Math.PI, 0xad151c, 320],
     ["cruze_ltz_2014", 129, 726, Math.PI / 2, 0xf6f4f1, 320],
-    ["cruze_ltz_2014", -546, 96.2, 0, 0xf6f4f1, 320],
-    ["cruze_ltz_2014", 595, -1400, Math.PI / 2, 0xf6f4f1, 320],
+    ["vinish_supercar", -546, 96.2, 0, 0xf3c329, 320],
+    ["grand_tourer", 595, -1400, Math.PI / 2, 0x6e2439, 320],
   ];
 
 
@@ -1556,7 +1554,6 @@ window.MTAFleet = (() => {
   }
 
   const visualKeys = {
-    cruze: "family-sedan",
     cruze_ltz_2014: "cruze-ltz-2014",
     camaro_ss: "camaro-modern",
     mint_muscle: "mint-modern-muscle",
@@ -1565,25 +1562,33 @@ window.MTAFleet = (() => {
     vinish_sport_sedan: "vinish-sport-sedan",
     vinish_supercar: "vinish-supercar",
     f150_raptor: "pickup-truck",
-    huracan: "supercar",
     ferrari_458: "ferrari-458-italia",
     equinox: "suv",
     compass: "suv",
     urus: "suv",
     onibus: "city-bus",
-    viatura: "police-car",
-    garoupa: "family-sedan",
-    camaro_z28: "muscle-car",
+    // Viatura da Polícia da Ilha: Grand Tourer branco com sirene (19/12/2026).
+    viatura: "vinish-grand-tourer",
   };
   const originalShapeModels = new Set([
     "cruze-ltz-2014", "mint-modern-muscle", "vinish-muscle-coupe", "vinish-grand-tourer",
     "vinish-sport-sedan", "vinish-supercar",
   ]);
   const models = new Map();
+  const formulaTeams = [
+    {key:"formula_ferrari",name:"Ferrari",primary:0xcf1627,secondary:0x272426,accent:0xf6ca45},
+    {key:"formula_mclaren",name:"McLaren",primary:0xf68a20,secondary:0x242832,accent:0x5ec4ed},
+    {key:"formula_red_bull",name:"Red Bull",primary:0x1a315e,secondary:0xb82336,accent:0xf8c63b},
+    {key:"formula_mercedes",name:"Mercedes",primary:0xaec4cd,secondary:0x292d32,accent:0x25c6b5},
+  ];
+  const garageGold=0xd9ad4f;
+  const garageFormulas=[...formulaTeams,
+    {key:"formula_ouro",name:"Dourado",primary:garageGold,secondary:0xa9752e,accent:0xffe4a0}];
   const formulaWheels = ["wheel_FL","wheel_FR","wheel_RL","wheel_RR"];
   let formulaLods=null;
 
   async function loadFormula() {
+    if(formulaLods)return true;
     const levels=await window.MTALocalModels?.load("formula-pista");
     if(!levels?.every(model=>formulaWheels.every(wheel=>model.getObjectByName(wheel))))return false;
     formulaLods=levels;
@@ -1614,7 +1619,8 @@ window.MTAFleet = (() => {
       if (compile) material.needsUpdate = true;
     }
   }
-  const twoWheeled = new Set(["city-bicycle", "motor-scooter", "sport-motorcycle", "electric-kick-scooter"]);
+  // Scooter e moto esportiva Tevy aposentadas em 19/12/2026: motos usam a carroceria própria do jogo.
+  const twoWheeled = new Set(["city-bicycle", "electric-kick-scooter"]);
 
   async function loadModels(loader, payload, diagnostics, bytesFromBase64) {
     const simplifyReady = prepareRoadSimplifier();
@@ -1623,6 +1629,7 @@ window.MTAFleet = (() => {
     await Promise.all(sources.map(async ([key, source]) => {
       try {
         const { scene } = await loader.parseAsync(bytesFromBase64(source).buffer, "");
+        if (window.MTAPaint?.fleet.has(key)) window.MTAPaint.bake(scene);
         const slots = twoWheeled.has(key) ? ["F", "R"] : ["FL", "FR", "RL", "RR"];
         const required = specialParts[key] ?? slots.map(slot => "wheel_" + slot);
         if (!required.every(name => scene.getObjectByName(name))) {
@@ -2099,14 +2106,21 @@ window.MTAFleet = (() => {
         if(!node.isMesh)return;
         node.castShadow=true;node.receiveShadow=true;
         const base=node.material;
-        if(color===0x1d51a0||!/^paint_primary(?:_body)?$/.test(base.name))return;
+        const channel=base.name.replace(/_body$/,""),livery=car.livery;
+        const target={paint_primary:color,paint_secondary:livery?.secondary,
+          paint_accent:livery?.accent,helmet:livery?.accent,suit:livery?.primary}[channel];
+        if(target==null||!livery&&color===0x1d51a0)return;
         let palette=formulaPaints.get(base);
         if(!palette)formulaPaints.set(base,palette=new Map());
-        if(!palette.has(color)){
-          const tinted=base.clone();tinted.color.setHex(color);
-          palette.set(color,tinted);
+        if(!palette.has(target)){
+          const tinted=base.clone();tinted.color.setHex(target);
+          if(livery?.key==="formula_ouro"&&channel.startsWith("paint_")){
+            tinted.metalness=.57;tinted.roughness=.27;
+          }
+          addReflection(tinted);
+          palette.set(target,tinted);
         }
-        node.material=palette.get(color);
+        node.material=palette.get(target);
       });
     }
     chassis.add(holder);
@@ -2198,8 +2212,12 @@ window.MTAFleet = (() => {
           if (isFamilySedan) {
             // The source sedan's base-color image already contains deep blue paint.
             copy.map = null;
+            copy.vertexColors = false;
             copy.metalness = .30;
             copy.roughness = .29;
+          }
+          if(key==="ferrari_458"&&color===garageGold){
+            copy.metalness=.57;copy.roughness=.27;
           }
           addReflection(copy);
           variants.set(tintKey, copy);
@@ -2330,7 +2348,20 @@ window.MTAFleet = (() => {
     "light-helicopter": ["main_rotor", "tail_rotor"],
     galleon: ["rudder", "wheel", "sails_furled"],
   };
-  const specialKeys = { lancha: "speedboat", tecoteco: "light-aircraft", beijaflor: "light-helicopter", pirata_brigue: "galleon" };
+  const specialKeys = { lancha: "speedboat", tecoteco: "light-aircraft", beijaflor: "light-helicopter",
+    beijaflor_militar: "light-helicopter", pirata_brigue: "galleon" };
+  const militaryHeliPaints=new WeakMap();
+  function paintMilitaryHeli(material){
+    const colors={skin:0x556249,paint_navy:0x384536,paint_white:0x637053};
+    const color=colors[material.name];
+    if(!color)return material;
+    let paint=militaryHeliPaints.get(material);
+    if(!paint){
+      paint=material.clone();paint.color.setHex(color);paint.map=null;paint.metalness=.10;paint.roughness=.86;
+      militaryHeliPaints.set(material,paint);
+    }
+    return paint;
+  }
 
   function attachSpecial(key, car, assembly, tools) {
     const label = specialKeys[key];
@@ -2360,10 +2391,11 @@ window.MTAFleet = (() => {
       if (!node.isMesh) return;
       node.castShadow = true;
       node.receiveShadow = true;
+      if(car.armedHeli)node.material=Array.isArray(node.material)?node.material.map(paintMilitaryHeli):paintMilitaryHeli(node.material);
     });
     assembly.chassis.add(shape);
     assembly.specialVisual = shape;
-    if (key === "beijaflor") {
+    if (label === "light-helicopter") {
       [assembly.rotor, assembly.tailR] = moving;
       const rotor = assembly.rotor.getWorldPosition(new Vector());
       assembly.disc.position.copy(assembly.chassis.worldToLocal(rotor));
@@ -2462,5 +2494,5 @@ window.MTAFleet = (() => {
   }
 
   return Object.freeze({ register, traffic, choosePaint, buildRoadGeometry, addFireBody, loadModels, loadFormula, attachModel, cabinControls, attachRoadCabin, attachRoadAero, attachBike, attachSpecial, setEnvironment,
-    buildPirate, buildScooter, buildCruiser, positionEspadartePlate, moorings, parked });
+    buildPirate, buildScooter, buildCruiser, positionEspadartePlate, moorings, parked, formulaTeams, garageFormulas, garageGold });
 })();
