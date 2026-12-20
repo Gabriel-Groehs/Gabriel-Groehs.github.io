@@ -13,6 +13,7 @@ A classificação descreve o tipo de material. Um guia baseado em um livro não 
 - [Macroeconomia · Olivier Blanchard | Revista Interativa de Estudo](macroeconomia_blanchard.html) — `macroeconomia_blanchard.html`
 - [Guia de Modelagem Estatística e Econometria — Baseado no Bacharelado em Estatística](guia_estatistica_econometria.html) — `guia_estatistica_econometria.html`
 - [Jornada da Modelagem Estatística Econométrica](jornada_modelagem_estatistica_econometrica.html) — `jornada_modelagem_estatistica_econometrica.html`
+- [FRM · Financial Risk Management Atlas — Parte I e Parte II](frm_atlas.html) — `frm_atlas.html`
 - [Atlas de FP&A](atlas_fpa.html) — `atlas_fpa.html`
 - [Atlas de M&A e Valuation](atlas_ma_valuation.html) — `atlas_ma_valuation.html`
 - [Atlas de Contabilmetria](atlas_contabilmetria.html) — `atlas_contabilmetria.html`
@@ -43,6 +44,7 @@ A classificação descreve o tipo de material. Um guia baseado em um livro não 
 
 ## IA e engenharia
 
+- [LLM Engineer Atlas — 23 arquiteturas interativas](atlas_llm_engineer.html) — `atlas_llm_engineer.html`
 - [LLM Engineer Architectures — Gabriel Groehs](architecture_ai.html) — `architecture_ai.html`
 - [Arquitetura AI & Risk Engineering — Canvas Compacto | Unicred](architecture_ai_llm.html) — `architecture_ai_llm.html`
 - [Claude Code Architecture](claude_arch.html) — `claude_arch.html`
@@ -64,6 +66,7 @@ A classificação descreve o tipo de material. Um guia baseado em um livro não 
 ## Artigos e pesquisa acadêmica
 
 - [Short-Term Load Forecasting in AMI Networks | Interactive Article](artigo_ed_iii.html) — `artigo_ed_iii.html`
+- [Cérebro da dissertação · grafo animado das 423 referências, Gabriel Alberto Groehs](cerebro_dissertacao.html) — `cerebro_dissertacao.html`
 - [Previsão de Carga Elétrica | SARIMAX vs LSTM | Computer 2026](forecast_computer2026.html) — `forecast_computer2026.html`
 - [Previsão de Séries Temporais de Consumo Industrial — SARIMAX vs LSTM vs Bi-GRU](previsao_lstm2025.html) — `previsao_lstm2025.html`
 - [Qualificação · Previsão horária do consumo industrial de energia elétrica, Gabriel Alberto Groehs](qualificacao.html) — `qualificacao.html`
