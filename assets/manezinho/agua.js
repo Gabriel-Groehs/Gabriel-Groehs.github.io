@@ -23,6 +23,7 @@ float mtaDepth(vec2 xz){
   return max(-h, 0.0);
 }
 float mtaOcean(vec2 xz){
+  if (xz.x > 10000.) return 0.; // ilha real (?ilha): por enquanto só baías, sem mar aberto
   return max(smoothstep(860., 960., xz.x), max(smoothstep(1370., 1460., xz.y), 1.0 - smoothstep(-1560., -1470., xz.y)));
 }
 // ondulação: 4 trens de onda com dispersão de águas profundas (w = sqrt(g k))
