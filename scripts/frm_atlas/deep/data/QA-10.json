@@ -1,0 +1,1762 @@
+{
+ "code": "QA-10",
+ "intro": {
+  "en": "A series observed over time carries information that a shuffled sample would lose: the order. Interest rates, spreads, volatility and sales tend to remember where they were. This reading builds the models that describe that memory, and the tests that tell whether a model has captured it.\n\nFirst, the conditions under which the past can teach us about the future. Then two ways of creating memory: through past values, which gives autoregressions, and through past shocks, which gives moving averages. Their combination, ARMA, is identified from autocorrelations, checked with the Q statistics and used to forecast.",
+  "pt": "Uma série observada no tempo guarda uma informação que uma amostra embaralhada perderia: a ordem. Juros, spreads, volatilidade e vendas costumam lembrar onde estavam. Esta leitura constrói os modelos que descrevem essa memória e os testes que dizem se o modelo a capturou.\n\nPrimeiro, as condições em que o passado pode ensinar algo sobre o futuro. Depois, duas formas de criar memória: por valores passados, o que dá as autorregressões, e por choques passados, o que dá as médias móveis. A combinação das duas, o ARMA, é identificada pelas autocorrelações, conferida com as estatísticas Q e usada para prever."
+ },
+ "sections": [
+  {
+   "h": {
+    "en": "Stationarity: what must stay still",
+    "pt": "Estacionariedade: o que precisa ficar parado"
+   },
+   "los": [
+    1,
+    2,
+    3
+   ],
+   "body": {
+    "en": "We observe one history of a series and want to say something about its future. That only works if some features of the past still hold tomorrow. **Covariance stationarity** names those features: a constant mean $E[Y_t] = μ$, a finite and constant variance, and a covariance between $Y_t$ and $Y_{t−h}$ that depends on the distance $h$ and never on the date $t$. A price index that climbs for decades fails the first requirement.\n\nThe **autocovariance function** records the third requirement: $γ(h) = E[(Y_t − μ)(Y_{t−h} − μ)]$. The product is positive when both observations sit on the same side of the mean and negative when they sit on opposite sides, so its average says whether deviations tend to persist or to flip. At $h = 0$ it is the variance.\n\nUnits make $γ(h)$ hard to read, so we divide by the variance and obtain the **autocorrelation function**, $ρ(h) = γ(h)/γ(0)$. It starts at 1 and stays between −1 and 1.\n\nThe simplest stationary series is **white noise**: mean zero, constant variance $σ^2$, and zero autocovariance at every other lag. It has no linear memory, which is weaker than having no memory at all. **Independent white noise** also rules out any nonlinear link: in a series with volatility clustering the levels are uncorrelated while the squares are not, so it is white noise without being independent. **Gaussian white noise** adds normality, and for jointly normal variables zero correlation already implies independence.",
+    "pt": "Observamos uma única história de uma série e queremos dizer algo sobre o seu futuro. Isso só funciona se algumas características do passado continuarem valendo amanhã. A **estacionariedade em covariância** dá nome a elas: média constante $E[Y_t] = μ$, variância finita e constante, e uma covariância entre $Y_t$ e $Y_{t−h}$ que depende da distância $h$ e nunca da data $t$. Um índice de preços que sobe por décadas já falha no primeiro requisito.\n\nA **função de autocovariância** registra o terceiro requisito: $γ(h) = E[(Y_t − μ)(Y_{t−h} − μ)]$. O produto é positivo quando as duas observações estão do mesmo lado da média e negativo quando estão em lados opostos, então sua média diz se os desvios tendem a persistir ou a se inverter. Em $h = 0$ ele é a variância.\n\nA unidade torna $γ(h)$ difícil de ler, por isso dividimos pela variância e obtemos a **função de autocorrelação**, $ρ(h) = γ(h)/γ(0)$. Ela começa em 1 e fica entre −1 e 1.\n\nA série estacionária mais simples é o **ruído branco**: média zero, variância constante $σ^2$ e autocovariância nula em todas as outras defasagens. Ele não tem memória linear, o que é menos do que não ter memória alguma. O **ruído branco independente** exclui também qualquer ligação não linear: em uma série com agrupamento de volatilidade os níveis são não correlacionados e os quadrados não são, portanto ela é ruído branco sem ser independente. O **ruído branco gaussiano** acrescenta a normalidade, e para variáveis conjuntamente normais a correlação nula já implica independência."
+   },
+   "exam": {
+    "en": "*Describe* and *define*: expect to pick which series violates stationarity. The usual error is to treat white noise as a synonym for independent observations.",
+    "pt": "*Descrever* e *definir*: espere escolher qual série viola a estacionariedade. O erro comum é tratar ruído branco como sinônimo de observações independentes."
+   },
+   "figs": [
+    {
+     "type": "table",
+     "title": {
+      "en": "Three kinds of white noise",
+      "pt": "Três tipos de ruído branco"
+     },
+     "head": [
+      {
+       "en": "Process",
+       "pt": "Processo"
+      },
+      {
+       "en": "Assumes",
+       "pt": "Supõe"
+      },
+      {
+       "en": "What may still be predictable",
+       "pt": "O que ainda pode ser previsível"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "White noise",
+        "pt": "Ruído branco"
+       },
+       {
+        "en": "Zero mean, constant variance, no autocorrelation",
+        "pt": "Média zero, variância constante, sem autocorrelação"
+       },
+       {
+        "en": "Nonlinear features, such as the size of the next move",
+        "pt": "Aspectos não lineares, como o tamanho do próximo movimento"
+       }
+      ],
+      [
+       {
+        "en": "Independent white noise",
+        "pt": "Ruído branco independente"
+       },
+       {
+        "en": "All of the above plus independence",
+        "pt": "Tudo acima mais independência"
+       },
+       {
+        "en": "Nothing from the past",
+        "pt": "Nada a partir do passado"
+       }
+      ],
+      [
+       {
+        "en": "Gaussian white noise",
+        "pt": "Ruído branco gaussiano"
+       },
+       {
+        "en": "Independent and normal",
+        "pt": "Independente e normal"
+       },
+       {
+        "en": "Nothing, and every probability follows from σ",
+        "pt": "Nada, e toda probabilidade sai de σ"
+       }
+      ]
+     ],
+     "read": {
+      "en": "Each row assumes more than the one above. Model residuals only need to pass the first row to have no linear pattern left.",
+      "pt": "Cada linha supõe mais que a anterior. Para não sobrar padrão linear, os resíduos de um modelo só precisam passar pela primeira linha."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Autoregression and mean reversion",
+    "pt": "Autorregressão e reversão à média"
+   },
+   "los": [
+    4,
+    7
+   ],
+   "body": {
+    "en": "An **autoregressive** process explains today with yesterday. In the AR(1), $Y_t = δ + φ Y_{t−1} + ε_t$, where $ε_t$ is white noise. The coefficient $φ$ is the share of yesterday's level that survives into today. Substituting repeatedly, a shock that happened $h$ periods ago still weighs $φ^h$. With $|φ| < 1$ that weight dies out, and the process is stationary.\n\nStationarity lets us solve for the mean. Take expectations on both sides: $μ = δ + φ μ$, so $μ = δ/(1 − φ)$. Do the same with variances, using the fact that today's shock is uncorrelated with the past: $γ(0) = φ^2 γ(0) + σ^2$, so $γ(0) = σ^2/(1 − φ^2)$. The autocorrelation is $ρ(h) = φ^h$: smooth decay if $φ$ is positive, alternating signs if negative.\n\nRewrite the model around the mean and **mean reversion** appears: $Y_t − μ = φ (Y_{t−1} − μ) + ε_t$. The expected gap shrinks by the factor $φ$ each period. Above $μ$ the series is expected to fall, below it to rise. The half-life of a gap is $ln(0.5)/ln(φ)$, about 1.9 periods for $φ = 0.7$ and 13.5 for $φ = 0.95$.\n\nAn AR(p) adds more lags, $Y_t = δ + φ_1 Y_{t−1} + … + φ_p Y_{t−p} + ε_t$. Its mean is $δ/(1 − φ_1 − … − φ_p)$: the denominator now subtracts every coefficient. To generate the series you need $p$ starting values and one shock per period.",
+    "pt": "Um processo **autorregressivo** explica hoje com ontem. No AR(1), $Y_t = δ + φ Y_{t−1} + ε_t$, em que $ε_t$ é ruído branco. O coeficiente $φ$ é a parcela do nível de ontem que sobrevive até hoje. Substituindo repetidamente, um choque de $h$ períodos atrás ainda pesa $φ^h$. Com $|φ| < 1$ esse peso se extingue, e o processo é estacionário.\n\nA estacionariedade permite isolar a média. Tire a esperança dos dois lados: $μ = δ + φ μ$, logo $μ = δ/(1 − φ)$. Faça o mesmo com as variâncias, lembrando que o choque de hoje não se correlaciona com o passado: $γ(0) = φ^2 γ(0) + σ^2$, logo $γ(0) = σ^2/(1 − φ^2)$. A autocorrelação é $ρ(h) = φ^h$: queda suave se $φ$ for positivo, sinais alternados se for negativo.\n\nReescreva o modelo em torno da média e a **reversão à média** aparece: $Y_t − μ = φ (Y_{t−1} − μ) + ε_t$. A distância esperada encolhe pelo fator $φ$ a cada período. Acima de $μ$ espera-se queda, abaixo, alta. A meia-vida de um afastamento é $ln(0,5)/ln(φ)$, cerca de 1,9 período para $φ = 0,7$ e 13,5 para $φ = 0,95$.\n\nUm AR(p) acrescenta defasagens, $Y_t = δ + φ_1 Y_{t−1} + … + φ_p Y_{t−p} + ε_t$. Sua média é $δ/(1 − φ_1 − … − φ_p)$: o denominador agora subtrai todos os coeficientes. Para gerar a série você precisa de $p$ valores iniciais e um choque por período."
+   },
+   "exam": {
+    "en": "*Calculate*: you get δ, φ, the last value and perhaps a shock. The classic mistake is to report δ as the mean-reverting level instead of δ/(1 − φ).",
+    "pt": "*Calcular*: você recebe δ, φ, o último valor e talvez um choque. O erro clássico é informar δ como nível de reversão em vez de δ/(1 − φ)."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Next value of an AR(1)",
+      "pt": "Próximo valor de um AR(1)"
+     },
+     "tex": "@y{Y_t} = @d{δ} + @p{φ Y_{t−1}} + @e{ε_t}",
+     "steps": [
+      {
+       "on": [
+        "d"
+       ],
+       "tex": "δ",
+       "h": {
+        "en": "The fixed push",
+        "pt": "O empurrão fixo"
+       },
+       "t": {
+        "en": "The intercept is added every period, whatever the past. It is a contribution per period, not the long-run level.",
+        "pt": "O intercepto entra todo período, qualquer que tenha sido o passado. É uma contribuição por período, não o nível de longo prazo."
+       }
+      },
+      {
+       "on": [
+        "p"
+       ],
+       "tex": "φ Y_{t−1}",
+       "h": {
+        "en": "What survives from yesterday",
+        "pt": "O que sobrevive de ontem"
+       },
+       "t": {
+        "en": "Multiplying keeps only a fraction of the previous value. A $φ$ near 1 gives long memory; near 0, the series forgets at once.",
+        "pt": "Multiplicar preserva só uma fração do valor anterior. Um $φ$ perto de 1 dá memória longa; perto de 0, a série esquece de imediato."
+       }
+      },
+      {
+       "on": [
+        "e"
+       ],
+       "tex": "ε_t",
+       "h": {
+        "en": "Today's news",
+        "pt": "A notícia de hoje"
+       },
+       "t": {
+        "en": "The shock is **added** because it is unrelated to everything already known. In a forecast it is replaced by its expected value, zero.",
+        "pt": "O choque é **somado** porque não tem relação com nada já conhecido. Em uma previsão ele é substituído por seu valor esperado, zero."
+       }
+      },
+      {
+       "on": [
+        "y"
+       ],
+       "tex": "Y_t",
+       "h": {
+        "en": "Feed it back",
+        "pt": "Realimente"
+       },
+       "t": {
+        "en": "The result becomes next period's input, and this recursion turns one equation into a whole path.",
+        "pt": "O resultado vira a entrada do período seguinte. Essa recursão transforma uma equação em uma trajetória inteira."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "δ = 1.2, φ = 0.7, previous value 10, shock −0.5.",
+       "pt": "δ = 1,2, φ = 0,7, valor anterior 10, choque −0,5."
+      },
+      "expr": "d+p*y+e",
+      "ans": 7.7,
+      "num": "Y_t = {{d}} + {{p}} × {{y}} + {{e}} = {{out}}",
+      "out": {
+       "name": {
+        "en": "Current value",
+        "pt": "Valor atual"
+       },
+       "d": 2
+      },
+      "x": "y",
+      "vars": [
+       {
+        "id": "p",
+        "sym": "φ",
+        "name": {
+         "en": "persistence",
+         "pt": "persistência"
+        },
+        "val": 0.7,
+        "min": 0,
+        "max": 0.95,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.1
+       },
+       {
+        "id": "y",
+        "sym": "Y_{t−1}",
+        "name": {
+         "en": "previous value",
+         "pt": "valor anterior"
+        },
+        "val": 10,
+        "min": 0,
+        "max": 20,
+        "step": 0.5,
+        "d": 1,
+        "shock": 1
+       },
+       {
+        "id": "d",
+        "sym": "δ",
+        "name": {
+         "en": "intercept",
+         "pt": "intercepto"
+        },
+        "val": 1.2,
+        "min": 0,
+        "max": 3,
+        "step": 0.1,
+        "d": 1,
+        "shock": 0.2
+       },
+       {
+        "id": "e",
+        "sym": "ε_t",
+        "name": {
+         "en": "shock",
+         "pt": "choque"
+        },
+        "val": -0.5,
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "d": 1,
+        "shock": 0.5
+       }
+      ],
+      "read": {
+       "en": "The line has slope φ: one extra unit yesterday adds only φ units today. It crosses the dashed diagonal where today would equal yesterday (at 4 if you set the shock to zero). To the right the series falls, to the left it rises.",
+       "pt": "A reta tem inclinação φ: uma unidade a mais ontem acrescenta só φ unidades hoje. Ela cruza a diagonal tracejada onde hoje seria igual a ontem (em 4, se você zerar o choque). À direita a série cai; à esquerda, sobe."
+      },
+      "compare": [
+       {
+        "name": {
+         "en": "Same as yesterday",
+         "pt": "Igual a ontem"
+        },
+        "expr": "y"
+       }
+      ]
+     }
+    },
+    {
+     "name": {
+      "en": "Mean-reverting level",
+      "pt": "Nível de reversão à média"
+     },
+     "tex": "@m{μ} = \\frac{@d{δ}}{@q{1 − φ}}",
+     "steps": [
+      {
+       "on": [
+        "d"
+       ],
+       "tex": "δ",
+       "h": {
+        "en": "Start from the push",
+        "pt": "Parta do empurrão"
+       },
+       "t": {
+        "en": "Without any memory, when $φ = 0$, the series would simply fluctuate around the intercept $δ$ itself.",
+        "pt": "Sem memória nenhuma, quando $φ = 0$, a série apenas oscilaria em torno do próprio intercepto $δ$."
+       }
+      },
+      {
+       "on": [
+        "q"
+       ],
+       "tex": "1 − φ",
+       "h": {
+        "en": "The share that leaks away",
+        "pt": "A parcela que se perde"
+       },
+       "t": {
+        "en": "Each period the fraction $1 − φ$ of the level disappears. At equilibrium what leaks out, $(1 − φ) μ$, equals what comes in, $δ$.",
+        "pt": "A cada período a fração $1 − φ$ do nível desaparece. No equilíbrio, o que sai, $(1 − φ) μ$, é igual ao que entra, $δ$."
+       }
+      },
+      {
+       "on": [
+        "m"
+       ],
+       "tex": "μ",
+       "h": {
+        "en": "Divide inflow by leak",
+        "pt": "Divida a entrada pela perda"
+       },
+       "t": {
+        "en": "**Dividing** sums the geometric series $δ (1 + φ + φ^2 + …)$, the accumulated effect of all past pushes. As $φ$ approaches 1 the leak vanishes and there is no finite level.",
+        "pt": "**Dividir** equivale a somar a série geométrica $δ (1 + φ + φ^2 + …)$, o efeito acumulado de todos os empurrões passados. Quando $φ$ se aproxima de 1, a perda some e não há nível finito."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Same parameters: δ = 1.2 and φ = 0.7.",
+       "pt": "Mesmos parâmetros: δ = 1,2 e φ = 0,7."
+      },
+      "expr": "d/(1-p)",
+      "ans": 4.0,
+      "num": "μ = \\frac{ {{d}} }{ 1 − {{p}} } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Long-run level",
+        "pt": "Nível de longo prazo"
+       },
+       "d": 2
+      },
+      "x": "p",
+      "vars": [
+       {
+        "id": "d",
+        "sym": "δ",
+        "name": {
+         "en": "intercept",
+         "pt": "intercepto"
+        },
+        "val": 1.2,
+        "min": 0,
+        "max": 3,
+        "step": 0.1,
+        "d": 1,
+        "shock": 0.2
+       },
+       {
+        "id": "p",
+        "sym": "φ",
+        "name": {
+         "en": "persistence",
+         "pt": "persistência"
+        },
+        "val": 0.7,
+        "min": 0,
+        "max": 0.95,
+        "step": 0.01,
+        "d": 2,
+        "shock": 0.05
+       }
+      ],
+      "read": {
+       "en": "The curve is nearly flat for low persistence and explodes near 1. An error of 0.05 in φ barely matters at 0.3 and changes the level a lot at 0.9, so long-run levels estimated for very persistent series are fragile.",
+       "pt": "A curva é quase plana com pouca persistência e dispara perto de 1. Um erro de 0,05 em φ quase não importa em 0,3 e muda muito o nível em 0,9; por isso níveis de longo prazo estimados para séries muito persistentes são frágeis."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "xy",
+     "title": {
+      "en": "Expected path back to the mean",
+      "pt": "Caminho esperado de volta à média"
+     },
+     "x": {
+      "label": {
+       "en": "Periods ahead",
+       "pt": "Períodos à frente"
+      },
+      "min": 0,
+      "max": 20
+     },
+     "y": {
+      "label": {
+       "en": "Expected value",
+       "pt": "Valor esperado"
+      },
+      "min": 0
+     },
+     "params": [
+      {
+       "id": "p",
+       "name": {
+        "en": "Persistence φ",
+        "pt": "Persistência φ"
+       },
+       "val": 0.7,
+       "min": 0.1,
+       "max": 0.95,
+       "step": 0.05,
+       "d": 2
+      }
+     ],
+     "curves": [
+      {
+       "name": {
+        "en": "AR(1) with your φ",
+        "pt": "AR(1) com o φ escolhido"
+       },
+       "expr": "4+6*p**x"
+      },
+      {
+       "name": {
+        "en": "AR(1) with φ = 0.95",
+        "pt": "AR(1) com φ = 0,95"
+       },
+       "expr": "4+6*0.95**x",
+       "dash": true
+      },
+      {
+       "name": {
+        "en": "Random walk (φ = 1)",
+        "pt": "Passeio aleatório (φ = 1)"
+       },
+       "expr": "10+0*x",
+       "flat": true
+      }
+     ],
+     "read": {
+      "en": "All paths start at 10 and the long-run level of the first two is 4. Higher persistence means a slower return. With φ = 1 the expected value never moves.",
+      "pt": "Todas as trajetórias partem de 10, e o nível de longo prazo das duas primeiras é 4. Mais persistência significa retorno mais lento. Com φ = 1 o valor esperado nunca se move."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Moving averages: memory with an end date",
+    "pt": "Médias móveis: memória com prazo de validade"
+   },
+   "los": [
+    5
+   ],
+   "body": {
+    "en": "A **moving average** process explains today with recent shocks instead of recent levels. The MA(1) is $Y_t = μ + ε_t + θ ε_{t−1}$. Today's surprise arrives in full, and a fraction $θ$ of yesterday's surprise is still being absorbed.\n\nTwo shocks ago leaves no trace. That gives the MA(q) its signature: the **autocorrelation is exactly zero beyond lag q**, because $Y_t$ and $Y_{t−h}$ share no shock when $h > q$. The mean is simply $μ$, since every shock averages zero. The variance adds the variances of independent pieces, $γ(0) = σ^2 (1 + θ_1^2 + … + θ_q^2)$. All of these are finite and independent of the date, so **a finite MA is always stationary**, whatever the size of $θ$.\n\nTake $μ = 2$, $θ = 0.6$ and shocks 2, −1, 0.5 in periods 1 to 3. Then $Y_2 = 2 − 1 + 0.6 × 2 = 2.2$ and $Y_3 = 2 + 0.5 + 0.6 × (−1) = 1.9$.\n\nA second property matters for estimation. An MA is **invertible** when the shocks can be recovered from past values of $Y$, which for the MA(1) requires $|θ| < 1$. Then the MA(1) is equivalent to an AR with infinitely many lags whose coefficients shrink geometrically.",
+    "pt": "Um processo de **médias móveis** explica hoje com choques recentes, e não com níveis recentes. O MA(1) é $Y_t = μ + ε_t + θ ε_{t−1}$. A surpresa de hoje chega inteira, e uma fração $θ$ da surpresa de ontem ainda está sendo absorvida.\n\nO choque de dois períodos atrás não deixa rastro. Isso dá ao MA(q) sua assinatura: a **autocorrelação é exatamente zero depois da defasagem q**, porque $Y_t$ e $Y_{t−h}$ não têm nenhum choque em comum quando $h > q$. A média é simplesmente $μ$, pois todo choque tem média zero. A variância soma as variâncias de parcelas independentes, $γ(0) = σ^2 (1 + θ_1^2 + … + θ_q^2)$. Tudo isso é finito e não depende da data, portanto **um MA finito é sempre estacionário**, qualquer que seja o tamanho de $θ$.\n\nTome $μ = 2$, $θ = 0,6$ e choques 2, −1 e 0,5 nos períodos 1 a 3. Então $Y_2 = 2 − 1 + 0,6 × 2 = 2,2$ e $Y_3 = 2 + 0,5 + 0,6 × (−1) = 1,9$.\n\nUma segunda propriedade importa para a estimação. Um MA é **invertível** quando os choques podem ser recuperados dos valores passados de $Y$, o que no MA(1) exige $|θ| < 1$. Nesse caso o MA(1) equivale a um AR com infinitas defasagens cujos coeficientes encolhem geometricamente."
+   },
+   "exam": {
+    "en": "Compute a value from a list of shocks, or state where the ACF cuts off. Do not apply the AR condition on φ to θ: stationarity of an MA needs no restriction.",
+    "pt": "Calcule um valor a partir de uma lista de choques, ou diga onde a ACF se anula. Não aplique a condição do φ ao θ: a estacionariedade do MA não exige restrição."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Value of an MA(1)",
+      "pt": "Valor de um MA(1)"
+     },
+     "tex": "@y{Y_t} = @m{μ} + @e{ε_t} + @t{θ ε_{t−1}}",
+     "steps": [
+      {
+       "on": [
+        "m"
+       ],
+       "tex": "μ",
+       "h": {
+        "en": "The centre",
+        "pt": "O centro"
+       },
+       "t": {
+        "en": "With no shocks the series sits at $μ$. Unlike the AR intercept, this constant already is the mean.",
+        "pt": "Sem choques a série fica em $μ$. Diferente do intercepto do AR, esta constante já é a média."
+       }
+      },
+      {
+       "on": [
+        "e"
+       ],
+       "tex": "ε_t",
+       "h": {
+        "en": "Add today's surprise",
+        "pt": "Some a surpresa de hoje"
+       },
+       "t": {
+        "en": "The current shock enters with weight 1 by convention, so θ is measured relative to it.",
+        "pt": "O choque corrente entra com peso 1 por convenção, de modo que θ é medido em relação a ele."
+       }
+      },
+      {
+       "on": [
+        "t"
+       ],
+       "tex": "θ ε_{t−1}",
+       "h": {
+        "en": "Add the echo",
+        "pt": "Some o eco"
+       },
+       "t": {
+        "en": "**Multiplying** by $θ$ scales yesterday's surprise. A positive $θ$ extends its effect; a negative one partly reverses it.",
+        "pt": "**Multiplicar** por $θ$ dimensiona a surpresa de ontem. Um $θ$ positivo prolonga o efeito; um negativo o reverte em parte."
+       }
+      },
+      {
+       "on": [
+        "y"
+       ],
+       "tex": "Y_t",
+       "h": {
+        "en": "Total",
+        "pt": "Total"
+       },
+       "t": {
+        "en": "Only the last two shocks appear. The previous value of $Y$ is not an input.",
+        "pt": "Só os dois últimos choques aparecem. O valor anterior de $Y$ não é entrada."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "μ = 2, θ = 0.6, today's shock −1, yesterday's shock 2.",
+       "pt": "μ = 2, θ = 0,6, choque de hoje −1, choque de ontem 2."
+      },
+      "expr": "m+e+t*u",
+      "ans": 2.2,
+      "num": "Y_t = {{m}} + {{e}} + {{t}} × {{u}} = {{out}}",
+      "out": {
+       "name": {
+        "en": "Current value",
+        "pt": "Valor atual"
+       },
+       "d": 2
+      },
+      "x": "u",
+      "vars": [
+       {
+        "id": "m",
+        "sym": "μ",
+        "name": {
+         "en": "mean",
+         "pt": "média"
+        },
+        "val": 2,
+        "min": -2,
+        "max": 6,
+        "step": 0.5,
+        "d": 1,
+        "shock": 0.5
+       },
+       {
+        "id": "e",
+        "sym": "ε_t",
+        "name": {
+         "en": "shock today",
+         "pt": "choque de hoje"
+        },
+        "val": -1,
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "d": 1,
+        "shock": 0.5
+       },
+       {
+        "id": "t",
+        "sym": "θ",
+        "name": {
+         "en": "MA coefficient",
+         "pt": "coeficiente MA"
+        },
+        "val": 0.6,
+        "min": -1.5,
+        "max": 1.5,
+        "step": 0.1,
+        "d": 1,
+        "shock": 0.2
+       },
+       {
+        "id": "u",
+        "sym": "ε_{t−1}",
+        "name": {
+         "en": "shock yesterday",
+         "pt": "choque de ontem"
+        },
+        "val": 2,
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "d": 1,
+        "shock": 0.5
+       }
+      ],
+      "read": {
+       "en": "The slope with respect to yesterday's shock is θ. Set θ to zero and the line turns flat: the series becomes white noise around μ.",
+       "pt": "A inclinação em relação ao choque de ontem é θ. Zere θ e a reta fica plana: a série vira ruído branco em torno de μ."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "xy",
+     "title": {
+      "en": "Lag-1 autocorrelation of an MA(1)",
+      "pt": "Autocorrelação de defasagem 1 de um MA(1)"
+     },
+     "x": {
+      "label": {
+       "en": "MA coefficient θ",
+       "pt": "Coeficiente θ"
+      },
+      "min": -4,
+      "max": 4
+     },
+     "y": {
+      "label": {
+       "en": "ρ(1)",
+       "pt": "ρ(1)"
+      },
+      "min": -0.6,
+      "max": 0.6
+     },
+     "curves": [
+      {
+       "name": {
+        "en": "ρ(1) = θ/(1 + θ²)",
+        "pt": "ρ(1) = θ/(1 + θ²)"
+       },
+       "expr": "x/(1+x**2)"
+      }
+     ],
+     "vlines": [
+      {
+       "at": -1,
+       "label": {
+        "en": "θ = −1",
+        "pt": "θ = −1"
+       }
+      },
+      {
+       "at": 1,
+       "label": {
+        "en": "θ = 1",
+        "pt": "θ = 1"
+       }
+      }
+     ],
+     "read": {
+      "en": "The curve never leaves the band from −0.5 to 0.5, so a sample ρ(1) of 0.8 cannot come from an MA(1). The values θ = 2 and θ = 0.5 give the same 0.4; invertibility picks 0.5.",
+      "pt": "A curva nunca sai da faixa de −0,5 a 0,5, então um ρ(1) amostral de 0,8 não pode vir de um MA(1). Os valores θ = 2 e θ = 0,5 dão o mesmo 0,4; a invertibilidade escolhe 0,5."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Lag operator, characteristic equation and ARMA",
+    "pt": "Operador de defasagem, equação característica e ARMA"
+   },
+   "los": [
+    6,
+    8
+   ],
+   "body": {
+    "en": "The **lag operator** $L$ moves a series back one period: $L Y_t = Y_{t−1}$ and $L^k Y_t = Y_{t−k}$. A constant is unchanged. Its value is that it can be handled like an algebraic symbol. The AR(2), $Y_t = δ + φ_1 Y_{t−1} + φ_2 Y_{t−2} + ε_t$, becomes $(1 − φ_1 L − φ_2 L^2) Y_t = δ + ε_t$. The bracket is the **lag polynomial** $Φ(L)$. Polynomials multiply: $(1 − 0.5 L)(1 − 0.4 L) = 1 − 0.9 L + 0.2 L^2$, an AR(2) with $φ_1 = 0.9$ and $φ_2 = −0.2$.\n\nTo test stationarity, replace $L$ with an ordinary number $z$ and solve the **characteristic equation** $Φ(z) = 0$. The process is stationary when every root lies outside the unit circle, $|z| > 1$. Factoring shows why: $Φ(z) = (1 − λ_1 z)(1 − λ_2 z)$ has roots $1/λ_1$ and $1/λ_2$, and each $λ$ behaves like the $φ$ of an AR(1). Roots outside the circle mean every $|λ| < 1$. A quick screen follows: if $φ_1 + … + φ_p ≥ 1$, the process is not stationary. The converse does not hold.\n\nAn **ARMA(p,q)** joins both mechanisms: $Φ(L) Y_t = δ + Θ(L) ε_t$, with $Θ(L) = 1 + θ_1 L + … + θ_q L^q$. **Stationarity depends only on the AR side** and invertibility only on the MA side. The mean is that of the AR part, $δ/(1 − φ_1 − … − φ_p)$. After the first $q$ lags the autocorrelations decay like those of an AR. Both ACF and partial autocorrelation tail off. The gain is **parsimony**: two coefficients can mimic a long AR.",
+    "pt": "O **operador de defasagem** $L$ recua a série um período: $L Y_t = Y_{t−1}$ e $L^k Y_t = Y_{t−k}$. Uma constante não muda. Sua utilidade é poder ser manipulado como um símbolo algébrico. O AR(2), $Y_t = δ + φ_1 Y_{t−1} + φ_2 Y_{t−2} + ε_t$, vira $(1 − φ_1 L − φ_2 L^2) Y_t = δ + ε_t$. O parêntese é o **polinômio de defasagem** $Φ(L)$. Polinômios se multiplicam: $(1 − 0,5 L)(1 − 0,4 L) = 1 − 0,9 L + 0,2 L^2$, um AR(2) com $φ_1 = 0,9$ e $φ_2 = −0,2$.\n\nPara testar a estacionariedade, troque $L$ por um número comum $z$ e resolva a **equação característica** $Φ(z) = 0$. O processo é estacionário quando todas as raízes estão fora do círculo unitário, $|z| > 1$. A fatoração mostra o motivo: $Φ(z) = (1 − λ_1 z)(1 − λ_2 z)$ tem raízes $1/λ_1$ e $1/λ_2$, e cada $λ$ se comporta como o $φ$ de um AR(1). Raízes fora do círculo significam todo $|λ| < 1$. Daí sai uma triagem rápida: se $φ_1 + … + φ_p ≥ 1$, o processo não é estacionário. A recíproca não vale.\n\nUm **ARMA(p,q)** junta os dois mecanismos: $Φ(L) Y_t = δ + Θ(L) ε_t$, com $Θ(L) = 1 + θ_1 L + … + θ_q L^q$. **A estacionariedade depende só do lado AR**, e a invertibilidade só do lado MA. A média é a da parte AR, $δ/(1 − φ_1 − … − φ_p)$. Depois das primeiras $q$ defasagens, as autocorrelações decaem como as de um AR. A ACF e a autocorrelação parcial morrem aos poucos. O ganho é a **parcimônia**: dois coeficientes imitam um AR longo."
+   },
+   "exam": {
+    "en": "*Apply characteristic equations*. Watch the direction: roots z must be outside the unit circle, while their inverses λ must be inside it.",
+    "pt": "*Aplicar equações características*. Atenção ao sentido: as raízes z devem estar fora do círculo unitário, e seus inversos λ, dentro dele."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Largest inverse root of an AR(2)",
+      "pt": "Maior raiz inversa de um AR(2)"
+     },
+     "tex": "@l{λ_1} = \\frac{ @a{φ_1} + \\sqrt{ @b{φ_1^2 + 4 φ_2} } }{ @c{2} }",
+     "steps": [
+      {
+       "on": [
+        "a"
+       ],
+       "tex": "φ_1",
+       "h": {
+        "en": "Turn the polynomial around",
+        "pt": "Inverta o polinômio"
+       },
+       "t": {
+        "en": "Put $z = 1/λ$ in $1 − φ_1 z − φ_2 z^2 = 0$ and multiply by $λ^2$: $λ^2 − φ_1 λ − φ_2 = 0$. Now stationarity means $|λ| < 1$.",
+        "pt": "Faça $z = 1/λ$ em $1 − φ_1 z − φ_2 z^2 = 0$ e multiplique por $λ^2$: $λ^2 − φ_1 λ − φ_2 = 0$. Agora estacionariedade significa $|λ| < 1$."
+       }
+      },
+      {
+       "on": [
+        "b"
+       ],
+       "tex": "φ_1^2 + 4 φ_2",
+       "h": {
+        "en": "The discriminant",
+        "pt": "O discriminante"
+       },
+       "t": {
+        "en": "It measures how far apart the two roots are. If negative, the roots are complex, the series oscillates in cycles, and the condition applies to their modulus.",
+        "pt": "Mede a distância entre as duas raízes. Se for negativo, as raízes são complexas, a série oscila em ciclos, e a condição vale para o módulo."
+       }
+      },
+      {
+       "on": [
+        "c"
+       ],
+       "tex": "2",
+       "h": {
+        "en": "Quadratic formula",
+        "pt": "Fórmula de Bhaskara"
+       },
+       "t": {
+        "en": "Adding the square root and **dividing by 2** gives the larger root when both are real; subtracting it gives the other.",
+        "pt": "Somar a raiz e **dividir por 2** dá a maior raiz quando as duas são reais; subtrair dá a outra."
+       }
+      },
+      {
+       "on": [
+        "l"
+       ],
+       "tex": "λ_1",
+       "h": {
+        "en": "Judge it",
+        "pt": "Julgue"
+       },
+       "t": {
+        "en": "Below 1 in absolute value (and the other root too): stationary. Equal to 1: **unit root**.",
+        "pt": "Menor que 1 em valor absoluto (e a outra raiz também): estacionário. Igual a 1: **raiz unitária**."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "φ₁ = 0.7 and φ₂ = 0.18.",
+       "pt": "φ₁ = 0,7 e φ₂ = 0,18."
+      },
+      "expr": "(a+sqrt(a**2+4*b))/2",
+      "ans": 0.9,
+      "num": "λ_1 = \\frac{ {{a}} + \\sqrt{ {{a}}^2 + 4 × {{b}} } }{ 2 } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Largest inverse root",
+        "pt": "Maior raiz inversa"
+       },
+       "d": 3
+      },
+      "x": "b",
+      "vars": [
+       {
+        "id": "a",
+        "sym": "φ_1",
+        "name": {
+         "en": "first AR coefficient",
+         "pt": "primeiro coeficiente AR"
+        },
+        "val": 0.7,
+        "min": 0.7,
+        "max": 1.4,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.05
+       },
+       {
+        "id": "b",
+        "sym": "φ_2",
+        "name": {
+         "en": "second AR coefficient",
+         "pt": "segundo coeficiente AR"
+        },
+        "val": 0.18,
+        "min": -0.12,
+        "max": 0.4,
+        "step": 0.02,
+        "d": 2,
+        "shock": 0.04
+       }
+      ],
+      "read": {
+       "en": "Here the inverse roots are 0.9 and −0.2, so z is 1.11 or −5 and the process is stationary. The curve reaches 1 where φ₁ + φ₂ = 1. Beyond that point the process is no longer stationary.",
+       "pt": "Aqui as raízes inversas são 0,9 e −0,2, ou seja, z é 1,11 ou −5, e o processo é estacionário. A curva chega a 1 onde φ₁ + φ₂ = 1. Além desse ponto o processo deixa de ser estacionário."
+      },
+      "compare": [
+       {
+        "name": {
+         "en": "Unit root boundary",
+         "pt": "Fronteira de raiz unitária"
+        },
+        "expr": "1"
+       }
+      ]
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "xy",
+     "title": {
+      "en": "Where the characteristic polynomial crosses zero",
+      "pt": "Onde o polinômio característico cruza zero"
+     },
+     "x": {
+      "label": {
+       "en": "z",
+       "pt": "z"
+      },
+      "min": 0,
+      "max": 3
+     },
+     "y": {
+      "label": {
+       "en": "Φ(z)",
+       "pt": "Φ(z)"
+      },
+      "min": -2,
+      "max": 1.2
+     },
+     "params": [
+      {
+       "id": "a",
+       "name": {
+        "en": "φ₁",
+        "pt": "φ₁"
+       },
+       "val": 0.7,
+       "min": 0.3,
+       "max": 1.3,
+       "step": 0.05,
+       "d": 2
+      },
+      {
+       "id": "b",
+       "name": {
+        "en": "φ₂",
+        "pt": "φ₂"
+       },
+       "val": 0.18,
+       "min": -0.1,
+       "max": 0.4,
+       "step": 0.02,
+       "d": 2
+      }
+     ],
+     "curves": [
+      {
+       "name": {
+        "en": "Φ(z) = 1 − φ₁z − φ₂z²",
+        "pt": "Φ(z) = 1 − φ₁z − φ₂z²"
+       },
+       "expr": "1-a*x-b*x**2"
+      }
+     ],
+     "vlines": [
+      {
+       "at": 1,
+       "label": {
+        "en": "unit circle",
+        "pt": "círculo unitário"
+       }
+      }
+     ],
+     "read": {
+      "en": "The positive root is where the curve crosses zero. It must lie to the right of z = 1. Raise the coefficients until the crossing reaches the line: that is a unit root.",
+      "pt": "A raiz positiva está onde a curva cruza zero. Ela precisa ficar à direita de z = 1. Aumente os coeficientes até o cruzamento chegar à linha: isso é uma raiz unitária."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Identification and model selection",
+    "pt": "Identificação e escolha do modelo"
+   },
+   "los": [
+    10,
+    9
+   ],
+   "body": {
+    "en": "With data, we replace $γ(h)$ by estimates. The **sample autocorrelation** is $\\hat{ρ}(h) = \\frac{\\sum (Y_t − \\bar{Y})(Y_{t−h} − \\bar{Y})}{\\sum (Y_t − \\bar{Y})^2}$. For white noise it is roughly normal with standard error $1/\\sqrt{T}$, so with 100 observations values within ±0.196 look like noise.\n\nThe **partial autocorrelation** at lag $h$ asks what $Y_{t−h}$ adds once the lags in between are already known. It is the last coefficient of a regression of $Y_t$ on $h$ of its lags. In an AR(1), $Y_t$ and $Y_{t−2}$ are correlated only through $Y_{t−1}$, so the partial autocorrelation at lag 2 is zero.\n\nTogether they give a fingerprint. **AR(p): the ACF decays and the PACF cuts off after p. MA(q): the ACF cuts off after q and the PACF decays. ARMA: both decay.** AR suits persistent series such as interest-rate spreads; MA suits effects that last a known short time; ARMA covers mixtures.\n\nReal samples rarely give a clean picture, so we estimate several candidates and compare **information criteria**. Both start from $T ln(σ̂^2)$, which falls as the fit improves, and add a penalty for the number of parameters $k$. AIC charges 2 per parameter and BIC charges $ln T$. Choose the lowest value. Since $ln T > 2$ once $T ≥ 8$, **BIC picks the same or a smaller model**. BIC is consistent: with enough data it finds the true order if that order is among the candidates. AIC tends to keep extra lags. The chosen model must still leave residuals that behave like white noise.",
+    "pt": "Com dados, trocamos $γ(h)$ por estimativas. A **autocorrelação amostral** é $\\hat{ρ}(h) = \\frac{\\sum (Y_t − \\bar{Y})(Y_{t−h} − \\bar{Y})}{\\sum (Y_t − \\bar{Y})^2}$. Para ruído branco ela é aproximadamente normal com erro-padrão $1/\\sqrt{T}$, então com 100 observações valores dentro de ±0,196 parecem ruído.\n\nA **autocorrelação parcial** na defasagem $h$ pergunta o que $Y_{t−h}$ acrescenta quando as defasagens intermediárias já são conhecidas. Ela é o último coeficiente de uma regressão de $Y_t$ em $h$ defasagens. Em um AR(1), $Y_t$ e $Y_{t−2}$ só se correlacionam por meio de $Y_{t−1}$, logo a autocorrelação parcial na defasagem 2 é zero.\n\nJuntas, elas formam uma impressão digital. **AR(p): a ACF decai e a PACF zera depois de p. MA(q): a ACF zera depois de q e a PACF decai. ARMA: as duas decaem.** Daí os usos típicos. AR serve a séries persistentes, como spreads de juros; MA, a efeitos que duram um prazo curto e conhecido; ARMA cobre as misturas.\n\nAmostras reais raramente dão um desenho limpo, por isso estimamos vários candidatos e comparamos **critérios de informação**. Os dois partem de $T ln(σ̂^2)$, que cai quando o ajuste melhora, e somam uma penalidade pelo número de parâmetros $k$. O AIC cobra 2 por parâmetro e o BIC cobra $ln T$. Escolhe-se o menor valor. Como $ln T > 2$ quando $T ≥ 8$, **o BIC escolhe o mesmo modelo ou um menor**. O BIC é consistente: com dados suficientes encontra a ordem verdadeira, se ela estiver entre os candidatos. O AIC tende a manter defasagens a mais. O modelo escolhido ainda precisa deixar resíduos com cara de ruído branco."
+   },
+   "exam": {
+    "en": "Expect ACF and PACF plots to classify, or a table of AIC and BIC. The trap is picking the largest value, or swapping which plot cuts off.",
+    "pt": "Espere gráficos de ACF e PACF para classificar, ou uma tabela de AIC e BIC. A armadilha é escolher o maior valor, ou trocar qual gráfico zera."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Bayesian information criterion",
+      "pt": "Critério de informação bayesiano"
+     },
+     "tex": "@b{\\text{BIC}} = @f{T ln(σ̂^2)} + @p{k ln T}",
+     "steps": [
+      {
+       "on": [
+        "f"
+       ],
+       "tex": "T ln(σ̂^2)",
+       "h": {
+        "en": "Reward the fit",
+        "pt": "Premie o ajuste"
+       },
+       "t": {
+        "en": "$σ̂^2$ is the residual variance. The logarithm turns proportional reductions into differences, and multiplying by $T$ gives them the weight of the whole sample.",
+        "pt": "$σ̂^2$ é a variância dos resíduos. O logaritmo transforma reduções proporcionais em diferenças, e multiplicar por $T$ lhes dá o peso de toda a amostra."
+       }
+      },
+      {
+       "on": [
+        "p"
+       ],
+       "tex": "k ln T",
+       "h": {
+        "en": "Charge for parameters",
+        "pt": "Cobre pelos parâmetros"
+       },
+       "t": {
+        "en": "Adding a lag never worsens the in-sample fit, so we **add** a toll of $ln T$ for each of the $k$ estimated parameters.",
+        "pt": "Acrescentar uma defasagem nunca piora o ajuste dentro da amostra, por isso **somamos** um pedágio de $ln T$ para cada um dos $k$ parâmetros estimados."
+       }
+      },
+      {
+       "on": [
+        "b"
+       ],
+       "tex": "\\text{BIC}",
+       "h": {
+        "en": "Compare, lowest wins",
+        "pt": "Compare, o menor vence"
+       },
+       "t": {
+        "en": "Only differences between models fitted to the same data carry any information, not the level.",
+        "pt": "Só as diferenças entre modelos ajustados aos mesmos dados trazem informação; o nível não."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "200 observations, residual variance 1.02, three parameters (the AR(2) below).",
+       "pt": "200 observações, variância residual 1,02, três parâmetros (o AR(2) abaixo)."
+      },
+      "expr": "T*ln(s)+k*ln(T)",
+      "ans": 19.855,
+      "num": "\\text{BIC} = {{T}} × ln({{s}}) + {{k}} × ln({{T}}) = {{out}}",
+      "out": {
+       "name": {
+        "en": "BIC",
+        "pt": "BIC"
+       },
+       "d": 3
+      },
+      "x": "k",
+      "vars": [
+       {
+        "id": "T",
+        "sym": "T",
+        "name": {
+         "en": "observations",
+         "pt": "observações"
+        },
+        "val": 200,
+        "min": 50,
+        "max": 500,
+        "step": 10,
+        "d": 0,
+        "shock": 50
+       },
+       {
+        "id": "s",
+        "sym": "σ̂^2",
+        "name": {
+         "en": "residual variance",
+         "pt": "variância residual"
+        },
+        "val": 1.02,
+        "min": 0.9,
+        "max": 1.2,
+        "step": 0.005,
+        "d": 3,
+        "shock": 0.02
+       },
+       {
+        "id": "k",
+        "sym": "k",
+        "name": {
+         "en": "parameters",
+         "pt": "parâmetros"
+        },
+        "val": 3,
+        "min": 1,
+        "max": 8,
+        "step": 1,
+        "d": 0,
+        "shock": 1
+       }
+      ],
+      "read": {
+       "en": "Each extra parameter costs ln 200 = 5.30 under BIC and 2 under AIC. It pays off only if T ln(σ̂²) falls by more than that.",
+       "pt": "Cada parâmetro a mais custa ln 200 = 5,30 no BIC e 2 no AIC. Ele só compensa se T ln(σ̂²) cair mais que isso."
+      },
+      "compare": [
+       {
+        "name": {
+         "en": "AIC",
+         "pt": "AIC"
+        },
+        "expr": "T*ln(s)+2*k"
+       }
+      ]
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "bars",
+     "title": {
+      "en": "Theoretical ACF",
+      "pt": "ACF teórica"
+     },
+     "cats": [
+      {
+       "en": "Lag 1",
+       "pt": "Defasagem 1"
+      },
+      {
+       "en": "Lag 2",
+       "pt": "Defasagem 2"
+      },
+      {
+       "en": "Lag 3",
+       "pt": "Defasagem 3"
+      },
+      {
+       "en": "Lag 4",
+       "pt": "Defasagem 4"
+      }
+     ],
+     "d": 2,
+     "series": [
+      {
+       "name": {
+        "en": "AR(1), φ = 0.7",
+        "pt": "AR(1), φ = 0,7"
+       },
+       "vals": [
+        0.7,
+        0.49,
+        0.343,
+        0.24
+       ]
+      },
+      {
+       "name": {
+        "en": "MA(1), θ = 0.7",
+        "pt": "MA(1), θ = 0,7"
+       },
+       "vals": [
+        0.47,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": {
+        "en": "ARMA(1,1), φ = 0.7, θ = 0.4",
+        "pt": "ARMA(1,1), φ = 0,7, θ = 0,4"
+       },
+       "vals": [
+        0.819,
+        0.573,
+        0.401,
+        0.281
+       ]
+      }
+     ],
+     "read": {
+      "en": "Only the MA(1) stops after lag 1. The AR and the ARMA fade by the same factor 0.7 from lag to lag.",
+      "pt": "Só o MA(1) para depois da defasagem 1. O AR e o ARMA se apagam pelo mesmo fator 0,7 de uma defasagem para outra."
+     }
+    },
+    {
+     "type": "bars",
+     "title": {
+      "en": "Theoretical PACF, same three processes",
+      "pt": "PACF teórica dos mesmos três processos"
+     },
+     "cats": [
+      {
+       "en": "Lag 1",
+       "pt": "Defasagem 1"
+      },
+      {
+       "en": "Lag 2",
+       "pt": "Defasagem 2"
+      },
+      {
+       "en": "Lag 3",
+       "pt": "Defasagem 3"
+      },
+      {
+       "en": "Lag 4",
+       "pt": "Defasagem 4"
+      }
+     ],
+     "d": 2,
+     "series": [
+      {
+       "name": {
+        "en": "AR(1)",
+        "pt": "AR(1)"
+       },
+       "vals": [
+        0.7,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "name": {
+        "en": "MA(1)",
+        "pt": "MA(1)"
+       },
+       "vals": [
+        0.47,
+        -0.283,
+        0.186,
+        -0.126
+       ]
+      },
+      {
+       "name": {
+        "en": "ARMA(1,1)",
+        "pt": "ARMA(1,1)"
+       },
+       "vals": [
+        0.819,
+        -0.294,
+        0.116,
+        -0.046
+       ]
+      }
+     ],
+     "read": {
+      "en": "The pattern flips: now the AR(1) stops after lag 1. The other two keep going with alternating signs.",
+      "pt": "O padrão se inverte: agora é o AR(1) que para depois da defasagem 1. Os outros dois continuam, com sinais alternados."
+     }
+    },
+    {
+     "type": "table",
+     "title": {
+      "en": "Three candidates, T = 200",
+      "pt": "Três candidatos, T = 200"
+     },
+     "head": [
+      {
+       "en": "Model",
+       "pt": "Modelo"
+      },
+      {
+       "en": "Residual variance",
+       "pt": "Variância residual"
+      },
+      {
+       "en": "AIC",
+       "pt": "AIC"
+      },
+      {
+       "en": "BIC",
+       "pt": "BIC"
+      }
+     ],
+     "rows": [
+      [
+       "AR(1), k = 2",
+       {
+        "en": "1.060",
+        "pt": "1,060"
+       },
+       {
+        "en": "15.65",
+        "pt": "15,65"
+       },
+       {
+        "en": "22.25",
+        "pt": "22,25"
+       }
+      ],
+      [
+       "AR(2), k = 3",
+       {
+        "en": "1.020",
+        "pt": "1,020"
+       },
+       {
+        "en": "9.96",
+        "pt": "9,96"
+       },
+       {
+        "en": "**19.86**",
+        "pt": "**19,86**"
+       }
+      ],
+      [
+       "ARMA(2,1), k = 4",
+       {
+        "en": "1.005",
+        "pt": "1,005"
+       },
+       {
+        "en": "**9.00**",
+        "pt": "**9,00**"
+       },
+       {
+        "en": "22.19",
+        "pt": "22,19"
+       }
+      ]
+     ],
+     "read": {
+      "en": "Illustrative numbers. AIC prefers the ARMA(2,1); BIC judges its small gain in fit not worth the fourth parameter.",
+      "pt": "Números ilustrativos. O AIC prefere o ARMA(2,1); o BIC considera que o pequeno ganho de ajuste não paga o quarto parâmetro."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Is anything left? Box-Pierce and Ljung-Box",
+    "pt": "Sobrou alguma coisa? Box-Pierce e Ljung-Box"
+   },
+   "los": [
+    11
+   ],
+   "body": {
+    "en": "Looking at twenty autocorrelations one at a time invites false alarms: at the 5% level about one of them will poke out of the band by chance. The **Q statistics** test them jointly. The null hypothesis is that the first $m$ autocorrelations are all zero.\n\nUnder that null each $\\sqrt{T} \\hat{ρ}(k)$ is approximately a standard normal, and different lags are roughly independent. Squaring and adding $m$ standard normals gives a **chi-squared** variable with $m$ degrees of freedom. That is the **Box-Pierce** statistic, $Q = T \\sum \\hat{ρ}(k)^2$. Squaring stops positive and negative correlations from cancelling.\n\nThe **Ljung-Box** version reweights each term by $(T + 2)/(T − k)$. The weight corrects the variance of $\\hat{ρ}(k)$ in finite samples, where lag $k$ is estimated with fewer pairs of observations. It is larger than one, so the Ljung-Box value exceeds Box-Pierce, and the two converge as $T$ grows.\n\nA large Q rejects the null: there is predictable structure left. When the series tested is the residual of a fitted ARMA(p,q), the reference distribution has $m − p − q$ degrees of freedom. Too few lags miss distant or seasonal dependence; too many dilute the signal and lose power. Failing to reject does not prove that the residuals are independent, since Q looks only at linear correlation.",
+    "pt": "Olhar vinte autocorrelações uma a uma convida a alarmes falsos: ao nível de 5%, cerca de uma delas sairá da banda por acaso. As **estatísticas Q** testam todas em conjunto. A hipótese nula é que as primeiras $m$ autocorrelações são todas zero.\n\nSob essa hipótese, cada $\\sqrt{T} \\hat{ρ}(k)$ é aproximadamente uma normal padrão, e defasagens diferentes são quase independentes. Elevar ao quadrado e somar $m$ normais padrão dá uma variável **qui-quadrado** com $m$ graus de liberdade. Essa é a estatística de **Box-Pierce**, $Q = T \\sum \\hat{ρ}(k)^2$. O quadrado impede que correlações positivas e negativas se cancelem.\n\nA versão de **Ljung-Box** repondera cada termo por $(T + 2)/(T − k)$. O peso corrige a variância de $\\hat{ρ}(k)$ em amostras finitas, nas quais a defasagem $k$ é estimada com menos pares de observações. Ele é maior que um, então o valor de Ljung-Box supera o de Box-Pierce, e os dois se aproximam quando $T$ cresce.\n\nUm Q grande rejeita a nula: sobrou estrutura previsível. Quando a série testada é o resíduo de um ARMA(p,q) ajustado, a distribuição de referência tem $m − p − q$ graus de liberdade. Poucas defasagens deixam escapar dependência distante ou sazonal; muitas diluem o sinal e tiram poder do teste. Não rejeitar não prova que os resíduos sejam independentes, porque Q só enxerga correlação linear."
+   },
+   "exam": {
+    "en": "*Calculate and interpret*: square the autocorrelations before adding, compare with the chi-squared critical value you are given, and state the conclusion about white noise.",
+    "pt": "*Calcular e interpretar*: eleve as autocorrelações ao quadrado antes de somar, compare com o valor crítico qui-quadrado fornecido e conclua sobre ruído branco."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Ljung-Box statistic with three lags",
+      "pt": "Estatística de Ljung-Box com três defasagens"
+     },
+     "tex": "@q{Q_{LB}} = @t{T} (@u{T + 2}) @s{\\sum \\frac{ \\hat{ρ}(k)^2 }{ T − k }}",
+     "steps": [
+      {
+       "on": [
+        "s"
+       ],
+       "tex": "\\sum \\frac{ \\hat{ρ}(k)^2 }{ T − k }",
+       "h": {
+        "en": "Square, discount, add",
+        "pt": "Eleve, desconte, some"
+       },
+       "t": {
+        "en": "Each squared autocorrelation is divided by $T − k$, the number of usable pairs at that lag, and the pieces are summed over $k = 1$ to $m$.",
+        "pt": "Cada autocorrelação ao quadrado é dividida por $T − k$, o número de pares disponíveis naquela defasagem, e as parcelas são somadas de $k = 1$ até $m$."
+       }
+      },
+      {
+       "on": [
+        "t"
+       ],
+       "tex": "T",
+       "h": {
+        "en": "Scale by the sample",
+        "pt": "Escale pela amostra"
+       },
+       "t": {
+        "en": "A correlation of 0.2 is weak evidence with 30 observations and strong with 1,000. **Multiplying** by $T$ encodes that.",
+        "pt": "Uma correlação de 0,2 é evidência fraca com 30 observações e forte com 1.000. **Multiplicar** por $T$ registra isso."
+       }
+      },
+      {
+       "on": [
+        "u"
+       ],
+       "tex": "T + 2",
+       "h": {
+        "en": "Finish the correction",
+        "pt": "Complete a correção"
+       },
+       "t": {
+        "en": "Together with the divisor, $T + 2$ gives each term the weight $(T + 2)/(T − k)$ relative to Box-Pierce.",
+        "pt": "Junto com o divisor, $T + 2$ dá a cada termo o peso $(T + 2)/(T − k)$ em relação a Box-Pierce."
+       }
+      },
+      {
+       "on": [
+        "q"
+       ],
+       "tex": "Q_{LB}",
+       "h": {
+        "en": "Compare",
+        "pt": "Compare"
+       },
+       "t": {
+        "en": "With three lags and no estimated model, the 5% critical value of chi-squared with 3 degrees of freedom is 7.81.",
+        "pt": "Com três defasagens e sem modelo estimado, o valor crítico de 5% da qui-quadrado com 3 graus de liberdade é 7,81."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "100 observations; sample autocorrelations 0.25, 0.15 and 0.10.",
+       "pt": "100 observações; autocorrelações amostrais 0,25, 0,15 e 0,10."
+      },
+      "expr": "T*(T+2)*(a**2/(T-1)+b**2/(T-2)+c**2/(T-3))",
+      "ans": 9.833,
+      "num": "Q_{LB} = {{T}} × ({{T}} + 2) × (\\frac{ {{a}}^2 }{ {{T}} − 1 } + \\frac{ {{b}}^2 }{ {{T}} − 2 } + \\frac{ {{c}}^2 }{ {{T}} − 3 }) = {{out}}",
+      "out": {
+       "name": {
+        "en": "Ljung-Box Q",
+        "pt": "Q de Ljung-Box"
+       },
+       "d": 2
+      },
+      "x": "T",
+      "vars": [
+       {
+        "id": "T",
+        "sym": "T",
+        "name": {
+         "en": "observations",
+         "pt": "observações"
+        },
+        "val": 100,
+        "min": 30,
+        "max": 300,
+        "step": 5,
+        "d": 0,
+        "shock": 20
+       },
+       {
+        "id": "a",
+        "sym": "\\hat{ρ}(1)",
+        "name": {
+         "en": "lag 1",
+         "pt": "defasagem 1"
+        },
+        "val": 0.25,
+        "min": -0.5,
+        "max": 0.5,
+        "step": 0.01,
+        "d": 2,
+        "shock": 0.05
+       },
+       {
+        "id": "b",
+        "sym": "\\hat{ρ}(2)",
+        "name": {
+         "en": "lag 2",
+         "pt": "defasagem 2"
+        },
+        "val": 0.15,
+        "min": -0.5,
+        "max": 0.5,
+        "step": 0.01,
+        "d": 2,
+        "shock": 0.05
+       },
+       {
+        "id": "c",
+        "sym": "\\hat{ρ}(3)",
+        "name": {
+         "en": "lag 3",
+         "pt": "defasagem 3"
+        },
+        "val": 0.1,
+        "min": -0.5,
+        "max": 0.5,
+        "step": 0.01,
+        "d": 2,
+        "shock": 0.05
+       }
+      ],
+      "read": {
+       "en": "Q is 9.83 against 9.50 for Box-Pierce, both above 7.81: reject white noise. Vary T: with the same correlations, 75 observations or fewer would not reject.",
+       "pt": "Q vale 9,83 contra 9,50 de Box-Pierce, ambos acima de 7,81: rejeita-se o ruído branco. Varie T: com as mesmas correlações, 75 observações ou menos não rejeitariam."
+      },
+      "compare": [
+       {
+        "name": {
+         "en": "Box-Pierce",
+         "pt": "Box-Pierce"
+        },
+        "expr": "T*(a**2+b**2+c**2)"
+       },
+       {
+        "name": {
+         "en": "5% critical value",
+         "pt": "Valor crítico de 5%"
+        },
+        "expr": "7.815"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Forecasting and seasonality",
+    "pt": "Previsão e sazonalidade"
+   },
+   "los": [
+    12,
+    13,
+    14
+   ],
+   "body": {
+    "en": "The forecast that minimizes squared error is the **conditional expectation**: what we expect given everything known at time $T$. The recipe has three rules. Past values stay as observed. Past shocks are replaced by the model's residuals. Future shocks are replaced by zero. For several steps ahead, apply the model recursively, feeding each forecast into the next.\n\nIn an AR(1), $E[Y_{T+h}] = μ + φ^h (Y_T − μ)$: the current gap fades geometrically but never vanishes exactly. In an MA(q), every relevant shock lies in the future once $h > q$, so the forecast is exactly $μ$. An ARMA mixes both: the MA terms affect the first $q$ steps, then the AR recursion takes over.\n\nThis is the **role of mean reversion at long horizons**. Today's information loses value, the forecast approaches $μ$ and the variance of the forecast error rises toward the unconditional variance $γ(0)$. It stops there. A stationary series has bounded uncertainty, however far ahead we look.\n\n**Seasonality** that repeats with stable statistical behaviour fits inside ARMA through lags at the season length: 4 for quarterly data, 12 for monthly. A seasonal AR, $Y_t = δ + Φ Y_{t−4} + ε_t$, links each quarter with the same quarter a year earlier. Seasonal and short-run effects are usually multiplied: $(1 − φ L)(1 − Φ L^4) Y_t = δ + ε_t$. Expanding gives lags 1, 4 and 5, the last with coefficient $−φ Φ$. In the ACF, look for spikes at 4, 8 and 12.",
+    "pt": "A previsão que minimiza o erro quadrático é a **esperança condicional**: o que esperamos dado tudo o que se sabe em $T$. A receita tem três regras. Valores passados entram como observados. Choques passados são substituídos pelos resíduos do modelo. Choques futuros são substituídos por zero. Para vários passos à frente, aplique o modelo recursivamente, alimentando cada previsão na seguinte.\n\nEm um AR(1), $E[Y_{T+h}] = μ + φ^h (Y_T − μ)$: a distância atual se apaga geometricamente, mas nunca some por completo. Em um MA(q), quando $h > q$ todos os choques relevantes estão no futuro, então a previsão é exatamente $μ$. Um ARMA mistura os dois: os termos MA afetam os primeiros $q$ passos, depois a recursão AR assume.\n\nEsse é o **papel da reversão à média nos horizontes longos**: a previsão se aproxima de $μ$ e a variância do erro de previsão sobe até a variância incondicional $γ(0)$. Ali ela para. Uma série estacionária tem incerteza limitada, por mais longe que se olhe.\n\nUma **sazonalidade** que se repete com comportamento estatístico estável cabe no ARMA por meio de defasagens do tamanho da estação: 4 para dados trimestrais, 12 para mensais. Um AR sazonal, $Y_t = δ + Φ Y_{t−4} + ε_t$, liga cada trimestre ao mesmo trimestre do ano anterior. Efeitos sazonais e de curto prazo costumam ser multiplicados: $(1 − φ L)(1 − Φ L^4) Y_t = δ + ε_t$. A expansão gera as defasagens 1, 4 e 5, a última com coeficiente $−φ Φ$. Na ACF, procure picos em 4, 8 e 12."
+   },
+   "exam": {
+    "en": "Forecast two or three steps of an AR or MA. For an MA(q), the forecast beyond q steps is the mean; students often keep carrying the last shock.",
+    "pt": "Preveja dois ou três passos de um AR ou MA. Em um MA(q), a previsão além de q passos é a média; é comum continuar carregando o último choque."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "h-step forecast of an AR(1)",
+      "pt": "Previsão h passos à frente de um AR(1)"
+     },
+     "tex": "@f{E[Y_{T+h}]} = @m{μ} + @p{φ^h} (@g{Y_T − μ})",
+     "steps": [
+      {
+       "on": [
+        "g"
+       ],
+       "tex": "Y_T − μ",
+       "h": {
+        "en": "Measure today's gap",
+        "pt": "Meça a distância de hoje"
+       },
+       "t": {
+        "en": "**Subtracting** the mean isolates the temporary part of the last value, the only part that will fade.",
+        "pt": "**Subtrair** a média isola a parte temporária do último valor, a única que vai se apagar."
+       }
+      },
+      {
+       "on": [
+        "p"
+       ],
+       "tex": "φ^h",
+       "h": {
+        "en": "Let it decay",
+        "pt": "Deixe decair"
+       },
+       "t": {
+        "en": "Each step keeps a fraction $φ$, so after $h$ steps the fraction is $φ$ multiplied by itself $h$ times.",
+        "pt": "Cada passo conserva a fração $φ$, então após $h$ passos resta $φ$ multiplicado por si mesmo $h$ vezes."
+       }
+      },
+      {
+       "on": [
+        "m"
+       ],
+       "tex": "μ",
+       "h": {
+        "en": "Return to the centre",
+        "pt": "Volte ao centro"
+       },
+       "t": {
+        "en": "We add whatever survives of today's gap to the long-run level, which never changes with the horizon.",
+        "pt": "Somamos o que sobrou da distância de hoje ao nível de longo prazo, que não muda com o horizonte."
+       }
+      },
+      {
+       "on": [
+        "f"
+       ],
+       "tex": "E[Y_{T+h}]",
+       "h": {
+        "en": "The forecast",
+        "pt": "A previsão"
+       },
+       "t": {
+        "en": "It equals the result of iterating the model $h$ times with all future shocks at zero.",
+        "pt": "É igual ao resultado de iterar o modelo $h$ vezes com todos os choques futuros em zero."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "μ = 4, φ = 0.7, last value 10, three steps ahead.",
+       "pt": "μ = 4, φ = 0,7, último valor 10, três passos à frente."
+      },
+      "expr": "m+p**h*(y-m)",
+      "ans": 6.058,
+      "num": "E[Y_{T+h}] = {{m}} + {{p}}^{ {{h}} } × ({{y}} − {{m}}) = {{out}}",
+      "out": {
+       "name": {
+        "en": "Forecast",
+        "pt": "Previsão"
+       },
+       "d": 3
+      },
+      "x": "h",
+      "vars": [
+       {
+        "id": "h",
+        "sym": "h",
+        "name": {
+         "en": "steps ahead",
+         "pt": "passos à frente"
+        },
+        "val": 3,
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "d": 0,
+        "shock": 2
+       },
+       {
+        "id": "p",
+        "sym": "φ",
+        "name": {
+         "en": "persistence",
+         "pt": "persistência"
+        },
+        "val": 0.7,
+        "min": 0,
+        "max": 0.95,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.1
+       },
+       {
+        "id": "y",
+        "sym": "Y_T",
+        "name": {
+         "en": "last value",
+         "pt": "último valor"
+        },
+        "val": 10,
+        "min": 0,
+        "max": 20,
+        "step": 0.5,
+        "d": 1,
+        "shock": 1
+       },
+       {
+        "id": "m",
+        "sym": "μ",
+        "name": {
+         "en": "long-run mean",
+         "pt": "média de longo prazo"
+        },
+        "val": 4,
+        "min": 0,
+        "max": 10,
+        "step": 0.5,
+        "d": 1,
+        "shock": 0.5
+       }
+      ],
+      "read": {
+       "en": "The forecasts are 8.2, 6.94 and 6.06 for one to three steps. Persistence decides how quickly the curve reaches 4.",
+       "pt": "As previsões são 8,2, 6,94 e 6,06 para um, dois e três passos. A persistência decide quão depressa a curva chega a 4."
+      },
+      "compare": [
+       {
+        "name": {
+         "en": "Long-run mean",
+         "pt": "Média de longo prazo"
+        },
+        "expr": "m"
+       }
+      ]
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "xy",
+     "title": {
+      "en": "Forecast and 95% band of an AR(1)",
+      "pt": "Previsão e banda de 95% de um AR(1)"
+     },
+     "x": {
+      "label": {
+       "en": "Steps ahead",
+       "pt": "Passos à frente"
+      },
+      "min": 0,
+      "max": 15
+     },
+     "y": {
+      "label": {
+       "en": "Value",
+       "pt": "Valor"
+      }
+     },
+     "params": [
+      {
+       "id": "p",
+       "name": {
+        "en": "Persistence φ",
+        "pt": "Persistência φ"
+       },
+       "val": 0.7,
+       "min": 0.1,
+       "max": 0.95,
+       "step": 0.05,
+       "d": 2
+      }
+     ],
+     "curves": [
+      {
+       "name": {
+        "en": "Point forecast",
+        "pt": "Previsão pontual"
+       },
+       "expr": "4+6*p**x"
+      },
+      {
+       "name": {
+        "en": "Upper bound",
+        "pt": "Limite superior"
+       },
+       "expr": "4+6*p**x+1.96*sqrt((1-p**(2*x))/(1-p**2))",
+       "dash": true
+      },
+      {
+       "name": {
+        "en": "Lower bound",
+        "pt": "Limite inferior"
+       },
+       "expr": "4+6*p**x-1.96*sqrt((1-p**(2*x))/(1-p**2))",
+       "dash": true
+      }
+     ],
+     "read": {
+      "en": "Normal shocks with σ = 1. The error variance after h steps is $σ^2 (1 − φ^{2 h})/(1 − φ^2)$. The band widens and then levels off.",
+      "pt": "Choques normais com σ = 1. A variância do erro após h passos é $σ^2 (1 − φ^{2 h})/(1 − φ^2)$. A banda se alarga e depois estabiliza."
+     }
+    },
+    {
+     "type": "bars",
+     "title": {
+      "en": "ACF of a quarterly seasonal AR, Φ = 0.6",
+      "pt": "ACF de um AR sazonal trimestral, Φ = 0,6"
+     },
+     "cats": [
+      {
+       "en": "Lag 1",
+       "pt": "Defasagem 1"
+      },
+      {
+       "en": "Lag 2",
+       "pt": "Defasagem 2"
+      },
+      {
+       "en": "Lag 3",
+       "pt": "Defasagem 3"
+      },
+      {
+       "en": "Lag 4",
+       "pt": "Defasagem 4"
+      },
+      {
+       "en": "Lag 5",
+       "pt": "Defasagem 5"
+      },
+      {
+       "en": "Lag 6",
+       "pt": "Defasagem 6"
+      },
+      {
+       "en": "Lag 7",
+       "pt": "Defasagem 7"
+      },
+      {
+       "en": "Lag 8",
+       "pt": "Defasagem 8"
+      }
+     ],
+     "d": 2,
+     "series": [
+      {
+       "name": {
+        "en": "Autocorrelation",
+        "pt": "Autocorrelação"
+       },
+       "vals": [
+        0,
+        0,
+        0,
+        0.6,
+        0,
+        0,
+        0,
+        0.36
+       ]
+      }
+     ],
+     "read": {
+      "en": "Memory exists only between equal quarters: 0.6 at one year and 0.6² at two years.",
+      "pt": "A memória existe só entre trimestres iguais: 0,6 em um ano e 0,6² em dois."
+     }
+    }
+   ]
+  }
+ ],
+ "refs": [
+  {
+   "cite": "Yule, G. U. (1927). On a Method of Investigating Periodicities in Disturbed Series, with Special Reference to Wolfer's Sunspot Numbers. Philosophical Transactions of the Royal Society of London, Series A.",
+   "why": {
+    "en": "The birth of the autoregression: sunspot numbers modelled as a pendulum hit by random shocks.",
+    "pt": "O nascimento da autorregressão: manchas solares modeladas como um pêndulo atingido por choques aleatórios."
+   }
+  },
+  {
+   "cite": "Slutzky, E. (1937). The Summation of Random Causes as the Source of Cyclic Processes. Econometrica.",
+   "why": {
+    "en": "Shows that averaging pure noise can produce wave-like series, the idea behind moving averages.",
+    "pt": "Mostra que somar ruído puro em médias pode gerar séries com aparência de ondas, a ideia por trás das médias móveis."
+   }
+  },
+  {
+   "cite": "Box, G. E. P., Pierce, D. A. (1970). Distribution of Residual Autocorrelations in Autoregressive-Integrated Moving Average Time Series Models. Journal of the American Statistical Association.",
+   "why": {
+    "en": "Derives the joint test on residual autocorrelations and the loss of degrees of freedom.",
+    "pt": "Deduz o teste conjunto das autocorrelações dos resíduos e a perda de graus de liberdade."
+   }
+  },
+  {
+   "cite": "Ljung, G. M., Box, G. E. P. (1978). On a Measure of Lack of Fit in Time Series Models. Biometrika.",
+   "why": {
+    "en": "Proposes the small-sample reweighting of the Q statistic.",
+    "pt": "Propõe a reponderação da estatística Q para amostras pequenas."
+   }
+  },
+  {
+   "cite": "Akaike, H. (1974). A New Look at the Statistical Model Identification. IEEE Transactions on Automatic Control.",
+   "why": {
+    "en": "Introduces AIC as a way to choose model order without a chain of hypothesis tests.",
+    "pt": "Apresenta o AIC como forma de escolher a ordem do modelo sem uma cadeia de testes de hipótese."
+   }
+  },
+  {
+   "cite": "Schwarz, G. (1978). Estimating the Dimension of a Model. The Annals of Statistics.",
+   "why": {
+    "en": "The source of the BIC penalty that grows with the logarithm of the sample size.",
+    "pt": "A origem da penalidade do BIC, que cresce com o logaritmo do tamanho da amostra."
+   }
+  }
+ ]
+}

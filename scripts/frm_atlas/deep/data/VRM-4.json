@@ -1,0 +1,938 @@
+{
+ "code": "VRM-4",
+ "intro": {
+  "en": "A lender wants to know one thing about a borrower: how likely it is that the money will not come back. A **credit rating** compresses that judgement into a letter. This reading opens the letter up. It shows where ratings come from, how a ranking turns into a **probability of default**, and how that probability combines with what can be recovered to give an expected loss.\n\nThe quantitative core is small: conditional and unconditional probabilities, the **hazard rate** and the **transition matrix**. The three are the same idea seen at different resolutions. Default in a future year requires surviving the years before it.",
+  "pt": "Quem empresta quer saber uma coisa sobre o devedor: qual a chance de o dinheiro não voltar. O **rating de crédito** comprime esse julgamento em uma letra. Esta leitura abre a letra. Mostra de onde vêm os ratings, como uma ordenação vira **probabilidade de default** e como essa probabilidade se combina com o que se consegue recuperar para dar a perda esperada.\n\nO núcleo quantitativo é pequeno: probabilidades condicionais e incondicionais, a **taxa de hazard** e a **matriz de transição**. Os três são a mesma ideia vista em resoluções diferentes. Um default em um ano futuro exige sobreviver aos anos anteriores."
+ },
+ "sections": [
+  {
+   "h": {
+    "en": "Rating scales, the rating process and default",
+    "pt": "Escalas, processo de rating e default"
+   },
+   "los": [
+    1
+   ],
+   "body": {
+    "en": "A rating is an **ordinal opinion** about the capacity and willingness of an issuer, or of a specific bond, to pay as promised. Ordinal means it ranks: an A borrower is judged safer than a BBB borrower, but the letters do not say by how much.\n\nS&P and Fitch use AAA, AA, A, BBB, BB, B, CCC, CC and C, with D for default. Moody's uses Aaa, Aa, A, Baa, Ba, B, Caa, Ca and C. Intermediate notches are written with plus and minus signs (S&P, Fitch) or with 1, 2 and 3 (Moody's). Ratings of **BBB− or Baa3 and above** are called investment grade; those below are speculative grade. Many mandates and rules treat the two groups differently.\n\nThe usual process starts with a request from the issuer, who normally pays for the rating. Analysts collect financial statements and meet management, then assess business risk and financial risk. A **committee**, not a single analyst, assigns the grade. It is published and then monitored. An **outlook** signals the likely direction over the medium term, and a **watch** listing signals that a change may come soon.\n\nThe link to default is empirical. Agencies follow every rated issuer and report how many defaulted within one, two or more years. Lower grades show higher default rates, and the increase is **far from linear**: each step down near the bottom adds much more default risk than a step near the top. A rating therefore becomes a probability only after someone looks up the history of that grade.",
+    "pt": "Um rating é uma **opinião ordinal** sobre a capacidade e a disposição de um emissor, ou de um título específico, de pagar o prometido. Ordinal significa que ele ordena: um devedor A é considerado mais seguro que um BBB, mas as letras não dizem quanto.\n\nS&P e Fitch usam AAA, AA, A, BBB, BB, B, CCC, CC e C, com D para default. A Moody's usa Aaa, Aa, A, Baa, Ba, B, Caa, Ca e C. Os degraus intermediários são escritos com mais e menos (S&P, Fitch) ou com 1, 2 e 3 (Moody's). Ratings **BBB− ou Baa3 para cima** são chamados de grau de investimento; os abaixo, de grau especulativo. Muitos mandatos e regras tratam os dois grupos de forma diferente.\n\nO processo usual começa com um pedido do emissor, que normalmente paga pelo rating. Analistas reúnem demonstrações financeiras, conversam com a administração e avaliam o risco do negócio e o risco financeiro. Um **comitê**, e não um analista sozinho, atribui a nota. Ela é publicada e depois monitorada. A **perspectiva** (outlook) indica a direção provável no médio prazo, e a colocação em **observação** (watch) indica que uma mudança pode vir em breve.\n\nA ligação com o default é empírica. As agências acompanham todos os emissores avaliados e informam quantos deram default em um, dois ou mais anos. Notas piores mostram taxas maiores, e o aumento está **longe de ser linear**: cada degrau perto do fundo da escala acrescenta muito mais risco que um degrau perto do topo. Um rating só vira probabilidade depois que alguém consulta o histórico daquela nota."
+   },
+   "exam": {
+    "en": "The verb is *describe*. Expect to place the investment-grade border and to say that ratings rank borrowers. An option saying a rating *is* a default probability is wrong.",
+    "pt": "O verbo é *descrever*. Espere situar a fronteira do grau de investimento e afirmar que ratings ordenam devedores. A alternativa que diz que o rating *é* uma probabilidade de default está errada."
+   },
+   "figs": []
+  },
+  {
+   "h": {
+    "en": "Conditional and unconditional default probability",
+    "pt": "Probabilidade de default condicional e incondicional"
+   },
+   "los": [
+    2
+   ],
+   "body": {
+    "en": "Ask two questions about year 3 of a bond. *Seen from today, what is the chance that the issuer defaults during year 3?* And: *if the issuer is still alive at the start of year 3, what is the chance it defaults during that year?* The first is the **unconditional** probability. The second is the **conditional** one.\n\nThey differ because of who is in the denominator. The unconditional figure is measured over everyone we start with, including those that will have failed in years 1 and 2. The conditional figure is measured only over the **survivors**. Survivors are a smaller group, so the conditional probability is never smaller than the unconditional one for the same year.\n\nDefault tables usually report **cumulative** probabilities: the chance of defaulting at any time up to year t. Two subtractions and one division give everything else. Suppose cumulative default is 2% after two years and 3.5% after three. The unconditional probability of default in year 3 is the difference, 1.5%. The probability of reaching the start of year 3 alive is 98%. The conditional probability is 1.5% divided by 98%, about 1.53%.\n\nA pattern follows. For high grades, conditional default probability tends to **rise** with horizon: a strong firm has more room to deteriorate than to improve. For very low grades it often **falls**: the first years are the dangerous ones, and a firm that gets through them has usually repaired something.",
+    "pt": "Faça duas perguntas sobre o ano 3 de um título. *Visto de hoje, qual a chance de o emissor dar default durante o ano 3?* E: *se o emissor ainda estiver vivo no começo do ano 3, qual a chance de dar default nesse ano?* A primeira é a probabilidade **incondicional**. A segunda é a **condicional**.\n\nElas diferem por quem está no denominador. A incondicional é medida sobre todos os que existem no início, inclusive os que terão quebrado nos anos 1 e 2. A condicional é medida apenas sobre os **sobreviventes**. Os sobreviventes são um grupo menor, então a condicional nunca é menor que a incondicional do mesmo ano.\n\nTabelas de default costumam informar probabilidades **acumuladas**: a chance de default em qualquer momento até o ano t. Duas subtrações e uma divisão dão o resto. Suponha default acumulado de 2% em dois anos e 3,5% em três. A probabilidade incondicional de default no ano 3 é a diferença, 1,5%. A probabilidade de chegar vivo ao começo do ano 3 é 98%. A condicional é 1,5% dividido por 98%, cerca de 1,53%.\n\nDaí sai um padrão. Em notas altas, a probabilidade condicional tende a **subir** com o prazo: uma empresa forte tem mais espaço para piorar do que para melhorar. Em notas muito baixas ela muitas vezes **cai**: os primeiros anos são os perigosos, e quem os atravessa em geral consertou alguma coisa."
+   },
+   "exam": {
+    "en": "You get a cumulative default table and must produce a conditional probability for one year. The typical error is stopping at the difference and forgetting to divide by survival.",
+    "pt": "Você recebe uma tabela de default acumulado e precisa obter a probabilidade condicional de um ano. O erro típico é parar na diferença e esquecer de dividir pela sobrevivência."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Conditional default probability from cumulative figures",
+      "pt": "Probabilidade condicional a partir de acumuladas"
+     },
+     "tex": "@c{PD_{cond}} = \\frac{ @a{C_t} − @b{C_{t−1}} }{ @s{1 − C_{t−1}} }",
+     "steps": [
+      {
+       "on": [
+        "a"
+       ],
+       "tex": "C_t",
+       "h": {
+        "en": "Everyone who has failed by the end of year t",
+        "pt": "Todos os que quebraram até o fim do ano t"
+       },
+       "t": {
+        "en": "$C_t$ is the cumulative default probability up to year t, measured over the original group. It only grows with t, because a default is not undone.",
+        "pt": "$C_t$ é a probabilidade acumulada de default até o ano t, medida sobre o grupo original. Ela só cresce com t, porque default não se desfaz."
+       }
+      },
+      {
+       "on": [
+        "b"
+       ],
+       "tex": "C_t − C_{t−1}",
+       "h": {
+        "en": "Keep only the new defaults",
+        "pt": "Fique só com os defaults novos"
+       },
+       "t": {
+        "en": "**Subtracting** the previous cumulative figure removes those who had already failed. What remains is the unconditional probability of default during year t.",
+        "pt": "**Subtrair** a acumulada anterior retira quem já tinha quebrado. O que sobra é a probabilidade incondicional de default durante o ano t."
+       }
+      },
+      {
+       "on": [
+        "s"
+       ],
+       "tex": "1 − C_{t−1}",
+       "h": {
+        "en": "Count who was still alive",
+        "pt": "Conte quem ainda estava vivo"
+       },
+       "t": {
+        "en": "One minus the cumulative default is the **survival probability** to the start of year t. It is the only group that can default during that year.",
+        "pt": "Um menos o default acumulado é a **probabilidade de sobrevivência** até o começo do ano t. É o único grupo que pode dar default nesse ano."
+       }
+      },
+      {
+       "on": [
+        "c"
+       ],
+       "tex": "PD_{cond}",
+       "h": {
+        "en": "Divide new defaults by survivors",
+        "pt": "Divida os novos defaults pelos sobreviventes"
+       },
+       "t": {
+        "en": "Division changes the reference group from the original population to the survivors. Read it backwards as well: unconditional equals survival **times** conditional.",
+        "pt": "A divisão troca o grupo de referência, da população original para os sobreviventes. Leia também ao contrário: incondicional é sobrevivência **vezes** condicional."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Cumulative default is 8% after two years and 12% after three.",
+       "pt": "O default acumulado é de 8% em dois anos e de 12% em três."
+      },
+      "expr": "(a-b)/(1-b)",
+      "ans": 0.0434783,
+      "num": "PD_{cond} = \\frac{ {{a}} − {{b}} }{ 1 − {{b}} } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Conditional PD in year 3",
+        "pt": "PD condicional no ano 3"
+       },
+       "f": "pct",
+       "d": 2
+      },
+      "x": "b",
+      "vars": [
+       {
+        "id": "a",
+        "sym": "C_3",
+        "name": {
+         "en": "cumulative PD, 3 years",
+         "pt": "PD acumulada em 3 anos"
+        },
+        "val": 0.12,
+        "min": 0.1,
+        "max": 0.6,
+        "step": 0.005,
+        "f": "pct",
+        "d": 1,
+        "shock": 0.01
+       },
+       {
+        "id": "b",
+        "sym": "C_2",
+        "name": {
+         "en": "cumulative PD, 2 years",
+         "pt": "PD acumulada em 2 anos"
+        },
+        "val": 0.08,
+        "min": 0,
+        "max": 0.1,
+        "step": 0.005,
+        "f": "pct",
+        "d": 1,
+        "shock": 0.01
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Unconditional PD of year 3",
+         "pt": "PD incondicional do ano 3"
+        },
+        "expr": "a-b"
+       }
+      ],
+      "read": {
+       "en": "With cumulative figures of 8% and 12%, the unconditional probability is 4% and the conditional one is 4.35%. Raising $C_2$ with $C_3$ fixed lowers both, because fewer defaults are left for year 3. The gap between the two lines is the effect of the smaller denominator.",
+       "pt": "Com acumuladas de 8% e 12%, a incondicional é 4% e a condicional é 4,35%. Subir $C_2$ com $C_3$ fixo reduz as duas, porque sobram menos defaults para o ano 3. A distância entre as linhas é o efeito do denominador menor."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Hazard rate: default intensity in continuous time",
+    "pt": "Taxa de hazard: intensidade de default em tempo contínuo"
+   },
+   "los": [
+    3
+   ],
+   "body": {
+    "en": "Make the conditional period very short. The **hazard rate** λ, also called default intensity, is defined by this statement: for an issuer alive at time t, the probability of default between t and t + Δt is about λ Δt. It is a conditional probability **per unit of time**. A λ of 2% a year does not mean 2% of the original issuers fail every year. It means that 2% of *those still alive* fail per year, instant by instant.\n\nA population that loses a fixed fraction of what remains decays exponentially, so with constant λ the **survival probability** to time t is $e^{−λ t}$. The cumulative default probability is its complement, $1 − e^{−λ t}$.\n\nThe unconditional probability of default between two dates is the survival to the first date minus the survival to the second.\n\nTake λ = 2%. Survival to year 4 is 92.31% and to year 5 is 90.48%. The unconditional probability of defaulting in year 5 is 1.83%. The conditional one is 1.98%, the same in every year, because λ is constant. The unconditional probability **falls** year after year although the intensity never changes: there are fewer issuers left to fail.\n\nNote also that five years at 2% give 9.52% of cumulative default, not 10%. Multiplying λ by t counts some issuers as if they could default twice.",
+    "pt": "Encurte muito o período condicional. A **taxa de hazard** λ, também chamada de intensidade de default, é definida assim: para um emissor vivo no instante t, a probabilidade de default entre t e t + Δt é cerca de λ Δt. É uma probabilidade condicional **por unidade de tempo**. Um λ de 2% ao ano não quer dizer que 2% dos emissores originais quebram todo ano. Quer dizer que quebram, por ano, 2% *dos que continuam vivos*, instante a instante.\n\nUma população que perde uma fração fixa do que resta decai exponencialmente, então com λ constante a **probabilidade de sobrevivência** até t é $e^{−λ t}$. A probabilidade acumulada de default é o complemento, $1 − e^{−λ t}$.\n\nA probabilidade incondicional de default entre duas datas é a sobrevivência até a primeira menos a sobrevivência até a segunda.\n\nTome λ = 2%. A sobrevivência até o ano 4 é 92,31% e até o ano 5 é 90,48%. A probabilidade incondicional de default no ano 5 é 1,83%. A condicional é 1,98%, igual em todos os anos, porque λ é constante. A incondicional **cai** ano após ano embora a intensidade não mude: sobram menos emissores para quebrar.\n\nRepare também que cinco anos a 2% dão 9,52% de default acumulado, e não 10%. Multiplicar λ por t conta alguns emissores como se pudessem dar default duas vezes."
+   },
+   "exam": {
+    "en": "The verbs are *define* and *calculate*. Read the question twice: \"by year 5\" is cumulative, \"during year 5\" is unconditional, and \"during year 5 given survival\" is conditional.",
+    "pt": "Os verbos são *definir* e *calcular*. Leia o enunciado duas vezes: \"até o ano 5\" é acumulada, \"durante o ano 5\" é incondicional e \"durante o ano 5 dado que sobreviveu\" é condicional."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Unconditional default probability between two dates",
+      "pt": "Probabilidade incondicional de default entre duas datas"
+     },
+     "tex": "@q{q(t_1, t_2)} = @a{e^{−λ t_1}} − @b{e^{−λ t_2}}",
+     "steps": [
+      {
+       "on": [
+        "a"
+       ],
+       "tex": "e^{−λ t_1}",
+       "h": {
+        "en": "Who reaches the first date",
+        "pt": "Quem chega à primeira data"
+       },
+       "t": {
+        "en": "This is the survival probability to $t_1$. The exponent **multiplies** intensity by time, and the exponential turns that accumulated intensity into a fraction between 0 and 1.",
+        "pt": "Esta é a probabilidade de sobrevivência até $t_1$. O expoente **multiplica** intensidade por tempo, e a exponencial transforma essa intensidade acumulada em uma fração entre 0 e 1."
+       }
+      },
+      {
+       "on": [
+        "b"
+       ],
+       "tex": "e^{−λ t_2}",
+       "h": {
+        "en": "Who is still there at the second date",
+        "pt": "Quem continua lá na segunda data"
+       },
+       "t": {
+        "en": "Same expression with a later date, hence a smaller number. Everyone counted here was also counted in the first term.",
+        "pt": "A mesma expressão com uma data posterior, portanto um número menor. Todos os contados aqui também foram contados no primeiro termo."
+       }
+      },
+      {
+       "on": [
+        "q"
+       ],
+       "tex": "e^{−λ t_1} − e^{−λ t_2}",
+       "h": {
+        "en": "Subtract to isolate the window",
+        "pt": "Subtraia para isolar a janela"
+       },
+       "t": {
+        "en": "The **difference** is the group alive at $t_1$ and in default by $t_2$, as a fraction of the original population. Setting $t_1 = 0$ gives $1 − e^{−λ t_2}$, the cumulative probability. Dividing the difference by the first term gives the conditional probability.",
+        "pt": "A **diferença** é o grupo vivo em $t_1$ e em default até $t_2$, como fração da população original. Com $t_1 = 0$ obtém-se $1 − e^{−λ t_2}$, a probabilidade acumulada. Dividindo a diferença pelo primeiro termo obtém-se a condicional."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Constant hazard rate of 2% a year. What is the unconditional probability of default during year 5?",
+       "pt": "Taxa de hazard constante de 2% ao ano. Qual a probabilidade incondicional de default durante o ano 5?"
+      },
+      "expr": "exp(-l*(t-1))-exp(-l*t)",
+      "ans": 0.0182786,
+      "num": "q = e^{−{{l}} × {{s}}} − e^{−{{l}} × {{t}}} = {{out}}",
+      "out": {
+       "name": {
+        "en": "PD during year t",
+        "pt": "PD durante o ano t"
+       },
+       "f": "pct",
+       "d": 2
+      },
+      "aux": [
+       {
+        "id": "s",
+        "expr": "t-1",
+        "d": 0
+       }
+      ],
+      "x": "l",
+      "vars": [
+       {
+        "id": "l",
+        "sym": "λ",
+        "name": {
+         "en": "hazard rate",
+         "pt": "taxa de hazard"
+        },
+        "val": 0.02,
+        "min": 0.001,
+        "max": 0.4,
+        "step": 0.001,
+        "f": "pct",
+        "d": 1,
+        "shock": 0.01
+       },
+       {
+        "id": "t",
+        "sym": "t",
+        "name": {
+         "en": "year",
+         "pt": "ano"
+        },
+        "val": 5,
+        "min": 1,
+        "max": 15,
+        "step": 1,
+        "d": 0,
+        "shock": 1
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Conditional PD in any year",
+         "pt": "PD condicional em qualquer ano"
+        },
+        "expr": "1-exp(-l)"
+       }
+      ],
+      "read": {
+       "en": "For low λ the two lines almost coincide. As λ grows, the unconditional probability of a late year rises, peaks and then **falls**: with a very high intensity most issuers are already gone before that year begins. The conditional probability keeps rising.",
+       "pt": "Com λ baixo as duas linhas quase coincidem. Quando λ cresce, a probabilidade incondicional de um ano distante sobe, atinge um pico e depois **cai**: com intensidade muito alta, a maioria dos emissores já sumiu antes de o ano começar. A condicional continua subindo."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "xy",
+     "title": {
+      "en": "Survival, cumulative default and default per year",
+      "pt": "Sobrevivência, default acumulado e default por ano"
+     },
+     "x": {
+      "label": {
+       "en": "Years",
+       "pt": "Anos"
+      },
+      "min": 1,
+      "max": 30
+     },
+     "y": {
+      "label": {
+       "en": "Probability",
+       "pt": "Probabilidade"
+      },
+      "pct": true,
+      "min": 0,
+      "max": 1
+     },
+     "params": [
+      {
+       "id": "l",
+       "name": {
+        "en": "Hazard rate",
+        "pt": "Taxa de hazard"
+       },
+       "val": 0.08,
+       "min": 0.01,
+       "max": 0.3,
+       "step": 0.01,
+       "f": "pct",
+       "d": 0
+      }
+     ],
+     "curves": [
+      {
+       "name": {
+        "en": "Survival",
+        "pt": "Sobrevivência"
+       },
+       "expr": "exp(-l*x)"
+      },
+      {
+       "name": {
+        "en": "Cumulative default",
+        "pt": "Default acumulado"
+       },
+       "expr": "1-exp(-l*x)"
+      },
+      {
+       "name": {
+        "en": "Unconditional PD of year t",
+        "pt": "PD incondicional do ano t"
+       },
+       "expr": "exp(-l*(x-1))-exp(-l*x)",
+       "dash": true
+      }
+     ],
+     "read": {
+      "en": "Survival and cumulative default are mirror images and add to 1. The dashed line is the slope of the cumulative curve: it shrinks over time because the surviving group shrinks. Raise λ and the two solid curves cross earlier, at about ln 2 divided by λ, the median time to default.",
+      "pt": "Sobrevivência e default acumulado são imagens espelhadas e somam 1. A linha tracejada é a inclinação da curva acumulada: ela encolhe com o tempo porque o grupo sobrevivente encolhe. Suba λ e as duas curvas cheias se cruzam mais cedo, em cerca de ln 2 dividido por λ, o tempo mediano até o default."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Recovery rate and expected loss",
+    "pt": "Taxa de recuperação e perda esperada"
+   },
+   "los": [
+    4
+   ],
+   "body": {
+    "en": "Default rarely means losing everything. The **recovery rate** R is the fraction of the exposure the creditor gets back. For bonds it is usually measured as the market price shortly after default, as a percentage of face value. The **loss given default** is the complement, LGD = 1 − R.\n\nRecovery depends mostly on your place in the queue and on what backs the claim. Senior secured debt recovers more than senior unsecured debt, which recovers more than subordinated debt. So does the economy: in bad years more firms default, their assets are sold into a weak market and recoveries drop. Default rates and recovery rates therefore move in **opposite directions**, and using average values for both understates losses in a recession.\n\n**Expected loss** multiplies three things. The exposure at default (EAD) says how much is at stake. The probability of default (PD) says how often the event happens. LGD says how much of the stake disappears when it does.\n\nTake a loan of USD 10 million with a one-year PD of 2% and a recovery rate of 40%. The expected loss is 0.02 × 0.60 × 10 million, or USD 120,000. No single year will show a loss of USD 120,000: in most years the loss is zero, and in a few it is USD 6 million. The figure is a long-run average, which is why it belongs in the **price of the loan** and in provisions.",
+    "pt": "Default raramente significa perder tudo. A **taxa de recuperação** R é a fração da exposição que o credor recebe de volta. Em títulos, costuma ser medida como o preço de mercado logo após o default, em percentual do valor de face. A **perda dado o default** é o complemento, LGD = 1 − R.\n\nA recuperação depende sobretudo do seu lugar na fila e do que garante o crédito. Dívida sênior com garantia recupera mais que sênior sem garantia, que recupera mais que subordinada. A economia também: em anos ruins mais empresas quebram, seus ativos são vendidos em um mercado fraco e as recuperações caem. Taxas de default e de recuperação andam, portanto, em **direções opostas**, e usar médias para ambas subestima as perdas em uma recessão.\n\nA **perda esperada** multiplica três coisas. A exposição no default (EAD) diz quanto está em jogo. A probabilidade de default (PD) diz com que frequência o evento ocorre. A LGD diz quanto do que está em jogo desaparece quando ocorre.\n\nTome um empréstimo de USD 10 milhões, com PD anual de 2% e recuperação de 40%. A perda esperada é 0,02 × 0,60 × 10 milhões, ou USD 120 mil. Nenhum ano vai mostrar uma perda de USD 120 mil: na maioria a perda é zero, e em alguns é de USD 6 milhões. O número é uma média de longo prazo, e por isso pertence ao **preço do empréstimo** e às provisões."
+   },
+   "exam": {
+    "en": "The verbs are *define* and *calculate*. The question usually gives the recovery rate, and the trap is plugging it in where LGD belongs.",
+    "pt": "Os verbos são *definir* e *calcular*. A questão costuma dar a taxa de recuperação, e a armadilha é colocá-la no lugar da LGD."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Expected loss of a loan",
+      "pt": "Perda esperada de um empréstimo"
+     },
+     "tex": "@e{EL} = @p{PD} × @l{(1 − @r{R})} × @x{EAD}",
+     "steps": [
+      {
+       "on": [
+        "x"
+       ],
+       "tex": "EAD",
+       "h": {
+        "en": "What is at stake",
+        "pt": "O que está em jogo"
+       },
+       "t": {
+        "en": "EAD is the amount owed when default happens. For a term loan it is close to the outstanding balance. For a credit line it includes what the borrower is likely to draw on the way down.",
+        "pt": "EAD é o valor devido no momento do default. Em um empréstimo a prazo é próximo do saldo. Em uma linha de crédito inclui o que o devedor tende a sacar enquanto piora."
+       }
+      },
+      {
+       "on": [
+        "r",
+        "l"
+       ],
+       "tex": "1 − R",
+       "h": {
+        "en": "Remove what comes back",
+        "pt": "Retire o que volta"
+       },
+       "t": {
+        "en": "Subtracting the recovery rate from 1 leaves the fraction actually lost. Multiplying it by EAD gives the loss **if** default occurs: 60% of 10 million is 6 million.",
+        "pt": "Subtrair a recuperação de 1 deixa a fração de fato perdida. Multiplicada pela EAD, dá a perda **se** houver default: 60% de 10 milhões são 6 milhões."
+       }
+      },
+      {
+       "on": [
+        "p",
+        "e"
+       ],
+       "tex": "PD × (1 − R) × EAD",
+       "h": {
+        "en": "Weigh by how often it happens",
+        "pt": "Pondere pela frequência do evento"
+       },
+       "t": {
+        "en": "The expected value of a loss that is either 6 million or zero is 6 million **times** the probability of default. Horizon matters: a one-year PD gives a one-year expected loss.",
+        "pt": "O valor esperado de uma perda que é 6 milhões ou zero é 6 milhões **vezes** a probabilidade de default. O horizonte importa: uma PD anual dá uma perda esperada anual."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "A USD 10 million loan with PD of 2% and recovery of 40%. Result in USD thousand.",
+       "pt": "Empréstimo de USD 10 milhões com PD de 2% e recuperação de 40%. Resultado em USD mil."
+      },
+      "expr": "p*(1-r)*e*1000",
+      "ans": 120,
+      "num": "EL = {{p}} × (1 − {{r}}) × {{e}} × 1000 = {{out}}",
+      "out": {
+       "name": {
+        "en": "Expected loss (USD thousand)",
+        "pt": "Perda esperada (USD mil)"
+       },
+       "d": 1
+      },
+      "x": "p",
+      "vars": [
+       {
+        "id": "p",
+        "sym": "PD",
+        "name": {
+         "en": "probability of default",
+         "pt": "probabilidade de default"
+        },
+        "val": 0.02,
+        "min": 0.001,
+        "max": 0.2,
+        "step": 0.001,
+        "f": "pct",
+        "d": 1,
+        "shock": 0.01
+       },
+       {
+        "id": "r",
+        "sym": "R",
+        "name": {
+         "en": "recovery rate",
+         "pt": "taxa de recuperação"
+        },
+        "val": 0.4,
+        "min": 0,
+        "max": 0.9,
+        "step": 0.05,
+        "f": "pct",
+        "d": 0,
+        "shock": 0.15
+       },
+       {
+        "id": "e",
+        "sym": "EAD",
+        "name": {
+         "en": "exposure (USD million)",
+         "pt": "exposição (USD milhões)"
+        },
+        "val": 10,
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "d": 0,
+        "shock": 2
+       }
+      ],
+      "read": {
+       "en": "Expected loss is linear in each input taken alone, so the curve against PD is a straight line. In proportional terms, going from a PD of 2% to 3% adds half again to the loss. Moving recovery from 40% to 25% raises it by a quarter, from 120 to 150.",
+       "pt": "A perda esperada é linear em cada variável isolada, então a curva contra a PD é uma reta. Em termos proporcionais, passar a PD de 2% para 3% aumenta a perda pela metade. Baixar a recuperação de 40% para 25% a aumenta em um quarto, de 120 para 150."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Through-the-cycle and point-in-time",
+    "pt": "Through-the-cycle e point-in-time"
+   },
+   "los": [
+    5
+   ],
+   "body": {
+    "en": "A **point-in-time** (PIT) rating answers with today's conditions. It estimates the chance of default over the near horizon using current earnings, leverage, market prices and the state of the economy. It moves quickly and in the same direction as the cycle.\n\nA **through-the-cycle** (TTC) rating asks how the firm would fare across a whole cycle, including a plausible downturn. It tries to ignore temporary swings and changes only when the long-run position changes. Rating agencies lean towards this approach, partly because investors with rating-based mandates dislike ratings that flip back and forth.\n\nEach approach puts the cycle in a different place. Under PIT, the grade of a firm changes over the cycle while the default rate of each grade stays fairly stable. Under TTC, the grade stays put while the default rate **of the grade** rises in recessions and falls in expansions.\n\nThe choice has consequences. PIT gives earlier warnings and better short-horizon estimates, which suits pricing and provisioning. It also makes capital **procyclical**: in a downturn, estimated default probabilities rise, required capital rises, banks cut lending and the downturn deepens. TTC dampens that loop and gives stable limits, at the price of reacting late. Many internal systems are hybrids, so the question to ask of any PD is which conditions it describes.",
+    "pt": "Um rating **point-in-time** (PIT) responde com as condições de hoje. Estima a chance de default no horizonte próximo usando lucros, alavancagem, preços de mercado e estado da economia atuais. Muda depressa e na mesma direção do ciclo.\n\nUm rating **through-the-cycle** (TTC) pergunta como a empresa se sairia ao longo de um ciclo inteiro, incluindo uma baixa plausível. Procura ignorar oscilações temporárias e só muda quando a posição de longo prazo muda. As agências pendem para essa abordagem, em parte porque investidores com mandatos baseados em rating não gostam de notas que vão e voltam.\n\nCada abordagem coloca o ciclo em um lugar diferente. No PIT, a nota de uma empresa muda ao longo do ciclo, e a taxa de default de cada nota fica relativamente estável. No TTC, a nota fica parada, e a taxa de default **da nota** sobe nas recessões e cai nas expansões.\n\nA escolha tem consequências. O PIT avisa antes e estima melhor o curto prazo, o que serve para precificação e provisão. Também torna o capital **procíclico**: na baixa, as probabilidades estimadas sobem, o capital exigido sobe, os bancos cortam crédito e a baixa se aprofunda. O TTC amortece esse circuito e dá limites estáveis, ao preço de reagir tarde. Muitos sistemas internos são híbridos, então a pergunta a fazer sobre qualquer PD é quais condições ela descreve."
+   },
+   "exam": {
+    "en": "The verbs are *explain and compare*. Associate stability and lower procyclicality with TTC, and timeliness and volatility with PIT. Swapping the pair is the usual slip.",
+    "pt": "Os verbos são *explicar e comparar*. Associe estabilidade e menor prociclicidade ao TTC, e rapidez e volatilidade ao PIT. O deslize comum é trocar o par."
+   },
+   "figs": [
+    {
+     "type": "xy",
+     "title": {
+      "en": "One borrower over a cycle (illustrative)",
+      "pt": "Um devedor ao longo do ciclo (ilustrativo)"
+     },
+     "x": {
+      "label": {
+       "en": "Years",
+       "pt": "Anos"
+      },
+      "min": 0,
+      "max": 16
+     },
+     "y": {
+      "label": {
+       "en": "Assigned one-year PD",
+       "pt": "PD anual atribuída"
+      },
+      "pct": true,
+      "min": 0,
+      "max": 0.06
+     },
+     "params": [
+      {
+       "id": "a",
+       "name": {
+        "en": "Sensitivity to the cycle",
+        "pt": "Sensibilidade ao ciclo"
+       },
+       "val": 0.8,
+       "min": 0,
+       "max": 1.5,
+       "step": 0.1,
+       "d": 1
+      }
+     ],
+     "curves": [
+      {
+       "name": {
+        "en": "Point-in-time",
+        "pt": "Point-in-time"
+       },
+       "expr": "0.02*exp(a*8*(x/8-floor(x/8+0.5))*(1-2*abs(x/8-floor(x/8+0.5))))"
+      },
+      {
+       "name": {
+        "en": "Through-the-cycle",
+        "pt": "Through-the-cycle"
+       },
+       "expr": "0.02",
+       "dash": true,
+       "flat": true
+      }
+     ],
+     "read": {
+      "en": "The curves are drawn for illustration, with a long-run PD of 2% and a repeating cycle. The dashed line is what a TTC system reports. The solid line swings around it, above in bad years and below in good ones. Set the sensitivity to zero and the two approaches coincide: they differ only when conditions change the near-term risk.",
+      "pt": "As curvas são ilustrativas, com PD de longo prazo de 2% e um ciclo que se repete. A linha tracejada é o que um sistema TTC informa. A linha cheia oscila em torno dela, acima nos anos ruins e abaixo nos bons. Ponha a sensibilidade em zero e as abordagens coincidem: elas só diferem quando as condições mudam o risco de curto prazo."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Internal ratings and other alternatives",
+    "pt": "Ratings internos e outras alternativas"
+   },
+   "los": [
+    6,
+    7
+   ],
+   "body": {
+    "en": "Agencies rate large issuers that pay to be rated. A bank's loan book is mostly made of borrowers no agency has ever looked at. It needs its own tools.\n\n**Statistical scoring** combines financial ratios into one number. Altman's Z-score is the classic case: discriminant analysis on five ratios covering liquidity, accumulated earnings, operating profit, market value against debt and sales, all relative to size. Logit models do a similar job and return a probability directly. **Structural models**, after Merton, treat default as the firm's asset value falling below its debt, and infer the distance to that point from share prices and volatility. **Market-implied** measures read default risk from bond spreads and credit default swap (CDS) premiums.\n\nAn **internal rating system** usually mixes quantitative scores with a credit officer's judgement and maps each grade to a PD calibrated on the bank's own history, supplemented by external data. Under the Basel internal ratings-based approach, approved banks use such PDs in regulatory capital formulas, so the system must be documented and validated.\n\nCompared with external ratings, internal ones cover the whole book, use private information such as account flows and can be updated when the bank wants. They are harder to verify from outside, are not comparable across banks, depend on limited default data and can be tilted by incentives: a lower PD means less capital and a more competitive loan. External ratings are public, comparable and backed by long histories, but cover fewer names and are often slow.",
+    "pt": "As agências avaliam grandes emissores que pagam para ser avaliados. A carteira de crédito de um banco é feita principalmente de devedores que nenhuma agência jamais examinou. Ele precisa das próprias ferramentas.\n\nO **scoring estatístico** combina índices financeiros em um número. O Z-score de Altman é o caso clássico: análise discriminante sobre cinco índices que cobrem liquidez, lucros acumulados, lucro operacional, valor de mercado frente à dívida e vendas, todos relativos ao tamanho. Modelos logit fazem trabalho parecido e devolvem diretamente uma probabilidade. **Modelos estruturais**, na linha de Merton, tratam o default como o valor dos ativos caindo abaixo da dívida e inferem a distância até esse ponto a partir do preço e da volatilidade das ações. Medidas **implícitas no mercado** leem o risco nos spreads de títulos e nos prêmios de CDS (credit default swap).\n\nUm **sistema interno de rating** costuma misturar escores quantitativos com o julgamento do analista de crédito e associar cada nota a uma PD calibrada no histórico do próprio banco, complementado por dados externos. Na abordagem de ratings internos (IRB) de Basileia, bancos autorizados usam essas PDs nas fórmulas de capital regulatório, então o sistema precisa ser documentado e validado.\n\nFrente aos ratings externos, os internos cobrem a carteira inteira, usam informação privada, como a movimentação da conta, e podem ser atualizados quando o banco quiser. São mais difíceis de verificar de fora, não são comparáveis entre bancos, dependem de poucos dados de default e podem ser inclinados por incentivos: uma PD menor significa menos capital e um empréstimo mais competitivo. Ratings externos são públicos, comparáveis e apoiados em históricos longos, mas cobrem menos nomes e costumam ser lentos."
+   },
+   "exam": {
+    "en": "Expect a statement to classify as an advantage of internal or of external ratings. Coverage and private information favour internal ones; comparability favours external ones.",
+    "pt": "Espere classificar uma afirmação como vantagem dos ratings internos ou dos externos. Cobertura e informação privada favorecem os internos; comparabilidade favorece os externos."
+   },
+   "figs": []
+  },
+  {
+   "h": {
+    "en": "The rating transition matrix",
+    "pt": "A matriz de transição de ratings"
+   },
+   "los": [
+    8
+   ],
+   "body": {
+    "en": "Default is one of many things that can happen to a rating. A **transition matrix** records all of them. Each row is the rating at the start of the period, each column the rating at the end, and each cell the probability of moving from one to the other, normally over one year.\n\nThree features read off any such matrix. **Rows sum to 100%**, because every borrower ends somewhere. The **diagonal** holds most of the mass, because ratings usually stay put. The default row is 100% on default itself: it is an **absorbing state**. Weak grades have lower diagonals and larger default columns.\n\nTo look two years ahead, assume that next year's moves depend only on the rating at that time and use the same matrix again. The two-year probability of going from B to D is the sum, over every intermediate rating k, of the chance of moving from B to k times the chance of moving from k to D. That is matrix multiplication, so the n-year matrix is the one-year matrix raised to the power n.\n\nIn the matrix below, a B borrower has 3% default in one year and 6.88% cumulative in two. The second year adds 3.88%, which is 4.00% conditional on survival: higher than the first year, because some B borrowers have slid to C. For a C borrower the conditional figure drops from 20% to 16.8%, because some survivors have been upgraded.\n\nUses include cumulative PDs, credit value-at-risk, provisions and stress testing. The assumption behind the power rule is questionable: firms recently downgraded are more likely to be downgraded again, an effect called **ratings momentum**, and the matrix changes with the cycle.",
+    "pt": "O default é só uma das coisas que podem acontecer com um rating. A **matriz de transição** registra todas. Cada linha é o rating no início do período, cada coluna o rating no fim, e cada célula a probabilidade de passar de um ao outro, em geral em um ano.\n\nTrês traços se leem em qualquer matriz dessas. **Cada linha soma 100%**, porque todo devedor termina em algum lugar. A **diagonal** concentra quase toda a massa, porque ratings costumam ficar parados. A linha do default tem 100% no próprio default: é um **estado absorvente**. Notas fracas têm diagonais menores e colunas de default maiores.\n\nPara olhar dois anos à frente, suponha que os movimentos do ano seguinte dependam só do rating naquele momento e use a mesma matriz outra vez. A probabilidade de ir de B a D em dois anos é a soma, sobre todo rating intermediário k, da chance de ir de B a k vezes a chance de ir de k a D. Isso é multiplicação de matrizes, então a matriz de n anos é a matriz de um ano elevada a n.\n\nNa matriz abaixo, um devedor B tem 3% de default em um ano e 6,88% acumulado em dois. O segundo ano acrescenta 3,88%, ou 4,00% condicionado à sobrevivência: mais que no primeiro ano, porque alguns devedores B escorregaram para C. Em um devedor C, a condicional cai de 20% para 16,8%, porque alguns sobreviventes subiram de nota.\n\nOs usos incluem PDs acumuladas, value-at-risk de crédito, provisões e testes de estresse. A hipótese por trás da potência é discutível: empresas rebaixadas há pouco têm mais chance de novo rebaixamento, efeito chamado de **momentum de rating**, e a matriz muda com o ciclo."
+   },
+   "exam": {
+    "en": "The verbs are *describe, calculate and interpret*. A two-year default probability needs every path, including default in year 1. The usual error is to square only the single default cell.",
+    "pt": "Os verbos são *descrever, calcular e interpretar*. Uma probabilidade de default em dois anos exige todos os caminhos, inclusive o default no ano 1. O erro comum é elevar ao quadrado só a célula de default."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Two-year default probability of a B borrower",
+      "pt": "Probabilidade de default em dois anos de um devedor B"
+     },
+     "tex": "@t{P_2(B,D)} = @a{m_{BA} m_{AD}} + @b{m_{BB} m_{BD}} + @c{m_{BC} m_{CD}} + @d{m_{BD}}",
+     "steps": [
+      {
+       "on": [
+        "d"
+       ],
+       "tex": "m_{BD}",
+       "h": {
+        "en": "Default already in year 1",
+        "pt": "Default já no ano 1"
+       },
+       "t": {
+        "en": "The path that ends in the first year. Since default is absorbing, the second factor is $m_{DD} = 1$, so this term is simply the one-year PD.",
+        "pt": "O caminho que termina no primeiro ano. Como o default é absorvente, o segundo fator é $m_{DD} = 1$, e o termo é simplesmente a PD de um ano."
+       }
+      },
+      {
+       "on": [
+        "b"
+       ],
+       "tex": "m_{BB} m_{BD}",
+       "h": {
+        "en": "Stay B, then default",
+        "pt": "Continue B e depois dê default"
+       },
+       "t": {
+        "en": "Both things must happen in sequence, so the probabilities **multiply**. This is survival in a given state times the conditional PD of that state.",
+        "pt": "As duas coisas precisam ocorrer em sequência, então as probabilidades se **multiplicam**. É a sobrevivência em um estado vezes a PD condicional desse estado."
+       }
+      },
+      {
+       "on": [
+        "a",
+        "c"
+       ],
+       "tex": "m_{BA} m_{AD} + m_{BC} m_{CD}",
+       "h": {
+        "en": "Migrate first, then default",
+        "pt": "Migre primeiro e depois dê default"
+       },
+       "t": {
+        "en": "An upgrade to A or a downgrade to C changes which row applies in year 2. The downgrade path is small in probability but large in effect, since $m_{CD}$ is high.",
+        "pt": "Subir para A ou cair para C muda a linha que vale no ano 2. O caminho do rebaixamento tem probabilidade pequena e efeito grande, pois $m_{CD}$ é alto."
+       }
+      },
+      {
+       "on": [
+        "t"
+       ],
+       "tex": "P_2(B,D)",
+       "h": {
+        "en": "Add the exclusive paths",
+        "pt": "Some os caminhos excludentes"
+       },
+       "t": {
+        "en": "A borrower follows exactly one of these paths, so their probabilities **add**. The result is row B of the matrix times column D.",
+        "pt": "O devedor segue exatamente um desses caminhos, então as probabilidades se **somam**. O resultado é a linha B da matriz vezes a coluna D."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Use the matrix in the table: from B, 8% to A, 82% stays, 7% to C and 3% to default. Default rates are 0.2% from A and 20% from C.",
+       "pt": "Use a matriz do quadro: partindo de B, 8% vão para A, 82% ficam, 7% vão para C e 3% dão default. As taxas de default são 0,2% em A e 20% em C."
+      },
+      "expr": "0.08*0.002+(0.92-c-p)*p+c*q+p",
+      "ans": 0.06876,
+      "num": "P_2 = 0.08 × 0.002 + (0.92 − {{c}} − {{p}}) × {{p}} + {{c}} × {{q}} + {{p}} = {{out}}",
+      "out": {
+       "name": {
+        "en": "Two-year cumulative PD",
+        "pt": "PD acumulada em dois anos"
+       },
+       "f": "pct",
+       "d": 2
+      },
+      "x": "c",
+      "vars": [
+       {
+        "id": "c",
+        "sym": "m_{BC}",
+        "name": {
+         "en": "downgrade to C (taken from staying B)",
+         "pt": "rebaixamento para C (tirado da permanência em B)"
+        },
+        "val": 0.07,
+        "min": 0,
+        "max": 0.3,
+        "step": 0.01,
+        "f": "pct",
+        "d": 0,
+        "shock": 0.03
+       },
+       {
+        "id": "p",
+        "sym": "m_{BD}",
+        "name": {
+         "en": "one-year PD of B",
+         "pt": "PD de um ano de B"
+        },
+        "val": 0.03,
+        "min": 0.01,
+        "max": 0.07,
+        "step": 0.005,
+        "f": "pct",
+        "d": 1,
+        "shock": 0.01
+       },
+       {
+        "id": "q",
+        "sym": "m_{CD}",
+        "name": {
+         "en": "one-year PD of C",
+         "pt": "PD de um ano de C"
+        },
+        "val": 0.2,
+        "min": 0.1,
+        "max": 0.4,
+        "step": 0.01,
+        "f": "pct",
+        "d": 0,
+        "shock": 0.05
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Ignoring migration",
+         "pt": "Ignorando a migração"
+        },
+        "expr": "1-(1-p)**2"
+       }
+      ],
+      "read": {
+       "en": "The dashed line treats B as a fixed state with 3% default each year and gives 5.91%. The matrix gives 6.88% because downgrades open a faster route to default. The distance grows with the probability of moving to C.",
+       "pt": "A linha tracejada trata B como um estado fixo, com 3% de default por ano, e dá 5,91%. A matriz dá 6,88% porque o rebaixamento abre um caminho mais rápido até o default. A distância cresce com a probabilidade de cair para C."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "table",
+     "title": {
+      "en": "Illustrative one-year transition matrix",
+      "pt": "Matriz de transição de um ano (ilustrativa)"
+     },
+     "head": [
+      {
+       "en": "From / to",
+       "pt": "De / para"
+      },
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "rows": [
+      [
+       "A",
+       {
+        "en": "93.0%",
+        "pt": "93,0%"
+       },
+       {
+        "en": "6.0%",
+        "pt": "6,0%"
+       },
+       {
+        "en": "0.8%",
+        "pt": "0,8%"
+       },
+       {
+        "en": "0.2%",
+        "pt": "0,2%"
+       }
+      ],
+      [
+       "B",
+       {
+        "en": "8.0%",
+        "pt": "8,0%"
+       },
+       {
+        "en": "82.0%",
+        "pt": "82,0%"
+       },
+       {
+        "en": "7.0%",
+        "pt": "7,0%"
+       },
+       {
+        "en": "3.0%",
+        "pt": "3,0%"
+       }
+      ],
+      [
+       "C",
+       {
+        "en": "1.0%",
+        "pt": "1,0%"
+       },
+       {
+        "en": "14.0%",
+        "pt": "14,0%"
+       },
+       {
+        "en": "65.0%",
+        "pt": "65,0%"
+       },
+       {
+        "en": "20.0%",
+        "pt": "20,0%"
+       }
+      ],
+      [
+       "D",
+       {
+        "en": "0%",
+        "pt": "0%"
+       },
+       {
+        "en": "0%",
+        "pt": "0%"
+       },
+       {
+        "en": "0%",
+        "pt": "0%"
+       },
+       {
+        "en": "100%",
+        "pt": "100%"
+       }
+      ]
+     ],
+     "read": {
+      "en": "Read along rows, never down columns: each row sums to 100%. The matrix is invented to keep the arithmetic short; real ones have many more grades and much larger diagonals at the top.",
+      "pt": "Leia ao longo das linhas, nunca pelas colunas: cada linha soma 100%. A matriz foi inventada para encurtar as contas; as reais têm muito mais notas e diagonais bem maiores no topo."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Market reactions, failures and limits",
+    "pt": "Reação dos mercados, falhas e limites"
+   },
+   "los": [
+    9,
+    10
+   ],
+   "body": {
+    "en": "If ratings carried news, prices should move when they change. Event studies find an **asymmetry**. Downgrades, and announcements of review for downgrade, tend to come with falling share prices, falling bond prices and wider CDS spreads. Upgrades produce much smaller and often insignificant moves.\n\nMuch of the move happens **before** the announcement. Spreads and share prices react to information as it arrives; agencies confirm it later. Hull, Predescu and White found that CDS spreads changed in advance of negative rating events, and that reviews for downgrade carried more information than the downgrades themselves.\n\nThe record of failures explains the caution. In 2007 and 2008 large numbers of **structured products** rated AAA were downgraded, many severely. Their ratings rested on assumptions about house prices and default correlation that did not hold, and arrangers who paid for the ratings could shop for the most favourable model. Enron was still investment grade days before it filed for bankruptcy.\n\nFor an investor, the challenges are these. The **issuer pays** model creates a conflict of interest. TTC ratings lag. The same letter can mean different risks for a sovereign, a company and a tranche. Rules that force sales below a threshold create **cliff effects**: one notch triggers selling by many holders at once. A rating says nothing about liquidity or about price.",
+    "pt": "Se ratings trouxessem novidade, os preços deveriam se mover quando eles mudam. Estudos de evento encontram uma **assimetria**. Rebaixamentos, e anúncios de revisão para rebaixamento, tendem a vir com queda das ações, queda dos títulos e alargamento dos spreads de CDS. Elevações produzem movimentos bem menores e muitas vezes não significativos.\n\nBoa parte do movimento acontece **antes** do anúncio. Spreads e ações reagem à informação conforme ela chega; a agência confirma depois. Hull, Predescu e White mostraram que os spreads de CDS mudavam antes de eventos negativos de rating, e que as revisões para rebaixamento traziam mais informação que os próprios rebaixamentos.\n\nO histórico de falhas explica a cautela. Em 2007 e 2008, muitos **produtos estruturados** com nota AAA foram rebaixados, vários de forma severa. As notas repousavam em hipóteses sobre preços de imóveis e correlação de default que não se sustentaram, e os estruturadores que pagavam pelos ratings podiam escolher o modelo mais favorável. A Enron ainda era grau de investimento poucos dias antes de pedir falência.\n\nPara o investidor, os desafios são estes. O modelo **emissor paga** cria conflito de interesse. Ratings TTC se atrasam. A mesma letra pode significar riscos diferentes para um soberano, uma empresa e uma tranche. Regras que obrigam a vender abaixo de um limite criam **efeito penhasco**: um degrau dispara vendas de muitos detentores ao mesmo tempo. Um rating nada diz sobre liquidez nem sobre preço."
+   },
+   "exam": {
+    "en": "Expect asymmetry and anticipation: markets move more on downgrades, and often move first. \"Ratings have no informational value\" overstates the evidence.",
+    "pt": "Espere assimetria e antecipação: os mercados se movem mais nos rebaixamentos e muitas vezes se movem antes. \"Ratings não têm valor informativo\" exagera a evidência."
+   }
+  }
+ ],
+ "refs": [
+  {
+   "cite": "Altman, E. I. (1968). Financial Ratios, Discriminant Analysis and the Prediction of Corporate Bankruptcy. Journal of Finance.",
+   "why": {
+    "en": "The Z-score. Read it to see how a handful of accounting ratios becomes a default classifier, and how it was validated.",
+    "pt": "O Z-score. Leia para ver como poucos índices contábeis viram um classificador de default e como ele foi validado."
+   }
+  },
+  {
+   "cite": "Merton, R. C. (1974). On the Pricing of Corporate Debt: The Risk Structure of Interest Rates. Journal of Finance.",
+   "why": {
+    "en": "Treats corporate debt as a claim on the firm's assets. It is the root of structural default models.",
+    "pt": "Trata a dívida corporativa como um direito sobre os ativos da empresa. É a raiz dos modelos estruturais de default."
+   }
+  },
+  {
+   "cite": "Jarrow, R. A., Lando, D., Turnbull, S. M. (1997). A Markov Model for the Term Structure of Credit Risk Spreads. Review of Financial Studies.",
+   "why": {
+    "en": "Builds credit spreads from a rating transition matrix, the same mechanism as the matrix powers in this lesson.",
+    "pt": "Constrói spreads de crédito a partir de uma matriz de transição, o mesmo mecanismo das potências de matriz desta lição."
+   }
+  },
+  {
+   "cite": "Nickell, P., Perraudin, W., Varotto, S. (2000). Stability of Rating Transitions. Journal of Banking and Finance.",
+   "why": {
+    "en": "Shows that transition probabilities depend on industry, country and the business cycle, which limits the constant-matrix assumption.",
+    "pt": "Mostra que as probabilidades de transição dependem de setor, país e ciclo econômico, o que limita a hipótese de matriz constante."
+   }
+  },
+  {
+   "cite": "Hull, J., Predescu, M., White, A. (2004). The Relationship Between Credit Default Swap Spreads, Bond Yields, and Credit Rating Announcements. Journal of Banking and Finance.",
+   "why": {
+    "en": "The evidence on whether CDS spreads move before rating events, separating reviews, outlooks and actual changes.",
+    "pt": "A evidência sobre se os spreads de CDS se movem antes dos eventos de rating, separando revisões, perspectivas e mudanças efetivas."
+   }
+  }
+ ]
+}

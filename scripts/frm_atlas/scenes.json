@@ -1,0 +1,348 @@
+[
+{
+"n": 1,
+"pt": "Da perda esperada ao capital",
+"r": [
+"FRM-1"
+],
+"mostra": "perda esperada, dispersão da perda e excesso realizado, três coisas diferentes na mesma curva",
+"p": "A",
+"liga": "FRM-8 e VRM-6 (capital econômico)"
+},
+{
+"n": 2,
+"pt": "Fronteira, CML e CAPM",
+"r": [
+"FRM-5"
+],
+"mostra": "pesos arrastáveis formam a fronteira; a taxa livre cria a CML; o beta leva à SML",
+"p": "A"
+},
+{
+"n": 3,
+"pt": "APT e Fama-French",
+"r": [
+"FRM-6"
+],
+"mostra": "fatores montam o retorno exigido (APT); a regressão de Fama-French estima os betas, com SMB e HML",
+"p": "A"
+},
+{
+"n": 4,
+"pt": "Transferência de risco de crédito",
+"r": [
+"FRM-4"
+],
+"mostra": "quem fica com o risco em derivativos de crédito e no SPV, e qual risco sobra; CLO como exemplo",
+"p": "B"
+},
+{
+"n": 5,
+"pt": "A corrente da crise de 2007-2009",
+"r": [
+"FRM-10"
+],
+"mostra": "hipoteca, CDO, financiamento curto e corrida, elo por elo",
+"p": "B"
+},
+{
+"n": 6,
+"pt": "Bayes em áreas",
+"r": [
+"QA-1"
+],
+"mostra": "o quadrado de probabilidades é recortado pela evidência e reescalado",
+"p": "A"
+},
+{
+"n": 7,
+"pt": "Amostras e teorema central do limite",
+"r": [
+"QA-5"
+],
+"mostra": "médias de amostras caem no histograma e a largura encolhe com √n",
+"p": "A"
+},
+{
+"n": 8,
+"pt": "Teste de hipóteses e poder",
+"r": [
+"QA-6"
+],
+"mostra": "duas curvas, região crítica, valor-p e o poder contra uma alternativa concreta",
+"p": "A"
+},
+{
+"n": 9,
+"pt": "Regressão e R²",
+"r": [
+"QA-7",
+"QA-8"
+],
+"mostra": "resíduos como quadrados e variação total dividida, com intercepto; modo diagnóstico",
+"p": "A",
+"liga": "QA-9"
+},
+{
+"n": 10,
+"pt": "AR, MA e ARMA",
+"r": [
+"QA-10"
+],
+"mostra": "um choque percorre o modelo e deixa sua marca na ACF e na PACF",
+"p": "A",
+"base": "time_series_atlas: ar, ma, arima"
+},
+{
+"n": 11,
+"pt": "Tendência, sazonalidade e raiz unitária",
+"r": [
+"QA-11"
+],
+"mostra": "a série é decomposta e diferenciada; a previsão abre o intervalo",
+"p": "A",
+"base": "time_series_atlas: sarima, arima"
+},
+{
+"n": 12,
+"pt": "Monte Carlo e bootstrap",
+"r": [
+"QA-13"
+],
+"mostra": "trajetórias viram distribuição; a reamostragem reaproveita os dados",
+"p": "A",
+"base": "time_series_atlas: bootstrap"
+},
+{
+"n": 13,
+"pt": "Panorama de aprendizado de máquina",
+"r": [
+"QA-14",
+"QA-15"
+],
+"mostra": "árvore, k-means e rede neural, com treino e teste separados",
+"p": "B",
+"base": "time_series_atlas: cart, ridge; deep_learning: MLP"
+},
+{
+"n": 36,
+"pt": "Q-values passo a passo",
+"r": [
+"QA-14"
+],
+"mostra": "recompensa e valor futuro atualizam a tabela Q a cada ação",
+"p": "A"
+},
+{
+"n": 14,
+"pt": "Balanço e capital do banco",
+"r": [
+"FMP-1"
+],
+"mostra": "uma perda atravessa o balanço e consome capital",
+"p": "B",
+"base": "atlas_alm: capital, leverage"
+},
+{
+"n": 15,
+"pt": "Margem, dia a dia",
+"r": [
+"FMP-5",
+"FMP-7"
+],
+"mostra": "ajuste diário, chamada de margem e liquidação da posição",
+"p": "A"
+},
+{
+"n": 16,
+"pt": "Cascata de perdas da CCP",
+"r": [
+"FMP-6"
+],
+"mostra": "a inadimplência de um membro consome cada camada de proteção",
+"p": "A"
+},
+{
+"n": 17,
+"pt": "Hedge de variância mínima",
+"r": [
+"FMP-8"
+],
+"mostra": "a razão de hedge é a inclinação da nuvem; risco de base e erro residual aparecem separados",
+"p": "A"
+},
+{
+"n": 18,
+"pt": "Paridade de juros",
+"r": [
+"FMP-9"
+],
+"mostra": "dois caminhos para o mesmo dinheiro e o câmbio a termo que os iguala",
+"p": "A"
+},
+{
+"n": 19,
+"pt": "Carregar e arbitrar",
+"r": [
+"FMP-10",
+"FMP-11"
+],
+"mostra": "comprar à vista e vender a termo, com renda, estocagem e conveniência",
+"p": "A"
+},
+{
+"n": 20,
+"pt": "Estratégias com opções",
+"r": [
+"FMP-12",
+"FMP-13",
+"FMP-14"
+],
+"mostra": "payoff, lucro e paridade put-call em perfis separados que se somam",
+"p": "A"
+},
+{
+"n": 21,
+"pt": "Opções exóticas pelo caminho",
+"r": [
+"FMP-15"
+],
+"mostra": "a mesma trajetória avaliada por barreira, asiática e lookback",
+"p": "B"
+},
+{
+"n": 22,
+"pt": "Da curva spot ao FRA",
+"r": [
+"FMP-16"
+],
+"mostra": "bootstrap vértice a vértice, taxa a termo e valor do FRA",
+"p": "A",
+"liga": "VRM-10 (bootstrap)"
+},
+{
+"n": 23,
+"pt": "Hipotecas, pré-pagamento e MBS",
+"r": [
+"FMP-18"
+],
+"mostra": "SMM e CPR mudam o caixa do pool e os investidores recebem",
+"p": "A",
+"base": "atlas_alm: prepag"
+},
+{
+"n": 24,
+"pt": "Futuro de Treasury e entrega",
+"r": [
+"FMP-19"
+],
+"mostra": "fator de conversão, título mais barato para entregar e hedge por duration",
+"p": "A"
+},
+{
+"n": 25,
+"pt": "Swap como títulos e como FRAs",
+"r": [
+"FMP-20"
+],
+"mostra": "o mesmo valor por dois caminhos, em juros e em moedas",
+"p": "A"
+},
+{
+"n": 26,
+"pt": "VaR por três métodos",
+"r": [
+"VRM-1",
+"VRM-2"
+],
+"mostra": "histórico, delta-normal e Monte Carlo sobre a mesma carteira, com as hipóteses de cada um; ES pela cauda",
+"p": "A"
+},
+{
+"n": 27,
+"pt": "EWMA e GARCH",
+"r": [
+"VRM-3"
+],
+"mostra": "o choque entra na variância, persiste e volta à média",
+"p": "A",
+"base": "time_series_atlas: garch",
+"liga": "QA-12 (EWMA)"
+},
+{
+"n": 28,
+"pt": "Migração de rating",
+"r": [
+"VRM-4"
+],
+"mostra": "a matriz de transição move a carteira ano a ano até o default",
+"p": "A"
+},
+{
+"n": 29,
+"pt": "Vasicek e capital de crédito",
+"r": [
+"VRM-6"
+],
+"mostra": "o cenário do fator comum dá a taxa de default condicional; o quantil no nível de confiança escolhido vira perda e capital, com LGD e exposição",
+"p": "A"
+},
+{
+"n": 30,
+"pt": "Frequência × severidade",
+"r": [
+"VRM-7"
+],
+"mostra": "sorteio de eventos e de tamanhos até formar a perda anual",
+"p": "A"
+},
+{
+"n": 31,
+"pt": "Teste de estresse",
+"r": [
+"VRM-8"
+],
+"mostra": "o cenário macro vira perda, resultado e capital",
+"p": "B",
+"base": "atlas_alm: capital",
+"liga": "FRM-8"
+},
+{
+"n": 32,
+"pt": "DV01, duration e convexidade",
+"r": [
+"VRM-12"
+],
+"mostra": "três saídas distintas: duration (anos), variação relativa do preço (%) e DV01 (moeda por pb); depois a curvatura e o hedge",
+"p": "A"
+},
+{
+"n": 33,
+"pt": "Key rates e componentes principais",
+"r": [
+"VRM-13"
+],
+"mostra": "o choque da curva dividido por vértice e por fator",
+"p": "A"
+},
+{
+"n": 34,
+"pt": "Árvore binomial e replicação",
+"r": [
+"VRM-14"
+],
+"mostra": "a carteira replicante em cada nó e o exercício antecipado",
+"p": "A",
+"base": "atlas_ma_valuation: opcoes_reais"
+},
+{
+"n": 35,
+"pt": "BSM, gregas e delta hedge",
+"r": [
+"VRM-15",
+"VRM-16"
+],
+"mostra": "da fórmula ao hedge refeito dia a dia, com o erro que sobra",
+"p": "A"
+}
+]

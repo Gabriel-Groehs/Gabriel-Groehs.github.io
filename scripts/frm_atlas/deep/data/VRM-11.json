@@ -1,0 +1,1433 @@
+{
+"code": "VRM-11",
+"intro": {
+"en": "A bond quote gives you a price. The questions that matter to a desk are different: what did the position earn, what yield does the price imply, how much of that yield pays for risk, and why did the value change since yesterday. This reading builds one tool for each question.\n\nAll the tools rest on **discounting** promised cash flows. They differ in which rate you discount with and in what you hold fixed. A **realized return** looks backward at what happened. A **yield** compresses a price into one rate. A **spread** compares the bond with a reference curve. A **P&L decomposition** splits a change in value into causes you can assign to someone.",
+"pt": "A cotação de um título informa um preço. As perguntas que interessam a uma mesa são outras: quanto a posição rendeu, que taxa o preço implica, quanto dessa taxa paga por risco e por que o valor mudou desde ontem. Esta leitura constrói uma ferramenta para cada pergunta.\n\nTodas se apoiam no **desconto** dos fluxos prometidos. Elas diferem na taxa usada para descontar e no que se mantém fixo. O **retorno realizado** olha para trás, para o que aconteceu. O **yield** comprime o preço em uma única taxa. O **spread** compara o título com uma curva de referência. A **decomposição do P&L** separa a variação de valor em causas que podem ser atribuídas a alguém."
+},
+"sections": [
+{
+"h": {
+"en": "Realized return: what the position actually earned",
+"pt": "Retorno realizado: o que a posição de fato rendeu"
+},
+"los": [
+1
+],
+"body": {
+"en": "A realized return is computed after the fact, from money that went out and money that came in. You paid $P_0$ for a bond. During the holding period it paid coupons. At the end it is worth $P_1$, whether you sell it or only mark it to market. The **gross realized return** is everything you got back minus what you paid, divided by what you paid.\n\nWhen the holding period spans more than one coupon date, the early coupon does not sit idle. It is reinvested until the end of the period, at whatever rate was available *on the day it arrived*.\n\nThe **net realized return** subtracts the cost of carrying the position. A bond bought with borrowed money pays interest to the lender, and that interest is a real outflow.\n\nTake a bond bought at 98, with a semiannual coupon of 2, held for one year and valued at 99. The first coupon is reinvested for six months at 3% a year, so it grows to 2.03. Total value at the end is 99 + 2.03 + 2 = 103.03, and the gross return is 5.03 on 98, or **5.13%**. If the purchase was financed at 2.5% simple interest for the year, the cost is 2.45 and the net return falls to **2.63%**.",
+"pt": "O retorno realizado é calculado depois do fato, a partir do dinheiro que saiu e do que entrou. Você pagou $P_0$ por um título. Durante a posse, ele pagou cupons. No fim, vale $P_1$, seja porque foi vendido, seja porque foi marcado a mercado. O **retorno realizado bruto** é tudo o que voltou menos o que foi pago, dividido pelo que foi pago.\n\nQuando o período de posse passa por mais de uma data de cupom, o primeiro cupom não fica parado. Ele é reinvestido até o fim do período, à taxa disponível *no dia em que chegou*.\n\nO **retorno realizado líquido** subtrai o custo de carregar a posição. Um título comprado com dinheiro emprestado paga juros a quem emprestou, e esses juros são uma saída real.\n\nTome um título comprado a 98, com cupom semestral de 2, mantido por um ano e avaliado em 99. O primeiro cupom é reinvestido por seis meses a 3% ao ano e vira 2,03. O valor total no fim é 99 + 2,03 + 2 = 103,03, e o retorno bruto é 5,03 sobre 98, ou **5,13%**. Se a compra foi financiada a 2,5% de juros simples no ano, o custo é 2,45, e o retorno líquido cai para **2,63%**."
+},
+"exam": {
+"en": "The verb is *differentiate and calculate*. Watch three things: reinvest each intermediate coupon only for the time remaining, halve annual rates for a six-month step, and subtract financing only when the question asks for a net return.",
+"pt": "O verbo é *diferenciar e calcular*. Cuide de três pontos: reinvista cada cupom intermediário apenas pelo tempo que resta, divida taxas anuais por dois num passo de seis meses e subtraia o financiamento só quando a questão pedir o retorno líquido."
+},
+"formulas": [
+{
+"name": {
+"en": "Net realized return over one year, two coupons",
+"pt": "Retorno realizado líquido em um ano, dois cupons"
+},
+"tex": "@R{R} = \\frac{ @p{P_1} + @a{c (1 + \\frac{r}{2})} + @b{c} − @o{P_0} − @f{f P_0} }{ @o{P_0} }",
+"steps": [
+{
+"on": [
+"p"
+],
+"tex": "P_1",
+"h": {
+"en": "Value at the end",
+"pt": "Valor no fim"
+},
+"t": {
+"en": "Start with what the bond is worth at the end of the period. If you keep it, use the market price on that date: the return is realized in the accounting sense of a mark, not of a sale.",
+"pt": "Comece pelo que o título vale no fim do período. Se você o mantiver, use o preço de mercado daquela data: o retorno é apurado por marcação, sem exigir venda."
+}
+},
+{
+"on": [
+"a"
+],
+"tex": "c (1 + \\frac{r}{2})",
+"h": {
+"en": "First coupon, carried forward",
+"pt": "Primeiro cupom, levado adiante"
+},
+"t": {
+"en": "The coupon paid at month six earns interest for six months. We **multiply** by one plus half the annual reinvestment rate to move it to the end date, so that all amounts are measured on the same day.",
+"pt": "O cupom pago no sexto mês rende por seis meses. **Multiplicamos** por um mais metade da taxa anual de reinvestimento para levá-lo à data final, de modo que todos os valores sejam medidos no mesmo dia."
+}
+},
+{
+"on": [
+"b"
+],
+"tex": "c",
+"h": {
+"en": "Second coupon, as paid",
+"pt": "Segundo cupom, como pago"
+},
+"t": {
+"en": "It arrives on the final date, so it has no time to earn anything. It is simply **added** to the other inflows.",
+"pt": "Chega na data final, sem tempo para render. É apenas **somado** às demais entradas."
+}
+},
+{
+"on": [
+"o"
+],
+"tex": "P_0",
+"h": {
+"en": "Take out what you invested",
+"pt": "Retire o que foi investido"
+},
+"t": {
+"en": "Subtracting $P_0$ turns total value into gain. Dividing by the same $P_0$ expresses that gain per unit invested, which makes positions of different sizes comparable.",
+"pt": "Subtrair $P_0$ transforma valor total em ganho. Dividir pelo mesmo $P_0$ expressa esse ganho por unidade investida, o que permite comparar posições de tamanhos diferentes."
+}
+},
+{
+"on": [
+"f"
+],
+"tex": "f P_0",
+"h": {
+"en": "Pay the lender",
+"pt": "Pague quem financiou"
+},
+"t": {
+"en": "The loan equals the purchase price here and $f$ is the financing rate. The product is the interest owed; the **minus sign** takes it out of your gain. Dropping this term gives the gross return.",
+"pt": "Aqui o empréstimo é igual ao preço de compra, e $f$ é a taxa de financiamento. O produto são os juros devidos; o **sinal de menos** os retira do seu ganho. Sem esse termo, obtém-se o retorno bruto."
+}
+},
+{
+"on": [
+"R"
+],
+"tex": "R",
+"h": {
+"en": "Read the result",
+"pt": "Leia o resultado"
+},
+"t": {
+"en": "$R$ is a return for the holding period, here one year. It is not annualized again and it is not a yield: nothing in it assumes the bond is held to maturity.",
+"pt": "$R$ é o retorno do período de posse, aqui um ano. Ele não é anualizado de novo nem é um yield: nada nele supõe que o título vá até o vencimento."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Bought at 98, coupons of 2 every six months, worth 99 after one year, first coupon reinvested at 3%, financed at 2.5%.",
+"pt": "Comprado a 98, cupons de 2 a cada seis meses, valendo 99 após um ano, primeiro cupom reinvestido a 3%, financiado a 2,5%."
+},
+"expr": "(q+c*(1+r/2)+c-p-f*p)/p",
+"ans": 0.026327,
+"num": "R = \\frac{ {{q}} + {{c}} (1 + {{r}} / 2) + {{c}} − {{p}} − {{f}} × {{p}} }{ {{p}} } = {{out}}",
+"out": {
+"name": {
+"en": "Net realized return",
+"pt": "Retorno realizado líquido"
+},
+"f": "pct",
+"d": 2
+},
+"x": "q",
+"vars": [
+{
+"id": "q",
+"sym": "P_1",
+"name": {
+"en": "price at the end",
+"pt": "preço final"
+},
+"val": 99,
+"min": 90,
+"max": 106,
+"step": 0.25,
+"shock": 1,
+"d": 2
+},
+{
+"id": "p",
+"sym": "P_0",
+"name": {
+"en": "purchase price",
+"pt": "preço de compra"
+},
+"val": 98,
+"min": 90,
+"max": 106,
+"step": 0.25,
+"shock": 1,
+"d": 2
+},
+{
+"id": "c",
+"sym": "c",
+"name": {
+"en": "semiannual coupon",
+"pt": "cupom semestral"
+},
+"val": 2,
+"min": 0,
+"max": 5,
+"step": 0.25,
+"shock": 0.5,
+"d": 2
+},
+{
+"id": "r",
+"sym": "r",
+"name": {
+"en": "reinvestment rate",
+"pt": "taxa de reinvestimento"
+},
+"val": 0.03,
+"min": 0,
+"max": 0.1,
+"step": 0.0025,
+"shock": 0.01,
+"d": 2,
+"f": "pct"
+},
+{
+"id": "f",
+"sym": "f",
+"name": {
+"en": "financing rate",
+"pt": "taxa de financiamento"
+},
+"val": 0.025,
+"min": 0,
+"max": 0.1,
+"step": 0.0025,
+"shock": 0.01,
+"d": 2,
+"f": "pct"
+}
+],
+"compare": [
+{
+"name": {
+"en": "Gross return",
+"pt": "Retorno bruto"
+},
+"expr": "(q+c*(1+r/2)+c-p)/p"
+}
+],
+"read": {
+"en": "The two lines are parallel: financing shifts the result down by exactly $f$, whatever the final price. The final price dominates the sensitivity table. A one-point move in $P_1$ changes the return by about one percentage point, while a full point on the reinvestment rate barely registers, because it touches one coupon for half a year.",
+"pt": "As duas linhas são paralelas: o financiamento desloca o resultado para baixo em exatamente $f$, qualquer que seja o preço final. O preço final domina a tabela de sensibilidade. Um ponto em $P_1$ muda o retorno em cerca de um ponto percentual, enquanto um ponto percentual na taxa de reinvestimento mal aparece, porque afeta um só cupom por meio ano."
+}
+}
+}
+],
+"figs": [
+{
+"type": "flow",
+"title": {
+"en": "From cash flows to net return",
+"pt": "Dos fluxos ao retorno líquido"
+},
+"nodes": [
+{
+"h": {
+"en": "Buy",
+"pt": "Compra"
+},
+"t": {
+"en": "Pay 98, borrowing the money",
+"pt": "Paga 98, com dinheiro emprestado"
+}
+},
+{
+"h": {
+"en": "Month 6",
+"pt": "Mês 6"
+},
+"t": {
+"en": "Receive 2 and reinvest at 3%",
+"pt": "Recebe 2 e reinveste a 3%"
+}
+},
+{
+"h": {
+"en": "Month 12",
+"pt": "Mês 12"
+},
+"t": {
+"en": "Receive 2, plus 2.03 from the first coupon; bond worth 99",
+"pt": "Recebe 2, mais 2,03 do primeiro cupom; título vale 99"
+}
+},
+{
+"h": {
+"en": "Settle",
+"pt": "Acerto"
+},
+"t": {
+"en": "Repay 98 plus 2.45 of interest; keep 2.58",
+"pt": "Devolve 98 mais 2,45 de juros; sobram 2,58"
+}
+}
+],
+"read": {
+"en": "Each box is dated. The return is only computed after every amount has been moved to the last date. The 2.58 left over, divided by 98, is the net return of 2.63%.",
+"pt": "Cada caixa tem data. O retorno só é calculado depois que todos os valores foram levados à última data. Os 2,58 que sobram, divididos por 98, são o retorno líquido de 2,63%."
+}
+}
+]
+},
+{
+"h": {
+"en": "Yield to maturity: one rate for one price",
+"pt": "Yield to maturity: uma taxa para um preço"
+},
+"los": [
+3
+],
+"body": {
+"en": "The term structure has a different rate for every date. Traders want one number per bond. The **yield to maturity** is the single rate $y$ that, applied to every promised cash flow, returns the market price.\n\nPrice and yield carry the same information: give me one and the bond's terms, and I can produce the other.\n\nFor a bond paying a semiannual coupon, each flow at half-year $k$ is divided by $(1 + y/2)^k$. Raising the yield makes every divisor larger, so the price falls: **price and yield move in opposite directions**. The fall is not a straight line. A rise of 1 point costs less than a fall of 1 point earns, and that curvature is the subject of the next reading.\n\nThe interpretation needs care. You earn exactly $y$ on your investment only if three things happen: you hold to maturity, the issuer pays everything on time, and every coupon is **reinvested at $y$**. The third is the one people forget. If rates fall after you buy, coupons are reinvested at lower rates and the return to maturity ends below the yield. A zero-coupon bond has no coupons to reinvest, so its yield is locked in, barring default.",
+"pt": "A estrutura a termo tem uma taxa para cada data. Quem negocia quer um número por título. O **yield to maturity** é a taxa única $y$ que, aplicada a todos os fluxos prometidos, devolve o preço de mercado.\n\nPreço e yield carregam a mesma informação: com um deles e as condições do título, obtém-se o outro.\n\nNum título com cupom semestral, cada fluxo no semestre $k$ é dividido por $(1 + y/2)^k$. Um yield maior aumenta todos os divisores, e o preço cai: **preço e yield andam em sentidos opostos**. A queda não é uma reta. Uma alta de 1 ponto custa menos do que uma queda de 1 ponto rende, e essa curvatura é o assunto da próxima leitura.\n\nA interpretação pede cuidado. Você só ganha exatamente $y$ se três coisas acontecerem: levar o título até o vencimento, o emissor pagar tudo em dia e cada cupom ser **reinvestido a $y$**. A terceira é a mais esquecida. Se as taxas caem depois da compra, os cupons são reinvestidos mais barato, e o retorno até o vencimento fica abaixo do yield. Um título zero-cupom não tem cupons a reinvestir, então seu yield fica travado, salvo default."
+},
+"exam": {
+"en": "Expect statements about what YTM assumes. The wrong option usually says that YTM is the return you will earn, with no mention of reinvestment or holding period.",
+"pt": "Espere afirmações sobre o que o YTM supõe. A alternativa errada costuma dizer que o YTM é o retorno que você vai ganhar, sem falar em reinvestimento ou prazo de posse."
+},
+"formulas": [
+{
+"name": {
+"en": "Bond price from its yield",
+"pt": "Preço do título a partir do yield"
+},
+"tex": "@P{P} = @s{\\sum_{k=1}^{2 T}} \\frac{@c{c / 2}}{@d{(1 + y / 2)^k}} + @f{\\frac{100}{(1 + y / 2)^{2 T}}}",
+"steps": [
+{
+"on": [
+"c"
+],
+"tex": "c / 2",
+"h": {
+"en": "One payment",
+"pt": "Um pagamento"
+},
+"t": {
+"en": "$c$ is the annual coupon per 100 of face. A semiannual bond pays **half** of it each time.",
+"pt": "$c$ é o cupom anual por 100 de face. Um título semestral paga **metade** dele a cada vez."
+}
+},
+{
+"on": [
+"d"
+],
+"tex": "(1 + y / 2)^k",
+"h": {
+"en": "Bring it to today",
+"pt": "Traga para hoje"
+},
+"t": {
+"en": "Money received after $k$ half-years is **divided** by what one unit invested today would have grown to by then. The exponent is why distant flows weigh less and react more to the yield.",
+"pt": "O dinheiro recebido depois de $k$ semestres é **dividido** pelo que uma unidade investida hoje teria virado até lá. O expoente explica por que fluxos distantes pesam menos e reagem mais ao yield."
+}
+},
+{
+"on": [
+"s"
+],
+"tex": "\\sum",
+"h": {
+"en": "Add all coupons",
+"pt": "Some todos os cupons"
+},
+"t": {
+"en": "Present values are in today's money, so they can be **summed**. There are $2 T$ payments for a bond with $T$ years to go.",
+"pt": "Valores presentes estão em dinheiro de hoje, então podem ser **somados**. Há $2 T$ pagamentos num título com $T$ anos pela frente."
+}
+},
+{
+"on": [
+"f"
+],
+"tex": "\\frac{100}{(1 + y / 2)^{2 T}}",
+"h": {
+"en": "Add the principal",
+"pt": "Some o principal"
+},
+"t": {
+"en": "The face value is one extra flow on the last date, discounted with the same rate and the longest exponent.",
+"pt": "O valor de face é um fluxo adicional na última data, descontado com a mesma taxa e o maior expoente."
+}
+},
+{
+"on": [
+"P"
+],
+"tex": "P",
+"h": {
+"en": "Compare with par",
+"pt": "Compare com o par"
+},
+"t": {
+"en": "The result is the price per 100 of face. It is above 100 when the coupon rate beats the yield and below 100 when the yield beats the coupon.",
+"pt": "O resultado é o preço por 100 de face. Fica acima de 100 quando o cupom supera o yield e abaixo quando o yield supera o cupom."
+}
+}
+],
+"calc": {
+"context": {
+"en": "A 10-year bond with a 4% coupon paid semiannually, priced at a 5% yield.",
+"pt": "Um título de 10 anos com cupom de 4% pago semestralmente, precificado a um yield de 5%."
+},
+"expr": "c*(1-(1+y/2)**(-2*t))/y+100*(1+y/2)**(-2*t)",
+"ans": 92.2054,
+"num": "P = {{c}} × \\frac{ 1 − (1 + {{y}} / 2)^{−2 × {{t}}} }{ {{y}} } + 100 (1 + {{y}} / 2)^{−2 × {{t}}} = {{out}}",
+"out": {
+"name": {
+"en": "Price per 100",
+"pt": "Preço por 100"
+},
+"d": 2
+},
+"x": "y",
+"vars": [
+{
+"id": "y",
+"sym": "y",
+"name": {
+"en": "yield",
+"pt": "yield"
+},
+"val": 0.05,
+"min": 0.005,
+"max": 0.12,
+"step": 0.0025,
+"shock": 0.01,
+"d": 2,
+"f": "pct"
+},
+{
+"id": "c",
+"sym": "c",
+"name": {
+"en": "annual coupon",
+"pt": "cupom anual"
+},
+"val": 4,
+"min": 0,
+"max": 10,
+"step": 0.25,
+"shock": 1,
+"d": 2
+},
+{
+"id": "t",
+"sym": "T",
+"name": {
+"en": "years to maturity",
+"pt": "anos até o vencimento"
+},
+"val": 10,
+"min": 1,
+"max": 30,
+"step": 1,
+"shock": 2,
+"d": 0
+}
+],
+"compare": [
+{
+"name": {
+"en": "Par (100)",
+"pt": "Par (100)"
+},
+"expr": "100+0*y"
+}
+],
+"read": {
+"en": "With yield on the horizontal axis the curve slopes down and bends upward. It crosses 100 exactly where the yield equals the coupon. In the table, a 1-point fall in yield gains more than a 1-point rise loses. Increase maturity and the curve becomes much steeper: the same yield change costs a long bond far more.",
+"pt": "Com o yield no eixo horizontal, a curva desce e se curva para cima. Ela cruza 100 exatamente onde o yield é igual ao cupom. Na tabela, uma queda de 1 ponto no yield ganha mais do que uma alta de 1 ponto perde. Aumente o prazo e a curva fica bem mais íngreme: a mesma mudança de yield custa muito mais a um título longo."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Annuities and perpetuities: the bond in two pieces",
+"pt": "Anuidades e perpetuidades: o título em duas peças"
+},
+"los": [
+5
+],
+"body": {
+"en": "Start with a **perpetuity**, a payment of $C$ per year that never ends. How much must you deposit today, at rate $y$, to draw $C$ every year without touching the deposit? You need interest equal to $C$, so the deposit is $C / y$. That is the whole formula. A perpetuity of 5 a year at 4% is worth 125.\n\nIf the payment grows at a constant rate $g$, part of the interest has to stay in the account to support the growth, and only $y − g$ is free to be withdrawn. The value becomes $C / (y − g)$, valid only when $y$ exceeds $g$.\n\nAn **annuity** pays $C$ for $T$ years and then stops. Think of it as a perpetuity that starts today **minus** another perpetuity that starts after year $T$. The second is worth $C / y$ at date $T$, which today is $C / y$ discounted over $2 T$ half-years. Subtracting gives the annuity factor. A 10-year annuity of 5 a year at 4% is worth 40.88, far less than 125, because the payments after year 10 carry most of the perpetuity's value.\n\nA coupon bond is an annuity of coupons plus one payment of the face value.",
+"pt": "Comece pela **perpetuidade**, um pagamento de $C$ por ano que nunca acaba. Quanto é preciso depositar hoje, à taxa $y$, para sacar $C$ todo ano sem tocar no depósito? Os juros têm de ser iguais a $C$, logo o depósito é $C / y$. A fórmula é só isso. Uma perpetuidade de 5 por ano a 4% vale 125.\n\nSe o pagamento cresce a uma taxa constante $g$, parte dos juros precisa ficar na conta para sustentar o crescimento, e só $y − g$ fica livre para saque. O valor passa a ser $C / (y − g)$, válido apenas quando $y$ supera $g$.\n\nA **anuidade** paga $C$ por $T$ anos e para. Pense nela como uma perpetuidade que começa hoje **menos** outra que começa depois do ano $T$. A segunda vale $C / y$ na data $T$, o que hoje é $C / y$ descontado por $2 T$ semestres. A subtração dá o fator de anuidade. Uma anuidade de 10 anos, de 5 por ano a 4%, vale 40,88, muito menos que 125, porque os pagamentos após o décimo ano carregam a maior parte do valor da perpetuidade.\n\nUm título com cupom é uma anuidade de cupons mais um pagamento do valor de face."
+},
+"exam": {
+"en": "The verb is *calculate*. The typical error is mixing frequencies: a semiannual annuity needs $y / 2$, $2 T$ periods and $C / 2$ per period, all three together.",
+"pt": "O verbo é *calcular*. O erro típico é misturar frequências: uma anuidade semestral pede $y / 2$, $2 T$ períodos e $C / 2$ por período, os três juntos."
+},
+"formulas": [
+{
+"name": {
+"en": "Annuity with semiannual payments",
+"pt": "Anuidade com pagamentos semestrais"
+},
+"tex": "@A{A} = @p{\\frac{C}{y}} (@u{1} − @d{\\frac{1}{(1 + y / 2)^{2 T}}})",
+"steps": [
+{
+"on": [
+"p"
+],
+"tex": "\\frac{C}{y}",
+"h": {
+"en": "Price the endless stream",
+"pt": "Precifique o fluxo sem fim"
+},
+"t": {
+"en": "Dividing the yearly payment by the rate gives the deposit that produces it forever. This is the **perpetuity**.",
+"pt": "Dividir o pagamento anual pela taxa dá o depósito que o produz para sempre. Esta é a **perpetuidade**."
+}
+},
+{
+"on": [
+"d"
+],
+"tex": "\\frac{1}{(1 + y / 2)^{2 T}}",
+"h": {
+"en": "Value today of one unit at date T",
+"pt": "Valor hoje de uma unidade na data T"
+},
+"t": {
+"en": "This is the discount factor for $T$ years. **Multiplied** by $C / y$, it is the present value of the perpetuity that begins after the last annuity payment.",
+"pt": "É o fator de desconto de $T$ anos. **Multiplicado** por $C / y$, dá o valor presente da perpetuidade que começa depois do último pagamento da anuidade."
+}
+},
+{
+"on": [
+"u"
+],
+"tex": "1 − …",
+"h": {
+"en": "Remove the tail you will not receive",
+"pt": "Retire a cauda que você não vai receber"
+},
+"t": {
+"en": "The **subtraction** takes the whole perpetuity (the 1) and removes the fraction that belongs to the years after $T$. What is left is the first $T$ years.",
+"pt": "A **subtração** toma a perpetuidade inteira (o 1) e retira a fração que pertence aos anos depois de $T$. Sobram os primeiros $T$ anos."
+}
+},
+{
+"on": [
+"A"
+],
+"tex": "A",
+"h": {
+"en": "Use it inside a bond",
+"pt": "Use dentro de um título"
+},
+"t": {
+"en": "Add the discounted face value to $A$, with $C$ equal to the annual coupon, and you have the bond price of the previous section.",
+"pt": "Some a $A$ o valor de face descontado, com $C$ igual ao cupom anual, e você tem o preço do título da seção anterior."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Payments of 5 a year (2.5 each half-year) for 10 years at 4%.",
+"pt": "Pagamentos de 5 por ano (2,5 por semestre) por 10 anos a 4%."
+},
+"expr": "c/y*(1-(1+y/2)**(-2*t))",
+"ans": 40.8786,
+"num": "A = \\frac{ {{c}} }{ {{y}} } (1 − (1 + {{y}} / 2)^{−2 × {{t}}}) = {{out}}",
+"out": {
+"name": {
+"en": "Annuity value",
+"pt": "Valor da anuidade"
+},
+"d": 2
+},
+"x": "t",
+"vars": [
+{
+"id": "t",
+"sym": "T",
+"name": {
+"en": "years",
+"pt": "anos"
+},
+"val": 10,
+"min": 1,
+"max": 100,
+"step": 1,
+"shock": 5,
+"d": 0
+},
+{
+"id": "y",
+"sym": "y",
+"name": {
+"en": "rate",
+"pt": "taxa"
+},
+"val": 0.04,
+"min": 0.01,
+"max": 0.12,
+"step": 0.0025,
+"shock": 0.01,
+"d": 2,
+"f": "pct"
+},
+{
+"id": "c",
+"sym": "C",
+"name": {
+"en": "payment per year",
+"pt": "pagamento por ano"
+},
+"val": 5,
+"min": 1,
+"max": 10,
+"step": 0.5,
+"shock": 1,
+"d": 2
+}
+],
+"compare": [
+{
+"name": {
+"en": "Perpetuity C / y",
+"pt": "Perpetuidade C / y"
+},
+"expr": "c/y"
+}
+],
+"read": {
+"en": "The annuity climbs towards the perpetuity and never reaches it. At 10 years it holds about a third of the value, at 30 years about 70%, at 100 years 98%. The rate is the variable that moves both: going from 4% to 3% raises the perpetuity from 125 to 167.",
+"pt": "A anuidade sobe em direção à perpetuidade sem alcançá-la. Em 10 anos ela reúne cerca de um terço do valor; em 30, cerca de 70%; em 100, 98%. A taxa é a variável que move as duas: passar de 4% para 3% leva a perpetuidade de 125 para 167."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Solving for the yield",
+"pt": "Calculando o yield"
+},
+"los": [
+4
+],
+"body": {
+"en": "The pricing formula goes easily from yield to price. The other direction has **no closed form** for a coupon bond with several payments, because $y$ appears in many powers at once. You find it by trial and error, organized.\n\nThe method uses one fact: price falls steadily as yield rises. Guess a yield and price the bond. If the computed price is **above** the market price, your yield is too low; raise it. If it is below, lower it. Each guess narrows the interval, and a financial calculator does the same thing faster.\n\nTake a 3-year bond with a 5% coupon paid semiannually, trading at 97. It is below par, so the yield must be above 5%. At 6% the price is 97.29, still too high. At 6.2% it is 96.76, too low. The answer is between them, and closer refinement gives **6.11%**.\n\nA first guess can be obtained by hand. The investor receives 5 a year in coupons and also gains 3 points as the price climbs from 97 to 100, which is about 1 point a year. That makes roughly 6 a year on an average investment of 98.5, or 6.09%.\n\nOne case does have a direct solution. A **zero-coupon bond** has a single flow, so the equation can be inverted: divide 100 by the price, take the root for the number of periods, subtract 1 and multiply by 2. A 5-year zero at 82 yields 4.01% on a semiannual basis.",
+"pt": "A fórmula de preço vai com facilidade do yield ao preço. O caminho inverso **não tem forma fechada** para um título com cupom e vários pagamentos, porque $y$ aparece em muitas potências ao mesmo tempo. Ele é encontrado por tentativa e erro, de forma organizada.\n\nO método usa um fato: o preço cai continuamente quando o yield sobe. Escolha um yield e precifique o título. Se o preço calculado ficar **acima** do preço de mercado, o yield está baixo demais; aumente-o. Se ficar abaixo, reduza-o. Cada tentativa estreita o intervalo, e a calculadora financeira faz o mesmo mais depressa.\n\nTome um título de 3 anos com cupom de 5% pago semestralmente, negociado a 97. Ele está abaixo do par, logo o yield tem de ser maior que 5%. A 6%, o preço é 97,29, ainda alto. A 6,2%, é 96,76, baixo. A resposta está entre os dois, e o refinamento chega a **6,11%**.\n\nUm primeiro palpite pode ser feito à mão. O investidor recebe 5 por ano de cupom e ainda ganha 3 pontos enquanto o preço sobe de 97 até 100, cerca de 1 ponto por ano. São aproximadamente 6 por ano sobre um investimento médio de 98,5, ou 6,09%.\n\nUm caso tem solução direta. O título **zero-cupom** tem um único fluxo, e a equação pode ser invertida: divida 100 pelo preço, tire a raiz do número de períodos, subtraia 1 e multiplique por 2. Um zero de 5 anos a 82 rende 4,01% em base semestral."
+},
+"exam": {
+"en": "Calculator questions give price, coupon and maturity. Enter the semiannual coupon and number of periods, then **double** the periodic yield. Forgetting to double is the classic distractor.",
+"pt": "Questões de calculadora dão preço, cupom e prazo. Informe o cupom semestral e o número de períodos e depois **dobre** o yield do período. Esquecer de dobrar é o distrator clássico."
+},
+"formulas": [
+{
+"name": {
+"en": "Yield of a zero-coupon bond",
+"pt": "Yield de um título zero-cupom"
+},
+"tex": "@y{y} = @t{2} (@r{(\\frac{100}{P})^{\\frac{1}{2 T}}} − @u{1})",
+"steps": [
+{
+"on": [
+"r"
+],
+"tex": "\\frac{100}{P}",
+"h": {
+"en": "Total growth factor",
+"pt": "Fator de crescimento total"
+},
+"t": {
+"en": "You pay $P$ and receive 100, so the ratio says how many times the money grew over the whole life of the bond.",
+"pt": "Você paga $P$ e recebe 100, então a razão diz quantas vezes o dinheiro cresceu em toda a vida do título."
+}
+},
+{
+"on": [
+"r"
+],
+"tex": "(…)^{\\frac{1}{2 T}}",
+"h": {
+"en": "Growth per half-year",
+"pt": "Crescimento por semestre"
+},
+"t": {
+"en": "Compounding multiplies the same factor $2 T$ times. The **root** undoes the repeated multiplication and isolates one period.",
+"pt": "A capitalização multiplica o mesmo fator $2 T$ vezes. A **raiz** desfaz a multiplicação repetida e isola um período."
+}
+},
+{
+"on": [
+"u"
+],
+"tex": "− 1",
+"h": {
+"en": "Keep only the interest",
+"pt": "Fique só com os juros"
+},
+"t": {
+"en": "A factor of 1.02 means a rate of 2%. **Subtracting 1** removes the principal returned.",
+"pt": "Um fator de 1,02 significa taxa de 2%. **Subtrair 1** retira o principal devolvido."
+}
+},
+{
+"on": [
+"t",
+"y"
+],
+"tex": "2",
+"h": {
+"en": "State it per year",
+"pt": "Expresse ao ano"
+},
+"t": {
+"en": "Market convention for semiannual bonds is to **multiply** the half-year rate by 2. This is a quoting rule; the effective annual rate is slightly higher.",
+"pt": "A convenção de mercado para títulos semestrais é **multiplicar** a taxa do semestre por 2. É uma regra de cotação; a taxa efetiva anual é um pouco maior."
+}
+}
+],
+"calc": {
+"context": {
+"en": "A 5-year zero trading at 82.",
+"pt": "Um zero de 5 anos negociado a 82."
+},
+"expr": "2*((100/p)**(1/(2*t))-1)",
+"ans": 0.040087,
+"num": "y = 2 ((\\frac{100}{ {{p}} })^{\\frac{1}{2 × {{t}} }} − 1) = {{out}}",
+"out": {
+"name": {
+"en": "Yield",
+"pt": "Yield"
+},
+"f": "pct",
+"d": 2
+},
+"x": "p",
+"vars": [
+{
+"id": "p",
+"sym": "P",
+"name": {
+"en": "price",
+"pt": "preço"
+},
+"val": 82,
+"min": 50,
+"max": 99,
+"step": 0.5,
+"shock": 1,
+"d": 1
+},
+{
+"id": "t",
+"sym": "T",
+"name": {
+"en": "years to maturity",
+"pt": "anos até o vencimento"
+},
+"val": 5,
+"min": 1,
+"max": 30,
+"step": 1,
+"shock": 1,
+"d": 0
+}
+],
+"read": {
+"en": "The yield falls as the price rises and reaches zero at 100. For the same discount, a longer maturity means a lower annual yield, because the gain is spread over more periods. A change of one point in price matters much more for a short bond than for a long one.",
+"pt": "O yield cai quando o preço sobe e chega a zero em 100. Para o mesmo desconto, um prazo maior significa yield anual menor, porque o ganho se espalha por mais períodos. Um ponto de preço pesa muito mais no yield de um título curto que no de um longo."
+}
+}
+}
+],
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "Closing in on the yield of the 3-year bond at 97",
+"pt": "Cercando o yield do título de 3 anos a 97"
+},
+"head": [
+{
+"en": "Trial yield",
+"pt": "Yield testado"
+},
+{
+"en": "Computed price",
+"pt": "Preço calculado"
+},
+{
+"en": "Next move",
+"pt": "Próximo passo"
+}
+],
+"rows": [
+[
+{
+"en": "5.00%",
+"pt": "5,00%"
+},
+{
+"en": "100.00",
+"pt": "100,00"
+},
+{
+"en": "Too high: raise the yield",
+"pt": "Alto demais: suba o yield"
+}
+],
+[
+{
+"en": "6.00%",
+"pt": "6,00%"
+},
+{
+"en": "97.29",
+"pt": "97,29"
+},
+{
+"en": "Still high: raise",
+"pt": "Ainda alto: suba"
+}
+],
+[
+{
+"en": "6.20%",
+"pt": "6,20%"
+},
+{
+"en": "96.76",
+"pt": "96,76"
+},
+{
+"en": "Too low: go back",
+"pt": "Baixo demais: volte"
+}
+],
+[
+{
+"en": "6.11%",
+"pt": "6,11%"
+},
+{
+"en": "97.00",
+"pt": "97,00"
+},
+{
+"en": "Matches the market",
+"pt": "Bate com o mercado"
+}
+]
+],
+"read": {
+"en": "The computed price moves in one direction only, so there is a single yield that works. Interpolating between 6.00% and 6.20% already gives 6.11%.",
+"pt": "O preço calculado se move num só sentido, por isso há um único yield que funciona. Interpolar entre 6,00% e 6,20% já dá 6,11%."
+}
+}
+]
+},
+{
+"h": {
+"en": "Spot rates, yield and the coupon effect",
+"pt": "Taxas spot, yield e o efeito cupom"
+},
+"los": [
+6,
+7
+],
+"body": {
+"en": "The **spot rate** $z_t$ is the yield of a single payment at date $t$. A coupon bond is a bundle of single payments, so its correct price discounts each flow at its own spot rate. The yield is computed afterwards: it is the one rate that reproduces that price. It works as a **complicated average** of the spot rates, weighted by the present value of each flow and by its time.\n\nBecause the last flow includes the principal, the average leans heavily towards the spot rate at maturity. On a flat curve all spots and all yields coincide. On an upward-sloping curve the earlier flows are discounted at lower rates, so the yield of a coupon bond sits **below** the spot rate at its maturity. On a downward-sloping curve it sits above.\n\nThe **coupon effect** follows. Two bonds with the same maturity and different coupons place different shares of their value on early dates. With spots of 3%, 4% and 5% for one, two and three years, and annual payments, a zero yields 5.00%, a 4% coupon bond yields 4.95% and an 8% coupon bond yields 4.90%. All three are priced fairly off the same curve. The lower yield of the high-coupon bond does not make it expensive, so yields alone cannot rank bonds for value.\n\nCoupon also sets where the price stands against par. **Coupon above yield: premium. Coupon equal to yield: par. Coupon below yield: discount.** If the yield stays unchanged, the price then moves towards 100 as maturity approaches. A premium bond loses value over time and a discount bond gains, and in both cases coupon plus price change adds up to the yield.",
+"pt": "A **taxa spot** $z_t$ é o yield de um pagamento único na data $t$. Um título com cupom é um pacote de pagamentos únicos, então seu preço correto desconta cada fluxo pela própria taxa spot. O yield é calculado depois: é a taxa única que reproduz esse preço. Ele funciona como uma **média complicada** das spots, ponderada pelo valor presente de cada fluxo e pelo seu prazo.\n\nComo o último fluxo inclui o principal, a média pende bastante para a spot do vencimento. Numa curva plana, todas as spots e todos os yields coincidem. Numa curva ascendente, os primeiros fluxos são descontados a taxas menores, e o yield de um título com cupom fica **abaixo** da spot do seu vencimento. Numa curva descendente, fica acima.\n\nDaí vem o **efeito cupom**. Dois títulos de mesmo prazo e cupons diferentes colocam parcelas diferentes do seu valor nas datas iniciais. Com spots de 3%, 4% e 5% para um, dois e três anos, e pagamentos anuais, o zero rende 5,00%, o título com cupom de 4% rende 4,95% e o de 8% rende 4,90%. Os três estão precificados corretamente pela mesma curva. O yield menor do título de cupom alto não o torna caro, e por isso yields sozinhos não ordenam títulos por valor.\n\nO cupom também define a posição do preço em relação ao par. **Cupom acima do yield: prêmio. Cupom igual ao yield: par. Cupom abaixo do yield: desconto.** Com o yield constante, o preço caminha para 100 conforme o vencimento se aproxima. O título a prêmio perde valor com o tempo, o título a desconto ganha, e nos dois casos cupom mais variação de preço somam o yield."
+},
+"exam": {
+"en": "Expect to rank yields of same-maturity bonds on a sloped curve, or to say what happens to a premium bond's price as time passes with yields unchanged. Upward curve: higher coupon, lower yield.",
+"pt": "Espere ordenar yields de títulos de mesmo prazo numa curva inclinada, ou dizer o que acontece com o preço de um título a prêmio com o passar do tempo e yield constante. Curva ascendente: cupom maior, yield menor."
+},
+"figs": [
+{
+"type": "xy",
+"title": {
+"en": "Pull to par at a constant 5% yield",
+"pt": "Convergência ao par com yield constante de 5%"
+},
+"x": {
+"label": {
+"en": "Years to maturity",
+"pt": "Anos até o vencimento"
+},
+"min": 0,
+"max": 20
+},
+"y": {
+"label": {
+"en": "Price per 100",
+"pt": "Preço por 100"
+}
+},
+"curves": [
+{
+"name": {
+"en": "Coupon 7% (premium)",
+"pt": "Cupom 7% (prêmio)"
+},
+"expr": "7*(1-(1.025)**(-2*x))/0.05+100*1.025**(-2*x)"
+},
+{
+"name": {
+"en": "Coupon 5% (par)",
+"pt": "Cupom 5% (par)"
+},
+"expr": "100+0*x",
+"flat": true
+},
+{
+"name": {
+"en": "Coupon 3% (discount)",
+"pt": "Cupom 3% (desconto)"
+},
+"expr": "3*(1-(1.025)**(-2*x))/0.05+100*1.025**(-2*x)"
+}
+],
+"read": {
+"en": "Read the chart from right to left, as time passes. Every price ends at 100. At ten years the premium bond is worth 115.59 and the discount bond 84.41, symmetric around par because their coupons are 2 points either side of the yield. The curves are computed on coupon dates, with no accrued interest.",
+"pt": "Leia o gráfico da direita para a esquerda, conforme o tempo passa. Todos os preços terminam em 100. A dez anos, o título a prêmio vale 115,59 e o a desconto, 84,41, simétricos em torno do par porque seus cupons estão 2 pontos de cada lado do yield. As curvas são calculadas em datas de cupom, sem juros acumulados."
+}
+}
+]
+},
+{
+"h": {
+"en": "Spread: the gap to the reference curve",
+"pt": "Spread: a distância até a curva de referência"
+},
+"los": [
+2
+],
+"body": {
+"en": "Discount a corporate bond on the government or swap curve and you usually get a price **higher** than the market's. Investors are paying less, because they want compensation for something the reference curve does not contain: default risk, poor liquidity, tax treatment or an embedded option.\n\nThe **spread** $s$ measures that compensation as a single constant added to every rate of the reference curve, chosen so that the discounted flows equal the market price. A positive spread means the bond offers more return than the curve, and a spread says nothing until the curve is named.\n\nDeriving it works like deriving a yield. Price with $s = 0$. If the result is above the market price, raise $s$ and try again until both agree.\n\nIn the Tuckman treatment that the FRM material follows, the spread is added to the **forward rates** of each period. Many texts add it to **spot rates** instead, often calling the result a zero-volatility or Z-spread. With annual spots of 3% and 4%, a 2-year bond with a 6% coupon trading at 101.91 has a spread of about **100 basis points** under either convention, while its price with no spread would be 103.83. Here the two answers differ by a fraction of a basis point; on steep curves and long maturities the gap can grow, so state the convention.\n\nSpread differs from a yield difference. Subtracting the yield of one government bond from the yield of your bond mixes credit with the coupon effect.",
+"pt": "Desconte um título corporativo pela curva de governo ou de swaps e o preço costuma sair **acima** do preço de mercado. O investidor paga menos porque quer compensação por algo que a curva de referência não contém: risco de default, pouca liquidez, tratamento tributário ou uma opção embutida.\n\nO **spread** $s$ mede essa compensação como uma constante única somada a todas as taxas da curva de referência, escolhida para que os fluxos descontados igualem o preço de mercado. Spread positivo significa que o título oferece mais retorno que a curva, e um spread não diz nada sem o nome da curva.\n\nPara derivá-lo, procede-se como no yield. Precifique com $s = 0$. Se o resultado ficar acima do preço de mercado, aumente $s$ e repita até os dois coincidirem.\n\nNo tratamento de Tuckman, que o material do FRM segue, o spread é somado às **taxas forward** de cada período. Muitos textos o somam às **taxas spot**, frequentemente chamando o resultado de Z-spread. Com spots anuais de 3% e 4%, um título de 2 anos com cupom de 6% negociado a 101,91 tem spread de cerca de **100 pontos-base** nas duas convenções, enquanto seu preço sem spread seria 103,83. Aqui as duas respostas diferem por uma fração de ponto-base; em curvas íngremes e prazos longos a diferença pode crescer, então declare a convenção.\n\nSpread é diferente de diferença de yields. Subtrair o yield de um título público do yield do seu título mistura crédito com efeito cupom."
+},
+"exam": {
+"en": "The verb is *define, interpret and explain*. Expect to pick the equation that recovers the market price, with $s$ in **every** denominator, and to say whether a positive spread means cheap or rich.",
+"pt": "O verbo é *definir, interpretar e explicar*. Espere escolher a equação que recupera o preço de mercado, com $s$ em **todos** os denominadores, e dizer se spread positivo significa título barato ou caro."
+},
+"formulas": [
+{
+"name": {
+"en": "Spread on forward rates, two annual payments",
+"pt": "Spread sobre forwards, dois pagamentos anuais"
+},
+"tex": "@P{P} = \\frac{c}{@a{1 + f_1 + s}} + \\frac{100 + c}{@a{(1 + f_1 + s)} @b{(1 + f_2 + s)}}",
+"steps": [
+{
+"on": [
+"a"
+],
+"tex": "1 + f_1 + s",
+"h": {
+"en": "Discount the first year",
+"pt": "Desconte o primeiro ano"
+},
+"t": {
+"en": "$f_1$ is the reference rate for year one. The spread is **added** to it: the investor requires the reference rate plus a premium.",
+"pt": "$f_1$ é a taxa de referência do primeiro ano. O spread é **somado** a ela: o investidor exige a taxa de referência mais um prêmio."
+}
+},
+{
+"on": [
+"b"
+],
+"tex": "(1 + f_2 + s)",
+"h": {
+"en": "Chain the second year",
+"pt": "Encadeie o segundo ano"
+},
+"t": {
+"en": "The second flow crosses both years, so the two factors are **multiplied**. The same $s$ appears in each period.",
+"pt": "O segundo fluxo atravessa os dois anos, então os dois fatores são **multiplicados**. O mesmo $s$ aparece em cada período."
+}
+},
+{
+"on": [
+"P"
+],
+"tex": "P",
+"h": {
+"en": "Set it equal to the market price",
+"pt": "Iguale ao preço de mercado"
+},
+"t": {
+"en": "$P$ is observed. The unknown is $s$, found by trial. Because every denominator grows with $s$, the model price falls steadily and there is one solution.",
+"pt": "$P$ é observado. A incógnita é $s$, encontrada por tentativa. Como todo denominador cresce com $s$, o preço do modelo cai continuamente e há uma só solução."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Coupon of 6, forward rates of 3% and 5.01% (the forwards implied by spots of 3% and 4%).",
+"pt": "Cupom de 6, forwards de 3% e 5,01% (os implícitos em spots de 3% e 4%)."
+},
+"expr": "c/(1+a+s)+(100+c)/((1+a+s)*(1+b+s))",
+"ans": 101.9144,
+"num": "P = \\frac{ {{c}} }{ 1 + {{a}} + {{s}} } + \\frac{ 100 + {{c}} }{ (1 + {{a}} + {{s}}) (1 + {{b}} + {{s}}) } = {{out}}",
+"out": {
+"name": {
+"en": "Model price",
+"pt": "Preço do modelo"
+},
+"d": 2
+},
+"x": "s",
+"vars": [
+{
+"id": "s",
+"sym": "s",
+"name": {
+"en": "spread",
+"pt": "spread"
+},
+"val": 0.01,
+"min": 0,
+"max": 0.05,
+"step": 0.0005,
+"shock": 0.0025,
+"d": 2,
+"f": "pct"
+},
+{
+"id": "a",
+"sym": "f_1",
+"name": {
+"en": "first forward",
+"pt": "primeiro forward"
+},
+"val": 0.03,
+"min": 0,
+"max": 0.1,
+"step": 0.0025,
+"shock": 0.01,
+"d": 2,
+"f": "pct"
+},
+{
+"id": "b",
+"sym": "f_2",
+"name": {
+"en": "second forward",
+"pt": "segundo forward"
+},
+"val": 0.0501,
+"min": 0,
+"max": 0.1,
+"step": 0.0001,
+"shock": 0.01,
+"d": 2,
+"f": "pct"
+},
+{
+"id": "c",
+"sym": "c",
+"name": {
+"en": "coupon",
+"pt": "cupom"
+},
+"val": 6,
+"min": 0,
+"max": 10,
+"step": 0.5,
+"shock": 1,
+"d": 1
+}
+],
+"compare": [
+{
+"name": {
+"en": "Market price",
+"pt": "Preço de mercado"
+},
+"expr": "101.91"
+}
+],
+"read": {
+"en": "The spread is where the falling model price crosses the flat market price: near 1%. To the left of that point the model says the bond is worth more than it trades for. Each 25 basis points of spread moves this short bond by less than half a point; on a long bond the same move would be several points.",
+"pt": "O spread é o ponto em que o preço decrescente do modelo cruza a linha do preço de mercado: perto de 1%. À esquerda desse ponto, o modelo diz que o título vale mais do que é negociado. Cada 25 pontos-base de spread movem este título curto em menos de meio ponto; num título longo, o mesmo movimento valeria vários pontos."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Decomposing the P&L",
+"pt": "Decompondo o P&L"
+},
+"los": [
+8
+],
+"body": {
+"en": "A position gained 6 points in a year. Was it the passage of time, a move in rates or a change in credit? A **P&L decomposition** answers by repricing the bond several times, changing **one ingredient at each step**.\n\nTotal P&L for a bond is price change plus cash carry, meaning coupons received, less financing cost if the question includes it. The price change is then split. **Carry roll-down** is what the price would do if time passed and rates behaved according to a stated assumption, with the spread unchanged. **Rate change** is the difference made by moving from that assumed curve to the curve that actually occurred, spread still unchanged. **Spread change** is the difference made by moving from the old spread to the new one, on the new curve.\n\nThe example uses a 3-year bond with a 5% annual coupon, spots of 3%, 4% and 5%, and a spread of 100 basis points on the forwards. It costs 97.50. One year passes. Holding the term structure unchanged, the now 2-year bond would be worth 100.05, so carry roll-down is 100.05 + 5 − 97.50 = **+7.54**. Rates actually rose 50 basis points: the price becomes 99.12, an effect of **−0.92**. The spread also widened 20 basis points: the price becomes 98.76, an effect of **−0.37**. The three add to **+6.25**, exactly the price change of 1.26 plus the coupon of 5.\n\nThe parts add exactly because each step starts where the previous one ended. Change the order, spread before rates, and the two individual numbers move slightly, since the effects interact.",
+"pt": "Uma posição ganhou 6 pontos em um ano. Foi a passagem do tempo, um movimento de taxas ou uma mudança de crédito? A **decomposição do P&L** responde reprecificando o título várias vezes, mudando **um ingrediente por passo**.\n\nO P&L total de um título é a variação de preço mais o carry em caixa, isto é, cupons recebidos, menos o custo de financiamento quando a questão o inclui. A variação de preço é então repartida. O **carry roll-down** é o que o preço faria se o tempo passasse e as taxas se comportassem segundo uma hipótese declarada, com o spread inalterado. A **variação de taxas** é a diferença causada ao trocar essa curva suposta pela curva que de fato ocorreu, ainda com o spread antigo. A **variação de spread** é a diferença causada ao trocar o spread antigo pelo novo, já na curva nova.\n\nO exemplo usa um título de 3 anos com cupom anual de 5%, spots de 3%, 4% e 5% e spread de 100 pontos-base sobre os forwards. Ele custa 97,50. Passa um ano. Mantida a estrutura a termo, o título, agora de 2 anos, valeria 100,05, logo o carry roll-down é 100,05 + 5 − 97,50 = **+7,54**. As taxas na verdade subiram 50 pontos-base: o preço passa a 99,12, um efeito de **−0,92**. O spread também abriu 20 pontos-base: o preço passa a 98,76, um efeito de **−0,37**. Os três somam **+6,25**, exatamente a variação de preço de 1,26 mais o cupom de 5.\n\nAs partes somam com exatidão porque cada passo começa onde o anterior terminou. Troque a ordem, spread antes das taxas, e os dois números individuais mudam um pouco, porque os efeitos interagem."
+},
+"exam": {
+"en": "Questions give the prices at each intermediate repricing and ask for one component. Identify which single thing changed between two prices. Coupons belong in carry, not in the rate effect.",
+"pt": "As questões dão os preços de cada reprecificação intermediária e pedem um componente. Identifique a única coisa que mudou entre dois preços. Cupons entram no carry, não no efeito de taxas."
+},
+"figs": [
+{
+"type": "bars",
+"title": {
+"en": "Where the 6.25 came from",
+"pt": "De onde vieram os 6,25"
+},
+"cats": [
+{
+"en": "Carry roll-down",
+"pt": "Carry roll-down"
+},
+{
+"en": "Rate change",
+"pt": "Variação de taxas"
+},
+{
+"en": "Spread change",
+"pt": "Variação de spread"
+},
+{
+"en": "Total",
+"pt": "Total"
+}
+],
+"series": [
+{
+"name": {
+"en": "Points per 100 of face",
+"pt": "Pontos por 100 de face"
+},
+"vals": [
+7.54,
+-0.92,
+-0.37,
+6.25
+]
+}
+],
+"d": 2,
+"read": {
+"en": "Time and coupon earned the money; the market moves gave part of it back. Attribution like this shows whether a result came from the position held or from being right about rates.",
+"pt": "Tempo e cupom geraram o dinheiro; os movimentos de mercado devolveram uma parte. Uma atribuição assim mostra se o resultado veio da posição carregada ou de um acerto sobre as taxas."
+}
+}
+]
+},
+{
+"h": {
+"en": "What carry roll-down assumes",
+"pt": "O que o carry roll-down supõe"
+},
+"los": [
+9
+],
+"body": {
+"en": "Carry roll-down answers \"what do I earn if nothing happens\", and everything depends on what *nothing* means. Three assumptions are common.\n\n**Realized forwards.** Next year's rates turn out to be the forwards implied today. In our example the one-year rates for years two and three are 5.01% and 7.03%. With these, the 2-year bond is worth 96.40 next year, and carry roll-down is 3.90, a return of **4.00%** on 97.50. That is the one-year rate of 3% plus the spread of 1%. Under this assumption every bond with the same spread earns the same short-term rate plus spread, whatever its maturity: the curve's slope is not a source of profit.\n\n**Unchanged term structure.** A rate for a given time ahead stays the same: the one-year rate next year equals today's one-year rate, and so on. The bond *rolls down* to shorter maturities, where rates are lower on an upward curve. The 2-year bond is worth 100.05, carry roll-down is 7.54 and the return is **7.74%**. The excess over 4% is what you collect if the term premium built into the forwards belongs to the holder and the curve does not rise.\n\n**Unchanged yield.** The bond keeps today's yield of 5.93%. The 2-year price is 98.29, carry roll-down 5.78, and the return equals the yield, **5.93%**.\n\nThe assumption is a choice about expectations. Realized forwards fits the view that forwards are unbiased forecasts, with no risk premium. The unchanged term structure fits the view that the slope is mostly risk premium.",
+"pt": "O carry roll-down responde \"quanto ganho se nada acontecer\", e tudo depende do que *nada* quer dizer. Três hipóteses são comuns.\n\n**Forwards realizados.** As taxas do próximo ano serão os forwards implícitos hoje. No exemplo, as taxas de um ano para o segundo e o terceiro anos são 5,01% e 7,03%. Com elas, o título de 2 anos vale 96,40 no ano que vem, e o carry roll-down é 3,90, um retorno de **4,00%** sobre 97,50. É a taxa de um ano de 3% mais o spread de 1%. Sob essa hipótese, todo título com o mesmo spread ganha a taxa curta mais o spread, qualquer que seja o prazo: a inclinação da curva não é fonte de lucro.\n\n**Estrutura a termo inalterada.** A taxa para um dado prazo à frente fica igual: a taxa de um ano no ano que vem é a taxa de um ano de hoje, e assim por diante. O título *rola* para prazos mais curtos, onde as taxas são menores numa curva ascendente. O título de 2 anos vale 100,05, o carry roll-down é 7,54 e o retorno é **7,74%**. O excesso sobre 4% é o que você recebe se o prêmio de prazo embutido nos forwards pertencer a quem carrega o título e a curva não subir.\n\n**Yield inalterado.** O título mantém o yield de hoje, 5,93%. O preço de 2 anos é 98,29, o carry roll-down, 5,78, e o retorno é igual ao yield, **5,93%**.\n\nA hipótese é uma escolha sobre expectativas. Forwards realizados combina com a visão de que os forwards preveem as taxas sem viés e sem prêmio de risco. A estrutura inalterada combina com a visão de que a inclinação é sobretudo prêmio de risco."
+},
+"exam": {
+"en": "The verb is *describe and calculate*. Know the shortcut: with realized forwards the one-period gross return equals the short rate plus spread; with unchanged yield it equals the yield.",
+"pt": "O verbo é *descrever e calcular*. Conheça o atalho: com forwards realizados, o retorno bruto de um período é a taxa curta mais o spread; com yield inalterado, é o próprio yield."
+},
+"formulas": [
+{
+"name": {
+"en": "Carry roll-down with unchanged term structure",
+"pt": "Carry roll-down com estrutura a termo inalterada"
+},
+"tex": "@K{K} = @a{\\frac{c}{1 + f_1 + s}} + @b{\\frac{100 + c}{(1 + f_1 + s) (1 + f_2 + s)}} + @c{c} − @p{P_0}",
+"steps": [
+{
+"on": [
+"a"
+],
+"tex": "\\frac{c}{1 + f_1 + s}",
+"h": {
+"en": "Next coupon, seen from next year",
+"pt": "Próximo cupom, visto do ano que vem"
+},
+"t": {
+"en": "After one year the bond has two payments left. The first is discounted with **today's** first-year rate, because a one-year loan is assumed to cost the same next year.",
+"pt": "Passado um ano, restam dois pagamentos. O primeiro é descontado pela taxa do primeiro ano **de hoje**, porque se supõe que um empréstimo de um ano custará o mesmo no ano que vem."
+}
+},
+{
+"on": [
+"b"
+],
+"tex": "\\frac{100 + c}{(…)(…)}",
+"h": {
+"en": "Final payment, two years out",
+"pt": "Pagamento final, a dois anos"
+},
+"t": {
+"en": "It now uses $f_1$ and $f_2$. The third-year forward, the highest one, has **dropped out**: that is the roll-down.",
+"pt": "Agora usa $f_1$ e $f_2$. O forward do terceiro ano, o mais alto, **saiu da conta**: esse é o roll-down."
+}
+},
+{
+"on": [
+"c"
+],
+"tex": "c",
+"h": {
+"en": "Add the cash received",
+"pt": "Some o caixa recebido"
+},
+"t": {
+"en": "The coupon paid at the end of the year is carry. It is **added** at face, since it arrives on the valuation date.",
+"pt": "O cupom pago no fim do ano é carry. É **somado** pelo valor cheio, pois chega na data de avaliação."
+}
+},
+{
+"on": [
+"p",
+"K"
+],
+"tex": "P_0",
+"h": {
+"en": "Subtract what you paid",
+"pt": "Subtraia o que foi pago"
+},
+"t": {
+"en": "The result $K$ is in price points. Divide by $P_0$ to get a return, and subtract financing interest for a net figure.",
+"pt": "O resultado $K$ está em pontos de preço. Divida por $P_0$ para obter um retorno e subtraia os juros do financiamento para um número líquido."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Coupon 5, forwards 3% and 5.01%, spread 1%, bought at 97.50.",
+"pt": "Cupom 5, forwards 3% e 5,01%, spread 1%, comprado a 97,50."
+},
+"expr": "c/(1+a+s)+(100+c)/((1+a+s)*(1+b+s))+c-p",
+"ans": 7.5431,
+"num": "K = \\frac{ {{c}} }{ 1 + {{a}} + {{s}} } + \\frac{ 100 + {{c}} }{ (1 + {{a}} + {{s}}) (1 + {{b}} + {{s}}) } + {{c}} − {{p}} = {{out}}",
+"out": {
+"name": {
+"en": "Carry roll-down per 100",
+"pt": "Carry roll-down por 100"
+},
+"d": 2
+},
+"x": "b",
+"vars": [
+{
+"id": "b",
+"sym": "f_2",
+"name": {
+"en": "rate used for the second year",
+"pt": "taxa usada no segundo ano"
+},
+"val": 0.0501,
+"min": 0.02,
+"max": 0.09,
+"step": 0.0001,
+"shock": 0.005,
+"d": 2,
+"f": "pct"
+},
+{
+"id": "a",
+"sym": "f_1",
+"name": {
+"en": "rate used for the first year",
+"pt": "taxa usada no primeiro ano"
+},
+"val": 0.03,
+"min": 0,
+"max": 0.08,
+"step": 0.0025,
+"shock": 0.005,
+"d": 2,
+"f": "pct"
+},
+{
+"id": "s",
+"sym": "s",
+"name": {
+"en": "spread",
+"pt": "spread"
+},
+"val": 0.01,
+"min": 0,
+"max": 0.04,
+"step": 0.0005,
+"shock": 0.0025,
+"d": 2,
+"f": "pct"
+},
+{
+"id": "p",
+"sym": "P_0",
+"name": {
+"en": "starting price",
+"pt": "preço inicial"
+},
+"val": 97.5,
+"min": 92,
+"max": 104,
+"step": 0.1,
+"shock": 0.5,
+"d": 2
+},
+{
+"id": "c",
+"sym": "c",
+"name": {
+"en": "coupon",
+"pt": "cupom"
+},
+"val": 5,
+"min": 3,
+"max": 7,
+"step": 0.5,
+"shock": 0.5,
+"d": 1
+}
+],
+"read": {
+"en": "Move $f_2$ towards 7.03%, the realized-forward value, and part of the profit disappears (the first discount rate would also rise to 5.01% under that assumption, which takes the result down to 3.90). The curve you assume is an input of the answer, not a detail.",
+"pt": "Leve $f_2$ em direção a 7,03%, o valor com forwards realizados, e parte do lucro desaparece (naquela hipótese, a primeira taxa de desconto também subiria para 5,01%, levando o resultado a 3,90). A curva que você supõe é um insumo da resposta, não um detalhe."
+}
+}
+}
+],
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "One bond, three assumptions",
+"pt": "Um título, três hipóteses"
+},
+"head": [
+{
+"en": "Assumption",
+"pt": "Hipótese"
+},
+{
+"en": "Price in one year",
+"pt": "Preço em um ano"
+},
+{
+"en": "Carry roll-down",
+"pt": "Carry roll-down"
+},
+{
+"en": "Return",
+"pt": "Retorno"
+}
+],
+"rows": [
+[
+{
+"en": "Realized forwards",
+"pt": "Forwards realizados"
+},
+{
+"en": "96.40",
+"pt": "96,40"
+},
+{
+"en": "3.90",
+"pt": "3,90"
+},
+{
+"en": "4.00%",
+"pt": "4,00%"
+}
+],
+[
+{
+"en": "Unchanged term structure",
+"pt": "Estrutura a termo inalterada"
+},
+{
+"en": "100.05",
+"pt": "100,05"
+},
+{
+"en": "7.54",
+"pt": "7,54"
+},
+{
+"en": "7.74%",
+"pt": "7,74%"
+}
+],
+[
+{
+"en": "Unchanged yield",
+"pt": "Yield inalterado"
+},
+{
+"en": "98.29",
+"pt": "98,29"
+},
+{
+"en": "5.78",
+"pt": "5,78"
+},
+{
+"en": "5.93%",
+"pt": "5,93%"
+}
+]
+],
+"read": {
+"en": "Same bond, same purchase price, same coupon. The answers range from 3.90 to 7.54 points. All figures are computed for the didactic curve of the example.",
+"pt": "Mesmo título, mesmo preço de compra, mesmo cupom. As respostas vão de 3,90 a 7,54 pontos. Todos os valores são calculados para a curva didática do exemplo."
+}
+}
+]
+}
+],
+"refs": [
+{
+"cite": "Macaulay, F. R. (1938). Some Theoretical Problems Suggested by the Movements of Interest Rates, Bond Yields and Stock Prices in the United States since 1856. National Bureau of Economic Research.",
+"why": {
+"en": "An early, careful discussion of what a yield measures and what it hides, and the origin of duration.",
+"pt": "Uma discussão antiga e cuidadosa sobre o que o yield mede e o que esconde, e a origem da duration."
+}
+},
+{
+"cite": "Caks, J. (1977). The Coupon Effect on Yield to Maturity. Journal of Finance.",
+"why": {
+"en": "Treats directly why bonds of equal maturity and different coupons have different yields.",
+"pt": "Trata diretamente de por que títulos de mesmo prazo e cupons diferentes têm yields diferentes."
+}
+},
+{
+"cite": "Fama, E. F. (1984). The Information in the Term Structure. Journal of Financial Economics.",
+"why": {
+"en": "Tests what forward rates say about future rates and about expected returns. Read it before trusting either carry assumption.",
+"pt": "Testa o que os forwards dizem sobre taxas futuras e sobre retornos esperados. Leia antes de confiar em qualquer hipótese de carry."
+}
+},
+{
+"cite": "Campbell, J. Y., Shiller, R. J. (1991). Yield Spreads and Interest Rate Movements: A Bird's Eye View. Review of Economic Studies.",
+"why": {
+"en": "Evidence that the slope of the curve predicts long rates poorly, which bears on the realized-forwards assumption.",
+"pt": "Evidência de que a inclinação da curva prevê mal as taxas longas, o que pesa sobre a hipótese de forwards realizados."
+}
+},
+{
+"cite": "Tuckman, B., Serrat, A. (2011). Fixed Income Securities: Tools for Today's Markets. Wiley.",
+"why": {
+"en": "The textbook treatment of realized returns, spreads, P&L attribution and carry roll-down used as background for this reading.",
+"pt": "O tratamento de livro-texto de retorno realizado, spreads, atribuição de P&L e carry roll-down que serve de base a esta leitura."
+}
+}
+]
+}

@@ -1,0 +1,1284 @@
+{
+ "code": "VRM-6",
+ "intro": {
+  "en": "A bank that lends knows it will lose money on some borrowers. The average of those losses is a cost of doing business and can be charged in the interest rate. The danger is the year in which far more borrowers fail together. **Credit risk capital** exists for that year.\n\nThe reading builds the answer in layers: what is expected, how much losses vary, why borrowers fail in clusters, and how a single common factor turns that clustering into a capital formula. It ends by splitting the total risk among individual loans and by saying where the method is weak.",
+  "pt": "Um banco que empresta sabe que vai perder dinheiro com alguns devedores. A média dessas perdas é um custo do negócio e pode ser cobrada na taxa de juros. O perigo é o ano em que muito mais devedores quebram juntos. O **capital para risco de crédito** existe para esse ano.\n\nA leitura constrói a resposta em camadas: o que se espera, quanto as perdas variam, por que devedores quebram em grupo e como um único fator comum transforma esse agrupamento em uma fórmula de capital. Termina repartindo o risco total entre os empréstimos e apontando onde o método é frágil."
+ },
+ "sections": [
+  {
+   "h": {
+    "en": "Economic capital and regulatory capital",
+    "pt": "Capital econômico e capital regulatório"
+   },
+   "los": [
+    1
+   ],
+   "body": {
+    "en": "Capital is the money of shareholders that absorbs losses so that depositors and other creditors do not. There are two ways of asking how much is needed.\n\n**Regulatory capital** is the minimum that supervisors require. It follows the Basel framework and the national rules that implement it, with prescribed formulas and parameters.\n\n**Economic capital** is the bank's own estimate of what it needs given its own portfolio. It reflects concentrations, diversification and risk types as the bank sees them, and it is used to price loans, set limits and compare the return of business lines with the risk they consume.\n\nDeriving economic capital takes four steps. Choose a horizon, usually one year. Choose a confidence level tied to the **target credit rating**: a bank aiming at a default probability of 0.03% a year uses 99.97%. Build the distribution of losses for each risk type, then combine the distributions, allowing for their dependence. Read the quantile and subtract expected loss.\n\nThe subtraction reflects who pays for what. **Expected loss** is covered by the interest margin and provisions. Capital covers the distance from there to the quantile, the **unexpected loss**.",
+    "pt": "Capital é o dinheiro dos acionistas que absorve perdas para que depositantes e outros credores não as sofram. Há duas maneiras de perguntar quanto é preciso.\n\n**Capital regulatório** é o mínimo que os supervisores exigem. Segue o arcabouço de Basileia e as normas nacionais que o implementam, com fórmulas e parâmetros prescritos.\n\n**Capital econômico** é a estimativa do próprio banco sobre o que precisa, dada a sua carteira. Reflete concentrações, diversificação e tipos de risco como o banco os vê, e serve para precificar empréstimos, fixar limites e comparar o retorno das áreas de negócio com o risco que consomem.\n\nDerivar o capital econômico leva quatro passos. Escolha um horizonte, em geral um ano. Escolha um nível de confiança ligado ao **rating-alvo**: um banco que mira probabilidade de default de 0,03% ao ano usa 99,97%. Monte a distribuição de perdas de cada tipo de risco e combine as distribuições, considerando a dependência entre elas. Leia o quantil e subtraia a perda esperada.\n\nA subtração reflete quem paga o quê. A **perda esperada** é coberta pela margem de juros e pelas provisões. O capital cobre a distância dali até o quantil, a **perda inesperada**."
+   },
+   "exam": {
+    "en": "The verbs are *explain* and *describe*. Economic capital is internal and regulatory capital is imposed; both cover unexpected rather than expected loss.",
+    "pt": "Os verbos são *explicar* e *descrever*. O capital econômico é interno e o regulatório é imposto; ambos cobrem a perda inesperada, não a esperada."
+   },
+   "figs": [
+    {
+     "type": "xy",
+     "title": {
+      "en": "Default rate distribution: expected loss and the capital quantile",
+      "pt": "Distribuição da taxa de default: perda esperada e quantil do capital"
+     },
+     "x": {
+      "label": {
+       "en": "Portfolio default rate in one year",
+       "pt": "Taxa de default da carteira em um ano"
+      },
+      "min": 0.0005,
+      "max": 0.1,
+      "pct": true
+     },
+     "y": {
+      "label": {
+       "en": "Density",
+       "pt": "Densidade"
+      }
+     },
+     "params": [
+      {
+       "id": "p",
+       "name": {
+        "en": "Default probability",
+        "pt": "Probabilidade de default"
+       },
+       "val": 0.01,
+       "min": 0.005,
+       "max": 0.03,
+       "step": 0.001,
+       "f": "pct",
+       "d": 1
+      },
+      {
+       "id": "r",
+       "name": {
+        "en": "Correlation",
+        "pt": "Correlação"
+       },
+       "val": 0.1,
+       "min": 0.05,
+       "max": 0.3,
+       "step": 0.01,
+       "d": 2
+      }
+     ],
+     "curves": [
+      {
+       "name": {
+        "en": "Vasicek density",
+        "pt": "Densidade de Vasicek"
+       },
+       "expr": "sqrt((1-r)/r)*exp(0.5*(Ninv(x)**2-((sqrt(1-r)*Ninv(x)-Ninv(p))/sqrt(r))**2))"
+      }
+     ],
+     "vlines": [
+      {
+       "at": "p",
+       "label": "EL"
+      },
+      {
+       "at": "N((Ninv(p)+sqrt(r)*Ninv(0.999))/sqrt(1-r))",
+       "label": "99.9%"
+      }
+     ],
+     "read": {
+      "en": "The curve comes from the one-factor model built later, for a very large portfolio. The peak sits below the mean and a long right tail holds the bad years. Capital spans the gap between the vertical lines; raising the correlation pushes the right one away.",
+      "pt": "A curva vem do modelo de um fator construído adiante, para uma carteira muito grande. O pico fica abaixo da média e uma cauda longa à direita guarda os anos ruins. O capital ocupa o espaço entre as linhas verticais; subir a correlação afasta a da direita."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Expected loss and unexpected loss of a loan",
+    "pt": "Perda esperada e inesperada de um empréstimo"
+   },
+   "los": [
+    3,
+    4
+   ],
+   "body": {
+    "en": "Take one loan over one year. It either defaults, with probability PD, or it does not. If it does, the bank loses the exposure at default (EAD) times the **loss given default** (LGD), which is one minus the recovery rate.\n\n**Expected loss** is the probability-weighted average of the two outcomes: PD × EAD × LGD. It adds across loans without any adjustment, because the mean of a sum is the sum of the means, whatever the dependence.\n\nThe average describes no actual year. A loan of USD 10 million with PD of 2% and LGD of 60% has an expected loss of USD 120,000, yet the realized loss is zero or USD 6 million. **Unexpected loss** is about that spread around the average. In its simplest form it is the standard deviation of the loss. In capital work the term often means a high quantile of the loss minus the expected loss.\n\nWith fixed LGD the standard deviation comes from a yes-or-no variable, whose variance is PD(1 − PD). For the loan above it is USD 840,000, **seven times** the expected loss.",
+    "pt": "Tome um empréstimo em um ano. Ou ele dá default, com probabilidade PD, ou não. Se der, o banco perde a exposição no default (EAD) vezes a **perda dado o default** (LGD), que é um menos a taxa de recuperação.\n\nA **perda esperada** é a média dos dois resultados ponderada pelas probabilidades: PD × EAD × LGD. Ela se soma entre empréstimos sem nenhum ajuste, porque a média de uma soma é a soma das médias, qualquer que seja a dependência.\n\nA média não descreve nenhum ano real. Um empréstimo de USD 10 milhões com PD de 2% e LGD de 60% tem perda esperada de USD 120 mil, mas a perda realizada é zero ou USD 6 milhões. A **perda inesperada** trata dessa dispersão em torno da média. Na forma mais simples, é o desvio-padrão da perda. Em cálculo de capital, o termo costuma designar um quantil alto da perda menos a perda esperada.\n\nCom LGD fixa, o desvio-padrão vem de uma variável do tipo sim ou não, cuja variância é PD(1 − PD). No empréstimo acima ele é de USD 840 mil, **sete vezes** a perda esperada."
+   },
+   "exam": {
+    "en": "The verbs are *define and calculate*. Expect EL from PD, recovery and exposure, and check whether the recovery rate must be turned into LGD.",
+    "pt": "Os verbos são *definir e calcular*. Espere a EL a partir de PD, recuperação e exposição, e verifique se a recuperação precisa virar LGD."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Standard deviation of the loss on one loan (fixed LGD)",
+      "pt": "Desvio-padrão da perda de um empréstimo (LGD fixa)"
+     },
+     "tex": "@s{σ} = @e{EAD} × @l{LGD} × \\sqrt{ @p{PD} @q{(1 − PD)} }",
+     "steps": [
+      {
+       "on": [
+        "p",
+        "q"
+       ],
+       "tex": "PD (1 − PD)",
+       "h": {
+        "en": "Variance of the default indicator",
+        "pt": "Variância do indicador de default"
+       },
+       "t": {
+        "en": "The indicator is 1 with probability PD and 0 otherwise. Its variance is the chance of the event **times** the chance of no event: small near 0, largest at 50%.",
+        "pt": "O indicador vale 1 com probabilidade PD e 0 nos demais casos. Sua variância é a chance do evento **vezes** a chance de não haver evento: pequena perto de 0, máxima em 50%."
+       }
+      },
+      {
+       "on": [
+        "e",
+        "l"
+       ],
+       "tex": "EAD × LGD",
+       "h": {
+        "en": "Size of the jump",
+        "pt": "Tamanho do salto"
+       },
+       "t": {
+        "en": "This is the amount lost when the indicator switches from 0 to 1. A constant multiplying a random variable multiplies its standard deviation by the same constant.",
+        "pt": "É o valor perdido quando o indicador passa de 0 a 1. Uma constante que multiplica uma variável aleatória multiplica o desvio-padrão pela mesma constante."
+       }
+      },
+      {
+       "on": [
+        "s"
+       ],
+       "tex": "σ",
+       "h": {
+        "en": "Take the root and combine",
+        "pt": "Tire a raiz e combine"
+       },
+       "t": {
+        "en": "The **square root** turns the variance into a standard deviation, which then scales the jump. The result is in money.",
+        "pt": "A **raiz** transforma a variância em desvio-padrão, que então escala o salto. O resultado está em dinheiro."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Exposure of USD 10 million, LGD of 60%, PD of 2%. Result in USD million.",
+       "pt": "Exposição de USD 10 milhões, LGD de 60%, PD de 2%. Resultado em USD milhões."
+      },
+      "expr": "e*l*sqrt(p*(1-p))",
+      "ans": 0.84,
+      "num": "σ = {{e}} × {{l}} × \\sqrt{ {{p}} × (1 − {{p}}) } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Loss standard deviation (USD million)",
+        "pt": "Desvio-padrão da perda (USD milhões)"
+       },
+       "d": 3
+      },
+      "x": "p",
+      "vars": [
+       {
+        "id": "p",
+        "sym": "PD",
+        "name": {
+         "en": "probability of default",
+         "pt": "probabilidade de default"
+        },
+        "val": 0.02,
+        "min": 0.001,
+        "max": 0.2,
+        "step": 0.001,
+        "f": "pct",
+        "d": 1,
+        "shock": 0.01
+       },
+       {
+        "id": "l",
+        "sym": "LGD",
+        "name": {
+         "en": "loss given default",
+         "pt": "perda dado o default"
+        },
+        "val": 0.6,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "f": "pct",
+        "d": 0,
+        "shock": 0.1
+       },
+       {
+        "id": "e",
+        "sym": "EAD",
+        "name": {
+         "en": "exposure (USD million)",
+         "pt": "exposição (USD milhões)"
+        },
+        "val": 10,
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "d": 0,
+        "shock": 2
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Expected loss",
+         "pt": "Perda esperada"
+        },
+        "expr": "e*l*p"
+       }
+      ],
+      "read": {
+       "en": "The expected loss is a straight line in PD. The standard deviation rises steeply at first and then flattens, so it towers over expected loss for good borrowers. Moving PD from 2% to 3% adds half to expected loss and about 22% to the standard deviation.",
+       "pt": "A perda esperada é uma reta na PD. O desvio-padrão sobe depressa no começo e depois se achata, e fica muito acima da perda esperada nos bons devedores. Passar a PD de 2% para 3% aumenta a perda esperada em metade e o desvio-padrão em cerca de 22%."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Many loans: the binomial benchmark and default dependence",
+    "pt": "Muitos empréstimos: o caso binomial e a dependência"
+   },
+   "los": [
+    2,
+    5
+   ],
+   "body": {
+    "en": "Take N identical loans, each with exposure E, the same LGD and PD. If defaults are **independent**, their number is binomial, with mean N × PD and standard deviation $\\sqrt{N PD (1 − PD)}$. Multiply both by E × LGD to get money.\n\nFor 100 loans of USD 1 million, PD 2% and LGD 60%, we expect 2 defaults with a standard deviation of 1.4. The loss has mean USD 1.2 million and standard deviation USD 0.84 million.\n\nReal books do not behave that way. Borrowers share an economy, so defaults are **positively correlated**, usually moderately. Recessions bring clusters and expansions bring quiet years. The portfolio default rate therefore varies much more from year to year than independence would allow, and its distribution has a long right tail.\n\nWith a common default correlation ρ between every pair, the variance gets one term for each loan and one for each **ordered pair**. There are N of the first and N(N − 1) of the second, so for a large book the pairs dominate. Adding loans then stops helping: the risk per loan falls towards $σ \\sqrt{ρ}$, not towards zero.\n\nThis ρ is a correlation between default events. It is typically much smaller than the correlation between asset values used in the next sections: an asset correlation of 0.10 with PD of 2% corresponds to a default correlation near 0.015.",
+    "pt": "Tome N empréstimos iguais, cada um com exposição E, a mesma LGD e a mesma PD. Se os defaults são **independentes**, o número deles é binomial, com média N × PD e desvio-padrão $\\sqrt{N PD (1 − PD)}$. Multiplique ambos por E × LGD para ter dinheiro.\n\nCom 100 empréstimos de USD 1 milhão, PD de 2% e LGD de 60%, esperam-se 2 defaults com desvio-padrão de 1,4. A perda tem média de USD 1,2 milhão e desvio-padrão de USD 0,84 milhão.\n\nCarteiras reais não se comportam assim. Os devedores dividem a mesma economia, então os defaults têm **correlação positiva**, em geral moderada. Recessões trazem agrupamentos e expansões trazem anos calmos. A taxa de default da carteira varia, portanto, muito mais de ano a ano do que a independência permitiria, e sua distribuição tem uma cauda longa à direita.\n\nCom uma correlação de default ρ comum a todos os pares, a variância ganha um termo para cada empréstimo e um para cada **par ordenado**. São N do primeiro tipo e N(N − 1) do segundo, então em uma carteira grande os pares dominam. Incluir empréstimos deixa de ajudar: o risco por empréstimo cai em direção a $σ \\sqrt{ρ}$, e não a zero.\n\nEsse ρ é uma correlação entre eventos de default. Costuma ser muito menor que a correlação entre valores de ativos usada nas próximas seções: uma correlação de ativos de 0,10 com PD de 2% corresponde a uma correlação de default perto de 0,015."
+   },
+   "exam": {
+    "en": "The verbs are *describe* and *estimate*. Compute the binomial mean and standard deviation in money, and say what positive correlation does: same mean, fatter tail.",
+    "pt": "Os verbos são *descrever* e *estimar*. Calcule média e desvio-padrão binomiais em dinheiro e diga o efeito da correlação positiva: mesma média, cauda mais pesada."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Portfolio standard deviation with a common default correlation",
+      "pt": "Desvio-padrão da carteira com correlação de default comum"
+     },
+     "tex": "@t{σ_P} = @s{σ} \\sqrt{ @a{N} + @b{N (N − 1)} @r{ρ} }",
+     "steps": [
+      {
+       "on": [
+        "s"
+       ],
+       "tex": "σ",
+       "h": {
+        "en": "One loan alone",
+        "pt": "Um empréstimo sozinho"
+       },
+       "t": {
+        "en": "$σ = E × LGD × \\sqrt{PD (1 − PD)}$, the result of the previous section. All loans are equal, so it can be taken outside the root.",
+        "pt": "$σ = E × LGD × \\sqrt{PD (1 − PD)}$, o resultado da seção anterior. Como os empréstimos são iguais, ele sai de dentro da raiz."
+       }
+      },
+      {
+       "on": [
+        "a"
+       ],
+       "tex": "N",
+       "h": {
+        "en": "Own variances",
+        "pt": "Variâncias próprias"
+       },
+       "t": {
+        "en": "Each loan contributes its own $σ^2$. With independence the formula stops here and gives the binomial $σ \\sqrt{N}$.",
+        "pt": "Cada empréstimo contribui com o seu $σ^2$. Com independência a fórmula para aqui e dá o binomial $σ \\sqrt{N}$."
+       }
+      },
+      {
+       "on": [
+        "b",
+        "r"
+       ],
+       "tex": "N (N − 1) ρ",
+       "h": {
+        "en": "Covariances of every pair",
+        "pt": "Covariâncias de todos os pares"
+       },
+       "t": {
+        "en": "Each ordered pair adds a covariance $ρ σ^2$. The count grows with the **square** of N, which is why a small ρ can outweigh the own variances.",
+        "pt": "Cada par ordenado soma uma covariância $ρ σ^2$. A contagem cresce com o **quadrado** de N, e por isso um ρ pequeno pode superar as variâncias próprias."
+       }
+      },
+      {
+       "on": [
+        "t"
+       ],
+       "tex": "σ_P",
+       "h": {
+        "en": "Return to money",
+        "pt": "Volte para dinheiro"
+       },
+       "t": {
+        "en": "The root of the total variance, times σ, is the standard deviation of the portfolio loss. With ρ = 1 it equals N σ: no diversification at all.",
+        "pt": "A raiz da variância total, vezes σ, é o desvio-padrão da perda da carteira. Com ρ = 1 ele vale N σ: nenhuma diversificação."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "100 loans of USD 1 million, PD 2% and LGD 60%, so σ per loan is USD 0.084 million. Default correlation 0.015.",
+       "pt": "100 empréstimos de USD 1 milhão, PD de 2% e LGD de 60%, de modo que σ por empréstimo é USD 0,084 milhão. Correlação de default de 0,015."
+      },
+      "expr": "s*sqrt(m+m*(m-1)*r)",
+      "ans": 1.3241,
+      "num": "σ_P = {{s}} × \\sqrt{ {{m}} + {{m}} × ({{m}} − 1) × {{r}} } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Portfolio loss standard deviation (USD million)",
+        "pt": "Desvio-padrão da perda da carteira (USD milhões)"
+       },
+       "d": 3
+      },
+      "x": "r",
+      "vars": [
+       {
+        "id": "r",
+        "sym": "ρ",
+        "name": {
+         "en": "default correlation",
+         "pt": "correlação de default"
+        },
+        "val": 0.015,
+        "min": 0,
+        "max": 0.3,
+        "step": 0.005,
+        "d": 3,
+        "shock": 0.01
+       },
+       {
+        "id": "m",
+        "sym": "N",
+        "name": {
+         "en": "number of loans",
+         "pt": "número de empréstimos"
+        },
+        "val": 100,
+        "min": 10,
+        "max": 500,
+        "step": 10,
+        "d": 0,
+        "shock": 50
+       },
+       {
+        "id": "s",
+        "sym": "σ",
+        "name": {
+         "en": "σ of one loan (USD million)",
+         "pt": "σ de um empréstimo (USD milhões)"
+        },
+        "val": 0.084,
+        "min": 0.02,
+        "max": 0.2,
+        "step": 0.002,
+        "d": 3,
+        "shock": 0.01
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Independent defaults (binomial)",
+         "pt": "Defaults independentes (binomial)"
+        },
+        "expr": "s*sqrt(m)"
+       }
+      ],
+      "read": {
+       "en": "A default correlation of 0.015 raises the standard deviation from 0.84 to 1.32, more than half again, with the same expected loss. The curve is steepest near zero: the first bit of dependence matters most. Put N on the axis and the two lines drift apart without limit.",
+       "pt": "Uma correlação de default de 0,015 leva o desvio-padrão de 0,84 para 1,32, mais da metade a mais, com a mesma perda esperada. A curva é mais inclinada perto de zero: o primeiro pouco de dependência é o que mais pesa. Ponha N no eixo e as duas linhas se afastam sem limite."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "bars",
+     "title": {
+      "en": "Number of defaults among 100 independent loans, PD 2%",
+      "pt": "Número de defaults em 100 empréstimos independentes, PD 2%"
+     },
+     "cats": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+     ],
+     "series": [
+      {
+       "name": {
+        "en": "Probability",
+        "pt": "Probabilidade"
+       },
+       "vals": [
+        0.1326,
+        0.2707,
+        0.2734,
+        0.1823,
+        0.0902,
+        0.0353,
+        0.0114,
+        0.0031
+       ]
+      }
+     ],
+     "f": "pct",
+     "d": 1,
+     "read": {
+      "en": "Seven or fewer defaults cover 99.9% of years, so capital at that level is 7 × 0.6 minus 1.2, or USD 3.0 million. With an asset correlation of 0.10, the large-portfolio model of a later section gives a 12.8% default rate and about USD 6.5 million.",
+      "pt": "Sete defaults ou menos cobrem 99,9% dos anos, então o capital nesse nível é 7 × 0,6 menos 1,2, ou USD 3,0 milhões. Com correlação de ativos de 0,10, o modelo de carteira grande de uma seção adiante dá taxa de default de 12,8% e cerca de USD 6,5 milhões."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "The Gaussian copula",
+    "pt": "A cópula Gaussiana"
+   },
+   "los": [
+    6
+   ],
+   "body": {
+    "en": "We know each borrower's default probability and need their **joint** behaviour. A copula supplies it: it keeps each individual distribution exactly as it is and adds a dependence structure on top.\n\nThe Gaussian version works by translation. Give each borrower i a standard normal variable $x_i$. Set the default threshold at $N^{−1}(PD_i)$, so that the chance of falling below it is exactly the borrower's PD. Then let the $x_i$ be jointly normal with chosen correlations. The thresholds preserve the individual probabilities; the correlations decide how often borrowers cross together.\n\nWith many borrowers, specifying every pair is impractical. The **one-factor** form writes $x_i = \\sqrt{ρ} F + \\sqrt{1 − ρ} Z_i$. F is common to all, the state of the economy. $Z_i$ is specific to borrower i. Both are independent standard normals. The square roots make the variance of $x_i$ equal ρ + (1 − ρ) = 1, and any two borrowers then have correlation ρ.\n\nThe key step is to **fix F**. Once the state of the economy is known, the only randomness left is specific, so defaults become independent, each with a higher or lower probability than usual.\n\nIts weakness is **weak tail dependence**: extreme joint events are rarer under a normal copula than in many crises.",
+    "pt": "Conhecemos a probabilidade de default de cada devedor e precisamos do comportamento **conjunto**. Uma cópula o fornece: mantém cada distribuição individual como está e acrescenta por cima uma estrutura de dependência.\n\nA versão Gaussiana funciona por tradução. Dê a cada devedor i uma variável normal padrão $x_i$. Fixe o limiar de default em $N^{−1}(PD_i)$, de modo que a chance de ficar abaixo dele seja exatamente a PD do devedor. Depois, faça os $x_i$ serem conjuntamente normais, com as correlações escolhidas. Os limiares preservam as probabilidades individuais; as correlações decidem com que frequência os devedores cruzam juntos.\n\nCom muitos devedores, especificar cada par é impraticável. A forma de **um fator** escreve $x_i = \\sqrt{ρ} F + \\sqrt{1 − ρ} Z_i$. F é comum a todos, o estado da economia. $Z_i$ é específico do devedor i. Ambos são normais padrão independentes. As raízes fazem a variância de $x_i$ valer ρ + (1 − ρ) = 1, e quaisquer dois devedores passam a ter correlação ρ.\n\nO passo decisivo é **fixar F**. Conhecido o estado da economia, a única aleatoriedade que resta é a específica, e os defaults ficam independentes, cada um com probabilidade maior ou menor que a usual.\n\nA fraqueza é a **dependência de cauda fraca**: eventos conjuntos extremos são mais raros em uma cópula normal do que em muitas crises."
+   },
+   "exam": {
+    "en": "The verb is *describe*. Know that the copula preserves marginal distributions, that conditional on the factor defaults are independent, and that tail dependence is weak.",
+    "pt": "O verbo é *descrever*. Saiba que a cópula preserva as distribuições marginais, que condicionados ao fator os defaults são independentes e que a dependência de cauda é fraca."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Default probability given the common factor",
+      "pt": "Probabilidade de default dado o fator comum"
+     },
+     "tex": "@q{PD(F)} = @n{N}( \\frac{ @p{N^{−1}(PD)} − @r{\\sqrt{ρ} F} }{ @d{\\sqrt{1 − ρ}} } )",
+     "steps": [
+      {
+       "on": [
+        "p",
+        "r"
+       ],
+       "tex": "N^{−1}(PD) − \\sqrt{ρ} F",
+       "h": {
+        "en": "How far the specific term must fall",
+        "pt": "Quanto o termo específico precisa cair"
+       },
+       "t": {
+        "en": "Default means $\\sqrt{ρ} F + \\sqrt{1 − ρ} Z_i$ is below $N^{−1}(PD)$. Move the factor part to the right side: it is **subtracted** from the threshold. A bad economy, F negative, raises the bar.",
+        "pt": "Default significa $\\sqrt{ρ} F + \\sqrt{1 − ρ} Z_i$ abaixo de $N^{−1}(PD)$. Passe a parte do fator para o outro lado: ela é **subtraída** do limiar. Uma economia ruim, F negativo, levanta a barra."
+       }
+      },
+      {
+       "on": [
+        "d"
+       ],
+       "tex": "\\sqrt{1 − ρ}",
+       "h": {
+        "en": "Divide by the specific weight",
+        "pt": "Divida pelo peso específico"
+       },
+       "t": {
+        "en": "**Dividing** by the specific weight isolates $Z_i$ on one side, and $Z_i$ is standard normal.",
+        "pt": "**Dividir** pelo peso específico isola $Z_i$ de um lado, e $Z_i$ é uma normal padrão."
+       }
+      },
+      {
+       "on": [
+        "n",
+        "q"
+       ],
+       "tex": "N(·)",
+       "h": {
+        "en": "Read the probability",
+        "pt": "Leia a probabilidade"
+       },
+       "t": {
+        "en": "The chance that a standard normal falls below that number is the default probability in that state of the economy.",
+        "pt": "A chance de uma normal padrão ficar abaixo desse número é a probabilidade de default naquele estado da economia."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "PD 1%, correlation 0.10, a bad year with F = −2.",
+       "pt": "PD de 1%, correlação de 0,10, um ano ruim com F = −2."
+      },
+      "expr": "N((Ninv(p)-sqrt(r)*g)/sqrt(1-r))",
+      "ans": 0.037089,
+      "num": "PD(F) = N( \\frac{ {{u}} − \\sqrt{ {{r}} } × ({{g}}) }{ \\sqrt{ 1 − {{r}} } } ) = {{out}}",
+      "out": {
+       "name": {
+        "en": "Conditional PD",
+        "pt": "PD condicional"
+       },
+       "f": "pct",
+       "d": 2
+      },
+      "aux": [
+       {
+        "id": "u",
+        "expr": "Ninv(p)",
+        "d": 3
+       }
+      ],
+      "x": "g",
+      "vars": [
+       {
+        "id": "p",
+        "sym": "PD",
+        "name": {
+         "en": "average PD",
+         "pt": "PD média"
+        },
+        "val": 0.01,
+        "min": 0.001,
+        "max": 0.1,
+        "step": 0.001,
+        "f": "pct",
+        "d": 1,
+        "shock": 0.005
+       },
+       {
+        "id": "r",
+        "sym": "ρ",
+        "name": {
+         "en": "correlation",
+         "pt": "correlação"
+        },
+        "val": 0.1,
+        "min": 0,
+        "max": 0.5,
+        "step": 0.01,
+        "d": 2,
+        "shock": 0.05
+       },
+       {
+        "id": "g",
+        "sym": "F",
+        "name": {
+         "en": "common factor",
+         "pt": "fator comum"
+        },
+        "val": -2,
+        "min": -3.5,
+        "max": 3.5,
+        "step": 0.1,
+        "d": 1,
+        "shock": 0.5
+       }
+      ],
+      "read": {
+       "en": "A factor two standard deviations below normal lifts default from 1% to 3.71%. The curve is convex: the damage from one more step down is larger than the relief from one step up. With ρ = 0 the line is flat at the average.",
+       "pt": "Um fator dois desvios-padrão abaixo do normal leva o default de 1% para 3,71%. A curva é convexa: o dano de mais um passo para baixo é maior que o alívio de um passo para cima. Com ρ = 0 a linha fica plana na média."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "xy",
+     "title": {
+      "en": "One-year default rate as a function of the economy",
+      "pt": "Taxa de default em um ano conforme a economia"
+     },
+     "x": {
+      "label": {
+       "en": "Common factor F (negative is bad)",
+       "pt": "Fator comum F (negativo é ruim)"
+      },
+      "min": -3.5,
+      "max": 3.5
+     },
+     "y": {
+      "label": {
+       "en": "Default rate",
+       "pt": "Taxa de default"
+      },
+      "pct": true
+     },
+     "params": [
+      {
+       "id": "r",
+       "name": {
+        "en": "Correlation",
+        "pt": "Correlação"
+       },
+       "val": 0.1,
+       "min": 0.02,
+       "max": 0.4,
+       "step": 0.01,
+       "d": 2
+      }
+     ],
+     "curves": [
+      {
+       "name": {
+        "en": "PD(F)",
+        "pt": "PD(F)"
+       },
+       "expr": "N((Ninv(0.01)-sqrt(r)*x)/sqrt(1-r))"
+      },
+      {
+       "name": {
+        "en": "Average PD, 1%",
+        "pt": "PD média, 1%"
+       },
+       "expr": "0.01",
+       "dash": true,
+       "flat": true
+      }
+     ],
+     "vlines": [
+      {
+       "at": "-Ninv(0.999)",
+       "label": "99.9%"
+      }
+     ],
+     "read": {
+      "en": "This is the conditional formula drawn for every state of the economy. At F = 0 the rate is below 1%; bad years pull the average up. At F = −3.09, the vertical line, it reads the worst-case rate of the next section.",
+      "pt": "É a fórmula condicional desenhada para cada estado da economia. Em F = 0 a taxa fica abaixo de 1%; os anos ruins puxam a média para cima. Em F = −3,09, na linha vertical, ela marca a taxa do pior caso da próxima seção."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "The Vasicek model: worst-case default rate and capital",
+    "pt": "O modelo de Vasicek: taxa de default no pior caso e capital"
+   },
+   "los": [
+    7
+   ],
+   "body": {
+    "en": "Vasicek's idea applies the one-factor copula to a **very large** portfolio of similar small loans. Given F, defaults are independent and there are so many that the specific luck averages out. The share of loans that default is then practically equal to PD(F).\n\nSo the default rate has only one source of uncertainty, the economy. A bad default rate corresponds to a low value of F, and PD(F) falls steadily as F rises. The default rate that is exceeded with probability 1 − X is the one that goes with the factor value exceeded downwards with that same probability: $F = N^{−1}(1 − X) = −N^{−1}(X)$. Substituting it gives the **worst-case default rate**, WCDR. The minus signs cancel and the factor term enters with a plus.\n\nWith PD of 1%, ρ of 0.10 and X of 99.9%, WCDR is 7.75%. In one year out of a thousand, defaults are nearly eight times the average.\n\nThe **capital** is the loss at that default rate minus the expected loss: EAD × LGD × (WCDR − PD). For an exposure of USD 100 million with LGD 50%, that is 50 million × 6.75%, or USD 3.375 million.\n\nThe Basel internal ratings-based formula starts from this expression at 99.9%, then prescribes how ρ varies with PD and adds a maturity adjustment.",
+    "pt": "A ideia de Vasicek aplica a cópula de um fator a uma carteira **muito grande** de empréstimos pequenos e parecidos. Dado F, os defaults são independentes e são tantos que a sorte específica se cancela na média. A fração de empréstimos em default fica então praticamente igual a PD(F).\n\nA taxa de default passa a ter uma só fonte de incerteza, a economia. Uma taxa ruim corresponde a um F baixo, e PD(F) cai continuamente quando F sobe. A taxa excedida com probabilidade 1 − X é a que acompanha o valor do fator ultrapassado para baixo com essa mesma probabilidade: $F = N^{−1}(1 − X) = −N^{−1}(X)$. A substituição dá a **taxa de default no pior caso**, WCDR. Os sinais de menos se cancelam e o termo do fator entra com mais.\n\nCom PD de 1%, ρ de 0,10 e X de 99,9%, a WCDR é 7,75%. Em um ano a cada mil, os defaults são quase oito vezes a média.\n\nO **capital** é a perda nessa taxa de default menos a perda esperada: EAD × LGD × (WCDR − PD). Para uma exposição de USD 100 milhões com LGD de 50%, são 50 milhões × 6,75%, ou USD 3,375 milhões.\n\nA fórmula de ratings internos (IRB) de Basileia parte dessa expressão a 99,9%, depois prescreve como ρ varia com a PD e acrescenta um ajuste de maturidade."
+   },
+   "exam": {
+    "en": "The verbs are *describe and apply*. You are given N⁻¹ values or a table. The usual errors: dropping the square roots, using 1 − ρ in the numerator, and forgetting to subtract PD for capital.",
+    "pt": "Os verbos são *descrever e aplicar*. Os valores de N⁻¹ são dados no enunciado ou em tabela. Erros comuns: esquecer as raízes, usar 1 − ρ no numerador e não subtrair a PD no capital."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Worst-case default rate, term by term",
+      "pt": "Taxa de default no pior caso, termo a termo"
+     },
+     "tex": "@w{WCDR} = @n{N}( \\frac{ @p{N^{−1}(PD)} + @r{\\sqrt{ρ}} @x{N^{−1}(X)} }{ @d{\\sqrt{1 − ρ}} } )",
+     "steps": [
+      {
+       "on": [
+        "p"
+       ],
+       "tex": "N^{−1}(PD)",
+       "h": {
+        "en": "The default threshold",
+        "pt": "O limiar de default"
+       },
+       "t": {
+        "en": "This turns the average PD into a point on the standard normal scale. For 1% it is −2.326: a borrower defaults if its variable falls below that point.",
+        "pt": "Transforma a PD média em um ponto da escala normal padrão. Para 1%, é −2,326: o devedor dá default se sua variável cair abaixo desse ponto."
+       }
+      },
+      {
+       "on": [
+        "r",
+        "x"
+       ],
+       "tex": "\\sqrt{ρ} N^{−1}(X)",
+       "h": {
+        "en": "Push from a bad economy",
+        "pt": "O empurrão de uma economia ruim"
+       },
+       "t": {
+        "en": "$N^{−1}(X)$ is how bad the year is, in standard deviations: 3.09 at 99.9%. **Multiplying** by $\\sqrt{ρ}$ keeps only the part of it that reaches each borrower. The **plus sign** brings borrowers closer to default.",
+        "pt": "$N^{−1}(X)$ é quão ruim é o ano, em desvios-padrão: 3,09 a 99,9%. **Multiplicar** por $\\sqrt{ρ}$ conserva só a parte que chega a cada devedor. O **sinal de mais** aproxima os devedores do default."
+       }
+      },
+      {
+       "on": [
+        "d"
+       ],
+       "tex": "\\sqrt{1 − ρ}",
+       "h": {
+        "en": "Divide by the remaining spread",
+        "pt": "Divida pela dispersão que sobra"
+       },
+       "t": {
+        "en": "With the economy fixed, only the specific term is random, and its standard deviation is $\\sqrt{1 − ρ}$. **Dividing** restandardizes the distance to the threshold in units of that smaller dispersion.",
+        "pt": "Com a economia fixada, só o termo específico é aleatório, e seu desvio-padrão é $\\sqrt{1 − ρ}$. **Dividir** padroniza de novo a distância até o limiar em unidades dessa dispersão menor."
+       }
+      },
+      {
+       "on": [
+        "n",
+        "w"
+       ],
+       "tex": "N(·)",
+       "h": {
+        "en": "Back to a probability",
+        "pt": "De volta à probabilidade"
+       },
+       "t": {
+        "en": "The normal cumulative function converts the standardized distance into the share of borrowers below the threshold, which in a large book is the default rate.",
+        "pt": "A função acumulada normal converte a distância padronizada na fração de devedores abaixo do limiar, que em uma carteira grande é a taxa de default."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "PD 1%, correlation 0.10, confidence 99.9%.",
+       "pt": "PD de 1%, correlação de 0,10, confiança de 99,9%."
+      },
+      "expr": "N((Ninv(p)+sqrt(r)*Ninv(a))/sqrt(1-r))",
+      "ans": 0.077497,
+      "num": "WCDR = N( \\frac{ {{u}} + \\sqrt{ {{r}} } × {{v}} }{ \\sqrt{ 1 − {{r}} } } ) = {{out}}",
+      "out": {
+       "name": {
+        "en": "Worst-case default rate",
+        "pt": "Taxa de default no pior caso"
+       },
+       "f": "pct",
+       "d": 2
+      },
+      "aux": [
+       {
+        "id": "u",
+        "expr": "Ninv(p)",
+        "d": 3
+       },
+       {
+        "id": "v",
+        "expr": "Ninv(a)",
+        "d": 3
+       }
+      ],
+      "x": "r",
+      "vars": [
+       {
+        "id": "p",
+        "sym": "PD",
+        "name": {
+         "en": "probability of default",
+         "pt": "probabilidade de default"
+        },
+        "val": 0.01,
+        "min": 0.001,
+        "max": 0.1,
+        "step": 0.001,
+        "f": "pct",
+        "d": 1,
+        "shock": 0.005
+       },
+       {
+        "id": "r",
+        "sym": "ρ",
+        "name": {
+         "en": "correlation",
+         "pt": "correlação"
+        },
+        "val": 0.1,
+        "min": 0,
+        "max": 0.6,
+        "step": 0.01,
+        "d": 2,
+        "shock": 0.05
+       },
+       {
+        "id": "a",
+        "sym": "X",
+        "name": {
+         "en": "confidence level",
+         "pt": "nível de confiança"
+        },
+        "val": 0.999,
+        "min": 0.95,
+        "max": 0.9999,
+        "step": 0.0001,
+        "f": "pct",
+        "d": 2,
+        "shock": 0.0009
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Average default rate (PD)",
+         "pt": "Taxa média de default (PD)"
+        },
+        "expr": "p",
+        "flat": true
+       }
+      ],
+      "read": {
+       "en": "At zero correlation the curve starts on the PD line. It climbs to 7.75% at 0.10 and to 14.55% at 0.20. Doubling ρ nearly doubles the worst case while expected loss does not move, so correlation is the parameter to challenge in a capital estimate.",
+       "pt": "Com correlação zero, a curva parte da linha da PD. Sobe a 7,75% em 0,10 e a 14,55% em 0,20. Dobrar ρ quase dobra o pior caso enquanto a perda esperada não se move, então a correlação é o parâmetro a questionar em uma estimativa de capital."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "Credit capital",
+      "pt": "Capital de crédito"
+     },
+     "tex": "@k{K} = @e{EAD} × @l{LGD} × (@w{WCDR} − @p{PD})",
+     "steps": [
+      {
+       "on": [
+        "e",
+        "l"
+       ],
+       "tex": "EAD × LGD",
+       "h": {
+        "en": "Money at risk per unit of default rate",
+        "pt": "Dinheiro em risco por unidade de taxa de default"
+       },
+       "t": {
+        "en": "If every borrower defaulted, this would be the loss. Each default rate is a fraction of it.",
+        "pt": "Se todos os devedores dessem default, esta seria a perda. Cada taxa de default é uma fração dela."
+       }
+      },
+      {
+       "on": [
+        "w"
+       ],
+       "tex": "WCDR",
+       "h": {
+        "en": "Loss at the quantile",
+        "pt": "Perda no quantil"
+       },
+       "t": {
+        "en": "**Multiplying** that amount by the worst-case default rate gives the loss at confidence level X.",
+        "pt": "**Multiplicar** esse valor pela taxa de default do pior caso dá a perda no nível de confiança X."
+       }
+      },
+      {
+       "on": [
+        "p",
+        "k"
+       ],
+       "tex": "WCDR − PD",
+       "h": {
+        "en": "Remove what pricing already covers",
+        "pt": "Retire o que o preço já cobre"
+       },
+       "t": {
+        "en": "**Subtracting** PD removes expected loss, which margin and provisions absorb. What remains, K, is capital.",
+        "pt": "**Subtrair** a PD retira a perda esperada, absorvida por margem e provisões. O que sobra, K, é capital."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "EAD of USD 100 million, LGD of 50%, WCDR of 7.75% and PD of 1%. Result in USD million.",
+       "pt": "EAD de USD 100 milhões, LGD de 50%, WCDR de 7,75% e PD de 1%. Resultado em USD milhões."
+      },
+      "expr": "e*l*(w-p)",
+      "ans": 3.375,
+      "num": "K = {{e}} × {{l}} × ({{w}} − {{p}}) = {{out}}",
+      "out": {
+       "name": {
+        "en": "Capital (USD million)",
+        "pt": "Capital (USD milhões)"
+       },
+       "d": 3
+      },
+      "x": "w",
+      "vars": [
+       {
+        "id": "e",
+        "sym": "EAD",
+        "name": {
+         "en": "exposure (USD million)",
+         "pt": "exposição (USD milhões)"
+        },
+        "val": 100,
+        "min": 10,
+        "max": 500,
+        "step": 10,
+        "d": 0,
+        "shock": 20
+       },
+       {
+        "id": "l",
+        "sym": "LGD",
+        "name": {
+         "en": "loss given default",
+         "pt": "perda dado o default"
+        },
+        "val": 0.5,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "f": "pct",
+        "d": 0,
+        "shock": 0.1
+       },
+       {
+        "id": "w",
+        "sym": "WCDR",
+        "name": {
+         "en": "worst-case default rate",
+         "pt": "taxa no pior caso"
+        },
+        "val": 0.0775,
+        "min": 0.02,
+        "max": 0.3,
+        "step": 0.0025,
+        "f": "pct",
+        "d": 2,
+        "shock": 0.02
+       },
+       {
+        "id": "p",
+        "sym": "PD",
+        "name": {
+         "en": "probability of default",
+         "pt": "probabilidade de default"
+        },
+        "val": 0.01,
+        "min": 0.001,
+        "max": 0.02,
+        "step": 0.001,
+        "f": "pct",
+        "d": 1,
+        "shock": 0.005
+       }
+      ],
+      "read": {
+       "en": "Capital is a straight line in WCDR and starts at zero when the worst case equals the average. Here WCDR is held as an input to show the structure. In the full model, raising PD raises WCDR by much more than itself, so capital goes up even though PD is subtracted.",
+       "pt": "O capital é uma reta na WCDR e vale zero quando o pior caso iguala a média. Aqui a WCDR é tratada como entrada para mostrar a estrutura. No modelo completo, subir a PD eleva a WCDR bem mais que a própria PD, então o capital aumenta mesmo com a PD sendo subtraída."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "CreditMetrics: capital from rating migration",
+    "pt": "CreditMetrics: capital a partir da migração de ratings"
+   },
+   "los": [
+    8
+   ],
+   "body": {
+    "en": "Vasicek counts only default. A bond or loan also loses value when its borrower is downgraded, because the same cash flows are then discounted at a wider spread. **CreditMetrics**, published by J.P. Morgan in 1997, measures that too.\n\nThe inputs are a rating for each borrower, a one-year **transition matrix**, forward credit curves by rating, recovery rates and correlations. In each scenario every borrower ends the year in some rating. If it has not defaulted, the position is revalued with the curve of its new rating. If it has, it is worth the recovery amount.\n\nDependence comes from a Gaussian copula. Each borrower's normal variable is cut into bands whose probabilities match its row of the matrix: the lowest band is default, the next one the worst surviving grade, and so on. Correlated draws, often inferred from equity returns, then place borrowers into bands together, and repeating them by Monte Carlo gives the distribution of portfolio value.\n\nEconomic capital is read from that distribution: the loss at the chosen quantile, less the expected loss.\n\nTake one position now rated B with four possible values, shown in the table. The expected value is 97.8. The worst 1% falls inside the default state, which has 3% probability, so the 99% value is 40 and the credit VaR measured from the mean is 57.8. At 95% the quantile reaches the C state and the figure is only 5.8.",
+    "pt": "Vasicek conta apenas o default. Um título ou empréstimo também perde valor quando o devedor é rebaixado, porque os mesmos fluxos passam a ser descontados a um spread maior. O **CreditMetrics**, publicado pelo J.P. Morgan em 1997, mede isso também.\n\nOs insumos são um rating para cada devedor, uma **matriz de transição** de um ano, curvas de crédito a termo por rating, taxas de recuperação e correlações. Em cada cenário, todo devedor termina o ano em algum rating. Se não deu default, a posição é reavaliada com a curva da nova nota. Se deu, vale o montante recuperado.\n\nA dependência vem de uma cópula Gaussiana. A variável normal de cada devedor é cortada em faixas cujas probabilidades reproduzem a sua linha da matriz: a faixa mais baixa é o default, a seguinte é a pior nota sobrevivente, e assim por diante. Sorteios correlacionados, muitas vezes inferidos de retornos de ações, colocam então os devedores nas faixas em conjunto. Repetidos por Monte Carlo, eles dão a distribuição do valor da carteira.\n\nO capital econômico é lido nessa distribuição: a perda no quantil escolhido, menos a perda esperada.\n\nTome uma posição hoje em B com quatro valores possíveis, no quadro. O valor esperado é 97,8. O pior 1% cai dentro do estado de default, que tem probabilidade de 3%, então o valor a 99% é 40 e o VaR de crédito medido a partir da média é 57,8. A 95%, o quantil alcança o estado C e o número é só 5,8."
+   },
+   "exam": {
+    "en": "The verbs are *describe* and *explain*. The distinguishing feature is revaluation under **migration**, by simulation. Default-only answers describe Vasicek.",
+    "pt": "Os verbos são *descrever* e *explicar*. O traço distintivo é a reavaliação sob **migração**, por simulação. Respostas só com default descrevem Vasicek."
+   },
+   "figs": [
+    {
+     "type": "table",
+     "title": {
+      "en": "Year-end value of one B position (illustrative)",
+      "pt": "Valor no fim do ano de uma posição B (ilustrativo)"
+     },
+     "head": [
+      {
+       "en": "End rating",
+       "pt": "Rating final"
+      },
+      {
+       "en": "Probability",
+       "pt": "Probabilidade"
+      },
+      {
+       "en": "Value",
+       "pt": "Valor"
+      },
+      {
+       "en": "Change from the mean 97.8",
+       "pt": "Variação contra a média 97,8"
+      }
+     ],
+     "rows": [
+      [
+       "A",
+       {
+        "en": "8%",
+        "pt": "8%"
+       },
+       "102",
+       "+4.2 / +4,2"
+      ],
+      [
+       "B",
+       {
+        "en": "82%",
+        "pt": "82%"
+       },
+       "100",
+       "+2.2 / +2,2"
+      ],
+      [
+       "C",
+       {
+        "en": "7%",
+        "pt": "7%"
+       },
+       "92",
+       "−5.8 / −5,8"
+      ],
+      [
+       "D",
+       {
+        "en": "3%",
+        "pt": "3%"
+       },
+       "40",
+       "−57.8 / −57,8"
+      ]
+     ],
+     "read": {
+      "en": "Upside is small and likely; downside is large and rare. That asymmetry is why a standard deviation describes credit risk poorly and a quantile is used.",
+      "pt": "O ganho é pequeno e provável; a perda é grande e rara. Essa assimetria explica por que o desvio-padrão descreve mal o risco de crédito e se usa um quantil."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Risk contributions and Euler's theorem",
+    "pt": "Contribuições de risco e o teorema de Euler"
+   },
+   "los": [
+    9
+   ],
+   "body": {
+    "en": "The bank has one total risk number and needs to charge it to loans. Stand-alone risks cannot be used, since with diversification they add to more than the total.\n\n**Euler's theorem** applies to any risk measure R that scales with position size: double every position and the risk doubles. For such a function, $R = \\sum x_i × \\frac{∂R}{∂x_i}$. Each term is the size of position i times the change in total risk per unit added to it. That product is its **contribution**, and the contributions add up to the total exactly, with nothing left over.\n\nStandard deviation, VaR and expected shortfall all have this scaling property. For standard deviation the result is clean: the contribution of loan i is its covariance with the portfolio divided by the portfolio standard deviation. A loan weakly related to the rest receives a small charge, and one that moves with the book receives a large one.\n\nIn practice the derivative is estimated by increasing a position by a small fraction, recomputing total risk and dividing the change by the fraction. Note the difference from **incremental** risk, which removes the whole loan and recomputes. Incremental figures answer a different question, what happens if the deal is not done, and do not add up to the total.\n\nContributions are local: after a large change in the portfolio they must be computed again.",
+    "pt": "O banco tem um número de risco total e precisa cobrá-lo dos empréstimos. Riscos isolados não servem, pois com diversificação somam mais que o total.\n\nO **teorema de Euler** vale para qualquer medida de risco R que escala com o tamanho das posições: dobre todas e o risco dobra. Para uma função assim, $R = \\sum x_i × \\frac{∂R}{∂x_i}$. Cada termo é o tamanho da posição i vezes a variação do risco total por unidade acrescentada a ela. Esse produto é a sua **contribuição**, e as contribuições somam exatamente o total, sem sobra.\n\nDesvio-padrão, VaR e expected shortfall têm essa propriedade de escala. No desvio-padrão o resultado é limpo: a contribuição do empréstimo i é a sua covariância com a carteira dividida pelo desvio-padrão da carteira. Um empréstimo pouco ligado ao resto recebe uma cobrança pequena, e um que anda junto com a carteira recebe uma grande.\n\nNa prática, a derivada é estimada aumentando a posição em uma pequena fração, recalculando o risco total e dividindo a variação pela fração. Note a diferença para o risco **incremental**, que retira o empréstimo inteiro e recalcula. Os números incrementais respondem a outra pergunta, o que acontece se o negócio não for feito, e não somam o total.\n\nAs contribuições são locais: depois de uma mudança grande na carteira precisam ser recalculadas."
+   },
+   "exam": {
+    "en": "The verbs are *describe and apply*. Check that the contributions sum to total risk. Options that sum stand-alone or incremental risks to get the total are wrong.",
+    "pt": "Os verbos são *descrever e aplicar*. Confira que as contribuições somam o risco total. Alternativas que somam riscos isolados ou incrementais para chegar ao total estão erradas."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Contribution of loan 1 in a two-loan book",
+      "pt": "Contribuição do empréstimo 1 em uma carteira de dois"
+     },
+     "tex": "@c{C_1} = \\frac{ @a{σ_1^2} + @r{ρ} @b{σ_1 σ_2} }{ @p{σ_P} }",
+     "steps": [
+      {
+       "on": [
+        "a"
+       ],
+       "tex": "σ_1^2",
+       "h": {
+        "en": "The loan's own variance",
+        "pt": "A variância do próprio empréstimo"
+       },
+       "t": {
+        "en": "Here $σ_1$ is the money standard deviation of loan 1. Its covariance with itself is the first part of its covariance with the book.",
+        "pt": "Aqui $σ_1$ é o desvio-padrão em dinheiro do empréstimo 1. A covariância consigo mesmo é a primeira parte da sua covariância com a carteira."
+       }
+      },
+      {
+       "on": [
+        "r",
+        "b"
+       ],
+       "tex": "ρ σ_1 σ_2",
+       "h": {
+        "en": "Its share of the interaction",
+        "pt": "A sua parte da interação"
+       },
+       "t": {
+        "en": "**Adding** the covariance with loan 2 completes $Cov(L_1, L_P)$. The portfolio variance has this term twice: one half goes to each loan.",
+        "pt": "**Somar** a covariância com o empréstimo 2 completa $Cov(L_1, L_P)$. A variância da carteira tem esse termo duas vezes: metade vai para cada empréstimo."
+       }
+      },
+      {
+       "on": [
+        "p",
+        "c"
+       ],
+       "tex": "σ_P = \\sqrt{σ_1^2 + σ_2^2 + 2 ρ σ_1 σ_2}",
+       "h": {
+        "en": "Divide by total risk",
+        "pt": "Divida pelo risco total"
+       },
+       "t": {
+        "en": "**Dividing** by $σ_P$ returns the covariance to money units. Do the same for loan 2 and the two numerators add to $σ_P^2$, so the contributions add to $σ_P$.",
+        "pt": "**Dividir** por $σ_P$ devolve a covariância a unidades de dinheiro. Faça o mesmo para o empréstimo 2 e os numeradores somam $σ_P^2$, então as contribuições somam $σ_P$."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Loss standard deviations of USD 4 million and 3 million, with correlation 0.2 between the losses.",
+       "pt": "Desvios-padrão de perda de USD 4 milhões e 3 milhões, com correlação de 0,2 entre as perdas."
+      },
+      "expr": "(a**2+r*a*b)/sqrt(a**2+b**2+2*r*a*b)",
+      "ans": 3.3706,
+      "num": "C_1 = \\frac{ {{a}}^2 + {{r}} × {{a}} × {{b}} }{ {{q}} } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Contribution of loan 1 (USD million)",
+        "pt": "Contribuição do empréstimo 1 (USD milhões)"
+       },
+       "d": 3
+      },
+      "aux": [
+       {
+        "id": "q",
+        "expr": "sqrt(a**2+b**2+2*r*a*b)",
+        "d": 3
+       }
+      ],
+      "x": "r",
+      "vars": [
+       {
+        "id": "a",
+        "sym": "σ_1",
+        "name": {
+         "en": "standard deviation of loan 1",
+         "pt": "desvio-padrão do empréstimo 1"
+        },
+        "val": 4,
+        "min": 1,
+        "max": 10,
+        "step": 0.5,
+        "d": 1,
+        "shock": 1
+       },
+       {
+        "id": "b",
+        "sym": "σ_2",
+        "name": {
+         "en": "standard deviation of loan 2",
+         "pt": "desvio-padrão do empréstimo 2"
+        },
+        "val": 3,
+        "min": 1,
+        "max": 10,
+        "step": 0.5,
+        "d": 1,
+        "shock": 1
+       },
+       {
+        "id": "r",
+        "sym": "ρ",
+        "name": {
+         "en": "correlation",
+         "pt": "correlação"
+        },
+        "val": 0.2,
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.2
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Stand-alone risk",
+         "pt": "Risco isolado"
+        },
+        "expr": "a",
+        "flat": true
+       },
+       {
+        "name": {
+         "en": "Incremental risk",
+         "pt": "Risco incremental"
+        },
+        "expr": "sqrt(a**2+b**2+2*r*a*b)-b"
+       }
+      ],
+      "read": {
+       "en": "Total risk is 5.459. The contributions are 3.371 and 2.088 and add to it. Stand-alone figures of 4 and 3 add to 7, and incremental ones of 2.459 and 1.459 add to 3.918. As correlation reaches 1 the three measures meet.",
+       "pt": "O risco total é 5,459. As contribuições são 3,371 e 2,088 e somam esse valor. Os riscos isolados, 4 e 3, somam 7, e os incrementais, 2,459 e 1,459, somam 3,918. Quando a correlação chega a 1, as três medidas se encontram."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Derivatives and the limits of measurement",
+    "pt": "Derivativos e os limites da medição"
+   },
+   "los": [
+    10,
+    11
+   ],
+   "body": {
+    "en": "With a term loan the exposure is roughly the principal. With a derivative it is **uncertain**. It is the value of the contract at the time the counterparty fails, and it counts only when that value is positive to the bank: exposure is max(V, 0). If V is negative, the bank still owes the money.\n\nSo the future exposure depends on market variables and must be simulated through the life of the trade. It can be small today and large later. **Netting** agreements make exposure depend on the whole set of trades with a counterparty, so it cannot be computed contract by contract. **Collateral** reduces it, subject to thresholds, delays in margin calls and changes in collateral value. **Wrong-way risk** appears when exposure tends to be high exactly when the counterparty is more likely to default, and it breaks the convenient assumption that the two are independent.\n\nLimits apply to all credit capital estimates. Defaults of good borrowers are rare, so PDs rest on **few observations**. Recovery data are thinner still, and recoveries tend to fall when defaults rise. Correlations cannot be observed directly and capital is very sensitive to them. A 99.9% one-year figure cannot be backtested: we would need centuries of stable data.\n\nParameters shift with the cycle, and point-in-time inputs make capital procyclical. The normal copula understates joint extremes.",
+    "pt": "Em um empréstimo a prazo, a exposição é aproximadamente o principal. Em um derivativo ela é **incerta**. É o valor do contrato no momento em que a contraparte quebra, e só conta quando esse valor é positivo para o banco: a exposição é max(V, 0). Se V é negativo, o banco continua devendo o dinheiro.\n\nA exposição futura depende, portanto, de variáveis de mercado e precisa ser simulada ao longo da vida da operação. Pode ser pequena hoje e grande depois. Acordos de **netting** fazem a exposição depender do conjunto de operações com a contraparte, e ela não pode ser calculada contrato a contrato. O **colateral** a reduz, sujeito a limites de isenção, demora nas chamadas de margem e variação do valor das garantias. O **risco de direção errada** (wrong-way risk) aparece quando a exposição tende a ser alta justamente quando a contraparte tem mais chance de quebrar, e derruba a hipótese cômoda de que as duas são independentes.\n\nHá limites comuns a toda estimativa de capital de crédito. Defaults de bons devedores são raros, então as PDs repousam em **poucas observações**. Dados de recuperação são ainda mais escassos, e as recuperações tendem a cair quando os defaults sobem. Correlações não são observadas diretamente, e o capital é muito sensível a elas. Um número de 99,9% em um ano não passa por backtesting: seriam necessários séculos de dados estáveis.\n\nOs parâmetros mudam com o ciclo, e insumos point-in-time tornam o capital procíclico. A cópula normal subestima extremos conjuntos."
+   },
+   "exam": {
+    "en": "The verbs are *explain* and *describe*. For derivatives the key words are uncertain exposure, netting, collateral and wrong-way risk.",
+    "pt": "Os verbos são *explicar* e *descrever*. Nos derivativos, as palavras-chave são exposição incerta, netting, colateral e wrong-way risk."
+   }
+  }
+ ],
+ "refs": [
+  {
+   "cite": "Vasicek, O. (2002). Loan Portfolio Value. Risk.",
+   "why": {
+    "pt": "O artigo que deriva a distribuição de perdas de uma carteira grande com um único fator, a fórmula da taxa de default no pior caso.",
+    "en": "The article that derives the loss distribution of a large portfolio driven by a single factor, the worst-case default rate formula."
+   }
+  },
+  {
+   "cite": "Gordy, M. B. (2003). A Risk-Factor Model Foundation for Ratings-Based Bank Capital Rules. Journal of Financial Intermediation.",
+   "why": {
+    "en": "Shows when the capital of a loan can be computed without looking at the rest of the portfolio: one factor and very fine granularity.",
+    "pt": "Mostra quando o capital de um empréstimo pode ser calculado sem olhar o resto da carteira: um fator e pulverização muito alta."
+   }
+  },
+  {
+   "cite": "Li, D. X. (2000). On Default Correlation: A Copula Function Approach. Journal of Fixed Income.",
+   "why": {
+    "en": "Introduces the copula treatment of default times that became the market standard for credit derivatives.",
+    "pt": "Introduz o tratamento por cópula dos tempos até o default, que virou padrão de mercado em derivativos de crédito."
+   }
+  },
+  {
+   "cite": "J.P. Morgan (1997). CreditMetrics Technical Document.",
+   "why": {
+    "en": "The full recipe for migration-based revaluation, thresholds and simulation, with worked bond examples.",
+    "pt": "A receita completa de reavaliação por migração, limiares e simulação, com exemplos de títulos resolvidos."
+   }
+  },
+  {
+   "cite": "Litterman, R. (1996). Hot Spots and Hedges. Journal of Portfolio Management.",
+   "why": {
+    "en": "A practitioner's account of decomposing portfolio risk into contributions and finding where it concentrates.",
+    "pt": "Um relato de quem pratica sobre decompor o risco da carteira em contribuições e achar onde ele se concentra."
+   }
+  },
+  {
+   "cite": "Basel Committee on Banking Supervision (2005). An Explanatory Note on the Basel II IRB Risk Weight Functions.",
+   "why": {
+    "en": "Explains how the regulatory formula follows from the one-factor model, and why correlation and maturity are set as they are.",
+    "pt": "Explica como a fórmula regulatória sai do modelo de um fator e por que correlação e maturidade são fixadas daquele modo."
+   }
+  }
+ ]
+}

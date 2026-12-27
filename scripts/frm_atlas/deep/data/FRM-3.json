@@ -1,0 +1,1081 @@
+{
+"code": "FRM-3",
+"intro": {
+"en": "Measuring risk is useless if nobody with authority has to read the number, or if the person who reads it cannot change anything. This reading is about **who decides, who controls and who assures**. It starts with what the 2007-2009 crisis exposed and how rules responded, then describes good practice, the duties of the board, the link between appetite, strategy and pay, the web of functions that handle one risk, and the audit committee.\n\nThere are few formulas. Most questions are about roles, so keep asking the same thing of every actor: what may it decide, what must it receive, and what would destroy its independence if it did it?",
+"pt": "Medir risco não serve de nada se ninguém com autoridade precisar ler o número, ou se quem o lê não puder mudar coisa alguma. Esta leitura trata de **quem decide, quem controla e quem avalia**. Começa pelo que a crise de 2007-2009 expôs e pela resposta das regras, depois descreve a boa prática, os deveres do conselho, a ligação entre apetite, estratégia e remuneração, a rede de funções que cuida de um mesmo risco e o comitê de auditoria.\n\nHá poucas fórmulas. A maior parte das questões é sobre papéis, então faça sempre a mesma pergunta a cada ator: o que ele pode decidir, o que precisa receber e o que destruiria sua independência se ele fizesse?"
+},
+"sections": [
+{
+"h": {
+"en": "What the 2007-2009 crisis changed",
+"pt": "O que a crise de 2007-2009 mudou"
+},
+"los": [
+1
+],
+"body": {
+"en": "Before the crisis many large banks had risk departments, committees and models. The failures were largely in **how information and authority flowed**. Boards approved growth without seeing the concentrations it created. Risk officers could warn but could not stop. Pay rewarded this year's revenue while the losses from the same trades arrived years later. Reviews such as the Senior Supervisors Group reports of 2008 and 2009 and the Walker Review in the United Kingdom (2009) described versions of these weaknesses.\n\nThe response came in layers, and it helps to separate them by legal force. A **law or regulation** binds. A **prudential standard** of the Basel Committee binds only after each country writes it into its own rules. **Guidance and principles** describe what supervisors expect to see.\n\n**Basel III** (first published in 2010) mostly changed the numbers: more and better capital, capital buffers, a leverage ratio that ignores risk weights, and two liquidity ratios, the LCR for a 30-day stress and the NSFR for funding structure over a year. Its governance effect is indirect: a board now has several constraints that bind at once and must plan against all of them.\n\nIn the United States the **Dodd-Frank Act** of 2010 added supervisory and company-run stress tests, the Volcker rule restricting proprietary trading, resolution plans known as **living wills**, and a requirement that certain large bank holding companies keep a board risk committee. In the European Union the supervisory review process (SREP) assesses governance and controls alongside capital and liquidity, and may impose additional requirements.",
+"pt": "Antes da crise, muitos bancos grandes tinham áreas de risco, comitês e modelos. As falhas estavam em boa parte no **caminho da informação e da autoridade**. Conselhos aprovavam crescimento sem enxergar as concentrações que ele criava. Executivos de risco podiam alertar, mas não podiam barrar. A remuneração premiava a receita do ano enquanto as perdas das mesmas operações chegavam anos depois. Revisões como os relatórios do Senior Supervisors Group, de 2008 e 2009, e a Walker Review no Reino Unido (2009) descreveram versões dessas fraquezas.\n\nA resposta veio em camadas, e vale separá-las pela força legal. **Lei ou regulamento** obriga. Um **padrão prudencial** do Comitê de Basileia só obriga depois que cada país o transforma em norma própria. **Orientações e princípios** descrevem o que os supervisores esperam encontrar.\n\n**Basileia III** (publicada pela primeira vez em 2010) mudou sobretudo os números: mais capital e de melhor qualidade, colchões de capital, uma razão de alavancagem que ignora ponderações de risco e dois índices de liquidez, o LCR para um estresse de 30 dias e o NSFR para a estrutura de funding em um ano. O efeito sobre a governança é indireto: o conselho passou a ter várias restrições simultâneas e precisa planejar contra todas.\n\nNos Estados Unidos, a **Lei Dodd-Frank**, de 2010, trouxe testes de estresse supervisórios e das próprias instituições, a regra Volcker, que restringe a negociação por conta própria, planos de resolução conhecidos como **living wills** e a exigência de comitê de risco no conselho para certas holdings bancárias grandes. Na União Europeia, o processo de revisão supervisora (SREP) avalia governança e controles junto com capital e liquidez, e pode impor exigências adicionais."
+},
+"exam": {
+"en": "*Explain* asks for the link between a failure and its remedy. The usual slip is assigning a measure to the wrong source, for instance the Volcker rule to Basel III or the leverage ratio to Dodd-Frank alone.",
+"pt": "*Explicar* pede a ligação entre a falha e o remédio. O deslize comum é atribuir a medida à fonte errada, por exemplo a regra Volcker a Basileia III ou a razão de alavancagem só à Dodd-Frank."
+},
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "From weakness to response",
+"pt": "Da fraqueza à resposta"
+},
+"head": [
+{
+"en": "Weakness",
+"pt": "Fraqueza"
+},
+{
+"en": "Response",
+"pt": "Resposta"
+},
+{
+"en": "Nature",
+"pt": "Natureza"
+},
+{
+"en": "What changes in governance",
+"pt": "O que muda na governança"
+}
+],
+"rows": [
+[
+{
+"en": "Thin, low-quality capital and high leverage",
+"pt": "Capital pouco e fraco, alavancagem alta"
+},
+{
+"en": "Basel III capital and leverage standards",
+"pt": "Padrões de capital e alavancagem de Basileia III"
+},
+{
+"en": "Standard, binding once adopted nationally",
+"pt": "Padrão, obriga quando adotado no país"
+},
+{
+"en": "The board plans growth against several capital limits at once.",
+"pt": "O conselho planeja o crescimento contra vários limites de capital ao mesmo tempo."
+}
+],
+[
+{
+"en": "Funding that vanished",
+"pt": "Funding que sumiu"
+},
+{
+"en": "LCR and NSFR",
+"pt": "LCR e NSFR"
+},
+{
+"en": "Standard, binding once adopted nationally",
+"pt": "Padrão, obriga quando adotado no país"
+},
+{
+"en": "Liquidity becomes a board-level appetite item.",
+"pt": "Liquidez passa a ser item de apetite discutido no conselho."
+}
+],
+[
+{
+"en": "Tail scenarios not faced",
+"pt": "Cenários de cauda ignorados"
+},
+{
+"en": "Stress testing under Dodd-Frank; Basel stress testing principles (2009)",
+"pt": "Testes de estresse da Dodd-Frank; princípios de estresse de Basileia (2009)"
+},
+{
+"en": "Law in the United States; principles",
+"pt": "Lei nos Estados Unidos; princípios"
+},
+{
+"en": "Directors must discuss results and act on the capital plan.",
+"pt": "Conselheiros precisam discutir os resultados e agir sobre o plano de capital."
+}
+],
+[
+{
+"en": "Disorderly failure of large firms",
+"pt": "Quebra desordenada de grandes firmas"
+},
+{
+"en": "Recovery and resolution plans (living wills)",
+"pt": "Planos de recuperação e resolução (living wills)"
+},
+{
+"en": "Law and regulation",
+"pt": "Lei e regulamento"
+},
+{
+"en": "Management must show how the firm could be wound down.",
+"pt": "A administração precisa mostrar como a firma poderia ser liquidada."
+}
+],
+[
+{
+"en": "Fragmented, slow risk data",
+"pt": "Dados de risco fragmentados e lentos"
+},
+{
+"en": "BCBS 239 (2013)",
+"pt": "BCBS 239 (2013)"
+},
+{
+"en": "Principles, aimed first at global systemic banks",
+"pt": "Princípios, voltados primeiro a bancos sistêmicos globais"
+},
+{
+"en": "Board and management own the quality of aggregation and reporting.",
+"pt": "Conselho e administração respondem pela qualidade da agregação e do reporte."
+}
+],
+[
+{
+"en": "Weak boards, CROs without standing",
+"pt": "Conselhos fracos, CROs sem peso"
+},
+{
+"en": "Basel corporate governance principles for banks (2015)",
+"pt": "Princípios de governança para bancos de Basileia (2015)"
+},
+{
+"en": "Guidance used by supervisors",
+"pt": "Orientação usada por supervisores"
+},
+{
+"en": "Clear duties for board, committees, CRO and control functions.",
+"pt": "Deveres claros para conselho, comitês, CRO e funções de controle."
+}
+]
+],
+"read": {
+"en": "Read across each row. The third column tells you how strong the obligation is; the fourth is what an exam answer about governance should mention.",
+"pt": "Leia cada linha na horizontal. A terceira coluna diz quão forte é a obrigação; a quarta é o que uma resposta sobre governança deve citar."
+}
+}
+]
+},
+{
+"h": {
+"en": "Good practice in governing risk",
+"pt": "Boas práticas de governança de risco"
+},
+"los": [
+2
+],
+"body": {
+"en": "Governance is the set of rules that says **who decides, who checks and who is told**. Good practice follows from one problem: the people who take risk benefit early and visibly, and the cost appears later and may fall on others. Each practice below closes a way of exploiting that gap.\n\nThe first is **ownership at the top**. The board sets the tone, but tone is judged by conduct: what happens to a profitable trader who ignores a limit says more than any code of ethics.\n\nThe second is an **independent risk function** led by a Chief Risk Officer with enough seniority, budget and data, direct access to the board and its risk committee, and no revenue target. The Basel principles also expect that removing a CRO be approved by the board or its risk committee, so that an inconvenient warning does not cost the job.\n\nThe third is a **written risk appetite** translated into policies and limits, with named owners and a defined path for breaches. The fourth is **information that arrives in time**: exposures that can be added up across the firm, concentrations, stress results and limit usage, in a form directors can question. The fifth is **independent assurance**: internal audit tests whether the whole arrangement works as described.\n\nProportion matters. A small cooperative lender does not need the committee structure of a global bank. It still needs someone who can say no and a record of who said yes. And no structure guarantees good outcomes: a firm can tick every box and still take a bad risk knowingly. Governance aims to make that choice **visible and deliberate**.",
+"pt": "Governança é o conjunto de regras que diz **quem decide, quem confere e quem é informado**. A boa prática nasce de um problema: quem toma risco se beneficia cedo e à vista de todos, e o custo aparece depois e pode recair sobre outros. Cada prática a seguir fecha um jeito de explorar essa diferença.\n\nA primeira é o **compromisso no topo**. O conselho dá o tom, mas o tom se mede pela conduta: o que acontece com um operador lucrativo que ignora um limite diz mais que qualquer código de ética.\n\nA segunda é uma **área de risco independente**, chefiada por um Chief Risk Officer com senioridade, orçamento e dados suficientes, acesso direto ao conselho e ao comitê de risco e nenhuma meta de receita. Os princípios de Basileia também esperam que a destituição do CRO seja aprovada pelo conselho ou pelo comitê de risco, para que um alerta incômodo não custe o cargo.\n\nA terceira é um **apetite ao risco escrito**, traduzido em políticas e limites, com donos nomeados e um caminho definido para os estouros. A quarta é **informação que chega a tempo**: exposições que podem ser somadas na firma inteira, concentrações, resultados de estresse e uso de limites, em um formato que o conselheiro consiga questionar. A quinta é a **avaliação independente**: a auditoria interna testa se o arranjo funciona como está descrito.\n\nA proporção importa. Uma cooperativa de crédito pequena não precisa da estrutura de comitês de um banco global. Ainda precisa de alguém que possa dizer não e de um registro de quem disse sim. E nenhuma estrutura garante bons resultados: uma firma pode cumprir todos os itens e assumir um risco ruim sabendo o que faz. A governança busca tornar essa escolha **visível e deliberada**."
+},
+"exam": {
+"en": "*Describe* is usually tested with a short case in which you pick the weakness. Watch for a CRO who reports only to the head of a business line, or a risk function paid on that line's revenue.",
+"pt": "*Descrever* costuma ser cobrado com um caso curto em que se aponta a fraqueza. Atenção ao CRO que responde só ao chefe de uma área de negócio, ou à área de risco paga pela receita dessa área."
+},
+"figs": [
+{
+"type": "flow",
+"title": {
+"en": "The governance loop",
+"pt": "O ciclo de governança"
+},
+"nodes": [
+{
+"h": {
+"en": "Set",
+"pt": "Definir"
+},
+"t": {
+"en": "The board approves strategy and risk appetite.",
+"pt": "O conselho aprova a estratégia e o apetite ao risco."
+}
+},
+{
+"h": {
+"en": "Translate",
+"pt": "Traduzir"
+},
+"t": {
+"en": "Management turns appetite into policies, limits and owners.",
+"pt": "A administração converte o apetite em políticas, limites e donos."
+}
+},
+{
+"h": {
+"en": "Take",
+"pt": "Assumir"
+},
+"t": {
+"en": "Business units accept exposures inside their limits.",
+"pt": "As áreas de negócio assumem exposições dentro dos limites."
+}
+},
+{
+"h": {
+"en": "Monitor",
+"pt": "Monitorar"
+},
+"t": {
+"en": "The risk function measures, challenges and escalates.",
+"pt": "A área de risco mede, contesta e escala."
+}
+},
+{
+"h": {
+"en": "Assure",
+"pt": "Avaliar"
+},
+"t": {
+"en": "Internal audit tests the design and operation of the steps above.",
+"pt": "A auditoria interna testa o desenho e a operação das etapas anteriores."
+}
+},
+{
+"h": {
+"en": "Revise",
+"pt": "Revisar"
+},
+"t": {
+"en": "The board learns from breaches and findings and resets the first box.",
+"pt": "O conselho aprende com estouros e achados e refaz a primeira etapa."
+}
+}
+],
+"read": {
+"en": "The loop closes. A firm that produces reports but never changes a limit or a plan has skipped the last box.",
+"pt": "O ciclo se fecha. Uma firma que produz relatórios e nunca muda um limite ou um plano pulou a última etapa."
+}
+}
+]
+},
+{
+"h": {
+"en": "The board of directors: oversight, not management",
+"pt": "O conselho de administração: supervisionar, não gerir"
+},
+"los": [
+3
+],
+"body": {
+"en": "Shareholders cannot watch managers daily, so they elect a board to do it. That origin explains the board's role in risk: it holds **ultimate responsibility for oversight**, and it does not run positions.\n\nIn practice the board approves the business strategy and the risk appetite together and checks that each is consistent with the other. It makes sure that management has the people, systems and capital to control the risks the strategy creates. It approves the main risk policies, appoints and evaluates the chief executive, oversees the appointment and standing of the CRO, shapes pay, and receives reports that let it see concentrations, limit breaches and stress results. It also answers for **risk culture** and for disclosure to outsiders. In a failing situation the duty extends to recovery planning.\n\nDoing this needs directors who are **independent** enough to disagree and **competent** enough to know what to ask. Independence without knowledge produces polite meetings. Useful questions are simple: what would have to happen for us to lose a year of earnings? Which assumption is that number most sensitive to? Who disagreed?\n\nBoards delegate detail to committees. The **risk committee** works on appetite, exposures and the risk function. The **audit committee** works on financial reporting, controls and auditors. Compensation and nomination committees handle pay and board composition. Delegating a task does not transfer the accountability: the full board still owns the result.\n\nThe line between oversight and management is the usual difficulty. A director who negotiates an individual loan has stopped supervising the process and can no longer judge it from outside. A director who accepts every dashboard without challenge is not supervising either.",
+"pt": "Os acionistas não conseguem vigiar os gestores no dia a dia e por isso elegem um conselho. Essa origem explica o papel do conselho no risco: ele detém a **responsabilidade final pela supervisão** e não administra posições.\n\nNa prática, o conselho aprova juntos a estratégia de negócio e o apetite ao risco e confere se um é coerente com o outro. Verifica se a administração tem pessoas, sistemas e capital para controlar os riscos que a estratégia cria. Aprova as principais políticas de risco, nomeia e avalia o presidente executivo, supervisiona a nomeação e a posição do CRO, orienta a remuneração e recebe relatórios que mostrem concentrações, estouros de limite e resultados de estresse. Responde também pela **cultura de risco** e pela divulgação ao público. Em situação de crise, o dever alcança o plano de recuperação.\n\nPara isso são precisos conselheiros **independentes** o bastante para discordar e **competentes** o bastante para saber o que perguntar. Independência sem conhecimento produz reuniões cordiais. Perguntas úteis são simples: o que precisaria acontecer para perdermos um ano de lucro? A que premissa esse número é mais sensível? Quem discordou?\n\nO conselho delega o detalhe a comitês. O **comitê de risco** trabalha com apetite, exposições e a área de risco. O **comitê de auditoria** cuida do reporte financeiro, dos controles e dos auditores. Comitês de remuneração e de nomeação tratam de pagamento e composição do conselho. Delegar uma tarefa não transfere a responsabilidade: o conselho inteiro continua dono do resultado.\n\nA fronteira entre supervisionar e gerir é a dificuldade habitual. O conselheiro que negocia um empréstimo específico deixou de supervisionar o processo e já não pode julgá-lo de fora. O que aceita todo painel sem contestar também não supervisiona."
+},
+"exam": {
+"en": "Options often give the board an executive task, such as setting individual trading limits or hedging a position. The board approves the framework and challenges results; management executes.",
+"pt": "As alternativas costumam dar ao conselho uma tarefa executiva, como fixar limites individuais de negociação ou fazer hedge de uma posição. O conselho aprova o arcabouço e contesta resultados; a administração executa."
+},
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "Who decides, who receives, who must not do what",
+"pt": "Quem decide, quem recebe, quem não deve fazer o quê"
+},
+"head": [
+{
+"en": "Body",
+"pt": "Instância"
+},
+{
+"en": "Decides or approves",
+"pt": "Decide ou aprova"
+},
+{
+"en": "Receives",
+"pt": "Recebe"
+},
+{
+"en": "Should not",
+"pt": "Não deve"
+}
+],
+"rows": [
+[
+{
+"en": "Board",
+"pt": "Conselho"
+},
+{
+"en": "Strategy, risk appetite, key policies, chief executive",
+"pt": "Estratégia, apetite ao risco, políticas principais, presidente executivo"
+},
+{
+"en": "Summary risk profile, stress results, committee reports",
+"pt": "Perfil de risco resumido, estresse, relatórios dos comitês"
+},
+{
+"en": "Run positions or approve routine deals",
+"pt": "Operar posições ou aprovar negócios rotineiros"
+}
+],
+[
+{
+"en": "Risk committee",
+"pt": "Comitê de risco"
+},
+{
+"en": "Recommends appetite; reviews limits, models and the risk function",
+"pt": "Recomenda o apetite; revisa limites, modelos e a área de risco"
+},
+{
+"en": "Detailed exposures, breaches, emerging risks",
+"pt": "Exposições detalhadas, estouros, riscos emergentes"
+},
+{
+"en": "Replace management decisions or the CRO's daily work",
+"pt": "Substituir a administração ou o trabalho diário do CRO"
+}
+],
+[
+{
+"en": "Senior management and CRO",
+"pt": "Alta administração e CRO"
+},
+{
+"en": "Limits by unit, methods, escalation, mitigation",
+"pt": "Limites por área, métodos, escalonamento, mitigação"
+},
+{
+"en": "Daily measures and business plans",
+"pt": "Medidas diárias e planos de negócio"
+},
+{
+"en": "For the CRO: own a revenue target",
+"pt": "Para o CRO: ter meta de receita"
+}
+],
+[
+{
+"en": "Audit committee",
+"pt": "Comitê de auditoria"
+},
+{
+"en": "Recommends or appoints the external auditor; approves the internal audit plan",
+"pt": "Recomenda ou nomeia o auditor externo; aprova o plano da auditoria interna"
+},
+{
+"en": "Financial statements, audit findings, complaints",
+"pt": "Demonstrações financeiras, achados de auditoria, denúncias"
+},
+{
+"en": "Prepare the accounts or manage risk",
+"pt": "Elaborar as contas ou gerir risco"
+}
+]
+],
+"read": {
+"en": "The last column is the quickest test. Each body loses its value when it starts doing the work it is meant to judge.",
+"pt": "A última coluna é o teste mais rápido. Cada instância perde o valor quando passa a fazer o trabalho que deveria julgar."
+}
+}
+]
+},
+{
+"h": {
+"en": "Risk appetite and business strategy",
+"pt": "Apetite ao risco e estratégia de negócio"
+},
+"los": [
+4
+],
+"body": {
+"en": "A strategy states what the firm wants to earn and from which activities. The **risk appetite** states how much and which kinds of risk it is willing to bear to get there. They are two descriptions of one plan, because no return target is free of risk.\n\nThree quantities must be kept apart. **Risk capacity** is the most the firm could bear before breaching capital, liquidity or legal constraints. **Appetite** is what it chooses to bear, below capacity, leaving a margin for error. The **risk profile** is what it is actually bearing today. A healthy firm has profile within appetite and appetite within capacity.\n\nTake an illustrative lender whose appetite is USD 700 million of economic capital. It now uses USD 620 million. The plan adds USD 2,000 million of loans that each need capital of 10% of their amount, or USD 200 million, ignoring diversification. The total of 820 exceeds appetite by 120. The board has honest options: slow growth, change the loan mix, raise capital, hedge or sell exposure, or raise appetite openly after checking capacity. Approving the plan and leaving the appetite statement untouched means one of the two documents is fiction.\n\nAppetite becomes operational by **descending**: statements become limits by business, then by desk, sector or counterparty. Some items are qualitative or zero tolerance, such as knowingly breaking the law. When a limit is breached, the response is defined in advance: report, decide whether to reduce or to approve a temporary exception, and record who decided. An exception granted by someone with authority is part of the process. A limit silently raised after the fact is a control failure.",
+"pt": "A estratégia diz o que a firma quer ganhar e com quais atividades. O **apetite ao risco** diz quanto risco, e de que tipos, ela aceita carregar para chegar lá. São duas descrições do mesmo plano, porque nenhuma meta de retorno vem sem risco.\n\nTrês quantidades precisam ser separadas. A **capacidade de risco** é o máximo que a firma suportaria antes de violar restrições de capital, liquidez ou legais. O **apetite** é o que ela escolhe carregar, abaixo da capacidade, com margem para erro. O **perfil de risco** é o que ela carrega de fato hoje. Uma firma saudável tem perfil dentro do apetite e apetite dentro da capacidade.\n\nTome um banco ilustrativo com apetite de USD 700 million de capital econômico. Hoje ele usa USD 620 million. O plano acrescenta USD 2.000 million em empréstimos que pedem capital de 10% do valor, ou USD 200 million, sem considerar diversificação. O total de 820 supera o apetite em 120. O conselho tem saídas honestas: crescer mais devagar, mudar a composição da carteira, captar capital, fazer hedge ou vender exposição, ou elevar o apetite às claras depois de conferir a capacidade. Aprovar o plano e deixar a declaração de apetite intacta significa que um dos dois documentos é ficção.\n\nO apetite se torna operacional **descendo**: declarações viram limites por negócio e depois por mesa, setor ou contraparte. Alguns itens são qualitativos ou de tolerância zero, como descumprir a lei de propósito. Quando um limite estoura, a resposta já está definida: reportar, decidir entre reduzir ou aprovar uma exceção temporária e registrar quem decidiu. Uma exceção concedida por quem tem alçada faz parte do processo. Um limite elevado em silêncio depois do fato é falha de controle."
+},
+"exam": {
+"en": "*Evaluate* asks for a judgement: is the plan consistent with appetite and capacity, and do incentives push the same way? Do not treat appetite and capacity as synonyms.",
+"pt": "*Avaliar* pede julgamento: o plano é coerente com o apetite e a capacidade, e os incentivos empurram na mesma direção? Não trate apetite e capacidade como sinônimos."
+},
+"figs": [
+{
+"type": "flow",
+"title": {
+"en": "How appetite reaches the desk",
+"pt": "Como o apetite chega à mesa"
+},
+"nodes": [
+{
+"h": {
+"en": "Capacity",
+"pt": "Capacidade"
+},
+"t": {
+"en": "What capital, liquidity and law would allow: say USD 900 million.",
+"pt": "O que capital, liquidez e lei permitiriam: digamos USD 900 million."
+}
+},
+{
+"h": {
+"en": "Appetite",
+"pt": "Apetite"
+},
+"t": {
+"en": "The board chooses USD 700 million and lists what it will not do.",
+"pt": "O conselho escolhe USD 700 million e lista o que não fará."
+}
+},
+{
+"h": {
+"en": "Business limits",
+"pt": "Limites por negócio"
+},
+"t": {
+"en": "Management allocates, for example, 400 to lending, 200 to markets, 100 to other risks.",
+"pt": "A administração aloca, por exemplo, 400 a crédito, 200 a mercado e 100 aos demais riscos."
+}
+},
+{
+"h": {
+"en": "Desk and name limits",
+"pt": "Limites por mesa e nome"
+},
+"t": {
+"en": "Each allocation becomes limits a person can check every day.",
+"pt": "Cada parcela vira limites que alguém consegue conferir todo dia."
+}
+},
+{
+"h": {
+"en": "Profile",
+"pt": "Perfil"
+},
+"t": {
+"en": "Actual usage is measured and reported back up.",
+"pt": "O uso efetivo é medido e reportado de volta para cima."
+}
+}
+],
+"read": {
+"en": "Illustrative amounts. The allocations add to the appetite because diversification is ignored here; a model that credits it must say how.",
+"pt": "Valores ilustrativos. As parcelas somam o apetite porque a diversificação foi ignorada; um modelo que a reconhece precisa dizer como."
+}
+},
+{
+"type": "flow",
+"title": {
+"en": "Path of a limit breach",
+"pt": "Caminho de um estouro de limite"
+},
+"nodes": [
+{
+"h": {
+"en": "Detect",
+"pt": "Detectar"
+},
+"t": {
+"en": "Independent monitoring finds usage above the limit.",
+"pt": "O monitoramento independente vê uso acima do limite."
+}
+},
+{
+"h": {
+"en": "Notify",
+"pt": "Avisar"
+},
+"t": {
+"en": "Business head and risk function are informed within a set deadline.",
+"pt": "Chefe do negócio e área de risco são avisados em prazo definido."
+}
+},
+{
+"h": {
+"en": "Decide",
+"pt": "Decidir"
+},
+"t": {
+"en": "Whoever holds authority orders a reduction or grants a dated exception.",
+"pt": "Quem tem alçada manda reduzir ou concede exceção com prazo."
+}
+},
+{
+"h": {
+"en": "Escalate",
+"pt": "Escalar"
+},
+"t": {
+"en": "Large or repeated breaches go to the risk committee.",
+"pt": "Estouros grandes ou repetidos vão ao comitê de risco."
+}
+},
+{
+"h": {
+"en": "Follow up",
+"pt": "Acompanhar"
+},
+"t": {
+"en": "Closure is verified; cause and pay consequences are recorded.",
+"pt": "A regularização é verificada; causa e efeito na remuneração ficam registrados."
+}
+}
+],
+"read": {
+"en": "The business that caused the breach does not decide alone whether it matters. Each step leaves a record that internal audit can later test.",
+"pt": "A área que causou o estouro não decide sozinha se ele importa. Cada etapa deixa um registro que a auditoria interna pode testar depois."
+}
+}
+]
+},
+{
+"h": {
+"en": "Incentives: what pay actually rewards",
+"pt": "Incentivos: o que a remuneração de fato premia"
+},
+"los": [
+4
+],
+"body": {
+"en": "An appetite statement competes with the bonus formula, and people follow the one that pays them. If a desk receives a share of this year's **accounting profit** and pays nothing back later, it gains by choosing trades that earn a steady premium and lose heavily on rare occasions. The employee shares the upside; shareholders, creditors and sometimes taxpayers carry the tail. This is an asymmetric, option-like payoff, and its value rises with risk.\n\nThe first correction is to **charge for capital**. Profit is reduced by the return that shareholders require on the capital the activity ties up. What remains is economic profit. Measures such as RAROC express the same idea as a ratio. In the example below, a desk that looks better on accounting profit looks worse once its capital is charged.\n\nThe second correction is **time**. Part of the bonus is deferred and can be cancelled if losses or misconduct appear before it is paid: that cancellation is **malus**. **Clawback** goes further and recovers money already paid, which is legally harder. Paying partly in shares or instruments that lose value with the firm lengthens the horizon too.\n\nThe third is to look beyond results: breaches, conduct and risk management quality enter the assessment, and control staff are paid independently of the businesses they check. The Financial Stability Forum's compensation principles of 2009 set out this direction.\n\nThese tools have limits. Capital is itself estimated, so a desk may prefer the risks the model underprices. A tail event can arrive after the deferral ends. Banks whose chief executives held large stakes did not fare better in the crisis, and those executives lost heavily themselves, so **alignment with shareholders is not the same as prudence**.",
+"pt": "Uma declaração de apetite concorre com a fórmula do bônus, e as pessoas seguem a que paga. Se uma mesa recebe uma fatia do **lucro contábil** do ano e não devolve nada depois, ela ganha ao escolher operações que rendem um prêmio estável e perdem muito em ocasiões raras. O empregado participa do ganho; acionistas, credores e às vezes contribuintes carregam a cauda. É um ganho assimétrico, parecido com uma opção, cujo valor sobe com o risco.\n\nA primeira correção é **cobrar pelo capital**. Do lucro se desconta o retorno que os acionistas exigem sobre o capital que a atividade imobiliza. O que sobra é o lucro econômico. Medidas como o RAROC expressam a mesma ideia em forma de razão. No exemplo abaixo, a mesa que parece melhor pelo lucro contábil parece pior quando o capital é cobrado.\n\nA segunda correção é o **tempo**. Parte do bônus é diferida e pode ser cancelada se perdas ou má conduta aparecerem antes do pagamento: esse cancelamento é o **malus**. O **clawback** vai além e recupera dinheiro já pago, o que é juridicamente mais difícil. Pagar parte em ações ou instrumentos que perdem valor junto com a firma também alonga o horizonte.\n\nA terceira é olhar além do resultado: estouros, conduta e qualidade da gestão de risco entram na avaliação, e o pessoal de controle é pago de forma independente dos negócios que fiscaliza. Os princípios de remuneração do Financial Stability Forum, de 2009, apontaram essa direção.\n\nEssas ferramentas têm limites. O capital é ele mesmo uma estimativa, e a mesa pode preferir os riscos que o modelo subprecifica. Um evento de cauda pode chegar depois do fim do diferimento. Bancos cujos presidentes tinham grandes participações não se saíram melhor na crise, e esses presidentes perderam muito dinheiro próprio, portanto **alinhamento com o acionista não é o mesmo que prudência**."
+},
+"exam": {
+"en": "Expect to choose the pay design that discourages tail risk. More stock or a bigger bonus pool is not enough by itself; look for risk adjustment, deferral and the power to cancel.",
+"pt": "Espere escolher o desenho de remuneração que desestimula o risco de cauda. Mais ações ou um bolo de bônus maior não bastam; procure ajuste ao risco, diferimento e poder de cancelar."
+},
+"formulas": [
+{
+"name": {
+"en": "Bonus on economic profit",
+"pt": "Bônus sobre o lucro econômico"
+},
+"tex": "@r{B} = @c{b} max(0, @p{P} − @h{h} @k{K})",
+"steps": [
+{
+"on": [
+"p"
+],
+"tex": "P",
+"h": {
+"en": "Start with what the desk reports",
+"pt": "Comece pelo que a mesa reporta"
+},
+"t": {
+"en": "$P$ is the accounting profit of the year. Paying a share of this number alone ignores how much risk was needed to earn it.",
+"pt": "$P$ é o lucro contábil do ano. Pagar uma fatia só deste número ignora quanto risco foi preciso para ganhá-lo."
+}
+},
+{
+"on": [
+"h",
+"k"
+],
+"tex": "h K",
+"h": {
+"en": "Price the capital used",
+"pt": "Precifique o capital usado"
+},
+"t": {
+"en": "$K$ is the capital set aside for the desk's unexpected losses and $h$ is the return required on it. **Multiplying** them gives the yearly cost of the risk in money, comparable with profit.",
+"pt": "$K$ é o capital reservado para as perdas inesperadas da mesa, e $h$ é o retorno exigido sobre ele. **Multiplicar** os dois dá o custo anual do risco em dinheiro, comparável ao lucro."
+}
+},
+{
+"on": [
+"p",
+"h",
+"k"
+],
+"tex": "P − h K",
+"h": {
+"en": "Subtract the charge",
+"pt": "Subtraia a cobrança"
+},
+"t": {
+"en": "The difference is **economic profit**. We subtract because the required return is a hurdle: earning less than it destroys value even when accounting profit is positive.",
+"pt": "A diferença é o **lucro econômico**. Subtraímos porque o retorno exigido é uma barreira: ganhar menos que ela destrói valor mesmo com lucro contábil positivo."
+}
+},
+{
+"on": [
+"c",
+"r"
+],
+"tex": "b max(0, ·)",
+"h": {
+"en": "Share only what is above zero",
+"pt": "Divida só o que passa de zero"
+},
+"t": {
+"en": "$b$ is the fraction paid as bonus. The maximum stops a negative bonus, since a paid salary is not returned. That floor is exactly the asymmetry that deferral and malus try to soften.",
+"pt": "$b$ é a fração paga como bônus. O máximo impede bônus negativo, pois o salário pago não volta. Esse piso é justamente a assimetria que o diferimento e o malus tentam suavizar."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Fictional firm, USD million. Desk A earns 15 using capital of 100; desk B earns 10 using 40. The hurdle is 12% and the bonus share 10%. The inputs start at desk A.",
+"pt": "Firma fictícia, em USD million. A mesa A lucra 15 usando capital de 100; a mesa B lucra 10 usando 40. O retorno exigido é 12% e a fatia de bônus é 10%. Os valores começam na mesa A."
+},
+"expr": "b*max(0,P-h*K)",
+"ans": 0.3,
+"num": "B = {{b}} × max(0, {{P}} − {{h}} × {{K}}) = {{out}}",
+"out": {
+"name": {
+"en": "Bonus (USD million)",
+"pt": "Bônus (USD million)"
+},
+"d": 3
+},
+"x": "K",
+"vars": [
+{
+"id": "K",
+"sym": "K",
+"name": {
+"en": "capital used",
+"pt": "capital usado"
+},
+"val": 100,
+"min": 0,
+"max": 200,
+"step": 5,
+"d": 0,
+"shock": 20
+},
+{
+"id": "P",
+"sym": "P",
+"name": {
+"en": "accounting profit",
+"pt": "lucro contábil"
+},
+"val": 15,
+"min": 0,
+"max": 30,
+"step": 0.5,
+"d": 1,
+"shock": 2
+},
+{
+"id": "h",
+"sym": "h",
+"name": {
+"en": "required return on capital",
+"pt": "retorno exigido sobre o capital"
+},
+"val": 0.12,
+"min": 0.05,
+"max": 0.25,
+"step": 0.005,
+"f": "pct",
+"d": 1,
+"shock": 0.02
+},
+{
+"id": "b",
+"sym": "b",
+"name": {
+"en": "bonus share",
+"pt": "fatia de bônus"
+},
+"val": 0.1,
+"min": 0.02,
+"max": 0.25,
+"step": 0.01,
+"f": "pct",
+"d": 0,
+"shock": 0.02
+}
+],
+"compare": [
+{
+"name": {
+"en": "Bonus on accounting profit",
+"pt": "Bônus sobre o lucro contábil"
+},
+"expr": "b*max(0,P)"
+}
+],
+"read": {
+"en": "On accounting profit desk A receives 1.5 and desk B 1.0. After the charge, A has economic profit of 3 and a bonus of 0.3, while B has 5.2 and 0.52: the ranking flips. The flat dashed line shows that the simple formula is blind to capital. The solid line reaches zero at capital of 125. The two desks tie when the hurdle is 8.33%; above that, B leads.",
+"pt": "Sobre o lucro contábil, a mesa A recebe 1,5 e a mesa B, 1,0. Depois da cobrança, A tem lucro econômico de 3 e bônus de 0,3, e B tem 5,2 e 0,52: a ordem se inverte. A linha tracejada, plana, mostra que a fórmula simples não enxerga o capital. A linha cheia chega a zero com capital de 125. As mesas empatam quando o retorno exigido é 8,33%; acima disso, B passa à frente."
+}
+}
+},
+{
+"name": {
+"en": "Deferred bonus with malus",
+"pt": "Bônus diferido com malus"
+},
+"tex": "@v{V} = @u{B (1 − d)} + @w{B d} @m{(1 − m)}",
+"steps": [
+{
+"on": [
+"u"
+],
+"tex": "B (1 − d)",
+"h": {
+"en": "Pay the immediate part",
+"pt": "Pague a parte imediata"
+},
+"t": {
+"en": "$B$ is the awarded bonus and $d$ the deferred fraction, so $1 − d$ is paid now. This part is out of reach of malus.",
+"pt": "$B$ é o bônus concedido e $d$ a fração diferida, então $1 − d$ é pago agora. Essa parte está fora do alcance do malus."
+}
+},
+{
+"on": [
+"w"
+],
+"tex": "B d",
+"h": {
+"en": "Hold back the rest",
+"pt": "Retenha o restante"
+},
+"t": {
+"en": "$B d$ is the amount kept until later. It is the only money that can still react to what the old positions reveal.",
+"pt": "$B d$ é o valor guardado para depois. É o único dinheiro que ainda pode reagir ao que as posições antigas revelarem."
+}
+},
+{
+"on": [
+"m",
+"v"
+],
+"tex": "(1 − m)",
+"h": {
+"en": "Cancel a share and add",
+"pt": "Cancele uma fração e some"
+},
+"t": {
+"en": "$m$ is the fraction cancelled by malus. **Multiplying** by $1 − m$ keeps what survives, and adding the immediate part gives the total $V$ received.",
+"pt": "$m$ é a fração cancelada pelo malus. **Multiplicar** por $1 − m$ mantém o que sobrevive, e somar a parte imediata dá o total $V$ recebido."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Desk B's bonus of USD 0.52 million, half deferred; later losses cancel 60% of the deferred part.",
+"pt": "O bônus de USD 0,52 million da mesa B, metade diferida; perdas posteriores cancelam 60% da parte diferida."
+},
+"expr": "B*(1-d)+B*d*(1-m)",
+"ans": 0.364,
+"num": "V = {{B}} × (1 − {{d}}) + {{B}} × {{d}} × (1 − {{m}}) = {{out}}",
+"out": {
+"name": {
+"en": "Amount received (USD million)",
+"pt": "Valor recebido (USD million)"
+},
+"d": 3
+},
+"x": "m",
+"vars": [
+{
+"id": "m",
+"sym": "m",
+"name": {
+"en": "fraction cancelled",
+"pt": "fração cancelada"
+},
+"val": 0.6,
+"min": 0,
+"max": 1,
+"step": 0.05,
+"f": "pct",
+"d": 0,
+"shock": 0.2
+},
+{
+"id": "d",
+"sym": "d",
+"name": {
+"en": "deferred fraction",
+"pt": "fração diferida"
+},
+"val": 0.5,
+"min": 0,
+"max": 0.8,
+"step": 0.05,
+"f": "pct",
+"d": 0,
+"shock": 0.1
+},
+{
+"id": "B",
+"sym": "B",
+"name": {
+"en": "awarded bonus",
+"pt": "bônus concedido"
+},
+"val": 0.52,
+"min": 0.1,
+"max": 2,
+"step": 0.02,
+"d": 2,
+"shock": 0.1
+}
+],
+"read": {
+"en": "Even with the deferred part fully cancelled, the employee keeps half. Raising the deferred fraction tilts the line more steeply, so later outcomes weigh more. Deferral without any condition for cancelling only delays the payment.",
+"pt": "Mesmo com a parte diferida toda cancelada, o empregado fica com metade. Aumentar a fração diferida inclina mais a linha, e o que acontece depois pesa mais. Diferimento sem condição de cancelamento apenas atrasa o pagamento."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "No unit sees the whole risk alone",
+"pt": "Nenhuma área enxerga o risco inteiro sozinha"
+},
+"los": [
+5
+],
+"body": {
+"en": "A single transaction touches many desks, and each holds one piece of the truth. The **business** knows the client and the deal. **Operations** knows whether it was confirmed and settled. **Technology** holds the data. **Legal** knows whether the netting or collateral clause can be enforced. **Finance** knows what it does to earnings and capital. **Treasury** knows how it is funded. The **risk function** aggregates, and **compliance** checks that it is permitted. A break in any link changes the risk the others think they see: an unconfirmed trade, for example, is missing from the exposure that risk reports.\n\nThe **three lines model** gives this web an order. The first line, the business and its support units, owns the risk and runs the controls day to day. The second line, chiefly risk management and compliance, sets the framework, monitors and **challenges**. The third line, internal audit, gives independent assurance on both. The Institute of Internal Auditors renamed the older \"three lines of defense\" to the Three Lines Model in 2020, stressing cooperation as well as separation. External auditors and supervisors stand outside the three.\n\nThe common misreading is that the second line owns risk. If the business believes someone else is responsible, it sells without care and waits to be stopped. Ownership stays where the decision is made.\n\nTwo things make the units work as one. A **shared definition** of exposure, default or loss, so that finance and risk numbers can be reconciled. And **data that can be aggregated** quickly, the subject of BCBS 239. A difference between the two sets of figures is not necessarily an error, but someone must be able to explain it.",
+"pt": "Uma única transação passa por várias mesas, e cada uma guarda um pedaço da verdade. O **negócio** conhece o cliente e a operação. **Operações** sabe se ela foi confirmada e liquidada. **Tecnologia** guarda os dados. O **jurídico** sabe se a cláusula de netting ou de garantia pode ser executada. **Finanças** sabe o efeito em lucro e capital. A **tesouraria** sabe como ela é financiada. A **área de risco** agrega, e o **compliance** confere se é permitida. Uma falha em qualquer elo muda o risco que os outros acham que veem: uma operação não confirmada, por exemplo, fica fora da exposição que a área de risco reporta.\n\nO **modelo das três linhas** dá ordem a essa rede. A primeira linha, o negócio e suas áreas de apoio, é dona do risco e executa os controles no dia a dia. A segunda, sobretudo gestão de risco e compliance, define o arcabouço, monitora e **contesta**. A terceira, a auditoria interna, dá avaliação independente sobre as duas. Em 2020 o Institute of Internal Auditors trocou o nome \"três linhas de defesa\" por Modelo das Três Linhas, destacando a cooperação além da separação. Auditores externos e supervisores ficam fora das três.\n\nA leitura errada mais comum é a de que a segunda linha é dona do risco. Se o negócio acredita que outro responde por ele, vende sem cuidado e espera ser barrado. A propriedade fica onde a decisão é tomada.\n\nDuas coisas fazem as áreas funcionarem como uma. Uma **definição comum** de exposição, default ou perda, para que os números de finanças e de risco possam ser conciliados. E **dados que possam ser agregados** depressa, assunto do BCBS 239. Uma diferença entre os dois conjuntos de números não é necessariamente um erro, mas alguém precisa saber explicá-la."
+},
+"exam": {
+"en": "*Illustrate* usually means assigning an activity to a unit or line. Internal audit does not design controls or set limits, and using a risk system does not move ownership to the risk function.",
+"pt": "*Ilustrar* costuma significar atribuir uma atividade a uma área ou linha. A auditoria interna não desenha controles nem fixa limites, e usar um sistema de risco não transfere a propriedade para a área de risco."
+},
+"figs": [
+{
+"type": "flow",
+"title": {
+"en": "One corporate swap through the firm",
+"pt": "Um swap corporativo atravessando a firma"
+},
+"nodes": [
+{
+"h": {
+"en": "Business",
+"pt": "Negócio"
+},
+"t": {
+"en": "Agrees the swap with a client and owns its risk (first line).",
+"pt": "Fecha o swap com o cliente e é dono do risco (primeira linha)."
+}
+},
+{
+"h": {
+"en": "Legal and compliance",
+"pt": "Jurídico e compliance"
+},
+"t": {
+"en": "Check the contract, netting, collateral and suitability.",
+"pt": "Conferem contrato, netting, garantias e adequação."
+}
+},
+{
+"h": {
+"en": "Operations and technology",
+"pt": "Operações e tecnologia"
+},
+"t": {
+"en": "Confirm, record and feed the data.",
+"pt": "Confirmam, registram e alimentam os dados."
+}
+},
+{
+"h": {
+"en": "Risk function",
+"pt": "Área de risco"
+},
+"t": {
+"en": "Measures exposure against limits and challenges (second line).",
+"pt": "Mede a exposição contra limites e contesta (segunda linha)."
+}
+},
+{
+"h": {
+"en": "Treasury and finance",
+"pt": "Tesouraria e finanças"
+},
+"t": {
+"en": "Fund the collateral and report value, earnings and capital.",
+"pt": "Financiam a garantia e reportam valor, resultado e capital."
+}
+},
+{
+"h": {
+"en": "Internal audit",
+"pt": "Auditoria interna"
+},
+"t": {
+"en": "Later tests whether the whole chain worked (third line).",
+"pt": "Depois testa se a cadeia inteira funcionou (terceira linha)."
+}
+}
+],
+"read": {
+"en": "Fictional case. Remove one box and ask which number the board would now receive wrong.",
+"pt": "Caso fictício. Retire uma etapa e pergunte qual número o conselho passaria a receber errado."
+}
+}
+]
+},
+{
+"h": {
+"en": "The audit committee",
+"pt": "O comitê de auditoria"
+},
+"los": [
+6
+],
+"body": {
+"en": "Owners, lenders and supervisors decide largely on the basis of reported numbers, and managers who are judged by those numbers prepare them. The **audit committee** exists to stand between the two.\n\nIts first condition is **independence**. Members are non-executive, ideally with no business or personal tie that would make them hesitate, and the chair is independent. In the United States, the Sarbanes-Oxley Act of 2002 requires audit committee members of listed companies to be independent. The second condition is **financial literacy**, with expertise in accounting and audit among its members.\n\nIts work has four parts. On **financial reporting**, it questions accounting policies, significant judgements such as loan loss provisions and hard-to-value instruments, unusual adjustments and disclosures. On the **external auditor**, it handles selection, fees, scope and independence, including limits on non-audit services, and hears the auditor without management present. On **internal audit**, it approves the charter and plan, protects its budget, receives findings, follows up their correction and has a say in appointing its head, who reports functionally to the committee. On **controls and conduct**, it oversees the control system and the channels for complaints and whistleblowing.\n\nOn risk, the committee verifies that the processes which produce risk information and controls work. It does **not** choose positions, set limits or measure VaR: doing so would leave it auditing its own decisions. Where a separate risk committee exists, the two need to communicate and coordinate, for instance through a shared member or joint sessions, because a provision or a valuation is at once a risk judgement and an accounting figure.\n\nAssessing the committee means looking for behaviour: does it meet auditors privately, challenge estimates and insist that old findings be closed?",
+"pt": "Donos, credores e supervisores decidem em grande parte com base nos números divulgados, e quem os prepara são gestores julgados por esses mesmos números. O **comitê de auditoria** existe para ficar entre os dois lados.\n\nSua primeira condição é a **independência**. Os membros não são executivos, de preferência não têm vínculo comercial ou pessoal que os faça hesitar, e o presidente é independente. Nos Estados Unidos, a Lei Sarbanes-Oxley, de 2002, exige que os membros do comitê de auditoria de companhias listadas sejam independentes. A segunda condição é o **conhecimento financeiro**, com especialistas em contabilidade e auditoria entre os integrantes.\n\nO trabalho tem quatro partes. No **reporte financeiro**, questiona políticas contábeis, julgamentos relevantes como provisões para perdas de crédito e instrumentos difíceis de avaliar, ajustes incomuns e divulgações. No **auditor externo**, trata de escolha, honorários, escopo e independência, inclusive limites a serviços fora da auditoria, e ouve o auditor sem a administração presente. Na **auditoria interna**, aprova o estatuto e o plano, protege o orçamento, recebe os achados, cobra a correção e opina sobre a nomeação do responsável, que responde funcionalmente ao comitê. Em **controles e conduta**, supervisiona o sistema de controles e os canais de reclamação e denúncia.\n\nNo risco, o comitê verifica se funcionam os processos que produzem informação e controles de risco. Ele **não** escolhe posições, não fixa limites nem mede VaR: se fizesse isso, passaria a auditar as próprias decisões. Onde há um comitê de risco separado, os dois precisam se comunicar e se coordenar, por exemplo com um membro comum ou reuniões conjuntas, porque uma provisão ou uma avaliação é ao mesmo tempo julgamento de risco e número contábil.\n\nAvaliar o comitê é olhar para o comportamento: ele se reúne a sós com os auditores, contesta estimativas e insiste no fechamento de achados antigos?"
+},
+"exam": {
+"en": "*Assess* asks whether a given committee is doing its job. Three confusions recur: audit committee with internal audit, audit committee with risk committee, and overseeing the auditor with performing the audit.",
+"pt": "*Avaliar* pergunta se um comitê descrito está cumprindo seu papel. Três confusões se repetem: comitê de auditoria com auditoria interna, comitê de auditoria com comitê de risco, e supervisionar o auditor com fazer a auditoria."
+},
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "Four names that are often confused",
+"pt": "Quatro nomes que se confundem"
+},
+"head": [
+{
+"en": "Who",
+"pt": "Quem"
+},
+{
+"en": "What it is",
+"pt": "O que é"
+},
+{
+"en": "Main question",
+"pt": "Pergunta principal"
+},
+{
+"en": "Reports to",
+"pt": "Responde a"
+}
+],
+"rows": [
+[
+{
+"en": "Audit committee",
+"pt": "Comitê de auditoria"
+},
+{
+"en": "Committee of directors",
+"pt": "Comitê de conselheiros"
+},
+{
+"en": "Can the reported numbers and controls be trusted?",
+"pt": "Os números e os controles divulgados são confiáveis?"
+},
+{
+"en": "The board",
+"pt": "Conselho"
+}
+],
+[
+{
+"en": "Risk committee",
+"pt": "Comitê de risco"
+},
+{
+"en": "Committee of directors",
+"pt": "Comitê de conselheiros"
+},
+{
+"en": "Are we taking the risks we agreed to take?",
+"pt": "Estamos correndo os riscos que decidimos correr?"
+},
+{
+"en": "The board",
+"pt": "Conselho"
+}
+],
+[
+{
+"en": "Internal audit",
+"pt": "Auditoria interna"
+},
+{
+"en": "Staff function of the firm (third line)",
+"pt": "Função interna da firma (terceira linha)"
+},
+{
+"en": "Do controls and risk processes work as designed?",
+"pt": "Controles e processos de risco funcionam como desenhados?"
+},
+{
+"en": "Functionally the audit committee; administratively senior management",
+"pt": "Funcionalmente ao comitê de auditoria; administrativamente à alta administração"
+}
+],
+[
+{
+"en": "External auditor",
+"pt": "Auditor externo"
+},
+{
+"en": "Independent outside firm",
+"pt": "Firma independente externa"
+},
+{
+"en": "Are the financial statements fairly presented?",
+"pt": "As demonstrações financeiras são apresentadas adequadamente?"
+},
+{
+"en": "Shareholders, working with the audit committee",
+"pt": "Acionistas, em trabalho com o comitê de auditoria"
+}
+]
+],
+"read": {
+"en": "Two are committees of the board, one is a department and one is an outside firm. The reporting line in the last row follows a common practice, but rules vary by country: for US listed companies, Sarbanes-Oxley has the auditor appointed by and reporting to the audit committee.",
+"pt": "Dois são comitês do conselho, um é um departamento e um é uma firma externa. A linha de reporte do auditor externo segue uma prática comum, mas as regras variam entre países: nas companhias listadas nos Estados Unidos, a Sarbanes-Oxley faz o auditor ser nomeado pelo comitê de auditoria e reportar-se a ele."
+}
+}
+]
+}
+],
+"refs": [
+{
+"cite": "Basel Committee on Banking Supervision (2015). Corporate governance principles for banks.",
+"why": {
+"en": "The duties of the board, committees, CRO, compliance and internal audit in one document. It is the best single companion to this reading.",
+"pt": "Deveres do conselho, dos comitês, do CRO, do compliance e da auditoria interna em um só documento. É o melhor acompanhamento desta leitura."
+}
+},
+{
+"cite": "Financial Stability Board (2013). Principles for an Effective Risk Appetite Framework.",
+"why": {
+"en": "Definitions of appetite, capacity, profile and limits, and what each role does with them.",
+"pt": "Definições de apetite, capacidade, perfil e limites, e o que cada papel faz com elas."
+}
+},
+{
+"cite": "Basel Committee on Banking Supervision (2013). Principles for effective risk data aggregation and risk reporting.",
+"why": {
+"en": "BCBS 239: why governance fails when exposures cannot be added up quickly.",
+"pt": "O BCBS 239: por que a governança falha quando as exposições não podem ser somadas depressa."
+}
+},
+{
+"cite": "Stulz, R. M. (2008). Risk Management Failures: What Are They and When Do They Happen? Journal of Applied Corporate Finance.",
+"why": {
+"en": "Separates a large loss from a failure of risk management, a useful test before blaming governance.",
+"pt": "Separa uma grande perda de uma falha de gestão de risco, um teste útil antes de culpar a governança."
+}
+},
+{
+"cite": "Ellul, A., Yerramilli, V. (2013). Stronger Risk Controls, Lower Risk: Evidence from U.S. Bank Holding Companies. Journal of Finance.",
+"why": {
+"en": "Evidence that bank holding companies with stronger and more independent risk functions had lower tail risk. It is an association in one sample.",
+"pt": "Evidência de que holdings bancárias com área de risco mais forte e independente tinham menor risco de cauda. É uma associação em uma amostra."
+}
+},
+{
+"cite": "Fahlenbrach, R., Stulz, R. M. (2011). Bank CEO incentives and the credit crisis. Journal of Financial Economics.",
+"why": {
+"en": "Banks whose chief executives were better aligned with shareholders did not perform better in the crisis.",
+"pt": "Bancos cujos presidentes estavam mais alinhados aos acionistas não se saíram melhor na crise."
+}
+}
+]
+}

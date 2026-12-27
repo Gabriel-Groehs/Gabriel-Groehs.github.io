@@ -18,7 +18,7 @@ const f1 = v => (Math.round(v * 10) / 10).toString();
 const nf = (v, d = 2) => Number(v).toLocaleString('pt-BR', {minimumFractionDigits:d, maximumFractionDigits:d});
 const NOFX = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || /[?&]nofx/.test(location.search);
 LAB.col = col; LAB.COLS = COLS; LAB.esc = esc; LAB.nf = nf; LAB.f1 = f1;
-LAB.STEP_MS = 3000;
+LAB.STEP_MS = 3000; LAB.NOFX = NOFX;
 
 /* ---------- taxonomia: Tipo › Família, e Aplicação ---------- */
 LAB.TIPOS = [
@@ -29,7 +29,8 @@ LAB.TIPOS = [
   {id:'ml',        name:'Machine learning',                           d:'A previsão vira regressão supervisionada sobre defasagens, janelas e calendário; árvores, kernels e lineares regularizados.'},
   {id:'dl',        name:'Deep learning',                              d:'Redes que aprendem a representação da série: memória recorrente, convoluções causais, MLPs profundos e atenção.'},
   {id:'fund',      name:'Modelos fundacionais',                       d:'Pré-treinados em bilhões de pontos e usados sem treino (zero-shot): a série vira tokens ou patches.'},
-  {id:'incerteza', name:'Incerteza e combinação',                     d:'Intervalos com cobertura garantida, reamostragem e combinação de previsões.'}
+  {id:'incerteza', name:'Incerteza e combinação',                     d:'Intervalos com cobertura garantida, reamostragem e combinação de previsões.'},
+  {id:'base',      name:'Fundamentos, treino e avaliação',             d:'O que sustenta qualquer modelo: decompor a série, treinar a rede, medir o erro, validar no tempo e escolher a janela.'}
 ];
 LAB.FAMS = [
   ['estat','bench','Benchmarks ingênuos'],
@@ -50,7 +51,10 @@ LAB.FAMS = [
   ['dl','trf','Transformers'],
   ['fund','fm','Fundacionais'],
   ['incerteza','unc','Intervalos e reamostragem'],
-  ['incerteza','comb','Combinação']
+  ['incerteza','comb','Combinação'],
+  ['base','anat','Decomposição'],
+  ['base','tre','Ativações e treinamento'],
+  ['base','val','Métricas, backtesting e janelas']
 ].map(([tipo,id,name],i) => ({tipo,id,name,i}));
 LAB.APPS = {
   demanda:'Demanda e varejo', energia:'Energia e carga', financas:'Finanças e risco', macro:'Macroeconomia',
@@ -397,10 +401,10 @@ function fmHTML(rows){
   const R = Array.isArray(rows[0]) || rows.length === 0 ? rows : [rows];
   return R.map(r => `<div class="lab-fr">${r.map(it => Array.isArray(it) ? `<span class="ft" data-h="${hs(it[0])}" style="--bc:${col([].concat(it[0])[0])}"><span class="nb">${[].concat(it[0])[0] + 1}</span>${tex(it[1])}</span>` : `<span class="fx">${tex(it)}</span>`).join('')}</div>`).join('');
 }
-function topicLinks(def){
-  if (!window.ARCHS || !window.DD) return '';
+function topicLinks(def, arch){
+  if (typeof ARCHS === 'undefined' || !window.DD) return '';
   const out = [];
-  (def.topics || []).forEach(k => { const t = DD.topics[k]; if (!t) return; for (const a of ARCHS){ const n = a.nodes.find(x => DD.nodeTopic[x.id] === k); if (n){ out.push(`<button type="button" class="lab-tl" data-a="${esc(a.id)}" data-n="${esc(n.id)}">${esc(t.title.split(':')[0])} <span>↗</span></button>`); break; } } });
+  (def.topics || []).forEach(k => { const t = DD.topics[k]; if (!t) return; for (const a of [...ARCHS].sort((x, y) => (y.id === arch) - (x.id === arch))){ const n = a.nodes.find(x => DD.nodeTopic[x.id] === k); if (n){ out.push(`<button type="button" class="lab-tl" data-a="${esc(a.id)}" data-n="${esc(n.id)}">${esc(t.title.split(':')[0])} <span>↗</span></button>`); break; } } });
   return out.length ? `<div class="lab-links"><span class="lab-k">Teoria completa</span>${out.join('')}</div>` : '';
 }
 function labHTML(L){
@@ -417,7 +421,7 @@ function labHTML(L){
     : `<header class="lab-hd"><div class="lab-id"><span class="lab-no">${String(L.num || 0).padStart(2, '0')}</span><div><h3 class="lab-nm">${esc(d.name)}</h3><p class="lab-tt">${esc(d.title)}</p></div></div><div class="lab-ctl"><button type="button" class="lab-play">▶ Executar</button><button type="button" class="lab-prev" aria-label="Passo anterior">←</button><button type="button" class="lab-next" aria-label="Próximo passo">→</button></div>
        <div class="lab-tags"><span class="lab-tag tipo">${esc(TIPO[d.tipo].name)}</span><span class="lab-sep">›</span><span class="lab-tag fam">${esc(FAM[d.fam].name)}</span>${apps}<span class="lab-tag ex ${d.exec}">${EXEC[d.exec]}</span></div></header>`;
   const cards = L.compact ? '' : `<div class="lab-cards">${[['O que é', d.oque], ['Quando usar', d.quando], ['Limite', d.limite]].filter(c => c[1]).map(c => `<div><h5>${c[0]}</h5><p>${rich(c[1])}</p></div>`).join('')}</div>`;
-  return `<article class="lab ${L.compact ? 'compact' : ''}" data-lab="${esc(d.id)}" id="${L.compact ? '' : 'lab-' + esc(d.id)}">
+  return `<article class="lab ${L.compact ? 'compact' : ''}" data-lab="${esc(d.id)}" id="${L.compact ? '' : (L.top ? 'topo-' : 'lab-') + esc(d.id)}">
     ${head}
     <div class="lab-track">${track}</div>
     <div class="lab-main">
@@ -431,7 +435,7 @@ function labHTML(L){
       <div class="lab-lv"><span class="lab-k">Ao vivo</span><div class="lab-live"></div></div>
       <div class="lab-cap" aria-live="polite"></div>
     </div>
-    ${cards}${L.compact ? '' : topicLinks(d)}
+    ${cards}${L.compact ? '' : topicLinks(d, L.arch)}
   </article>`;
 }
 function countUp(el){
@@ -503,7 +507,7 @@ function wire(L){
   r.addEventListener('mouseenter', () => { LAB.focus = L; });
 }
 LAB.mount = function(def, host, opts = {}){
-  const L = {def, uid:'lb' + (++UID), k:-1, timer:null, playing:false, compact:!!opts.compact, num:opts.num, started:false};
+  const L = {def, uid:'lb' + (++UID), k:-1, timer:null, playing:false, compact:!!opts.compact, top:!!opts.top, arch:opts.arch, num:opts.num, started:false};
   L.R = getR(def);
   host.innerHTML = labHTML(L);
   L.root = host.querySelector('.lab'); L.svgs = [...L.root.querySelectorAll('svg.lab-svg, svg.lab-chart')];
@@ -515,14 +519,14 @@ LAB.destroy = L => { stop(L); LAB.inst.delete(L); LAB.live.delete(L); if (LAB.fo
 LAB.play = play; LAB.apply = apply; LAB.settle = settle; LAB.stop = stop;
 
 /* ---------- visibilidade: autoplay, pausa das animações fora da tela, cursor de varredura ---------- */
-function watch(L, rootEl){
+function watch(L, rootEl, thr = .3){
   if (!('IntersectionObserver' in window)){ if (!L.started){ L.started = true; play(L, 0); } return; }
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting){
       LAB.live.add(L); L.svgs.forEach(s => { try { s.unpauseAnimations(); } catch(_){} });
       if (!L.started){ L.started = true; if (!NOFX) play(L, 0); }
     } else { LAB.live.delete(L); L.svgs.forEach(s => { try { s.pauseAnimations(); } catch(_){} }); }
-  }), {root:rootEl || null, threshold:.3});
+  }), {root:rootEl || null, threshold:thr});
   io.observe(L.root); L.io = io;
 }
 LAB.watch = watch;
@@ -569,7 +573,7 @@ function pageShell(){
     <div class="lp-list" id="lpList"></div>`;
 }
 let slotIO = null;
-function destroyAll(){ LAB.inst.forEach(L => { if (!L.compact){ L.io && L.io.disconnect(); LAB.destroy(L); } }); if (slotIO) slotIO.disconnect(); }
+function destroyAll(){ LAB.inst.forEach(L => { if (!L.compact && !L.top){ L.io && L.io.disconnect(); LAB.destroy(L); } }); if (slotIO) slotIO.disconnect(); }
 function renderList(){
   const list = document.getElementById('lpList'); if (!list) return;
   destroyAll();

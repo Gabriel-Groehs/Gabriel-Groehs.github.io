@@ -1,6 +1,6 @@
 /* Laboratório · Regressão dinâmica e decomponíveis (dynreg, fourier, prophet, gam, hier)
    e Incerteza: intervalos e reamostragem (conformal, bootstrap).
-   Todos os modelos rodam de verdade em JS sobre dados sintéticos determinísticos. */
+   Todos os modelos rodam de verdade em JS. dynreg e gam usam dados reais (dados-macro.js); os demais, sintéticos determinísticos. */
 (function(){
 'use strict';
 const {K, M, tn} = LAB, nf = LAB.nf, f1 = LAB.f1, col = LAB.col;
@@ -54,31 +54,28 @@ function hwFit(z, a, b, g, m, H){
 const HWGRID = []; for (const a of [.1, .2, .35, .5, .7]) for (const b of [.01, .05, .12]) for (const g of [.05, .15, .3]) HWGRID.push([a, b, g]);
 const hwBest = (z, m, H, grid = HWGRID) => { let best = null; grid.forEach(([a, b, g]) => { const o = hwFit(z, a, b, g, m, H); if (!best || o.sse < best.sse) best = Object.assign(o, {a, b, g}); }); return best; };
 
+/* ---------- dados reais (dados-macro.js): Banco Central e Tesouro; índice 0 = jan/2012 ---------- */
+const MAC = window.LAB_MACRO;
+const mesAno = i => ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][i % 12] + '/' + (12 + Math.floor(i / 12));
+
 /* ===================================================================
-   Regressão dinâmica: regressores com erros AR(1)
+   Regressão dinâmica: fatores de risco da taxa prefixada, com erros AR(1)
    =================================================================== */
 LAB.add({
-  id:'dynreg', ord:10, tipo:'regdin', fam:'dr', apps:['energia', 'demanda', 'causal'], topics:['dynamic_regression', 'calendar_effects'],
+  id:'dynreg', ord:10, tipo:'regdin', fam:'dr', apps:['financas', 'macro'], topics:['dynamic_regression'],
   name:'Regressão dinâmica — regressores com erros ARIMA',
-  title:'Carga diária explicada por temperatura, feriado e fim de semana; o erro segue um AR(1) e a previsão depende do cenário',
-  oque:'Uma regressão em que cada regressor entra com um ganho $\\beta$ (o seu efeito marginal) e o erro $\\eta_t$ não é ruído: segue um ARIMA, aqui um AR(1). Os dois blocos são estimados juntos.',
-  quando:'Há variáveis externas conhecidas ou projetáveis (temperatura, preço, calendário, campanhas) e a série ainda tem memória depois de descontado o efeito delas.',
-  limite:'A previsão é condicional: exige os regressores futuros. Se eles também são previstos, o intervalo não inclui essa incerteza; por isso se usam cenários. Efeito não linear de $x$ pede GAM ou ML.',
+  title:'O que move a taxa prefixada de 2 anos: Selic, dólar e IPCA, com erro AR(1) e choque de estresse (dados reais)',
+  oque:'Uma regressão em que cada fator entra com um ganho $\\beta$ (a sensibilidade) e o erro $\\eta_t$ não é ruído: segue um ARIMA, aqui um AR(1). Os dois blocos são estimados juntos.',
+  quando:'Em risco de mercado, para medir a sensibilidade de uma taxa, de um preço ou de uma carteira a fatores macro e transformar um cenário de Selic, câmbio e inflação em perda.',
+  limite:'Serve mais para medir sensibilidade do que para prever: os fatores reduzem pouco o erro. Os betas são médias do período e mudam (o do dólar dobrou nos últimos anos), e medem associação, não causa.',
   exec:'real',
-  execNote:'Carga diária sintética (154 dias de treino, 14 de teste) gerada com β = (9,5; −58; −42) e erro AR(1) com φ = 0,72. β e φ são <b>reestimados</b> aqui por mínimos quadrados condicionais: busca em φ e OLS nas variáveis quase-diferenciadas (Cochrane-Orcutt exato). Cenário base = previsão meteorológica (temperatura real + erro de 0,8 °C); calor e frio = base ± 3 °C.',
-  summary:'Os regressores passam pelos ganhos β; o erro de regressão ganha um AR(1) e o resíduo final é ruído branco. A previsão soma o efeito do cenário de $x$ ao desvio atual $\\hat\\phi^h\\hat\\eta_T$, que se dissipa em poucos dias.',
+  execNote:'<b>Dados reais</b> mensais de fev/2012 a nov/2026: taxa prefixada de 2 anos interpolada dos títulos do Tesouro Direto, Selic (SGS 4189), dólar médio (3698) e IPCA do mês (433). Os 12 últimos meses ficam fora da estimação. Cenário base: Selic e dólar parados e IPCA médio. O erro fora da amostra (RMSE) vem dos 60 últimos meses, um a um, com reestimação a cada mês e fatores realizados. β e φ por mínimos quadrados condicionais: busca em φ e OLS nas variáveis quase-diferenciadas. O IPCA entra no mês de referência, embora só seja divulgado no mês seguinte.',
+  summary:'Cada fator passa pelo seu ganho β; o erro da regressão ganha um AR(1). A soma dos efeitos traduz um cenário de Selic, dólar e IPCA em variação da taxa e, daí, em perda na marcação a mercado de um título prefixado.',
   run(){
-    const N = 168, H = 14, T = N - H, r = M.rng(23), HOL = [17, 45, 72, 100, 129, 157];
-    const temp = [], fer = [], fds = [], y = []; let a = 0, e = 0;
-    for (let t = 0; t < N; t++){
-      a = .78 * a + 1.15 * M.randn(r);
-      temp.push(24.6 + 2.6 * Math.sin(2 * Math.PI * (t + 30) / 110) + a);
-      fer.push(HOL.includes(t) ? 1 : 0); fds.push(t % 7 >= 5 ? 1 : 0);
-      e = .72 * e + 8 * M.randn(r);
-      y.push(520 + 9.5 * (temp[t] - 25) - 58 * fer[t] - 42 * fds[t] + e);
-    }
-    const X = t => [1, temp[t], fer[t], fds[t]];
-    const Xo = M.range(T).map(X), bO = M.ols(Xo, y.slice(0, T)), etaO = M.range(T).map(t => y[t] - M.dot(bO, X(t)));
+    const L0 = MAC.pre2, n1 = Math.min(L0.length, MAC.selic.length, MAC.cambio.length, MAC.ipca.length), N = n1 - 1, H = 12, T = N - H;
+    const niv = L0.slice(1, n1), y = M.range(N).map(t => L0[t + 1] - L0[t]);
+    const sel = M.range(N).map(t => MAC.selic[t + 1] - MAC.selic[t]), fx = M.range(N).map(t => 100 * Math.log(MAC.cambio[t + 1] / MAC.cambio[t])), ipca = MAC.ipca.slice(1, n1);
+    const X = t => [1, sel[t], fx[t], ipca[t]], Xo = M.range(T).map(X), bO = M.ols(Xo, y.slice(0, T)), etaO = M.range(T).map(t => y[t] - M.dot(bO, X(t)));
     let best = null;
     for (let k = -50; k <= 96; k++){
       const ph = k / 100, Xs = [], ys = [];
@@ -86,72 +83,68 @@ LAB.add({
       const b = M.ols(Xs, ys); let s = 0; Xs.forEach((row, i) => { s += (ys[i] - M.dot(b, row)) ** 2; });
       if (!best || s < best.s) best = {s, ph, b, Xs};
     }
-    const b = best.b, phi = best.ph, sig = Math.sqrt(best.s / (T - 6));
-    const s2O = M.sum(etaO.map(v => v * v)) / (T - 4);
-    const seO = Math.sqrt(s2O * inv(gram(Xo))[1][1]), seG = Math.sqrt(sig * sig * inv(gram(best.Xs))[1][1]);
-    const reg = M.range(N).map(t => M.dot(b, X(t))), eta = M.range(T).map(t => y[t] - reg[t]);
-    const eps = eta.map((v, t) => t ? v - phi * eta[t - 1] : null);
-    const rf = M.rng(77), tb = temp.slice(T).map(v => v + .8 * M.randn(rf));
-    const scen = {base:tb, calor:tb.map(v => v + 3), frio:tb.map(v => v - 3)};
-    const etaF = M.range(H).map(h => phi ** (h + 1) * eta[T - 1]);
-    const fc = k => scen[k].map((tv, h) => b[0] + b[1] * tv + b[2] * fer[T + h] + b[3] * fds[T + h] + etaF[h]);
-    const fB = fc('base'), fH = fc('calor'), fC = fc('frio');
-    const sdh = M.range(H).map(h => sig * Math.sqrt(M.sum(M.range(h + 1).map(j => phi ** (2 * j)))));
-    const lo95 = fB.map((v, h) => v - 1.96 * sdh[h]), hi95 = fB.map((v, h) => v + 1.96 * sdh[h]);
-    const test = y.slice(T), mape = 100 * M.mean(test.map((v, i) => Math.abs(v - fB[i]) / v));
+    const b = best.b, phi = best.ph, sig = Math.sqrt(best.s / (T - 6)), Vi = inv(gram(best.Xs)), se = b.map((_, j) => sig * Math.sqrt(Vi[j][j]));
+    const s2O = M.sum(etaO.map(v => v * v)) / (T - 4), seO = Math.sqrt(s2O * inv(gram(Xo))[2][2]);
+    const reg = M.range(N).map(t => M.dot(b, X(t))), eta = M.range(T).map(t => y[t] - reg[t]), eps = eta.map((v, t) => t ? v - phi * eta[t - 1] : null);
+    const my = M.mean(y.slice(0, T)), r2 = 1 - M.sum(eta.map(v => v * v)) / M.sum(y.slice(0, T).map(v => (v - my) ** 2));
+    const etaF = M.range(H).map(h => phi ** (h + 1) * eta[T - 1]), choque = [1, 10, .5], efeito = choque.map((c, j) => c * b[j + 1]), dT = M.sum(efeito);
+    const neutro = b[0] + b[3] * M.mean(ipca.slice(0, T)), acum = k => { let s = niv[T - 1]; return M.range(H).map(h => (s += neutro + etaF[h] + (h ? 0 : k * dT))); };
+    const fB = acum(0), fH = acum(1), fC = acum(-1);
+    const psi = M.range(H).map(j => M.sum(M.range(j + 1).map(i => phi ** i))), sdh = M.range(H).map(h => sig * Math.sqrt(M.sum(psi.slice(0, h + 1).map(v => v * v))));
+    const lo95 = fB.map((v, h) => v - 1.96 * sdh[h]), hi95 = fB.map((v, h) => v + 1.96 * sdh[h]), test = niv.slice(T);
+    const pu = r => (1 + r / 100) ** -2, r0 = niv[T - 1], mtm = 100 * (pu(r0 + dT) / pu(r0) - 1);
+    const x0 = T - 48, regN = [niv[x0]]; for (let t = x0 + 1; t < T; t++) regN.push(regN[regN.length - 1] + reg[t]);
+    /* 60 meses fora da amostra: em cada mês, β e φ reestimados com o passado e aplicados aos fatores do mês */
+    const q0 = [], q1 = []; for (let n = N - 60; n < N; n++){
+      const Z = M.range(n).map(X), v = y.slice(0, n), c = M.ols(Z, v), u = v.map((a, t) => a - M.dot(c, Z[t])); let a1 = 0, a0 = 0; for (let t = 1; t < n; t++){ a1 += u[t] * u[t - 1]; a0 += u[t - 1] ** 2; }
+      const f = a1 / a0, g = M.ols(M.range(n - 1).map(t => Z[t + 1].map((w, j) => w - f * Z[t][j])), M.range(n - 1).map(t => v[t + 1] - f * v[t]));
+      q1.push(y[n] - M.dot(g, X(n)) - f * (v[n - 1] - M.dot(g, Z[n - 1]))); q0.push(y[n]);
+    }
+    const rq = a => Math.sqrt(M.mean(a.map(v => v * v)));
     const epsv = eps.slice(1), acfE = M.range(10).map(k => acf(epsv, k + 1)), acfN = M.range(10).map(k => acf(eta, k + 1));
-    return {N, H, T, HOL, y, temp, fer, fds, b, phi, sig, seO, seG, reg, eta, eps, scen, etaF, fB, fH, fC, lo95, hi95, test, mape, acfE, acfN,
-      lb:lbox(epsv, 10, 9), nFds:M.sum(fds.slice(0, T)), dH:M.mean(fH.map((v, i) => v - fB[i]))};
+    return {N, H, T, y, niv, sel, fx, ipca, b, se, phi, sig, seO, reg, regN, x0, eta, eps, etaF, efeito, dT, fB, fH, fC, lo95, hi95, test, r2, mtm, r0,
+      rf:rq(q1), r0f:rq(q0), acfE, acfN, lb:lbox(epsv, 10, 9)};
   },
   steps:[
-    {t:'Série e regressores', d:'temperatura, feriado, fim de semana', cap:'A carga diária responde a três regressores: a temperatura e dois efeitos de calendário (feriado e fim de semana). O calendário é conhecido no futuro; a temperatura terá de vir de um cenário.',
-     live:R => `y_T=${tn(R.y[R.T - 1], 0)}\\,\\text{MW},\\;\\; x_{1,T}=${tn(R.temp[R.T - 1], 1)}\\,^{\\circ}\\text{C},\\;\\; ${R.HOL.filter(t => t < R.T).length}\\text{ feriados e }${R.nFds}\\text{ dias de fim de semana no treino}`},
-    {t:'Ganho dos regressores', d:'efeito marginal β de cada $x$', cap:'Cada regressor passa por um ganho: β₁ megawatts por grau, β₂ no feriado, β₃ no fim de semana. Com erros ARIMA, β mantém a leitura de regressão: o efeito de mudar um $x$ com os demais fixos.',
-     live:R => `\\hat\\beta_1=${tn(R.b[1], 2)}\\,\\tfrac{\\text{MW}}{^{\\circ}\\text{C}},\\quad\\hat\\beta_2=${tn(R.b[2], 1)}\\,\\text{MW},\\quad\\hat\\beta_3=${tn(R.b[3], 1)}\\,\\text{MW}`},
-    {t:'Erro com memória', d:'$\\eta_t=y_t-\\beta^\\top x_t$', cap:'O que a regressão não explica tem memória: a ACF do erro de regressão é alta no lag 1. Tratá-lo como ruído (OLS puro) subestima o erro-padrão de β e desperdiça essa dinâmica na previsão.',
-     live:R => `\\hat\\eta_t=y_t-\\hat\\beta^{\\top}x_t:\\quad r_1(\\hat\\eta)=${tn(R.acfN[0], 2)},\\; r_2(\\hat\\eta)=${tn(R.acfN[1], 2)}\\;\\Rightarrow\\;\\text{não é ruído branco}`},
-    {t:'Erros AR(1)', d:'β e φ estimados juntos', cap:'O erro segue um AR(1), $\\eta_t=\\phi\\,\\eta_{t-1}+\\varepsilon_t$. β e φ saem juntos por mínimos quadrados condicionais (a verossimilhança gaussiana condicional); a inovação $\\varepsilon_t$ fica sem memória e o erro-padrão de β₁ fica honesto.',
-     live:R => `\\hat\\phi=${tn(R.phi, 2)},\\;\\hat\\sigma_\\varepsilon=${tn(R.sig, 1)},\\;r_1(\\hat\\varepsilon)=${tn(R.acfE[0], 2)},\\;\\; \\text{e.p.}(\\hat\\beta_1):\\;${tn(R.seO, 2)}_{\\text{OLS}}\\to${tn(R.seG, 2)}`},
-    {t:'Previsão por cenário', d:'$\\hat y$ condicionada a $x_{T+h}$', cap:'A previsão exige os regressores futuros: o calendário é conhecido (há um feriado no 4º dia), a temperatura vem de cenários. Cada cenário desloca a curva em β₁ por grau; o termo $\\hat\\phi^h\\hat\\eta_T$ carrega o desvio atual e se dissipa.',
-     live:R => `\\hat y_{T+1}:\\;${tn(R.fB[0], 0)}\\,(\\text{base}),\\;${tn(R.fH[0], 0)}\\,(\\text{calor}),\\;${tn(R.fC[0], 0)}\\,(\\text{frio})\\quad\\text{MAPE}_{\\text{base}}=${tn(R.mape, 1)}\\%`}
+    {t:'Taxa e fatores', d:'Selic, dólar e IPCA', cap:'A taxa prefixada de 2 anos é um fator de risco de mercado: quando sobe, o título prefixado perde valor. Três candidatos a explicar a sua variação mensal: a mudança da Selic, a do dólar e o IPCA do mês.',
+     live:R => `\\text{${mesAno(R.T)}}:\\;\\nabla y_T=${tn(R.y[R.T - 1], 2)}\\text{ p.p.}\\quad \\nabla\\text{Selic}=${tn(R.sel[R.T - 1], 2)}\\quad \\nabla\\text{US\\$}=${tn(R.fx[R.T - 1], 1)}\\%\\quad \\text{IPCA}=${tn(R.ipca[R.T - 1], 2)}\\%`},
+    {t:'Sensibilidades', d:'ganho β de cada fator', cap:'Cada fator passa por um ganho: quantos pontos percentuais a taxa sobe por 1 p.p. de Selic, por 1% de alta do dólar e por 1 p.p. de IPCA no mês. É a mesma ideia do beta de uma carteira, com fatores macro.',
+     live:R => `\\hat\\beta_{\\text{Selic}}=${tn(R.b[1], 2)}\\;(\\pm${tn(R.se[1], 2)})\\quad\\hat\\beta_{\\text{US\\$}}=${tn(R.b[2], 3)}\\;(\\pm${tn(R.se[2], 3)})\\quad\\hat\\beta_{\\text{IPCA}}=${tn(R.b[3], 2)}\\;(\\pm${tn(R.se[3], 2)})`},
+    {t:'Erro com memória', d:'$\\eta_t=y_t-\\beta^\\top x_t$', cap:'Os três fatores explicam só parte da variação; o resto é prêmio de risco, cenário externo e fiscal. Esse erro ainda guarda alguma memória de um mês para o outro, e tratá-lo como ruído desperdiça informação.',
+     live:R => `R^2=${tn(R.r2, 2)}\\qquad r_1(\\hat\\eta)=${tn(R.acfN[0], 2)},\\;\\; r_2(\\hat\\eta)=${tn(R.acfN[1], 2)}`},
+    {t:'Erros AR(1)', d:'β e φ estimados juntos', cap:'O erro segue um AR(1), $\\eta_t=\\phi\\,\\eta_{t-1}+\\varepsilon_t$. β e φ saem juntos por mínimos quadrados condicionais. A inovação $\\varepsilon_t$ fica quase sem memória no lag 1, e o erro-padrão de β passa a considerá-la.',
+     live:R => `\\hat\\phi=${tn(R.phi, 2)},\\;\\hat\\sigma_\\varepsilon=${tn(R.sig, 2)}\\text{ p.p.},\\;r_1(\\hat\\varepsilon)=${tn(R.acfE[0], 2)},\\;\\; \\text{e.p.}(\\hat\\beta_{\\text{US\\$}}):\\;${tn(R.seO, 4)}_{\\text{OLS}}\\to${tn(R.se[2], 4)}`},
+    {t:'Choque de estresse', d:'cenário vira taxa e perda', cap:'Cenário de estresse no primeiro mês: Selic +1 p.p., dólar +10% e IPCA +0,5 p.p. A soma dos efeitos desloca toda a curva prevista, e o título prefixado de 2 anos perde valor na marcação a mercado. O alívio é o choque inverso.',
+     live:R => `\\Delta y=${R.efeito.map(v => tn(v, 2)).join('+')}=${tn(R.dT, 2)}\\text{ p.p.}\\;\\Rightarrow\\;\\Delta\\text{PU}=\\left(\\tfrac{1+y}{1+y+\\Delta y}\\right)^{2}-1=${tn(R.mtm, 1)}\\%`}
   ],
-  live:R => `\\text{calor}-\\text{base}=${tn(R.dH, 0)}\\,\\text{MW}=3\\hat\\beta_1,\\quad\\hat\\phi^{h}\\hat\\eta_T:\\;${tn(R.etaF[0], 1)}\\to${tn(R.etaF[R.H - 1], 1)},\\quad\\text{Ljung-Box }p=${tn(R.lb.p, 2)}`,
+  live:R => `\\text{estresse:}\\;{{+}${tn(R.dT, 2)}\\text{ p.p. na taxa},\\;${tn(R.mtm, 1)}\\%\\text{ no preço}}\\quad\\allowbreak{\\text{erro mensal: }${tn(R.rf, 2)}\\text{ com fatores},\\;${tn(R.r0f, 2)}\\text{ sem}}`,
   formula:[
-    [[0, 'y_t'], '=', [1, '\\beta_0+\\beta_1\\,\\text{temp}_t+\\beta_2\\,\\text{fer}_t+\\beta_3\\,\\text{fds}_t'], '+', [2, '\\eta_t']],
-    [[3, '(1-\\phi B)\\,\\eta_t=\\varepsilon_t,\\;\\;\\varepsilon_t\\sim\\text{RB}(0,\\sigma^2)'], '\\qquad', [4, '\\hat y_{T+h}=\\hat\\beta^{\\top}x^{(c)}_{T+h}+\\hat\\phi^{\\,h}\\,\\hat\\eta_T']]
+    [[0, '\\nabla y_t'], '=', [1, '\\beta_0+\\beta_1\\nabla\\text{Selic}_t+\\beta_2\\nabla\\text{US\\$}_t+\\beta_3\\,\\text{IPCA}_t'], '+', [2, '\\eta_t']],
+    [[3, '(1-\\phi B)\\,\\eta_t=\\varepsilon_t,\\;\\;\\varepsilon_t\\sim\\text{RB}(0,\\sigma^2)'], '\\qquad', [4, '\\hat y_{T+h}=y_T+\\textstyle\\sum_{j\\le h}\\big(\\hat\\beta^{\\top}x^{(c)}_{T+j}+\\hat\\phi^{\\,j}\\,\\hat\\eta_T\\big)']]
   ],
   diagram(K, R){
-    const T = R.T, hy = R.y.slice(T - 28, T);
-    const th = R.temp.slice(T - 14, T), tl = Math.min(...th, ...R.scen.frio) - .5, tu = Math.max(...th, ...R.scen.calor) + .5;
-    const lo = Math.min(...hy, ...R.lo95, ...R.fC) - 4, hi = Math.max(...hy, ...R.hi95, ...R.fH) + 4;
-    const hb = {x:470, y:144, w:86, h:102, lo, hi}, fb = {x:556, y:144, w:108, h:102, lo, hi};
-    const sh = {x:470, y:38, w:70, h:50, lo:tl, hi:tu}, sf = {x:540, y:38, w:124, h:50, lo:tl, hi:tu};
-    const z0 = f1(38 + 44 - .3 / 1.3 * 44);
+    const T = R.T, hy = R.niv.slice(T - 36, T), lo = Math.min(...hy, ...R.lo95, ...R.fC) - .1, hi = Math.max(...hy, ...R.hi95, ...R.fH) + .1;
+    const hb = {x:470, y:144, w:100, h:102, lo, hi}, fb = {x:570, y:144, w:94, h:102, lo, hi}, z0 = f1(38 + 44 - .1 / .35 * 44);
+    const cx = (y, d, b) => K.box({x:10, y, w:102, h:44, s:0, n:0, badge:b}) + K.bars({x:16, y:y + 6, w:90, h:32, data:d.slice(T - 40, T), signed:true, s:0, n:0, gap:.15});
     return `
-      ${K.txt(61, 24, '$x_1$ temperatura (°C)', {c:'t2', s:0})}
-      ${K.box({x:10, y:30, w:102, h:44, s:0, n:0})}
-      ${K.spark({x:16, y:36, w:90, h:32, data:R.temp.slice(T - 56, T), s:0, n:0})}
-      ${K.txt(61, 92, '$x_2$ feriado', {c:'t2', s:0})}
-      ${K.box({x:10, y:98, w:102, h:44, s:0, n:0, badge:false})}
-      ${K.bars({x:16, y:104, w:90, h:32, data:R.fer.slice(T - 56, T), lo:0, hi:1, s:0, n:0, gap:0})}
-      ${K.txt(61, 160, '$x_3$ fim de semana', {c:'t2', s:0})}
-      ${K.box({x:10, y:166, w:102, h:44, s:0, n:0, badge:false})}
-      ${K.bars({x:16, y:172, w:90, h:32, data:R.fds.slice(T - 28, T), lo:0, hi:1, s:0, n:0, gap:.15})}
+      ${K.txt(61, 24, '$x_1$ Δ Selic (p.p.)', {c:'t2', s:0})}${cx(30, R.sel, true)}
+      ${K.txt(61, 92, '$x_2$ Δ dólar (%)', {c:'t2', s:0})}${cx(98, R.fx, false)}
+      ${K.txt(61, 160, '$x_3$ IPCA (%)', {c:'t2', s:0})}${cx(166, R.ipca, false)}
       ${K.edge([[112, 52], [136, 52]], {s:1})}${K.edge([[112, 120], [136, 120]], {s:1})}${K.edge([[112, 188], [136, 188]], {s:1})}
-      ${K.box({x:136, y:34, w:70, h:36, t:'β₁', sub:`${nfm(R.b[1], 1)} MW/°C`, s:1, n:1})}
-      ${K.box({x:136, y:102, w:70, h:36, t:'β₂', sub:`${nfm(R.b[2], 0)} MW`, s:1, n:1, badge:false})}
-      ${K.box({x:136, y:170, w:70, h:36, t:'β₃', sub:`${nfm(R.b[3], 0)} MW`, s:1, n:1, badge:false})}
+      ${K.box({x:136, y:34, w:70, h:36, t:'β₁', sub:`${nfm(R.b[1], 2)} por p.p.`, s:1, n:1})}
+      ${K.box({x:136, y:102, w:70, h:36, t:'β₂', sub:`${nfm(R.b[2], 2)} por 1%`, s:1, n:1, badge:false})}
+      ${K.box({x:136, y:170, w:70, h:36, t:'β₃', sub:`${nfm(R.b[3], 2)} por p.p.`, s:1, n:1, badge:false})}
       ${K.edge([[206, 52], [250, 52], [250, 108]], {s:1})}${K.edge([[206, 120], [238, 120]], {s:1})}${K.edge([[206, 188], [250, 188], [250, 132]], {s:1})}
       ${K.op({x:250, y:120, t:'Σ', s:1, n:1})}
       ${K.txt(244, 98, '$β_0$ +', {c:'tm', a:'end', s:1})}
       ${K.edge([[262, 120], [420, 120], [420, 176]], {s:1, lbl:'$β′x_t$', lp:[336, 136]})}
       ${K.op({x:420, y:188, t:'+', s:1, n:1, hot:[1, 2]})}
-      ${K.edge([[432, 188], [462, 188]], {s:1, lbl:'$y_t$', lp:[447, 181]})}
+      ${K.edge([[432, 188], [462, 188]], {s:1, lbl:'$∇y_t$', lp:[446, 180]})}
       ${K.txt(354, 24, 'ACF de $η_t$ e de $ε_t$', {c:'t2', s:2})}
       ${K.box({x:296, y:30, w:116, h:72, s:2, n:2})}
       ${K.line(302, z0, 406, z0, {s:2, c:'dsh'})}
-      ${K.bars({x:302, y:38, w:48, h:44, data:R.acfN, lo:-.3, hi:1, signed:true, s:2, n:2})}
-      ${K.bars({x:358, y:38, w:48, h:44, data:R.acfE, lo:-.3, hi:1, signed:true, s:3, n:3})}
+      ${K.bars({x:302, y:38, w:48, h:44, data:R.acfN, lo:-.1, hi:.25, signed:true, s:2, n:2})}
+      ${K.bars({x:358, y:38, w:48, h:44, data:R.acfE, lo:-.1, hi:.25, signed:true, s:3, n:3})}
       ${K.txt(326, 96, '$η_t$', {c:'tm', s:2, n:2, hot:[2]})}${K.txt(382, 96, '$ε_t$', {c:'tm', s:3, n:3, hot:[3]})}
       ${K.op({x:250, y:256, t:'Σ', s:2, n:2, hot:[2, 3]})}
       ${K.edge([[262, 256], [420, 256], [420, 200]], {s:2, lbl:'$η_t$', lp:[296, 249]})}
@@ -166,55 +159,48 @@ LAB.add({
       ${K.edge([[279, 226], [250, 226], [250, 244]], {s:3})}
       ${K.txt(338, 204, `$φ$ = ${nfm(R.phi, 2)}`, {c:'tmb', s:3, n:3, hot:[3]})}
       ${K.txt(338, 288, '$(1 − φB) η_t = ε_t$', {c:'tm', s:3, n:3, hot:[3]})}
-      ${K.txt(567, 24, 'cenários de temperatura (°C)', {c:'t2', s:4})}
-      ${K.box({x:462, y:30, w:210, h:66, s:4, n:4})}
-      ${K.spark({...sh, data:th, s:4, n:0, hot:[]})}
-      ${K.line(540, 36, 540, 90, {s:4, c:'dsh'})}
-      ${K.curve(K.sv(R.scen.frio, sf), {s:4, col:TEAL, c:'thin'})}
-      ${K.curve(K.sv(R.scen.calor, sf), {s:4, col:RED, c:'thin'})}
-      ${K.curve(K.sv(R.scen.base, sf), {s:4, n:4})}
+      ${K.box({x:462, y:24, w:210, h:72, t:'Choque de estresse', tg:3, sub:['Selic +1 p.p. · dólar +10% · IPCA +0,5', `taxa +${nfm(R.dT, 2)} p.p. · preço ${nfm(R.mtm, 1)}%`], s:4, n:4})}
       ${K.edge([[567, 96], [567, 118]], {s:4})}
       ${K.box({x:462, y:118, w:210, h:140, s:0, n:0, badge:false})}
-      ${K.txt(513, 135, 'carga $y_t$ (MW)', {c:'tm', s:0})}
-      ${K.txt(610, 135, 'ŷ por cenário', {c:'tm', s:4, n:4, hot:[4]})}
+      ${K.txt(470, 135, 'taxa pré 2 anos (%)', {c:'tm', a:'start', s:0})}
+      ${K.txt(664, 135, 'cenários', {c:'tm', a:'end', s:4, n:4, hot:[4]})}
       ${K.spark({...hb, data:hy, s:0, n:0})}
       ${band(R.lo95, R.hi95, fb, {s:4, n:4, op:.18})}
-      ${K.line(556, 142, 556, 250, {s:4, c:'dsh'})}
+      ${K.line(570, 142, 570, 250, {s:4, c:'dsh'})}
       ${K.curve(K.sv(R.fC, fb), {s:4, col:TEAL, c:'thin'})}
       ${K.curve(K.sv(R.fH, fb), {s:4, col:RED, c:'thin'})}
       ${K.curve(K.sv(R.fB, fb), {s:4, n:4})}
-      ${K.txt(500, 276, 'frio −3 °C', {c:'tmb', col:TEAL, s:4})}
+      ${K.txt(500, 276, 'alívio', {c:'tmb', col:TEAL, s:4})}
       ${K.txt(567, 276, 'base', {c:'tmb', s:4, n:4})}
-      ${K.txt(632, 276, 'calor +3 °C', {c:'tmb', col:RED, s:4})}`;
+      ${K.txt(632, 276, 'estresse', {c:'tmb', col:RED, s:4})}`;
   },
   chart(R){
-    const T = R.T, x0 = T - 49;
+    const T = R.T, x0 = R.x0;
     return {
-      W:520, H:300, x:[x0, R.N - 1], xlabel:'dia',
+      W:520, H:300, x:[x0, R.N - 1], xlabel:'mês',
+      xticks:M.range(R.N).filter(t => t >= x0 && (t + 1) % 12 === 0).map(t => [t, mesAno(t + 1)]),
       origin:{x:T - .5, label:'origem', s:4},
       panels:[
-        {h:.68, ylabel:'carga diária (MW)', layers:[
-          {type:'line', pts:P(R.y, x0, T), s:0, n:0, c:'obs', label:'observado'},
-          {type:'dots', pts:R.HOL.filter(t => t >= x0 && t < T).map(t => [t, R.y[t]]), s:0, n:0, c:'solid', r:3.4, label:'feriado'},
-          {type:'line', pts:P(R.reg, x0, T), s:1, n:1, w:1.4, label:'$β′x_t$', hot:[1]},
+        {h:.66, ylabel:'taxa prefixada de 2 anos (% a.a.)', layers:[
+          {type:'line', pts:P(R.niv, x0, T), s:0, n:0, c:'obs', label:'observada'},
+          {type:'line', data:R.regN, x0, s:1, n:1, w:1.4, label:'só fatores, acumulado', hot:[1]},
           {type:'band', lo:R.lo95, hi:R.hi95, x0:T, s:4, n:4, op:.16},
-          {type:'line', data:R.fH, x0:T, s:4, col:RED, dash:true, w:1.6, label:'calor +3 °C'},
-          {type:'line', data:R.fC, x0:T, s:4, col:TEAL, dash:true, w:1.6, label:'frio −3 °C'},
+          {type:'line', data:[R.r0, ...R.fH], x0:T - 1, s:4, col:RED, dash:true, w:1.6, label:'estresse'},
+          {type:'line', data:[R.r0, ...R.fC], x0:T - 1, s:4, col:TEAL, dash:true, w:1.6, label:'alívio'},
           {type:'dots', data:R.test, x0:T, s:4, c:'obs', r:2.2, label:'real'},
-          {type:'line', data:R.fB, x0:T, s:4, n:4, w:2.3, label:'base', hot:[4]},
+          {type:'line', data:[R.r0, ...R.fB], x0:T - 1, s:4, n:4, w:2.3, label:'base', hot:[4]},
           {type:'scan', data:R.fB, x0:T, s:4, n:4}
         ]},
-        {h:.32, ylabel:'$η_t$ · $ε_t$ · $φ^hη_T$', layers:[
+        {h:.34, ylabel:'$η_t$ · $ε_t$ (p.p.)', layers:[
           {type:'bars', pts:P(R.eta, x0, T), s:2, n:2, wf:.7, c:'only', hot:[2]},
-          {type:'bars', pts:P(R.eps, x0, T), s:3, n:3, wf:.7, hot:[3]},
-          {type:'line', data:R.etaF, x0:T, s:4, n:4, w:1.8, hot:[4]}
+          {type:'bars', pts:P(R.eps, x0, T), s:3, n:3, wf:.7, hot:[3]}
         ]}
       ],
       readouts:[
-        {label:'$\\hat\\beta_1$', v:R.b[1], dec:1, s:1},
-        {label:'$\\hat\\phi$', v:R.phi, dec:2, s:3},
-        {label:'MAPE', v:R.mape, dec:1, suf:'%', s:4},
-        {label:'calor − base', v:R.dH, dec:0, suf:' MW', s:4}
+        {label:'$\\hat\\beta$ Selic', v:R.b[1], dec:2, s:1},
+        {label:'$\\hat\\beta$ dólar', v:R.b[2], dec:2, s:1},
+        {label:'Choque na taxa', v:R.dT, dec:2, suf:' p.p.', s:4},
+        {label:'Perda no preço', v:R.mtm, dec:1, suf:'%', s:4}
       ]
     };
   }
@@ -392,7 +378,7 @@ LAB.add({
    Prophet: tendência por partes + Fourier + feriados (MAP)
    =================================================================== */
 LAB.add({
-  id:'prophet', ord:30, tipo:'regdin', fam:'dr', apps:['demanda', 'escala'], topics:['prophet'],
+  id:'prophet', ord:30, tipo:'regdin', fam:'dr', apps:['demanda', 'escala'], topics:['prophet', 'calendar_effects'],
   name:'Prophet — tendência, sazonalidade e feriados',
   title:'Tendência linear por partes com changepoints esparsos, Fourier anual e feriados somados, ajustados por MAP',
   oque:'Um modelo aditivo $y=g+s+h+\\varepsilon$: tendência linear por partes cujos saltos de taxa $\\delta_j$ têm prior de Laplace (quase todos encolhem a zero), sazonalidade por série de Fourier e feriados como dummies.',
@@ -546,174 +532,154 @@ LAB.add({
    GAM: P-splines (B-splines cúbicas + penalidade de 2ª diferença), λ por GCV
    =================================================================== */
 LAB.add({
-  id:'gam', ord:40, tipo:'regdin', fam:'dr', apps:['energia', 'operacoes'], topics:['gam'],
+  id:'gam', ord:40, tipo:'regdin', fam:'dr', apps:['financas', 'macro'], topics:['gam'],
   name:'GAM — splines penalizadas',
-  title:'Carga em função da temperatura (curva em U) e da hora do dia (base cíclica), com a suavidade escolhida por GCV',
+  title:'Volatilidade semanal do dólar em função do retorno da semana anterior (curva em U) e do IPCA em 12 meses (dados reais)',
   oque:'Um modelo aditivo $y=\\beta_0+f_1(x_1)+f_2(x_2)+\\varepsilon$ em que cada $f_j$ é uma combinação de funções-base (B-splines) e uma penalidade de curvatura $\\lambda\\beta^\\top S\\beta$ decide quão suave ela fica.',
-  quando:'Efeitos não lineares de covariáveis conhecidas: temperatura × carga (aquecimento e refrigeração formam um U), hora do dia, dia do ano, com interpretação curva a curva.',
-  limite:'Splines extrapolam mal fora da faixa observada; erros autocorrelacionados levam o GCV a escolher pouca suavidade. Não use spline do tempo para projetar tendência.',
+  quando:'Efeitos não lineares de variáveis observadas. Em risco de mercado, o exemplo clássico é a volatilidade: sobe depois de grandes quedas e de grandes altas, e nenhuma reta descreve esse U.',
+  limite:'Splines extrapolam mal fora da faixa observada, e as curvas mostram associação: IPCA alto coincide com períodos de crise. Com erros autocorrelacionados, o GCV escolhe pouca suavidade, como na curva do IPCA aqui: leia o nível geral, não as ondulações.',
   exec:'real',
-  execNote:'Carga horária sintética de 35 dias (816 h de treino, 24 h de teste) com efeito em U da temperatura e ciclo diário. Base de <b>10 B-splines cúbicas</b> para a temperatura e <b>12 cíclicas</b> para a hora; penalidade de 2ª diferença (P-splines de Eilers e Marx). Os 169 pares (λ₁, λ₂) são avaliados por GCV com a matriz chapéu exata; as faixas usam a covariância bayesiana σ²(XᵀX + S_λ)⁻¹. Temperatura do dia de teste tratada como conhecida.',
-  summary:'Cada efeito é uma soma ponderada de funções-base; a penalidade troca ajuste por suavidade e o GCV escolhe o ponto. O resultado é legível: uma curva em U para a temperatura e um ciclo diário, que somados preveem a carga.',
+  execNote:'<b>Dados reais</b>: dólar diário (SGS 1) agregado em semanas desde 2012 e IPCA em 12 meses (SGS 13522), usado com dois meses de atraso, para contar só com o que já foi divulgado. $y$ é o log da volatilidade realizada. Base de <b>10 B-splines cúbicas</b> por variável e penalidade de 2ª diferença (P-splines de Eilers e Marx); 169 pares (λ₁, λ₂) avaliados por GCV; as 104 últimas semanas são o teste, previsto uma semana à frente. O modelo não inclui a volatilidade passada, que um GARCH usaria.',
+  summary:'Cada efeito é uma soma ponderada de funções-base; a penalidade troca ajuste por suavidade e o GCV escolhe o ponto. O resultado é legível: um U para o retorno do dólar e um nível de risco maior nos períodos de inflação alta.',
   run(){
-    const D = 35, N = D * 24, H = 24, T = N - H, r = M.rng(13);
-    const md = []; let a = 0;
-    for (let d = 0; d < D; d++){ a = .6 * a + 1.7 * M.randn(r); md.push(20.5 + 8.5 * Math.sin(2 * Math.PI * (d - 3) / 26) + a); }
-    const cd = (x, c) => { const q = Math.abs(x - c) % 24; return Math.min(q, 24 - q); };
-    const f1t = x => x < 19 ? .9 * (19 - x) ** 2 : 1.35 * (x - 19) ** 2;
-    const f2t = h => 70 * Math.exp(-((cd(h, 10) / 3) ** 2)) + 95 * Math.exp(-((cd(h, 19.5) / 2.4) ** 2)) - 60 * Math.exp(-((cd(h, 4) / 3) ** 2));
-    const temp = [], hr = [], y = []; let u = 0;
-    for (let t = 0; t < N; t++){
-      const h = t % 24; temp.push(md[Math.floor(t / 24)] + 4.2 * Math.sin(2 * Math.PI * (h - 9) / 24) + .5 * M.randn(r)); hr.push(h);
-      u = .7 * u + 9 * M.randn(r); y.push(820 + f1t(temp[t]) + f2t(h) + u);
-    }
-    const K1 = 10, K2 = 12, tlo = Math.min(...temp) - .5, thi = Math.max(...temp) + .5, d1 = (thi - tlo) / (K1 - 3), d2 = 24 / K2;
-    const cub = v => v < 0 || v >= 4 ? 0 : v < 1 ? v ** 3 / 6 : v < 2 ? (-3 * v ** 3 + 12 * v ** 2 - 12 * v + 4) / 6 : v < 3 ? (3 * v ** 3 - 24 * v ** 2 + 60 * v - 44) / 6 : (4 - v) ** 3 / 6;
-    const B1 = x => M.range(K1).map(j => cub((x - (tlo + (j - 3) * d1)) / d1));
-    const B2 = h => M.range(K2).map(j => cub((((h - (j - 2) * d2) % 24) + 24) % 24 / d2));
-    const D2 = (k, cyc) => M.range(cyc ? k : k - 2).map(i => { const w = Array(k).fill(0); w[i % k] += 1; w[(i + 1) % k] -= 2; w[(i + 2) % k] += 1; return w; });
-    const S1 = gram(D2(K1, false)), S2 = gram(D2(K2, true)), p = 1 + K1 + K2;
-    const X = M.range(N).map(t => [1, ...B1(temp[t]), ...B2(hr[t])]), Xt = X.slice(0, T), G = gram(Xt), g = xty(Xt, y), yy = M.sum(y.slice(0, T).map(v => v * v));
+    const S = MAC.fxSem, N = S.r.length - 1, H = 104, T = N - H, vol = S.v.slice(1), y = vol.map(Math.log);
+    const ret = S.r.slice(0, N), ip = S.m.slice(0, N).map(m => MAC.ipca12[Math.max(0, m - 2)]);
+    const KB = 10, cub = v => v < 0 || v >= 4 ? 0 : v < 1 ? v ** 3 / 6 : v < 2 ? (-3 * v ** 3 + 12 * v ** 2 - 12 * v + 4) / 6 : v < 3 ? (3 * v ** 3 - 24 * v ** 2 + 60 * v - 44) / 6 : (4 - v) ** 3 / 6;
+    const base = x => { const lo = Math.min(...x) - .01, hi = Math.max(...x) + .01, d = (hi - lo) / (KB - 3); return {lo, hi, B:v => M.range(KB).map(j => cub((v - (lo + (j - 3) * d)) / d))}; };
+    const b_1 = base(ret), b_2 = base(ip), B1 = b_1.B, B2 = b_2.B;
+    const D2 = M.range(KB - 2).map(i => { const w = Array(KB).fill(0); w[i] = 1; w[i + 1] = -2; w[i + 2] = 1; return w; }), S1 = gram(D2), p = 1 + 2 * KB;
+    const X = M.range(N).map(t => [1, ...B1(ret[t]), ...B2(ip[t])]), Xt = X.slice(0, T), G = gram(Xt), g = xty(Xt, y), yy = M.sum(y.slice(0, T).map(v => v * v));
     const evalL = (l1, l2) => {
-      const A = G.map((rw, i) => rw.map((v, j) => {
-        let s = v; if (i >= 1 && i <= K1 && j >= 1 && j <= K1) s += l1 * S1[i - 1][j - 1];
-        if (i > K1 && j > K1) s += l2 * S2[i - 1 - K1][j - 1 - K1]; if (i === j && i) s += 1e-4; return s; }));
+      const A = G.map((rw, i) => rw.map((v, j) => { let s = v; if (i && j && i <= KB && j <= KB) s += l1 * S1[i - 1][j - 1]; if (i > KB && j > KB) s += l2 * S1[i - 1 - KB][j - 1 - KB]; if (i === j && i) s += 1e-4; return s; }));
       const Ai = inv(A), b = mv(Ai, g); let edf = 0, e1 = 0, e2 = 0;
-      for (let i = 0; i < p; i++){ let s = 0; for (let k = 0; k < p; k++) s += Ai[i][k] * G[k][i]; edf += s; if (i >= 1 && i <= K1) e1 += s; else if (i > K1) e2 += s; }
-      const rss = yy - 2 * M.dot(b, g) + M.dot(b, mv(G, b));
-      return {gcv:T * rss / (T - edf) ** 2, edf, e1, e2, rss, b, Ai, l1, l2};
+      for (let i = 0; i < p; i++){ let s = 0; for (let k = 0; k < p; k++) s += Ai[i][k] * G[k][i]; edf += s; if (i >= 1 && i <= KB) e1 += s; else if (i > KB) e2 += s; }
+      const rss = yy - 2 * M.dot(b, g) + M.dot(b, mv(G, b)); return {gcv:T * rss / (T - edf) ** 2, edf, e1, e2, rss, b, Ai, l1, l2};
     };
-    const LG = M.range(13).map(k => Math.pow(10, -2 + .5 * k)); let best = null; const tab = [];
+    const LG = M.range(13).map(k => Math.pow(10, -1 + .5 * k)); let best = null; const tab = [];
     LG.forEach((l1, i) => { tab.push([]); LG.forEach(l2 => { const o = evalL(l1, l2); tab[i].push(o.gcv); if (!best || o.gcv < best.gcv) best = o; }); });
-    const j2 = LG.indexOf(best.l2), gcvCurve = tab.map(rw => rw[j2]), i1 = LG.indexOf(best.l1);
-    const b = best.b, sig2 = best.rss / (T - best.edf), b1 = b.slice(1, 1 + K1), b2 = b.slice(1 + K1);
-    const f1r = x => M.dot(b1, B1(x)), f2r = h => M.dot(b2, B2(h));
-    const m1 = M.mean(temp.slice(0, T).map(f1r)), m2 = M.mean(hr.slice(0, T).map(f2r));
-    const bb = M.range(K1).map(j => M.mean(temp.slice(0, T).map(x => B1(x)[j])));
-    const grid1 = M.range(61).map(i => tlo + .5 + i * (thi - tlo - 1) / 60), f1g = grid1.map(x => f1r(x) - m1);
-    const se1 = grid1.map(x => { const c = B1(x).map((v, j) => v - bb[j]); let s = 0; for (let i = 0; i < K1; i++) for (let j = 0; j < K1; j++) s += c[i] * best.Ai[i + 1][j + 1] * c[j]; return Math.sqrt(sig2 * s); });
-    const grid2 = M.range(49).map(i => i / 2), f2g = grid2.map(h => f2r(h) - m2);
-    const yhat = X.map(rw => M.dot(b, rw)), fc = yhat.slice(T), sd = Math.sqrt(sig2);
-    const lo = fc.map(v => v - 1.96 * sd), hi = fc.map(v => v + 1.96 * sd), test = y.slice(T), mae = M.mae(fc, test);
-    const XL = M.range(N).map(t => [1, temp[t], ...M.range(23).map(k => +(hr[t] === k + 1))]), bL = M.ols(XL.slice(0, T), y.slice(0, T));
-    const fcL = XL.slice(T).map(rw => M.dot(bL, rw)), maeL = M.mae(fcL, test);
-    const big = evalL(1e7, best.l2), yBig = X.map(rw => M.dot(big.b, rw));
-    const x0 = T - 72, heat = M.range(K1).map(j => M.range(N - x0).map(i => B1(temp[x0 + i])[j]));
-    const c1 = temp.map(x => f1r(x) - m1), c2 = hr.map(h => f2r(h) - m2);
-    const cen = v => { const m = M.mean(v); return v.map(z => z - m); };
-    return {N, T, H, y, temp, yhat, fc, lo, hi, test, mae, maeL, fcL, yBig, heat, c1, c2, best, LG, gcvCurve, i1, sd,
-      tlo, thi, d1, K1, K2, grid1, f1g, se1, grid2, f2g, b1c:cen(b1), b2c:cen(b2), S1, S2,
-      basis1:M.range(K1).map(j => grid1.map(x => B1(x)[j])), basis2:M.range(K2).map(j => grid2.map(h => B2(h)[j])),
-      f1min:Math.min(...f1g), tMin:grid1[f1g.indexOf(Math.min(...f1g))]};
+    const j2 = LG.indexOf(best.l2), gcvCurve = tab.map(rw => rw[j2]), i1 = LG.indexOf(best.l1), b = best.b, sig2 = best.rss / (T - best.edf);
+    const parcial = (B, x, off) => {
+      const co = b.slice(off, off + KB), Bx = x.slice(0, T).map(B), bb = M.range(KB).map(j => M.mean(Bx.map(r => r[j]))), m = M.dot(co, bb), s = x.slice().sort((a, c) => a - c), q0 = s[Math.floor(.005 * s.length)], q1 = s[Math.floor(.995 * s.length)];
+      const gr = M.range(61).map(i => q0 + i * (q1 - q0) / 60), f = gr.map(v => M.dot(co, B(v)) - m);
+      const se = gr.map(v => { const c = B(v).map((u, j) => u - bb[j]); let a = 0; for (let i = 0; i < KB; i++) for (let j = 0; j < KB; j++) a += c[i] * best.Ai[i + off][j + off] * c[j]; return Math.sqrt(sig2 * a); });
+      return {gr, f, se, c:x.map(v => M.dot(co, B(v)) - m), em:v => M.dot(co, B(v)) - m, bas:M.range(KB).map(j => gr.map(v => B(v)[j])), cen:co.map(v => v - M.mean(co)), q0, q1};
+    };
+    const F1 = parcial(B1, ret, 1), F2 = parcial(B2, ip, 1 + KB), yh = X.map(r => M.dot(b, r)), sd = Math.sqrt(sig2), ex = a => a.map(Math.exp);
+    const XL = M.range(N).map(t => [1, ret[t], ip[t]]), bL = M.ols(XL.slice(0, T), y.slice(0, T)), yL = XL.map(r => M.dot(bL, r)), cte = M.mean(y.slice(0, T));
+    const te = y.slice(T), rm = f => Math.sqrt(M.mean(te.map((v, i) => (v - f[i]) ** 2))), big = evalL(1e7, best.l2), x0 = T - 104;
+    const iMin = F1.f.indexOf(Math.min(...F1.f));
+    return {N, T, H, x0, y, vol, ret, ip, F1, F2, fit:ex(yh), fc:ex(yh.slice(T)), lo:yh.slice(T).map(v => Math.exp(v - 1.96 * sd)), hi:yh.slice(T).map(v => Math.exp(v + 1.96 * sd)), fcL:ex(yL.slice(T)), test:vol.slice(T),
+      yBig:ex(X.map(r => M.dot(big.b, r))), heat:M.range(KB).map(j => M.range(N - x0).map(i => B1(ret[x0 + i])[j])), best, LG, gcvCurve, i1, S1, sd,
+      rG:rm(yh.slice(T)), rL:rm(yL.slice(T)), r0:rm(te.map(() => cte)), xMin:F1.gr[iMin], alta:Math.exp(F1.em(4) - F1.f[iMin]) - 1, queda:Math.exp(F1.em(-4) - F1.f[iMin]) - 1,
+      cob:te.filter((v, i) => Math.abs(v - yh[T + i]) <= 1.96 * sd).length / H, M0:S.m};
   },
   steps:[
-    {t:'Covariáveis', d:'temperatura e hora', cap:'A carga horária depende da temperatura de forma não linear (frio e calor aumentam o consumo) e da hora do dia (ciclo que fecha às 24 h). O GAM vai estimar uma curva para cada uma.',
-     live:R => `y_T=${tn(R.y[R.T - 1], 0)}\\,\\text{MW},\\quad T_t\\in[${tn(R.tlo + .5, 1)};\\,${tn(R.thi - .5, 1)}]\\,^{\\circ}\\text{C},\\quad h_t\\in\\{0,\\dots,23\\}`},
-    {t:'Base de B-splines', d:'10 cúbicas + 12 cíclicas', cap:'Cada covariável é expandida em funções-base locais: B-splines cúbicas para a temperatura e uma base cíclica para a hora (a última encosta na primeira). A matriz X tem uma coluna por base; no gráfico, a ativação de cada base ao longo do tempo.',
-     live:R => `X=[\\,\\mathbf 1,\\;B_1(T_t),\\;B_2(h_t)\\,]\\in\\mathbb R^{${R.T}\\times${1 + R.K1 + R.K2}},\\quad \\textstyle\\sum_j B_j(x)=1`},
-    {t:'Penalidade', d:'$\\lambda\\,\\beta^\\top S\\beta$', cap:'A penalidade soma os quadrados das 2ª diferenças dos coeficientes vizinhos: pune curvatura, não nível. Com λ enorme a curva da temperatura vira reta e o ajuste perde os extremos (linha tracejada).',
-     live:R => `\\hat\\beta=(X^{\\top}X+\\lambda_1S_1+\\lambda_2S_2)^{-1}X^{\\top}y,\\quad S=D_2^{\\top}D_2,\\;\\;(D_2\\beta)_i=\\beta_i-2\\beta_{i+1}+\\beta_{i+2}`},
+    {t:'Variáveis', d:'retorno do dólar e IPCA', cap:'A volatilidade do dólar na próxima semana depende do que aconteceu nesta, para cima ou para baixo, e do ambiente de inflação. O GAM vai estimar uma curva para cada variável, sem impor forma.',
+     live:R => `\\sigma_T=${tn(R.vol[R.T - 1], 1)}\\%\\text{ a.a.}\\qquad r_{T-1}=${tn(R.ret[R.T - 1], 2)}\\%\\text{ na semana anterior}\\qquad \\text{IPCA}_{12}=${tn(R.ip[R.T - 1], 2)}\\%`},
+    {t:'Base de B-splines', d:'10 cúbicas por variável', cap:'Cada variável é expandida em funções-base locais: a matriz X tem uma coluna por base. No gráfico, a ativação de cada base ao longo do tempo: semanas de grande oscilação acendem as bases das pontas.',
+     live:R => `X=[\\,\\mathbf 1,\\;B_1(r_{t-1}),\\;B_2(\\text{IPCA}_t)\\,]\\in\\mathbb R^{${R.T}\\times 21},\\quad \\textstyle\\sum_j B_j(x)=1`},
+    {t:'Penalidade', d:'$\\lambda\\,\\beta^\\top S\\beta$', cap:'A penalidade soma os quadrados das 2ª diferenças dos coeficientes vizinhos: pune curvatura, não nível. Com λ enorme a curva do retorno vira reta e o ajuste perde os picos das semanas extremas (linha tracejada).',
+     live:R => `\\hat\\beta=(X^{\\top}X+\\lambda_1S+\\lambda_2S)^{-1}X^{\\top}y,\\quad S=D_2^{\\top}D_2,\\;\\;(D_2\\beta)_i=\\beta_i-2\\beta_{i+1}+\\beta_{i+2}`},
     {t:'Suavidade por GCV', d:'λ e graus de liberdade efetivos', cap:'Para cada par (λ₁, λ₂) calcula-se o GCV, que pune o erro pelo número efetivo de parâmetros (o traço da matriz chapéu). O mínimo define a suavidade de cada curva.',
-     live:R => `\\hat\\lambda_1=${tn(R.best.l1, 2)},\\;\\hat\\lambda_2=${tn(R.best.l2, 2)}:\\quad\\text{edf}_1=${tn(R.best.e1, 1)},\\;\\text{edf}_2=${tn(R.best.e2, 1)},\\;\\text{GCV}=${tn(R.best.gcv, 1)}`},
-    {t:'Funções parciais', d:'$f_1(T)$ e $f_2(h)$', cap:'Os efeitos parciais são lidos diretamente: a carga é mínima perto de 19 °C e sobe dos dois lados, mais depressa no calor; o ciclo diário tem vale de madrugada e pico à noite. No gráfico, cada efeito ao longo do tempo.',
-     live:R => `f_1\\text{ mínima em }${tn(R.tMin, 1)}\\,^{\\circ}\\text{C};\\quad f_1(${tn(R.grid1[60], 0)}^{\\circ})-f_1(\\min)=${tn(R.f1g[60] - R.f1min, 0)}\\,\\text{MW}`},
-    {t:'Previsão', d:'24 h com a temperatura prevista', cap:'Com a temperatura do dia seguinte, a previsão é a soma das curvas. Uma regressão linear na temperatura (com dummies de hora) não captura o U e erra mais.',
-     live:R => `\\hat y_{T+1}=${tn(R.fc[0], 0)}\\pm${tn(1.96 * R.sd, 0)}\\quad\\text{MAE}_{\\text{GAM}}=${tn(R.mae, 1)}\\;\\text{vs.}\\;${tn(R.maeL, 1)}_{\\text{linear}}`}
+     live:R => `\\hat\\lambda_1=${tn(R.best.l1, 2)},\\;\\hat\\lambda_2=${tn(R.best.l2, 2)}:\\quad\\text{edf}_1=${tn(R.best.e1, 1)},\\;\\text{edf}_2=${tn(R.best.e2, 1)},\\;\\text{GCV}=${tn(R.best.gcv, 3)}`},
+    {t:'Funções parciais', d:'$f_1(r)$ e $f_2(\\text{IPCA})$', cap:'A curva do retorno é um U: semanas calmas são seguidas de semanas calmas, e movimentos grandes, nos dois sentidos, elevam a volatilidade. Numa oscilação de 4%, a alta do dólar pesa mais que a queda. Já o IPCA acima de uns 7% marca períodos mais turbulentos.',
+     live:R => `{\\text{após dólar +4\\%: }\\sigma\\;${tn(100 * R.alta, 0)}\\%\\text{ acima do mínimo}}\\quad\\allowbreak{\\text{após −4\\%: }${tn(100 * R.queda, 0)}\\%}`},
+    {t:'Previsão', d:'uma semana à frente', cap:'A previsão soma as curvas e volta do log. Uma regressão linear nas mesmas variáveis não captura o U e erra mais. O ganho é modesto: a volatilidade semanal é muito ruidosa, e a faixa larga mostra isso.',
+     live:R => `\\text{RMSE do log}:\\;${tn(R.rG, 3)}\\text{ GAM},\\;\\;${tn(R.rL, 3)}\\text{ linear},\\;\\;${tn(R.r0, 3)}\\text{ constante}\\qquad\\text{cobertura }${tn(100 * R.cob, 0)}\\%`}
   ],
-  live:R => `\\text{edf}_1=${tn(R.best.e1, 1)},\\;\\text{edf}_2=${tn(R.best.e2, 1)}\\quad\\text{MAE}_{\\text{GAM}}=${tn(R.mae, 1)}\\quad\\text{MAE}_{\\text{linear em }T}=${tn(R.maeL, 1)}`,
+  live:R => `\\text{edf}_1=${tn(R.best.e1, 1)},\\;\\text{edf}_2=${tn(R.best.e2, 1)}\\quad\\allowbreak{\\text{RMSE: }${tn(R.rG, 3)}\\text{ GAM},\\;${tn(R.rL, 3)}\\text{ linear},\\;${tn(R.r0, 3)}\\text{ constante}}`,
   formula:[
-    [[0, 'y_t'], '=', '\\beta_0', '+', [4, 'f_1(T_t)'], '+', [4, 'f_2(h_t)'], '+\\,\\varepsilon_t', '\\qquad', [1, 'f_j(x)=\\textstyle\\sum_k\\beta_{jk}B_{jk}(x)']],
-    [[2, '\\min_\\beta\\|y-X\\beta\\|^2+\\textstyle\\sum_j\\lambda_j\\beta_j^{\\top}S_j\\beta_j'], '\\quad', [3, '\\text{GCV}=\\dfrac{n\\,\\text{RSS}}{(n-\\text{edf})^2}'], '\\quad', [5, '\\hat y_{T+h}=\\hat\\beta_0+\\hat f_1+\\hat f_2']]
+    [[0, '\\ln\\sigma_t'], '=', '\\beta_0', '+', [4, 'f_1(r_{t-1})'], '+', [4, 'f_2(\\text{IPCA}_t)'], '+\\,\\varepsilon_t', '\\qquad', [1, 'f_j(x)=\\textstyle\\sum_k\\beta_{jk}B_{jk}(x)']],
+    [[2, '\\min_\\beta\\|y-X\\beta\\|^2+\\textstyle\\sum_j\\lambda_j\\beta_j^{\\top}S\\beta_j'], '\\quad', [3, '\\text{GCV}=\\dfrac{n\\,\\text{RSS}}{(n-\\text{edf})^2}'], '\\quad', [5, '\\hat\\sigma_{t+1}=\\exp(\\hat\\beta_0+\\hat f_1+\\hat f_2)']]
   ],
   diagram(K, R){
-    const T = R.T, kn = M.range(8).map(i => 106 + i * 144 / 7);
-    const f1lo = Math.min(...R.f1g.map((v, i) => v - 2 * R.se1[i])), f1hi = Math.max(...R.f1g.map((v, i) => v + 2 * R.se1[i]));
-    const fb1 = {x:362, y:38, w:110, h:64, lo:f1lo, hi:f1hi};
-    const s1 = R.S1.map(rw => rw.map(v => Math.abs(v) / 6)), s2 = R.S2.map(rw => rw.map(v => Math.abs(v) / 6));
+    const T = R.T, kn = M.range(8).map(i => 106 + i * 144 / 7), {F1, F2} = R;
+    const cx = F => ({lo:Math.min(...F.f.map((v, i) => v - 2 * F.se[i])), hi:Math.max(...F.f.map((v, i) => v + 2 * F.se[i]))});
+    const fb1 = {x:362, y:38, w:110, h:64, ...cx(F1)}, fb2 = {x:362, y:146, w:110, h:64, ...cx(F2)};
+    const s1 = R.S1.map(rw => rw.map(v => Math.abs(v) / 6));
     const gl = R.gcvCurve.map(Math.log), gB = {x:298, y:248, w:174, h:36};
     const gx = gB.x + R.i1 / 12 * gB.w, gy = gB.y + gB.h - (gl[R.i1] - Math.min(...gl)) / ((Math.max(...gl) - Math.min(...gl)) || 1) * gB.h;
-    const tail = R.y.slice(T - 48, T), lo = Math.min(...tail, ...R.lo) - 5, hi = Math.max(...tail, ...R.hi) + 5;
-    const hb = {x:542, y:78, w:81, h:108, lo, hi}, fb = {x:623, y:78, w:41, h:108, lo, hi};
+    const tail = R.vol.slice(T - 78, T), lo = 0, hi = Math.max(...tail, ...R.fc) * 1.02;
+    const hb = {x:542, y:78, w:72, h:108, lo, hi}, fb = {x:614, y:78, w:50, h:108, lo, hi};
     return `
-      ${K.box({x:8, y:44, w:72, h:52, t:'clima', sub:'$T_t$ (°C)', s:0, n:0})}
-      ${K.box({x:8, y:152, w:72, h:52, t:'hora', sub:'$h_t$ (0 a 23)', s:0, n:0, badge:false})}
+      ${K.box({x:8, y:44, w:72, h:52, t:'dólar', sub:'retorno (%)', s:0, n:0})}
+      ${K.box({x:8, y:152, w:72, h:52, t:'IPCA', sub:'12 meses (%)', s:0, n:0, badge:false})}
       ${K.edge([[80, 70], [100, 70]], {s:1})}${K.edge([[80, 178], [100, 178]], {s:1})}
       ${K.txt(178, 24, 'B-splines cúbicas · $K$ = 10', {c:'t2', s:1})}
       ${K.box({x:100, y:30, w:156, h:84, s:1, n:1})}
-      ${R.basis1.map(d => K.curve(K.sv(d, {x:106, y:38, w:144, h:56, lo:0, hi:.7}), {s:1, n:1, c:'thin'})).join('')}
+      ${F1.bas.map(d => K.curve(K.sv(d, {x:106, y:38, w:144, h:56, lo:0, hi:.7}), {s:1, n:1, c:'thin'})).join('')}
       ${kn.map(x => K.line(f1(x), 96, f1(x), 100, {s:1})).join('')}
-      ${K.txt(106, 109, `${nf(R.tlo + .5, 0)} °C`, {c:'tm', a:'start', s:1})}${K.txt(250, 109, `${nf(R.thi - .5, 0)} °C`, {c:'tm', a:'end', s:1})}
-      ${K.txt(178, 130, 'base cíclica · $K$ = 12', {c:'t2', s:1})}
+      ${K.txt(106, 109, `${nfm(F1.q0, 0)}%`, {c:'tm', a:'start', s:1})}${K.txt(250, 109, `+${nf(F1.q1, 0)}%`, {c:'tm', a:'end', s:1})}
+      ${K.txt(178, 130, 'mesma base para o IPCA', {c:'t2', s:1})}
       ${K.box({x:100, y:136, w:156, h:84, s:1, n:1, badge:false})}
-      ${R.basis2.map(d => K.curve(K.sv(d, {x:106, y:144, w:144, h:56, lo:0, hi:.7}), {s:1, n:1, c:'thin'})).join('')}
-      ${K.txt(106, 215, '0 h', {c:'tm', a:'start', s:1})}${K.txt(250, 215, '24 h', {c:'tm', a:'end', s:1})}
+      ${F2.bas.map(d => K.curve(K.sv(d, {x:106, y:144, w:144, h:56, lo:0, hi:.7}), {s:1, n:1, c:'thin'})).join('')}
+      ${K.txt(106, 215, `${nf(F2.q0, 0)}%`, {c:'tm', a:'start', s:1})}${K.txt(250, 215, `${nf(F2.q1, 0)}%`, {c:'tm', a:'end', s:1})}
       ${K.edge([[256, 70], [274, 70]], {s:2})}${K.edge([[256, 178], [274, 178]], {s:2})}
       ${K.txt(305, 36, '$β_1$', {c:'tm', s:2})}
       ${K.box({x:274, y:42, w:62, h:56, s:2, n:2})}
-      ${K.bars({x:279, y:48, w:52, h:44, data:R.b1c, signed:true, s:2, n:2})}
+      ${K.bars({x:279, y:48, w:52, h:44, data:F1.cen, signed:true, s:2, n:2})}
       ${K.txt(305, 144, '$β_2$', {c:'tm', s:2})}
       ${K.box({x:274, y:150, w:62, h:56, s:2, n:2, badge:false})}
-      ${K.bars({x:279, y:156, w:52, h:44, data:R.b2c, signed:true, s:2, n:2})}
+      ${K.bars({x:279, y:156, w:52, h:44, data:F2.cen, signed:true, s:2, n:2})}
       ${K.edge([[336, 70], [354, 70]], {s:4})}${K.edge([[336, 178], [354, 178]], {s:4})}
-      ${K.txt(417, 24, '$f_1(T)$ ± 2 e.p.', {c:'t2', s:4})}
+      ${K.txt(417, 24, '$f_1$(retorno) ± 2 e.p.', {c:'t2', s:4})}
       ${K.box({x:354, y:30, w:126, h:80, s:4, n:4})}
-      ${band(R.f1g.map((v, i) => v - 2 * R.se1[i]), R.f1g.map((v, i) => v + 2 * R.se1[i]), fb1, {s:4, n:4, op:.22})}
-      ${K.curve(K.sv(R.f1g, fb1), {s:4, n:4})}
-      ${K.txt(417, 130, '$f_2(h)$ cíclica', {c:'t2', s:4})}
+      ${band(F1.f.map((v, i) => v - 2 * F1.se[i]), F1.f.map((v, i) => v + 2 * F1.se[i]), fb1, {s:4, n:4, op:.22})}
+      ${K.curve(K.sv(F1.f, fb1), {s:4, n:4})}
+      ${K.txt(417, 130, '$f_2$(IPCA) ± 2 e.p.', {c:'t2', s:4})}
       ${K.box({x:354, y:136, w:126, h:84, s:4, n:4, badge:false})}
-      ${K.curve(K.sv(R.f2g, {x:362, y:146, w:110, h:64}), {s:4, col:TEAL})}
+      ${band(F2.f.map((v, i) => v - 2 * F2.se[i]), F2.f.map((v, i) => v + 2 * F2.se[i]), fb2, {s:4, col:TEAL, op:.18})}
+      ${K.curve(K.sv(F2.f, fb2), {s:4, col:TEAL})}
       ${K.edge([[480, 70], [502, 70], [502, 112]], {s:4})}${K.edge([[480, 178], [502, 178], [502, 136]], {s:4})}
       ${K.op({x:502, y:124, t:'Σ', s:4, n:4})}
       ${K.edge([[514, 124], [534, 124]], {s:5})}
       ${K.box({x:534, y:54, w:138, h:140, s:0, n:0, badge:false})}
-      ${K.txt(542, 70, 'carga $y_t$', {c:'t2', a:'start', s:0})}
-      ${K.txt(664, 70, 'ŷ 24 h', {c:'tc', a:'end', s:5, n:5})}
+      ${K.txt(542, 70, 'volatilidade', {c:'t2', a:'start', s:0})}
+      ${K.txt(664, 70, 'teste', {c:'tc', a:'end', s:5, n:5})}
       ${K.spark({...hb, data:tail, s:0, n:0})}
-      ${band(R.lo, R.hi, fb, {s:5, n:5, op:.2})}
-      ${K.line(623, 76, 623, 188, {s:5, c:'dsh'})}
+      ${K.line(614, 76, 614, 188, {s:5, c:'dsh'})}
       ${K.curve(K.sv(R.fc, fb), {s:5, n:5})}
       ${K.txt(155, 236, 'penalidade $λ‖D_2β‖^2$', {c:'t2', s:2})}
-      ${K.grid({x:100, y:244, vals:s1, cw:5, ch:5, s:2, n:2})}
-      ${K.grid({x:160, y:244, vals:s2, cw:4.2, ch:4.2, s:2, n:2})}
-      ${K.txt(94, 272, '$S_1$', {c:'tm', a:'end', s:2})}${K.txt(216, 290, '$S_2$', {c:'tm', a:'start', s:2})}
-      ${K.edge([[212, 254], [290, 254]], {s:3})}
+      ${K.grid({x:130, y:243, vals:s1, cw:5, ch:4.9, s:2, n:2})}
+      ${K.txt(124, 272, '$S$', {c:'tm', a:'end', s:2})}
+      ${K.edge([[186, 266], [290, 266]], {s:3})}
       ${K.txt(385, 234, `GCV($λ_1$) · edf$_1$ = ${nf(R.best.e1, 1)}`, {c:'t2', s:3})}
       ${K.box({x:290, y:240, w:190, h:52, s:3, n:3})}
       ${K.curve(K.sv(gl, gB), {s:3, n:3})}
       ${K.circle(f1(gx), f1(gy), 3.4, {s:3, n:3, c:'solid'})}
-      ${K.txt(f1(gx + (gx > 400 ? -6 : 6)), f1(gy - 6), `λ$_1$ = ${nf(R.best.l1, 2)}`, {c:'tm', a:gx > 400 ? 'end' : 'start', s:3, n:3})}
+      ${K.txt(f1(gx + (gx > 400 ? -6 : 6)), 254, `λ$_1$ = ${nf(R.best.l1, 1)}`, {c:'tm', a:gx > 400 ? 'end' : 'middle', s:3, n:3})}
       ${K.edge([[305, 240], [305, 206]], {s:3, dash:true, flow:false})}
       ${K.edge([[603, 194], [603, 214]], {s:5})}
-      ${K.box({x:500, y:214, w:172, h:72, sub:['teste nas 24 h seguintes', `MAE GAM ${nf(R.mae, 1)}`, `MAE linear em $T$ ${nf(R.maeL, 1)}`], s:5, n:5})}`;
+      ${K.box({x:500, y:214, w:172, h:72, sub:['104 semanas de teste', `RMSE do log: GAM ${nf(R.rG, 3)}`, `linear ${nf(R.rL, 3)} · constante ${nf(R.r0, 3)}`], s:5, n:5})}`;
   },
   chart(R){
-    const T = R.T, x0 = T - 72;
+    const T = R.T, x0 = R.x0, m0 = R.M0;
+    const tk = []; for (let t = x0 + 1; t < R.N; t++) if (m0[t + 1] % 6 === 0 && m0[t] !== m0[t + 1]) tk.push([t, mesAno(m0[t + 1])]);
     return {
-      W:520, H:300, x:[x0, R.N - 1], xlabel:'hora',
-      xticks:[0, 24, 48, 72, 95].map(v => [x0 + v, v === 72 ? 'origem' : v < 72 ? '−' + (72 - v) + ' h' : '+24 h']),
+      W:520, H:300, x:[x0, R.N - 1], xlabel:'semana', xticks:tk,
       origin:{x:T - .5, label:'origem', s:5},
       panels:[
-        {h:.62, ylabel:'carga (MW)', layers:[
-          {type:'line', pts:P(R.y, x0, T), s:0, n:0, c:'obs', w:1.4, label:'observado'},
+        {h:.62, ylabel:'volatilidade do dólar (% a.a.)', layers:[
+          {type:'line', pts:P(R.vol, x0, T), s:0, n:0, c:'obs', w:1.3, label:'observada'},
           {type:'line', pts:P(R.yBig, x0, T), s:2, n:2, w:1.5, dash:true, c:'only', hot:[2]},
-          {type:'line', pts:P(R.yhat, x0, T), s:3, n:3, w:1.3, label:'ajuste GAM', hot:[3]},
-          {type:'band', lo:R.lo, hi:R.hi, x0:T, s:5, n:5, op:.18},
-          {type:'line', data:R.fcL, x0:T, s:5, col:GREY, dash:true, w:1.5, label:'linear em $T$'},
-          {type:'dots', data:R.test, x0:T, s:5, c:'obs', r:2, label:'real'},
-          {type:'line', data:R.fc, x0:T, s:5, n:5, w:2.3, label:'GAM', hot:[5]},
+          {type:'line', pts:P(R.fit, x0, T), s:3, n:3, w:1.5, label:'ajuste GAM', hot:[3]},
+          {type:'band', lo:R.lo, hi:R.hi, x0:T, s:5, n:5, op:.13, label:'95%'},
+          {type:'line', data:R.fcL, x0:T, s:5, col:GREY, dash:true, w:1.4, label:'linear'},
+          {type:'dots', data:R.test, x0:T, s:5, c:'obs', r:1.6, label:'real'},
+          {type:'line', data:R.fc, x0:T, s:5, n:5, w:2, label:'GAM', hot:[5]},
           {type:'scan', data:R.fc, x0:T, s:5, n:5}
         ]},
-        {h:.38, ylabel:'efeitos parciais', layers:[
+        {h:.38, ylabel:'efeitos parciais (log)', layers:[
           {type:'heat', M:R.heat, s:1, n:1, c:'only', hot:[1]},
-          {type:'line', pts:P(R.c1, x0, R.N), s:4, n:4, w:1.8, label:'$f_1(T_t)$', hot:[4]},
-          {type:'line', pts:P(R.c2, x0, R.N), s:4, col:TEAL, w:1.6, label:'$f_2(h_t)$', hot:[4]}
+          {type:'line', pts:P(R.F1.c, x0, R.N), s:4, n:4, w:1.4, label:'$f_1$(retorno)', hot:[4]},
+          {type:'line', pts:P(R.F2.c, x0, R.N), s:4, col:TEAL, w:1.8, label:'$f_2$(IPCA)', hot:[4]}
         ]}
       ],
       readouts:[
         {label:'edf $f_1$', v:R.best.e1, dec:1, s:3},
         {label:'edf $f_2$', v:R.best.e2, dec:1, s:3},
-        {label:'MAE GAM', v:R.mae, dec:1, s:5, n:5},
-        {label:'MAE linear', v:R.maeL, dec:1, s:5, n:0}
+        {label:'RMSE GAM', v:R.rG, dec:3, s:5, n:5},
+        {label:'RMSE linear', v:R.rL, dec:3, s:5, n:0}
       ]
     };
   }

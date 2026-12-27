@@ -1,0 +1,996 @@
+[
+ {
+  "id": "FRM27-FRM-1-LO1-Q3",
+  "lo_id": "FRM27-FRM-1-LO1",
+  "reading": "Chapter 1. The Building Blocks of Risk Management",
+  "objective": "Explain the concept of risk and compare risk management with risk taking.",
+  "study_note": {
+   "pt": "Risco é a incerteza sobre resultados futuros que pode gerar perdas (ou ganhos) em relação ao esperado; envolve exposição e incerteza. Risk taking é assumir riscos deliberadamente para obter retorno, como um banco que concede crédito. Risk management é identificar, medir, monitorar e controlar riscos para mantê-los dentro do apetite, não eliminá-los. Ex.: o banco aceita risco de crédito, mas fixa limites, garantias e provisões.",
+   "en": "Risk is uncertainty about future outcomes that can produce losses (or gains) relative to expectations; it combines exposure and uncertainty. Risk taking is deliberately accepting risk in pursuit of return, such as a bank extending loans. Risk management is identifying, measuring, monitoring and controlling risks to keep them within appetite, not eliminating them. Example: the bank accepts credit risk but sets limits, collateral requirements and provisions."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which statement best distinguishes risk management from risk taking in a financial institution?",
+    "options": [
+     "Risk management aims to eliminate all risk from the firm's activities, whereas risk taking accepts only those risks that regulators force it to retain",
+     "Risk taking is deliberately accepting exposure to earn a return; risk management identifies, measures and controls it to keep it within appetite",
+     "Risk taking is the responsibility of the risk function, while risk management is the responsibility of business lines",
+     "Risk management is only about reducing losses after they occur, while risk taking concerns forecasting them"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-1-LO1-Q4",
+  "lo_id": "FRM27-FRM-1-LO1",
+  "reading": "Chapter 1. The Building Blocks of Risk Management",
+  "objective": "Explain the concept of risk and compare risk management with risk taking.",
+  "study_note": {
+   "pt": "Risco é a incerteza sobre resultados futuros que pode gerar perdas (ou ganhos) em relação ao esperado; envolve exposição e incerteza. Risk taking é assumir riscos deliberadamente para obter retorno, como um banco que concede crédito. Risk management é identificar, medir, monitorar e controlar riscos para mantê-los dentro do apetite, não eliminá-los. Ex.: o banco aceita risco de crédito, mas fixa limites, garantias e provisões.",
+   "en": "Risk is uncertainty about future outcomes that can produce losses (or gains) relative to expectations; it combines exposure and uncertainty. Risk taking is deliberately accepting risk in pursuit of return, such as a bank extending loans. Risk management is identifying, measuring, monitoring and controlling risks to keep them within appetite, not eliminating them. Example: the bank accepts credit risk but sets limits, collateral requirements and provisions."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which statement best distinguishes risk management from risk taking in a financial institution?",
+    "options": [
+     "Risk management aims to eliminate all risk from the firm's activities, whereas risk taking accepts only those risks that regulators force it to retain",
+     "Risk taking is deliberately accepting exposure to earn a return; risk management identifies, measures and controls it to keep it within appetite",
+     "Risk taking is the responsibility of the risk function, while risk management is the responsibility of business lines",
+     "Risk management is only about reducing losses after they occur, while risk taking concerns forecasting them"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-1-LO2-Q3",
+  "lo_id": "FRM27-FRM-1-LO2",
+  "reading": "Chapter 1. The Building Blocks of Risk Management",
+  "objective": "Evaluate, compare, and apply tools and procedures used to measure and manage risk, including quantitative measures, qualitative risk assessment techniques, and enterprise risk management.",
+  "study_note": {
+   "pt": "Ferramentas quantitativas incluem VaR, expected shortfall, stress tests, análise de sensibilidade (duration, delta) e backtesting; cada uma tem limites (VaR ignora a cauda). Técnicas qualitativas incluem RCSA, indicadores-chave de risco, análise de cenários e julgamento de especialistas, úteis quando faltam dados. O ERM integra todos os riscos em visão consolidada sob governança única. A boa prática combina métodos, pois nenhum isolado captura todos os riscos.",
+   "en": "Quantitative tools include VaR, expected shortfall, stress tests, sensitivity analysis (duration, delta) and backtesting; each has limits (VaR ignores the tail). Qualitative techniques include RCSA, key risk indicators, scenario analysis and expert judgment, useful when data are scarce. ERM integrates all risks into a consolidated view under unified governance. Good practice combines methods, because no single one captures every risk.",
+   "f": "VaR_c = z_c·σ − μ (μ, σ do retorno; VaR expresso como perda positiva / return μ, σ; VaR as a positive loss); ES = (1/(1−c))·∫_c^1 VaR_u du, L = −R"
+  },
+  "existing_questions": [
+   {
+    "stem": "A risk manager has VaR, stress tests, scenario analysis, expert judgment and a risk and control self-assessment (RCSA) available. Which statement about combining these tools is most appropriate?",
+    "options": [
+     "VaR alone is sufficient because it captures the full loss distribution, including extreme events far beyond the chosen confidence level",
+     "Qualitative techniques should be avoided because they cannot be audited and add subjectivity",
+     "Enterprise risk management replaces quantitative measures with a single aggregated risk score that business lines report to the board each quarter",
+     "Quantitative measures depend on history and assumptions, so they should be combined with qualitative assessment and stress scenarios under ERM"
+    ],
+    "correct": 3,
+    "kind": "judgment"
+   },
+   {
+    "stem": "A bank's 1-day 99% VaR for a new structured product is low and its backtest over 250 days shows no exceptions. The product has only one year of price history, all from a calm market, and its payoff falls sharply if a rarely breached barrier is hit. What is the best next step?",
+    "options": [
+     "Accept the VaR as validated, since zero exceptions confirm that the tail is measured well",
+     "Raise the VaR confidence level to 99.9% and keep the same one-year calm data window",
+     "Replace the VaR with a qualitative self-assessment, dropping the numeric measures",
+     "Add barrier stress and scenario tests with expert input, set limits on them, and report that VaR misses the barrier"
+    ],
+    "correct": 3,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-1-LO2-Q4",
+  "lo_id": "FRM27-FRM-1-LO2",
+  "reading": "Chapter 1. The Building Blocks of Risk Management",
+  "objective": "Evaluate, compare, and apply tools and procedures used to measure and manage risk, including quantitative measures, qualitative risk assessment techniques, and enterprise risk management.",
+  "study_note": {
+   "pt": "Ferramentas quantitativas incluem VaR, expected shortfall, stress tests, análise de sensibilidade (duration, delta) e backtesting; cada uma tem limites (VaR ignora a cauda). Técnicas qualitativas incluem RCSA, indicadores-chave de risco, análise de cenários e julgamento de especialistas, úteis quando faltam dados. O ERM integra todos os riscos em visão consolidada sob governança única. A boa prática combina métodos, pois nenhum isolado captura todos os riscos.",
+   "en": "Quantitative tools include VaR, expected shortfall, stress tests, sensitivity analysis (duration, delta) and backtesting; each has limits (VaR ignores the tail). Qualitative techniques include RCSA, key risk indicators, scenario analysis and expert judgment, useful when data are scarce. ERM integrates all risks into a consolidated view under unified governance. Good practice combines methods, because no single one captures every risk.",
+   "f": "VaR_c = z_c·σ − μ (μ, σ do retorno; VaR expresso como perda positiva / return μ, σ; VaR as a positive loss); ES = (1/(1−c))·∫_c^1 VaR_u du, L = −R"
+  },
+  "existing_questions": [
+   {
+    "stem": "A risk manager has VaR, stress tests, scenario analysis, expert judgment and a risk and control self-assessment (RCSA) available. Which statement about combining these tools is most appropriate?",
+    "options": [
+     "VaR alone is sufficient because it captures the full loss distribution, including extreme events far beyond the chosen confidence level",
+     "Qualitative techniques should be avoided because they cannot be audited and add subjectivity",
+     "Enterprise risk management replaces quantitative measures with a single aggregated risk score that business lines report to the board each quarter",
+     "Quantitative measures depend on history and assumptions, so they should be combined with qualitative assessment and stress scenarios under ERM"
+    ],
+    "correct": 3,
+    "kind": "judgment"
+   },
+   {
+    "stem": "A bank's 1-day 99% VaR for a new structured product is low and its backtest over 250 days shows no exceptions. The product has only one year of price history, all from a calm market, and its payoff falls sharply if a rarely breached barrier is hit. What is the best next step?",
+    "options": [
+     "Accept the VaR as validated, since zero exceptions confirm that the tail is measured well",
+     "Raise the VaR confidence level to 99.9% and keep the same one-year calm data window",
+     "Replace the VaR with a qualitative self-assessment, dropping the numeric measures",
+     "Add barrier stress and scenario tests with expert input, set limits on them, and report that VaR misses the barrier"
+    ],
+    "correct": 3,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-1-LO3-Q3",
+  "lo_id": "FRM27-FRM-1-LO3",
+  "reading": "Chapter 1. The Building Blocks of Risk Management",
+  "objective": "Differentiate between expected loss and unexpected loss and provide examples of each.",
+  "study_note": {
+   "pt": "Perda esperada (EL) é a perda média previsível, tratada como custo do negócio e coberta por precificação e provisões; no crédito, EL = PD × LGD × EAD. Perda inesperada (UL) é a variabilidade das perdas em torno da EL. Duas medidas usam esse nome: o desvio-padrão das perdas e um quantil alto da perda menos a EL, que é o que o capital econômico cobre. Ex.: a perda média anual de 1% de uma carteira de varejo é EL. Se uma recessão leva a perda a 3%, os 2 pontos acima da EL são o excesso realizado naquele ano, um resultado, e não a medida de UL.",
+   "en": "Expected loss (EL) is the predictable average loss, treated as a cost of doing business and covered by pricing and provisions; in credit, EL = PD × LGD × EAD. Unexpected loss (UL) is the variability of losses around EL. Two measures share the name: the standard deviation of losses, and a high loss quantile minus EL, which is what economic capital covers. Example: a 1% average annual loss on a retail book is EL. If a recession brings a 3% loss, the 2 points above EL are the excess realized that year, one outcome, not the UL measure itself.",
+   "f": "EL = PD × LGD × EAD; UL = σ(L); capital econômico = quantil(L, c) − EL (loss at high percentile − EL)"
+  },
+  "existing_questions": [
+   {
+    "stem": "A bank lends USD 10,000,000 to a borrower with a one-year probability of default of 2% and an expected loss given default of 45%. Ignoring the recovery timing, what is the one-year expected credit loss?",
+    "options": [
+     "USD 90,000",
+     "USD 200,000",
+     "USD 4,500,000",
+     "USD 5,500,000"
+    ],
+    "correct": 0,
+    "kind": "calc"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-1-LO3-Q4",
+  "lo_id": "FRM27-FRM-1-LO3",
+  "reading": "Chapter 1. The Building Blocks of Risk Management",
+  "objective": "Differentiate between expected loss and unexpected loss and provide examples of each.",
+  "study_note": {
+   "pt": "Perda esperada (EL) é a perda média previsível, tratada como custo do negócio e coberta por precificação e provisões; no crédito, EL = PD × LGD × EAD. Perda inesperada (UL) é a variabilidade das perdas em torno da EL. Duas medidas usam esse nome: o desvio-padrão das perdas e um quantil alto da perda menos a EL, que é o que o capital econômico cobre. Ex.: a perda média anual de 1% de uma carteira de varejo é EL. Se uma recessão leva a perda a 3%, os 2 pontos acima da EL são o excesso realizado naquele ano, um resultado, e não a medida de UL.",
+   "en": "Expected loss (EL) is the predictable average loss, treated as a cost of doing business and covered by pricing and provisions; in credit, EL = PD × LGD × EAD. Unexpected loss (UL) is the variability of losses around EL. Two measures share the name: the standard deviation of losses, and a high loss quantile minus EL, which is what economic capital covers. Example: a 1% average annual loss on a retail book is EL. If a recession brings a 3% loss, the 2 points above EL are the excess realized that year, one outcome, not the UL measure itself.",
+   "f": "EL = PD × LGD × EAD; UL = σ(L); capital econômico = quantil(L, c) − EL (loss at high percentile − EL)"
+  },
+  "existing_questions": [
+   {
+    "stem": "A bank lends USD 10,000,000 to a borrower with a one-year probability of default of 2% and an expected loss given default of 45%. Ignoring the recovery timing, what is the one-year expected credit loss?",
+    "options": [
+     "USD 90,000",
+     "USD 200,000",
+     "USD 4,500,000",
+     "USD 5,500,000"
+    ],
+    "correct": 0,
+    "kind": "calc"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-1-LO4-Q3",
+  "lo_id": "FRM27-FRM-1-LO4",
+  "reading": "Chapter 1. The Building Blocks of Risk Management",
+  "objective": "Interpret the relationship between risk and reward and explain how conflicts of interest can impact risk management.",
+  "study_note": {
+   "pt": "Em geral, maior retorno esperado exige assumir mais risco; pelas hipóteses do CAPM (investidores diversificados, mercado sem atritos), só o risco sistemático (não diversificável) recebe prêmio. Retorno deve ser avaliado ajustado ao risco (RAROC, Sharpe). Conflitos de interesse surgem quando incentivos divergem: bônus de curto prazo sobre lucro incentivam excesso de risco (problema de agência), e gestores de risco subordinados a áreas de negócio podem ter independência comprometida. Mitigação: governança, remuneração diferida e segregação de funções.",
+   "en": "In general, higher expected return requires bearing more risk; under the CAPM assumptions (diversified investors, frictionless markets), only systematic (non-diversifiable) risk earns a premium. Return should be judged risk-adjusted (RAROC, Sharpe). Conflicts of interest arise when incentives diverge: short-term profit bonuses encourage excessive risk (agency problem), and risk managers reporting to business lines may lose independence. Mitigants: governance, deferred compensation and segregation of duties.",
+   "f": "RAROC = retorno ajustado ao risco / capital econômico (risk-adjusted return / economic capital)"
+  },
+  "existing_questions": [
+   {
+    "stem": "A bank's trading desk earns a return far above its peers by running concentrated positions, and the head of the desk is paid mostly on annual profit. Which interpretation is most consistent with the risk-reward relationship and conflicts of interest?",
+    "options": [
+     "The high return proves superior skill rather than higher risk, so risk limits should be relaxed and the desk given more capital to scale up",
+     "There is no conflict because the desk head and the shareholders both want higher profit and both bear the same downside if the positions fail",
+     "The high return likely rewards high risk, and bonuses on unadjusted short-term profit encourage risk taking that the owners may not want",
+     "Returns above peers imply lower risk because efficient markets reward only diversification, which the concentrated desk has achieved"
+    ],
+    "correct": 2,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-1-LO4-Q4",
+  "lo_id": "FRM27-FRM-1-LO4",
+  "reading": "Chapter 1. The Building Blocks of Risk Management",
+  "objective": "Interpret the relationship between risk and reward and explain how conflicts of interest can impact risk management.",
+  "study_note": {
+   "pt": "Em geral, maior retorno esperado exige assumir mais risco; pelas hipóteses do CAPM (investidores diversificados, mercado sem atritos), só o risco sistemático (não diversificável) recebe prêmio. Retorno deve ser avaliado ajustado ao risco (RAROC, Sharpe). Conflitos de interesse surgem quando incentivos divergem: bônus de curto prazo sobre lucro incentivam excesso de risco (problema de agência), e gestores de risco subordinados a áreas de negócio podem ter independência comprometida. Mitigação: governança, remuneração diferida e segregação de funções.",
+   "en": "In general, higher expected return requires bearing more risk; under the CAPM assumptions (diversified investors, frictionless markets), only systematic (non-diversifiable) risk earns a premium. Return should be judged risk-adjusted (RAROC, Sharpe). Conflicts of interest arise when incentives diverge: short-term profit bonuses encourage excessive risk (agency problem), and risk managers reporting to business lines may lose independence. Mitigants: governance, deferred compensation and segregation of duties.",
+   "f": "RAROC = retorno ajustado ao risco / capital econômico (risk-adjusted return / economic capital)"
+  },
+  "existing_questions": [
+   {
+    "stem": "A bank's trading desk earns a return far above its peers by running concentrated positions, and the head of the desk is paid mostly on annual profit. Which interpretation is most consistent with the risk-reward relationship and conflicts of interest?",
+    "options": [
+     "The high return proves superior skill rather than higher risk, so risk limits should be relaxed and the desk given more capital to scale up",
+     "There is no conflict because the desk head and the shareholders both want higher profit and both bear the same downside if the positions fail",
+     "The high return likely rewards high risk, and bonuses on unadjusted short-term profit encourage risk taking that the owners may not want",
+     "Returns above peers imply lower risk because efficient markets reward only diversification, which the concentrated desk has achieved"
+    ],
+    "correct": 2,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-1-LO5-Q3",
+  "lo_id": "FRM27-FRM-1-LO5",
+  "reading": "Chapter 1. The Building Blocks of Risk Management",
+  "objective": "Describe and differentiate between the key classes of risks, explain how each type of risk can arise, and assess the potential impact of each type of risk on an organization.",
+  "study_note": {
+   "pt": "As principais classes são: risco de mercado (variações de preços, juros, câmbio), de crédito (inadimplência e migração de rating), de liquidez (de funding e de mercado), operacional (processos, pessoas, sistemas, eventos externos, fraude), de negócio/estratégico, legal/regulatório e reputacional. Cada uma surge de fontes distintas e pode causar perdas, restrição de funding ou perda de licença. Ex.: uma fraude interna é operacional e pode gerar dano reputacional e fuga de depósitos.",
+   "en": "The main classes are market risk (price, rate and FX moves), credit risk (default and rating migration), liquidity risk (funding and market), operational risk (processes, people, systems, external events, fraud), business/strategic, legal/regulatory and reputational risk. Each arises from different sources and can cause losses, funding stress or loss of licence. Example: an internal fraud is operational and may trigger reputational damage and deposit outflows."
+  },
+  "existing_questions": [
+   {
+    "stem": "A bank fails to pay because its counterparty did not deliver a security, while at the same time the bank cannot sell assets quickly without large price concessions. Which pair of risk classes is most directly involved?",
+    "options": [
+     "Market risk and operational risk, arising from adverse price moves and a failed internal process",
+     "Business risk and reputational risk, arising from falling volumes and negative publicity",
+     "Credit (counterparty/settlement) risk and liquidity risk",
+     "Model risk and legal risk, arising from a flawed pricing model and a contract dispute"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-1-LO5-Q4",
+  "lo_id": "FRM27-FRM-1-LO5",
+  "reading": "Chapter 1. The Building Blocks of Risk Management",
+  "objective": "Describe and differentiate between the key classes of risks, explain how each type of risk can arise, and assess the potential impact of each type of risk on an organization.",
+  "study_note": {
+   "pt": "As principais classes são: risco de mercado (variações de preços, juros, câmbio), de crédito (inadimplência e migração de rating), de liquidez (de funding e de mercado), operacional (processos, pessoas, sistemas, eventos externos, fraude), de negócio/estratégico, legal/regulatório e reputacional. Cada uma surge de fontes distintas e pode causar perdas, restrição de funding ou perda de licença. Ex.: uma fraude interna é operacional e pode gerar dano reputacional e fuga de depósitos.",
+   "en": "The main classes are market risk (price, rate and FX moves), credit risk (default and rating migration), liquidity risk (funding and market), operational risk (processes, people, systems, external events, fraud), business/strategic, legal/regulatory and reputational risk. Each arises from different sources and can cause losses, funding stress or loss of licence. Example: an internal fraud is operational and may trigger reputational damage and deposit outflows."
+  },
+  "existing_questions": [
+   {
+    "stem": "A bank fails to pay because its counterparty did not deliver a security, while at the same time the bank cannot sell assets quickly without large price concessions. Which pair of risk classes is most directly involved?",
+    "options": [
+     "Market risk and operational risk, arising from adverse price moves and a failed internal process",
+     "Business risk and reputational risk, arising from falling volumes and negative publicity",
+     "Credit (counterparty/settlement) risk and liquidity risk",
+     "Model risk and legal risk, arising from a flawed pricing model and a contract dispute"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-1-LO6-Q3",
+  "lo_id": "FRM27-FRM-1-LO6",
+  "reading": "Chapter 1. The Building Blocks of Risk Management",
+  "objective": "Explain how risk factors can interact with each other and describe challenges in aggregating risk exposures.",
+  "study_note": {
+   "pt": "Fatores de risco interagem: em crises, correlações sobem e riscos se reforçam (queda de preços eleva perdas de mercado, reduz valor de garantias, aumenta PD e pressiona liquidez, em espiral de margin calls e fire sales). Agregar é difícil porque as métricas diferem (horizontes, níveis de confiança, unidades), e a correlação é instável. A soma simples de VaRs não reconhece diversificação; já uma correlação menor que 1 dá um desconto que pode sumir na crise. A soma também não é um teto garantido, porque o VaR pode violar a subaditividade. Há ainda problemas de dados e de modelo. Daí a importância de stress tests integrados.",
+   "en": "Risk factors interact: in crises correlations rise and risks reinforce each other (falling prices raise market losses, cut collateral value, raise PD and strain liquidity, in a spiral of margin calls and fire sales). Aggregation is hard because metrics differ (horizons, confidence levels, units), and correlations are unstable. A simple sum of VaRs gives no diversification credit, while a correlation below 1 gives a credit that may vanish in a crisis. The sum is not a guaranteed ceiling either, because VaR can fail subadditivity. Data and model problems add to this. Hence the value of integrated stress tests.",
+   "f": "VaR_total = √(VaR₁² + VaR₂² + 2ρ·VaR₁·VaR₂) (média zero, distribuição elíptica); ρ = 1 → soma simples (simple sum)"
+  },
+  "existing_questions": [
+   {
+    "stem": "Two risk factors each produce a standalone 99% VaR of USD 10 million. A manager reports total VaR as USD 20 million, but a later analysis shows the factors are positively correlated mainly in stress. Which statement about aggregating these exposures is most accurate?",
+    "options": [
+     "Adding assumes perfect dependence; correlations rise in stress, so aggregation needs a dependence model and stress tests, and diversification may vanish",
+     "Adding VaRs always overstates risk, so USD 20 million is a safe upper bound under every scenario, because VaR is subadditive and correlation can only reduce the total",
+     "Risk factors do not interact, so the total equals the largest single VaR",
+     "Aggregation is trivial once all risks are expressed in the same currency, at the same confidence level and over the same horizon"
+    ],
+    "correct": 0,
+    "kind": "judgment"
+   },
+   {
+    "stem": "A desk has two risks with stand-alone VaRs of USD 6 million and USD 8 million on the same horizon and confidence level. Total VaR under a variance-covariance rule is reported with ρ = 0, giving USD 10 million. In stress, ρ is expected to approach 1. A colleague says the USD 10 million already allows for this. Which reply is best?",
+    "options": [
+     "Yes: the square-root rule is conservative for any correlation between the two",
+     "No: with ρ = 1 the total would be USD 100 million, the sum of the squared VaRs",
+     "No: under that rule ρ = 1 gives USD 14 million, so the benefit can vanish",
+     "Yes: correlation changes the expected loss but leaves total VaR unchanged"
+    ],
+    "correct": 2,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-1-LO6-Q4",
+  "lo_id": "FRM27-FRM-1-LO6",
+  "reading": "Chapter 1. The Building Blocks of Risk Management",
+  "objective": "Explain how risk factors can interact with each other and describe challenges in aggregating risk exposures.",
+  "study_note": {
+   "pt": "Fatores de risco interagem: em crises, correlações sobem e riscos se reforçam (queda de preços eleva perdas de mercado, reduz valor de garantias, aumenta PD e pressiona liquidez, em espiral de margin calls e fire sales). Agregar é difícil porque as métricas diferem (horizontes, níveis de confiança, unidades), e a correlação é instável. A soma simples de VaRs não reconhece diversificação; já uma correlação menor que 1 dá um desconto que pode sumir na crise. A soma também não é um teto garantido, porque o VaR pode violar a subaditividade. Há ainda problemas de dados e de modelo. Daí a importância de stress tests integrados.",
+   "en": "Risk factors interact: in crises correlations rise and risks reinforce each other (falling prices raise market losses, cut collateral value, raise PD and strain liquidity, in a spiral of margin calls and fire sales). Aggregation is hard because metrics differ (horizons, confidence levels, units), and correlations are unstable. A simple sum of VaRs gives no diversification credit, while a correlation below 1 gives a credit that may vanish in a crisis. The sum is not a guaranteed ceiling either, because VaR can fail subadditivity. Data and model problems add to this. Hence the value of integrated stress tests.",
+   "f": "VaR_total = √(VaR₁² + VaR₂² + 2ρ·VaR₁·VaR₂) (média zero, distribuição elíptica); ρ = 1 → soma simples (simple sum)"
+  },
+  "existing_questions": [
+   {
+    "stem": "Two risk factors each produce a standalone 99% VaR of USD 10 million. A manager reports total VaR as USD 20 million, but a later analysis shows the factors are positively correlated mainly in stress. Which statement about aggregating these exposures is most accurate?",
+    "options": [
+     "Adding assumes perfect dependence; correlations rise in stress, so aggregation needs a dependence model and stress tests, and diversification may vanish",
+     "Adding VaRs always overstates risk, so USD 20 million is a safe upper bound under every scenario, because VaR is subadditive and correlation can only reduce the total",
+     "Risk factors do not interact, so the total equals the largest single VaR",
+     "Aggregation is trivial once all risks are expressed in the same currency, at the same confidence level and over the same horizon"
+    ],
+    "correct": 0,
+    "kind": "judgment"
+   },
+   {
+    "stem": "A desk has two risks with stand-alone VaRs of USD 6 million and USD 8 million on the same horizon and confidence level. Total VaR under a variance-covariance rule is reported with ρ = 0, giving USD 10 million. In stress, ρ is expected to approach 1. A colleague says the USD 10 million already allows for this. Which reply is best?",
+    "options": [
+     "Yes: the square-root rule is conservative for any correlation between the two",
+     "No: with ρ = 1 the total would be USD 100 million, the sum of the squared VaRs",
+     "No: under that rule ρ = 1 gives USD 14 million, so the benefit can vanish",
+     "Yes: correlation changes the expected loss but leaves total VaR unchanged"
+    ],
+    "correct": 2,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-2-LO1-Q3",
+  "lo_id": "FRM27-FRM-2-LO1",
+  "reading": "Chapter 2. How Do Firms Manage Financial Risk?",
+  "objective": "Compare different strategies that a firm can use to manage its risk exposures and explain situations in which a firm would want to use each strategy.",
+  "study_note": {
+   "pt": "Estratégias: evitar o risco (não entrar na atividade), reduzir/mitigar (controles, diversificação), transferir (derivativos, seguro, securitização), aceitar/reter (risco imaterial ou barato de manter) e explorar. Evitar serve a riscos fora do apetite; transferir, a riscos grandes e não essenciais; reter, a riscos pequenos ou parte da vantagem competitiva. Ex.: uma empresa exportadora faz hedge do câmbio, mas retém o risco de seu próprio negócio.",
+   "en": "Strategies: avoid the risk (do not enter the activity), reduce/mitigate (controls, diversification), transfer (derivatives, insurance, securitization), accept/retain (immaterial risks or those cheap to hold) and exploit. Avoidance suits risks outside appetite; transfer suits large non-core risks; retention suits small risks or those that are part of the firm's competitive edge. Example: an exporter hedges FX but retains its core business risk."
+  },
+  "existing_questions": [
+   {
+    "stem": "A firm has a production process whose unhedged cash flow volatility threatens covenant compliance. Which strategy is most directly aimed at transferring the risk to a third party while keeping the underlying business unchanged?",
+    "options": [
+     "Risk avoidance, by exiting the business line and giving up its revenue entirely",
+     "Risk retention, by holding capital and reserves against the exposure on the balance sheet",
+     "Risk acceptance with no monitoring because the exposure is operational",
+     "Risk transfer, for example buying insurance or entering a derivative hedge"
+    ],
+    "correct": 3,
+    "kind": "concept"
+   },
+   {
+    "stem": "A software firm faces a tiny, frequent loss from damaged office equipment. The yearly loss is predictable and easily absorbed by cash flow, while the insurer's premium is well above the expected loss. Which strategy fits best?",
+    "options": [
+     "Retain the risk, budget for the losses and track them over time",
+     "Transfer the risk by buying full insurance on all of the equipment",
+     "Avoid the risk by ceasing to provide equipment to the staff",
+     "Exploit the risk by expanding the equipment base to earn a return"
+    ],
+    "correct": 0,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-2-LO1-Q4",
+  "lo_id": "FRM27-FRM-2-LO1",
+  "reading": "Chapter 2. How Do Firms Manage Financial Risk?",
+  "objective": "Compare different strategies that a firm can use to manage its risk exposures and explain situations in which a firm would want to use each strategy.",
+  "study_note": {
+   "pt": "Estratégias: evitar o risco (não entrar na atividade), reduzir/mitigar (controles, diversificação), transferir (derivativos, seguro, securitização), aceitar/reter (risco imaterial ou barato de manter) e explorar. Evitar serve a riscos fora do apetite; transferir, a riscos grandes e não essenciais; reter, a riscos pequenos ou parte da vantagem competitiva. Ex.: uma empresa exportadora faz hedge do câmbio, mas retém o risco de seu próprio negócio.",
+   "en": "Strategies: avoid the risk (do not enter the activity), reduce/mitigate (controls, diversification), transfer (derivatives, insurance, securitization), accept/retain (immaterial risks or those cheap to hold) and exploit. Avoidance suits risks outside appetite; transfer suits large non-core risks; retention suits small risks or those that are part of the firm's competitive edge. Example: an exporter hedges FX but retains its core business risk."
+  },
+  "existing_questions": [
+   {
+    "stem": "A firm has a production process whose unhedged cash flow volatility threatens covenant compliance. Which strategy is most directly aimed at transferring the risk to a third party while keeping the underlying business unchanged?",
+    "options": [
+     "Risk avoidance, by exiting the business line and giving up its revenue entirely",
+     "Risk retention, by holding capital and reserves against the exposure on the balance sheet",
+     "Risk acceptance with no monitoring because the exposure is operational",
+     "Risk transfer, for example buying insurance or entering a derivative hedge"
+    ],
+    "correct": 3,
+    "kind": "concept"
+   },
+   {
+    "stem": "A software firm faces a tiny, frequent loss from damaged office equipment. The yearly loss is predictable and easily absorbed by cash flow, while the insurer's premium is well above the expected loss. Which strategy fits best?",
+    "options": [
+     "Retain the risk, budget for the losses and track them over time",
+     "Transfer the risk by buying full insurance on all of the equipment",
+     "Avoid the risk by ceasing to provide equipment to the staff",
+     "Exploit the risk by expanding the equipment base to earn a return"
+    ],
+    "correct": 0,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-2-LO2-Q3",
+  "lo_id": "FRM27-FRM-2-LO2",
+  "reading": "Chapter 2. How Do Firms Manage Financial Risk?",
+  "objective": "Explain the relationship between risk appetite and a firm’s risk management decisions.",
+  "study_note": {
+   "pt": "Apetite ao risco é o nível e o tipo de risco que a firma aceita para cumprir seus objetivos estratégicos; é definido pelo conselho e traduzido em limites, métricas e tolerâncias. Ele orienta decisões: quanto hedgear, quais negócios crescer, quanto capital alocar. Apetite menor implica mais hedge e limites mais apertados; maior, mais retenção. Deve ser coerente com capital, liquidez e capacidade de absorver perdas (risk capacity, sempre maior que o apetite).",
+   "en": "Risk appetite is the level and type of risk a firm is willing to accept to meet its strategic objectives; it is set by the board and translated into limits, metrics and tolerances. It guides decisions: how much to hedge, which businesses to grow, how much capital to allocate. Lower appetite means more hedging and tighter limits; higher appetite means more retention. It must be consistent with capital, liquidity and loss-absorbing capacity (risk capacity, always above appetite)."
+  },
+  "existing_questions": [
+   {
+    "stem": "The board of a firm reduces its stated risk appetite after a period of losses. Which consequence for risk management decisions is most consistent?",
+    "options": [
+     "Higher limits so that the firm can recover its losses quickly through larger positions, even if the board has just lowered its stated appetite",
+     "Lower limits, more exposure hedged or transferred, and more capital or buffers per unit of business",
+     "No change, since risk appetite only affects marketing",
+     "Elimination of hedging, since hedging itself consumes scarce risk capacity of the firm"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-2-LO2-Q4",
+  "lo_id": "FRM27-FRM-2-LO2",
+  "reading": "Chapter 2. How Do Firms Manage Financial Risk?",
+  "objective": "Explain the relationship between risk appetite and a firm’s risk management decisions.",
+  "study_note": {
+   "pt": "Apetite ao risco é o nível e o tipo de risco que a firma aceita para cumprir seus objetivos estratégicos; é definido pelo conselho e traduzido em limites, métricas e tolerâncias. Ele orienta decisões: quanto hedgear, quais negócios crescer, quanto capital alocar. Apetite menor implica mais hedge e limites mais apertados; maior, mais retenção. Deve ser coerente com capital, liquidez e capacidade de absorver perdas (risk capacity, sempre maior que o apetite).",
+   "en": "Risk appetite is the level and type of risk a firm is willing to accept to meet its strategic objectives; it is set by the board and translated into limits, metrics and tolerances. It guides decisions: how much to hedge, which businesses to grow, how much capital to allocate. Lower appetite means more hedging and tighter limits; higher appetite means more retention. It must be consistent with capital, liquidity and loss-absorbing capacity (risk capacity, always above appetite)."
+  },
+  "existing_questions": [
+   {
+    "stem": "The board of a firm reduces its stated risk appetite after a period of losses. Which consequence for risk management decisions is most consistent?",
+    "options": [
+     "Higher limits so that the firm can recover its losses quickly through larger positions, even if the board has just lowered its stated appetite",
+     "Lower limits, more exposure hedged or transferred, and more capital or buffers per unit of business",
+     "No change, since risk appetite only affects marketing",
+     "Elimination of hedging, since hedging itself consumes scarce risk capacity of the firm"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-2-LO3-Q3",
+  "lo_id": "FRM27-FRM-2-LO3",
+  "reading": "Chapter 2. How Do Firms Manage Financial Risk?",
+  "objective": "Evaluate some advantages and disadvantages of hedging risk exposures and explain challenges that can arise when implementing a hedging strategy.",
+  "study_note": {
+   "pt": "Vantagens do hedge: menor volatilidade de fluxo de caixa e lucros, menor custo esperado de dificuldades financeiras, melhor planejamento de investimento e possivelmente menor custo de capital. Desvantagens: custo de transação e de prêmio, perda de ganho potencial, necessidade de caixa para margens, complexidade contábil e riscos de contraparte. Desafios: basis risk (hedge imperfeito), hedge ratio incorreto, risco de modelo, liquidez e falta de governança que o transforme em especulação.",
+   "en": "Advantages of hedging: lower cash-flow and earnings volatility, lower expected cost of financial distress, better investment planning and possibly lower cost of capital. Disadvantages: transaction and premium costs, forgone upside, cash needs for margin, accounting complexity and counterparty risk. Challenges: basis risk (imperfect hedge), wrong hedge ratio, model risk, liquidity, and weak governance letting hedging drift into speculation.",
+   "f": "Hedge ratio mínima variância h* = ρ·σ_S/σ_F (minimum-variance hedge ratio)"
+  },
+  "existing_questions": [
+   {
+    "stem": "A manufacturer considers hedging its commodity input costs with forwards. Which is a recognized challenge of implementing such a hedge?",
+    "options": [
+     "Forward contracts always eliminate all price risk, so hedge accounting is the only real difficulty in implementing the hedge",
+     "Hedging increases the firm's exposure to the underlying commodity because the hedge positions are always doubled",
+     "Hedging is prohibited for non-financial firms",
+     "Basis and volume uncertainty can leave residual risk, and the firm gives up the benefit if prices move in its favour"
+    ],
+    "correct": 3,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-2-LO3-Q4",
+  "lo_id": "FRM27-FRM-2-LO3",
+  "reading": "Chapter 2. How Do Firms Manage Financial Risk?",
+  "objective": "Evaluate some advantages and disadvantages of hedging risk exposures and explain challenges that can arise when implementing a hedging strategy.",
+  "study_note": {
+   "pt": "Vantagens do hedge: menor volatilidade de fluxo de caixa e lucros, menor custo esperado de dificuldades financeiras, melhor planejamento de investimento e possivelmente menor custo de capital. Desvantagens: custo de transação e de prêmio, perda de ganho potencial, necessidade de caixa para margens, complexidade contábil e riscos de contraparte. Desafios: basis risk (hedge imperfeito), hedge ratio incorreto, risco de modelo, liquidez e falta de governança que o transforme em especulação.",
+   "en": "Advantages of hedging: lower cash-flow and earnings volatility, lower expected cost of financial distress, better investment planning and possibly lower cost of capital. Disadvantages: transaction and premium costs, forgone upside, cash needs for margin, accounting complexity and counterparty risk. Challenges: basis risk (imperfect hedge), wrong hedge ratio, model risk, liquidity, and weak governance letting hedging drift into speculation.",
+   "f": "Hedge ratio mínima variância h* = ρ·σ_S/σ_F (minimum-variance hedge ratio)"
+  },
+  "existing_questions": [
+   {
+    "stem": "A manufacturer considers hedging its commodity input costs with forwards. Which is a recognized challenge of implementing such a hedge?",
+    "options": [
+     "Forward contracts always eliminate all price risk, so hedge accounting is the only real difficulty in implementing the hedge",
+     "Hedging increases the firm's exposure to the underlying commodity because the hedge positions are always doubled",
+     "Hedging is prohibited for non-financial firms",
+     "Basis and volume uncertainty can leave residual risk, and the firm gives up the benefit if prices move in its favour"
+    ],
+    "correct": 3,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-2-LO4-Q3",
+  "lo_id": "FRM27-FRM-2-LO4",
+  "reading": "Chapter 2. How Do Firms Manage Financial Risk?",
+  "objective": "Apply appropriate methods to hedge operational and financial risks, including pricing, foreign currency, and interest rate risk.",
+  "study_note": {
+   "pt": "Risco de preço/operacional: contratos de longo prazo, cláusulas de repasse e hedge de commodities com futuros. Câmbio: forwards, futuros, opções e swaps de moeda, além de hedge natural (custos na mesma moeda). Juros: swaps de taxa (pagar fixo/receber flutuante para fixar custo de dívida), FRAs, futuros e caps, ajustando duration. A escolha depende da exposição, do horizonte, do custo e do tratamento contábil (hedge accounting).",
+   "en": "Pricing/operational risk: long-term contracts, pass-through clauses and commodity hedges with futures. FX: forwards, futures, options and currency swaps, plus natural hedges (costs in the same currency). Interest rates: interest rate swaps (pay fixed/receive floating to lock in debt cost), FRAs, futures and caps, adjusting duration. Choice depends on exposure, horizon, cost and accounting treatment (hedge accounting).",
+   "f": "N_futuros = h*·(Q_A/Q_F); ΔP ≈ −D_mod·P·Δy"
+  },
+  "existing_questions": [
+   {
+    "stem": "A US exporter will receive EUR 5,000,000 in six months. The spot rate is 1.0800 USD/EUR and the six-month forward rate is 1.0950 USD/EUR. If the exporter sells the euros forward, what USD amount is locked in?",
+    "options": [
+     "USD 5,400,000",
+     "USD 5,475,000",
+     "USD 4,566,210",
+     "USD 75,000"
+    ],
+    "correct": 1,
+    "kind": "calc"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-2-LO4-Q4",
+  "lo_id": "FRM27-FRM-2-LO4",
+  "reading": "Chapter 2. How Do Firms Manage Financial Risk?",
+  "objective": "Apply appropriate methods to hedge operational and financial risks, including pricing, foreign currency, and interest rate risk.",
+  "study_note": {
+   "pt": "Risco de preço/operacional: contratos de longo prazo, cláusulas de repasse e hedge de commodities com futuros. Câmbio: forwards, futuros, opções e swaps de moeda, além de hedge natural (custos na mesma moeda). Juros: swaps de taxa (pagar fixo/receber flutuante para fixar custo de dívida), FRAs, futuros e caps, ajustando duration. A escolha depende da exposição, do horizonte, do custo e do tratamento contábil (hedge accounting).",
+   "en": "Pricing/operational risk: long-term contracts, pass-through clauses and commodity hedges with futures. FX: forwards, futures, options and currency swaps, plus natural hedges (costs in the same currency). Interest rates: interest rate swaps (pay fixed/receive floating to lock in debt cost), FRAs, futures and caps, adjusting duration. Choice depends on exposure, horizon, cost and accounting treatment (hedge accounting).",
+   "f": "N_futuros = h*·(Q_A/Q_F); ΔP ≈ −D_mod·P·Δy"
+  },
+  "existing_questions": [
+   {
+    "stem": "A US exporter will receive EUR 5,000,000 in six months. The spot rate is 1.0800 USD/EUR and the six-month forward rate is 1.0950 USD/EUR. If the exporter sells the euros forward, what USD amount is locked in?",
+    "options": [
+     "USD 5,400,000",
+     "USD 5,475,000",
+     "USD 4,566,210",
+     "USD 75,000"
+    ],
+    "correct": 1,
+    "kind": "calc"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-2-LO5-Q3",
+  "lo_id": "FRM27-FRM-2-LO5",
+  "reading": "Chapter 2. How Do Firms Manage Financial Risk?",
+  "objective": "Assess the impact of risk management tools and instruments, including risk limits and derivatives.",
+  "study_note": {
+   "pt": "Limites de risco (por mesa, VaR, notional, concentração, stop-loss) controlam a exposição, traduzem o apetite em regras operacionais e geram escalonamento quando violados; seu impacto depende de calibragem, monitoramento independente e tratamento de exceções, e limites excessivos podem incentivar arbitragem de limites. Derivativos reduzem o risco quando usados em hedge, mas adicionam alavancagem, risco de contraparte, de liquidez (margin calls) e de modelo quando mal usados. Efeito líquido depende de governança.",
+   "en": "Risk limits (by desk, VaR, notional, concentration, stop-loss) control exposure, translate appetite into operating rules and trigger escalation when breached; their effect depends on calibration, independent monitoring and handling of exceptions, and overly rigid limits may encourage gaming. Derivatives cut risk when used for hedging, but add leverage, counterparty risk, liquidity risk (margin calls) and model risk if misused. The net effect depends on governance."
+  },
+  "existing_questions": [
+   {
+    "stem": "A bank sets a hard limit on the notional of a single-name credit exposure and also buys a credit default swap on a part of it. Which assessment of these tools is most accurate?",
+    "options": [
+     "The swap eliminates all risk, so the limit is redundant, since a CDS pays out in full whenever the borrower is downgraded",
+     "Limits transfer risk to counterparties at inception, while swaps cap the notional that the bank may hold",
+     "The limit caps risk taken ex ante, while the swap transfers part of the credit risk but adds counterparty risk with the protection seller",
+     "Both tools increase the bank's net credit exposure to the reference entity because each creates a new contract"
+    ],
+    "correct": 2,
+    "kind": "judgment"
+   },
+   {
+    "stem": "An airline hedges next year's fuel purchases with exchange-traded futures, matching the expected volume. Fuel prices then fall sharply. The hedge shows a large loss and daily margin calls, while cheaper fuel will only benefit cash flow months later. What is the best assessment?",
+    "options": [
+     "The hedge failed, since a sound hedge never loses money on the derivative",
+     "The hedge offsets the price risk over the full period, but it creates a liquidity need that must be planned for",
+     "The margin calls show counterparty risk that a bilateral forward would remove",
+     "The position is now speculative and should be closed to stop further losses"
+    ],
+    "correct": 1,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-2-LO5-Q4",
+  "lo_id": "FRM27-FRM-2-LO5",
+  "reading": "Chapter 2. How Do Firms Manage Financial Risk?",
+  "objective": "Assess the impact of risk management tools and instruments, including risk limits and derivatives.",
+  "study_note": {
+   "pt": "Limites de risco (por mesa, VaR, notional, concentração, stop-loss) controlam a exposição, traduzem o apetite em regras operacionais e geram escalonamento quando violados; seu impacto depende de calibragem, monitoramento independente e tratamento de exceções, e limites excessivos podem incentivar arbitragem de limites. Derivativos reduzem o risco quando usados em hedge, mas adicionam alavancagem, risco de contraparte, de liquidez (margin calls) e de modelo quando mal usados. Efeito líquido depende de governança.",
+   "en": "Risk limits (by desk, VaR, notional, concentration, stop-loss) control exposure, translate appetite into operating rules and trigger escalation when breached; their effect depends on calibration, independent monitoring and handling of exceptions, and overly rigid limits may encourage gaming. Derivatives cut risk when used for hedging, but add leverage, counterparty risk, liquidity risk (margin calls) and model risk if misused. The net effect depends on governance."
+  },
+  "existing_questions": [
+   {
+    "stem": "A bank sets a hard limit on the notional of a single-name credit exposure and also buys a credit default swap on a part of it. Which assessment of these tools is most accurate?",
+    "options": [
+     "The swap eliminates all risk, so the limit is redundant, since a CDS pays out in full whenever the borrower is downgraded",
+     "Limits transfer risk to counterparties at inception, while swaps cap the notional that the bank may hold",
+     "The limit caps risk taken ex ante, while the swap transfers part of the credit risk but adds counterparty risk with the protection seller",
+     "Both tools increase the bank's net credit exposure to the reference entity because each creates a new contract"
+    ],
+    "correct": 2,
+    "kind": "judgment"
+   },
+   {
+    "stem": "An airline hedges next year's fuel purchases with exchange-traded futures, matching the expected volume. Fuel prices then fall sharply. The hedge shows a large loss and daily margin calls, while cheaper fuel will only benefit cash flow months later. What is the best assessment?",
+    "options": [
+     "The hedge failed, since a sound hedge never loses money on the derivative",
+     "The hedge offsets the price risk over the full period, but it creates a liquidity need that must be planned for",
+     "The margin calls show counterparty risk that a bilateral forward would remove",
+     "The position is now speculative and should be closed to stop further losses"
+    ],
+    "correct": 1,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-3-LO1-Q3",
+  "lo_id": "FRM27-FRM-3-LO1",
+  "reading": "Chapter 3. The Governance of Risk Management",
+  "objective": "Explain changes in regulations and corporate risk governance that occurred as a result of the 2007-2009 financial crisis.",
+  "study_note": {
+   "pt": "Após a crise, falhas de governança (conselhos passivos, CROs sem voz, incentivos de curto prazo, risco ignorado) levaram a reformas: Basileia III (mais capital de qualidade, alavancagem, LCR e NSFR), Dodd-Frank (Volcker, FSOC, stress tests), supervisão de bancos sistêmicos, e padrões do Financial Stability Board e do BCBS para governança. Passaram a ser exigidos comitês de risco no conselho, CRO independente, apetite ao risco formal e remuneração alinhada ao risco.",
+   "en": "After the crisis, governance failures (passive boards, CROs without a voice, short-term incentives, ignored risk) led to reforms: Basel III (higher-quality capital, leverage ratio, LCR and NSFR), Dodd-Frank (Volcker rule, FSOC, stress tests), oversight of systemically important banks, and Financial Stability Board and BCBS governance standards. Board risk committees, an independent CRO, a formal risk appetite and risk-aligned pay became expected."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is a widely cited change in risk governance after the 2007-2009 financial crisis?",
+    "options": [
+     "Stronger Chief Risk Officer with independent reporting to the board, and board-level risk committees",
+     "Removal of the board from oversight of risk appetite, to speed up decisions and leave them to management",
+     "Merging the risk function into the business lines it oversees, to bring risk closer to the business",
+     "Replacement of capital requirements with voluntary guidelines"
+    ],
+    "correct": 0,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-3-LO1-Q4",
+  "lo_id": "FRM27-FRM-3-LO1",
+  "reading": "Chapter 3. The Governance of Risk Management",
+  "objective": "Explain changes in regulations and corporate risk governance that occurred as a result of the 2007-2009 financial crisis.",
+  "study_note": {
+   "pt": "Após a crise, falhas de governança (conselhos passivos, CROs sem voz, incentivos de curto prazo, risco ignorado) levaram a reformas: Basileia III (mais capital de qualidade, alavancagem, LCR e NSFR), Dodd-Frank (Volcker, FSOC, stress tests), supervisão de bancos sistêmicos, e padrões do Financial Stability Board e do BCBS para governança. Passaram a ser exigidos comitês de risco no conselho, CRO independente, apetite ao risco formal e remuneração alinhada ao risco.",
+   "en": "After the crisis, governance failures (passive boards, CROs without a voice, short-term incentives, ignored risk) led to reforms: Basel III (higher-quality capital, leverage ratio, LCR and NSFR), Dodd-Frank (Volcker rule, FSOC, stress tests), oversight of systemically important banks, and Financial Stability Board and BCBS governance standards. Board risk committees, an independent CRO, a formal risk appetite and risk-aligned pay became expected."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is a widely cited change in risk governance after the 2007-2009 financial crisis?",
+    "options": [
+     "Stronger Chief Risk Officer with independent reporting to the board, and board-level risk committees",
+     "Removal of the board from oversight of risk appetite, to speed up decisions and leave them to management",
+     "Merging the risk function into the business lines it oversees, to bring risk closer to the business",
+     "Replacement of capital requirements with voluntary guidelines"
+    ],
+    "correct": 0,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-3-LO2-Q3",
+  "lo_id": "FRM27-FRM-3-LO2",
+  "reading": "Chapter 3. The Governance of Risk Management",
+  "objective": "Describe best practices for the governance of a firm’s risk management processes.",
+  "study_note": {
+   "pt": "Boas práticas: tom da liderança (tone at the top), cultura de risco forte, conselho e comitê de risco com expertise, CRO independente com acesso direto ao conselho, apetite ao risco documentado e comunicado, três linhas de defesa (negócio, risco/compliance, auditoria interna), políticas e limites claros, reporte tempestivo e de qualidade, remuneração alinhada ao risco e avaliação independente periódica do processo.",
+   "en": "Best practices: tone at the top, a strong risk culture, a board and risk committee with expertise, an independent CRO with direct board access, a documented and communicated risk appetite, three lines of defense (business, risk/compliance, internal audit), clear policies and limits, timely quality reporting, risk-aligned compensation and periodic independent review of the process."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which practice best reflects sound governance of a firm's risk management process?",
+    "options": [
+     "A risk function whose head reports to the head of trading and is paid from trading profits, to align interests with the business, which also ties the risk team's career progression to desk revenue",
+     "A risk function independent of revenue-generating units, with direct board access and clear responsibilities such as the three lines of defense",
+     "Risk reports shared with the board only when limits are breached",
+     "Delegating all risk decisions to the CEO without documented policies, so that decisions are quick and accountable to one person"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   },
+   {
+    "stem": "A bank has a board-approved risk appetite statement. The CRO reports to the head of the largest trading business, who also sets the CRO's bonus. Limit breaches on that desk are approved afterwards by the same head. Which change would most directly fix the governance weakness?",
+    "options": [
+     "Rewrite the risk appetite statement with tighter and more detailed desk limits",
+     "Have internal audit approve each limit breach on the desk before the trade is done",
+     "Require the trading head to send the board a monthly summary of all desk breaches",
+     "Make the CRO independent of the desk, with board access, escalation rights and pay set outside the business"
+    ],
+    "correct": 3,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-3-LO2-Q4",
+  "lo_id": "FRM27-FRM-3-LO2",
+  "reading": "Chapter 3. The Governance of Risk Management",
+  "objective": "Describe best practices for the governance of a firm’s risk management processes.",
+  "study_note": {
+   "pt": "Boas práticas: tom da liderança (tone at the top), cultura de risco forte, conselho e comitê de risco com expertise, CRO independente com acesso direto ao conselho, apetite ao risco documentado e comunicado, três linhas de defesa (negócio, risco/compliance, auditoria interna), políticas e limites claros, reporte tempestivo e de qualidade, remuneração alinhada ao risco e avaliação independente periódica do processo.",
+   "en": "Best practices: tone at the top, a strong risk culture, a board and risk committee with expertise, an independent CRO with direct board access, a documented and communicated risk appetite, three lines of defense (business, risk/compliance, internal audit), clear policies and limits, timely quality reporting, risk-aligned compensation and periodic independent review of the process."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which practice best reflects sound governance of a firm's risk management process?",
+    "options": [
+     "A risk function whose head reports to the head of trading and is paid from trading profits, to align interests with the business, which also ties the risk team's career progression to desk revenue",
+     "A risk function independent of revenue-generating units, with direct board access and clear responsibilities such as the three lines of defense",
+     "Risk reports shared with the board only when limits are breached",
+     "Delegating all risk decisions to the CEO without documented policies, so that decisions are quick and accountable to one person"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   },
+   {
+    "stem": "A bank has a board-approved risk appetite statement. The CRO reports to the head of the largest trading business, who also sets the CRO's bonus. Limit breaches on that desk are approved afterwards by the same head. Which change would most directly fix the governance weakness?",
+    "options": [
+     "Rewrite the risk appetite statement with tighter and more detailed desk limits",
+     "Have internal audit approve each limit breach on the desk before the trade is done",
+     "Require the trading head to send the board a monthly summary of all desk breaches",
+     "Make the CRO independent of the desk, with board access, escalation rights and pay set outside the business"
+    ],
+    "correct": 3,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-3-LO3-Q3",
+  "lo_id": "FRM27-FRM-3-LO3",
+  "reading": "Chapter 3. The Governance of Risk Management",
+  "objective": "Explain the risk management role and responsibilities of a firm’s board of directors.",
+  "study_note": {
+   "pt": "O conselho tem a responsabilidade final pela supervisão do risco: aprova a estratégia e o apetite ao risco, garante que a administração tenha capacidade e recursos de risco, aprova políticas e limites principais, revisa regularmente relatórios de risco e estresse, supervisiona a nomeação, a independência e a remuneração do CRO, e promove a cultura de risco. Normalmente delega o detalhe a um comitê de risco formado por conselheiros com experiência relevante, preservando a responsabilidade do conselho.",
+   "en": "The board holds ultimate responsibility for risk oversight: it approves strategy and risk appetite, ensures management has adequate risk capability and resources, approves key policies and limits, regularly reviews risk and stress-test reports, oversees the appointment, independence and pay of the CRO, and promotes risk culture. It typically delegates detail to a risk committee of directors with relevant experience, while retaining accountability."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is primarily a responsibility of the board of directors in risk management?",
+    "options": [
+     "Setting daily trading limits for each individual desk and approving each large position",
+     "Executing hedges to offset the firm's net market exposure and rebalancing them daily, which is a treasury task that the board delegates to the chief financial officer on a continuous basis",
+     "Approving the risk appetite and overseeing that management has a framework to identify, measure and control risk in line with strategy",
+     "Performing the internal control testing of each business process"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-3-LO3-Q4",
+  "lo_id": "FRM27-FRM-3-LO3",
+  "reading": "Chapter 3. The Governance of Risk Management",
+  "objective": "Explain the risk management role and responsibilities of a firm’s board of directors.",
+  "study_note": {
+   "pt": "O conselho tem a responsabilidade final pela supervisão do risco: aprova a estratégia e o apetite ao risco, garante que a administração tenha capacidade e recursos de risco, aprova políticas e limites principais, revisa regularmente relatórios de risco e estresse, supervisiona a nomeação, a independência e a remuneração do CRO, e promove a cultura de risco. Normalmente delega o detalhe a um comitê de risco formado por conselheiros com experiência relevante, preservando a responsabilidade do conselho.",
+   "en": "The board holds ultimate responsibility for risk oversight: it approves strategy and risk appetite, ensures management has adequate risk capability and resources, approves key policies and limits, regularly reviews risk and stress-test reports, oversees the appointment, independence and pay of the CRO, and promotes risk culture. It typically delegates detail to a risk committee of directors with relevant experience, while retaining accountability."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is primarily a responsibility of the board of directors in risk management?",
+    "options": [
+     "Setting daily trading limits for each individual desk and approving each large position",
+     "Executing hedges to offset the firm's net market exposure and rebalancing them daily, which is a treasury task that the board delegates to the chief financial officer on a continuous basis",
+     "Approving the risk appetite and overseeing that management has a framework to identify, measure and control risk in line with strategy",
+     "Performing the internal control testing of each business process"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-3-LO4-Q3",
+  "lo_id": "FRM27-FRM-3-LO4",
+  "reading": "Chapter 3. The Governance of Risk Management",
+  "objective": "Evaluate the relationship between a firm’s risk appetite and its business strategy, including the role of incentives.",
+  "study_note": {
+   "pt": "O apetite ao risco deve derivar da estratégia e apoiá-la: metas de crescimento e retorno só são viáveis se o risco necessário cabe no apetite e na capacidade de capital. Incentivos conectam os dois: remuneração baseada só em lucro de curto prazo estimula excesso de risco; esquemas ajustados ao risco (RAROC), diferimento, clawback e metas além do resultado alinham comportamento ao apetite. Incentivos desalinhados corroem limites e a cultura.",
+   "en": "Risk appetite should derive from and support business strategy: growth and return targets are viable only if the risk needed fits within appetite and capital capacity. Incentives link the two: pay based solely on short-term profit encourages excess risk; risk-adjusted metrics (RAROC), deferral, clawbacks and non-financial goals align behavior with appetite. Misaligned incentives erode limits and culture."
+  },
+  "existing_questions": [
+   {
+    "stem": "A bank's business strategy targets rapid growth in higher-yield loans, and front-office bonuses are based on loan volume. Which assessment is most appropriate?",
+    "options": [
+     "Incentives are misaligned with appetite: volume-based pay rewards risk taking, so pay should reflect risk-adjusted, longer-term performance",
+     "Incentives are well aligned because growth always creates shareholder value, and higher-yield loans raise income without raising losses, even when underwriting standards loosen",
+     "Compensation is unrelated to risk appetite and should be set only by market benchmarks for comparable front-office roles",
+     "The strategy is acceptable provided risk is reported to management after the bonus is paid, once results are known"
+    ],
+    "correct": 0,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-3-LO4-Q4",
+  "lo_id": "FRM27-FRM-3-LO4",
+  "reading": "Chapter 3. The Governance of Risk Management",
+  "objective": "Evaluate the relationship between a firm’s risk appetite and its business strategy, including the role of incentives.",
+  "study_note": {
+   "pt": "O apetite ao risco deve derivar da estratégia e apoiá-la: metas de crescimento e retorno só são viáveis se o risco necessário cabe no apetite e na capacidade de capital. Incentivos conectam os dois: remuneração baseada só em lucro de curto prazo estimula excesso de risco; esquemas ajustados ao risco (RAROC), diferimento, clawback e metas além do resultado alinham comportamento ao apetite. Incentivos desalinhados corroem limites e a cultura.",
+   "en": "Risk appetite should derive from and support business strategy: growth and return targets are viable only if the risk needed fits within appetite and capital capacity. Incentives link the two: pay based solely on short-term profit encourages excess risk; risk-adjusted metrics (RAROC), deferral, clawbacks and non-financial goals align behavior with appetite. Misaligned incentives erode limits and culture."
+  },
+  "existing_questions": [
+   {
+    "stem": "A bank's business strategy targets rapid growth in higher-yield loans, and front-office bonuses are based on loan volume. Which assessment is most appropriate?",
+    "options": [
+     "Incentives are misaligned with appetite: volume-based pay rewards risk taking, so pay should reflect risk-adjusted, longer-term performance",
+     "Incentives are well aligned because growth always creates shareholder value, and higher-yield loans raise income without raising losses, even when underwriting standards loosen",
+     "Compensation is unrelated to risk appetite and should be set only by market benchmarks for comparable front-office roles",
+     "The strategy is acceptable provided risk is reported to management after the bonus is paid, once results are known"
+    ],
+    "correct": 0,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-3-LO5-Q3",
+  "lo_id": "FRM27-FRM-3-LO5",
+  "reading": "Chapter 3. The Governance of Risk Management",
+  "objective": "Illustrate the interdependence of functional units within a firm as it relates to risk management.",
+  "study_note": {
+   "pt": "Riscos atravessam unidades: negócios geram e retêm risco, risco e compliance medem e desafiam, tesouraria gere liquidez e funding, finanças reporta resultados e capital, TI e operações fornecem dados e sistemas, jurídico trata contratos, auditoria interna avalia de forma independente. Falhas de comunicação ou dados inconsistentes entre áreas geram lacunas. Por isso, processos integrados, linguagem comum e fluxo de informação claro são essenciais para uma visão consolidada do risco.",
+   "en": "Risks cut across units: business lines originate and retain risk, risk and compliance measure and challenge, treasury manages liquidity and funding, finance reports results and capital, IT and operations supply data and systems, legal handles contracts, and internal audit assesses independently. Communication failures or inconsistent data between units create gaps. Integrated processes, a common language and clear information flow are therefore essential for a consolidated view of risk."
+  },
+  "existing_questions": [
+   {
+    "stem": "A trading unit builds a position whose valuation depends on a model, collateral availability and funding. Which statement best illustrates interdependence of functional units for risk management?",
+    "options": [
+     "Only the trading unit needs to understand the position because the other functions lack the product expertise, since other functions would only slow decisions down",
+     "The risk function alone controls valuation, funding and settlement, so no coordination with other units is needed",
+     "Functional units operate best in silos to preserve independence, exchanging information only at year-end reviews",
+     "Trading, risk, treasury, operations and compliance each hold part of the picture, so weak information sharing can hide the combined risk"
+    ],
+    "correct": 3,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-3-LO5-Q4",
+  "lo_id": "FRM27-FRM-3-LO5",
+  "reading": "Chapter 3. The Governance of Risk Management",
+  "objective": "Illustrate the interdependence of functional units within a firm as it relates to risk management.",
+  "study_note": {
+   "pt": "Riscos atravessam unidades: negócios geram e retêm risco, risco e compliance medem e desafiam, tesouraria gere liquidez e funding, finanças reporta resultados e capital, TI e operações fornecem dados e sistemas, jurídico trata contratos, auditoria interna avalia de forma independente. Falhas de comunicação ou dados inconsistentes entre áreas geram lacunas. Por isso, processos integrados, linguagem comum e fluxo de informação claro são essenciais para uma visão consolidada do risco.",
+   "en": "Risks cut across units: business lines originate and retain risk, risk and compliance measure and challenge, treasury manages liquidity and funding, finance reports results and capital, IT and operations supply data and systems, legal handles contracts, and internal audit assesses independently. Communication failures or inconsistent data between units create gaps. Integrated processes, a common language and clear information flow are therefore essential for a consolidated view of risk."
+  },
+  "existing_questions": [
+   {
+    "stem": "A trading unit builds a position whose valuation depends on a model, collateral availability and funding. Which statement best illustrates interdependence of functional units for risk management?",
+    "options": [
+     "Only the trading unit needs to understand the position because the other functions lack the product expertise, since other functions would only slow decisions down",
+     "The risk function alone controls valuation, funding and settlement, so no coordination with other units is needed",
+     "Functional units operate best in silos to preserve independence, exchanging information only at year-end reviews",
+     "Trading, risk, treasury, operations and compliance each hold part of the picture, so weak information sharing can hide the combined risk"
+    ],
+    "correct": 3,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-3-LO6-Q3",
+  "lo_id": "FRM27-FRM-3-LO6",
+  "reading": "Chapter 3. The Governance of Risk Management",
+  "objective": "Assess the role and responsibilities of a firm’s audit committee.",
+  "study_note": {
+   "pt": "O comitê de auditoria (membros independentes, com conhecimento financeiro) supervisiona a integridade das demonstrações financeiras e do reporte, a eficácia dos controles internos, a função de auditoria interna (que lhe reporta funcionalmente) e a relação com o auditor externo, incluindo sua independência e contratação. Também acompanha compliance legal e regulatório e o tratamento de denúncias (whistleblower). Em algumas firmas, parte da supervisão de risco é compartilhada com o comitê de risco.",
+   "en": "The audit committee (independent members with financial expertise) oversees the integrity of financial statements and reporting, the effectiveness of internal controls, the internal audit function (which reports to it functionally) and the relationship with the external auditor, including independence and appointment. It also follows legal and regulatory compliance and whistleblower handling. In some firms, part of risk oversight is shared with the risk committee."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is a core responsibility of a firm's audit committee with respect to risk?",
+    "options": [
+     "Originating and pricing credit transactions for the business and approving the related loan loss provisions, subject to approval by the board of directors afterwards",
+     "Overseeing the integrity of financial reporting, the effectiveness of internal controls, and the internal and external audit functions",
+     "Determining the firm's trading strategy and market positions, and reviewing them each quarter",
+     "Selecting and compensating the executives responsible for sales targets and business growth"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   },
+   {
+    "stem": "The chief financial officer proposes that the external auditor also design the firm's new financial reporting controls for a large fee, and that the CFO approve the engagement alone. What should the audit committee do?",
+    "options": [
+     "Leave the decision to the CFO, who is accountable for the financial statements",
+     "Design the controls itself, so that no outside firm needs to be engaged at all",
+     "Refer it to the trading risk committee, since it is mainly a market risk matter",
+     "Decide the matter itself, and refuse non-audit work that would compromise the auditor's independence"
+    ],
+    "correct": 3,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-3-LO6-Q4",
+  "lo_id": "FRM27-FRM-3-LO6",
+  "reading": "Chapter 3. The Governance of Risk Management",
+  "objective": "Assess the role and responsibilities of a firm’s audit committee.",
+  "study_note": {
+   "pt": "O comitê de auditoria (membros independentes, com conhecimento financeiro) supervisiona a integridade das demonstrações financeiras e do reporte, a eficácia dos controles internos, a função de auditoria interna (que lhe reporta funcionalmente) e a relação com o auditor externo, incluindo sua independência e contratação. Também acompanha compliance legal e regulatório e o tratamento de denúncias (whistleblower). Em algumas firmas, parte da supervisão de risco é compartilhada com o comitê de risco.",
+   "en": "The audit committee (independent members with financial expertise) oversees the integrity of financial statements and reporting, the effectiveness of internal controls, the internal audit function (which reports to it functionally) and the relationship with the external auditor, including independence and appointment. It also follows legal and regulatory compliance and whistleblower handling. In some firms, part of risk oversight is shared with the risk committee."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is a core responsibility of a firm's audit committee with respect to risk?",
+    "options": [
+     "Originating and pricing credit transactions for the business and approving the related loan loss provisions, subject to approval by the board of directors afterwards",
+     "Overseeing the integrity of financial reporting, the effectiveness of internal controls, and the internal and external audit functions",
+     "Determining the firm's trading strategy and market positions, and reviewing them each quarter",
+     "Selecting and compensating the executives responsible for sales targets and business growth"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   },
+   {
+    "stem": "The chief financial officer proposes that the external auditor also design the firm's new financial reporting controls for a large fee, and that the CFO approve the engagement alone. What should the audit committee do?",
+    "options": [
+     "Leave the decision to the CFO, who is accountable for the financial statements",
+     "Design the controls itself, so that no outside firm needs to be engaged at all",
+     "Refer it to the trading risk committee, since it is mainly a market risk matter",
+     "Decide the matter itself, and refuse non-audit work that would compromise the auditor's independence"
+    ],
+    "correct": 3,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 2
+ }
+]

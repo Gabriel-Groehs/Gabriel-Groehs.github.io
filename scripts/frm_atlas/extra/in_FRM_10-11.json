@@ -1,0 +1,468 @@
+[
+ {
+  "id": "FRM27-FRM-10-LO1-Q3",
+  "lo_id": "FRM27-FRM-10-LO1",
+  "reading": "Chapter 10. Anatomy of the Great Financial Crisis of 2007-2009",
+  "objective": "Describe the historical background and summarize the major events of the 2007-2009 financial crisis.",
+  "study_note": {
+   "pt": "A crise de 2007-2009 teve origem no mercado imobiliário dos EUA e em hipotecas subprime. Eventos principais: queda de preços de imóveis e perdas em MBS (2007), problemas de fundos do Bear Stearns, resgate do Bear Stearns (março de 2008), colapso da Fannie Mae e Freddie Mac, falência do Lehman Brothers (setembro de 2008), resgate da AIG, congelamento do mercado interbancário e do crédito, recessão global e intervenções governamentais.",
+   "en": "The 2007-2009 crisis originated in the US housing market and subprime mortgages. Key events: falling house prices and MBS losses (2007), Bear Stearns fund problems, the Bear Stearns rescue (March 2008), troubles at Fannie Mae and Freddie Mac, the Lehman Brothers bankruptcy (September 2008), the AIG rescue, freezing of interbank and credit markets, a global recession and government interventions."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is a widely recognized feature of the 2007-2009 financial crisis?",
+    "options": [
+     "It began with a collapse of sovereign debt in emerging markets",
+     "It began with rising defaults on U.S. subprime mortgages and spread through securitized products, funding markets and institutions, culminating in events such as the failure of Lehman Brothers in September 2008",
+     "It was confined to the U.S. housing sector with no effects on global banks",
+     "It was triggered by a surge in commodity prices that raised inflation sharply in 2005"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-10-LO1-Q4",
+  "lo_id": "FRM27-FRM-10-LO1",
+  "reading": "Chapter 10. Anatomy of the Great Financial Crisis of 2007-2009",
+  "objective": "Describe the historical background and summarize the major events of the 2007-2009 financial crisis.",
+  "study_note": {
+   "pt": "A crise de 2007-2009 teve origem no mercado imobiliário dos EUA e em hipotecas subprime. Eventos principais: queda de preços de imóveis e perdas em MBS (2007), problemas de fundos do Bear Stearns, resgate do Bear Stearns (março de 2008), colapso da Fannie Mae e Freddie Mac, falência do Lehman Brothers (setembro de 2008), resgate da AIG, congelamento do mercado interbancário e do crédito, recessão global e intervenções governamentais.",
+   "en": "The 2007-2009 crisis originated in the US housing market and subprime mortgages. Key events: falling house prices and MBS losses (2007), Bear Stearns fund problems, the Bear Stearns rescue (March 2008), troubles at Fannie Mae and Freddie Mac, the Lehman Brothers bankruptcy (September 2008), the AIG rescue, freezing of interbank and credit markets, a global recession and government interventions."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is a widely recognized feature of the 2007-2009 financial crisis?",
+    "options": [
+     "It began with a collapse of sovereign debt in emerging markets",
+     "It began with rising defaults on U.S. subprime mortgages and spread through securitized products, funding markets and institutions, culminating in events such as the failure of Lehman Brothers in September 2008",
+     "It was confined to the U.S. housing sector with no effects on global banks",
+     "It was triggered by a surge in commodity prices that raised inflation sharply in 2005"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-10-LO2-Q3",
+  "lo_id": "FRM27-FRM-10-LO2",
+  "reading": "Chapter 10. Anatomy of the Great Financial Crisis of 2007-2009",
+  "objective": "Describe the build-up to the financial crisis and the factors that played an important role.",
+  "study_note": {
+   "pt": "O build-up combinou juros baixos e abundância de crédito, alta dos preços de imóveis (bolha), afrouxamento de padrões de concessão, inovação financeira (securitização, derivativos de crédito), alavancagem elevada em bancos e no shadow banking, arbitragem regulatória, incentivos distorcidos (originate-to-distribute), excesso de confiança em ratings e modelos e supervisão fragmentada. Esses fatores amplificaram a fragilidade do sistema antes do estouro.",
+   "en": "The build-up combined low interest rates and abundant credit, rising house prices (a bubble), looser lending standards, financial innovation (securitization, credit derivatives), high leverage in banks and shadow banking, regulatory arbitrage, distorted incentives (originate-to-distribute), overreliance on ratings and models, and fragmented supervision. These factors amplified system fragility before the bust."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which factor is most commonly cited as playing an important role in the build-up to the 2007-2009 crisis?",
+    "options": [
+     "Tightening of mortgage underwriting standards in 2004-2006",
+     "A decline in house prices from the beginning of the decade",
+     "A prolonged period of low interest rates and rising house prices, together with lax lending standards, high leverage and complex securitization that obscured risk",
+     "A sharp reduction in leverage at investment banks"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-10-LO2-Q4",
+  "lo_id": "FRM27-FRM-10-LO2",
+  "reading": "Chapter 10. Anatomy of the Great Financial Crisis of 2007-2009",
+  "objective": "Describe the build-up to the financial crisis and the factors that played an important role.",
+  "study_note": {
+   "pt": "O build-up combinou juros baixos e abundância de crédito, alta dos preços de imóveis (bolha), afrouxamento de padrões de concessão, inovação financeira (securitização, derivativos de crédito), alavancagem elevada em bancos e no shadow banking, arbitragem regulatória, incentivos distorcidos (originate-to-distribute), excesso de confiança em ratings e modelos e supervisão fragmentada. Esses fatores amplificaram a fragilidade do sistema antes do estouro.",
+   "en": "The build-up combined low interest rates and abundant credit, rising house prices (a bubble), looser lending standards, financial innovation (securitization, credit derivatives), high leverage in banks and shadow banking, regulatory arbitrage, distorted incentives (originate-to-distribute), overreliance on ratings and models, and fragmented supervision. These factors amplified system fragility before the bust."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which factor is most commonly cited as playing an important role in the build-up to the 2007-2009 crisis?",
+    "options": [
+     "Tightening of mortgage underwriting standards in 2004-2006",
+     "A decline in house prices from the beginning of the decade",
+     "A prolonged period of low interest rates and rising house prices, together with lax lending standards, high leverage and complex securitization that obscured risk",
+     "A sharp reduction in leverage at investment banks"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-10-LO3-Q3",
+  "lo_id": "FRM27-FRM-10-LO3",
+  "reading": "Chapter 10. Anatomy of the Great Financial Crisis of 2007-2009",
+  "objective": "Explain the role of subprime mortgages and collateralized debt obligations (CDOs) in the crisis.",
+  "study_note": {
+   "pt": "Hipotecas subprime foram concedidas a tomadores de baixa qualidade, muitas de taxa ajustável e com pouca documentação, contando com valorização dos imóveis. Foram securitizadas em MBS e reembaladas em CDOs, cujas tranches senior receberam ratings AAA. Quando os preços caíram e as inadimplências subiram, as perdas atingiram até tranches senior, em especial nos CDOs de ABS (CDO²/mezzanine), pela correlação elevada e complexidade, destruindo a confiança.",
+   "en": "Subprime mortgages were made to lower-quality borrowers, many adjustable-rate and low-documentation, relying on rising house prices. They were securitized into MBS and repackaged into CDOs whose senior tranches earned AAA ratings. When prices fell and defaults rose, losses reached even senior tranches, especially in ABS CDOs, due to high correlation and complexity, destroying confidence."
+  },
+  "existing_questions": [
+   {
+    "stem": "How did subprime mortgages and collateralized debt obligations (CDOs) contribute to the crisis?",
+    "options": [
+     "Subprime loans were pooled and tranched into securities and CDOs, and highly rated senior tranches gave a false sense of safety; correlated mortgage losses then hit even senior tranches when house prices fell",
+     "CDOs diversified risk perfectly because mortgage defaults were independent across regions",
+     "Subprime loans were mostly held by the borrowers' banks until maturity and never securitized",
+     "CDO losses were limited to equity tranches, so the system was unaffected"
+    ],
+    "correct": 0,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-10-LO3-Q4",
+  "lo_id": "FRM27-FRM-10-LO3",
+  "reading": "Chapter 10. Anatomy of the Great Financial Crisis of 2007-2009",
+  "objective": "Explain the role of subprime mortgages and collateralized debt obligations (CDOs) in the crisis.",
+  "study_note": {
+   "pt": "Hipotecas subprime foram concedidas a tomadores de baixa qualidade, muitas de taxa ajustável e com pouca documentação, contando com valorização dos imóveis. Foram securitizadas em MBS e reembaladas em CDOs, cujas tranches senior receberam ratings AAA. Quando os preços caíram e as inadimplências subiram, as perdas atingiram até tranches senior, em especial nos CDOs de ABS (CDO²/mezzanine), pela correlação elevada e complexidade, destruindo a confiança.",
+   "en": "Subprime mortgages were made to lower-quality borrowers, many adjustable-rate and low-documentation, relying on rising house prices. They were securitized into MBS and repackaged into CDOs whose senior tranches earned AAA ratings. When prices fell and defaults rose, losses reached even senior tranches, especially in ABS CDOs, due to high correlation and complexity, destroying confidence."
+  },
+  "existing_questions": [
+   {
+    "stem": "How did subprime mortgages and collateralized debt obligations (CDOs) contribute to the crisis?",
+    "options": [
+     "Subprime loans were pooled and tranched into securities and CDOs, and highly rated senior tranches gave a false sense of safety; correlated mortgage losses then hit even senior tranches when house prices fell",
+     "CDOs diversified risk perfectly because mortgage defaults were independent across regions",
+     "Subprime loans were mostly held by the borrowers' banks until maturity and never securitized",
+     "CDO losses were limited to equity tranches, so the system was unaffected"
+    ],
+    "correct": 0,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-10-LO4-Q3",
+  "lo_id": "FRM27-FRM-10-LO4",
+  "reading": "Chapter 10. Anatomy of the Great Financial Crisis of 2007-2009",
+  "objective": "Compare the roles of different types of institutions in the financial crisis, including banks, financial intermediaries, mortgage brokers and lenders, and rating agencies.",
+  "study_note": {
+   "pt": "Bancos originaram e distribuíram risco e usaram veículos fora do balanço, com alavancagem elevada; intermediários (SIVs, conduits, fundos, bancos de investimento) faziam transformação de vencimento com funding de curto prazo; corretores e originadores de hipotecas eram pagos por volume, com pouca diligência; agências de rating deram notas AAA a produtos estruturados com modelos falhos e conflito de interesse por serem pagas pelos emissores.",
+   "en": "Banks originated and distributed risk and used off-balance-sheet vehicles with high leverage; intermediaries (SIVs, conduits, funds, investment banks) performed maturity transformation with short-term funding; mortgage brokers and lenders were paid for volume with little diligence; rating agencies gave AAA ratings to structured products using flawed models and with a conflict of interest, being paid by issuers."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which statement best compares the roles of different institutions in the crisis?",
+    "options": [
+     "Rating agencies bore the credit losses on the mortgages they rated",
+     "Mortgage lenders retained all loans on balance sheet and so had strong incentives to screen",
+     "Banks were passive investors with no leverage, so their role was minor",
+     "Mortgage brokers and lenders had weak incentives to screen borrowers when loans were sold on, rating agencies assigned high ratings to complex structures with conflicts of interest, and banks and intermediaries held leveraged exposures, often off balance sheet"
+    ],
+    "correct": 3,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-10-LO4-Q4",
+  "lo_id": "FRM27-FRM-10-LO4",
+  "reading": "Chapter 10. Anatomy of the Great Financial Crisis of 2007-2009",
+  "objective": "Compare the roles of different types of institutions in the financial crisis, including banks, financial intermediaries, mortgage brokers and lenders, and rating agencies.",
+  "study_note": {
+   "pt": "Bancos originaram e distribuíram risco e usaram veículos fora do balanço, com alavancagem elevada; intermediários (SIVs, conduits, fundos, bancos de investimento) faziam transformação de vencimento com funding de curto prazo; corretores e originadores de hipotecas eram pagos por volume, com pouca diligência; agências de rating deram notas AAA a produtos estruturados com modelos falhos e conflito de interesse por serem pagas pelos emissores.",
+   "en": "Banks originated and distributed risk and used off-balance-sheet vehicles with high leverage; intermediaries (SIVs, conduits, funds, investment banks) performed maturity transformation with short-term funding; mortgage brokers and lenders were paid for volume with little diligence; rating agencies gave AAA ratings to structured products using flawed models and with a conflict of interest, being paid by issuers."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which statement best compares the roles of different institutions in the crisis?",
+    "options": [
+     "Rating agencies bore the credit losses on the mortgages they rated",
+     "Mortgage lenders retained all loans on balance sheet and so had strong incentives to screen",
+     "Banks were passive investors with no leverage, so their role was minor",
+     "Mortgage brokers and lenders had weak incentives to screen borrowers when loans were sold on, rating agencies assigned high ratings to complex structures with conflicts of interest, and banks and intermediaries held leveraged exposures, often off balance sheet"
+    ],
+    "correct": 3,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-10-LO5-Q3",
+  "lo_id": "FRM27-FRM-10-LO5",
+  "reading": "Chapter 10. Anatomy of the Great Financial Crisis of 2007-2009",
+  "objective": "Describe trends in the short-term wholesale funding markets that contributed to the financial crisis, including their impact on systemic risk.",
+  "study_note": {
+   "pt": "O funding de curto prazo atacadista (repos, commercial paper, ABCP) financiava ativos longos e ilíquidos, com haircuts baixos e uso intenso de rolagem. Quando o valor das garantias caiu, os haircuts subiram e credores recusaram a rolagem (runs no shadow banking), forçando fire sales e transmitindo o estresse entre instituições interconectadas, o que elevou o risco sistêmico. Ex.: o run em repos do Bear Stearns e do Lehman.",
+   "en": "Short-term wholesale funding (repos, commercial paper, ABCP) financed long, illiquid assets with low haircuts and heavy reliance on rollover. When collateral values fell, haircuts rose and lenders refused to roll over (runs in shadow banking), forcing fire sales and spreading stress across interconnected institutions, which raised systemic risk. Example: the repo runs on Bear Stearns and Lehman."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which trend in short-term wholesale funding markets contributed to systemic risk before and during the crisis?",
+    "options": [
+     "Reduced use of short-term funding, with banks relying mainly on long-term equity",
+     "Heavy reliance on repo and asset-backed commercial paper to finance long-term assets, which made funding vulnerable to runs when collateral values fell and haircuts rose",
+     "Stable haircuts on repo collateral throughout the crisis",
+     "Insured retail deposits becoming the main source of funding for shadow banks"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   },
+   {
+    "stem": "A conduit funds long-dated mortgage securities by repo with a 2% haircut. Lenders suddenly raise the haircut to 20% while the collateral price is unchanged. What happens to the conduit?",
+    "options": [
+     "It is unaffected, because the price of the collateral has not yet changed",
+     "It must find 18% of the collateral value elsewhere or sell assets",
+     "It can borrow more, since a higher haircut signals safer collateral",
+     "It owes 20% interest on the loan until the mortgage securities mature"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-10-LO5-Q4",
+  "lo_id": "FRM27-FRM-10-LO5",
+  "reading": "Chapter 10. Anatomy of the Great Financial Crisis of 2007-2009",
+  "objective": "Describe trends in the short-term wholesale funding markets that contributed to the financial crisis, including their impact on systemic risk.",
+  "study_note": {
+   "pt": "O funding de curto prazo atacadista (repos, commercial paper, ABCP) financiava ativos longos e ilíquidos, com haircuts baixos e uso intenso de rolagem. Quando o valor das garantias caiu, os haircuts subiram e credores recusaram a rolagem (runs no shadow banking), forçando fire sales e transmitindo o estresse entre instituições interconectadas, o que elevou o risco sistêmico. Ex.: o run em repos do Bear Stearns e do Lehman.",
+   "en": "Short-term wholesale funding (repos, commercial paper, ABCP) financed long, illiquid assets with low haircuts and heavy reliance on rollover. When collateral values fell, haircuts rose and lenders refused to roll over (runs in shadow banking), forcing fire sales and spreading stress across interconnected institutions, which raised systemic risk. Example: the repo runs on Bear Stearns and Lehman."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which trend in short-term wholesale funding markets contributed to systemic risk before and during the crisis?",
+    "options": [
+     "Reduced use of short-term funding, with banks relying mainly on long-term equity",
+     "Heavy reliance on repo and asset-backed commercial paper to finance long-term assets, which made funding vulnerable to runs when collateral values fell and haircuts rose",
+     "Stable haircuts on repo collateral throughout the crisis",
+     "Insured retail deposits becoming the main source of funding for shadow banks"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   },
+   {
+    "stem": "A conduit funds long-dated mortgage securities by repo with a 2% haircut. Lenders suddenly raise the haircut to 20% while the collateral price is unchanged. What happens to the conduit?",
+    "options": [
+     "It is unaffected, because the price of the collateral has not yet changed",
+     "It must find 18% of the collateral value elsewhere or sell assets",
+     "It can borrow more, since a higher haircut signals safer collateral",
+     "It owes 20% interest on the loan until the mortgage securities mature"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-10-LO6-Q3",
+  "lo_id": "FRM27-FRM-10-LO6",
+  "reading": "Chapter 10. Anatomy of the Great Financial Crisis of 2007-2009",
+  "objective": "Describe responses made by central banks in response to the crisis.",
+  "study_note": {
+   "pt": "Os bancos centrais cortaram os juros de forma agressiva a perto de zero, abriram linhas de liquidez emergenciais a bancos e a mercados (discount window, TAF, facilidades para commercial paper e repos), fizeram swap lines em dólar entre bancos centrais, adotaram quantitative easing (compras de MBS e de títulos do governo), forward guidance e atuaram como emprestador de última instância, além de participar de resgates e stress tests.",
+   "en": "Central banks cut policy rates aggressively toward zero, opened emergency liquidity facilities for banks and markets (discount window, TAF, commercial paper and repo facilities), arranged dollar swap lines between central banks, adopted quantitative easing (purchases of MBS and government bonds) and forward guidance, and acted as lender of last resort, also taking part in rescues and stress tests."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following was a response by central banks to the 2007-2009 crisis?",
+    "options": [
+     "Raising policy rates to tighten credit and curb speculation",
+     "Withdrawing all liquidity support to avoid moral hazard",
+     "Abolishing deposit insurance schemes",
+     "Sharp cuts in policy rates, expanded lending facilities and liquidity support to financial institutions and markets, and later large-scale asset purchases (quantitative easing)"
+    ],
+    "correct": 3,
+    "kind": "concept"
+   },
+   {
+    "stem": "In the 2007-2009 crisis, banks outside the United States struggled to obtain dollar funding even where their own central bank could lend freely in local currency. Which response addressed this directly?",
+    "options": [
+     "Forward guidance on the future path of each central bank's own local policy rate",
+     "Higher reserve requirements on local currency deposits at commercial banks",
+     "Swap lines supplying dollars from the Federal Reserve to other central banks",
+     "Sales of government bonds from central bank portfolios to absorb liquidity"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-10-LO6-Q4",
+  "lo_id": "FRM27-FRM-10-LO6",
+  "reading": "Chapter 10. Anatomy of the Great Financial Crisis of 2007-2009",
+  "objective": "Describe responses made by central banks in response to the crisis.",
+  "study_note": {
+   "pt": "Os bancos centrais cortaram os juros de forma agressiva a perto de zero, abriram linhas de liquidez emergenciais a bancos e a mercados (discount window, TAF, facilidades para commercial paper e repos), fizeram swap lines em dólar entre bancos centrais, adotaram quantitative easing (compras de MBS e de títulos do governo), forward guidance e atuaram como emprestador de última instância, além de participar de resgates e stress tests.",
+   "en": "Central banks cut policy rates aggressively toward zero, opened emergency liquidity facilities for banks and markets (discount window, TAF, commercial paper and repo facilities), arranged dollar swap lines between central banks, adopted quantitative easing (purchases of MBS and government bonds) and forward guidance, and acted as lender of last resort, also taking part in rescues and stress tests."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following was a response by central banks to the 2007-2009 crisis?",
+    "options": [
+     "Raising policy rates to tighten credit and curb speculation",
+     "Withdrawing all liquidity support to avoid moral hazard",
+     "Abolishing deposit insurance schemes",
+     "Sharp cuts in policy rates, expanded lending facilities and liquidity support to financial institutions and markets, and later large-scale asset purchases (quantitative easing)"
+    ],
+    "correct": 3,
+    "kind": "concept"
+   },
+   {
+    "stem": "In the 2007-2009 crisis, banks outside the United States struggled to obtain dollar funding even where their own central bank could lend freely in local currency. Which response addressed this directly?",
+    "options": [
+     "Forward guidance on the future path of each central bank's own local policy rate",
+     "Higher reserve requirements on local currency deposits at commercial banks",
+     "Swap lines supplying dollars from the Federal Reserve to other central banks",
+     "Sales of government bonds from central bank portfolios to absorb liquidity"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-11-LO1-Q3",
+  "lo_id": "FRM27-FRM-11-LO1",
+  "reading": "Chapter 11. GARP Code of Conduct *",
+  "objective": "Describe the responsibility of each GARP Member with respect to professional integrity, ethical conduct, conflicts of interest, confidentiality of information, and adherence to generally accepted practices in risk management.",
+  "study_note": {
+   "pt": "O Código de Conduta da GARP exige de cada membro: integridade profissional (agir com honestidade, justiça e competência), conduta ética (cumprir leis, evitar condutas ilícitas e promover a profissão), divulgar e evitar conflitos de interesse, preservar a confidencialidade de informações de empregadores e clientes, e aplicar práticas geralmente aceitas de gestão de risco, com diligência e documentação adequada, mantendo conhecimento atualizado.",
+   "en": "The GARP Code of Conduct requires each member to show professional integrity (act honestly, fairly and competently), ethical conduct (comply with laws, avoid unlawful acts and promote the profession), disclose and avoid conflicts of interest, preserve the confidentiality of employer and client information, and apply generally accepted risk management practices with due diligence and proper documentation, keeping knowledge current."
+  },
+  "existing_questions": [
+   {
+    "stem": "A GARP Member learns that a colleague at her firm is using confidential client information obtained at work to trade for a personal account. Which responsibility under the GARP Code of Conduct is most directly engaged?",
+    "options": [
+     "Members must not use confidential information for personal benefit, must respect confidentiality, and must act with integrity and in line with ethical standards and applicable laws",
+     "Members may use client information if the trades are profitable and legal in their jurisdiction",
+     "Confidentiality applies only to information labelled as confidential in writing",
+     "Members may help a colleague with such trades, provided they do not trade for their own account"
+    ],
+    "correct": 0,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-11-LO1-Q4",
+  "lo_id": "FRM27-FRM-11-LO1",
+  "reading": "Chapter 11. GARP Code of Conduct *",
+  "objective": "Describe the responsibility of each GARP Member with respect to professional integrity, ethical conduct, conflicts of interest, confidentiality of information, and adherence to generally accepted practices in risk management.",
+  "study_note": {
+   "pt": "O Código de Conduta da GARP exige de cada membro: integridade profissional (agir com honestidade, justiça e competência), conduta ética (cumprir leis, evitar condutas ilícitas e promover a profissão), divulgar e evitar conflitos de interesse, preservar a confidencialidade de informações de empregadores e clientes, e aplicar práticas geralmente aceitas de gestão de risco, com diligência e documentação adequada, mantendo conhecimento atualizado.",
+   "en": "The GARP Code of Conduct requires each member to show professional integrity (act honestly, fairly and competently), ethical conduct (comply with laws, avoid unlawful acts and promote the profession), disclose and avoid conflicts of interest, preserve the confidentiality of employer and client information, and apply generally accepted risk management practices with due diligence and proper documentation, keeping knowledge current."
+  },
+  "existing_questions": [
+   {
+    "stem": "A GARP Member learns that a colleague at her firm is using confidential client information obtained at work to trade for a personal account. Which responsibility under the GARP Code of Conduct is most directly engaged?",
+    "options": [
+     "Members must not use confidential information for personal benefit, must respect confidentiality, and must act with integrity and in line with ethical standards and applicable laws",
+     "Members may use client information if the trades are profitable and legal in their jurisdiction",
+     "Confidentiality applies only to information labelled as confidential in writing",
+     "Members may help a colleague with such trades, provided they do not trade for their own account"
+    ],
+    "correct": 0,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-11-LO2-Q3",
+  "lo_id": "FRM27-FRM-11-LO2",
+  "reading": "Chapter 11. GARP Code of Conduct *",
+  "objective": "Describe the potential consequences of violating the GARP Code of Conduct.",
+  "study_note": {
+   "pt": "Depois de uma determinação formal de que houve violação, a GARP pode, entre outras medidas, suspender temporariamente o membro ou removê-lo em definitivo do quadro, e retirar, de forma temporária ou permanente, o direito de usar a designação FRM ou outra da GARP. Em separado, violar a lei ou a política do empregador pode ter consequências legais e profissionais. O membro também não pode participar nem ajudar conscientemente numa violação.",
+   "en": "After a formal determination that a violation occurred, GARP may, among other things, suspend the member temporarily or remove them permanently from membership, and may withdraw, temporarily or permanently, the right to use the FRM or any other GARP designation. Separately, breaking the law or an employer policy can bring legal and professional consequences. Members must also not knowingly take part in or assist a violation."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is a potential consequence for a GARP Member who violates the GARP Code of Conduct?",
+    "options": [
+     "No consequence, because the Code is only advisory",
+     "Automatic criminal prosecution by GARP",
+     "Disciplinary action that may include suspension or removal from GARP membership and revocation of GARP designations or certifications",
+     "Mandatory payment of the firm's trading losses"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   },
+   {
+    "stem": "An FRM certified GARP Member is formally found to have seriously violated the GARP Code of Conduct by knowingly misrepresenting risk results to clients. Which consequence can GARP itself impose?",
+    "options": [
+     "A criminal sentence and a prison term set directly by GARP's own committee",
+     "Suspension or permanent removal from GARP membership, and loss of the right to use the FRM designation",
+     "A statutory fine collected by GARP from the employer of the GARP Member",
+     "A court order by GARP banning the person from any job in the finance sector"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-11-LO2-Q4",
+  "lo_id": "FRM27-FRM-11-LO2",
+  "reading": "Chapter 11. GARP Code of Conduct *",
+  "objective": "Describe the potential consequences of violating the GARP Code of Conduct.",
+  "study_note": {
+   "pt": "Depois de uma determinação formal de que houve violação, a GARP pode, entre outras medidas, suspender temporariamente o membro ou removê-lo em definitivo do quadro, e retirar, de forma temporária ou permanente, o direito de usar a designação FRM ou outra da GARP. Em separado, violar a lei ou a política do empregador pode ter consequências legais e profissionais. O membro também não pode participar nem ajudar conscientemente numa violação.",
+   "en": "After a formal determination that a violation occurred, GARP may, among other things, suspend the member temporarily or remove them permanently from membership, and may withdraw, temporarily or permanently, the right to use the FRM or any other GARP designation. Separately, breaking the law or an employer policy can bring legal and professional consequences. Members must also not knowingly take part in or assist a violation."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is a potential consequence for a GARP Member who violates the GARP Code of Conduct?",
+    "options": [
+     "No consequence, because the Code is only advisory",
+     "Automatic criminal prosecution by GARP",
+     "Disciplinary action that may include suspension or removal from GARP membership and revocation of GARP designations or certifications",
+     "Mandatory payment of the firm's trading losses"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   },
+   {
+    "stem": "An FRM certified GARP Member is formally found to have seriously violated the GARP Code of Conduct by knowingly misrepresenting risk results to clients. Which consequence can GARP itself impose?",
+    "options": [
+     "A criminal sentence and a prison term set directly by GARP's own committee",
+     "Suspension or permanent removal from GARP membership, and loss of the right to use the FRM designation",
+     "A statutory fine collected by GARP from the employer of the GARP Member",
+     "A court order by GARP banning the person from any job in the finance sector"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 2
+ }
+]

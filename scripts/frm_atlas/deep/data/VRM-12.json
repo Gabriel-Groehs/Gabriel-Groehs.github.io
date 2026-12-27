@@ -1,0 +1,1555 @@
+{
+"code": "VRM-12",
+"intro": {
+"en": "A fixed-income portfolio can hold hundreds of bonds, each with its own cash flows. To manage it you need to answer quickly: if rates move, how much do we gain or lose, and what do we trade to stop it? This reading answers with a deliberately simple picture in which **one factor** moves every rate.\n\nThree measures come out of that picture. **DV01** gives the money at stake per basis point. **Duration** gives the same sensitivity as a percentage. **Convexity** says how the sensitivity itself changes. All three can be rebuilt from one Taylor expansion, and understanding that expansion is worth more than memorizing the three formulas.",
+"pt": "Uma carteira de renda fixa pode ter centenas de títulos, cada um com seus fluxos. Para administrá-la é preciso responder depressa: se as taxas se moverem, quanto ganhamos ou perdemos, e o que negociar para impedir isso? Esta leitura responde com um retrato propositalmente simples, em que **um único fator** move todas as taxas.\n\nDesse retrato saem três medidas. O **DV01** informa o dinheiro em jogo por ponto-base. A **duration** informa a mesma sensibilidade em percentual. A **convexidade** diz como a própria sensibilidade muda. As três podem ser reconstruídas a partir de uma única expansão de Taylor, e entender essa expansão vale mais do que decorar três fórmulas."
+},
+"sections": [
+{
+"h": {
+"en": "One factor moves the curve",
+"pt": "Um fator move a curva"
+},
+"los": [
+1
+],
+"body": {
+"en": "A yield curve has many points, and in principle each can move on its own. A **one-factor model** assumes that a single number drives all of them. If you know how much the factor changed, you know how much every rate changed, and so you can reprice every bond.\n\nThe most common choice is the **parallel shift**: all spot rates rise or fall by the same amount. Another is the yield of each security itself, which is what DV01 and duration on a trading screen usually use. Others are a benchmark yield, such as the 10-year government rate, or a short-term rate. In the short-rate family of models, of which Vasicek's is the classic one, a single random short rate determines the whole curve, and long rates react **less** than short ones because the short rate tends to return to a long-run level.\n\nSaying that a 2-year bond and a 30-year bond each gain from a fall of one basis point in *their own yields* does not mean both yields will fall together. Adding sensitivities across bonds is only meaningful if you accept a factor that ties the two moves.\n\nThe simplification buys clarity: one number per position, addable, and one hedge instrument is enough. The price is blindness to changes in **slope** and **curvature**. A portfolio long 2-year and short 10-year bonds in equal DV01 reports zero risk under a parallel shift and loses money when the curve flattens or steepens in the wrong direction. The next reading relaxes the assumption.",
+"pt": "Uma curva de juros tem muitos pontos, e em princípio cada um pode se mover sozinho. O **modelo de um fator** supõe que um único número comanda todos. Sabendo quanto o fator mudou, sabe-se quanto mudou cada taxa, e é possível reprecificar todos os títulos.\n\nA escolha mais comum é o **deslocamento paralelo**: todas as taxas spot sobem ou caem na mesma quantidade. Outra é o yield de cada título, que é o que o DV01 e a duration das telas de negociação costumam usar. Há também o yield de referência, como o título público de 10 anos, e a taxa curta. Na família de modelos de taxa curta, da qual o de Vasicek é o clássico, uma única taxa curta aleatória determina a curva inteira, e as taxas longas reagem **menos** que as curtas, porque a taxa curta tende a voltar a um nível de longo prazo.\n\nDizer que um título de 2 anos e um de 30 ganham com a queda de um ponto-base no *próprio yield* não significa que os dois yields cairão juntos. Somar sensibilidades de títulos diferentes só faz sentido aceitando um fator que amarre os dois movimentos.\n\nA simplificação compra clareza: um número por posição, que pode ser somado, e um só instrumento de hedge basta. O preço é não enxergar mudanças de **inclinação** e de **curvatura**. Uma carteira comprada em 2 anos e vendida em 10, com o mesmo DV01, informa risco zero sob deslocamento paralelo e perde dinheiro quando a curva se achata ou se inclina na direção errada. A leitura seguinte abandona essa hipótese."
+},
+"exam": {
+"en": "Expect to name examples of factors and to identify what a one-factor hedge leaves uncovered: any non-parallel move.",
+"pt": "Espere dar exemplos de fatores e identificar o que um hedge de um fator deixa descoberto: qualquer movimento não paralelo."
+},
+"figs": [
+{
+"type": "flow",
+"title": {
+"en": "How a one-factor model reprices a book",
+"pt": "Como um modelo de um fator reprecifica um livro"
+},
+"nodes": [
+{
+"h": {
+"en": "Factor",
+"pt": "Fator"
+},
+"t": {
+"en": "One number changes, for example by 1 basis point",
+"pt": "Um número muda, por exemplo em 1 ponto-base"
+}
+},
+{
+"h": {
+"en": "Curve",
+"pt": "Curva"
+},
+"t": {
+"en": "A fixed rule says how every rate responds",
+"pt": "Uma regra fixa diz como cada taxa responde"
+}
+},
+{
+"h": {
+"en": "Prices",
+"pt": "Preços"
+},
+"t": {
+"en": "Each bond is repriced on the new curve",
+"pt": "Cada título é reprecificado na curva nova"
+}
+},
+{
+"h": {
+"en": "Risk",
+"pt": "Risco"
+},
+"t": {
+"en": "Changes in value are added across the book",
+"pt": "As variações de valor são somadas no livro"
+}
+}
+],
+"read": {
+"en": "The model risk sits in the second box. If the real curve does not follow the rule, the total in the fourth box is wrong even when every price in the third is computed exactly.",
+"pt": "O risco de modelo está na segunda caixa. Se a curva real não seguir a regra, o total da quarta está errado mesmo que todos os preços da terceira sejam calculados com exatidão."
+}
+}
+]
+},
+{
+"h": {
+"en": "DV01: money per basis point",
+"pt": "DV01: dinheiro por ponto-base"
+},
+"los": [
+2
+],
+"body": {
+"en": "**DV01** is the change in value for a **one basis point fall** in rates, reported as a positive number for an ordinary bond. It is also called the price value of a basis point.\n\nYou rarely observe a one basis point move cleanly, so you compute it from two repricings. Take a 10-year bond with a 5% coupon paid semiannually, at a 5% yield. It is at par, 100. Raise the yield by 5 basis points and the price is 99.6112; lower it by 5 and the price is 100.3907. The difference, 0.7795, covers a range of 10 basis points, so DV01 is **0.0779 per 100 of face**.\n\nUsing a shock on **each side** cancels most of the error that comes from curvature. With a one-sided shock you would measure the slope somewhere between the starting yield and the shocked one, and the estimate would be biased.\n\nDV01 scales with position size. A holding of USD 10 million face of this bond has 100,000 units of 100, so its DV01 is USD 7,795. A 20 basis point rise costs about twenty times that, roughly USD 156,000.\n\nWhen reading a problem, check the units before computing: per 100 of face, per unit of face or for the whole position. Most wrong answers in this area are a factor of 100 away from the right one.",
+"pt": "O **DV01** é a variação de valor para uma **queda de um ponto-base** nas taxas, informada como número positivo para um título comum. Também é chamado de valor de preço de um ponto-base.\n\nRaramente se observa um movimento de um ponto-base limpo, então ele é calculado com duas reprecificações. Tome um título de 10 anos com cupom de 5% pago semestralmente, a um yield de 5%. Ele está ao par, 100. Suba o yield em 5 pontos-base e o preço é 99,6112; baixe em 5 e o preço é 100,3907. A diferença, 0,7795, cobre um intervalo de 10 pontos-base, logo o DV01 é **0,0779 por 100 de face**.\n\nUsar um choque de **cada lado** cancela a maior parte do erro que vem da curvatura. Com um choque só de um lado, mede-se a inclinação em algum ponto entre o yield inicial e o chocado, e a estimativa fica viesada.\n\nO DV01 cresce com o tamanho da posição. USD 10 million de face desse título são 100.000 unidades de 100, logo o DV01 é USD 7.795. Uma alta de 20 pontos-base custa cerca de vinte vezes isso, perto de USD 156.000.\n\nAo ler um problema, confira a unidade antes de calcular: por 100 de face, por unidade de face ou para a posição inteira. A maioria das respostas erradas nesse tema está a um fator de 100 da correta."
+},
+"exam": {
+"en": "The verb is *define and calculate*. A typical question gives two prices and two yields; divide the price change by the change **in basis points** and flip the sign.",
+"pt": "O verbo é *definir e calcular*. A questão típica dá dois preços e dois yields; divida a variação de preço pela variação **em pontos-base** e inverta o sinal."
+},
+"formulas": [
+{
+"name": {
+"en": "DV01 from two repricings",
+"pt": "DV01 a partir de duas reprecificações"
+},
+"tex": "@D{DV01} = @m{\\frac{P_{−} − P_{+}}{2 × 10000 h}}",
+"steps": [
+{
+"on": [
+"m"
+],
+"tex": "P_{−}",
+"h": {
+"en": "Price after rates fall",
+"pt": "Preço após a queda das taxas"
+},
+"t": {
+"en": "Reprice the bond with the yield lowered by $h$. This is the higher of the two prices.",
+"pt": "Reprecifique o título com o yield reduzido em $h$. É o maior dos dois preços."
+}
+},
+{
+"on": [
+"m"
+],
+"tex": "P_{−} − P_{+}",
+"h": {
+"en": "Total move across both shocks",
+"pt": "Movimento total entre os dois choques"
+},
+"t": {
+"en": "Subtracting the price after the rise gives the full swing. The order, low-yield price first, already flips the sign, so the result is positive.",
+"pt": "Subtrair o preço após a alta dá a oscilação completa. A ordem, preço de yield baixo primeiro, já inverte o sinal, e o resultado sai positivo."
+}
+},
+{
+"on": [
+"m"
+],
+"tex": "2 × 10000 h",
+"h": {
+"en": "Divide by the width in basis points",
+"pt": "Divida pela largura em pontos-base"
+},
+"t": {
+"en": "The two shocks are $2 h$ apart. **Multiplying** by 10,000 converts a decimal yield into basis points. Dividing turns a swing into a change per basis point.",
+"pt": "Os dois choques estão separados por $2 h$. **Multiplicar** por 10.000 converte o yield decimal em pontos-base. A divisão transforma a oscilação em variação por ponto-base."
+}
+},
+{
+"on": [
+"D"
+],
+"tex": "DV01",
+"h": {
+"en": "Scale to the position",
+"pt": "Leve à posição"
+},
+"t": {
+"en": "The result is per 100 of face. **Multiply** by face divided by 100 to get money.",
+"pt": "O resultado é por 100 de face. **Multiplique** pela face dividida por 100 para obter dinheiro."
+}
+}
+],
+"calc": {
+"context": {
+"en": "10-year 5% bond at a 5% yield, shocks of 5 basis points.",
+"pt": "Título de 10 anos, cupom 5%, yield 5%, choques de 5 pontos-base."
+},
+"expr": "((c*(1-(1+(y-h)/2)**(-2*t))/(y-h)+100*(1+(y-h)/2)**(-2*t))-(c*(1-(1+(y+h)/2)**(-2*t))/(y+h)+100*(1+(y+h)/2)**(-2*t)))/(20000*h)",
+"ans": 0.077946,
+"num": "DV01 = \\frac{ {{pd}} − {{pu}} }{ 2 × 10000 × {{h}} } = {{out}}",
+"out": {
+"name": {
+"en": "DV01 per 100",
+"pt": "DV01 por 100"
+},
+"d": 4
+},
+"x": "t",
+"vars": [
+{
+"id": "y",
+"sym": "y",
+"name": {
+"en": "yield",
+"pt": "yield"
+},
+"val": 0.05,
+"min": 0.02,
+"max": 0.1,
+"step": 0.0025,
+"shock": 0.01,
+"d": 2,
+"f": "pct"
+},
+{
+"id": "t",
+"sym": "T",
+"name": {
+"en": "years to maturity",
+"pt": "anos até o vencimento"
+},
+"val": 10,
+"min": 1,
+"max": 30,
+"step": 1,
+"shock": 2,
+"d": 0
+},
+{
+"id": "c",
+"sym": "c",
+"name": {
+"en": "annual coupon",
+"pt": "cupom anual"
+},
+"val": 5,
+"min": 0,
+"max": 10,
+"step": 0.25,
+"shock": 1,
+"d": 2
+},
+{
+"id": "h",
+"sym": "h",
+"name": {
+"en": "shock size",
+"pt": "tamanho do choque"
+},
+"val": 0.0005,
+"min": 0.0001,
+"max": 0.01,
+"step": 0.0001,
+"shock": 0.0004,
+"d": 4
+}
+],
+"aux": [
+{
+"id": "pd",
+"expr": "c*(1-(1+(y-h)/2)**(-2*t))/(y-h)+100*(1+(y-h)/2)**(-2*t)",
+"d": 4
+},
+{
+"id": "pu",
+"expr": "c*(1-(1+(y+h)/2)**(-2*t))/(y+h)+100*(1+(y+h)/2)**(-2*t)",
+"d": 4
+}
+],
+"read": {
+"en": "DV01 rises with maturity but ever more slowly, because distant flows are heavily discounted. Change the shock size from 1 to 100 basis points and the result hardly moves: the symmetric estimate is robust. The yield is the second lever, since a higher yield lowers both the price and its sensitivity.",
+"pt": "O DV01 cresce com o prazo, cada vez mais devagar, porque fluxos distantes são muito descontados. Mude o choque de 1 para 100 pontos-base e o resultado quase não se mexe: a estimativa simétrica é robusta. O yield é a segunda alavanca, pois um yield maior reduz o preço e a sensibilidade."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Hedging with DV01",
+"pt": "Hedge por DV01"
+},
+"los": [
+3
+],
+"body": {
+"en": "A hedge is a second position whose value moves against the first. Under one factor, the condition is short: the two positions must have **equal DV01 and opposite sign**. Then, for a small move, what one loses the other gains.\n\nSuppose you own USD 10 million face of the 10-year bond, DV01 of 0.0779 per 100. You hedge with a 5-year bond with a 4% coupon, priced at 95.62 to yield 5%, DV01 of 0.0426 per 100. Each unit of the hedge carries **less** risk, so you need **more** of it: the face is 10 million times 0.0779 over 0.0426, or about **USD 18.29 million**, sold short.\n\nThe ratio of DV01s is called the **hedge ratio**. It is the DV01 of what you protect divided by the DV01 of the tool. Inverting it is the usual mistake, and a sanity check catches it: a hedge instrument less sensitive than the position must be traded in larger size.\n\nThe hedge above sells about USD 17.5 million of market value against USD 10 million held, so it leaves a cash balance that has to be financed or invested.\n\nThe hedge is **local**. Both DV01s change as rates move and as time passes, at different speeds, so the ratio has to be updated. It also relies on the factor: here it assumes the 5-year and 10-year yields move by the same amount. If the 10-year rate rises 5 basis points while the 5-year does not move, you lose on the position and the hedge does nothing. When history shows that one yield tends to move more than the other, traders adjust the ratio with a regression coefficient, which goes beyond the plain DV01 rule.",
+"pt": "Um hedge é uma segunda posição cujo valor se move contra o da primeira. Com um fator, a condição é curta: as duas posições precisam ter **DV01 igual e sinal oposto**. Então, para um movimento pequeno, o que uma perde a outra ganha.\n\nSuponha que você tenha USD 10 million de face do título de 10 anos, DV01 de 0,0779 por 100. O hedge é feito com um título de 5 anos, cupom de 4%, a 95,62 para render 5%, DV01 de 0,0426 por 100. Cada unidade do hedge carrega **menos** risco, então é preciso **mais** dele: a face é 10 milhões vezes 0,0779 sobre 0,0426, cerca de **USD 18,29 million**, vendidos.\n\nA razão entre os DV01 é a **razão de hedge**. É o DV01 do que se protege dividido pelo DV01 da ferramenta. Invertê-la é o erro usual, e um teste de bom senso o pega: um instrumento menos sensível que a posição tem de ser negociado em tamanho maior.\n\nO hedge acima vende cerca de USD 17,5 million de valor de mercado contra USD 10 million em carteira, e deixa um saldo de caixa que precisa ser financiado ou aplicado.\n\nO hedge é **local**. Os dois DV01 mudam com as taxas e com o tempo, em velocidades diferentes, então a razão precisa ser atualizada. Ele também depende do fator: aqui supõe que os yields de 5 e de 10 anos se movem na mesma medida. Se a taxa de 10 anos sobe 5 pontos-base e a de 5 não se move, você perde na posição e o hedge não faz nada. Quando o histórico mostra que um yield tende a se mover mais que o outro, a mesa ajusta a razão com um coeficiente de regressão, o que vai além da regra simples de DV01."
+},
+"exam": {
+"en": "The verb is *calculate*. Keep both DV01s per the same face amount, put the position's DV01 in the numerator, and state the direction: a long position is hedged by selling.",
+"pt": "O verbo é *calcular*. Mantenha os dois DV01 na mesma base de face, ponha o DV01 da posição no numerador e diga o sentido: posição comprada se protege vendendo."
+},
+"formulas": [
+{
+"name": {
+"en": "Face amount of the hedge",
+"pt": "Face do instrumento de hedge"
+},
+"tex": "@H{F_H} = @n{−} @p{F_P} \\frac{@a{DV01_P}}{@b{DV01_H}}",
+"steps": [
+{
+"on": [
+"a"
+],
+"tex": "F_P DV01_P",
+"h": {
+"en": "Measure what is at risk",
+"pt": "Meça o que está em risco"
+},
+"t": {
+"en": "Position face times its DV01 per unit of face gives the money lost per basis point. This is the amount the hedge must offset.",
+"pt": "A face da posição vezes o DV01 por unidade de face dá o dinheiro perdido por ponto-base. Esse é o valor que o hedge precisa compensar."
+}
+},
+{
+"on": [
+"p"
+],
+"tex": "F_P",
+"h": {
+"en": "Start from the position",
+"pt": "Parta da posição"
+},
+"t": {
+"en": "$F_P$ is positive for a long holding. The hedge is **proportional** to it. The hedge scales one for one with it.",
+"pt": "$F_P$ é positivo numa posição comprada. O hedge é **proporcional** a ela. O hedge acompanha esse tamanho na mesma proporção."
+}
+},
+{
+"on": [
+"b"
+],
+"tex": "\\frac{…}{DV01_H}",
+"h": {
+"en": "Divide by what one unit of hedge offsets",
+"pt": "Divida pelo que uma unidade de hedge compensa"
+},
+"t": {
+"en": "The question is how many units are needed to cover that amount, so we **divide** by the protection each unit provides.",
+"pt": "A pergunta é quantas unidades são necessárias para cobrir esse valor, por isso **dividimos** pela proteção de cada unidade."
+}
+},
+{
+"on": [
+"n",
+"H"
+],
+"tex": "−",
+"h": {
+"en": "Take the opposite side",
+"pt": "Tome o lado oposto"
+},
+"t": {
+"en": "The **minus sign** says that a long position needs a short hedge. It comes from requiring the two money sensitivities to add to zero.",
+"pt": "O **sinal de menos** diz que uma posição comprada pede um hedge vendido. Ele vem da exigência de que as duas sensibilidades em dinheiro somem zero."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Long USD 10 million face; DV01 of 0.0779 in the position and 0.0426 in the hedge.",
+"pt": "Comprado em USD 10 million de face; DV01 de 0,0779 na posição e 0,0426 no hedge."
+},
+"expr": "0-f*a/b",
+"ans": -18.2841,
+"num": "F_H = −{{f}} × \\frac{ {{a}} }{ {{b}} } = {{out}}",
+"out": {
+"name": {
+"en": "Hedge face (million)",
+"pt": "Face do hedge (milhões)"
+},
+"d": 2
+},
+"x": "b",
+"vars": [
+{
+"id": "f",
+"sym": "F_P",
+"name": {
+"en": "position face, million",
+"pt": "face da posição, milhões"
+},
+"val": 10,
+"min": 1,
+"max": 50,
+"step": 1,
+"shock": 1,
+"d": 0
+},
+{
+"id": "a",
+"sym": "DV01_P",
+"name": {
+"en": "DV01 of the position",
+"pt": "DV01 da posição"
+},
+"val": 0.0779,
+"min": 0.01,
+"max": 0.2,
+"step": 0.0001,
+"shock": 0.005,
+"d": 4
+},
+{
+"id": "b",
+"sym": "DV01_H",
+"name": {
+"en": "DV01 of the hedge",
+"pt": "DV01 do hedge"
+},
+"val": 0.0426,
+"min": 0.01,
+"max": 0.2,
+"step": 0.0001,
+"shock": 0.005,
+"d": 4
+}
+],
+"read": {
+"en": "The curve is a hyperbola: as the hedge instrument gets less sensitive, the face required grows quickly. A negative value means sell. A small error in a small DV01 changes the trade by much more than the same error in a large one.",
+"pt": "A curva é uma hipérbole: quanto menos sensível o instrumento de hedge, mais depressa cresce a face necessária. Valor negativo significa vender. Um pequeno erro num DV01 pequeno muda a operação muito mais que o mesmo erro num DV01 grande."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Effective duration, and how it differs from DV01",
+"pt": "Duration efetiva e sua diferença para o DV01"
+},
+"los": [
+4,
+5
+],
+"body": {
+"en": "Divide the price sensitivity by the price and you obtain a **percentage** sensitivity. **Effective duration** is the percentage change in value per unit change in rates. A duration of 7.79 means that a 100 basis point rise lowers the value by about 7.79%.\n\nThe word *effective* refers to how it is computed: by shocking rates, repricing with whatever model the security needs, and measuring the result. For a callable bond or a mortgage, cash flows change when rates change, and only this approach captures that. Formulas built on fixed cash flows, such as **Macaulay** and **modified duration**, assume the dates and amounts stay put. For a plain bond repriced through its yield, effective duration matches modified duration, which is Macaulay duration divided by $1 + y/2$.\n\nFor the 10-year bond: the two prices are 100.3907 and 99.6112, their difference is 0.7795, and dividing by twice the price of 100 times 0.0005 gives **7.79**.\n\nThe link with DV01 is direct: $DV01 = P × D / 10000$. They describe the same slope in different units. **DV01 is absolute**: currency per basis point, it grows with the position and it is what you use to hedge and to set limits. **Duration is relative**: it ignores size and lets you compare a bond with a portfolio or with a benchmark.\n\nThe two can disagree about which instrument is riskier. A 30-year zero has a very long duration and a low price; per 100 of face its DV01 can be smaller than that of a coupon bond with shorter duration. Per dollar invested, duration answers. Per dollar of face traded, DV01 answers.",
+"pt": "Dividindo a sensibilidade de preço pelo preço, obtém-se uma sensibilidade **percentual**. A **duration efetiva** é a variação percentual de valor por unidade de variação das taxas. Duration de 7,79 significa que uma alta de 100 pontos-base reduz o valor em cerca de 7,79%.\n\nA palavra *efetiva* se refere ao modo de calcular: choca-se a taxa, reprecifica-se com o modelo que o título exigir e mede-se o resultado. Num título resgatável ou numa hipoteca, os fluxos mudam quando a taxa muda, e só esse caminho capta isso. As fórmulas construídas sobre fluxos fixos, como a duration de **Macaulay** e a **modificada**, supõem datas e valores parados. Num título simples reprecificado pelo yield, a duration efetiva coincide com a modificada, que é a de Macaulay dividida por $1 + y/2$.\n\nPara o título de 10 anos: os dois preços são 100,3907 e 99,6112, a diferença é 0,7795, e dividir por duas vezes o preço de 100 vezes 0,0005 dá **7,79**.\n\nA ligação com o DV01 é direta: $DV01 = P × D / 10000$. São a mesma inclinação em unidades diferentes. **O DV01 é absoluto**: moeda por ponto-base, cresce com a posição e é o que se usa para hedge e limites. **A duration é relativa**: ignora o tamanho e permite comparar um título com uma carteira ou com um índice.\n\nOs dois podem discordar sobre qual instrumento é mais arriscado. Um zero de 30 anos tem duration muito longa e preço baixo; por 100 de face, seu DV01 pode ser menor que o de um título com cupom de duration mais curta. Por dólar investido, quem responde é a duration. Por dólar de face negociado, é o DV01."
+},
+"exam": {
+"en": "The verbs are *calculate, interpret, compare and contrast*. Distractors swap the units: duration has no currency, DV01 does. For bonds with embedded options the right measure is effective duration.",
+"pt": "Os verbos são *calcular, interpretar, comparar e contrastar*. Os distratores trocam as unidades: duration não tem moeda, DV01 tem. Para títulos com opções embutidas, a medida certa é a duration efetiva."
+},
+"formulas": [
+{
+"name": {
+"en": "Effective duration",
+"pt": "Duration efetiva"
+},
+"tex": "@D{D} = \\frac{@d{P_{−} − P_{+}}}{@q{2} @p{P_0} @h{h}}",
+"steps": [
+{
+"on": [
+"d"
+],
+"tex": "P_{−} − P_{+}",
+"h": {
+"en": "Price swing",
+"pt": "Oscilação de preço"
+},
+"t": {
+"en": "The same numerator as in DV01: price with rates down minus price with rates up.",
+"pt": "O mesmo numerador do DV01: preço com taxa em queda menos preço com taxa em alta."
+}
+},
+{
+"on": [
+"p"
+],
+"tex": "P_0",
+"h": {
+"en": "Express it as a fraction of value",
+"pt": "Expresse como fração do valor"
+},
+"t": {
+"en": "**Dividing** by the starting price is the single difference from DV01. It turns currency into percent.",
+"pt": "**Dividir** pelo preço inicial é a única diferença em relação ao DV01. Transforma moeda em percentual."
+}
+},
+{
+"on": [
+"q",
+"h"
+],
+"tex": "2 h",
+"h": {
+"en": "Per unit of rate",
+"pt": "Por unidade de taxa"
+},
+"t": {
+"en": "The shocks are $2 h$ apart, with $h$ in decimals: 5 basis points is 0.0005. Dividing gives the change per 1.00 of rate, which is why the number looks like years.",
+"pt": "Os choques estão separados por $2 h$, com $h$ em decimal: 5 pontos-base são 0,0005. A divisão dá a variação por 1,00 de taxa, e por isso o número parece um prazo em anos."
+}
+},
+{
+"on": [
+"D"
+],
+"tex": "D",
+"h": {
+"en": "Read it",
+"pt": "Leia o resultado"
+},
+"t": {
+"en": "$D × Δy$ is the approximate percentage change, with the opposite sign of $Δy$.",
+"pt": "$D × Δy$ é a variação percentual aproximada, com sinal contrário ao de $Δy$."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Same 10-year bond, shocks of 5 basis points.",
+"pt": "Mesmo título de 10 anos, choques de 5 pontos-base."
+},
+"expr": "((c*(1-(1+(y-h)/2)**(-2*t))/(y-h)+100*(1+(y-h)/2)**(-2*t))-(c*(1-(1+(y+h)/2)**(-2*t))/(y+h)+100*(1+(y+h)/2)**(-2*t)))/(2*(c*(1-(1+y/2)**(-2*t))/y+100*(1+y/2)**(-2*t))*h)",
+"ans": 7.7946,
+"num": "D = \\frac{ {{pd}} − {{pu}} }{ 2 × {{p0}} × {{h}} } = {{out}}",
+"out": {
+"name": {
+"en": "Effective duration",
+"pt": "Duration efetiva"
+},
+"d": 3
+},
+"x": "t",
+"vars": [
+{
+"id": "y",
+"sym": "y",
+"name": {
+"en": "yield",
+"pt": "yield"
+},
+"val": 0.05,
+"min": 0.02,
+"max": 0.1,
+"step": 0.0025,
+"shock": 0.01,
+"d": 2,
+"f": "pct"
+},
+{
+"id": "t",
+"sym": "T",
+"name": {
+"en": "years to maturity",
+"pt": "anos até o vencimento"
+},
+"val": 10,
+"min": 1,
+"max": 30,
+"step": 1,
+"shock": 2,
+"d": 0
+},
+{
+"id": "c",
+"sym": "c",
+"name": {
+"en": "annual coupon",
+"pt": "cupom anual"
+},
+"val": 5,
+"min": 0,
+"max": 10,
+"step": 0.25,
+"shock": 1,
+"d": 2
+},
+{
+"id": "h",
+"sym": "h",
+"name": {
+"en": "shock size",
+"pt": "tamanho do choque"
+},
+"val": 0.0005,
+"min": 0.0001,
+"max": 0.01,
+"step": 0.0001,
+"shock": 0.0004,
+"d": 4
+}
+],
+"aux": [
+{
+"id": "pd",
+"expr": "c*(1-(1+(y-h)/2)**(-2*t))/(y-h)+100*(1+(y-h)/2)**(-2*t)",
+"d": 4
+},
+{
+"id": "pu",
+"expr": "c*(1-(1+(y+h)/2)**(-2*t))/(y+h)+100*(1+(y+h)/2)**(-2*t)",
+"d": 4
+},
+{
+"id": "p0",
+"expr": "c*(1-(1+y/2)**(-2*t))/y+100*(1+y/2)**(-2*t)",
+"d": 4
+}
+],
+"compare": [
+{
+"name": {
+"en": "Maturity (zero-coupon ceiling)",
+"pt": "Prazo (teto do zero-cupom)"
+},
+"expr": "t/(1+y/2)"
+}
+],
+"read": {
+"en": "The dashed line is the duration of a zero with the same maturity. A coupon bond stays below it, and the gap widens with maturity and coupon, because more value arrives early. Set the coupon to zero and the lines coincide.",
+"pt": "A linha tracejada é a duration de um zero de mesmo prazo. O título com cupom fica abaixo dela, e a distância cresce com o prazo e o cupom, porque mais valor chega cedo. Zere o cupom e as linhas coincidem."
+}
+}
+}
+],
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "DV01 against effective duration",
+"pt": "DV01 contra duration efetiva"
+},
+"head": [
+{
+"en": "Question",
+"pt": "Pergunta"
+},
+{
+"en": "DV01",
+"pt": "DV01"
+},
+{
+"en": "Effective duration",
+"pt": "Duration efetiva"
+}
+],
+"rows": [
+[
+{
+"en": "Unit",
+"pt": "Unidade"
+},
+{
+"en": "Currency per basis point",
+"pt": "Moeda por ponto-base"
+},
+{
+"en": "Percent per unit of rate",
+"pt": "Percentual por unidade de taxa"
+}
+],
+[
+{
+"en": "Depends on position size",
+"pt": "Depende do tamanho"
+},
+{
+"en": "Yes",
+"pt": "Sim"
+},
+{
+"en": "No",
+"pt": "Não"
+}
+],
+[
+{
+"en": "Natural use",
+"pt": "Uso natural"
+},
+{
+"en": "Hedge ratios, limits",
+"pt": "Razões de hedge, limites"
+},
+{
+"en": "Comparing bonds and benchmarks",
+"pt": "Comparar títulos e índices"
+}
+],
+[
+{
+"en": "Portfolio rule",
+"pt": "Regra da carteira"
+},
+{
+"en": "Sum",
+"pt": "Soma"
+},
+{
+"en": "Value-weighted average",
+"pt": "Média ponderada por valor"
+}
+]
+],
+"read": {
+"en": "Every row follows from one fact: duration is DV01 divided by value, apart from the factor of 10,000.",
+"pt": "Todas as linhas saem de um fato: a duration é o DV01 dividido pelo valor, a menos do fator 10.000."
+}
+}
+]
+},
+{
+"h": {
+"en": "Taylor expansion and convexity",
+"pt": "Expansão de Taylor e convexidade"
+},
+"los": [
+6
+],
+"body": {
+"en": "Price as a function of yield is a curve. Near today's yield, a **Taylor expansion** describes it with successively better approximations: the price today, plus the slope times the move, plus half the curvature times the move squared.\n\nDivide every term by the price. The slope term becomes $−D Δy$: that is duration. The curvature term becomes $C Δy^2 / 2$: that is **convexity** times half the squared move.\n\nThe square explains the behaviour. $Δy^2$ is positive whether rates rise or fall, so a positive convexity **adds value in both directions**: it softens losses and enlarges gains. It also explains why convexity is invisible for small moves. For 10 basis points the square is one millionth; for 300 basis points it is nine hundred times larger.\n\nCompare with the true price of the 10-year bond, whose duration is 7.79 and convexity 73.6. For a 100 basis point rise, duration alone predicts −7.79%, the two terms give −7.43% and exact repricing gives −7.44%. For a 300 basis point rise, duration says −23.38%, two terms say −20.07% and the true answer is −20.39%. The second term removes most of the error, and a remainder from higher derivatives grows with the size of the move.\n\nConvexity is computed with three prices: the change on the way up plus the change on the way down. For a straight line they would cancel. What is left over measures bending. Bonds with fixed cash flows have positive convexity, larger for longer maturities and more dispersed flows. **Callable bonds and mortgages** can have negative convexity, because the option holder shortens or lengthens the flows against you.",
+"pt": "O preço em função do yield é uma curva. Perto do yield de hoje, uma **expansão de Taylor** a descreve com aproximações cada vez melhores: o preço de hoje, mais a inclinação vezes o movimento, mais metade da curvatura vezes o movimento ao quadrado.\n\nDivida todos os termos pelo preço. O termo de inclinação vira $−D Δy$: é a duration. O termo de curvatura vira $C Δy^2 / 2$: é a **convexidade** vezes metade do movimento ao quadrado.\n\nO quadrado explica o comportamento. $Δy^2$ é positivo quer as taxas subam, quer caiam, então uma convexidade positiva **acrescenta valor nas duas direções**: amortece perdas e amplia ganhos. Explica também por que a convexidade é invisível em movimentos pequenos. Para 10 pontos-base o quadrado é um milionésimo; para 300 pontos-base é novecentas vezes maior.\n\nCompare com o preço verdadeiro do título de 10 anos, de duration 7,79 e convexidade 73,6. Numa alta de 100 pontos-base, só a duration prevê −7,79%, os dois termos dão −7,43% e a reprecificação exata dá −7,44%. Numa alta de 300 pontos-base, a duration diz −23,38%, os dois termos dizem −20,07% e a resposta verdadeira é −20,39%. O segundo termo elimina a maior parte do erro, e um resto, vindo das derivadas superiores, cresce com o tamanho do movimento.\n\nA convexidade é calculada com três preços: a variação na alta somada à variação na queda. Numa reta, as duas se cancelariam. O que sobra mede a curvatura. Títulos de fluxo fixo têm convexidade positiva, maior em prazos longos e fluxos mais dispersos. **Títulos resgatáveis e hipotecas** podem ter convexidade negativa, porque o dono da opção encurta ou alonga os fluxos contra você."
+},
+"exam": {
+"en": "The verb is *define, calculate and interpret*. Watch the factor one half in the price approximation, which is absent from the convexity measure itself, and keep $Δy$ in decimals.",
+"pt": "O verbo é *definir, calcular e interpretar*. Atenção ao fator um meio na aproximação de preço, ausente da própria medida de convexidade, e mantenha $Δy$ em decimal."
+},
+"formulas": [
+{
+"name": {
+"en": "Price change rebuilt from Taylor",
+"pt": "Variação de preço reconstruída por Taylor"
+},
+"tex": "@R{\\frac{ΔP}{P}} ≈ @d{− D Δy} + @c{\\frac{1}{2} C Δy^2}",
+"steps": [
+{
+"on": [
+"R"
+],
+"tex": "\\frac{ΔP}{P}",
+"h": {
+"en": "What we want",
+"pt": "O que queremos"
+},
+"t": {
+"en": "The relative change in value. Expanding the price and dividing by $P$ makes each derivative a per-unit measure.",
+"pt": "A variação relativa de valor. Expandir o preço e dividir por $P$ transforma cada derivada em uma medida por unidade."
+}
+},
+{
+"on": [
+"d"
+],
+"tex": "− D Δy",
+"h": {
+"en": "First order: a straight line",
+"pt": "Primeira ordem: uma reta"
+},
+"t": {
+"en": "The slope divided by price is $−D$. **Multiplying** by the move walks along the tangent line. The sign is negative because price and yield move opposite ways.",
+"pt": "A inclinação dividida pelo preço é $−D$. **Multiplicar** pelo movimento é caminhar sobre a reta tangente. O sinal é negativo porque preço e yield andam em sentidos opostos."
+}
+},
+{
+"on": [
+"c"
+],
+"tex": "\\frac{1}{2} C Δy^2",
+"h": {
+"en": "Second order: the bend",
+"pt": "Segunda ordem: a curvatura"
+},
+"t": {
+"en": "The **square** keeps the term positive in both directions. The **one half** comes from integrating a slope that changes linearly: its average over the move is half the final change.",
+"pt": "O **quadrado** mantém o termo positivo nas duas direções. O **um meio** vem de integrar uma inclinação que muda linearmente: sua média no percurso é metade da mudança final."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Duration 7.7946, convexity 73.63, rates up 100 basis points.",
+"pt": "Duration 7,7946, convexidade 73,63, alta de 100 pontos-base."
+},
+"expr": "0-d*m+0.5*c*m**2",
+"ans": -0.074264,
+"num": "\\frac{ΔP}{P} ≈ −{{d}} × {{m}} + 0.5 × {{c}} × ({{m}})^2 = {{out}}",
+"out": {
+"name": {
+"en": "Approximate price change",
+"pt": "Variação aproximada de preço"
+},
+"f": "pct",
+"d": 2
+},
+"x": "m",
+"vars": [
+{
+"id": "m",
+"sym": "Δy",
+"name": {
+"en": "change in yield",
+"pt": "variação do yield"
+},
+"val": 0.01,
+"min": -0.04,
+"max": 0.04,
+"step": 0.0025,
+"shock": 0.005,
+"d": 2,
+"f": "pct"
+},
+{
+"id": "d",
+"sym": "D",
+"name": {
+"en": "duration",
+"pt": "duration"
+},
+"val": 7.7946,
+"min": 1,
+"max": 20,
+"step": 0.1,
+"shock": 0.5,
+"d": 2
+},
+{
+"id": "c",
+"sym": "C",
+"name": {
+"en": "convexity",
+"pt": "convexidade"
+},
+"val": 73.63,
+"min": -100,
+"max": 400,
+"step": 1,
+"shock": 20,
+"d": 2
+}
+],
+"compare": [
+{
+"name": {
+"en": "Duration only",
+"pt": "Só duration"
+},
+"expr": "0-d*m"
+}
+],
+"read": {
+"en": "The straight line lies below the curve on both sides. That gap is convexity. It is negligible near zero and large at the edges. Make $C$ negative and the order reverses: the true price now does worse than duration predicts, which is the situation of a callable bond when rates fall.",
+"pt": "A reta fica abaixo da curva dos dois lados. Essa distância é a convexidade. É desprezível perto de zero e grande nas bordas. Torne $C$ negativo e a ordem se inverte: o preço real passa a ser pior que o previsto pela duration, que é a situação de um título resgatável quando as taxas caem."
+}
+}
+},
+{
+"name": {
+"en": "Convexity from three prices",
+"pt": "Convexidade a partir de três preços"
+},
+"tex": "@C{C} = \\frac{@u{P_{+}} + @d{P_{−}} − @z{2 P_0}}{@p{P_0} @h{h^2}}",
+"steps": [
+{
+"on": [
+"u"
+],
+"tex": "P_{+} − P_0",
+"h": {
+"en": "Change on the way up",
+"pt": "Variação na alta"
+},
+"t": {
+"en": "This is negative for an ordinary bond. It is the price at the higher yield minus today's price.",
+"pt": "É negativa num título comum. É o preço no yield maior menos o preço de hoje."
+}
+},
+{
+"on": [
+"d"
+],
+"tex": "P_{−} − P_0",
+"h": {
+"en": "Change on the way down",
+"pt": "Variação na queda"
+},
+"t": {
+"en": "This is positive, and larger in size than the first. It comes from the price at the lower yield.",
+"pt": "É positiva e maior, em módulo, que a primeira. Ela vem do preço calculado no yield menor."
+}
+},
+{
+"on": [
+"z"
+],
+"tex": "− 2 P_0",
+"h": {
+"en": "Add the two changes",
+"pt": "Some as duas variações"
+},
+"t": {
+"en": "Adding them uses $P_0$ twice, hence the **2**. On a straight line the sum is zero. A positive sum means the price curve bends upward.",
+"pt": "A soma usa $P_0$ duas vezes, daí o **2**. Numa reta, o resultado é zero. Soma positiva significa que a curva de preço é arqueada para cima."
+}
+},
+{
+"on": [
+"p",
+"h"
+],
+"tex": "P_0 h^2",
+"h": {
+"en": "Scale",
+"pt": "Escale"
+},
+"t": {
+"en": "Dividing by $h^2$ turns a difference of differences into a second derivative; dividing by $P_0$ makes it relative.",
+"pt": "Dividir por $h^2$ transforma uma diferença de diferenças em segunda derivada; dividir por $P_0$ a torna relativa."
+}
+},
+{
+"on": [
+"C"
+],
+"tex": "C",
+"h": {
+"en": "Use it with one half",
+"pt": "Use com um meio"
+},
+"t": {
+"en": "The number is large and has no direct intuition. It becomes a price effect only when multiplied by $Δy^2 / 2$.",
+"pt": "O número é grande e não tem intuição direta. Só vira efeito de preço quando multiplicado por $Δy^2 / 2$."
+}
+}
+],
+"calc": {
+"context": {
+"en": "10-year 5% bond, shocks of 25 basis points.",
+"pt": "Título de 10 anos, cupom 5%, choques de 25 pontos-base."
+},
+"expr": "((c*(1-(1+(y+h)/2)**(-2*t))/(y+h)+100*(1+(y+h)/2)**(-2*t))+(c*(1-(1+(y-h)/2)**(-2*t))/(y-h)+100*(1+(y-h)/2)**(-2*t))-2*(c*(1-(1+y/2)**(-2*t))/y+100*(1+y/2)**(-2*t)))/((c*(1-(1+y/2)**(-2*t))/y+100*(1+y/2)**(-2*t))*h**2)",
+"ans": 73.63,
+"num": "C = \\frac{ {{pu}} + {{pd}} − 2 × {{p0}} }{ {{p0}} × {{h}}^2 } = {{out}}",
+"out": {
+"name": {
+"en": "Convexity",
+"pt": "Convexidade"
+},
+"d": 2
+},
+"x": "t",
+"vars": [
+{
+"id": "y",
+"sym": "y",
+"name": {
+"en": "yield",
+"pt": "yield"
+},
+"val": 0.05,
+"min": 0.02,
+"max": 0.1,
+"step": 0.0025,
+"shock": 0.01,
+"d": 2,
+"f": "pct"
+},
+{
+"id": "t",
+"sym": "T",
+"name": {
+"en": "years to maturity",
+"pt": "anos até o vencimento"
+},
+"val": 10,
+"min": 1,
+"max": 30,
+"step": 1,
+"shock": 2,
+"d": 0
+},
+{
+"id": "c",
+"sym": "c",
+"name": {
+"en": "annual coupon",
+"pt": "cupom anual"
+},
+"val": 5,
+"min": 0,
+"max": 10,
+"step": 0.25,
+"shock": 1,
+"d": 2
+},
+{
+"id": "h",
+"sym": "h",
+"name": {
+"en": "shock size",
+"pt": "tamanho do choque"
+},
+"val": 0.0025,
+"min": 0.0005,
+"max": 0.01,
+"step": 0.0005,
+"shock": 0.001,
+"d": 4
+}
+],
+"aux": [
+{
+"id": "pu",
+"expr": "c*(1-(1+(y+h)/2)**(-2*t))/(y+h)+100*(1+(y+h)/2)**(-2*t)",
+"d": 4
+},
+{
+"id": "pd",
+"expr": "c*(1-(1+(y-h)/2)**(-2*t))/(y-h)+100*(1+(y-h)/2)**(-2*t)",
+"d": 4
+},
+{
+"id": "p0",
+"expr": "c*(1-(1+y/2)**(-2*t))/y+100*(1+y/2)**(-2*t)",
+"d": 4
+}
+],
+"read": {
+"en": "Convexity grows roughly with the square of maturity, much faster than duration. That is why long bonds gain the most from large moves. In hand calculations keep at least four decimals in the prices: the numerator is a tiny difference between large numbers.",
+"pt": "A convexidade cresce aproximadamente com o quadrado do prazo, muito mais depressa que a duration. Por isso os títulos longos são os que mais ganham com grandes movimentos. Em contas à mão, mantenha pelo menos quatro casas nos preços: o numerador é uma diferença minúscula entre números grandes."
+}
+}
+}
+],
+"figs": [
+{
+"type": "xy",
+"title": {
+"en": "True price against the two approximations",
+"pt": "Preço verdadeiro contra as duas aproximações"
+},
+"x": {
+"label": {
+"en": "Change in yield",
+"pt": "Variação do yield"
+},
+"min": -0.04,
+"max": 0.04,
+"pct": true
+},
+"y": {
+"label": {
+"en": "Price per 100",
+"pt": "Preço por 100"
+}
+},
+"curves": [
+{
+"name": {
+"en": "Exact repricing",
+"pt": "Reprecificação exata"
+},
+"expr": "5*(1-(1+(0.05+x)/2)**(-20))/(0.05+x)+100*(1+(0.05+x)/2)**(-20)"
+},
+{
+"name": {
+"en": "Duration",
+"pt": "Duration"
+},
+"expr": "100*(1-7.7946*x)",
+"dash": true
+},
+{
+"name": {
+"en": "Duration and convexity",
+"pt": "Duration e convexidade"
+},
+"expr": "100*(1-7.7946*x+0.5*73.629*x**2)"
+}
+],
+"read": {
+"en": "All three touch at zero with the same slope. The straight line falls away on both sides. The parabola stays close until the move reaches about 2 points, then drifts: above the true price when rates rise a lot, below it when they fall a lot.",
+"pt": "As três se tocam no zero com a mesma inclinação. A reta se afasta dos dois lados. A parábola fica próxima até um movimento de uns 2 pontos e depois se desvia: acima do preço real em altas grandes, abaixo em quedas grandes."
+}
+}
+]
+},
+{
+"h": {
+"en": "Portfolio measures",
+"pt": "Medidas de carteira"
+},
+"los": [
+7
+],
+"body": {
+"en": "A portfolio's value is the sum of its positions. Under a single factor the same is true of its derivatives, and everything follows from that.\n\n**DV01 adds.** Each position loses its own DV01 per basis point, so the portfolio loses the sum, with short positions entering with a negative sign.\n\n**Duration and convexity average**, weighted by **market value**. They are ratios, and ratios cannot be added. The weight of each bond is its value divided by the total. Weighting by face amount is a common error, serious when prices are far from 100.\n\nTake USD 4 million in a 2-year bond, USD 4 million in the 10-year and USD 2 million in a 30-year, all with 5% coupons at par. The durations are 1.88, 7.79 and 15.45, so the portfolio duration is $0.4 × 1.88 + 0.4 × 7.79 + 0.2 × 15.45 = 6.96$. The DV01s are USD 752, 3,118 and 3,091, a total of **6,961**, which agrees with 10 million times 6.96 divided by 10,000. Convexity is **101.7**, and the 30-year bond supplies about two thirds of it with a fifth of the money.\n\nNotice how risk and money separate: the 2-year holding is 40% of the value and about 11% of the DV01.\n\nThe arithmetic assumes that all yields move by the same amount. If the three bonds respond differently, the sum of DV01s describes a scenario that may never happen.",
+"pt": "O valor de uma carteira é a soma das posições. Com um único fator, o mesmo vale para as derivadas, e tudo sai daí.\n\n**O DV01 se soma.** Cada posição perde seu próprio DV01 por ponto-base, então a carteira perde a soma, com posições vendidas entrando com sinal negativo.\n\n**Duration e convexidade são médias**, ponderadas pelo **valor de mercado**. São razões, e razões não se somam. O peso de cada título é o seu valor dividido pelo total. Ponderar pela face é um erro comum, grave quando os preços estão longe de 100.\n\nTome USD 4 million num título de 2 anos, USD 4 million no de 10 e USD 2 million num de 30, todos com cupom de 5% ao par. As durations são 1,88, 7,79 e 15,45, e a duration da carteira é $0,4 × 1,88 + 0,4 × 7,79 + 0,2 × 15,45 = 6,96$. Os DV01 são USD 752, 3.118 e 3.091, total de **6.961**, que confere com 10 milhões vezes 6,96 dividido por 10.000. A convexidade é **101,7**, e o título de 30 anos fornece cerca de dois terços dela com um quinto do dinheiro.\n\nRepare como risco e dinheiro se separam: a posição de 2 anos é 40% do valor e cerca de 11% do DV01.\n\nA aritmética supõe que todos os yields se movem na mesma medida. Se os três títulos reagirem de formas diferentes, a soma dos DV01 descreve um cenário que talvez nunca ocorra."
+},
+"exam": {
+"en": "The verb is *calculate*. Weights are market values. Sum DV01s; average durations and convexities.",
+"pt": "O verbo é *calcular*. Os pesos são valores de mercado. Some DV01s; tire média de durations e convexidades."
+},
+"formulas": [
+{
+"name": {
+"en": "Portfolio duration",
+"pt": "Duration da carteira"
+},
+"tex": "@D{D_p} = @a{w_1 D_1} + @b{w_2 D_2} + @c{(1 − w_1 − w_2) D_3}",
+"steps": [
+{
+"on": [
+"a"
+],
+"tex": "w_1 D_1",
+"h": {
+"en": "Share times sensitivity",
+"pt": "Peso vezes sensibilidade"
+},
+"t": {
+"en": "$w_1$ is value in bond 1 over total value. Multiplying gives the percentage loss of the *portfolio* caused by bond 1.",
+"pt": "$w_1$ é o valor no título 1 sobre o valor total. O produto dá a perda percentual da *carteira* causada pelo título 1."
+}
+},
+{
+"on": [
+"b"
+],
+"tex": "w_2 D_2",
+"h": {
+"en": "Add the second",
+"pt": "Some o segundo"
+},
+"t": {
+"en": "The contributions **add** because losses in currency add and share the same denominator. Each term is one bond.",
+"pt": "As contribuições **se somam** porque as perdas em moeda se somam e têm o mesmo denominador. Cada termo corresponde a um título."
+}
+},
+{
+"on": [
+"c"
+],
+"tex": "(1 − w_1 − w_2) D_3",
+"h": {
+"en": "The rest is in bond 3",
+"pt": "O resto está no título 3"
+},
+"t": {
+"en": "Weights must add to one. The third weight is whatever is left after the first two.",
+"pt": "Os pesos precisam somar um. O terceiro peso é o que sobra depois dos dois primeiros."
+}
+},
+{
+"on": [
+"D"
+],
+"tex": "D_p",
+"h": {
+"en": "Turn it into money",
+"pt": "Converta em dinheiro"
+},
+"t": {
+"en": "Multiply $D_p$ by total value and by 0.0001 to recover portfolio DV01. This links the average back to money at risk.",
+"pt": "Multiplique $D_p$ pelo valor total e por 0,0001 para recuperar o DV01 da carteira. Isso liga a média de volta ao dinheiro em risco."
+}
+}
+],
+"calc": {
+"context": {
+"en": "40% in the 2-year, 40% in the 10-year and the rest in the 30-year.",
+"pt": "40% no título de 2 anos, 40% no de 10 e o resto no de 30."
+},
+"expr": "a*p+b*q+(1-a-b)*r",
+"ans": 6.9611,
+"num": "D_p = {{a}} × {{p}} + {{b}} × {{q}} + {{w}} × {{r}} = {{out}}",
+"out": {
+"name": {
+"en": "Portfolio duration",
+"pt": "Duration da carteira"
+},
+"d": 2
+},
+"x": "a",
+"vars": [
+{
+"id": "a",
+"sym": "w_1",
+"name": {
+"en": "weight in 2-year",
+"pt": "peso em 2 anos"
+},
+"val": 0.4,
+"min": 0,
+"max": 0.6,
+"step": 0.05,
+"shock": 0.1,
+"d": 0,
+"f": "pct"
+},
+{
+"id": "b",
+"sym": "w_2",
+"name": {
+"en": "weight in 10-year",
+"pt": "peso em 10 anos"
+},
+"val": 0.4,
+"min": 0,
+"max": 0.4,
+"step": 0.05,
+"shock": 0.1,
+"d": 0,
+"f": "pct"
+},
+{
+"id": "p",
+"sym": "D_1",
+"name": {
+"en": "2-year duration",
+"pt": "duration de 2 anos"
+},
+"val": 1.881,
+"min": 1,
+"max": 3,
+"step": 0.05,
+"shock": 0.2,
+"d": 2
+},
+{
+"id": "q",
+"sym": "D_2",
+"name": {
+"en": "10-year duration",
+"pt": "duration de 10 anos"
+},
+"val": 7.795,
+"min": 5,
+"max": 10,
+"step": 0.1,
+"shock": 0.5,
+"d": 2
+},
+{
+"id": "r",
+"sym": "D_3",
+"name": {
+"en": "30-year duration",
+"pt": "duration de 30 anos"
+},
+"val": 15.454,
+"min": 10,
+"max": 20,
+"step": 0.1,
+"shock": 1,
+"d": 2
+}
+],
+"aux": [
+{
+"id": "w",
+"expr": "1-a-b",
+"f": "pct",
+"d": 0
+}
+],
+"read": {
+"en": "Moving weight from the 30-year into the 2-year, with the 10-year fixed, lowers duration along a straight line. Averages are linear in the weights, which lets you solve for the weight that hits a target duration.",
+"pt": "Passar peso do título de 30 para o de 2 anos, com o de 10 fixo, reduz a duration em linha reta. Médias são lineares nos pesos, o que permite resolver o peso que atinge uma duration-alvo."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Hedging duration and convexity",
+"pt": "Hedge de duration e convexidade"
+},
+"los": [
+8
+],
+"body": {
+"en": "A duration hedge matches the slopes of the position and the hedge. It says nothing about their bends.\n\nProtect USD 10 million of the 10-year bond. Selling USD 5.04 million of the 30-year matches the money duration. But the 30-year has a convexity of 352 against 73.6, so the short position carries far more curvature than the long one. The package has **negative convexity**: it loses whether rates fall or rise. A 100 basis point move costs about USD 59,000 on the way down and USD 46,000 on the way up.\n\nSelling USD 41.4 million of the 2-year instead also matches duration. Its convexity is 4.5, so 41.4 million of it carry less curvature than 10 million of the 10-year. Now the package is long convexity and gains in both directions.\n\nTo neutralize both, use **two instruments** and solve two equations: the money durations must add to zero and so must the money convexities. With the 2-year and the 30-year, sell about **USD 27.1 million** of the first and **USD 1.74 million** of the second. A 100 basis point move then changes the package by less than USD 2,000, against more than USD 700,000 unhedged.\n\nThe result is still a one-factor hedge. It combines bonds at three different points of the curve and assumes their yields move together; if the curve twists, a hedge with a large 2-year short can lose far more than these figures suggest.",
+"pt": "Um hedge de duration iguala as inclinações da posição e do hedge. Não diz nada sobre as curvaturas.\n\nProteja USD 10 million do título de 10 anos. Vender USD 5,04 million do de 30 anos iguala a duration em dinheiro. Mas o de 30 tem convexidade de 352 contra 73,6, então a posição vendida carrega muito mais curvatura que a comprada. O conjunto fica com **convexidade negativa**: perde com queda ou com alta das taxas. Um movimento de 100 pontos-base custa cerca de USD 59.000 na queda e USD 46.000 na alta.\n\nVender USD 41,4 million do título de 2 anos também iguala a duration. Sua convexidade é 4,5, e 41,4 milhões dele carregam menos curvatura que 10 milhões do de 10 anos. Agora o conjunto é comprado em convexidade e ganha nas duas direções.\n\nPara neutralizar as duas, use **dois instrumentos** e resolva duas equações: as durations em dinheiro têm de somar zero, e as convexidades em dinheiro também. Com o de 2 e o de 30 anos, vendem-se cerca de **USD 27,1 million** do primeiro e **USD 1,74 million** do segundo. Um movimento de 100 pontos-base passa a alterar o conjunto em menos de USD 2.000, contra mais de USD 700.000 sem hedge.\n\nO resultado continua sendo um hedge de um fator. Ele combina títulos em três pontos da curva e supõe que os yields andem juntos; se a curva torcer, um hedge com grande venda em 2 anos pode perder muito mais do que esses números sugerem."
+},
+"exam": {
+"en": "The verb is *explain*. Expect to say what happens to a duration-hedged book with unequal convexities after a large move, in either direction.",
+"pt": "O verbo é *explicar*. Espere dizer o que acontece com um livro protegido em duration, com convexidades diferentes, após um movimento grande em qualquer direção."
+},
+"figs": [
+{
+"type": "xy",
+"title": {
+"en": "Residual P&L of three hedges, parallel shifts",
+"pt": "P&L residual de três hedges, deslocamentos paralelos"
+},
+"x": {
+"label": {
+"en": "Parallel shift in yields",
+"pt": "Deslocamento paralelo dos yields"
+},
+"min": -0.02,
+"max": 0.02,
+"pct": true
+},
+"y": {
+"label": {
+"en": "P&L in USD thousand",
+"pt": "P&L em USD mil"
+}
+},
+"curves": [
+{
+"name": {
+"en": "Hedged with the 30-year only",
+"pt": "Só com 30 anos"
+},
+"expr": "10000*((5*(1-(1+(0.05+x)/2)**(-20))/(0.05+x)+100*(1+(0.05+x)/2)**(-20))/100-1)-5043.6*((5*(1-(1+(0.05+x)/2)**(-60))/(0.05+x)+100*(1+(0.05+x)/2)**(-60))/100-1)"
+},
+{
+"name": {
+"en": "Hedged with the 2-year only",
+"pt": "Só com 2 anos"
+},
+"expr": "10000*((5*(1-(1+(0.05+x)/2)**(-20))/(0.05+x)+100*(1+(0.05+x)/2)**(-20))/100-1)-41438.8*((5*(1-(1+(0.05+x)/2)**(-4))/(0.05+x)+100*(1+(0.05+x)/2)**(-4))/100-1)",
+"dash": true
+},
+{
+"name": {
+"en": "Duration and convexity",
+"pt": "Duration e convexidade"
+},
+"expr": "10000*((5*(1-(1+(0.05+x)/2)**(-20))/(0.05+x)+100*(1+(0.05+x)/2)**(-20))/100-1)-27125.3*((5*(1-(1+(0.05+x)/2)**(-4))/(0.05+x)+100*(1+(0.05+x)/2)**(-4))/100-1)-1742.1*((5*(1-(1+(0.05+x)/2)**(-60))/(0.05+x)+100*(1+(0.05+x)/2)**(-60))/100-1)"
+}
+],
+"read": {
+"en": "Computed with exact repricing. The 30-year hedge is a hill that falls on both sides, the 2-year hedge is a bowl, and matching both measures gives an almost flat line. The unhedged position, not drawn, would swing by more than USD 1 million at the edges.",
+"pt": "Calculado com reprecificação exata. O hedge de 30 anos é um morro que cai dos dois lados, o de 2 anos é uma tigela, e igualar as duas medidas dá uma linha quase plana. A posição sem hedge, não desenhada, oscilaria mais de USD 1 million nas bordas."
+}
+}
+]
+},
+{
+"h": {
+"en": "Barbell against bullet",
+"pt": "Barbell contra bullet"
+},
+"los": [
+9
+],
+"body": {
+"en": "A **bullet** concentrates the investment near one maturity. A **barbell** splits it between a shorter and a longer one. Built with the same cost and the same duration, the two react alike to a small parallel shift and differently to everything else.\n\nUse zero-coupon bonds at yields of 4.5% for 5 years, 5.0% for 10 and 5.2% for 30. Their durations are 4.89, 9.76 and 29.24. To match the 10-year bullet, two equations are needed: the weights add to 1 and the weighted duration equals 9.76. The result is about **80% in the 5-year and 20% in the 30-year**.\n\nThe barbell's convexity is **195** against **100** for the bullet. The reason is that convexity of a zero grows with the square of maturity while duration grows roughly in proportion. Mixing extremes keeps the average duration and raises the average square. Spreading cash flows apart always does this.\n\nIf all yields rise by 200 basis points, the barbell loses 16.24% and the bullet 17.65%. If they fall by 200, it gains 24.25% against 21.66%. That is the **advantage**: better in large parallel moves, in either direction.\n\nThe **cost** appears in the yield. The barbell's value-weighted yield is about 4.64% against 5.00%. If nothing happens, it earns less. The curve's shape also matters: a fall of 50 basis points in the 30-year with a rise of 50 in the 5-year (flattening) helps the barbell by 1.22%, and the reverse (steepening) costs it 0.73%, with the 10-year unchanged.\n\nSo the choice is a view. The barbell suits someone who expects **volatility or flattening**; the bullet suits someone who expects **calm or steepening** and wants the higher yield.",
+"pt": "Um **bullet** concentra o investimento perto de um vencimento. Um **barbell** o divide entre um prazo mais curto e um mais longo. Construídos com o mesmo custo e a mesma duration, os dois reagem igual a um pequeno deslocamento paralelo e de modo diferente a todo o resto.\n\nUse zeros com yields de 4,5% em 5 anos, 5,0% em 10 e 5,2% em 30. As durations são 4,89, 9,76 e 29,24. Para igualar o bullet de 10 anos, são necessárias duas equações: os pesos somam 1 e a duration ponderada é 9,76. O resultado é cerca de **80% em 5 anos e 20% em 30**.\n\nA convexidade do barbell é **195** contra **100** do bullet. A razão é que a convexidade de um zero cresce com o quadrado do prazo, enquanto a duration cresce mais ou menos em proporção. Misturar extremos mantém a duration média e aumenta a média dos quadrados. Espalhar os fluxos sempre faz isso.\n\nSe todos os yields sobem 200 pontos-base, o barbell perde 16,24% e o bullet, 17,65%. Se caem 200, ganha 24,25% contra 21,66%. Essa é a **vantagem**: vai melhor em grandes movimentos paralelos, nas duas direções.\n\nO **custo** aparece no yield. O yield ponderado por valor do barbell é cerca de 4,64% contra 5,00%. Se nada acontece, ele rende menos. O formato da curva também pesa: queda de 50 pontos-base em 30 anos com alta de 50 em 5 anos (achatamento) favorece o barbell em 1,22%, e o inverso (inclinação) custa 0,73%, com o de 10 anos parado.\n\nA escolha é, portanto, uma visão. O barbell serve a quem espera **volatilidade ou achatamento**; o bullet, a quem espera **calmaria ou inclinação** e quer o yield maior."
+},
+"exam": {
+"en": "The verb is *construct and explain*. First solve the weights from cost and duration, then remember the trade: the barbell has more convexity and, on a typical concave upward curve, less yield.",
+"pt": "O verbo é *construir e explicar*. Primeiro resolva os pesos por custo e duration, depois lembre a troca: o barbell tem mais convexidade e, numa curva ascendente côncava típica, menos yield."
+},
+"formulas": [
+{
+"name": {
+"en": "Weight of the long end",
+"pt": "Peso da ponta longa"
+},
+"tex": "@w{w_L} = \\frac{@n{D_B − D_S}}{@d{D_L − D_S}}",
+"steps": [
+{
+"on": [
+"d"
+],
+"tex": "w_S D_S + w_L D_L = D_B",
+"h": {
+"en": "Match duration",
+"pt": "Iguale a duration"
+},
+"t": {
+"en": "The weighted duration of the barbell must equal the bullet's. Cost is matched by $w_S + w_L = 1$.",
+"pt": "A duration ponderada do barbell precisa ser igual à do bullet. O custo é igualado por $w_S + w_L = 1$."
+}
+},
+{
+"on": [
+"n"
+],
+"tex": "D_B − D_S",
+"h": {
+"en": "How far the target is from the short bond",
+"pt": "Quanto o alvo está do título curto"
+},
+"t": {
+"en": "Replacing $w_S$ with $1 − w_L$ and moving $D_S$ to the right leaves the distance that the long bond has to cover.",
+"pt": "Trocando $w_S$ por $1 − w_L$ e passando $D_S$ para a direita, sobra a distância que o título longo precisa cobrir."
+}
+},
+{
+"on": [
+"d"
+],
+"tex": "D_L − D_S",
+"h": {
+"en": "Divide by the full span",
+"pt": "Divida pelo vão total"
+},
+"t": {
+"en": "The long bond covers the whole span at weight 1. The **ratio** of the two distances is the fraction needed.",
+"pt": "O título longo cobre o vão inteiro com peso 1. A **razão** entre as duas distâncias é a fração necessária."
+}
+},
+{
+"on": [
+"w"
+],
+"tex": "w_L",
+"h": {
+"en": "Get the short weight",
+"pt": "Obtenha o peso curto"
+},
+"t": {
+"en": "$w_S = 1 − w_L$. Multiply both weights by the bullet's cost to get the amounts to buy.",
+"pt": "$w_S = 1 − w_L$. Multiplique os dois pesos pelo custo do bullet para obter os valores a comprar."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Durations of 4.89 (short), 9.756 (bullet) and 29.24 (long).",
+"pt": "Durations de 4,89 (curto), 9,756 (bullet) e 29,24 (longo)."
+},
+"expr": "(b-s)/(l-s)",
+"ans": 0.19984,
+"num": "w_L = \\frac{ {{b}} − {{s}} }{ {{l}} − {{s}} } = {{out}}",
+"out": {
+"name": {
+"en": "Weight in the long bond",
+"pt": "Peso no título longo"
+},
+"f": "pct",
+"d": 1
+},
+"x": "b",
+"vars": [
+{
+"id": "b",
+"sym": "D_B",
+"name": {
+"en": "bullet duration",
+"pt": "duration do bullet"
+},
+"val": 9.756,
+"min": 5,
+"max": 20,
+"step": 0.001,
+"shock": 0.5,
+"d": 2
+},
+{
+"id": "s",
+"sym": "D_S",
+"name": {
+"en": "short duration",
+"pt": "duration curta"
+},
+"val": 4.89,
+"min": 1,
+"max": 5,
+"step": 0.01,
+"shock": 0.5,
+"d": 2
+},
+{
+"id": "l",
+"sym": "D_L",
+"name": {
+"en": "long duration",
+"pt": "duration longa"
+},
+"val": 29.24,
+"min": 20,
+"max": 32,
+"step": 0.01,
+"shock": 2,
+"d": 2
+}
+],
+"read": {
+"en": "The long weight rises linearly with the target. At a target equal to the short duration it is zero. Choosing a longer long bond lowers the weight it needs.",
+"pt": "O peso longo sobe linearmente com o alvo. Quando o alvo é igual à duration curta, é zero. Escolher um título longo ainda mais longo reduz o peso necessário."
+}
+}
+}
+],
+"figs": [
+{
+"type": "xy",
+"title": {
+"en": "Barbell and bullet after an instant parallel shift",
+"pt": "Barbell e bullet após um deslocamento paralelo instantâneo"
+},
+"x": {
+"label": {
+"en": "Parallel shift in yields",
+"pt": "Deslocamento paralelo dos yields"
+},
+"min": -0.025,
+"max": 0.025,
+"pct": true
+},
+"y": {
+"label": {
+"en": "Change in value",
+"pt": "Variação de valor"
+},
+"pct": true
+},
+"curves": [
+{
+"name": {
+"en": "Barbell",
+"pt": "Barbell"
+},
+"expr": "0.80016*(((1.0225+x/2)/1.0225)**(-10)-1)+0.19984*(((1.026+x/2)/1.026)**(-60)-1)"
+},
+{
+"name": {
+"en": "Bullet",
+"pt": "Bullet"
+},
+"expr": "((1.025+x/2)/1.025)**(-20)-1",
+"dash": true
+}
+],
+"read": {
+"en": "The curves cross the origin with the same slope, and the barbell is above on both sides. The chart holds the curve's shape fixed and ignores the passage of time, which is where the bullet's extra yield shows up.",
+"pt": "As curvas passam pela origem com a mesma inclinação, e o barbell fica acima dos dois lados. O gráfico mantém o formato da curva e ignora a passagem do tempo, que é onde aparece o yield extra do bullet."
+}
+}
+]
+}
+],
+"refs": [
+{
+"cite": "Macaulay, F. R. (1938). Some Theoretical Problems Suggested by the Movements of Interest Rates, Bond Yields and Stock Prices in the United States since 1856. National Bureau of Economic Research.",
+"why": {
+"en": "The origin of duration as a measure of the effective length of a loan.",
+"pt": "A origem da duration como medida do prazo efetivo de um empréstimo."
+}
+},
+{
+"cite": "Redington, F. M. (1952). Review of the Principles of Life-office Valuations. Journal of the Institute of Actuaries.",
+"why": {
+"en": "Introduces immunization: match duration and keep asset flows more spread out than liability flows.",
+"pt": "Introduz a imunização: igualar a duration e manter os fluxos dos ativos mais espalhados que os dos passivos."
+}
+},
+{
+"cite": "Fisher, L., Weil, R. L. (1971). Coping with the Risk of Interest-Rate Fluctuations: Returns to Bondholders from Naive and Optimal Strategies. Journal of Business.",
+"why": {
+"en": "Tests duration-based immunization and states the parallel-shift condition it relies on.",
+"pt": "Testa a imunização por duration e explicita a condição de deslocamento paralelo de que ela depende."
+}
+},
+{
+"cite": "Ingersoll, J. E., Skelton, J., Weil, R. L. (1978). Duration Forty Years Later. Journal of Financial and Quantitative Analysis.",
+"why": {
+"en": "Reviews what duration can and cannot do, including why parallel shifts of a flat curve are problematic in theory.",
+"pt": "Revê o que a duration pode e não pode fazer, incluindo por que deslocamentos paralelos de uma curva plana são problemáticos em teoria."
+}
+},
+{
+"cite": "Vasicek, O. (1977). An Equilibrium Characterization of the Term Structure. Journal of Financial Economics.",
+"why": {
+"en": "The classic one-factor short-rate model.",
+"pt": "O modelo clássico de um fator para a taxa curta."
+}
+},
+{
+"cite": "Tuckman, B., Serrat, A. (2011). Fixed Income Securities: Tools for Today's Markets. Wiley.",
+"why": {
+"en": "DV01, duration, convexity, hedging and the barbell-bullet comparison in textbook form.",
+"pt": "DV01, duration, convexidade, hedge e a comparação barbell-bullet em forma de livro-texto."
+}
+}
+]
+}

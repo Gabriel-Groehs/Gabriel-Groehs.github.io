@@ -1,0 +1,1390 @@
+{
+ "code": "VRM-15",
+ "intro": {
+  "en": "The binomial tree prices an option by walking through a finite set of futures. **Black, Scholes and Merton** let the steps become infinitely short and obtained a formula. Its five inputs are the share price, the strike, the time to expiry, the risk-free rate and the volatility. Four of them can be read from a screen or a contract. The fifth cannot.\n\nThe reading goes in that order: what the model assumes about prices, how to measure volatility from history, how the formula is built, how to run it backwards to find the volatility the market is using, and what changes with dividends, other underlyings and warrants.",
+  "pt": "A árvore binomial precifica uma opção percorrendo um conjunto finito de futuros. **Black, Scholes e Merton** deixaram os passos ficarem infinitamente curtos e chegaram a uma fórmula. Seus cinco insumos são o preço da ação, o strike, o prazo, a taxa livre de risco e a volatilidade. Quatro deles podem ser lidos em uma tela ou em um contrato. O quinto não.\n\nA leitura segue essa ordem: o que o modelo supõe sobre os preços, como medir a volatilidade pelo histórico, como a fórmula é construída, como rodá-la ao contrário para descobrir a volatilidade que o mercado está usando e o que muda com dividendos, outros ativos-objeto e warrants."
+ },
+ "sections": [
+  {
+   "h": {
+    "en": "Lognormal prices and two meanings of expected return",
+    "pt": "Preços lognormais e os dois sentidos de retorno esperado"
+   },
+   "los": [
+    1
+   ],
+   "body": {
+    "en": "The model assumes that over each instant the **percentage** change of the price is normally distributed, with mean proportional to the time elapsed and standard deviation proportional to its square root. These many small, independent changes compound, and the logarithm turns that chain of multiplications into a sum, which tends to a normal distribution. The result is that $\\text{ln}(S_T)$ is normal, and a variable whose logarithm is normal is **lognormal**.\n\nThat shape suits a share price: it cannot go below zero, and it has a long right tail. From 100 the price can gain 200% but cannot lose more than 100%.\n\nNow the subtlety. Let μ be the expected return per year in the ordinary sense, so that $E[S_T] = S_0 e^{μ T}$. The mean of the **log** return is not μ but $μ − σ^2/2$. The reason is that compounding punishes swings. Gain 20% and then lose 20%: the average of the two returns is zero, yet 100 became 96. The **geometric** average is below the arithmetic one, by roughly half the variance.\n\nSo there are two answers to the question of what the expected return is. With μ = 10% and σ = 20%, the expected value of a share of 100 after one year is 110.52, while the median is $100 e^{0.08} = 108.33$. The continuously compounded rate of return earned over T years is itself normal, with mean $μ − σ^2/2$ and standard deviation $σ / \\sqrt{T}$: the longer the period, the less uncertain the average annual rate.",
+    "pt": "O modelo supõe que em cada instante a variação **percentual** do preço é normalmente distribuída, com média proporcional ao tempo decorrido e desvio-padrão proporcional à raiz desse tempo. Essas muitas variações pequenas e independentes se compõem, e o logaritmo transforma a cadeia de multiplicações em uma soma, que tende a uma normal. O resultado é que $\\text{ln}(S_T)$ é normal, e uma variável cujo logaritmo é normal é **lognormal**.\n\nEsse formato serve para o preço de uma ação: ele não pode ficar abaixo de zero e tem cauda direita longa. Partindo de 100, o preço pode ganhar 200%, mas não perder mais que 100%.\n\nAgora a sutileza. Seja μ o retorno esperado ao ano no sentido comum, de modo que $E[S_T] = S_0 e^{μ T}$. A média do retorno **logarítmico** não é μ, e sim $μ − σ^2/2$. A razão é que a composição castiga as oscilações. Ganhe 20% e depois perca 20%: a média dos dois retornos é zero, mas 100 virou 96. A média **geométrica** fica abaixo da aritmética, por cerca de metade da variância.\n\nHá, portanto, duas respostas para a pergunta sobre o retorno esperado. Com μ = 10% e σ = 20%, o valor esperado de uma ação de 100 após um ano é 110,52, enquanto a mediana é $100 e^{0,08} = 108,33$. A taxa de retorno contínua obtida em T anos também é normal, com média $μ − σ^2/2$ e desvio-padrão $σ / \\sqrt{T}$: quanto mais longo o período, menos incerta a taxa média anual."
+   },
+   "exam": {
+    "en": "*Explain* questions turn on μ against μ − σ²/2, and on which variable is normal (the log price or log return) and which is lognormal (the price).",
+    "pt": "As questões de *explicar* giram em torno de μ contra μ − σ²/2, e de qual variável é normal (o logaritmo do preço ou o retorno) e qual é lognormal (o preço)."
+   },
+   "figs": [
+    {
+     "type": "xy",
+     "title": {
+      "en": "Distribution of the price after one year",
+      "pt": "Distribuição do preço após um ano"
+     },
+     "x": {
+      "label": {
+       "en": "Share price",
+       "pt": "Preço da ação"
+      },
+      "min": 40,
+      "max": 220
+     },
+     "y": {
+      "label": {
+       "en": "Density",
+       "pt": "Densidade"
+      }
+     },
+     "params": [
+      {
+       "id": "s",
+       "name": {
+        "en": "Volatility",
+        "pt": "Volatilidade"
+       },
+       "val": 0.2,
+       "min": 0.1,
+       "max": 0.5,
+       "step": 0.05,
+       "f": "pct",
+       "d": 0
+      }
+     ],
+     "curves": [
+      {
+       "name": {
+        "en": "Lognormal density",
+        "pt": "Densidade lognormal"
+       },
+       "expr": "n((ln(x/100)-(0.1-s**2/2))/s)/(x*s)"
+      }
+     ],
+     "vlines": [
+      {
+       "at": "100*exp(0.1-s**2/2)",
+       "label": {
+        "en": "median",
+        "pt": "mediana"
+       }
+      },
+      {
+       "at": 110.517,
+       "label": {
+        "en": "mean",
+        "pt": "média"
+       }
+      }
+     ],
+     "read": {
+      "en": "Start at 100 with an expected return of 10%. The mean stays at 110.52 whatever the volatility, because μ fixes it. The median slides left as σ rises and the right tail stretches: a few very large outcomes hold up the average.",
+      "pt": "Partida em 100 com retorno esperado de 10%. A média fica em 110,52 qualquer que seja a volatilidade, porque μ a fixa. A mediana desliza para a esquerda quando σ sobe, e a cauda direita se estica: poucos resultados muito altos sustentam a média."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Realized return and historical volatility",
+    "pt": "Retorno realizado e volatilidade histórica"
+   },
+   "los": [
+    2
+   ],
+   "body": {
+    "en": "To measure volatility from data, start with prices at equal intervals and compute the log return of each interval, $u_i = \\text{ln}(S_i / S_{i−1})$. Take their mean, subtract it from each one, square, add, **divide by the number of returns minus one**, and take the square root. That is the standard deviation per interval. One observation is lost because the mean was estimated from the same data.\n\nConsider six daily closes: 100, 102, 99, 101, 104, 103. There are five returns: 0.0198, −0.0299, 0.0200, 0.0293 and −0.0097. Their mean is 0.0059, the squared deviations sum to 0.002459, and dividing by 4 and taking the root gives 0.0248 per day. Annualizing with 252 trading days gives $0.0248 × \\sqrt{252} = 39.4\\text{%}$.\n\nIf a dividend is paid inside an interval, add it to the closing price of that interval before taking the logarithm, otherwise the ex-dividend drop is counted as volatility.\n\nThe **realized return** over the whole period is a compounding question. The continuously compounded annual rate is the log of the final over the initial value, divided by the years. The effective annual rate is the **geometric** mean: multiply the gross returns, take the T-th root and subtract one. Returns of +20% and −20% over two years give an arithmetic mean of 0 and a realized return of −2.02% per year.",
+    "pt": "Para medir a volatilidade com dados, parta de preços em intervalos iguais e calcule o retorno logarítmico de cada intervalo, $u_i = \\text{ln}(S_i / S_{i−1})$. Tire a média, subtraia-a de cada um, eleve ao quadrado, some, **divida pelo número de retornos menos um** e tire a raiz. Esse é o desvio-padrão por intervalo. Perde-se uma observação porque a média foi estimada com os mesmos dados.\n\nTome seis fechamentos diários: 100, 102, 99, 101, 104, 103. São cinco retornos: 0,0198, −0,0299, 0,0200, 0,0293 e −0,0097. A média é 0,0059, os desvios ao quadrado somam 0,002459, e dividir por 4 e tirar a raiz dá 0,0248 por dia. Anualizando com 252 pregões: $0,0248 × \\sqrt{252} = 39,4\\text{%}$.\n\nSe um dividendo é pago dentro de um intervalo, some-o ao preço final daquele intervalo antes do logaritmo, senão a queda ex-dividendo entra como volatilidade.\n\nO **retorno realizado** no período inteiro é uma questão de composição. A taxa anual contínua é o logaritmo do valor final sobre o inicial, dividido pelos anos. A taxa anual efetiva é a média **geométrica**: multiplique os retornos brutos, tire a raiz de ordem T e subtraia um. Retornos de +20% e −20% em dois anos dão média aritmética 0 e retorno realizado de −2,02% ao ano."
+   },
+   "exam": {
+    "en": "*Calculate*: usually a short price series or a standard deviation per period. Errors: using price differences instead of log returns, multiplying by the number of periods instead of its square root, and reporting the arithmetic mean as the realized return.",
+    "pt": "*Calcular*: costuma vir uma série curta ou um desvio-padrão por período. Erros: usar diferenças de preço em vez de retornos logarítmicos, multiplicar pelo número de períodos em vez da raiz e informar a média aritmética como retorno realizado."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Annualized historical volatility",
+      "pt": "Volatilidade histórica anualizada"
+     },
+     "tex": "@o{σ} = \\sqrt{ \\frac{ @d{\\sum (u_i − \\bar{u})^2} }{ @k{m − 1} } } @a{\\sqrt{P}}",
+     "steps": [
+      {
+       "on": [
+        "d"
+       ],
+       "tex": "\\sum (u_i − \\bar{u})^2",
+       "h": {
+        "en": "Collect the squared deviations",
+        "pt": "Junte os desvios ao quadrado"
+       },
+       "t": {
+        "en": "Each return is compared with the average of the sample, and the difference is squared before the terms are added.",
+        "pt": "Cada retorno é comparado com a média da amostra, e a diferença é elevada ao quadrado antes da soma."
+       }
+      },
+      {
+       "on": [
+        "k"
+       ],
+       "tex": "m − 1",
+       "h": {
+        "en": "Average them",
+        "pt": "Tire a média deles"
+       },
+       "t": {
+        "en": "With m returns, **divide by m − 1**. Using the sample mean makes the deviations slightly too small, and the smaller denominator corrects for it.",
+        "pt": "Com m retornos, **divida por m − 1**. Usar a média da amostra deixa os desvios um pouco pequenos demais, e o denominador menor corrige isso."
+       }
+      },
+      {
+       "on": [
+        "a"
+       ],
+       "tex": "\\sqrt{P}",
+       "h": {
+        "en": "Scale to one year",
+        "pt": "Escale para um ano"
+       },
+       "t": {
+        "en": "P is the number of intervals in a year: 252 days, 52 weeks or 12 months. The square root appears because variance, not standard deviation, adds over time.",
+        "pt": "P é o número de intervalos no ano: 252 dias, 52 semanas ou 12 meses. A raiz aparece porque o que se soma no tempo é a variância, não o desvio-padrão."
+       }
+      },
+      {
+       "on": [
+        "o"
+       ],
+       "tex": "σ",
+       "h": {
+        "en": "Read the result as annual volatility",
+        "pt": "Leia o resultado como volatilidade anual"
+       },
+       "t": {
+        "en": "This is the σ that goes into the pricing formula, in the same time unit as the rate and the maturity.",
+        "pt": "Este é o σ que entra na fórmula de precificação, na mesma unidade de tempo da taxa e do prazo."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Sum of squared deviations 0.002459 from five daily returns, 252 days a year.",
+       "pt": "Soma dos desvios ao quadrado de 0,002459 em cinco retornos diários, 252 dias por ano."
+      },
+      "expr": "sqrt(v/(m-1))*sqrt(P)",
+      "ans": 0.39358,
+      "num": "σ = \\sqrt{ \\frac{ {{v}} }{ {{m}} − 1 } } × \\sqrt{ {{P}} } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Annual volatility",
+        "pt": "Volatilidade anual"
+       },
+       "f": "pct",
+       "d": 1
+      },
+      "x": "v",
+      "vars": [
+       {
+        "id": "v",
+        "sym": "\\sum",
+        "name": {
+         "en": "sum of squared deviations",
+         "pt": "soma dos desvios ao quadrado"
+        },
+        "val": 0.002459,
+        "min": 0.0005,
+        "max": 0.01,
+        "step": 0.0001,
+        "d": 6,
+        "shock": 0.0005
+       },
+       {
+        "id": "m",
+        "sym": "m",
+        "name": {
+         "en": "number of returns",
+         "pt": "número de retornos"
+        },
+        "val": 5,
+        "min": 3,
+        "max": 30,
+        "step": 1,
+        "d": 0,
+        "shock": 1
+       },
+       {
+        "id": "P",
+        "sym": "P",
+        "name": {
+         "en": "periods per year",
+         "pt": "períodos por ano"
+        },
+        "val": 252,
+        "min": 12,
+        "max": 252,
+        "step": 1,
+        "d": 0,
+        "shock": 20
+       }
+      ],
+      "read": {
+       "en": "For a fixed sum, more returns mean a smaller average deviation and lower volatility. Switching P from 252 to 12 without changing the data shows how badly a wrong annualization basis distorts the answer: the factor is the square root of 21, about 4.6.",
+       "pt": "Com a soma fixa, mais retornos significam desvio médio menor e volatilidade mais baixa. Trocar P de 252 para 12 sem mudar os dados mostra quanto uma base errada de anualização distorce a resposta: o fator é a raiz de 21, cerca de 4,6."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "What the model assumes",
+    "pt": "O que o modelo supõe"
+   },
+   "los": [
+    3
+   ],
+   "body": {
+    "en": "The formula is exact only inside a specific world. Each assumption has a job in the derivation, and knowing the job tells you what breaks when it fails.\n\nThe derivation builds a portfolio of the option and Δ shares whose value has no randomness over the next instant. It is the one-step tree again, repeated continuously. For that portfolio to remain riskless it has to be **rebalanced continuously**, which needs trading without costs or taxes, divisible securities and unrestricted short selling. For its return to equal r there must be no arbitrage and a known constant risk-free rate for borrowing and lending. For one option and one share to offset each other, the price must move **without jumps**, with constant μ and σ.\n\nAdd that the underlying pays no dividends during the life of the option and that the option is European, and the solution is a closed formula.\n\nThe assumption that fails most visibly is **constant volatility**. Volatility clusters, and large falls happen in jumps. A hedger cannot trade through a gap, so the replication leaves a residual. The market charges for it, which is why options far from the money often trade at a higher implied volatility than the model's single σ would suggest.",
+    "pt": "A fórmula é exata apenas dentro de um mundo específico. Cada hipótese tem uma função na dedução, e conhecer a função diz o que se quebra quando ela falha.\n\nA dedução monta uma carteira com a opção e Δ ações cujo valor não tem aleatoriedade no próximo instante. É a árvore de um passo outra vez, repetida continuamente. Para essa carteira continuar sem risco, ela precisa ser **rebalanceada continuamente**, o que exige negociação sem custos nem impostos, títulos divisíveis e venda a descoberto livre. Para o retorno dela ser igual a r, não pode haver arbitragem, e a taxa livre de risco precisa ser conhecida, constante e igual para aplicar e tomar. Para uma opção e uma ação se compensarem, o preço precisa se mover **sem saltos**, com μ e σ constantes.\n\nAcrescente que o ativo não paga dividendos durante a vida da opção e que a opção é europeia, e a solução é uma fórmula fechada.\n\nA hipótese que falha de forma mais visível é a **volatilidade constante**. A volatilidade se agrupa no tempo, e quedas grandes acontecem aos saltos. Quem faz hedge não consegue negociar dentro de um salto, e a replicação deixa um resíduo. O mercado cobra por ele, e por isso opções longe do dinheiro costumam negociar a uma volatilidade implícita maior do que o σ único do modelo sugeriria."
+   },
+   "exam": {
+    "en": "*Describe*: expect a list with one false item, such as stochastic volatility, discrete hedging or a required expected return. The model needs none of the investor's forecast.",
+    "pt": "*Descrever*: espere uma lista com um item falso, como volatilidade estocástica, hedge discreto ou um retorno esperado obrigatório. O modelo não precisa de previsão alguma do investidor."
+   },
+   "figs": [
+    {
+     "type": "table",
+     "title": {
+      "en": "Assumption, role and failure",
+      "pt": "Hipótese, função e falha"
+     },
+     "head": [
+      {
+       "en": "Assumption",
+       "pt": "Hipótese"
+      },
+      {
+       "en": "What it allows",
+       "pt": "O que permite"
+      },
+      {
+       "en": "When it fails",
+       "pt": "Quando falha"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Continuous path, lognormal price",
+        "pt": "Trajetória contínua, preço lognormal"
+       },
+       {
+        "en": "A hedge with shares that works instant by instant.",
+        "pt": "Um hedge com ações que funciona instante a instante."
+       },
+       {
+        "en": "Jumps leave losses the hedge cannot avoid.",
+        "pt": "Saltos deixam perdas que o hedge não evita."
+       }
+      ],
+      [
+       {
+        "en": "Constant volatility",
+        "pt": "Volatilidade constante"
+       },
+       {
+        "en": "A single σ for all strikes and dates.",
+        "pt": "Um único σ para todos os strikes e datas."
+       },
+       {
+        "en": "Smile and term structure of implied volatility.",
+        "pt": "Smile e estrutura a termo da volatilidade implícita."
+       }
+      ],
+      [
+       {
+        "en": "Constant risk-free rate",
+        "pt": "Taxa livre de risco constante"
+       },
+       {
+        "en": "A known financing cost for the hedge.",
+        "pt": "Custo de financiamento conhecido para o hedge."
+       },
+       {
+        "en": "Matters for long maturities.",
+        "pt": "Pesa em prazos longos."
+       }
+      ],
+      [
+       {
+        "en": "No costs, continuous trading",
+        "pt": "Sem custos, negociação contínua"
+       },
+       {
+        "en": "Free rebalancing.",
+        "pt": "Rebalanceamento gratuito."
+       },
+       {
+        "en": "Hedging is discrete and costly.",
+        "pt": "O hedge é discreto e caro."
+       }
+      ],
+      [
+       {
+        "en": "No dividends, European exercise",
+        "pt": "Sem dividendos, exercício europeu"
+       },
+       {
+        "en": "A closed formula.",
+        "pt": "Uma fórmula fechada."
+       },
+       {
+        "en": "Adjust the underlying or use a tree.",
+        "pt": "Ajuste o ativo ou use uma árvore."
+       }
+      ]
+     ],
+     "read": {
+      "en": "Read each row as a cause and its consequence for the hedger who relies on the formula.",
+      "pt": "Leia cada linha como uma causa e sua consequência para quem faz hedge confiando na fórmula."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "The formula, rebuilt term by term",
+    "pt": "A fórmula, remontada termo a termo"
+   },
+   "los": [
+    4
+   ],
+   "body": {
+    "en": "Under risk-neutral valuation a European call is worth the discounted expected value of $\\text{max}(S_T − K, 0)$, with the share assumed to drift at r. Split that payoff into two parts that happen only if the option finishes in the money: you **receive the share** and you **pay the strike**. The formula is the present value of the first minus the present value of the second.\n\nPaying the strike is the easier part. The amount K is fixed, so its value is K, discounted by $e^{−r T}$, times the risk-neutral probability of paying it. That probability is $N(d_2)$.\n\nReceiving the share is harder, because the amount received is random and is **larger precisely in the states where you receive it**. Averaging $S_T$ over only the states above K and discounting gives $S N(d_1)$. So $N(d_1)$ is not the probability of exercise: it is a probability weighted by the size of the share price, and therefore always above $N(d_2)$.\n\nNow d. The log price at expiry is normal with mean $\\text{ln} S + (r − σ^2/2) T$ and standard deviation $σ \\sqrt{T}$. The quantity $d_2$ counts how many of those standard deviations separate the expected log price from ln K. A positive $d_2$ means the middle of the distribution is above the strike. $d_1$ is the same count shifted up by $σ \\sqrt{T}$, the effect of weighting by the share price.\n\nWith S = K = 100, r = 5%, σ = 20% and one year: $d_1 = 0.35$, $d_2 = 0.15$, $c = 63.68 − 53.23 = 10.45$. The put follows from parity, $p = c − S + K e^{−r T} = 5.57$, or directly from $K e^{−r T} N(−d_2) − S N(−d_1)$.",
+    "pt": "Pela avaliação neutra ao risco, uma call europeia vale o valor esperado descontado de $\\text{max}(S_T − K, 0)$, supondo que a ação tenha tendência igual a r. Divida esse payoff em duas partes que só acontecem se a opção terminar dentro do dinheiro: você **recebe a ação** e **paga o strike**. A fórmula é o valor presente da primeira menos o da segunda.\n\nPagar o strike é a parte fácil. O valor K é fixo, então ele vale K, descontado por $e^{−r T}$, vezes a probabilidade neutra ao risco de pagá-lo. Essa probabilidade é $N(d_2)$.\n\nReceber a ação é mais difícil, porque a quantia recebida é aleatória e é **maior justamente nos estados em que você a recebe**. Fazer a média de $S_T$ apenas nos estados acima de K e descontar dá $S N(d_1)$. Portanto $N(d_1)$ não é a probabilidade de exercício: é uma probabilidade ponderada pelo tamanho do preço, e por isso sempre maior que $N(d_2)$.\n\nAgora os d. O logaritmo do preço no vencimento é normal, com média $\\text{ln} S + (r − σ^2/2) T$ e desvio-padrão $σ \\sqrt{T}$. A quantidade $d_2$ conta quantos desses desvios-padrão separam o logaritmo esperado do preço de ln K. Um $d_2$ positivo indica que o meio da distribuição está acima do strike. $d_1$ é a mesma contagem deslocada para cima em $σ \\sqrt{T}$, o efeito de ponderar pelo preço da ação.\n\nCom S = K = 100, r = 5%, σ = 20% e um ano: $d_1 = 0,35$, $d_2 = 0,15$, $c = 63,68 − 53,23 = 10,45$. A put sai pela paridade, $p = c − S + K e^{−r T} = 5,57$, ou direto de $K e^{−r T} N(−d_2) − S N(−d_1)$."
+   },
+   "exam": {
+    "en": "*Calculate*: tables of N(d) are usually given. Check the sign inside d1, use σ√T in the denominator and discount only the strike. N(d2), not N(d1), is the risk-neutral probability of exercise.",
+    "pt": "*Calcular*: os valores de N(d) costumam ser fornecidos. Confira o sinal dentro de d1, use σ√T no denominador e desconte só o strike. A probabilidade neutra ao risco de exercício é N(d2), não N(d1)."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Black-Scholes-Merton call",
+      "pt": "Call de Black-Scholes-Merton"
+     },
+     "tex": "@c{c} = @s{S} @n{N(d_1)} − @k{K e^{−r T}} @m{N(d_2)}",
+     "steps": [
+      {
+       "on": [
+        "k"
+       ],
+       "tex": "K e^{−r T}",
+       "h": {
+        "en": "What you may have to pay, in today's money",
+        "pt": "O que talvez se pague, em dinheiro de hoje"
+       },
+       "t": {
+        "en": "The strike is paid at expiry, so it is **discounted**: multiplying by $e^{−r T}$ shrinks it to present value.",
+        "pt": "O strike é pago no vencimento, então é **descontado**: multiplicar por $e^{−r T}$ o reduz a valor presente."
+       }
+      },
+      {
+       "on": [
+        "m"
+       ],
+       "tex": "N(d_2)",
+       "h": {
+        "en": "Weight it by the chance of paying",
+        "pt": "Pondere pela chance de pagar"
+       },
+       "t": {
+        "en": "$N$ is the cumulative standard normal. $N(d_2)$ is the risk-neutral probability that the price ends above K. **Multiplying** gives the expected present value of the payment.",
+        "pt": "$N$ é a normal padrão acumulada. $N(d_2)$ é a probabilidade neutra ao risco de o preço terminar acima de K. **Multiplicar** dá o valor presente esperado do pagamento."
+       }
+      },
+      {
+       "on": [
+        "s",
+        "n"
+       ],
+       "tex": "S N(d_1)",
+       "h": {
+        "en": "What you may receive",
+        "pt": "O que talvez se receba"
+       },
+       "t": {
+        "en": "S is today's price of the share to be delivered. It needs no discounting, since the price already is a present value. $N(d_1)$ keeps only the part that belongs to the exercise states.",
+        "pt": "S é o preço de hoje da ação a ser entregue. Não precisa de desconto, porque o preço já é um valor presente. $N(d_1)$ guarda só a parte que pertence aos estados de exercício."
+       }
+      },
+      {
+       "on": [
+        "c"
+       ],
+       "tex": "c",
+       "h": {
+        "en": "Receive minus pay",
+        "pt": "Receber menos pagar"
+       },
+       "t": {
+        "en": "The **minus sign** separates the asset received from the money handed over, both valued in expected terms today.",
+        "pt": "O **sinal de menos** separa o ativo recebido do dinheiro entregue, ambos avaliados hoje em termos esperados."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Share and strike at 100, rate 5%, volatility 20%, one year, no dividends.",
+       "pt": "Ação e strike a 100, taxa de 5%, volatilidade de 20%, um ano, sem dividendos."
+      },
+      "expr": "S*N(((ln(S/K)+(r+s**2/2)*T)/(s*sqrt(T))))-K*exp(-r*T)*N(((ln(S/K)+(r-s**2/2)*T)/(s*sqrt(T))))",
+      "ans": 10.4506,
+      "num": "c = {{S}} × {{a}} − {{K}} e^{−{{r}} × {{T}}} × {{b}} = {{out}}",
+      "out": {
+       "name": {
+        "en": "Call value",
+        "pt": "Valor da call"
+       },
+       "d": 4
+      },
+      "aux": [
+       {
+        "id": "a",
+        "expr": "N(((ln(S/K)+(r+s**2/2)*T)/(s*sqrt(T))))",
+        "d": 4
+       },
+       {
+        "id": "b",
+        "expr": "N(((ln(S/K)+(r-s**2/2)*T)/(s*sqrt(T))))",
+        "d": 4
+       }
+      ],
+      "x": "S",
+      "vars": [
+       {
+        "id": "S",
+        "sym": "S",
+        "name": {
+         "en": "share price",
+         "pt": "preço da ação"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "K",
+        "sym": "K",
+        "name": {
+         "en": "strike",
+         "pt": "strike"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "r",
+        "sym": "r",
+        "name": {
+         "en": "risk-free rate",
+         "pt": "taxa livre de risco"
+        },
+        "val": 0.05,
+        "min": 0.0,
+        "max": 0.1,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       },
+       {
+        "id": "s",
+        "sym": "σ",
+        "name": {
+         "en": "annual volatility",
+         "pt": "volatilidade anual"
+        },
+        "val": 0.2,
+        "min": 0.05,
+        "max": 0.6,
+        "step": 0.01,
+        "d": 0,
+        "shock": 0.05,
+        "f": "pct"
+       },
+       {
+        "id": "T",
+        "sym": "T",
+        "name": {
+         "en": "years to expiry",
+         "pt": "anos até o vencimento"
+        },
+        "val": 1.0,
+        "min": 0.1,
+        "max": 2.0,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.25
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Lower bound: S minus discounted strike",
+         "pt": "Limite inferior: S menos o strike descontado"
+        },
+        "expr": "max(S-K*exp(-r*T),0)"
+       }
+      ],
+      "read": {
+       "en": "The curve hugs zero when the option is far out of the money and runs parallel to the lower bound when it is deep in the money, where exercise is nearly certain. The vertical gap is time value from volatility, largest near the strike.",
+       "pt": "A curva fica junto de zero quando a opção está muito fora do dinheiro e corre paralela ao limite inferior quando está muito dentro, onde o exercício é quase certo. A distância vertical é o valor do tempo que vem da volatilidade, máximo perto do strike."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "The two arguments d1 and d2",
+      "pt": "Os dois argumentos d1 e d2"
+     },
+     "tex": "@o{d_1} = \\frac{ @l{\\text{ln}(S / K)} + @g{(r + σ^2/2) T} }{ @v{σ \\sqrt{T}} },   d_2 = d_1 − σ \\sqrt{T}",
+     "steps": [
+      {
+       "on": [
+        "l"
+       ],
+       "tex": "\\text{ln}(S / K)",
+       "h": {
+        "en": "Where the price is today",
+        "pt": "Onde o preço está hoje"
+       },
+       "t": {
+        "en": "The log of the ratio is the percentage distance to the strike: zero at the money, positive above, negative below.",
+        "pt": "O logaritmo da razão é a distância percentual até o strike: zero no dinheiro, positivo acima, negativo abaixo."
+       }
+      },
+      {
+       "on": [
+        "g"
+       ],
+       "tex": "(r + σ^2/2) T",
+       "h": {
+        "en": "Where it is expected to drift",
+        "pt": "Para onde se espera que vá"
+       },
+       "t": {
+        "en": "**Add** the growth over the life of the option. The plus σ²/2 belongs to $d_1$; in $d_2$ it becomes r − σ²/2, the drift of the log price.",
+        "pt": "**Some** o crescimento ao longo da vida da opção. O mais σ²/2 pertence a $d_1$; em $d_2$ ele vira r − σ²/2, a tendência do logaritmo do preço."
+       }
+      },
+      {
+       "on": [
+        "v",
+        "o"
+       ],
+       "tex": "σ \\sqrt{T}",
+       "h": {
+        "en": "Measure the distance in standard deviations",
+        "pt": "Meça a distância em desvios-padrão"
+       },
+       "t": {
+        "en": "**Dividing** by the uncertainty over the life turns a distance into a z-score. The same distance means much for a calm share and little for a volatile one.",
+        "pt": "**Dividir** pela incerteza ao longo do prazo transforma uma distância em escore z. A mesma distância significa muito para uma ação calma e pouco para uma volátil."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Same inputs as the call above.",
+       "pt": "Mesmos insumos da call acima."
+      },
+      "expr": "((ln(S/K)+(r+s**2/2)*T)/(s*sqrt(T)))",
+      "ans": 0.35,
+      "num": "d_1 = \\frac{ \\text{ln}({{S}} / {{K}}) + ({{r}} + {{s}}^2/2) × {{T}} }{ {{s}} × \\sqrt{ {{T}} } } = {{out}}",
+      "out": {
+       "name": {
+        "en": "d1",
+        "pt": "d1"
+       },
+       "d": 4
+      },
+      "x": "S",
+      "vars": [
+       {
+        "id": "S",
+        "sym": "S",
+        "name": {
+         "en": "share price",
+         "pt": "preço da ação"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "K",
+        "sym": "K",
+        "name": {
+         "en": "strike",
+         "pt": "strike"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "r",
+        "sym": "r",
+        "name": {
+         "en": "risk-free rate",
+         "pt": "taxa livre de risco"
+        },
+        "val": 0.05,
+        "min": 0.0,
+        "max": 0.1,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       },
+       {
+        "id": "s",
+        "sym": "σ",
+        "name": {
+         "en": "annual volatility",
+         "pt": "volatilidade anual"
+        },
+        "val": 0.2,
+        "min": 0.05,
+        "max": 0.6,
+        "step": 0.01,
+        "d": 0,
+        "shock": 0.05,
+        "f": "pct"
+       },
+       {
+        "id": "T",
+        "sym": "T",
+        "name": {
+         "en": "years to expiry",
+         "pt": "anos até o vencimento"
+        },
+        "val": 1.0,
+        "min": 0.1,
+        "max": 2.0,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.25
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "d2",
+         "pt": "d2"
+        },
+        "expr": "((ln(S/K)+(r-s**2/2)*T)/(s*sqrt(T)))"
+       }
+      ],
+      "read": {
+       "en": "Both curves cross the strike region from negative to positive and always stay σ√T apart. Shrink volatility or time and they become steep: the outcome is nearly decided, and N(d) jumps from 0 to 1 close to the discounted strike.",
+       "pt": "As duas curvas passam de negativo a positivo na região do strike e ficam sempre separadas por σ√T. Reduza a volatilidade ou o prazo e elas ficam íngremes: o resultado está quase decidido, e N(d) salta de 0 para 1 perto do strike descontado."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Implied volatility: running the formula backwards",
+    "pt": "Volatilidade implícita: a fórmula ao contrário"
+   },
+   "los": [
+    5
+   ],
+   "body": {
+    "en": "An option trades at 12 while the formula with σ = 20% says 10.45. All other inputs are observable, so the disagreement is about volatility. The **implied volatility** is the value of σ that makes the model price equal the market price.\n\nThe formula cannot be solved for σ with algebra, because σ sits inside d and inside N. It is found by **trial and improvement**. The search is well behaved: the call value rises steadily with σ, so there is one solution, provided the market price lies between the no-arbitrage lower bound and the share price.\n\nNewton's method gets there in very few tries. It uses **vega**, the slope of price against volatility, to jump straight towards the answer. From 20% the price gap is $12 − 10.45 = 1.55$ and vega is 37.52 per unit of σ, so the correction is $1.55 / 37.52 = 0.0413$ and the new guess 24.13%. It prices the call at 12.007. One more step gives **24.11%**, and the error disappears.\n\nHistorical volatility looks backwards at what the share did. Implied volatility is what option prices say about the **future**, in the risk-neutral world, so it includes any premium that buyers pay for protection. It is not a neutral forecast.\n\nIf the model were right, every strike would give the same implied volatility. In practice the values differ by strike and maturity, forming the **smile** or skew. In equity indices low strikes tend to show higher implied volatility.",
+    "pt": "Uma opção é negociada a 12, enquanto a fórmula com σ = 20% diz 10,45. Todos os outros insumos são observáveis, então a divergência é sobre a volatilidade. A **volatilidade implícita** é o valor de σ que iguala o preço do modelo ao preço de mercado.\n\nA fórmula não pode ser isolada em σ com álgebra, porque σ está dentro dos d e dentro de N. Ele é achado por **tentativa e correção**. A busca se comporta bem: o valor da call cresce sempre com σ, então existe uma única solução, desde que o preço de mercado fique entre o limite inferior de não arbitragem e o preço da ação.\n\nO método de Newton chega lá em pouquíssimas tentativas. Ele usa o **vega**, a inclinação do preço contra a volatilidade, para saltar direto em direção à resposta. Partindo de 20%, a diferença de preço é $12 − 10,45 = 1,55$ e o vega é 37,52 por unidade de σ, logo a correção é $1,55 / 37,52 = 0,0413$ e o novo palpite, 24,13%. Ele precifica a call em 12,007. Mais um passo dá **24,11%**, e o erro desaparece.\n\nA volatilidade histórica olha para trás, para o que a ação fez. A implícita é o que os preços das opções dizem sobre o **futuro**, no mundo neutro ao risco, e por isso inclui o prêmio que compradores pagam por proteção. Não é uma previsão neutra.\n\nSe o modelo estivesse certo, todos os strikes dariam a mesma volatilidade implícita. Na prática os valores diferem por strike e prazo, formando o **smile** ou skew. Em índices de ações, strikes baixos tendem a mostrar volatilidade implícita maior."
+   },
+   "exam": {
+    "en": "*Define and describe how to calculate*: the answer is an iterative numerical search, not a rearranged formula. Know the direction: a market price above the model price means implied volatility above the σ used.",
+    "pt": "*Definir e descrever o cálculo*: a resposta é uma busca numérica iterativa, não uma fórmula isolada. Saiba o sentido: preço de mercado acima do preço do modelo significa volatilidade implícita acima do σ usado."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "One Newton step towards implied volatility",
+      "pt": "Um passo de Newton rumo à volatilidade implícita"
+     },
+     "tex": "@n{σ_1} = @o{σ_0} + \\frac{ @m{c_{mkt}} − @c{c(σ_0)} }{ @v{\\text{vega}(σ_0)} }",
+     "steps": [
+      {
+       "on": [
+        "o",
+        "c"
+       ],
+       "tex": "c(σ_0)",
+       "h": {
+        "en": "Price the option with a guess",
+        "pt": "Precifique a opção com um palpite"
+       },
+       "t": {
+        "en": "Run the Black-Scholes-Merton formula normally, with every market input and a starting volatility of your choice.",
+        "pt": "Rode a fórmula de Black-Scholes-Merton normalmente, com todos os insumos de mercado e uma volatilidade inicial à sua escolha."
+       }
+      },
+      {
+       "on": [
+        "m"
+       ],
+       "tex": "c_{mkt} − c(σ_0)",
+       "h": {
+        "en": "Measure the miss",
+        "pt": "Meça o erro"
+       },
+       "t": {
+        "en": "**Subtract** the model price from the market price. A positive gap says the guess is too low.",
+        "pt": "**Subtraia** o preço do modelo do preço de mercado. Diferença positiva diz que o palpite está baixo."
+       }
+      },
+      {
+       "on": [
+        "v"
+       ],
+       "tex": "\\text{vega}(σ_0)",
+       "h": {
+        "en": "Translate money into volatility",
+        "pt": "Traduza dinheiro em volatilidade"
+       },
+       "t": {
+        "en": "Vega is the money the price moves per unit of σ, equal to $S N'(d_1) \\sqrt{T}$. **Dividing** the money gap by it gives the change in σ that would close the gap if the price were a straight line.",
+        "pt": "Vega é quanto o preço se move, em dinheiro, por unidade de σ, e vale $S N'(d_1) \\sqrt{T}$. **Dividir** o erro em dinheiro por ele dá a mudança em σ que fecharia a diferença se o preço fosse uma reta."
+       }
+      },
+      {
+       "on": [
+        "n"
+       ],
+       "tex": "σ_1",
+       "h": {
+        "en": "Correct the guess and repeat",
+        "pt": "Corrija o palpite e repita"
+       },
+       "t": {
+        "en": "Add the correction to the previous guess. The price is slightly curved in σ, so repeat until the gap is negligible.",
+        "pt": "Some a correção ao palpite anterior. O preço é levemente curvo em σ, então repita até a diferença ficar desprezível."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Market price 12, first guess 20%, share 100, rate 5%, one year.",
+       "pt": "Preço de mercado 12, primeiro palpite de 20%, ação 100, taxa de 5%, um ano."
+      },
+      "expr": "s+(M-(100*N((ln(100/K)+(0.05+s**2/2)*T)/(s*sqrt(T)))-K*exp(-0.05*T)*N((ln(100/K)+(0.05-s**2/2)*T)/(s*sqrt(T)))))/(100*n((ln(100/K)+(0.05+s**2/2)*T)/(s*sqrt(T)))*sqrt(T))",
+      "ans": 0.24129,
+      "num": "σ_1 = {{s}} + \\frac{ {{M}} − {{c}} }{ {{v}} } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Improved volatility",
+        "pt": "Volatilidade corrigida"
+       },
+       "f": "pct",
+       "d": 2
+      },
+      "aux": [
+       {
+        "id": "c",
+        "expr": "100*N((ln(100/K)+(0.05+s**2/2)*T)/(s*sqrt(T)))-K*exp(-0.05*T)*N((ln(100/K)+(0.05-s**2/2)*T)/(s*sqrt(T)))",
+        "d": 4
+       },
+       {
+        "id": "v",
+        "expr": "100*n((ln(100/K)+(0.05+s**2/2)*T)/(s*sqrt(T)))*sqrt(T)",
+        "d": 2
+       }
+      ],
+      "x": "M",
+      "vars": [
+       {
+        "id": "M",
+        "sym": "c_{mkt}",
+        "name": {
+         "en": "market price",
+         "pt": "preço de mercado"
+        },
+        "val": 12,
+        "min": 8,
+        "max": 18,
+        "step": 0.1,
+        "d": 2,
+        "shock": 1
+       },
+       {
+        "id": "s",
+        "sym": "σ_0",
+        "name": {
+         "en": "starting guess",
+         "pt": "palpite inicial"
+        },
+        "val": 0.2,
+        "min": 0.15,
+        "max": 0.5,
+        "step": 0.01,
+        "d": 0,
+        "shock": 0.05,
+        "f": "pct"
+       },
+       {
+        "id": "K",
+        "sym": "K",
+        "name": {
+         "en": "strike",
+         "pt": "strike"
+        },
+        "val": 100,
+        "min": 90,
+        "max": 110,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "T",
+        "sym": "T",
+        "name": {
+         "en": "years",
+         "pt": "anos"
+        },
+        "val": 1.0,
+        "min": 0.5,
+        "max": 2.0,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.25
+       }
+      ],
+      "read": {
+       "en": "The line of the corrected volatility against the market price is straight by construction, with slope 1 over vega. A higher strike or shorter maturity changes vega and so how much each unit of premium is worth in volatility points.",
+       "pt": "A reta da volatilidade corrigida contra o preço de mercado é reta por construção, com inclinação 1 sobre vega. Strike maior ou prazo menor mudam o vega e, com ele, quanto cada unidade de prêmio vale em pontos de volatilidade."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "xy",
+     "title": {
+      "en": "The search: model price against volatility",
+      "pt": "A busca: preço do modelo contra a volatilidade"
+     },
+     "x": {
+      "label": {
+       "en": "Volatility used in the formula",
+       "pt": "Volatilidade usada na fórmula"
+      },
+      "min": 0.05,
+      "max": 0.5,
+      "pct": true
+     },
+     "y": {
+      "label": {
+       "en": "Call value",
+       "pt": "Valor da call"
+      }
+     },
+     "curves": [
+      {
+       "name": {
+        "en": "Model price",
+        "pt": "Preço do modelo"
+       },
+       "expr": "100*N((0.05+x**2/2)/x)-100*exp(-0.05)*N((0.05-x**2/2)/x)"
+      },
+      {
+       "name": {
+        "en": "Market price of 12",
+        "pt": "Preço de mercado de 12"
+       },
+       "expr": "12",
+       "dash": true,
+       "flat": true
+      }
+     ],
+     "vlines": [
+      {
+       "at": 0.241117,
+       "label": {
+        "en": "implied",
+        "pt": "implícita"
+       }
+      }
+     ],
+     "read": {
+      "en": "The implied volatility is where the rising curve meets the flat market price. Because the curve never falls, the crossing is unique.",
+      "pt": "A volatilidade implícita está onde a curva crescente encontra o preço de mercado, que é horizontal. Como a curva nunca cai, o cruzamento é único."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Dividends and early exercise",
+    "pt": "Dividendos e exercício antecipado"
+   },
+   "los": [
+    6
+   ],
+   "body": {
+    "en": "Start without dividends. Exercising an American call early gives $S − K$. Keeping it is worth at least $S − K e^{−r(T−t)}$, which is more. Early exercise would pay the strike sooner than necessary and throw away the protection against a fall below K. So the call is **never exercised early**, and its value equals the European one. Someone who wants out should sell the option.\n\nA dividend changes the trade-off. The share drops on the ex-dividend date and the option holder does not collect the dividend. Exercising just before that date captures it. The price paid is the interest on the strike over the remaining life and the loss of the downside protection. Early exercise can be optimal **only immediately before an ex-dividend date**, and only if the dividend D exceeds the interest that the strike would have saved, $K (1 − e^{−r(T−t)})$. For K = 100, r = 5% and three months left, that threshold is 1.24. A dividend of 1 never justifies exercise; a dividend of 2 may, if the option is deep enough in the money.\n\nFor an American **put** the logic is reversed. Exercising receives K now, which starts earning interest. So a deep in-the-money put can be worth exercising even without dividends, since the price cannot fall much further. A dividend that is about to be paid lowers the share price and benefits the put holder who waits, so dividends make early exercise of puts **less** likely, and it tends to happen right after the ex-dividend date rather than before.",
+    "pt": "Comece sem dividendos. Exercer antes uma call americana dá $S − K$. Mantê-la vale pelo menos $S − K e^{−r(T−t)}$, que é mais. O exercício antecipado pagaria o strike antes do necessário e jogaria fora a proteção contra uma queda abaixo de K. Portanto a call **nunca é exercida antes**, e seu valor é igual ao da europeia. Quem quer sair deve vender a opção.\n\nUm dividendo muda a troca. A ação cai na data ex-dividendo, e o titular da opção não recebe o dividendo. Exercer logo antes dessa data o captura. O preço pago são os juros sobre o strike pelo prazo restante e a perda da proteção contra quedas. O exercício antecipado só pode ser ótimo **imediatamente antes de uma data ex-dividendo**, e apenas se o dividendo D superar os juros que o strike pouparia, $K (1 − e^{−r(T−t)})$. Para K = 100, r = 5% e três meses restantes, esse limite é 1,24. Um dividendo de 1 nunca justifica o exercício; um de 2 pode justificar, se a opção estiver bem dentro do dinheiro.\n\nPara a **put** americana a lógica se inverte. Exercer faz receber K agora, que passa a render juros. Uma put muito dentro do dinheiro pode valer o exercício mesmo sem dividendos, já que o preço não tem muito mais para cair. Um dividendo prestes a ser pago reduz o preço da ação e favorece quem espera com a put, então dividendos tornam o exercício antecipado das puts **menos** provável, e ele tende a ocorrer logo depois da data ex-dividendo, não antes."
+   },
+   "exam": {
+    "en": "*Explain how dividends affect early exercise*: calls, possibly just before ex-dividend; puts, discouraged by dividends. The trap is claiming that an American call on a dividend payer should always be exercised before every dividend.",
+    "pt": "*Explicar como dividendos afetam o exercício*: nas calls, possivelmente logo antes da data ex; nas puts, os dividendos desestimulam. A armadilha é afirmar que a call americana sobre pagadora de dividendos deve sempre ser exercida antes de cada dividendo."
+   }
+  },
+  {
+   "h": {
+    "en": "Dividend yields, currencies and futures",
+    "pt": "Dividend yield, moedas e futuros"
+   },
+   "los": [
+    7
+   ],
+   "body": {
+    "en": "The pricing formula assumes that holding the underlying pays nothing along the way. When there is income, part of the return leaves the price and the option holder does not get it. The fix is to feed the formula the value of the share **without** that income.\n\nWith known cash dividends during the life of the option, subtract their present value from the price. A share at 100 paying 2 in three months, with r = 5%, enters the formula as $100 − 2 e^{−0.0125} = 98.02$, and the call falls from 10.45 to 9.23.\n\nWith a continuous yield q, replace S by $S e^{−q T}$, both in the first term and inside d, which turns r into r − q there. With q = 3% the same call is worth 8.65. The strike is still discounted at r.\n\nThe rest is choosing what q is. For a **stock index**, the average dividend yield. For a **currency**, the foreign interest rate, a version known as **Garman-Kohlhagen**. An option to buy one dollar for 5 reais, with 10% in reais, 4% in dollars, 15% volatility and six months, is worth 0.285 reais.\n\nFor an option on a **futures** price F, set q equal to r and S equal to F. The result is **Black's model**: $c = e^{−r T} [F N(d_1) − K N(d_2)]$, with $d_1 = [\\text{ln}(F/K) + σ^2 T/2] / (σ \\sqrt{T})$. Both terms are discounted, because neither the future nor the strike involves money today, and the rate disappears from d. At F = K = 100 with the same σ and r, the call is worth 7.58, and by symmetry the put has the same value.\n\nPut-call parity adjusts in the same way: $c − p = S e^{−q T} − K e^{−r T}$.",
+    "pt": "A fórmula supõe que manter o ativo-objeto não paga nada pelo caminho. Quando há renda, parte do retorno sai do preço, e o titular da opção não a recebe. A correção é entregar à fórmula o valor da ação **sem** essa renda.\n\nCom dividendos em dinheiro conhecidos durante a vida da opção, subtraia do preço o valor presente deles. Uma ação de 100 que paga 2 em três meses, com r = 5%, entra na fórmula como $100 − 2 e^{−0,0125} = 98,02$, e a call cai de 10,45 para 9,23.\n\nCom um rendimento contínuo q, troque S por $S e^{−q T}$, no primeiro termo e dentro dos d, onde r passa a r − q. Com q = 3%, a mesma call vale 8,65. O strike continua descontado a r.\n\nO resto é escolher quem é q. Em um **índice de ações**, o dividend yield médio. Em uma **moeda**, a taxa de juros estrangeira, versão conhecida como **Garman-Kohlhagen**. Uma opção de comprar um dólar por 5 reais, com 10% em reais, 4% em dólares, volatilidade de 15% e seis meses, vale 0,285 real.\n\nPara uma opção sobre um preço **futuro** F, faça q igual a r e S igual a F. O resultado é o **modelo de Black**: $c = e^{−r T} [F N(d_1) − K N(d_2)]$, com $d_1 = [\\text{ln}(F/K) + σ^2 T/2] / (σ \\sqrt{T})$. Os dois termos são descontados, porque nem o futuro nem o strike envolvem dinheiro hoje, e a taxa some dos d. Com F = K = 100 e os mesmos σ e r, a call vale 7,58, e por simetria a put tem o mesmo valor.\n\nA paridade put-call se ajusta do mesmo modo: $c − p = S e^{−q T} − K e^{−r T}$."
+   },
+   "exam": {
+    "en": "*Calculate*: identify what plays the role of q. Errors: adjusting S in the first term but not inside d1, swapping domestic and foreign rates, and using r inside d for a futures option.",
+    "pt": "*Calcular*: identifique quem faz o papel de q. Erros: ajustar S no primeiro termo e não dentro de d1, trocar as taxas doméstica e estrangeira e usar r dentro dos d em opção sobre futuro."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Call with a continuous yield",
+      "pt": "Call com rendimento contínuo"
+     },
+     "tex": "@c{c} = @s{S e^{−q T}} N(d_1) − @k{K e^{−r T}} N(d_2),   d_1 = \\frac{\\text{ln}(S/K) + (@g{r − q} + σ^2/2) T}{σ \\sqrt{T}}",
+     "steps": [
+      {
+       "on": [
+        "s"
+       ],
+       "tex": "S e^{−q T}",
+       "h": {
+        "en": "Strip the income out of the price",
+        "pt": "Retire a renda do preço"
+       },
+       "t": {
+        "en": "**Multiplying** by $e^{−q T}$ gives the price today of one share delivered at expiry, without the income paid in between.",
+        "pt": "**Multiplicar** por $e^{−q T}$ dá o preço hoje de uma ação entregue no vencimento, sem a renda paga no intervalo."
+       }
+      },
+      {
+       "on": [
+        "k"
+       ],
+       "tex": "K e^{−r T}",
+       "h": {
+        "en": "The strike does not change",
+        "pt": "O strike não muda"
+       },
+       "t": {
+        "en": "It is a fixed amount of domestic money, so it is discounted at the domestic rate r.",
+        "pt": "É um valor fixo em moeda doméstica, portanto continua sendo descontado à taxa doméstica r, sem qualquer ajuste."
+       }
+      },
+      {
+       "on": [
+        "g"
+       ],
+       "tex": "r − q",
+       "h": {
+        "en": "Lower the drift inside d",
+        "pt": "Reduza a tendência dentro dos d"
+       },
+       "t": {
+        "en": "The same adjustment reappears in d, because ln of $S e^{−q T}$ is ln S minus q T.",
+        "pt": "O mesmo ajuste reaparece nos d, porque o ln de $S e^{−q T}$ é ln S menos q T."
+       }
+      },
+      {
+       "on": [
+        "c"
+       ],
+       "tex": "c",
+       "h": {
+        "en": "Apply the usual difference",
+        "pt": "Faça a diferença de sempre"
+       },
+       "t": {
+        "en": "Value of what is received minus value of what is paid. A higher q lowers a call and raises a put.",
+        "pt": "Valor do que se recebe menos o valor do que se paga na data final. Um q maior reduz a call e eleva a put."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Share and strike at 100, rate 5%, volatility 20%, one year, yield 3%.",
+       "pt": "Ação e strike a 100, taxa de 5%, volatilidade de 20%, um ano, rendimento de 3%."
+      },
+      "expr": "S*exp(-q*T)*N(((ln(S/K)+(r-q+s**2/2)*T)/(s*sqrt(T))))-K*exp(-r*T)*N(((ln(S/K)+(r-q-s**2/2)*T)/(s*sqrt(T))))",
+      "ans": 8.6525,
+      "num": "c = {{S}} e^{−{{q}} × {{T}}} × {{a}} − {{K}} e^{−{{r}} × {{T}}} × {{b}} = {{out}}",
+      "out": {
+       "name": {
+        "en": "Call value",
+        "pt": "Valor da call"
+       },
+       "d": 4
+      },
+      "aux": [
+       {
+        "id": "a",
+        "expr": "N(((ln(S/K)+(r-q+s**2/2)*T)/(s*sqrt(T))))",
+        "d": 4
+       },
+       {
+        "id": "b",
+        "expr": "N(((ln(S/K)+(r-q-s**2/2)*T)/(s*sqrt(T))))",
+        "d": 4
+       }
+      ],
+      "x": "q",
+      "vars": [
+       {
+        "id": "S",
+        "sym": "S",
+        "name": {
+         "en": "share price",
+         "pt": "preço da ação"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "K",
+        "sym": "K",
+        "name": {
+         "en": "strike",
+         "pt": "strike"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "r",
+        "sym": "r",
+        "name": {
+         "en": "risk-free rate",
+         "pt": "taxa livre de risco"
+        },
+        "val": 0.05,
+        "min": 0.0,
+        "max": 0.1,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       },
+       {
+        "id": "s",
+        "sym": "σ",
+        "name": {
+         "en": "annual volatility",
+         "pt": "volatilidade anual"
+        },
+        "val": 0.2,
+        "min": 0.05,
+        "max": 0.6,
+        "step": 0.01,
+        "d": 0,
+        "shock": 0.05,
+        "f": "pct"
+       },
+       {
+        "id": "T",
+        "sym": "T",
+        "name": {
+         "en": "years to expiry",
+         "pt": "anos até o vencimento"
+        },
+        "val": 1.0,
+        "min": 0.1,
+        "max": 2.0,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.25
+       },
+       {
+        "id": "q",
+        "sym": "q",
+        "name": {
+         "en": "income yield",
+         "pt": "rendimento do ativo"
+        },
+        "val": 0.03,
+        "min": 0.0,
+        "max": 0.12,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Put with the same inputs",
+         "pt": "Put com os mesmos insumos"
+        },
+        "expr": "K*exp(-r*T)*N(-(((ln(S/K)+(r-q-s**2/2)*T)/(s*sqrt(T)))))-S*exp(-q*T)*N(-(((ln(S/K)+(r-q+s**2/2)*T)/(s*sqrt(T)))))"
+       }
+      ],
+      "read": {
+       "en": "The call falls and the put rises with the yield, and they cross where q equals r, because the discounted forward then equals the discounted strike. That crossing is the situation of the futures option at the money.",
+       "pt": "A call cai e a put sobe com o rendimento, e elas se cruzam onde q é igual a r, porque ali o forward descontado iguala o strike descontado. Esse cruzamento é a situação da opção sobre futuro no dinheiro."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Warrants and dilution",
+    "pt": "Warrants e diluição"
+   },
+   "los": [
+    8
+   ],
+   "body": {
+    "en": "A **warrant** is a call issued by the company itself, often attached to a bond or given to investors or employees. The difference from an exchange-traded call is what happens on exercise. A traded call moves an existing share from one investor to another. A warrant makes the company **print a new share** and collect the strike. There are then more owners for the same business, and the strike money received is less than the value of the share handed out.\n\nSuppose N shares are outstanding and M warrants are issued, each for one share. If all are exercised, the equity, which includes the strike cash MK, is split among N + M shares. Working through the algebra, each warrant is worth a fraction $N/(N+M)$ of an ordinary call on a share of the company without the warrants.\n\nTake 10 million shares, 2 million warrants and a call value of 10.45. Each warrant is worth $10.45 × 10/12 = 8.71$. The **dilution cost** to existing shareholders is the total value given away, $2 × 8.71 = 17.4$ million, or about 1.74 per share.\n\nWhen is that cost felt? In an efficient market the share price falls **when the issue is announced**, if the company receives nothing in return, not later when the warrants are exercised. After the announcement the market price already contains the dilution, so a warrant already known to the market should not be adjusted a second time. If the warrants are sold at a fair price, or bring a matching benefit such as a cheaper bond coupon, existing shareholders need not lose.",
+    "pt": "Um **warrant** é uma call emitida pela própria empresa, muitas vezes anexada a um título de dívida ou entregue a investidores ou empregados. A diferença em relação a uma call de bolsa está no exercício. A call negociada passa uma ação existente de um investidor a outro. O warrant faz a empresa **emitir uma ação nova** e receber o strike. Passa a haver mais donos para o mesmo negócio, e o dinheiro do strike é menor que o valor da ação entregue.\n\nSuponha N ações em circulação e M warrants, cada um dando direito a uma ação. Se todos forem exercidos, o patrimônio, que inclui o caixa MK dos strikes, é dividido entre N + M ações. Feita a álgebra, cada warrant vale uma fração $N/(N+M)$ de uma call comum sobre uma ação da empresa sem os warrants.\n\nTome 10 milhões de ações, 2 milhões de warrants e uma call de 10,45. Cada warrant vale $10,45 × 10/12 = 8,71$. O **custo de diluição** para os acionistas existentes é o valor total entregue, $2 × 8,71 = 17,4$ milhões, ou cerca de 1,74 por ação.\n\nQuando esse custo é sentido? Em um mercado eficiente, o preço da ação cai **quando a emissão é anunciada**, se a empresa não recebe nada em troca, e não mais tarde, no exercício. Depois do anúncio o preço de mercado já contém a diluição, então um warrant já conhecido não deve ser ajustado uma segunda vez. Se os warrants são vendidos a preço justo, ou trazem benefício equivalente, como um cupom menor na dívida, os acionistas antigos não precisam perder."
+   },
+   "exam": {
+    "en": "*Calculate the value and the dilution cost*: multiply the call value by N/(N+M), then by M for the total. The trap is dividing by N or by M alone, or adjusting a price that already reflects the issue.",
+    "pt": "*Calcular o valor e o custo de diluição*: multiplique a call por N/(N+M) e depois por M para o total. A armadilha é dividir só por N ou só por M, ou ajustar um preço que já reflete a emissão."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Value of one warrant",
+      "pt": "Valor de um warrant"
+     },
+     "tex": "@w{W} = \\frac{@a{Q}}{@a{Q} + @m{M}} @c{c}",
+     "steps": [
+      {
+       "on": [
+        "c"
+       ],
+       "tex": "c",
+       "h": {
+        "en": "Start from an ordinary call",
+        "pt": "Parta de uma call comum"
+       },
+       "t": {
+        "en": "Value a European call with the same strike and maturity by Black-Scholes-Merton, ignoring the new shares.",
+        "pt": "Avalie por Black-Scholes-Merton uma call europeia de mesmo strike e prazo, ignorando as ações novas."
+       }
+      },
+      {
+       "on": [
+        "a"
+       ],
+       "tex": "Q",
+       "h": {
+        "en": "Count the shares that exist",
+        "pt": "Conte as ações que existem"
+       },
+       "t": {
+        "en": "Q is the number of shares outstanding today, the N of the usual notation.",
+        "pt": "Q é o número de ações em circulação hoje, o N da notação usual."
+       }
+      },
+      {
+       "on": [
+        "m"
+       ],
+       "tex": "Q + M",
+       "h": {
+        "en": "Count the shares after exercise",
+        "pt": "Conte as ações depois do exercício"
+       },
+       "t": {
+        "en": "**Adding** M gives the number of owners who will share the company once the new shares are printed.",
+        "pt": "**Somar** M dá o número de donos que vão repartir a empresa depois de emitidas as novas ações."
+       }
+      },
+      {
+       "on": [
+        "w"
+       ],
+       "tex": "W",
+       "h": {
+        "en": "Shrink the call by the dilution factor",
+        "pt": "Encolha a call pelo fator de diluição"
+       },
+       "t": {
+        "en": "**Multiplying** by the ratio of old to total shares reduces the value. The total cost to shareholders is M times W.",
+        "pt": "**Multiplicar** pela razão entre ações antigas e totais reduz o valor. O custo total para os acionistas é M vezes W."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "10 million shares, 2 million warrants, call worth 10.45.",
+       "pt": "10 milhões de ações, 2 milhões de warrants, call de 10,45."
+      },
+      "expr": "Q/(Q+M)*c",
+      "ans": 8.7088,
+      "num": "W = \\frac{ {{Q}} }{ {{Q}} + {{M}} } × {{c}} = {{out}}",
+      "out": {
+       "name": {
+        "en": "Warrant value",
+        "pt": "Valor do warrant"
+       },
+       "d": 3
+      },
+      "aux": [
+       {
+        "id": "X",
+        "expr": "M*Q/(Q+M)*c",
+        "d": 2
+       }
+      ],
+      "x": "M",
+      "vars": [
+       {
+        "id": "Q",
+        "sym": "Q",
+        "name": {
+         "en": "shares outstanding (million)",
+         "pt": "ações em circulação (milhões)"
+        },
+        "val": 10,
+        "min": 5,
+        "max": 50,
+        "step": 1,
+        "d": 0,
+        "shock": 2
+       },
+       {
+        "id": "M",
+        "sym": "M",
+        "name": {
+         "en": "warrants (million)",
+         "pt": "warrants (milhões)"
+        },
+        "val": 2,
+        "min": 0,
+        "max": 10,
+        "step": 0.5,
+        "d": 1,
+        "shock": 1
+       },
+       {
+        "id": "c",
+        "sym": "c",
+        "name": {
+         "en": "ordinary call value",
+         "pt": "valor da call comum"
+        },
+        "val": 10.4506,
+        "min": 2,
+        "max": 20,
+        "step": 0.1,
+        "d": 2,
+        "shock": 1
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Call without dilution",
+         "pt": "Call sem diluição"
+        },
+        "expr": "c"
+       }
+      ],
+      "read": {
+       "en": "With no warrants the two lines meet. Each extra million lowers the value of every warrant, while the total dilution cost still rises.",
+       "pt": "Sem warrants as duas linhas se encontram. Cada milhão a mais reduz o valor de cada warrant, enquanto o custo total de diluição continua subindo."
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "refs": [
+  {
+   "cite": "Black, F., Scholes, M. (1973). The Pricing of Options and Corporate Liabilities. Journal of Political Economy.",
+   "why": {
+    "en": "The original hedging argument and formula. It also reads corporate debt and equity as options.",
+    "pt": "O argumento de hedge e a fórmula originais. Também lê dívida e ações de empresas como opções."
+   }
+  },
+  {
+   "cite": "Merton, R. C. (1973). Theory of Rational Option Pricing. Bell Journal of Economics and Management Science.",
+   "why": {
+    "en": "Derives the no-arbitrage bounds, shows why calls without dividends are not exercised early and handles dividends.",
+    "pt": "Deduz os limites de não arbitragem, mostra por que calls sem dividendos não são exercidas antes e trata dividendos."
+   }
+  },
+  {
+   "cite": "Black, F. (1976). The Pricing of Commodity Contracts. Journal of Financial Economics.",
+   "why": {
+    "en": "The model for options on forward and futures prices.",
+    "pt": "O modelo para opções sobre preços a termo e futuros."
+   }
+  },
+  {
+   "cite": "Garman, M. B., Kohlhagen, S. W. (1983). Foreign Currency Option Values. Journal of International Money and Finance.",
+   "why": {
+    "en": "Adapts the formula to currencies, with two interest rates.",
+    "pt": "Adapta a fórmula a moedas, com duas taxas de juros."
+   }
+  },
+  {
+   "cite": "Latane, H. A., Rendleman, R. J. (1976). Standard Deviations of Stock Price Ratios Implied in Option Prices. Journal of Finance.",
+   "why": {
+    "en": "An early study that extracts volatility from option prices and compares it with historical measures.",
+    "pt": "Um dos primeiros estudos a extrair a volatilidade dos preços de opções e compará-la com medidas históricas."
+   }
+  },
+  {
+   "cite": "Galai, D., Schneller, M. I. (1978). Pricing of Warrants and the Value of the Firm. Journal of Finance.",
+   "why": {
+    "en": "Shows how to adjust the value of a call for the dilution caused by warrants.",
+    "pt": "Mostra como ajustar o valor de uma call pela diluição que os warrants causam."
+   }
+  }
+ ]
+}

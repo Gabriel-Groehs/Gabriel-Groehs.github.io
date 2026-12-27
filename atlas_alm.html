@@ -473,6 +473,32 @@ body.fullOn::after{content:"";position:fixed;inset:0;background:rgba(14,24,36,.4
 @keyframes fitPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hotc) 40%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
 
 </style>
+<script id="page-inspection-shortcuts">
+(() => {
+  // A page can cancel DOM shortcuts. Browser menus and downloaded assets stay accessible.
+  const editable = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+  const developerToolsKeys = new Set(['i', 'j', 'c', 'k', 'm']);
+
+  document.addEventListener('contextmenu', (event) => {
+    if (!(event.target instanceof Element) || !event.target.closest(editable)) {
+      event.preventDefault();
+    }
+  }, { capture: true });
+
+  document.addEventListener('keydown', (event) => {
+    const key = event.key.toLowerCase();
+    const controlShift = event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey;
+    const commandOption = event.metaKey && event.altKey && !event.ctrlKey;
+    const sourceShortcut = key === 'u' && (commandOption
+      || (event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey));
+
+    if (key === 'f12' || sourceShortcut
+        || ((controlShift || commandOption) && developerToolsKeys.has(key))) {
+      event.preventDefault();
+    }
+  }, { capture: true });
+})();
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 100 100"><g fill="currentColor"><g transform="translate(50 50) rotate(45) translate(-50 -50)"><rect x="12" y="21.5" width="76" height="8"/><rect x="12" y="70.5" width="76" height="8"/><rect x="21.5" y="12" width="8" height="76"/><rect x="70.5" y="12" width="8" height="76"/></g><g transform="translate(50 50) rotate(-20) scale(1.04)"><path d="M0,-19 A19,19 0 0 1 16.45,9.5 A13.5,13.5 0 0 0 3.6,-6.3 A6.6,6.6 0 1 1 0,-19 Z"/><path transform="rotate(120)" d="M0,-19 A19,19 0 0 1 16.45,9.5 A13.5,13.5 0 0 0 3.6,-6.3 A6.6,6.6 0 1 1 0,-19 Z"/><path transform="rotate(240)" d="M0,-19 A19,19 0 0 1 16.45,9.5 A13.5,13.5 0 0 0 3.6,-6.3 A6.6,6.6 0 1 1 0,-19 Z"/></g></g></symbol></svg>

@@ -1,0 +1,1771 @@
+{
+ "code": "VRM-16",
+ "intro": {
+  "en": "A bank that sells an option takes on a risk that changes every minute. The **Greeks** are the way that risk is read. Each one answers a single question: what happens to the value if this one input moves and the others stay still? Delta looks at the price, gamma at how delta itself moves, vega at volatility, theta at the passage of time and rho at the interest rate.\n\nThe reading starts with what goes wrong without a hedge and with a tempting shortcut that fails. It then builds the Greeks, shows how to neutralize them and ends with portfolio insurance. All numbers use a share at 100, a strike of 100, a 5% rate, 20% volatility and one year, unless stated.",
+  "pt": "Um banco que vende uma opção assume um risco que muda a cada minuto. As **gregas** são o modo de ler esse risco. Cada uma responde a uma única pergunta: o que acontece com o valor se apenas este insumo se mover e os outros ficarem parados? O delta olha o preço, o gamma olha como o próprio delta se move, o vega a volatilidade, o theta a passagem do tempo e o rho a taxa de juros.\n\nA leitura começa pelo que dá errado sem hedge e por um atalho tentador que falha. Depois constrói as gregas, mostra como neutralizá-las e termina no seguro de carteira. Todos os números usam ação a 100, strike 100, taxa de 5%, volatilidade de 20% e um ano, salvo indicação."
+ },
+ "sections": [
+  {
+   "h": {
+    "en": "Naked, covered and the stop-loss temptation",
+    "pt": "Naked, coberta e a tentação do stop-loss"
+   },
+   "los": [
+    1,
+    2
+   ],
+   "body": {
+    "en": "A dealer sells a call for 10.45. Doing nothing else is a **naked** position. If the share ends below 100 the premium is profit. If it ends at 160 the dealer pays 60 and loses about 50, and there is no ceiling to that loss.\n\nThe obvious remedy is to own the share, a **covered** position. Now a rise is harmless, because the share to be delivered is already there. But a fall from 100 to 60 loses 40 on the share, cushioned only by the premium. The covered call has the same shape as a sold put. Neither position is a hedge: each is safe in one direction and exposed in the other.\n\nThe **stop-loss** strategy tries to switch between them. Hold nothing while the price is below the strike; buy the share when it crosses upwards; sell it when it falls back. At expiry the dealer is covered if the option is exercised and naked if it is not, apparently at no cost beyond the intrinsic value at the start.\n\nIt fails for a concrete reason. A trade cannot be made exactly at K. You only know the price crossed after it has crossed, so you buy at K plus something and sell at K minus something. Each round trip loses the difference. Shrinking that margin makes the crossings more frequent, not the total loss smaller. With a margin of 0.50, ten round trips on 1,000 shares cost 10,000. Gaps make it worse, and the money tied up in the share earns no interest for the dealer. Its advantages are simplicity and little trading when the price stays away from the strike.",
+    "pt": "Um dealer vende uma call por 10,45. Não fazer mais nada é uma posição **naked**, descoberta. Se a ação terminar abaixo de 100, o prêmio é lucro. Se terminar em 160, o dealer paga 60 e perde cerca de 50, e essa perda não tem teto.\n\nO remédio óbvio é possuir a ação, a posição **coberta**. Uma alta fica inofensiva, porque a ação a entregar já está lá. Mas uma queda de 100 para 60 perde 40 na ação, amortecidos apenas pelo prêmio. A call coberta tem o mesmo formato de uma put vendida. Nenhuma das duas é hedge: cada uma é segura em um sentido e exposta no outro.\n\nA estratégia de **stop-loss** tenta alternar entre elas. Não se tem nada enquanto o preço está abaixo do strike; compra-se a ação quando ele cruza para cima; vende-se quando volta a cair. No vencimento, o dealer está coberto se a opção for exercida e descoberto se não for, aparentemente sem custo além do valor intrínseco inicial.\n\nEla falha por um motivo concreto. Não dá para negociar exatamente em K. Só se sabe que o preço cruzou depois que cruzou, então se compra a K mais um pouco e se vende a K menos um pouco. Cada ida e volta perde a diferença. Encolher essa margem torna os cruzamentos mais frequentes, sem reduzir a perda total. Com margem de 0,50, dez idas e voltas em 1.000 ações custam 10.000. Saltos pioram o quadro, e o dinheiro preso na ação não rende juros ao dealer. As vantagens são a simplicidade e o pouco giro quando o preço fica longe do strike."
+   },
+   "exam": {
+    "en": "*Assess* the risk of each position and *describe* the stop-loss. Trap: calling a covered call riskless. Also expect the statement that stop-loss costs vanish with continuous monitoring, which is false.",
+    "pt": "*Avaliar* o risco de cada posição e *descrever* o stop-loss. Armadilha: chamar a call coberta de livre de risco. Espere também a afirmação de que o custo do stop-loss some com monitoramento contínuo, que é falsa."
+   },
+   "figs": [
+    {
+     "type": "xy",
+     "title": {
+      "en": "Result at expiry for the seller of a call",
+      "pt": "Resultado no vencimento para quem vende a call"
+     },
+     "x": {
+      "label": {
+       "en": "Share price at expiry",
+       "pt": "Preço da ação no vencimento"
+      },
+      "min": 50,
+      "max": 160
+     },
+     "y": {
+      "label": {
+       "en": "Profit per share",
+       "pt": "Lucro por ação"
+      }
+     },
+     "curves": [
+      {
+       "name": {
+        "en": "Naked call",
+        "pt": "Call descoberta"
+       },
+       "expr": "10.45-max(x-100,0)"
+      },
+      {
+       "name": {
+        "en": "Covered call",
+        "pt": "Call coberta"
+       },
+       "expr": "min(x,100)-100+10.45"
+      },
+      {
+       "name": {
+        "en": "Share alone",
+        "pt": "Só a ação"
+       },
+       "expr": "x-100",
+       "dash": true
+      }
+     ],
+     "read": {
+      "en": "The naked line is flat on the left and falls on the right; the covered line does the opposite. Interest on the premium is ignored. The share was bought at 100.",
+      "pt": "A linha descoberta é plana à esquerda e cai à direita; a coberta faz o contrário. Os juros sobre o prêmio foram ignorados. A ação foi comprada a 100."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Delta: the slope of the option price",
+    "pt": "Delta: a inclinação do preço da opção"
+   },
+   "los": [
+    3
+   ],
+   "body": {
+    "en": "**Delta** is the change in option value per unit change in the underlying, $Δ = ∂c / ∂S$. On a graph of value against price it is the slope of the curve at today's point. On the binomial tree it was the ratio of the two ranges; Black-Scholes-Merton gives it as $N(d_1)$ for a call on a share without dividends.\n\nIn the base case delta is 0.637. If the share goes from 100 to 101, the call gains about 0.64. A dealer short 1,000 calls has a delta of −637 and behaves, for small moves, like someone short 637 shares.\n\nFor a put, $Δ = N(d_1) − 1 = −0.363$. The two differ by exactly 1, because put-call parity says a call minus a put behaves like one share. With a continuous yield q, multiply by $e^{−q T}$: the call delta is $e^{−q T} N(d_1)$. For currencies q is the foreign rate, and for a futures option the delta with respect to the futures price is $e^{−r T} N(d_1)$.\n\nThe curve of delta against price is an S. Far below the strike it is near 0: the option will almost surely expire worthless. Far above it is near 1. The steep part is around the strike, and it gets steeper as expiry approaches. An at-the-money call has delta a little above 0.5, not exactly 0.5, because of the drift and the σ²/2 term inside $d_1$.\n\nThe share itself has delta 1 at every price, and so does a forward on a share without dividends. A futures contract has delta $e^{r T}$ because of daily settlement. These linear instruments are how delta is adjusted cheaply.",
+    "pt": "**Delta** é a variação do valor da opção por unidade de variação no ativo-objeto, $Δ = ∂c / ∂S$. Em um gráfico de valor contra preço, é a inclinação da curva no ponto de hoje. Na árvore binomial era a razão entre as duas amplitudes; Black-Scholes-Merton o dá como $N(d_1)$ para uma call sobre ação sem dividendos.\n\nNo caso base, o delta é 0,637. Se a ação vai de 100 a 101, a call ganha cerca de 0,64. Um dealer vendido em 1.000 calls tem delta de −637 e se comporta, em movimentos pequenos, como quem vendeu 637 ações.\n\nPara uma put, $Δ = N(d_1) − 1 = −0,363$. Os dois diferem exatamente em 1, porque a paridade put-call diz que uma call menos uma put se comporta como uma ação. Com rendimento contínuo q, multiplique por $e^{−q T}$: o delta da call é $e^{−q T} N(d_1)$. Em moedas, q é a taxa estrangeira, e em opções sobre futuros o delta em relação ao preço futuro é $e^{−r T} N(d_1)$.\n\nA curva do delta contra o preço tem forma de S. Muito abaixo do strike fica perto de 0: a opção quase certamente vai expirar sem valor. Muito acima, perto de 1. O trecho íngreme está em torno do strike e fica mais íngreme quando o vencimento se aproxima. Uma call no dinheiro tem delta um pouco acima de 0,5, e não exatamente 0,5, por causa da tendência e do termo σ²/2 dentro de $d_1$.\n\nA própria ação tem delta 1 em qualquer preço, assim como um contrato a termo sobre ação sem dividendos. Um contrato futuro tem delta $e^{r T}$ por causa do ajuste diário. Esses instrumentos lineares são o meio barato de ajustar o delta."
+   },
+   "exam": {
+    "en": "*Calculate* delta: watch the sign for puts and short positions, and include e^(−qT) when there is a yield. N(d1), not N(d2).",
+    "pt": "*Calcular* o delta: atenção ao sinal em puts e posições vendidas, e inclua e^(−qT) quando houver rendimento. É N(d1), não N(d2)."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Call delta with a yield",
+      "pt": "Delta da call com rendimento"
+     },
+     "tex": "@D{Δ} = @y{e^{−q T}} @N{N}( @d{d_1} )",
+     "steps": [
+      {
+       "on": [
+        "d"
+       ],
+       "tex": "d_1",
+       "h": {
+        "en": "Locate the option relative to the strike",
+        "pt": "Situe a opção em relação ao strike"
+       },
+       "t": {
+        "en": "$d_1$ measures, in standard deviations, how far the adjusted price sits above the strike; here the rate is replaced by r − q.",
+        "pt": "$d_1$ mede, em desvios-padrão, quanto o preço ajustado está acima do strike; aqui a taxa vira r − q."
+       }
+      },
+      {
+       "on": [
+        "N"
+       ],
+       "tex": "N",
+       "h": {
+        "en": "Turn the score into a share fraction",
+        "pt": "Transforme o escore em fração de ação"
+       },
+       "t": {
+        "en": "The cumulative normal maps any score to a number between 0 and 1, which is the number of shares that copy one call.",
+        "pt": "A normal acumulada leva qualquer escore a um número entre 0 e 1, que é a quantidade de ações que copia uma call."
+       }
+      },
+      {
+       "on": [
+        "y",
+        "D"
+       ],
+       "tex": "e^{−q T}",
+       "h": {
+        "en": "Discount for the income not received",
+        "pt": "Desconte a renda não recebida"
+       },
+       "t": {
+        "en": "**Multiply** by $e^{−q T}$, because the option holder misses the income and fewer shares are needed today to replicate delivery at expiry.",
+        "pt": "**Multiplique** por $e^{−q T}$, porque o titular não recebe a renda, e hoje se precisa de menos ações para replicar a entrega no vencimento."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Base case, no yield.",
+       "pt": "Caso base, sem rendimento."
+      },
+      "expr": "exp(-q*T)*N((ln(S/K)+(r-q+s**2/2)*T)/(s*sqrt(T)))",
+      "ans": 0.63683,
+      "num": "Δ = e^{−{{q}} × {{T}}} × N({{d}}) = {{out}}",
+      "out": {
+       "name": {
+        "en": "Call delta",
+        "pt": "Delta da call"
+       },
+       "d": 4
+      },
+      "aux": [
+       {
+        "id": "d",
+        "expr": "(ln(S/K)+(r-q+s**2/2)*T)/(s*sqrt(T))",
+        "d": 3
+       }
+      ],
+      "x": "S",
+      "vars": [
+       {
+        "id": "S",
+        "sym": "S",
+        "name": {
+         "en": "share price",
+         "pt": "preço da ação"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "K",
+        "sym": "K",
+        "name": {
+         "en": "strike",
+         "pt": "strike"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "r",
+        "sym": "r",
+        "name": {
+         "en": "risk-free rate",
+         "pt": "taxa livre de risco"
+        },
+        "val": 0.05,
+        "min": 0.0,
+        "max": 0.1,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       },
+       {
+        "id": "s",
+        "sym": "σ",
+        "name": {
+         "en": "volatility",
+         "pt": "volatilidade"
+        },
+        "val": 0.2,
+        "min": 0.05,
+        "max": 0.6,
+        "step": 0.01,
+        "d": 0,
+        "shock": 0.05,
+        "f": "pct"
+       },
+       {
+        "id": "T",
+        "sym": "T",
+        "name": {
+         "en": "years to expiry",
+         "pt": "anos até o vencimento"
+        },
+        "val": 1.0,
+        "min": 0.05,
+        "max": 2.0,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.25
+       },
+       {
+        "id": "q",
+        "sym": "q",
+        "name": {
+         "en": "income yield",
+         "pt": "rendimento"
+        },
+        "val": 0.0,
+        "min": 0.0,
+        "max": 0.1,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Put delta",
+         "pt": "Delta da put"
+        },
+        "expr": "exp(-q*T)*(N((ln(S/K)+(r-q+s**2/2)*T)/(s*sqrt(T)))-1)"
+       }
+      ],
+      "read": {
+       "en": "Both curves are the same S shape, one unit apart when q is zero. Shorten T to see the step around the strike sharpen; raise σ to see it flatten.",
+       "pt": "As duas curvas têm o mesmo formato de S, separadas por uma unidade quando q é zero. Encurte T para ver o degrau em torno do strike se acentuar; aumente σ para vê-lo achatar."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Delta hedging is a process",
+    "pt": "Delta hedge é um processo"
+   },
+   "los": [
+    4
+   ],
+   "body": {
+    "en": "To hedge 1,000 sold calls, hold as many shares as their total delta. The book is then **delta-neutral**: a small move in the share gains on one side what it loses on the other. The word *small* matters, and so does *now*. Delta changes as price and time change, so the hedge must be **rebalanced**.\n\nThe table follows a ten-week call with strike 100, hedged every two weeks. The price path is invented for illustration. When the share rises, delta rises and the dealer buys; when it falls, the dealer sells. A sold option forces you to **buy high and sell low**, and those losses are the price of replication.\n\nAt expiry the option is in the money. The dealer holds 1,000 shares, delivers them for 100,000 and is left with a net cost of 2,981, interest included. The theoretical value of the calls at the start was 3,980. They differ because one path with coarse rebalancing is not the average. With ever more frequent rebalancing and volatility equal to the assumed one, the cost of the hedge converges to the option's theoretical value. A dealer who sold the calls above that value keeps the difference.\n\nWhat decides the result is **realized volatility** against the volatility used to price. More turbulence than priced means more buying high and selling low.\n\nBetween two rebalancings the error comes from curvature. A move of 5 changes the call by 3.41, while delta alone predicts 3.18. The curvature term closes the gap, and that is gamma.",
+    "pt": "Para proteger 1.000 calls vendidas, mantenha tantas ações quanto o delta total delas. A carteira fica **delta-neutra**: um pequeno movimento da ação ganha de um lado o que perde do outro. A palavra *pequeno* importa, e *agora* também. O delta muda quando preço e tempo mudam, então o hedge precisa ser **rebalanceado**.\n\nO quadro acompanha uma call de dez semanas com strike 100, protegida a cada duas semanas. A trajetória de preços foi inventada para ilustrar. Quando a ação sobe, o delta sobe e o dealer compra; quando cai, ele vende. Uma opção vendida obriga a **comprar caro e vender barato**, e essas perdas são o preço da replicação.\n\nNo vencimento a opção está dentro do dinheiro. O dealer tem 1.000 ações, entrega-as por 100.000 e fica com um custo líquido de 2.981, com juros. O valor teórico das calls no início era 3.980. Os dois diferem porque uma única trajetória, com rebalanceamento espaçado, não é a média. Com rebalanceamento cada vez mais frequente e volatilidade igual à suposta, o custo do hedge converge para o valor teórico da opção. Quem vendeu as calls acima desse valor fica com a diferença.\n\nO que decide o resultado é a **volatilidade realizada** contra a volatilidade usada no preço. Mais turbulência que a precificada significa mais compras caras e vendas baratas.\n\nEntre dois rebalanceamentos, o erro vem da curvatura. Um movimento de 5 muda a call em 3,41, enquanto o delta sozinho prevê 3,18. O termo de curvatura fecha a diferença, e isso é o gamma."
+   },
+   "exam": {
+    "en": "*Explain* the dynamic aspects: which way to trade after a price move. Short calls (or short puts): buy after rises, sell after falls. A long option position reverses it.",
+    "pt": "*Explicar* o caráter dinâmico: em que sentido negociar depois de um movimento. Calls (ou puts) vendidas: comprar após altas, vender após quedas. Posição comprada em opções inverte."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Delta-gamma approximation of the price change",
+      "pt": "Aproximação delta-gamma da variação de preço"
+     },
+     "tex": "Δ c ≈ @d{Δ δ S} + @g{\\frac{1}{2} Γ} @q{(δ S)^2}",
+     "steps": [
+      {
+       "on": [
+        "d"
+       ],
+       "tex": "Δ δ S",
+       "h": {
+        "en": "The straight-line estimate",
+        "pt": "A estimativa pela reta"
+       },
+       "t": {
+        "en": "Slope times the price move δS. This is all that a delta hedge offsets, and it is exact only for infinitesimal moves.",
+        "pt": "Inclinação vezes a variação δS do preço. É tudo o que um delta hedge compensa, e só é exato para movimentos infinitesimais."
+       }
+      },
+      {
+       "on": [
+        "g"
+       ],
+       "tex": "\\frac{1}{2} Γ",
+       "h": {
+        "en": "Add the curvature",
+        "pt": "Acrescente a curvatura"
+       },
+       "t": {
+        "en": "Gamma is how fast the slope changes. The **half** appears because the slope averages only half of its total change along the move.",
+        "pt": "Gamma é a velocidade com que a inclinação muda. O **meio** aparece porque, ao longo do movimento, a inclinação média incorpora só metade da mudança total."
+       }
+      },
+      {
+       "on": [
+        "q"
+       ],
+       "tex": "(δ S)^2",
+       "h": {
+        "en": "Square the move",
+        "pt": "Eleve o movimento ao quadrado"
+       },
+       "t": {
+        "en": "Squaring makes the term positive for rises and falls alike, so a long option gains from curvature either way and a seller loses.",
+        "pt": "O quadrado torna o termo positivo em altas e quedas, então quem comprou a opção ganha com a curvatura nos dois sentidos, e quem vendeu perde."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Call with delta 0.6368 and gamma 0.0188; the share moves by 5.",
+       "pt": "Call com delta 0,6368 e gamma 0,0188; a ação se move 5."
+      },
+      "expr": "D*h+0.5*G*h**2",
+      "ans": 3.419,
+      "num": "Δ c ≈ {{D}} × {{h}} + \\frac{1}{2} × {{G}} × {{h}}^2 = {{out}}",
+      "out": {
+       "name": {
+        "en": "Change in call value",
+        "pt": "Variação no valor da call"
+       },
+       "d": 3
+      },
+      "x": "h",
+      "vars": [
+       {
+        "id": "D",
+        "sym": "Δ",
+        "name": {
+         "en": "delta",
+         "pt": "delta"
+        },
+        "val": 0.6368,
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.01,
+        "d": 3,
+        "shock": 0.05
+       },
+       {
+        "id": "G",
+        "sym": "Γ",
+        "name": {
+         "en": "gamma",
+         "pt": "gamma"
+        },
+        "val": 0.0188,
+        "min": 0.0,
+        "max": 0.06,
+        "step": 0.001,
+        "d": 4,
+        "shock": 0.005
+       },
+       {
+        "id": "h",
+        "sym": "δ S",
+        "name": {
+         "en": "price move",
+         "pt": "variação do preço"
+        },
+        "val": 5,
+        "min": -20,
+        "max": 20,
+        "step": 0.5,
+        "d": 1,
+        "shock": 2
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Delta only",
+         "pt": "Só delta"
+        },
+        "expr": "D*h"
+       }
+      ],
+      "read": {
+       "en": "The curve lies above the line on both sides of zero. The gap is small for moves of 1 and large for moves of 20, growing with the square.",
+       "pt": "A curva fica acima da reta dos dois lados do zero. A diferença é pequena em movimentos de 1 e grande em movimentos de 20, crescendo com o quadrado."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "table",
+     "title": {
+      "en": "Hedging 1,000 sold calls every two weeks",
+      "pt": "Hedge de 1.000 calls vendidas a cada duas semanas"
+     },
+     "head": [
+      {
+       "en": "Week",
+       "pt": "Semana"
+      },
+      {
+       "en": "Price",
+       "pt": "Preço"
+      },
+      {
+       "en": "Delta",
+       "pt": "Delta"
+      },
+      {
+       "en": "Shares held",
+       "pt": "Ações em carteira"
+      },
+      {
+       "en": "Trade",
+       "pt": "Negócio"
+      },
+      {
+       "en": "Cumulative cost",
+       "pt": "Custo acumulado"
+      }
+     ],
+     "rows": [
+      [
+       "0",
+       "100",
+       {
+        "en": "0.561",
+        "pt": "0,561"
+       },
+       {
+        "en": "561",
+        "pt": "561"
+       },
+       {
+        "en": "+561",
+        "pt": "+561"
+       },
+       {
+        "en": "56,100",
+        "pt": "56.100"
+       }
+      ],
+      [
+       "2",
+       "104",
+       {
+        "en": "0.738",
+        "pt": "0,738"
+       },
+       "738",
+       "+177",
+       {
+        "en": "74,616",
+        "pt": "74.616"
+       }
+      ],
+      [
+       "4",
+       "101",
+       {
+        "en": "0.605",
+        "pt": "0,605"
+       },
+       "605",
+       "−133",
+       {
+        "en": "61,327",
+        "pt": "61.327"
+       }
+      ],
+      [
+       "6",
+       "97",
+       {
+        "en": "0.326",
+        "pt": "0,326"
+       },
+       "326",
+       "−279",
+       {
+        "en": "34,382",
+        "pt": "34.382"
+       }
+      ],
+      [
+       "8",
+       "99",
+       {
+        "en": "0.426",
+        "pt": "0,426"
+       },
+       "426",
+       "+100",
+       {
+        "en": "44,348",
+        "pt": "44.348"
+       }
+      ],
+      [
+       "10",
+       "102",
+       {
+        "en": "1.000",
+        "pt": "1,000"
+       },
+       {
+        "en": "1,000",
+        "pt": "1.000"
+       },
+       "+574",
+       {
+        "en": "102,981",
+        "pt": "102.981"
+       }
+      ]
+     ],
+     "read": {
+      "en": "Cost includes 5% interest on the money borrowed. The last row delivers 1,000 shares for 100,000, leaving 2,981. Note the large purchase at the end: near expiry and near the strike, delta swings hard.",
+      "pt": "O custo inclui juros de 5% sobre o dinheiro tomado. Na última linha, 1.000 ações são entregues por 100.000, sobrando 2.981. Repare na grande compra final: perto do vencimento e do strike, o delta oscila muito."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Gamma and vega",
+    "pt": "Gamma e vega"
+   },
+   "los": [
+    5
+   ],
+   "body": {
+    "en": "**Gamma** is the change in delta per unit change in the price, the second derivative of the value. It measures how quickly a delta hedge goes stale. In the base case it is 0.0188: a rise of 1 takes delta from 0.637 to about 0.656. The dealer short 1,000 calls must then buy 19 more shares.\n\n**Vega** is the change in value per unit change in volatility. It is usually quoted per percentage point: here 0.375, so a move from 20% to 21% adds 0.375 to the call.\n\nBoth are **identical for a European call and put** with the same strike and maturity, because parity, $c − p = S − K e^{−r T}$, has no curvature in S and no σ. Both are positive for bought options and negative for sold ones. Shares and futures have zero gamma and zero vega.\n\nAgainst the price, both are bell-shaped, highest near the strike, where the outcome is most in doubt. Their behaviour in time is opposite. As expiry approaches, the gamma of an at-the-money option **grows** without limit, since delta must jump from 0 to 1 in a narrow range. Vega **shrinks**, since there is little time for volatility to matter. So short-dated options are the tool for gamma, and long-dated ones for vega.\n\nVega is a Greek of a model that assumes volatility is constant. Using it means asking what the formula would say with another constant. It remains useful because implied volatility does move, and often by enough to dominate the daily result of an options book.",
+    "pt": "**Gamma** é a variação do delta por unidade de variação no preço, a segunda derivada do valor. Mede quão depressa um delta hedge envelhece. No caso base vale 0,0188: uma alta de 1 leva o delta de 0,637 a cerca de 0,656. O dealer vendido em 1.000 calls precisa então comprar mais 19 ações.\n\n**Vega** é a variação do valor por unidade de variação na volatilidade. Costuma ser cotado por ponto percentual: aqui 0,375, ou seja, passar de 20% a 21% soma 0,375 à call.\n\nAmbos são **iguais para call e put europeias** de mesmo strike e prazo, porque a paridade, $c − p = S − K e^{−r T}$, não tem curvatura em S nem contém σ. Ambos são positivos em opções compradas e negativos em vendidas. Ações e futuros têm gamma e vega nulos.\n\nContra o preço, os dois têm formato de sino, máximos perto do strike, onde o resultado é mais incerto. No tempo, comportam-se de modo oposto. Perto do vencimento, o gamma de uma opção no dinheiro **cresce** sem limite, pois o delta precisa saltar de 0 a 1 em uma faixa estreita. O vega **encolhe**, porque sobra pouco tempo para a volatilidade pesar. Opções curtas são a ferramenta para gamma, e longas, para vega.\n\nVega é a grega de um modelo que supõe volatilidade constante. Usá-lo é perguntar o que a fórmula diria com outra constante. Continua útil porque a volatilidade implícita se move, muitas vezes o bastante para dominar o resultado diário de uma carteira de opções."
+   },
+   "exam": {
+    "en": "*Calculate* gamma and vega, usually with N′(d1) given. Errors: forgetting S and √T in the gamma denominator, mixing vega per point with vega per unit, and giving puts a negative gamma.",
+    "pt": "*Calcular* gamma e vega, em geral com N′(d1) fornecido. Erros: esquecer S e √T no denominador do gamma, misturar vega por ponto com vega por unidade e atribuir gamma negativo a puts."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Gamma",
+      "pt": "Gamma"
+     },
+     "tex": "@G{Γ} = \\frac{ @p{φ(d_1)} }{ @s{S} @v{σ \\sqrt{T}} }",
+     "steps": [
+      {
+       "on": [
+        "p"
+       ],
+       "tex": "φ(d_1)",
+       "h": {
+        "en": "Density at d1",
+        "pt": "Densidade em d1"
+       },
+       "t": {
+        "en": "φ is the standard normal density, the derivative of N. Delta is N of d1, so its rate of change starts here.",
+        "pt": "φ é a densidade da normal padrão, a derivada de N. O delta é N de d1, então sua taxa de variação começa aqui."
+       }
+      },
+      {
+       "on": [
+        "v"
+       ],
+       "tex": "σ \\sqrt{T}",
+       "h": {
+        "en": "Divide by the spread of outcomes",
+        "pt": "Divida pela dispersão dos resultados"
+       },
+       "t": {
+        "en": "The chain rule brings the change in d1 per unit of price, which has σ√T in the denominator: less uncertainty, sharper delta.",
+        "pt": "A regra da cadeia traz a variação de d1 por unidade de preço, que tem σ√T no denominador: menos incerteza, delta mais abrupto."
+       }
+      },
+      {
+       "on": [
+        "s",
+        "G"
+       ],
+       "tex": "S",
+       "h": {
+        "en": "Divide by the price",
+        "pt": "Divida pelo preço"
+       },
+       "t": {
+        "en": "d1 depends on ln S, whose derivative is 1 over S. Gamma is therefore delta change per unit of currency.",
+        "pt": "d1 depende de ln S, cuja derivada é 1 sobre S. O gamma é, assim, variação de delta por unidade monetária."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Base case.",
+       "pt": "Caso base."
+      },
+      "expr": "n(((ln(S/K)+(r+s**2/2)*T)/(s*sqrt(T))))/(S*s*sqrt(T))",
+      "ans": 0.018762,
+      "num": "Γ = \\frac{ {{f}} }{ {{S}} × {{s}} × \\sqrt{ {{T}} } } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Gamma",
+        "pt": "Gamma"
+       },
+       "d": 5
+      },
+      "aux": [
+       {
+        "id": "f",
+        "expr": "n(((ln(S/K)+(r+s**2/2)*T)/(s*sqrt(T))))",
+        "d": 5
+       }
+      ],
+      "x": "S",
+      "vars": [
+       {
+        "id": "S",
+        "sym": "S",
+        "name": {
+         "en": "share price",
+         "pt": "preço da ação"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "K",
+        "sym": "K",
+        "name": {
+         "en": "strike",
+         "pt": "strike"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "r",
+        "sym": "r",
+        "name": {
+         "en": "risk-free rate",
+         "pt": "taxa livre de risco"
+        },
+        "val": 0.05,
+        "min": 0.0,
+        "max": 0.1,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       },
+       {
+        "id": "s",
+        "sym": "σ",
+        "name": {
+         "en": "volatility",
+         "pt": "volatilidade"
+        },
+        "val": 0.2,
+        "min": 0.05,
+        "max": 0.6,
+        "step": 0.01,
+        "d": 0,
+        "shock": 0.05,
+        "f": "pct"
+       },
+       {
+        "id": "T",
+        "sym": "T",
+        "name": {
+         "en": "years to expiry",
+         "pt": "anos até o vencimento"
+        },
+        "val": 1.0,
+        "min": 0.05,
+        "max": 2.0,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.25
+       }
+      ],
+      "read": {
+       "en": "A bell slightly skewed, with its peak a little below the strike. Cut T to 0.1 and the peak rises and narrows: the hedge of a short-dated option near the strike is the hardest to keep.",
+       "pt": "Um sino levemente assimétrico, com pico um pouco abaixo do strike. Reduza T para 0,1 e o pico sobe e afina: o hedge de uma opção curta perto do strike é o mais difícil de manter."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "Vega per volatility point",
+      "pt": "Vega por ponto de volatilidade"
+     },
+     "tex": "@v{\\text{vega}} = \\frac{ @s{S} @t{\\sqrt{T}} @p{φ(d_1)} }{ @h{100} }",
+     "steps": [
+      {
+       "on": [
+        "s",
+        "p"
+       ],
+       "tex": "S φ(d_1)",
+       "h": {
+        "en": "Money at stake near the strike",
+        "pt": "Dinheiro em jogo perto do strike"
+       },
+       "t": {
+        "en": "The price gives the scale in money and the density says how close the outcome is to undecided.",
+        "pt": "O preço dá a escala em dinheiro e a densidade diz quão perto o resultado está de indefinido."
+       }
+      },
+      {
+       "on": [
+        "t"
+       ],
+       "tex": "\\sqrt{T}",
+       "h": {
+        "en": "Scale by time",
+        "pt": "Escale pelo tempo"
+       },
+       "t": {
+        "en": "**Multiply** by the square root of T: one extra unit of annual volatility widens a long horizon more than a short one.",
+        "pt": "**Multiplique** pela raiz de T: uma unidade a mais de volatilidade anual alarga mais um prazo longo que um curto."
+       }
+      },
+      {
+       "on": [
+        "h",
+        "v"
+       ],
+       "tex": "100",
+       "h": {
+        "en": "Express per percentage point",
+        "pt": "Expresse por ponto percentual"
+       },
+       "t": {
+        "en": "**Divide by 100** so the figure answers what happens when volatility moves from 20% to 21%.",
+        "pt": "**Divida por 100** para o número responder o que acontece quando a volatilidade passa de 20% para 21%."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Base case.",
+       "pt": "Caso base."
+      },
+      "expr": "S*sqrt(T)*n(((ln(S/K)+(r+s**2/2)*T)/(s*sqrt(T))))/100",
+      "ans": 0.37524,
+      "num": "\\text{vega} = \\frac{ {{S}} × \\sqrt{ {{T}} } × {{f}} }{100} = {{out}}",
+      "out": {
+       "name": {
+        "en": "Vega per point",
+        "pt": "Vega por ponto"
+       },
+       "d": 4
+      },
+      "aux": [
+       {
+        "id": "f",
+        "expr": "n(((ln(S/K)+(r+s**2/2)*T)/(s*sqrt(T))))",
+        "d": 5
+       }
+      ],
+      "x": "S",
+      "vars": [
+       {
+        "id": "S",
+        "sym": "S",
+        "name": {
+         "en": "share price",
+         "pt": "preço da ação"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "K",
+        "sym": "K",
+        "name": {
+         "en": "strike",
+         "pt": "strike"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "r",
+        "sym": "r",
+        "name": {
+         "en": "risk-free rate",
+         "pt": "taxa livre de risco"
+        },
+        "val": 0.05,
+        "min": 0.0,
+        "max": 0.1,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       },
+       {
+        "id": "s",
+        "sym": "σ",
+        "name": {
+         "en": "volatility",
+         "pt": "volatilidade"
+        },
+        "val": 0.2,
+        "min": 0.05,
+        "max": 0.6,
+        "step": 0.01,
+        "d": 0,
+        "shock": 0.05,
+        "f": "pct"
+       },
+       {
+        "id": "T",
+        "sym": "T",
+        "name": {
+         "en": "years to expiry",
+         "pt": "anos até o vencimento"
+        },
+        "val": 1.0,
+        "min": 0.05,
+        "max": 2.0,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.25
+       }
+      ],
+      "read": {
+       "en": "Also a bell against the price, but it grows with maturity, the opposite of gamma. Far from the strike volatility hardly matters.",
+       "pt": "Também é um sino contra o preço, mas cresce com o prazo, ao contrário do gamma. Longe do strike a volatilidade quase não importa."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Theta and rho",
+    "pt": "Theta e rho"
+   },
+   "los": [
+    5
+   ],
+   "body": {
+    "en": "**Theta** is the change in value as time passes, with everything else fixed. For a bought option it is usually **negative**: each day removes a slice of the chance that something favourable happens. In the base call it is −6.41 per year, about −0.018 per calendar day. Books quoted per trading day divide by 252 instead of 365, so check the convention.\n\nAgainst the price, theta of a call is most negative near the strike, where there is the most time value to lose. Deep in the money it does not go to zero but to $−r K e^{−r T}$, because the holder is waiting to pay a strike whose present value rises each day. That is also why a deep in-the-money European put can have **positive** theta: it is waiting to receive the strike.\n\nTheta is not a risk in the same sense as the others. The passage of time is certain, so there is nothing to hedge. It is the known cost, or income, of holding the other exposures.\n\n**Rho** is the change in value per change in the interest rate. It is positive for calls, since a higher rate lowers the present value of the strike to be paid, and negative for puts. In the base case the call gains 0.53 when the rate rises from 5% to 6%. Rho grows with maturity and with moneyness, and for short-dated equity options it is usually the least important Greek. Currency options have two rhos, one for each rate.",
+    "pt": "**Theta** é a variação do valor com a passagem do tempo, tudo o mais fixo. Para uma opção comprada costuma ser **negativo**: cada dia retira uma fatia da chance de algo favorável acontecer. Na call base é de −6,41 por ano, cerca de −0,018 por dia corrido. Carteiras que cotam por dia útil dividem por 252 em vez de 365, então confira a convenção.\n\nContra o preço, o theta da call é mais negativo perto do strike, onde há mais valor do tempo a perder. Muito dentro do dinheiro ele não vai a zero, e sim a $−r K e^{−r T}$, porque o titular espera para pagar um strike cujo valor presente cresce a cada dia. É também por isso que uma put europeia muito dentro do dinheiro pode ter theta **positivo**: ela espera para receber o strike.\n\nTheta não é risco no mesmo sentido das outras. A passagem do tempo é certa, então não há o que proteger. É o custo, ou a renda, conhecido de carregar as outras exposições.\n\n**Rho** é a variação do valor por variação na taxa de juros. É positivo em calls, pois taxa maior reduz o valor presente do strike a pagar, e negativo em puts. No caso base a call ganha 0,53 quando a taxa sobe de 5% para 6%. O rho cresce com o prazo e quanto mais dentro do dinheiro, e em opções curtas de ações costuma ser a grega menos importante. Opções de moeda têm dois rhos, um para cada taxa."
+   },
+   "exam": {
+    "en": "*Define and describe*: signs are the usual question. Long call: delta, gamma, vega and rho positive, theta negative. Long put: delta and rho negative. Selling flips all signs.",
+    "pt": "*Definir e descrever*: a pergunta usual é sobre sinais. Call comprada: delta, gamma, vega e rho positivos, theta negativo. Put comprada: delta e rho negativos. Vender inverte todos."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Theta of a European call, per year",
+      "pt": "Theta de uma call europeia, por ano"
+     },
+     "tex": "@t{Θ} = − @a{\\frac{S φ(d_1) σ}{2 \\sqrt{T}}} − @b{r K e^{−r T} N(d_2)}",
+     "steps": [
+      {
+       "on": [
+        "a"
+       ],
+       "tex": "\\frac{S φ(d_1) σ}{2 \\sqrt{T}}",
+       "h": {
+        "en": "Loss of optionality",
+        "pt": "Perda de opcionalidade"
+       },
+       "t": {
+        "en": "This term is the decay of the chance of moving further. It is largest at the strike and explodes as T becomes small.",
+        "pt": "Este termo é o desgaste da chance de o preço andar mais. É máximo no strike e explode quando T fica pequeno."
+       }
+      },
+      {
+       "on": [
+        "b"
+       ],
+       "tex": "r K e^{−r T} N(d_2)",
+       "h": {
+        "en": "Strike getting closer",
+        "pt": "O strike se aproxima"
+       },
+       "t": {
+        "en": "The expected payment of the strike is discounted less each day, so its present value rises at rate r, which hurts the call.",
+        "pt": "O pagamento esperado do strike é menos descontado a cada dia, então seu valor presente cresce à taxa r, o que prejudica a call."
+       }
+      },
+      {
+       "on": [
+        "t"
+       ],
+       "tex": "Θ",
+       "h": {
+        "en": "Both work against the holder",
+        "pt": "Os dois jogam contra o titular"
+       },
+       "t": {
+        "en": "The two terms are **subtracted**. Divide the annual figure by 365 or 252 to obtain a daily amount.",
+        "pt": "Os dois termos são **subtraídos**. Divida o valor anual por 365 ou 252 para obter o valor diário."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Base case.",
+       "pt": "Caso base."
+      },
+      "expr": "-S*n(((ln(S/K)+(r+s**2/2)*T)/(s*sqrt(T))))*s/(2*sqrt(T))-r*K*exp(-r*T)*N(((ln(S/K)+(r-s**2/2)*T)/(s*sqrt(T))))",
+      "ans": -6.414,
+      "num": "Θ = − \\frac{ {{S}} × {{f}} × {{s}} }{ 2 × \\sqrt{ {{T}} } } − {{r}} × {{K}} e^{−{{r}} × {{T}}} × {{g}} = {{out}}",
+      "out": {
+       "name": {
+        "en": "Theta per year",
+        "pt": "Theta por ano"
+       },
+       "d": 3
+      },
+      "aux": [
+       {
+        "id": "f",
+        "expr": "n(((ln(S/K)+(r+s**2/2)*T)/(s*sqrt(T))))",
+        "d": 4
+       },
+       {
+        "id": "g",
+        "expr": "N(((ln(S/K)+(r-s**2/2)*T)/(s*sqrt(T))))",
+        "d": 4
+       }
+      ],
+      "x": "S",
+      "vars": [
+       {
+        "id": "S",
+        "sym": "S",
+        "name": {
+         "en": "share price",
+         "pt": "preço da ação"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "K",
+        "sym": "K",
+        "name": {
+         "en": "strike",
+         "pt": "strike"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "r",
+        "sym": "r",
+        "name": {
+         "en": "risk-free rate",
+         "pt": "taxa livre de risco"
+        },
+        "val": 0.05,
+        "min": 0.0,
+        "max": 0.1,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       },
+       {
+        "id": "s",
+        "sym": "σ",
+        "name": {
+         "en": "volatility",
+         "pt": "volatilidade"
+        },
+        "val": 0.2,
+        "min": 0.05,
+        "max": 0.6,
+        "step": 0.01,
+        "d": 0,
+        "shock": 0.05,
+        "f": "pct"
+       },
+       {
+        "id": "T",
+        "sym": "T",
+        "name": {
+         "en": "years to expiry",
+         "pt": "anos até o vencimento"
+        },
+        "val": 1.0,
+        "min": 0.05,
+        "max": 2.0,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.25
+       }
+      ],
+      "read": {
+       "en": "The curve dips near the strike and settles at a negative level on the right. Shorten T and the dip deepens sharply.",
+       "pt": "A curva afunda perto do strike e se estabiliza em um nível negativo à direita. Encurte T e o vale se aprofunda bastante."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "Rho of a European call, per rate point",
+      "pt": "Rho de uma call europeia, por ponto de taxa"
+     },
+     "tex": "@R{ρ} = \\frac{ @k{K T e^{−r T}} @n{N(d_2)} }{ @h{100} }",
+     "steps": [
+      {
+       "on": [
+        "k"
+       ],
+       "tex": "K T e^{−r T}",
+       "h": {
+        "en": "How sensitive the discounted strike is",
+        "pt": "Quão sensível é o strike descontado"
+       },
+       "t": {
+        "en": "Differentiating the discount factor brings down T: a strike paid further in the future reacts more to the rate.",
+        "pt": "Derivar o fator de desconto faz T descer multiplicando: um strike pago mais longe no futuro reage mais à taxa."
+       }
+      },
+      {
+       "on": [
+        "n"
+       ],
+       "tex": "N(d_2)",
+       "h": {
+        "en": "Weight by the chance of paying",
+        "pt": "Pondere pela chance de pagar"
+       },
+       "t": {
+        "en": "Only the strike you expect to pay matters, so the result is multiplied by the risk-neutral exercise probability.",
+        "pt": "Só importa o strike que se espera pagar, então o resultado é multiplicado pela probabilidade neutra ao risco de exercício."
+       }
+      },
+      {
+       "on": [
+        "h",
+        "R"
+       ],
+       "tex": "100",
+       "h": {
+        "en": "Express per percentage point",
+        "pt": "Expresse por ponto percentual"
+       },
+       "t": {
+        "en": "**Divide by 100** to read the change in value when the rate rises from 5% to 6%.",
+        "pt": "**Divida por 100** para ler a variação do valor quando a taxa sobe de 5% para 6%."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Base case.",
+       "pt": "Caso base."
+      },
+      "expr": "K*T*exp(-r*T)*N(((ln(S/K)+(r-s**2/2)*T)/(s*sqrt(T))))/100",
+      "ans": 0.53232,
+      "num": "ρ = \\frac{ {{K}} × {{T}} × e^{−{{r}} × {{T}}} × {{g}} }{100} = {{out}}",
+      "out": {
+       "name": {
+        "en": "Rho per point",
+        "pt": "Rho por ponto"
+       },
+       "d": 4
+      },
+      "aux": [
+       {
+        "id": "g",
+        "expr": "N(((ln(S/K)+(r-s**2/2)*T)/(s*sqrt(T))))",
+        "d": 4
+       }
+      ],
+      "x": "S",
+      "vars": [
+       {
+        "id": "S",
+        "sym": "S",
+        "name": {
+         "en": "share price",
+         "pt": "preço da ação"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "K",
+        "sym": "K",
+        "name": {
+         "en": "strike",
+         "pt": "strike"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "r",
+        "sym": "r",
+        "name": {
+         "en": "risk-free rate",
+         "pt": "taxa livre de risco"
+        },
+        "val": 0.05,
+        "min": 0.0,
+        "max": 0.1,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       },
+       {
+        "id": "s",
+        "sym": "σ",
+        "name": {
+         "en": "volatility",
+         "pt": "volatilidade"
+        },
+        "val": 0.2,
+        "min": 0.05,
+        "max": 0.6,
+        "step": 0.01,
+        "d": 0,
+        "shock": 0.05,
+        "f": "pct"
+       },
+       {
+        "id": "T",
+        "sym": "T",
+        "name": {
+         "en": "years to expiry",
+         "pt": "anos até o vencimento"
+        },
+        "val": 1.0,
+        "min": 0.05,
+        "max": 2.0,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.25
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Put rho",
+         "pt": "Rho da put"
+        },
+        "expr": "-K*T*exp(-r*T)*N(-(((ln(S/K)+(r-s**2/2)*T)/(s*sqrt(T)))))/100"
+       }
+      ],
+      "read": {
+       "en": "Call rho rises from zero to the full discounted strike times T as the option goes deeper in the money; put rho does the mirror image with a negative sign.",
+       "pt": "O rho da call sobe de zero até o strike descontado vezes T conforme a opção entra no dinheiro; o da put faz o espelho, com sinal negativo."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "How delta, theta, gamma and vega fit together",
+    "pt": "Como delta, theta, gamma e vega se encaixam"
+   },
+   "los": [
+    7
+   ],
+   "body": {
+    "en": "The Black-Scholes-Merton argument can be written as a single equation that every derivative on a share without dividends, and every portfolio of them, must satisfy: $Θ + r S Δ + \\frac{1}{2} σ^2 S^2 Γ = r Π$, where Π is the portfolio value. It is an accounting identity of a riskless position: time decay, financing of the delta and expected curvature gains must add up to the risk-free return.\n\nCheck it on the base call: $−6.414 + 3.184 + 3.752 = 0.522$, which is 5% of 10.45.\n\nIn a **delta-neutral** book the middle term vanishes and theta and gamma are left facing each other. If Π is small, $Θ ≈ −\\frac{1}{2} σ^2 S^2 Γ$. A book with **positive gamma pays theta**: it earns on large moves and bleeds on quiet days. A book with **negative gamma collects theta** and loses on large moves. There is no position with both gamma and theta free.\n\nThe daily result of a delta-neutral book is approximately $Θ δ t + \\frac{1}{2} Γ (δ S)^2$. The two cancel when the move matches what σ implies for that interval. A long-gamma book therefore profits when realized volatility exceeds implied volatility.\n\nVega is not in the equation, since the model holds σ constant. It is still tied to gamma: for a European option without dividends, $\\text{vega} = S^2 σ T Γ$, per unit of volatility. Options with equal maturity have vega in proportion to gamma, so neutralizing both at once needs instruments of **different maturities** or strikes.",
+    "pt": "O argumento de Black-Scholes-Merton pode ser escrito como uma única equação que todo derivativo sobre ação sem dividendos, e toda carteira deles, precisa satisfazer: $Θ + r S Δ + \\frac{1}{2} σ^2 S^2 Γ = r Π$, em que Π é o valor da carteira. É a contabilidade de uma posição sem risco: desgaste do tempo, financiamento do delta e ganhos esperados de curvatura precisam somar o retorno livre de risco.\n\nConfira na call base: $−6,414 + 3,184 + 3,752 = 0,522$, que é 5% de 10,45.\n\nEm uma carteira **delta-neutra**, o termo do meio some, e theta e gamma ficam frente a frente. Se Π é pequeno, $Θ ≈ −\\frac{1}{2} σ^2 S^2 Γ$. Uma carteira com **gamma positivo paga theta**: ganha em movimentos grandes e sangra em dias calmos. Uma com **gamma negativo recebe theta** e perde em movimentos grandes. Não existe posição com gamma sem o theta correspondente.\n\nO resultado diário de uma carteira delta-neutra é aproximadamente $Θ δ t + \\frac{1}{2} Γ (δ S)^2$. Os dois se anulam quando o movimento é o que σ implica para aquele intervalo. Quem está comprado em gamma lucra quando a volatilidade realizada supera a implícita.\n\nO vega não está na equação, porque o modelo mantém σ constante. Ainda assim ele se liga ao gamma: para uma opção europeia sem dividendos, $\\text{vega} = S^2 σ T Γ$, por unidade de volatilidade. Opções de mesmo prazo têm vega proporcional ao gamma, então neutralizar os dois ao mesmo tempo exige instrumentos de **prazos** ou strikes diferentes."
+   },
+   "exam": {
+    "en": "*Describe the relationship*: typically, delta-neutral with large positive gamma implies large negative theta. Some questions give two Greeks and ask for the third from the equation.",
+    "pt": "*Descrever a relação*: o típico é carteira delta-neutra com gamma muito positivo implicar theta muito negativo. Algumas questões dão duas gregas e pedem a terceira pela equação."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Theta of a delta-neutral book",
+      "pt": "Theta de uma carteira delta-neutra"
+     },
+     "tex": "@t{Θ} = @p{r Π} − @h{\\frac{1}{2}} @v{σ^2 S^2} @g{Γ}",
+     "steps": [
+      {
+       "on": [
+        "p"
+       ],
+       "tex": "r Π",
+       "h": {
+        "en": "The return the book must earn",
+        "pt": "O retorno que a carteira precisa render"
+       },
+       "t": {
+        "en": "A hedged book has no price risk over the next instant, so in total it earns the risk-free rate on its value.",
+        "pt": "Uma carteira protegida não tem risco de preço no próximo instante, então no total rende a taxa livre de risco sobre seu valor."
+       }
+      },
+      {
+       "on": [
+        "v"
+       ],
+       "tex": "σ^2 S^2",
+       "h": {
+        "en": "Expected squared move in money",
+        "pt": "Movimento esperado ao quadrado, em dinheiro"
+       },
+       "t": {
+        "en": "σS is the typical yearly move in currency; squaring gives the quantity that curvature multiplies.",
+        "pt": "σS é o movimento anual típico em dinheiro; o quadrado dá a quantidade que a curvatura multiplica."
+       }
+      },
+      {
+       "on": [
+        "h",
+        "g"
+       ],
+       "tex": "\\frac{1}{2} Γ",
+       "h": {
+        "en": "Expected curvature gain",
+        "pt": "Ganho esperado de curvatura"
+       },
+       "t": {
+        "en": "The same half and gamma as in the delta-gamma approximation, applied to the expected squared move.",
+        "pt": "O mesmo meio e o mesmo gamma da aproximação delta-gamma, aplicados ao movimento quadrático esperado."
+       }
+      },
+      {
+       "on": [
+        "t"
+       ],
+       "tex": "Θ",
+       "h": {
+        "en": "Theta absorbs the difference",
+        "pt": "O theta absorve a diferença"
+       },
+       "t": {
+        "en": "**Subtract** the curvature gain from the required return: what is earned from moves must be given up in time.",
+        "pt": "**Subtraia** o ganho de curvatura do retorno exigido: o que se ganha com movimentos é devolvido na passagem do tempo."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Delta-neutral book, gamma −1,000, value zero, share 100, volatility 20%.",
+       "pt": "Carteira delta-neutra, gamma −1.000, valor zero, ação 100, volatilidade de 20%."
+      },
+      "expr": "r*P-0.5*s**2*S**2*G",
+      "ans": 200000,
+      "num": "Θ = {{r}} × {{P}} − \\frac{1}{2} × {{s}}^2 × {{S}}^2 × {{G}} = {{out}}",
+      "out": {
+       "name": {
+        "en": "Theta per year",
+        "pt": "Theta por ano"
+       },
+       "d": 0
+      },
+      "x": "G",
+      "vars": [
+       {
+        "id": "G",
+        "sym": "Γ",
+        "name": {
+         "en": "book gamma",
+         "pt": "gamma da carteira"
+        },
+        "val": -1000,
+        "min": -3000,
+        "max": 3000,
+        "step": 100,
+        "d": 0,
+        "shock": 500
+       },
+       {
+        "id": "s",
+        "sym": "σ",
+        "name": {
+         "en": "volatility",
+         "pt": "volatilidade"
+        },
+        "val": 0.2,
+        "min": 0.05,
+        "max": 0.6,
+        "step": 0.01,
+        "d": 0,
+        "shock": 0.05,
+        "f": "pct"
+       },
+       {
+        "id": "S",
+        "sym": "S",
+        "name": {
+         "en": "share price",
+         "pt": "preço da ação"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 10
+       },
+       {
+        "id": "P",
+        "sym": "Π",
+        "name": {
+         "en": "book value",
+         "pt": "valor da carteira"
+        },
+        "val": 0,
+        "min": -100000,
+        "max": 100000,
+        "step": 1000,
+        "d": 0,
+        "shock": 50000
+       },
+       {
+        "id": "r",
+        "sym": "r",
+        "name": {
+         "en": "risk-free rate",
+         "pt": "taxa livre de risco"
+        },
+        "val": 0.05,
+        "min": 0.0,
+        "max": 0.1,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       }
+      ],
+      "read": {
+       "en": "A straight line with negative slope: more gamma, less theta. Volatility steepens it, because curvature is worth more when moves are larger. With gamma of −1,000 the book collects about 794 per trading day.",
+       "pt": "Uma reta de inclinação negativa: mais gamma, menos theta. A volatilidade a inclina mais, porque a curvatura vale mais quando os movimentos são maiores. Com gamma de −1.000, a carteira recebe cerca de 794 por dia útil."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Portfolio Greeks and how to neutralize them",
+    "pt": "Gregas da carteira e como neutralizá-las"
+   },
+   "los": [
+    6,
+    8
+   ],
+   "body": {
+    "en": "Greeks on the **same underlying** add. The portfolio delta, gamma or vega is the sum over positions of quantity times the Greek of one unit, with a **negative quantity for sold positions**. Greeks on different underlyings are not added without a model of how those prices move together.\n\nThe table shows a book with 1,000 calls bought and 2,500 calls sold. It has delta −438, gamma −39.5 and vega −276 per point: it loses on rises, on large moves and on higher volatility.\n\nThe order of the repair matters. Shares have no gamma or vega, so only **traded options** can change those. Fix gamma first with an option, then fix delta with shares, which leaves gamma untouched. Suppose a traded option X has delta 0.55, gamma 0.03 and vega 0.15. Buying $39.54 / 0.03 = 1{,}318$ units removes the gamma. It adds 725 of delta, turning −438 into +287, so sell 287 shares.\n\nTo remove vega too, one option is not enough: there are two conditions, so two traded options are needed. Add option Y with delta 0.50, gamma 0.01 and vega 0.40. Solve $0.03 x + 0.01 y = 39.54$ and $0.15 x + 0.40 y = 275.7$. The answer is about 1,244 of X and 223 of Y. Delta becomes +358, so sell 358 shares.\n\n**Maintenance** is the hard part. Neutrality holds at one price, one volatility and one instant. Delta is usually rebalanced often, since shares are cheap to trade. Gamma and vega are corrected less often, as option spreads are wider, and are kept within limits.",
+    "pt": "Gregas sobre o **mesmo ativo-objeto** se somam. O delta, o gamma ou o vega da carteira é a soma, entre as posições, da quantidade vezes a grega de uma unidade, com **quantidade negativa nas posições vendidas**. Gregas de ativos diferentes não se somam sem um modelo de como esses preços andam juntos.\n\nO quadro mostra uma carteira com 1.000 calls compradas e 2.500 vendidas. Ela tem delta −438, gamma −39,5 e vega −276 por ponto: perde em altas, em movimentos grandes e com volatilidade maior.\n\nA ordem do conserto importa. Ações não têm gamma nem vega, então só **opções negociadas** alteram essas gregas. Corrija primeiro o gamma com uma opção e depois o delta com ações, que não mexem no gamma. Suponha uma opção X com delta 0,55, gamma 0,03 e vega 0,15. Comprar $39,54 / 0,03 = 1.318$ unidades zera o gamma. Isso soma 725 de delta, levando −438 a +287, então venda 287 ações.\n\nPara zerar também o vega, uma opção não basta: são duas condições; por isso são necessárias duas opções negociadas. Acrescente a opção Y com delta 0,50, gamma 0,01 e vega 0,40. Resolva $0,03 x + 0,01 y = 39,54$ e $0,15 x + 0,40 y = 275,7$. A resposta é cerca de 1.244 de X e 223 de Y. O delta passa a +358, então venda 358 ações.\n\nA **manutenção** é a parte difícil. A neutralidade vale a um preço, uma volatilidade e um instante. O delta costuma ser rebalanceado com frequência, pois ações são baratas de negociar. Gamma e vega são corrigidos menos vezes, porque os spreads de opções são maiores, e são mantidos dentro de limites."
+   },
+   "exam": {
+    "en": "*Explain* and *calculate*: compute the quantity of options first, then the shares including the delta of the new options. The classic miss is hedging with shares the delta of the old book only.",
+    "pt": "*Explicar* e *calcular*: calcule primeiro a quantidade de opções e depois as ações, incluindo o delta das opções novas. O erro clássico é proteger com ações só o delta da carteira antiga."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Shares needed after neutralizing gamma",
+      "pt": "Ações necessárias depois de zerar o gamma"
+     },
+     "tex": "@z{h} = − ( @d{Δ_P} + @n{\\frac{−Γ_P}{Γ_T}} @t{Δ_T} )",
+     "steps": [
+      {
+       "on": [
+        "n"
+       ],
+       "tex": "\\frac{−Γ_P}{Γ_T}",
+       "h": {
+        "en": "Options needed for gamma",
+        "pt": "Opções necessárias para o gamma"
+       },
+       "t": {
+        "en": "**Divide** the gamma to be removed by the gamma of one traded option. The minus sign says to take the opposite side.",
+        "pt": "**Divida** o gamma a eliminar pelo gamma de uma opção negociada. O sinal de menos manda tomar o lado oposto."
+       }
+      },
+      {
+       "on": [
+        "t"
+       ],
+       "tex": "Δ_T",
+       "h": {
+        "en": "Delta those options bring",
+        "pt": "Delta que essas opções trazem"
+       },
+       "t": {
+        "en": "**Multiply** the number of options by the delta of each. Hedging gamma creates new delta.",
+        "pt": "**Multiplique** o número de opções pelo delta de cada uma. Proteger o gamma cria delta novo."
+       }
+      },
+      {
+       "on": [
+        "d"
+       ],
+       "tex": "Δ_P",
+       "h": {
+        "en": "Add the delta already there",
+        "pt": "Some o delta que já existia"
+       },
+       "t": {
+        "en": "The book's original delta plus the new one is the total still exposed to the share price.",
+        "pt": "O delta original da carteira mais o novo é o total ainda exposto ao preço da ação."
+       }
+      },
+      {
+       "on": [
+        "z"
+       ],
+       "tex": "h",
+       "h": {
+        "en": "Trade the opposite in shares",
+        "pt": "Negocie o oposto em ações"
+       },
+       "t": {
+        "en": "Each share has delta 1, so trade minus the total. A negative h means selling shares.",
+        "pt": "Cada ação tem delta 1, então negocie o total com sinal trocado. Um h negativo significa vender ações."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Book delta −437.9 and gamma −39.54; option X has gamma 0.03 and delta 0.55.",
+       "pt": "Delta da carteira −437,9 e gamma −39,54; a opção X tem gamma 0,03 e delta 0,55."
+      },
+      "expr": "-(D+(-G/g)*d)",
+      "ans": -287,
+      "num": "h = − ( {{D}} + {{x}} × {{d}} ) = {{out}}",
+      "out": {
+       "name": {
+        "en": "Shares to trade (negative is sell)",
+        "pt": "Ações a negociar (negativo é venda)"
+       },
+       "d": 0
+      },
+      "aux": [
+       {
+        "id": "x",
+        "expr": "-G/g",
+        "d": 0
+       }
+      ],
+      "x": "g",
+      "vars": [
+       {
+        "id": "D",
+        "sym": "Δ_P",
+        "name": {
+         "en": "book delta",
+         "pt": "delta da carteira"
+        },
+        "val": -437.9,
+        "min": -1000,
+        "max": 1000,
+        "step": 0.1,
+        "d": 1,
+        "shock": 100
+       },
+       {
+        "id": "G",
+        "sym": "Γ_P",
+        "name": {
+         "en": "book gamma",
+         "pt": "gamma da carteira"
+        },
+        "val": -39.54,
+        "min": -100,
+        "max": 100,
+        "step": 0.01,
+        "d": 2,
+        "shock": 10
+       },
+       {
+        "id": "g",
+        "sym": "Γ_T",
+        "name": {
+         "en": "option gamma",
+         "pt": "gamma da opção"
+        },
+        "val": 0.03,
+        "min": 0.01,
+        "max": 0.06,
+        "step": 0.001,
+        "d": 3,
+        "shock": 0.005
+       },
+       {
+        "id": "d",
+        "sym": "Δ_T",
+        "name": {
+         "en": "option delta",
+         "pt": "delta da opção"
+        },
+        "val": 0.55,
+        "min": 0.05,
+        "max": 0.95,
+        "step": 0.01,
+        "d": 2,
+        "shock": 0.05
+       }
+      ],
+      "read": {
+       "en": "A low-gamma option needs a huge quantity, which drags a large delta with it. Choosing an option rich in gamma, near the strike and short-dated, keeps both trades small.",
+       "pt": "Uma opção de gamma baixo exige uma quantidade enorme, que arrasta um delta grande. Escolher uma opção rica em gamma, perto do strike e curta, mantém os dois negócios pequenos."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "table",
+     "title": {
+      "en": "Greeks of a three-position book",
+      "pt": "Gregas de uma carteira com três posições"
+     },
+     "head": [
+      {
+       "en": "Position",
+       "pt": "Posição"
+      },
+      {
+       "en": "Delta",
+       "pt": "Delta"
+      },
+      {
+       "en": "Gamma",
+       "pt": "Gamma"
+      },
+      {
+       "en": "Vega per point",
+       "pt": "Vega por ponto"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "+1,000 calls, K 100, 1 year",
+        "pt": "+1.000 calls, K 100, 1 ano"
+       },
+       "637",
+       {
+        "en": "18.76",
+        "pt": "18,76"
+       },
+       "375"
+      ],
+      [
+       {
+        "en": "−2,000 calls, K 110, 6 months",
+        "pt": "−2.000 calls, K 110, 6 meses"
+       },
+       "−670",
+       {
+        "en": "−51.51",
+        "pt": "−51,51"
+       },
+       "−515"
+      ],
+      [
+       {
+        "en": "−500 calls, K 90, 1 year",
+        "pt": "−500 calls, K 90, 1 ano"
+       },
+       "−405",
+       {
+        "en": "−6.79",
+        "pt": "−6,79"
+       },
+       "−136"
+      ],
+      [
+       {
+        "en": "**Book**",
+        "pt": "**Carteira**"
+       },
+       {
+        "en": "**−438**",
+        "pt": "**−438**"
+       },
+       {
+        "en": "**−39.54**",
+        "pt": "**−39,54**"
+       },
+       {
+        "en": "**−276**",
+        "pt": "**−276**"
+       }
+      ]
+     ],
+     "read": {
+      "en": "Each row is quantity times the unit Greek, computed with a share at 100, rate 5% and volatility 20%. The six-month position dominates gamma.",
+      "pt": "Cada linha é quantidade vezes a grega unitária, calculada com ação a 100, taxa de 5% e volatilidade de 20%. A posição de seis meses domina o gamma."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Portfolio insurance: manufacturing a put",
+    "pt": "Seguro de carteira: fabricar uma put"
+   },
+   "los": [
+    9
+   ],
+   "body": {
+    "en": "A fund manager wants to keep the upside of an equity portfolio while limiting the loss to a floor. Buying a put does it. If a suitable put is not available, or looks expensive, it can be **synthesized** by copying its delta.\n\nA put has delta $e^{−q T} (N(d_1) − 1)$, which is negative. So the manager sells that fraction of the portfolio and keeps the money in the risk-free asset. With a floor at 95% of current value, one year, 5% rate and 20% volatility, the fraction sold at the start is 27.2%. If the portfolio falls 10%, the put delta deepens and 46.8% must be sold. If it rises 10%, only 13.9% stays sold. Index futures can replace the sales, with lower costs.\n\nThe rule is therefore **sell after falls and buy after rises**. The mechanics are those of delta hedging, seen from the other side. A dealer who has **sold** a put hedges it by shorting shares, and ends up neutral. The insurer of a portfolio has no option at all and trades to **create** one, so the trades are the ones that hedge a sold put, and the result is a long put added to the portfolio.\n\nThe weakness is that protection depends on being able to trade. A gap or a market without liquidity leaves the portfolio well below the floor. Higher realized volatility makes the replication cost more than planned, whereas a bought put fixes the cost in advance. And if many investors follow the same rule, their selling after a fall deepens the fall. The October 1987 crash is the standard example.",
+    "pt": "Um gestor quer manter o ganho de uma carteira de ações e limitar a perda a um piso. Comprar uma put resolve. Se não há put adequada, ou ela parece cara, pode-se **sintetizá-la** copiando seu delta.\n\nUma put tem delta $e^{−q T} (N(d_1) − 1)$, que é negativo. O gestor vende então essa fração da carteira e aplica o dinheiro no ativo livre de risco. Com piso em 95% do valor atual, um ano, taxa de 5% e volatilidade de 20%, a fração vendida no início é 27,2%. Se a carteira cai 10%, o delta da put se aprofunda e é preciso ter vendido 46,8%. Se sobe 10%, só 13,9% permanecem vendidos. Futuros de índice podem substituir as vendas, com custo menor.\n\nA regra é, portanto, **vender depois de quedas e comprar depois de altas**. A mecânica é a do delta hedge vista do outro lado. Um dealer que **vendeu** uma put se protege vendendo ações e termina neutro. Quem segura uma carteira não tem opção nenhuma e negocia para **criar** uma, então faz os negócios que protegeriam uma put vendida, e o resultado é uma put comprada somada à carteira.\n\nA fraqueza é que a proteção depende de conseguir negociar. Um salto ou um mercado sem liquidez deixa a carteira bem abaixo do piso. Volatilidade realizada maior encarece a replicação além do planejado, enquanto uma put comprada fixa o custo de antemão. E, se muitos investidores seguem a mesma regra, as vendas depois de uma queda a aprofundam. A queda de outubro de 1987 é o exemplo de referência."
+   },
+   "exam": {
+    "en": "*Describe and compare*: insurance creates a put, delta hedging offsets an existing one. Trap: saying the synthetic put buys after falls, or that it protects against jumps.",
+    "pt": "*Descrever e comparar*: o seguro cria uma put, o delta hedge compensa uma que já existe. Armadilha: dizer que a put sintética compra depois de quedas, ou que protege contra saltos."
+   },
+   "figs": [
+    {
+     "type": "xy",
+     "title": {
+      "en": "Fraction of the portfolio sold to synthesize the put",
+      "pt": "Fração da carteira vendida para sintetizar a put"
+     },
+     "x": {
+      "label": {
+       "en": "Portfolio value (start = 100)",
+       "pt": "Valor da carteira (início = 100)"
+      },
+      "min": 70,
+      "max": 130
+     },
+     "y": {
+      "label": {
+       "en": "Fraction sold",
+       "pt": "Fração vendida"
+      },
+      "pct": true
+     },
+     "params": [
+      {
+       "id": "T",
+       "name": {
+        "en": "Years left",
+        "pt": "Anos restantes"
+       },
+       "val": 1.0,
+       "min": 0.1,
+       "max": 1.0,
+       "step": 0.1,
+       "d": 1
+      }
+     ],
+     "curves": [
+      {
+       "name": {
+        "en": "Fraction sold, floor 95",
+        "pt": "Fração vendida, piso 95"
+       },
+       "expr": "1-N((ln(x/95)+0.07*T)/(0.2*sqrt(T)))"
+      }
+     ],
+     "read": {
+      "en": "The curve falls as the portfolio rises: little to protect, little sold. Reduce the time left and it becomes a near step at the floor, forcing large trades around it.",
+      "pt": "A curva cai quando a carteira sobe: pouco a proteger, pouco vendido. Reduza o prazo restante e ela vira quase um degrau no piso, obrigando negócios grandes em torno dele."
+     }
+    }
+   ]
+  }
+ ],
+ "refs": [
+  {
+   "cite": "Black, F., Scholes, M. (1973). The Pricing of Options and Corporate Liabilities. Journal of Political Economy.",
+   "why": {
+    "en": "The dynamic hedge and the differential equation that ties theta, delta and gamma together.",
+    "pt": "O hedge dinâmico e a equação diferencial que liga theta, delta e gamma."
+   }
+  },
+  {
+   "cite": "Boyle, P. P., Emanuel, D. (1980). Discretely Adjusted Option Hedges. Journal of Financial Economics.",
+   "why": {
+    "en": "Studies the distribution of the error when a hedge is rebalanced at intervals.",
+    "pt": "Estuda a distribuição do erro quando o hedge é rebalanceado em intervalos."
+   }
+  },
+  {
+   "cite": "Leland, H. E. (1985). Option Pricing and Replication with Transactions Costs. Journal of Finance.",
+   "why": {
+    "en": "Shows how trading costs change the replication and can be folded into an adjusted volatility.",
+    "pt": "Mostra como custos de negociação mudam a replicação e podem entrar em uma volatilidade ajustada."
+   }
+  },
+  {
+   "cite": "Carr, P. P., Jarrow, R. A. (1990). The Stop-Loss Start-Gain Paradox and Option Valuation: A New Decomposition into Intrinsic and Time Value. Review of Financial Studies.",
+   "why": {
+    "en": "Explains why the stop-loss strategy does not replicate the option and where the time value goes.",
+    "pt": "Explica por que o stop-loss não replica a opção e para onde vai o valor do tempo."
+   }
+  },
+  {
+   "cite": "Rubinstein, M., Leland, H. E. (1981). Replicating Options with Positions in Stock and Cash. Financial Analysts Journal.",
+   "why": {
+    "en": "The practical recipe for creating an option by trading the share and cash.",
+    "pt": "A receita prática para criar uma opção negociando a ação e o caixa."
+   }
+  },
+  {
+   "cite": "Leland, H. E. (1980). Who Should Buy Portfolio Insurance? Journal of Finance.",
+   "why": {
+    "en": "Asks which investors gain from a floor on the portfolio, given their attitude to risk and their views.",
+    "pt": "Pergunta quais investidores ganham com um piso na carteira, dada sua atitude ao risco e suas opiniões."
+   }
+  }
+ ]
+}

@@ -37,7 +37,7 @@ A classificação descreve o tipo de material. Um guia baseado em um livro não 
 - [MacroLab Fusion — Terminal Quantitativo de Política Monetária, Banking & IFRS 9](macro_monetary.html) — `macro_monetary.html`
 - [Banking Spread Lab v10 | Unicred Light & Dark · Margem, Spread & Stress Testing](spread.html) — `spread.html`
 - [TS·Lab — Plataforma Visual de Séries Temporais: Cluster, Modelos e Benchmark](time_series.html) — `time_series.html`
-- [Atlas de Modelagem Estatística Bancária — Da Regressão a AI Risk Banking](atlas_quantitativo_bancario.html) — `atlas_quantitativo_bancario.html`
+- [Atlas Quantitativo Bancário](atlas_quantitativo_bancario.html) — `atlas_quantitativo_bancario.html`
 - [Velocidade e aceleração do risco · explicação para negócios](2_derivada_SICR.html) — `2_derivada_SICR.html`
 - [Segunda derivada numérica · detecção do cotovelo](2_derivada_numpy_gradient_bad_rate.html) — `2_derivada_numpy_gradient_bad_rate.html`
 - [TDWI Analytics Maturity Model — Interativo | by Gabriel Groehs](tdwi.html) — `tdwi.html`

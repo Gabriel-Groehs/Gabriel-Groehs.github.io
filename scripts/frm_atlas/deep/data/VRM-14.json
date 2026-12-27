@@ -1,0 +1,1265 @@
+{
+ "code": "VRM-14",
+ "intro": {
+  "en": "An option pays something that depends on where a price will be later, and nobody knows that. The **binomial tree** answers with a deliberately crude picture of the future: over one step the price can only go up to one level or down to another. The crude picture is enough to show the idea that carries the whole of option pricing. A position in the asset plus some borrowing can reproduce the option, so the option must cost what that position costs.\n\nFrom there the reading adds realism one layer at a time. More steps, a way to read volatility into the size of each move, the right to exercise early, and assets that pay income. The arithmetic never changes: compute payoffs at the end and walk backwards.",
+  "pt": "Uma opção paga algo que depende de onde um preço estará no futuro, e isso ninguém sabe. A **árvore binomial** responde com um retrato propositalmente simples: em um passo, o preço só pode subir até um nível ou cair até outro. O retrato simples já mostra a ideia que sustenta toda a precificação de opções. Uma posição no ativo, combinada com um empréstimo, consegue reproduzir a opção, e por isso a opção precisa custar o que essa posição custa.\n\nDaí em diante a leitura acrescenta realismo por camadas. Mais passos, um modo de colocar a volatilidade no tamanho de cada movimento, o direito de exercer antes do vencimento e ativos que pagam renda. A conta não muda: calcule os payoffs no fim e caminhe de trás para a frente."
+ },
+ "sections": [
+  {
+   "h": {
+    "en": "Replication: building the option out of shares",
+    "pt": "Replicação: montar a opção com ações"
+   },
+   "los": [
+    1,
+    4
+   ],
+   "body": {
+    "en": "A share trades at 100. In one year it will be worth either 120 or 80. A European call with strike 100 will then be worth 20 or 0. What should it cost today?\n\nBuild a portfolio that has **no uncertainty**. Buy some number Δ of shares and sell one call. In the up state it is worth $120 Δ − 20$; in the down state, $80 Δ$. Choose Δ so the two are equal: $40 Δ = 20$, so $Δ = 0.5$. Now both states give 40. A portfolio that pays 40 for certain must earn the risk-free rate, otherwise someone buys the cheap side, sells the expensive side and collects money for nothing. With a 5% continuously compounded rate it is worth $40 e^{−0.05} = 38.05$ today. Half a share costs 50, so the call is $50 − 38.05 = 11.95$.\n\nNotice what never appeared: the **probability** of the up move. Someone who is sure the share will rise and someone who is sure it will fall must agree on 11.95, because either of them could manufacture the call with half a share and a loan of 38.05.\n\nThe number Δ is the **delta** of the option: how much the option value changes per unit of change in the share price. On a tree it is literally a slope, the difference between the two option values divided by the difference between the two prices. For a call it lies between 0 and 1. For a put it lies between −1 and 0, because a put gains when the share falls, so replicating it means selling shares short and lending the proceeds.",
+    "pt": "Uma ação vale 100. Daqui a um ano valerá 120 ou 80. Uma call europeia com strike 100 valerá então 20 ou 0. Quanto ela deveria custar hoje?\n\nMonte uma carteira **sem incerteza**. Compre uma quantidade Δ de ações e venda uma call. No estado de alta ela vale $120 Δ − 20$; no de baixa, $80 Δ$. Escolha Δ para que os dois valores sejam iguais: $40 Δ = 20$, logo $Δ = 0,5$. Agora os dois estados dão 40. Uma carteira que paga 40 com certeza precisa render a taxa livre de risco, senão alguém compra o lado barato, vende o caro e ganha dinheiro sem risco. Com taxa contínua de 5%, ela vale hoje $40 e^{−0,05} = 38,05$. Meia ação custa 50, portanto a call vale $50 − 38,05 = 11,95$.\n\nRepare no que não apareceu: a **probabilidade** de alta. Quem tem certeza de que a ação vai subir e quem tem certeza de que vai cair precisam concordar com 11,95, porque qualquer um dos dois poderia fabricar a call com meia ação e um empréstimo de 38,05.\n\nO número Δ é o **delta** da opção: quanto o valor da opção muda para cada unidade de variação no preço da ação. Na árvore ele é literalmente uma inclinação, a diferença entre os dois valores da opção dividida pela diferença entre os dois preços. Para uma call fica entre 0 e 1. Para uma put fica entre −1 e 0, porque a put ganha quando a ação cai, e replicá-la significa vender ações a descoberto e aplicar o dinheiro."
+   },
+   "exam": {
+    "en": "*Define and calculate* delta: expect two terminal prices, a strike and a request for the number of shares. The common slip is dividing by the initial price instead of the spread between the two terminal prices.",
+    "pt": "*Definir e calcular* o delta: espere dois preços finais, um strike e o pedido do número de ações. O deslize comum é dividir pelo preço inicial em vez da distância entre os dois preços finais."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Delta on one step of the tree",
+      "pt": "Delta em um passo da árvore"
+     },
+     "tex": "@D{Δ} = \\frac{@a{f_u} − @b{f_d}}{@c{S u − S d}}",
+     "steps": [
+      {
+       "on": [
+        "a"
+       ],
+       "tex": "f_u",
+       "h": {
+        "en": "What the option is worth after a rise",
+        "pt": "Quanto a opção vale depois de uma alta"
+       },
+       "t": {
+        "en": "Apply the payoff at the up price. For a call this is the price minus the strike, floored at zero, because the holder never pays to exercise.",
+        "pt": "Aplique o payoff ao preço de alta. Para uma call é o preço menos o strike, com piso em zero, porque o titular nunca paga para exercer."
+       }
+      },
+      {
+       "on": [
+        "b"
+       ],
+       "tex": "− f_d",
+       "h": {
+        "en": "Subtract what it is worth after a fall",
+        "pt": "Subtraia quanto vale depois de uma queda"
+       },
+       "t": {
+        "en": "The subtraction isolates what is **at stake**. Whatever the option pays in both states is certain money and needs no shares to reproduce it.",
+        "pt": "A subtração isola o que está **em jogo**. O que a opção paga nos dois estados é dinheiro certo e não precisa de ações para ser reproduzido."
+       }
+      },
+      {
+       "on": [
+        "c"
+       ],
+       "tex": "S u − S d",
+       "h": {
+        "en": "Measure how far the share itself moves",
+        "pt": "Meça o quanto a própria ação se move"
+       },
+       "t": {
+        "en": "$u$ and $d$ are the multipliers of the price. Their difference times S is the range of one share between the two states, the raw material available to copy the option.",
+        "pt": "$u$ e $d$ são os multiplicadores do preço. A diferença entre eles vezes S é a amplitude de uma ação entre os dois estados, a matéria-prima disponível para copiar a opção."
+       }
+      },
+      {
+       "on": [
+        "D"
+       ],
+       "tex": "Δ",
+       "h": {
+        "en": "Divide to get shares per option",
+        "pt": "Divida para obter ações por opção"
+       },
+       "t": {
+        "en": "The division asks how many shares move as much as one option. If the option range is half the share range, half a share does the job.",
+        "pt": "A divisão pergunta quantas ações se movem tanto quanto uma opção. Se a amplitude da opção é metade da amplitude da ação, meia ação resolve."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Share at 100, up multiplier 1.2, down multiplier 0.8, strike 100.",
+       "pt": "Ação a 100, multiplicador de alta 1,2, de baixa 0,8, strike 100."
+      },
+      "expr": "(max(S*u-K,0)-max(S*d-K,0))/(S*u-S*d)",
+      "ans": 0.5,
+      "num": "Δ = \\frac{ \\text{max}({{S}} × {{u}} − {{K}}, 0) − \\text{max}({{S}} × {{d}} − {{K}}, 0) }{ {{S}} × ({{u}} − {{d}}) } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Call delta",
+        "pt": "Delta da call"
+       },
+       "d": 3
+      },
+      "x": "K",
+      "vars": [
+       {
+        "id": "S",
+        "sym": "S",
+        "name": {
+         "en": "share price",
+         "pt": "preço da ação"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 10
+       },
+       {
+        "id": "K",
+        "sym": "K",
+        "name": {
+         "en": "strike",
+         "pt": "strike"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "u",
+        "sym": "u",
+        "name": {
+         "en": "up multiplier",
+         "pt": "multiplicador de alta"
+        },
+        "val": 1.2,
+        "min": 1.05,
+        "max": 1.5,
+        "step": 0.01,
+        "d": 2,
+        "shock": 0.05
+       },
+       {
+        "id": "d",
+        "sym": "d",
+        "name": {
+         "en": "down multiplier",
+         "pt": "multiplicador de baixa"
+        },
+        "val": 0.8,
+        "min": 0.5,
+        "max": 0.95,
+        "step": 0.01,
+        "d": 2,
+        "shock": 0.05
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Put delta, same strike",
+         "pt": "Delta da put, mesmo strike"
+        },
+        "expr": "(max(K-S*u,0)-max(K-S*d,0))/(S*u-S*d)"
+       }
+      ],
+      "read": {
+       "en": "Move the strike. Below 80 the call pays in both states, so delta is 1: it behaves like the share. Above 120 it pays in neither, so delta is 0. In between delta falls in a straight line. The put curve is the call curve shifted down by exactly 1, which is put-call parity showing up in the slopes.",
+       "pt": "Mova o strike. Abaixo de 80 a call paga nos dois estados, então o delta é 1: ela se comporta como a ação. Acima de 120 não paga em nenhum, e o delta é 0. No meio, o delta cai em linha reta. A curva da put é a da call deslocada exatamente 1 para baixo, que é a paridade put-call aparecendo nas inclinações."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Risk-neutral probabilities: the same answer, less work",
+    "pt": "Probabilidades neutras ao risco: a mesma resposta com menos conta"
+   },
+   "los": [
+    1
+   ],
+   "body": {
+    "en": "Replication works but is slow. Doing the algebra once with symbols gives a shortcut. The option value can be written as a **discounted average** of its two future values, with weights p and 1 − p, where p depends only on u, d and the interest rate.\n\nThose weights behave like probabilities: they sum to one and are positive as long as $d < e^{r Δt} < u$. That condition is itself an absence-of-arbitrage rule. If the share beat the risk-free rate even after falling, everyone would borrow and buy it.\n\nUnder p the share is expected to grow exactly at the risk-free rate: $p S u + (1−p) S d = S e^{r Δt}$. This is why p is called the **risk-neutral probability**. It describes an imagined world where nobody asks for a premium to bear risk. It is not a forecast. In the real world the share would have a higher expected return, and the option would need a different, higher discount rate. Both changes cancel, so it is legitimate to use the convenient world where the discount rate is known.\n\nIn the example, $p = (1.05127 − 0.8)/(1.2 − 0.8) = 0.6282$. The expected payoff is $0.6282 × 20 = 12.564$ and discounting gives 11.95, the same number that replication produced.\n\nThe procedure for any European option on one step is therefore four moves: find u and d, compute p, average the two payoffs, discount one period.",
+    "pt": "A replicação funciona, mas é lenta. Fazer a álgebra uma vez com símbolos dá um atalho. O valor da opção pode ser escrito como uma **média descontada** dos dois valores futuros, com pesos p e 1 − p, em que p depende só de u, d e da taxa de juros.\n\nEsses pesos se comportam como probabilidades: somam um e são positivos desde que $d < e^{r Δt} < u$. A própria condição é uma regra de ausência de arbitragem. Se a ação rendesse mais que a taxa livre de risco mesmo caindo, todos tomariam emprestado para comprá-la.\n\nSob p, espera-se que a ação cresça exatamente à taxa livre de risco: $p S u + (1−p) S d = S e^{r Δt}$. Por isso p é chamada de **probabilidade neutra ao risco**. Ela descreve um mundo imaginário em que ninguém cobra prêmio para carregar risco. Não é uma previsão. No mundo real a ação teria retorno esperado maior, e a opção exigiria uma taxa de desconto diferente e mais alta. As duas mudanças se cancelam, e por isso é legítimo usar o mundo conveniente, em que a taxa de desconto é conhecida.\n\nNo exemplo, $p = (1,05127 − 0,8)/(1,2 − 0,8) = 0,6282$. O payoff esperado é $0,6282 × 20 = 12,564$, e descontando se chega a 11,95, o mesmo número da replicação.\n\nPara qualquer opção europeia em um passo, o roteiro tem quatro movimentos: achar u e d, calcular p, fazer a média dos dois payoffs e descontar um período."
+   },
+   "exam": {
+    "en": "The calculation is usually direct. Typical errors: discounting with the wrong Δt, using simple interest when the question says continuous compounding, and treating p as the real chance of a rise.",
+    "pt": "O cálculo costuma ser direto. Erros típicos: descontar com o Δt errado, usar juros simples quando o enunciado diz capitalização contínua e tratar p como a chance real de alta."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "One-step value of a European call",
+      "pt": "Valor de uma call europeia em um passo"
+     },
+     "tex": "@f{f} = @x{e^{−r Δ t}} [ @p{p} @a{f_u} + @q{(1−p)} @b{f_d} ],   p = \\frac{@g{e^{r Δ t}} − d}{u − d}",
+     "steps": [
+      {
+       "on": [
+        "a",
+        "b"
+       ],
+       "tex": "f_u, f_d",
+       "h": {
+        "en": "Write the two payoffs first",
+        "pt": "Escreva primeiro os dois payoffs"
+       },
+       "t": {
+        "en": "Everything starts at the end of the step, the only date where the value of the option is obvious.",
+        "pt": "Tudo começa no fim do passo, a única data em que o valor da opção é evidente."
+       }
+      },
+      {
+       "on": [
+        "g"
+       ],
+       "tex": "e^{r Δ t}",
+       "h": {
+        "en": "Ask how much risk-free money grows",
+        "pt": "Veja quanto cresce o dinheiro sem risco"
+       },
+       "t": {
+        "en": "This is the growth the share must have on average in the risk-neutral world. Subtracting $d$ and dividing by $u − d$ locates that growth between the two outcomes, as a fraction.",
+        "pt": "É o crescimento que a ação precisa ter em média no mundo neutro ao risco. Subtrair $d$ e dividir por $u − d$ localiza esse crescimento entre os dois resultados, como fração."
+       }
+      },
+      {
+       "on": [
+        "p",
+        "q"
+       ],
+       "tex": "p, 1 − p",
+       "h": {
+        "en": "Weight each state",
+        "pt": "Pondere cada estado"
+       },
+       "t": {
+        "en": "Multiply each payoff by its weight and **add**. The sum is the expected payoff under the pricing weights, still in money of the future date.",
+        "pt": "Multiplique cada payoff pelo seu peso e **some**. A soma é o payoff esperado sob os pesos de precificação, ainda em dinheiro da data futura."
+       }
+      },
+      {
+       "on": [
+        "x",
+        "f"
+       ],
+       "tex": "e^{−r Δ t}",
+       "h": {
+        "en": "Bring it back to today",
+        "pt": "Traga para hoje"
+       },
+       "t": {
+        "en": "Multiplying by the discount factor converts future money into present money. The minus sign in the exponent is what shrinks it.",
+        "pt": "Multiplicar pelo fator de desconto converte dinheiro futuro em dinheiro presente. O sinal negativo no expoente é o que o encolhe."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Same tree: share 100, strike 100, moves of +20% and −20%, rate 5%, one step of one year.",
+       "pt": "Mesma árvore: ação 100, strike 100, movimentos de +20% e −20%, taxa de 5%, um passo de um ano."
+      },
+      "expr": "exp(-r*T)*((exp(r*T)-d)/(u-d)*max(S*u-K,0)+(1-(exp(r*T)-d)/(u-d))*max(S*d-K,0))",
+      "ans": 11.951,
+      "num": "f = e^{−{{r}} × {{T}}} [ {{p}} × \\text{max}({{S}} × {{u}} − {{K}}, 0) + (1 − {{p}}) × \\text{max}({{S}} × {{d}} − {{K}}, 0) ] = {{out}}",
+      "out": {
+       "name": {
+        "en": "Call value",
+        "pt": "Valor da call"
+       },
+       "d": 3
+      },
+      "aux": [
+       {
+        "id": "p",
+        "expr": "(exp(r*T)-d)/(u-d)",
+        "d": 4
+       }
+      ],
+      "x": "S",
+      "vars": [
+       {
+        "id": "S",
+        "sym": "S",
+        "name": {
+         "en": "share price",
+         "pt": "preço da ação"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "K",
+        "sym": "K",
+        "name": {
+         "en": "strike",
+         "pt": "strike"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "r",
+        "sym": "r",
+        "name": {
+         "en": "risk-free rate",
+         "pt": "taxa livre de risco"
+        },
+        "val": 0.05,
+        "min": 0.0,
+        "max": 0.06,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       },
+       {
+        "id": "u",
+        "sym": "u",
+        "name": {
+         "en": "up multiplier",
+         "pt": "multiplicador de alta"
+        },
+        "val": 1.2,
+        "min": 1.07,
+        "max": 1.5,
+        "step": 0.01,
+        "d": 2,
+        "shock": 0.05
+       },
+       {
+        "id": "d",
+        "sym": "d",
+        "name": {
+         "en": "down multiplier",
+         "pt": "multiplicador de baixa"
+        },
+        "val": 0.8,
+        "min": 0.5,
+        "max": 0.95,
+        "step": 0.01,
+        "d": 2,
+        "shock": 0.05
+       },
+       {
+        "id": "T",
+        "sym": "Δ t",
+        "name": {
+         "en": "step length in years",
+         "pt": "duração do passo em anos"
+        },
+        "val": 1.0,
+        "min": 0.25,
+        "max": 1.0,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.25
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Intrinsic value today",
+         "pt": "Valor intrínseco hoje"
+        },
+        "expr": "max(S-K,0)"
+       }
+      ],
+      "read": {
+       "en": "The value is above the intrinsic value: that gap is time value. A higher rate raises the call, because it lowers the present value of the strike paid later. A larger u and a smaller d widen the fan of outcomes and raise the value, since the holder keeps the gain and discards the loss.",
+       "pt": "O valor fica acima do intrínseco: a diferença é o valor do tempo. Taxa maior eleva a call, porque reduz o valor presente do strike pago depois. Um u maior e um d menor abrem o leque de resultados e elevam o valor, já que o titular fica com o ganho e descarta a perda."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Two steps, and the right to exercise early",
+    "pt": "Dois passos e o direito de exercer antes"
+   },
+   "los": [
+    1,
+    4
+   ],
+   "body": {
+    "en": "With two steps of one year each, the share at 100 can end at 144, 96 or 64. The middle node is reached by two routes, up then down or down then up, and the tree is said to **recombine**. The method is **backward induction**: value the last column from the payoff, then apply the one-step formula to each node of the previous column, until you reach today.\n\nTake a put with strike 100. At expiry it pays 0, 4 and 36. At the upper node (price 120) the discounted average is 1.41. At the lower node (price 80) it is 15.12.\n\nA **European** put stops there: averaging those two numbers gives 6.19 today. An **American** put asks one more question at every node: is it better to exercise now or to keep the option? At price 80 exercising pays 20, more than the 15.12 of keeping it. The node takes 20, and that larger number flows backwards. Today the American put is worth **7.92**, and the 1.73 difference is the value of the early-exercise right.\n\nThe rule at each node is a maximum of two things: **continuation value** and exercise value. It must be applied node by node; applying it only at the start gives the wrong answer.\n\nFor the call on this share, which pays no dividend, the test never triggers and American equals European at 15.71. Waiting keeps the strike money earning interest and keeps the protection against a fall.\n\nDelta also changes from node to node. For the American put it is −0.46 today, −0.08 after a rise and −1 after a fall, where the put is exercised and moves one for one against the share. A hedge set today must be revised tomorrow.",
+    "pt": "Com dois passos de um ano cada, a ação de 100 pode terminar em 144, 96 ou 64. Ao nó do meio se chega por dois caminhos, alta e depois queda ou o contrário, e diz-se que a árvore **recombina**. O método é o **retrocesso**: avalie a última coluna pelo payoff, depois aplique a fórmula de um passo a cada nó da coluna anterior, até chegar a hoje.\n\nTome uma put com strike 100. No vencimento ela paga 0, 4 e 36. No nó de cima (preço 120), a média descontada é 1,41. No nó de baixo (preço 80), é 15,12.\n\nA put **europeia** para aí: a média desses dois números dá 6,19 hoje. A put **americana** faz mais uma pergunta em cada nó: é melhor exercer agora ou manter a opção? Ao preço de 80, exercer paga 20, mais que os 15,12 de manter. O nó fica com 20, e esse número maior segue para trás. Hoje a put americana vale **7,92**, e a diferença de 1,73 é o valor do direito de exercício antecipado.\n\nA regra em cada nó é o máximo entre duas coisas: **valor de continuação** e valor de exercício. Ela precisa ser aplicada nó a nó; aplicá-la só no início dá resposta errada.\n\nPara a call sobre essa ação, que não paga dividendos, o teste nunca dispara, e a americana é igual à europeia, 15,71. Esperar mantém o dinheiro do strike rendendo juros e preserva a proteção contra uma queda.\n\nO delta também muda de nó para nó. Na put americana ele é −0,46 hoje, −0,08 depois de uma alta e −1 depois de uma queda, quando a put é exercida e se move um para um contra a ação. Um hedge montado hoje precisa ser revisto amanhã."
+   },
+   "exam": {
+    "en": "Two-step questions usually ask for the American value or for the difference from the European one. The typical error is testing exercise only at expiry, or replacing a node value with the exercise value even when continuation is larger.",
+    "pt": "Questões de dois passos costumam pedir o valor americano ou a diferença para o europeu. O erro típico é testar o exercício só no vencimento, ou trocar o valor do nó pelo de exercício mesmo quando a continuação é maior."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "The American rule at each node (put)",
+      "pt": "A regra americana em cada nó (put)"
+     },
+     "tex": "@f{f} = \\text{max}( @e{K − S} , @x{e^{−r Δ t}} [ @a{p f_u} + @b{(1−p) f_d} ] )",
+     "steps": [
+      {
+       "on": [
+        "a",
+        "b"
+       ],
+       "tex": "p f_u + (1−p) f_d",
+       "h": {
+        "en": "Average the two nodes ahead",
+        "pt": "Faça a média dos dois nós à frente"
+       },
+       "t": {
+        "en": "$f_u$ and $f_d$ are values already computed one column later. If early exercise happened there, they already carry it.",
+        "pt": "$f_u$ e $f_d$ são valores já calculados na coluna seguinte. Se ali houve exercício antecipado, eles já o carregam."
+       }
+      },
+      {
+       "on": [
+        "x"
+       ],
+       "tex": "e^{−r Δ t}",
+       "h": {
+        "en": "Discount one step only",
+        "pt": "Desconte um passo apenas"
+       },
+       "t": {
+        "en": "Each backward move covers one step. Discounting one column at a time is what allows the comparison at every date.",
+        "pt": "Cada movimento para trás cobre um passo. Descontar uma coluna por vez é o que permite a comparação em todas as datas."
+       }
+      },
+      {
+       "on": [
+        "e"
+       ],
+       "tex": "K − S",
+       "h": {
+        "en": "Price the alternative of exercising now",
+        "pt": "Calcule a alternativa de exercer agora"
+       },
+       "t": {
+        "en": "S is the price **at this node**, not today's price. For a call the expression is S − K.",
+        "pt": "S é o preço **neste nó**, não o preço de hoje. Para uma call a expressão é S − K."
+       }
+      },
+      {
+       "on": [
+        "f"
+       ],
+       "tex": "\\text{max}",
+       "h": {
+        "en": "Keep the better choice",
+        "pt": "Fique com a melhor escolha"
+       },
+       "t": {
+        "en": "The holder owns a choice, so the value is the larger of the two. A sum would count the option twice.",
+        "pt": "O titular é dono de uma escolha, então o valor é o maior dos dois. Somar contaria a opção duas vezes."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "American put today on the two-step tree: share 100, strike 100, ±20% per step, rate 5% per year.",
+       "pt": "Put americana hoje na árvore de dois passos: ação 100, strike 100, ±20% por passo, taxa de 5% ao ano."
+      },
+      "expr": "max(K-S, exp(-r*T)*((exp(r*T)-d)/(u-d)*max(K-S*u, exp(-r*T)*((exp(r*T)-d)/(u-d)*max(K-S*u*u,0)+(1-(exp(r*T)-d)/(u-d))*max(K-S*u*d,0)))+(1-(exp(r*T)-d)/(u-d))*max(K-S*d, exp(-r*T)*((exp(r*T)-d)/(u-d)*max(K-S*u*d,0)+(1-(exp(r*T)-d)/(u-d))*max(K-S*d*d,0)))))",
+      "ans": 7.919,
+      "num": "f ( p = {{p}} ) = {{out}}",
+      "out": {
+       "name": {
+        "en": "American put",
+        "pt": "Put americana"
+       },
+       "d": 3
+      },
+      "aux": [
+       {
+        "id": "p",
+        "expr": "(exp(r*T)-d)/(u-d)",
+        "d": 4
+       }
+      ],
+      "x": "S",
+      "vars": [
+       {
+        "id": "S",
+        "sym": "S",
+        "name": {
+         "en": "share price",
+         "pt": "preço da ação"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "K",
+        "sym": "K",
+        "name": {
+         "en": "strike",
+         "pt": "strike"
+        },
+        "val": 100,
+        "min": 60,
+        "max": 140,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "r",
+        "sym": "r",
+        "name": {
+         "en": "risk-free rate",
+         "pt": "taxa livre de risco"
+        },
+        "val": 0.05,
+        "min": 0.0,
+        "max": 0.06,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       },
+       {
+        "id": "u",
+        "sym": "u",
+        "name": {
+         "en": "up multiplier",
+         "pt": "multiplicador de alta"
+        },
+        "val": 1.2,
+        "min": 1.07,
+        "max": 1.5,
+        "step": 0.01,
+        "d": 2,
+        "shock": 0.05
+       },
+       {
+        "id": "d",
+        "sym": "d",
+        "name": {
+         "en": "down multiplier",
+         "pt": "multiplicador de baixa"
+        },
+        "val": 0.8,
+        "min": 0.5,
+        "max": 0.95,
+        "step": 0.01,
+        "d": 2,
+        "shock": 0.05
+       },
+       {
+        "id": "T",
+        "sym": "Δ t",
+        "name": {
+         "en": "step length in years",
+         "pt": "duração do passo em anos"
+        },
+        "val": 1.0,
+        "min": 0.25,
+        "max": 1.0,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.25
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "European put",
+         "pt": "Put europeia"
+        },
+        "expr": "exp(-2*r*T)*(((exp(r*T)-d)/(u-d))**2*max(K-S*u*u,0)+2*(exp(r*T)-d)/(u-d)*(1-(exp(r*T)-d)/(u-d))*max(K-S*u*d,0)+(1-(exp(r*T)-d)/(u-d))**2*max(K-S*d*d,0))"
+       }
+      ],
+      "read": {
+       "en": "The gap between the curves is the early-exercise premium. It grows as the share falls, where collecting the strike early is worth the most. Set the rate to zero and the two curves coincide: with no interest to earn, there is no reason to hurry. A higher rate lowers the European put and widens the gap.",
+       "pt": "A distância entre as curvas é o prêmio de exercício antecipado. Ela cresce quando a ação cai, onde receber o strike cedo vale mais. Zere a taxa e as duas curvas coincidem: sem juros para ganhar, não há motivo para pressa. Taxa maior reduz a put europeia e alarga a diferença."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "table",
+     "title": {
+      "en": "Backward induction for the American put",
+      "pt": "Retrocesso da put americana"
+     },
+     "head": [
+      {
+       "en": "Node",
+       "pt": "Nó"
+      },
+      {
+       "en": "Share price",
+       "pt": "Preço da ação"
+      },
+      {
+       "en": "Keep",
+       "pt": "Manter"
+      },
+      {
+       "en": "Exercise",
+       "pt": "Exercer"
+      },
+      {
+       "en": "Node value",
+       "pt": "Valor do nó"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Expiry, up-up",
+        "pt": "Vencimento, alta-alta"
+       },
+       "144",
+       "—",
+       "0",
+       "0"
+      ],
+      [
+       {
+        "en": "Expiry, middle",
+        "pt": "Vencimento, meio"
+       },
+       "96",
+       "—",
+       "4",
+       "4"
+      ],
+      [
+       {
+        "en": "Expiry, down-down",
+        "pt": "Vencimento, queda-queda"
+       },
+       "64",
+       "—",
+       "36",
+       "36"
+      ],
+      [
+       {
+        "en": "Step 1, up",
+        "pt": "Passo 1, alta"
+       },
+       "120",
+       {
+        "en": "1.41",
+        "pt": "1,41"
+       },
+       "0",
+       {
+        "en": "1.41",
+        "pt": "1,41"
+       }
+      ],
+      [
+       {
+        "en": "Step 1, down",
+        "pt": "Passo 1, queda"
+       },
+       "80",
+       {
+        "en": "15.12",
+        "pt": "15,12"
+       },
+       "20",
+       {
+        "en": "**20**",
+        "pt": "**20**"
+       }
+      ],
+      [
+       {
+        "en": "Today",
+        "pt": "Hoje"
+       },
+       "100",
+       {
+        "en": "7.92",
+        "pt": "7,92"
+       },
+       "0",
+       {
+        "en": "**7.92**",
+        "pt": "**7,92**"
+       }
+      ]
+     ],
+     "read": {
+      "en": "Read from the top down, which is from the future to the present. Only the lower node of step 1 is exercised early, and that single decision lifts today's value from 6.19 to 7.92.",
+      "pt": "Leia de cima para baixo, que é do futuro para o presente. Só o nó de baixo do passo 1 é exercido antecipadamente, e essa única decisão eleva o valor de hoje de 6,19 para 7,92."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Where volatility lives: the size of the jumps",
+    "pt": "Onde mora a volatilidade: o tamanho dos saltos"
+   },
+   "los": [
+    2
+   ],
+   "body": {
+    "en": "The tree has no line that says volatility. It enters through u and d, the **width of the fork**. A calm share gets a narrow fork, a turbulent one a wide fork.\n\nThe usual choice, due to Cox, Ross and Rubinstein, is $u = e^{σ \\sqrt{Δ t}}$ and $d = 1/u$. Read it piece by piece. σ is the standard deviation of the log return over one year. Variance accumulates in proportion to time, so over a step of Δt years the standard deviation is σ times the **square root** of Δt. The log price moves up or down by exactly that amount. The exponential turns a log move into a multiplier, which keeps the price positive. Setting d as the reciprocal of u makes an up followed by a down return to the start, so the tree recombines.\n\nWith σ = 20% and a quarterly step, $u = e^{0.1} = 1.1052$ and $d = 0.9048$. With a rate of 5%, $p = 0.5378$, and an at-the-money call for that quarter is worth 5.59.\n\nThe variance check is direct. The log return is $+σ \\sqrt{Δ t}$ or $−σ \\sqrt{Δ t}$, so its variance is $4 p (1−p) σ^2 Δ t$. With p = 0.5378 the factor $4p(1−p)$ is 0.994, and it goes to 1 as the step shrinks.\n\nThe risk-neutral step changes the **expected** return from the real one to the risk-free one, but leaves the volatility alone. That is why a volatility estimated from real data can be used inside the pricing tree.\n\nThe model assumes one σ for every node. Markets disagree: implied volatility varies with strike and maturity, which a single constant cannot reproduce.",
+    "pt": "A árvore não tem uma linha escrita volatilidade. Ela entra por u e d, a **abertura da bifurcação**. Uma ação calma recebe uma bifurcação estreita; uma turbulenta, uma larga.\n\nA escolha usual, de Cox, Ross e Rubinstein, é $u = e^{σ \\sqrt{Δ t}}$ e $d = 1/u$. Leia por partes. σ é o desvio-padrão do retorno logarítmico em um ano. A variância se acumula em proporção ao tempo, então em um passo de Δt anos o desvio-padrão é σ vezes a **raiz quadrada** de Δt. O logaritmo do preço sobe ou desce exatamente essa quantia. A exponencial transforma um movimento em logaritmo em um multiplicador, o que mantém o preço positivo. Definir d como o inverso de u faz uma alta seguida de queda voltar ao ponto de partida, e a árvore recombina.\n\nCom σ = 20% e passo trimestral, $u = e^{0,1} = 1,1052$ e $d = 0,9048$. Com taxa de 5%, $p = 0,5378$, e uma call no dinheiro para esse trimestre vale 5,59.\n\nA conferência da variância é direta. O retorno logarítmico é $+σ \\sqrt{Δ t}$ ou $−σ \\sqrt{Δ t}$, então sua variância é $4 p (1−p) σ^2 Δ t$. Com p = 0,5378, o fator $4p(1−p)$ vale 0,994 e tende a 1 quando o passo encolhe.\n\nA passagem ao mundo neutro ao risco muda o retorno **esperado**, do real para o livre de risco, mas não mexe na volatilidade. Por isso uma volatilidade estimada com dados reais pode ser usada dentro da árvore de preços.\n\nO modelo supõe um só σ para todos os nós. O mercado discorda: a volatilidade implícita varia com strike e prazo, o que uma constante única não reproduz."
+   },
+   "exam": {
+    "en": "*Describe how volatility is captured*: the answer is through u and d. Watch for the step length: with monthly steps Δt is 1/12, and using σ without the square root is a frequent error.",
+    "pt": "*Descrever como a volatilidade é capturada*: a resposta é por u e d. Atenção à duração do passo: em passos mensais Δt é 1/12, e usar σ sem a raiz é um erro frequente."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Up multiplier from volatility",
+      "pt": "Multiplicador de alta a partir da volatilidade"
+     },
+     "tex": "@u{u} = @e{e}^{@s{σ} @t{\\sqrt{Δ t}}},   d = 1/u",
+     "steps": [
+      {
+       "on": [
+        "s"
+       ],
+       "tex": "σ",
+       "h": {
+        "en": "Start from annual volatility",
+        "pt": "Parta da volatilidade anual"
+       },
+       "t": {
+        "en": "It is the standard deviation of one year of log returns, estimated from history or implied from option prices.",
+        "pt": "É o desvio-padrão de um ano de retornos logarítmicos, estimado no histórico ou implícito nos preços de opções."
+       }
+      },
+      {
+       "on": [
+        "t"
+       ],
+       "tex": "\\sqrt{Δ t}",
+       "h": {
+        "en": "Shrink it to one step",
+        "pt": "Reduza para um passo"
+       },
+       "t": {
+        "en": "Variance scales with time, so the standard deviation scales with its square root. **Multiplying** gives the typical log move of a single step.",
+        "pt": "A variância cresce com o tempo, então o desvio-padrão cresce com a raiz. **Multiplicar** dá o movimento logarítmico típico de um único passo."
+       }
+      },
+      {
+       "on": [
+        "e",
+        "u"
+       ],
+       "tex": "e",
+       "h": {
+        "en": "Turn the log move into a price factor",
+        "pt": "Transforme o movimento em fator de preço"
+       },
+       "t": {
+        "en": "The exponential undoes the logarithm. For small moves u is close to 1 plus the move; the down factor is the reciprocal, so the two moves are symmetric in logs.",
+        "pt": "A exponencial desfaz o logaritmo. Para movimentos pequenos, u fica perto de 1 mais o movimento; o fator de queda é o inverso, e os dois movimentos ficam simétricos em logaritmo."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Volatility 20% per year, step of one quarter.",
+       "pt": "Volatilidade de 20% ao ano, passo de um trimestre."
+      },
+      "expr": "exp(s*sqrt(T))",
+      "ans": 1.10517,
+      "num": "u = e^{ {{s}} × \\sqrt{ {{T}} } } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Up multiplier",
+        "pt": "Multiplicador de alta"
+       },
+       "d": 4
+      },
+      "x": "s",
+      "vars": [
+       {
+        "id": "s",
+        "sym": "σ",
+        "name": {
+         "en": "annual volatility",
+         "pt": "volatilidade anual"
+        },
+        "val": 0.2,
+        "min": 0.05,
+        "max": 0.6,
+        "step": 0.01,
+        "d": 0,
+        "shock": 0.05,
+        "f": "pct"
+       },
+       {
+        "id": "T",
+        "sym": "Δ t",
+        "name": {
+         "en": "step length in years",
+         "pt": "duração do passo em anos"
+        },
+        "val": 0.25,
+        "min": 0.01,
+        "max": 1.0,
+        "step": 0.01,
+        "d": 2,
+        "shock": 0.1
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Down multiplier",
+         "pt": "Multiplicador de queda"
+        },
+        "expr": "exp(-s*sqrt(T))"
+       }
+      ],
+      "read": {
+       "en": "The two curves open like a funnel as volatility rises. Shorten the step and the funnel closes, but slowly: a step four times shorter only halves the move. That slow shrinkage is what keeps total variance constant when many small steps are stacked.",
+       "pt": "As duas curvas se abrem como um funil quando a volatilidade sobe. Encurte o passo e o funil se fecha, mas devagar: um passo quatro vezes menor só reduz o movimento à metade. É esse encolhimento lento que mantém a variância total quando muitos passos pequenos se empilham."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "xy",
+     "title": {
+      "en": "One-step call value against volatility",
+      "pt": "Call de um passo contra a volatilidade"
+     },
+     "x": {
+      "label": {
+       "en": "Annual volatility",
+       "pt": "Volatilidade anual"
+      },
+      "min": 0.05,
+      "max": 0.6,
+      "pct": true
+     },
+     "y": {
+      "label": {
+       "en": "Call value",
+       "pt": "Valor da call"
+      }
+     },
+     "params": [
+      {
+       "id": "T",
+       "name": {
+        "en": "Maturity in years",
+        "pt": "Prazo em anos"
+       },
+       "val": 0.25,
+       "min": 0.25,
+       "max": 1,
+       "step": 0.25,
+       "d": 2
+      }
+     ],
+     "curves": [
+      {
+       "name": {
+        "en": "One-step CRR tree",
+        "pt": "Árvore CRR de um passo"
+       },
+       "expr": "exp(-0.05*T)*(exp(0.05*T)-exp(-x*sqrt(T)))/(exp(x*sqrt(T))-exp(-x*sqrt(T)))*(100*exp(x*sqrt(T))-100)"
+      },
+      {
+       "name": {
+        "en": "Black-Scholes-Merton",
+        "pt": "Black-Scholes-Merton"
+       },
+       "expr": "100*N((0.05+x**2/2)*sqrt(T)/x)-100*exp(-0.05*T)*N((0.05-x**2/2)*sqrt(T)/x)",
+       "dash": true
+      }
+     ],
+     "read": {
+      "en": "Share and strike at 100, rate 5%. Both curves rise with volatility: a wider fork adds to the winning payoff while the losing payoff stays at zero. One step overstates the value here, which is the subject of the next section.",
+      "pt": "Ação e strike a 100, taxa de 5%. As duas curvas sobem com a volatilidade: a bifurcação mais larga aumenta o payoff vencedor, enquanto o perdedor continua em zero. Aqui um passo superestima o valor, assunto da próxima seção."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "More steps: convergence to Black-Scholes-Merton",
+    "pt": "Mais passos: a convergência para Black-Scholes-Merton"
+   },
+   "los": [
+    3
+   ],
+   "body": {
+    "en": "One or two steps are a caricature: the price has only two or three possible values at expiry. Cut the same maturity into more steps, with u and d recalculated from the shorter Δt, and the fan of final prices becomes dense. After m steps there are m + 1 final nodes, weighted by binomial probabilities, and the binomial distribution of the log price approaches a **normal** distribution. The final price therefore approaches a lognormal one, which is the assumption behind Black-Scholes-Merton. In the limit the European value of the tree is the value of that formula.\n\nTake a one-year at-the-money call, share 100, rate 5%, volatility 20%. The formula gives 10.4506. The tree gives 12.16 with one step, 9.54 with two, 11.04 with three, 9.97 with four.\n\nThe approach is **oscillatory**: odd and even numbers of steps fall on opposite sides of the limit. The reason is the position of the strike relative to the final nodes. With an even number of steps one node sits exactly at 100; with an odd number the strike falls between two nodes. As steps increase the oscillation shrinks. At 50 steps the error is about 0.04, at 500 about 0.004.\n\nTwo practical consequences follow. Averaging the values for m and m + 1 steps cancels much of the zigzag. And the tree remains the working tool where no closed formula exists, such as the American put, which settles near 6.09 in this example while the European put is worth 5.57.\n\nMore steps remove the error of **discretization** only. If volatility jumps or the returns have fat tails, a million steps will converge precisely to the wrong assumption.",
+    "pt": "Um ou dois passos são uma caricatura: o preço só tem dois ou três valores possíveis no vencimento. Corte o mesmo prazo em mais passos, recalculando u e d com o Δt menor, e o leque de preços finais fica denso. Depois de m passos há m + 1 nós finais, ponderados por probabilidades binomiais, e a distribuição binomial do logaritmo do preço se aproxima de uma **normal**. O preço final se aproxima então de uma lognormal, que é a hipótese de Black-Scholes-Merton. No limite, o valor europeu da árvore é o valor daquela fórmula.\n\nTome uma call de um ano no dinheiro, ação 100, taxa de 5%, volatilidade de 20%. A fórmula dá 10,4506. A árvore dá 12,16 com um passo, 9,54 com dois, 11,04 com três e 9,97 com quatro.\n\nA aproximação é **oscilante**: números ímpares e pares de passos caem em lados opostos do limite. A razão é a posição do strike em relação aos nós finais. Com número par de passos há um nó exatamente em 100; com número ímpar o strike cai entre dois nós. A oscilação encolhe quando os passos aumentam. Com 50 passos o erro é de cerca de 0,04, e com 500, de cerca de 0,004.\n\nHá duas consequências práticas. Fazer a média dos valores com m e m + 1 passos cancela boa parte do zigue-zague. E a árvore continua sendo a ferramenta de trabalho onde não há fórmula fechada, como na put americana, que se estabiliza perto de 6,09 neste exemplo, enquanto a europeia vale 5,57.\n\nMais passos eliminam apenas o erro de **discretização**. Se a volatilidade salta ou os retornos têm caudas pesadas, um milhão de passos vai convergir com precisão para a hipótese errada."
+   },
+   "exam": {
+    "en": "Conceptual: as steps increase, the European value converges to the Black-Scholes-Merton value. Do not claim the approach is monotonic, and do not expect an American put to converge to the European formula.",
+    "pt": "Conceitual: com mais passos, o valor europeu converge para o de Black-Scholes-Merton. Não afirme que a aproximação é monótona, nem espere que a put americana convirja para a fórmula europeia."
+   },
+   "figs": [
+    {
+     "type": "bars",
+     "title": {
+      "en": "Tree value of the call by number of steps",
+      "pt": "Valor da call na árvore por número de passos"
+     },
+     "cats": [
+      {
+       "en": "1 step",
+       "pt": "1 passo"
+      },
+      {
+       "en": "2 steps",
+       "pt": "2 passos"
+      },
+      {
+       "en": "3 steps",
+       "pt": "3 passos"
+      },
+      {
+       "en": "4 steps",
+       "pt": "4 passos"
+      },
+      {
+       "en": "5 steps",
+       "pt": "5 passos"
+      },
+      {
+       "en": "10 steps",
+       "pt": "10 passos"
+      },
+      {
+       "en": "50 steps",
+       "pt": "50 passos"
+      },
+      {
+       "en": "100 steps",
+       "pt": "100 passos"
+      },
+      {
+       "en": "500 steps",
+       "pt": "500 passos"
+      },
+      {
+       "en": "BSM formula",
+       "pt": "Fórmula BSM"
+      }
+     ],
+     "series": [
+      {
+       "name": {
+        "en": "European call",
+        "pt": "Call europeia"
+       },
+       "vals": [
+        12.162,
+        9.541,
+        11.044,
+        9.971,
+        10.806,
+        10.253,
+        10.411,
+        10.431,
+        10.447,
+        10.451
+       ]
+      }
+     ],
+     "d": 3,
+     "read": {
+      "en": "The bars jump above and below the last one and settle. All values come from a CRR tree with share 100, strike 100, rate 5%, volatility 20% and one year.",
+      "pt": "As barras saltam acima e abaixo da última e se acomodam. Todos os valores vêm de uma árvore CRR com ação 100, strike 100, taxa de 5%, volatilidade de 20% e um ano."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Dividends, indices, currencies and futures",
+    "pt": "Dividendos, índices, moedas e futuros"
+   },
+   "los": [
+    5
+   ],
+   "body": {
+    "en": "An asset that pays income changes one thing. In the risk-neutral world its **total** return, price change plus income, must equal r. If it pays a continuous yield q, the price alone only needs to grow at r − q. So the growth factor inside p becomes $e^{(r−q) Δ t}$. The multipliers u and d keep coming from volatility, and **discounting stays at r**.\n\nThe same formula then covers several markets. For a **stock index**, q is the average dividend yield of its members. For a **currency**, holding one unit of foreign money earns the foreign interest rate, so q is the foreign rate. For a **futures** contract there is no money invested to open it, so in the risk-neutral world the futures price has no drift: q equals r, the growth factor is 1 and $p = (1−d)/(u−d)$.\n\nUse the tree with ±20% and r = 5%. With no income, p = 0.628 and the call is worth 11.95. With a 3% yield, p = 0.551 and the call falls to 10.47: the holder of the option does not receive the dividends, which drain the price. On a future at 100, p = 0.5 and the call is worth 9.51.\n\nA **known cash dividend** is different, because it is an amount and not a percentage. A common treatment builds the tree on the price minus the present value of the dividend and adds that present value back to the nodes before the payment date. The tree stays recombining, and early exercise of an American call can be tested just before the dividend, which is when it may pay off.\n\nReplication changes too: with a yield, the shares bought grow by reinvesting dividends, so delta on a step becomes $e^{−q Δ t} (f_u − f_d)/(S u − S d)$.",
+    "pt": "Um ativo que paga renda muda uma coisa. No mundo neutro ao risco, seu retorno **total**, variação de preço mais renda, precisa ser igual a r. Se ele paga um rendimento contínuo q, o preço sozinho só precisa crescer a r − q. O fator de crescimento dentro de p passa a ser $e^{(r−q) Δ t}$. Os multiplicadores u e d continuam vindo da volatilidade, e o **desconto continua a r**.\n\nA mesma fórmula atende vários mercados. Para um **índice de ações**, q é o dividend yield médio dos componentes. Para uma **moeda**, manter uma unidade estrangeira rende o juro estrangeiro, então q é a taxa estrangeira. Em um contrato **futuro** não se investe dinheiro para abrir a posição, então no mundo neutro ao risco o preço futuro não tem tendência: q é igual a r, o fator de crescimento é 1 e $p = (1−d)/(u−d)$.\n\nUse a árvore de ±20% com r = 5%. Sem renda, p = 0,628 e a call vale 11,95. Com rendimento de 3%, p = 0,551 e a call cai para 10,47: o titular da opção não recebe os dividendos, que drenam o preço. Sobre um futuro a 100, p = 0,5 e a call vale 9,51.\n\nUm **dividendo conhecido em dinheiro** é diferente, porque é um valor e não um percentual. Um tratamento comum constrói a árvore sobre o preço menos o valor presente do dividendo e soma esse valor presente de volta aos nós anteriores à data do pagamento. A árvore continua recombinando, e o exercício antecipado de uma call americana pode ser testado logo antes do dividendo, que é quando pode compensar.\n\nA replicação também muda: com rendimento, as ações compradas crescem com o reinvestimento dos dividendos, e o delta de um passo vira $e^{−q Δ t} (f_u − f_d)/(S u − S d)$."
+   },
+   "exam": {
+    "en": "*Explain how the model is altered*: change the growth factor in p, not u, d or the discount rate. The trap is discounting at r − q, or forgetting that futures use q = r.",
+    "pt": "*Explicar como o modelo é alterado*: mude o fator de crescimento em p, não u, d nem a taxa de desconto. A armadilha é descontar a r − q, ou esquecer que futuros usam q = r."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Risk-neutral probability with income",
+      "pt": "Probabilidade neutra ao risco com renda"
+     },
+     "tex": "@p{p} = \\frac{@g{e^{(r−q) Δ t}} − @d{d}}{@w{u − d}}",
+     "steps": [
+      {
+       "on": [
+        "g"
+       ],
+       "tex": "e^{(r−q) Δ t}",
+       "h": {
+        "en": "Required growth of the price",
+        "pt": "Crescimento exigido do preço"
+       },
+       "t": {
+        "en": "The asset must deliver r in total. Income already supplies q, so **subtract** it: the price only has to supply the rest.",
+        "pt": "O ativo precisa entregar r no total. A renda já fornece q, então **subtraia**: o preço só precisa entregar o restante."
+       }
+      },
+      {
+       "on": [
+        "d"
+       ],
+       "tex": "− d",
+       "h": {
+        "en": "Distance above the down outcome",
+        "pt": "Distância acima do resultado de queda"
+       },
+       "t": {
+        "en": "The numerator says how far the required growth of the price is from the worst case.",
+        "pt": "O numerador diz quão longe o crescimento exigido do preço está do pior caso possível."
+       }
+      },
+      {
+       "on": [
+        "w",
+        "p"
+       ],
+       "tex": "u − d",
+       "h": {
+        "en": "Divide by the whole range",
+        "pt": "Divida pela amplitude inteira"
+       },
+       "t": {
+        "en": "The quotient is the weight on the up state that makes the average of u and d equal the required growth. A larger q lowers it.",
+        "pt": "O quociente é o peso no estado de alta que faz a média de u e d igualar o crescimento exigido. Um q maior o reduz."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Rate 5%, yield 3%, one step of one year, u = 1.2 and d = 0.8.",
+       "pt": "Taxa de 5%, rendimento de 3%, um passo de um ano, u = 1,2 e d = 0,8."
+      },
+      "expr": "(exp((r-q)*T)-d)/(u-d)",
+      "ans": 0.5505,
+      "num": "p = \\frac{ e^{({{r}} − {{q}}) × {{T}}} − {{d}} }{ {{u}} − {{d}} } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Up probability",
+        "pt": "Probabilidade de alta"
+       },
+       "d": 4
+      },
+      "x": "q",
+      "vars": [
+       {
+        "id": "r",
+        "sym": "r",
+        "name": {
+         "en": "risk-free rate",
+         "pt": "taxa livre de risco"
+        },
+        "val": 0.05,
+        "min": 0.0,
+        "max": 0.06,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       },
+       {
+        "id": "q",
+        "sym": "q",
+        "name": {
+         "en": "income yield",
+         "pt": "rendimento do ativo"
+        },
+        "val": 0.03,
+        "min": 0.0,
+        "max": 0.1,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       },
+       {
+        "id": "u",
+        "sym": "u",
+        "name": {
+         "en": "up multiplier",
+         "pt": "multiplicador de alta"
+        },
+        "val": 1.2,
+        "min": 1.07,
+        "max": 1.5,
+        "step": 0.01,
+        "d": 2,
+        "shock": 0.05
+       },
+       {
+        "id": "d",
+        "sym": "d",
+        "name": {
+         "en": "down multiplier",
+         "pt": "multiplicador de baixa"
+        },
+        "val": 0.8,
+        "min": 0.5,
+        "max": 0.89,
+        "step": 0.01,
+        "d": 2,
+        "shock": 0.05
+       },
+       {
+        "id": "T",
+        "sym": "Δ t",
+        "name": {
+         "en": "step length in years",
+         "pt": "duração do passo em anos"
+        },
+        "val": 1.0,
+        "min": 0.25,
+        "max": 1.0,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.25
+       }
+      ],
+      "read": {
+       "en": "p falls almost in a straight line as the yield rises. Where q equals r the required growth is 1, which is the futures case: with symmetric moves of 20% the probability is exactly one half.",
+       "pt": "p cai quase em linha reta quando o rendimento sobe. Onde q iguala r, o crescimento exigido é 1, que é o caso dos futuros: com movimentos simétricos de 20%, a probabilidade é exatamente meio."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "table",
+     "title": {
+      "en": "What to put in place of q",
+      "pt": "O que usar no lugar de q"
+     },
+     "head": [
+      {
+       "en": "Underlying",
+       "pt": "Ativo-objeto"
+      },
+      {
+       "en": "q",
+       "pt": "q"
+      },
+      {
+       "en": "Growth factor in p",
+       "pt": "Fator de crescimento em p"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Share without dividends",
+        "pt": "Ação sem dividendos"
+       },
+       "0",
+       "$e^{r Δ t}$"
+      ],
+      [
+       {
+        "en": "Stock index or share with yield",
+        "pt": "Índice ou ação com yield"
+       },
+       {
+        "en": "Dividend yield",
+        "pt": "Dividend yield"
+       },
+       "$e^{(r−q) Δ t}$"
+      ],
+      [
+       {
+        "en": "Currency",
+        "pt": "Moeda"
+       },
+       {
+        "en": "Foreign risk-free rate",
+        "pt": "Taxa livre de risco estrangeira"
+       },
+       "$e^{(r−q) Δ t}$"
+      ],
+      [
+       {
+        "en": "Futures",
+        "pt": "Futuro"
+       },
+       "r",
+       "1"
+      ]
+     ],
+     "read": {
+      "en": "Only the growth factor changes from row to row. The payoffs, the backward steps and the discounting at r are the same in all four.",
+      "pt": "Só o fator de crescimento muda de linha para linha. Os payoffs, o retrocesso e o desconto a r são os mesmos nas quatro."
+     }
+    }
+   ]
+  }
+ ],
+ "refs": [
+  {
+   "cite": "Cox, J. C., Ross, S. A., Rubinstein, M. (1979). Option Pricing: A Simplified Approach. Journal of Financial Economics.",
+   "why": {
+    "en": "The source of the recombining tree and of the u and d parametrization. Shows the passage to the Black-Scholes formula.",
+    "pt": "A origem da árvore recombinante e da parametrização de u e d. Mostra a passagem para a fórmula de Black-Scholes."
+   }
+  },
+  {
+   "cite": "Rendleman, R. J., Bartter, B. J. (1979). Two-State Option Pricing. Journal of Finance.",
+   "why": {
+    "en": "Developed the two-state approach at the same time, with a different choice of moves.",
+    "pt": "Desenvolveu a abordagem de dois estados na mesma época, com outra escolha de movimentos."
+   }
+  },
+  {
+   "cite": "Black, F., Scholes, M. (1973). The Pricing of Options and Corporate Liabilities. Journal of Political Economy.",
+   "why": {
+    "en": "The replication argument in continuous time, which the tree approaches as the steps shrink.",
+    "pt": "O argumento de replicação em tempo contínuo, do qual a árvore se aproxima quando os passos encolhem."
+   }
+  },
+  {
+   "cite": "Leisen, D. P. J., Reimer, M. (1996). Binomial Models for Option Valuation: Examining and Improving Convergence. Applied Mathematical Finance.",
+   "why": {
+    "en": "Explains the oscillation of tree values and proposes node placements that converge more smoothly.",
+    "pt": "Explica a oscilação dos valores na árvore e propõe posições de nós que convergem de forma mais suave."
+   }
+  }
+ ]
+}

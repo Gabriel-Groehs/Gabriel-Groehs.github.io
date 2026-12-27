@@ -1,0 +1,1292 @@
+{
+"code": "VRM-3",
+"intro": {
+"en": "Most risk formulas ask for a volatility, as if it were a fixed property of an asset. It is not. Calm months are followed by violent weeks, and the figure that was right in the spring can be badly wrong in the autumn.\n\nThis reading is about estimating **today's** volatility. It starts with the evidence that returns are not normal, explains how changing volatility produces that evidence, and then builds two tools that let recent data speak louder than old data: **EWMA** and **GARCH(1,1)**. It ends with what option prices say about the future and how the same updating logic applies to correlations.",
+"pt": "A maioria das fórmulas de risco pede uma volatilidade, como se ela fosse uma propriedade fixa do ativo. Não é. Meses calmos são seguidos de semanas violentas, e o número que estava certo no outono pode estar muito errado na primavera.\n\nEsta leitura trata de estimar a volatilidade **de hoje**. Começa pela evidência de que os retornos não são normais, explica como a volatilidade mutável produz essa evidência e então constrói duas ferramentas que dão mais voz aos dados recentes que aos antigos: **EWMA** e **GARCH(1,1)**. Termina com o que os preços de opções dizem sobre o futuro e como a mesma lógica de atualização vale para correlações."
+},
+"sections": [
+{
+"h": {
+"en": "How real returns differ from the normal curve",
+"pt": "Como os retornos reais diferem da curva normal"
+},
+"los": [
+1
+],
+"body": {
+"en": "The normal distribution is the convenient starting point: two numbers describe it, and sums of normal variables stay normal. Daily returns on equities, currencies, commodities and rates depart from it in recognisable ways.\n\n**Fat tails** come first. Moves of four or five standard deviations happen far more often than the normal curve allows. Because total probability is fixed, the extra mass in the tails is matched by a **higher peak** around zero and less mass at moderate distances. The usual measure is kurtosis, which equals 3 for a normal distribution.\n\nSecond, returns are often **skewed**. In equity markets large falls outnumber large rises of the same size. Third, **volatility clusters**: a large move, in either direction, tends to be followed by other large moves. Returns themselves are close to unpredictable from one day to the next, while their squares are clearly correlated over time.\n\nThe table compares a normal curve with a Student t with four degrees of freedom, rescaled to the same standard deviation. At one standard deviation the fat-tailed curve has *less* probability. At two they are similar. From three onwards the difference is large. A risk measure at 95% may look acceptable under normality while one at 99.9% is badly short.",
+"pt": "A distribuição normal é o ponto de partida conveniente: dois números a descrevem, e somas de variáveis normais continuam normais. Retornos diários de ações, moedas, commodities e juros se afastam dela de maneiras reconhecíveis.\n\nPrimeiro vêm as **caudas pesadas**. Movimentos de quatro ou cinco desvios-padrão acontecem muito mais do que a curva normal permite. Como a probabilidade total é fixa, a massa extra nas caudas é compensada por um **pico mais alto** perto de zero e menos massa nas distâncias moderadas. A medida usual é a curtose, igual a 3 na normal.\n\nSegundo, os retornos costumam ser **assimétricos**. Em mercados de ações, quedas grandes são mais numerosas que altas do mesmo tamanho. Terceiro, a **volatilidade se agrupa**: um movimento grande, em qualquer direção, tende a ser seguido por outros movimentos grandes. Os retornos em si são quase imprevisíveis de um dia para o outro, enquanto seus quadrados são claramente correlacionados no tempo.\n\nA tabela compara a normal com uma t de Student de quatro graus de liberdade, reescalada para o mesmo desvio-padrão. A um desvio-padrão, a curva de cauda pesada tem *menos* probabilidade. A dois, são parecidas. De três em diante a diferença é grande. Uma medida de risco a 95% pode parecer aceitável sob normalidade enquanto uma a 99,9% fica muito curta."
+},
+"exam": {
+"en": "The verb is *explain*. Know the three deviations and do not confuse them: fat tails concern kurtosis, asymmetry concerns skewness, clustering concerns dependence over time.",
+"pt": "O verbo é *explicar*. Saiba os três desvios e não os confunda: caudas pesadas dizem respeito à curtose, assimetria ao coeficiente de assimetria e agrupamento à dependência no tempo."
+},
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "Probability of a fall larger than k standard deviations",
+"pt": "Probabilidade de queda maior que k desvios-padrão"
+},
+"head": [
+{
+"en": "k",
+"pt": "k"
+},
+{
+"en": "Normal",
+"pt": "Normal"
+},
+{
+"en": "Student t, 4 d.f.",
+"pt": "t de Student, 4 g.l."
+},
+{
+"en": "Ratio",
+"pt": "Razão"
+}
+],
+"rows": [
+[
+"1",
+{
+"en": "15.87%",
+"pt": "15,87%"
+},
+{
+"en": "11.51%",
+"pt": "11,51%"
+},
+{
+"en": "0.73",
+"pt": "0,73"
+}
+],
+[
+"2",
+{
+"en": "2.28%",
+"pt": "2,28%"
+},
+{
+"en": "2.37%",
+"pt": "2,37%"
+},
+{
+"en": "1.04",
+"pt": "1,04"
+}
+],
+[
+"3",
+{
+"en": "0.135%",
+"pt": "0,135%"
+},
+{
+"en": "0.662%",
+"pt": "0,662%"
+},
+{
+"en": "4.9",
+"pt": "4,9"
+}
+],
+[
+"4",
+{
+"en": "0.0032%",
+"pt": "0,0032%"
+},
+{
+"en": "0.241%",
+"pt": "0,241%"
+},
+{
+"en": "76",
+"pt": "76"
+}
+]
+],
+"read": {
+"en": "With 252 trading days a year, a four-standard-deviation fall is expected once in about 125 years under the normal curve and once in under two years under this t distribution.",
+"pt": "Com 252 dias úteis por ano, uma queda de quatro desvios-padrão é esperada uma vez em cerca de 125 anos pela normal e uma vez em menos de dois anos por essa t."
+}
+}
+]
+},
+{
+"h": {
+"en": "Where fat tails come from: conditional distributions and regimes",
+"pt": "De onde vêm as caudas pesadas: distribuições condicionais e regimes"
+},
+"los": [
+2,
+3
+],
+"body": {
+"en": "An **unconditional** distribution describes a return when you use no information about current conditions: it pools the whole history. A **conditional** distribution describes tomorrow's return given what you know today, for instance that the last two weeks were turbulent.\n\nThe two can have very different shapes. Suppose each day is normal, but with a standard deviation that changes. Pooling quiet days and wild days gives a curve with a tall centre, contributed by the quiet ones, and long tails, contributed by the wild ones. The result is fat-tailed even though no single day was. Changing volatility is therefore the leading explanation. Changes in the conditional mean are too small on a daily scale to do the same. Jumps on news, structural breaks and forced selling by leveraged investors add to the effect.\n\n**Regime switching** makes this explicit. The market is in one of a few states, such as low and high volatility, and moves between them with given probabilities, usually a Markov chain. Within a state returns may be normal; mixed together they are not. The state is not observed directly and has to be inferred from the data.\n\nThe implication for risk is practical. A model that conditions on the current regime or volatility can give a low VaR in calm times and a high one in stress, with tails closer to normal once returns are divided by current volatility. A single unconditional figure is too high most days and too low on the days that matter.",
+"pt": "Uma distribuição **incondicional** descreve um retorno sem usar informação sobre as condições atuais: ela junta todo o histórico. Uma distribuição **condicional** descreve o retorno de amanhã dado o que se sabe hoje, por exemplo que as duas últimas semanas foram turbulentas.\n\nAs duas podem ter formatos muito diferentes. Suponha que cada dia seja normal, mas com um desvio-padrão que muda. Juntar dias calmos e dias agitados produz uma curva com centro alto, vindo dos calmos, e caudas longas, vindas dos agitados. O resultado tem caudas pesadas mesmo que nenhum dia isolado tivesse. A volatilidade mutável é, por isso, a principal explicação. Mudanças na média condicional são pequenas demais na escala diária para fazer o mesmo. Saltos com notícias, quebras estruturais e vendas forçadas de investidores alavancados reforçam o efeito.\n\nO **regime switching** torna isso explícito. O mercado está em um de poucos estados, como baixa e alta volatilidade, e passa de um a outro com probabilidades dadas, em geral uma cadeia de Markov. Dentro de um estado os retornos podem ser normais; misturados, não são. O estado não é observado diretamente e precisa ser inferido dos dados.\n\nA implicação para o risco é prática. Um modelo condicionado ao regime ou à volatilidade atual pode dar VaR baixo na calmaria e alto no estresse, com caudas mais próximas da normal depois que os retornos são divididos pela volatilidade corrente. Um único número incondicional é alto demais na maioria dos dias e baixo demais nos dias que importam."
+},
+"exam": {
+"en": "Expect *differentiate* questions. The key statement: conditionally normal returns with time-varying volatility produce an unconditionally fat-tailed distribution. The reverse statement is a common distractor.",
+"pt": "Espere questões de *diferenciar*. A afirmação central: retornos condicionalmente normais com volatilidade variável produzem uma distribuição incondicional de caudas pesadas. A afirmação invertida é um distrator comum."
+},
+"formulas": [
+{
+"name": {
+"en": "Kurtosis of two normal regimes with zero mean",
+"pt": "Curtose de dois regimes normais de média zero"
+},
+"tex": "@k{κ} = 3 \\frac{ @f{p σ_1^4 + (1-p) σ_2^4} }{ (@v{p σ_1^2 + (1-p) σ_2^2})^{2} }",
+"steps": [
+{
+"on": [
+"v"
+],
+"tex": "p σ_1^2 + (1-p) σ_2^2",
+"h": {
+"en": "Average the variances",
+"pt": "Faça a média das variâncias"
+},
+"t": {
+"en": "$p$ is the share of days in regime 1. With zero means, the unconditional variance is the probability-weighted average of the two **variances**, not of the two volatilities.",
+"pt": "$p$ é a fração de dias no regime 1. Com médias zero, a variância incondicional é a média ponderada das duas **variâncias**, e não das duas volatilidades."
+}
+},
+{
+"on": [
+"f"
+],
+"tex": "p σ_1^4 + (1-p) σ_2^4",
+"h": {
+"en": "Average the fourth powers",
+"pt": "Faça a média das quartas potências"
+},
+"t": {
+"en": "A normal variable has fourth moment $3σ^4$. The fourth power gives the turbulent regime a very large weight, because raising to the fourth magnifies big numbers far more than squaring does.",
+"pt": "Uma normal tem quarto momento $3σ^4$. A quarta potência dá ao regime turbulento um peso muito grande, porque elevar à quarta amplia números grandes muito mais que elevar ao quadrado."
+}
+},
+{
+"on": [
+"k"
+],
+"tex": "κ",
+"h": {
+"en": "Divide to remove the units",
+"pt": "Divida para tirar as unidades"
+},
+"t": {
+"en": "Kurtosis is the fourth moment divided by the squared variance. The average of the squares of $σ^2$ always exceeds the square of its average unless the two regimes are equal, so **κ is above 3** whenever volatility varies.",
+"pt": "A curtose é o quarto momento dividido pela variância ao quadrado. A média dos quadrados de $σ^2$ sempre supera o quadrado da média, a menos que os regimes sejam iguais, então **κ fica acima de 3** sempre que a volatilidade varia."
+}
+}
+],
+"calc": {
+"context": {
+"en": "On 90% of days volatility is 1%; on the other 10% it is 3%.",
+"pt": "Em 90% dos dias a volatilidade é 1%; nos outros 10% é 3%."
+},
+"expr": "3*(p*a**4+(1-p)*b**4)/(p*a**2+(1-p)*b**2)**2",
+"ans": 8.3333,
+"num": "κ = 3 × \\frac{ {{p}} × {{a}}^4 + (1-{{p}}) × {{b}}^4 }{ ({{p}} × {{a}}^2 + (1-{{p}}) × {{b}}^2)^2 } = {{out}}",
+"out": {
+"name": {
+"en": "Unconditional kurtosis",
+"pt": "Curtose incondicional"
+},
+"d": 2
+},
+"x": "b",
+"vars": [
+{
+"id": "p",
+"sym": "p",
+"name": {
+"en": "share of calm days",
+"pt": "fração de dias calmos"
+},
+"val": 0.9,
+"min": 0.5,
+"max": 0.99,
+"step": 0.01,
+"f": "pct",
+"d": 0,
+"shock": 0.05
+},
+{
+"id": "a",
+"sym": "σ_1",
+"name": {
+"en": "calm volatility (%)",
+"pt": "volatilidade calma (%)"
+},
+"val": 1,
+"min": 0.5,
+"max": 2,
+"step": 0.1,
+"d": 1,
+"shock": 0.2
+},
+{
+"id": "b",
+"sym": "σ_2",
+"name": {
+"en": "turbulent volatility (%)",
+"pt": "volatilidade turbulenta (%)"
+},
+"val": 3,
+"min": 1,
+"max": 6,
+"step": 0.1,
+"d": 1,
+"shock": 0.5
+}
+],
+"read": {
+"en": "Kurtosis is 8.33, far above 3. Set the two volatilities equal and it returns to exactly 3. It climbs as the regimes move apart, although each regime taken alone is perfectly normal.",
+"pt": "A curtose é 8,33, muito acima de 3. Iguale as duas volatilidades e ela volta exatamente a 3. Ela sobe conforme os regimes se afastam, embora cada regime isolado seja perfeitamente normal."
+}
+}
+}
+],
+"figs": [
+{
+"type": "xy",
+"title": {
+"en": "Two conditional curves and the pooled result",
+"pt": "Duas curvas condicionais e o resultado agregado"
+},
+"x": {
+"label": {
+"en": "Daily return (%)",
+"pt": "Retorno diário (%)"
+},
+"min": -7,
+"max": 7
+},
+"y": {
+"label": {
+"en": "Density",
+"pt": "Densidade"
+}
+},
+"params": [
+{
+"id": "p",
+"name": {
+"en": "Share of calm days",
+"pt": "Fração de dias calmos"
+},
+"val": 0.8,
+"min": 0.5,
+"max": 0.95,
+"step": 0.05,
+"f": "pct",
+"d": 0
+}
+],
+"curves": [
+{
+"name": {
+"en": "Calm regime (1%)",
+"pt": "Regime calmo (1%)"
+},
+"expr": "n(x)",
+"dash": true
+},
+{
+"name": {
+"en": "Turbulent regime (3%)",
+"pt": "Regime turbulento (3%)"
+},
+"expr": "n(x/3)/3",
+"dash": true
+},
+{
+"name": {
+"en": "Unconditional mixture",
+"pt": "Mistura incondicional"
+},
+"expr": "p*n(x)+(1-p)*n(x/3)/3"
+}
+],
+"read": {
+"en": "The solid curve follows the calm regime near zero and the turbulent one in the tails. Neither dashed curve alone describes it. An analyst who knows which regime is in force should use that dashed curve.",
+"pt": "A curva cheia acompanha o regime calmo perto de zero e o turbulento nas caudas. Nenhuma tracejada sozinha a descreve. Quem sabe qual regime vigora deve usar a tracejada correspondente."
+}
+}
+]
+},
+{
+"h": {
+"en": "Ways to estimate conditional volatility",
+"pt": "Formas de estimar a volatilidade condicional"
+},
+"los": [
+4
+],
+"body": {
+"en": "Daily variance is usually estimated as an average of **squared returns**. The mean daily return is tiny next to the daily volatility, so it is set to zero, and dividing by m or by m − 1 makes little difference. The methods differ in which observations enter the average and with what weight.\n\nThe equally weighted estimate takes the last m days, each with weight 1/m. A short window reacts quickly and is noisy. A long one is smooth and slow. Either way an extreme day stays at full weight for m days and then vanishes, producing a sudden drop with no news behind it. This is the **ghost effect**.\n\nExponential smoothing removes the cliff by letting weights decay with age. **GARCH** does the same and adds a pull toward a long-run level. Implied volatility takes a different route and reads the estimate from current option prices, so it looks forward. Realised volatility built from intraday prices uses many observations per day to measure what happened within it.\n\nThere is no universal winner. The trade-off is between **responsiveness**, noise and the number of parameters that must be estimated. A volatility that jumps with every large return may be right about the direction and useless for setting stable limits.",
+"pt": "A variância diária costuma ser estimada como uma média de **retornos ao quadrado**. O retorno médio diário é minúsculo perto da volatilidade diária, então é igualado a zero, e dividir por m ou por m − 1 faz pouca diferença. Os métodos diferem em quais observações entram na média e com que peso.\n\nA estimativa equiponderada usa os últimos m dias, cada um com peso 1/m. Uma janela curta reage depressa e é ruidosa. Uma longa é suave e lenta. Nos dois casos, um dia extremo fica com peso total por m dias e depois some, produzindo uma queda brusca sem nenhuma notícia por trás. É o **efeito fantasma**.\n\nA suavização exponencial elimina o degrau ao fazer os pesos decaírem com a idade. O **GARCH** faz o mesmo e acrescenta uma atração para um nível de longo prazo. A volatilidade implícita segue outro caminho e lê a estimativa nos preços atuais das opções, portanto olha para a frente. A volatilidade realizada, construída com preços intradiários, usa muitas observações por dia para medir o que aconteceu dentro dele.\n\nNão há vencedor universal. A troca é entre **capacidade de reação**, ruído e número de parâmetros a estimar. Uma volatilidade que salta a cada retorno grande pode acertar a direção e ser inútil para definir limites estáveis."
+},
+"exam": {
+"en": "The verb is *compare and contrast*. Typical items: which estimator shows ghost effects, which one mean-reverts, which one is forward-looking.",
+"pt": "O verbo é *comparar e contrastar*. Itens típicos: qual estimador sofre efeito fantasma, qual reverte à média, qual olha para a frente."
+},
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "Estimators side by side",
+"pt": "Estimadores lado a lado"
+},
+"head": [
+{
+"en": "Method",
+"pt": "Método"
+},
+{
+"en": "Weights",
+"pt": "Pesos"
+},
+{
+"en": "Mean reversion",
+"pt": "Reversão à média"
+},
+{
+"en": "Main weakness",
+"pt": "Principal fraqueza"
+}
+],
+"rows": [
+[
+{
+"en": "Equal weights",
+"pt": "Pesos iguais"
+},
+{
+"en": "1/m inside the window",
+"pt": "1/m dentro da janela"
+},
+{
+"en": "No",
+"pt": "Não"
+},
+{
+"en": "Slow, ghost effects",
+"pt": "Lento, efeito fantasma"
+}
+],
+[
+{
+"en": "EWMA",
+"pt": "EWMA"
+},
+{
+"en": "Decay geometrically",
+"pt": "Decaem geometricamente"
+},
+{
+"en": "No",
+"pt": "Não"
+},
+{
+"en": "Flat forecast",
+"pt": "Previsão constante"
+}
+],
+[
+{
+"en": "GARCH(1,1)",
+"pt": "GARCH(1,1)"
+},
+{
+"en": "Geometric plus long-run term",
+"pt": "Geométricos mais termo de longo prazo"
+},
+{
+"en": "Yes",
+"pt": "Sim"
+},
+{
+"en": "Parameters to estimate",
+"pt": "Parâmetros a estimar"
+}
+],
+[
+{
+"en": "Implied",
+"pt": "Implícita"
+},
+{
+"en": "None, from prices",
+"pt": "Nenhum, vem de preços"
+},
+{
+"en": "Market view",
+"pt": "Visão do mercado"
+},
+{
+"en": "Risk premium, few assets",
+"pt": "Prêmio de risco, poucos ativos"
+}
+]
+],
+"read": {
+"en": "Moving down the first three rows adds structure: first decaying weights, then an anchor. The fourth row uses a different source of information altogether.",
+"pt": "Descer pelas três primeiras linhas acrescenta estrutura: primeiro pesos decrescentes, depois uma âncora. A quarta linha usa outra fonte de informação."
+}
+}
+]
+},
+{
+"h": {
+"en": "EWMA and other ways of weighting history",
+"pt": "EWMA e outras formas de ponderar a história"
+},
+"los": [
+5
+],
+"body": {
+"en": "The **exponentially weighted moving average** gives yesterday's squared return weight $1−λ$, the day before $(1−λ)λ$, and so on, each weight being λ times the previous one. The weights add to 1. The whole sum collapses into a recursion that needs only two inputs: the previous variance estimate and the latest return.\n\nThe parameter λ sets the memory. With λ = 0.94, the value RiskMetrics used for daily data, a weight halves in about 11 days, and the last 25 days carry close to 80% of the total. With 0.97 the half-life is about 23 days. **Lower λ reacts faster** and is noisier.\n\nOther schemes weight history differently. The **hybrid approach** of Boudoukh, Richardson and Whitelaw applies exponential weights to historical simulation: each past return keeps its value but receives a probability that falls with age, and VaR is read by accumulating those probabilities from the worst loss. **Volatility-weighted** historical simulation rescales each old return by the ratio of current volatility to the volatility of its day. **Multivariate density estimation** weights past days by how similar their economic conditions were to today's, whatever their age; it is flexible and hungry for data.",
+"pt": "A **média móvel exponencialmente ponderada** dá ao retorno ao quadrado de ontem o peso $1−λ$, ao de anteontem $(1−λ)λ$, e assim por diante, cada peso sendo λ vezes o anterior. Os pesos somam 1. A soma inteira se reduz a uma recursão que precisa de apenas duas entradas: a estimativa anterior de variância e o último retorno.\n\nO parâmetro λ define a memória. Com λ = 0,94, valor que o RiskMetrics usava em dados diários, um peso cai à metade em cerca de 11 dias, e os últimos 25 dias carregam quase 80% do total. Com 0,97, a meia-vida é de cerca de 23 dias. **λ menor reage mais rápido** e é mais ruidoso.\n\nOutros esquemas ponderam a história de outras formas. A **abordagem híbrida** de Boudoukh, Richardson e Whitelaw aplica pesos exponenciais à simulação histórica: cada retorno passado mantém seu valor, mas recebe uma probabilidade que diminui com a idade, e o VaR é lido acumulando essas probabilidades a partir da pior perda. A simulação histórica **ponderada pela volatilidade** reescala cada retorno antigo pela razão entre a volatilidade atual e a volatilidade do dia dele. A **estimação de densidade multivariada** pondera os dias passados pela semelhança das condições econômicas com as de hoje, qualquer que seja a idade; é flexível e exige muitos dados."
+},
+"exam": {
+"en": "The verb is *apply*. Square both the old volatility and the return, combine, then take the root. The frequent slips are weighting volatilities instead of variances and swapping λ with 1 − λ.",
+"pt": "O verbo é *aplicar*. Eleve ao quadrado a volatilidade antiga e o retorno, combine e só então tire a raiz. Os deslizes frequentes são ponderar volatilidades em vez de variâncias e trocar λ por 1 − λ."
+},
+"formulas": [
+{
+"name": {
+"en": "EWMA update",
+"pt": "Atualização EWMA"
+},
+"tex": "@v{σ_n} = \\sqrt{ @l{λ} @o{σ_{n-1}^2} + @m{(1-λ)} @r{u_{n-1}^2} }",
+"steps": [
+{
+"on": [
+"r"
+],
+"tex": "u_{n-1}^2",
+"h": {
+"en": "Yesterday's surprise",
+"pt": "A surpresa de ontem"
+},
+"t": {
+"en": "$u_{n-1}$ is yesterday's return. Squaring removes the sign and gives a one-day measurement of variance: a fall of 2% and a rise of 2% carry the same information here.",
+"pt": "$u_{n-1}$ é o retorno de ontem. Elevar ao quadrado tira o sinal e dá uma medição de variância de um dia: queda de 2% e alta de 2% trazem aqui a mesma informação."
+}
+},
+{
+"on": [
+"o"
+],
+"tex": "σ_{n-1}^2",
+"h": {
+"en": "What you believed before",
+"pt": "O que se acreditava antes"
+},
+"t": {
+"en": "The previous estimate already summarizes all older returns. That is why no window of data has to be stored.",
+"pt": "A estimativa anterior já resume todos os retornos mais antigos. Por isso não é preciso guardar uma janela de dados."
+}
+},
+{
+"on": [
+"l",
+"m"
+],
+"tex": "λ σ_{n-1}^2 + (1-λ) u_{n-1}^2",
+"h": {
+"en": "Blend the two",
+"pt": "Misture as duas"
+},
+"t": {
+"en": "The weights λ and $1−λ$ add to one, so the result is an average lying between the old variance and the new squared return. With λ = 0.94 the news receives 6%.",
+"pt": "Os pesos λ e $1−λ$ somam um, então o resultado é uma média entre a variância antiga e o novo retorno ao quadrado. Com λ = 0,94, a notícia recebe 6%."
+}
+},
+{
+"on": [
+"v"
+],
+"tex": "σ_n",
+"h": {
+"en": "Return to volatility",
+"pt": "Volte à volatilidade"
+},
+"t": {
+"en": "The square root converts the blended variance back into a percentage. It is the estimate to use for day n.",
+"pt": "A raiz converte a variância misturada de volta em percentual. É a estimativa a usar no dia n."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Yesterday's volatility estimate was 1% and yesterday's return was 2%.",
+"pt": "A estimativa de volatilidade de ontem era 1% e o retorno de ontem foi 2%."
+},
+"expr": "sqrt(l*s**2+(1-l)*u**2)",
+"ans": 0.010863,
+"num": "σ_n = \\sqrt{ {{l}} × {{s}}^2 + (1-{{l}}) × {{u}}^2 } = {{out}}",
+"out": {
+"name": {
+"en": "Updated daily volatility",
+"pt": "Volatilidade diária atualizada"
+},
+"f": "pct",
+"d": 3
+},
+"x": "u",
+"vars": [
+{
+"id": "l",
+"sym": "λ",
+"name": {
+"en": "decay factor",
+"pt": "fator de decaimento"
+},
+"val": 0.94,
+"min": 0.8,
+"max": 0.99,
+"step": 0.01,
+"d": 2,
+"shock": 0.02
+},
+{
+"id": "s",
+"sym": "σ_{n-1}",
+"name": {
+"en": "previous volatility",
+"pt": "volatilidade anterior"
+},
+"val": 0.01,
+"min": 0.002,
+"max": 0.04,
+"step": 0.001,
+"f": "pct",
+"d": 1,
+"shock": 0.002
+},
+{
+"id": "u",
+"sym": "u_{n-1}",
+"name": {
+"en": "latest return",
+"pt": "último retorno"
+},
+"val": 0.02,
+"min": -0.08,
+"max": 0.08,
+"step": 0.005,
+"f": "pct",
+"d": 1,
+"shock": 0.01
+}
+],
+"read": {
+"en": "A 2% return, twice the old volatility, lifts the estimate from 1% to 1.086%. The curve is symmetric in the return: EWMA cannot react more to falls than to rises. A return equal to the old volatility leaves the estimate unchanged.",
+"pt": "Um retorno de 2%, o dobro da volatilidade antiga, leva a estimativa de 1% para 1,086%. A curva é simétrica no retorno: o EWMA não reage mais a quedas que a altas. Um retorno igual à volatilidade antiga deixa a estimativa como estava."
+}
+}
+}
+],
+"figs": [
+{
+"type": "xy",
+"title": {
+"en": "How much each past day weighs",
+"pt": "Quanto pesa cada dia passado"
+},
+"x": {
+"label": {
+"en": "Age of the observation (days)",
+"pt": "Idade da observação (dias)"
+},
+"min": 1,
+"max": 75
+},
+"y": {
+"label": {
+"en": "Weight (%)",
+"pt": "Peso (%)"
+}
+},
+"curves": [
+{
+"name": {
+"en": "λ = 0.94",
+"pt": "λ = 0,94"
+},
+"expr": "6*0.94**(x-1)"
+},
+{
+"name": {
+"en": "λ = 0.97",
+"pt": "λ = 0,97"
+},
+"expr": "3*0.97**(x-1)"
+},
+{
+"name": {
+"en": "Equal weights, 50 days",
+"pt": "Pesos iguais, 50 dias"
+},
+"expr": "iff(x<=50,2,0)",
+"dash": true
+}
+],
+"read": {
+"en": "The dashed line drops from 2% to zero at day 50: that step is the ghost effect. The exponential curves fade smoothly. With λ = 0.94 the tenth day still weighs 3.4% and the twentieth 1.9%.",
+"pt": "A linha tracejada cai de 2% para zero no dia 50: esse degrau é o efeito fantasma. As curvas exponenciais somem suavemente. Com λ = 0,94, o décimo dia ainda pesa 3,4% e o vigésimo 1,9%."
+}
+}
+]
+},
+{
+"h": {
+"en": "GARCH(1,1): adding an anchor",
+"pt": "GARCH(1,1): acrescentando uma âncora"
+},
+"los": [
+6
+],
+"body": {
+"en": "EWMA has no notion of a normal level. If volatility jumps to 4%, it stays there until new returns pull it down. **GARCH(1,1)** adds a third ingredient: a constant that drags the estimate toward a **long-run variance** $V_L$.\n\nIt can be written as a weighted average of three things, with weights adding to one: γ on the long-run variance, α on the latest squared return and β on the previous variance. In practice the first term is packed into one constant, $ω = γ V_L$. So from estimated parameters you recover $γ = 1 − α − β$ and $V_L = ω/γ$.\n\nThe sum **α + β** is the **persistence**: the fraction of a shock that survives one more day. It must be below 1 for a long-run level to exist. α measures the reaction to news and β the memory of past variance. EWMA is the special case ω = 0, α = 1 − λ and β = λ, with persistence exactly 1.\n\nParameters are normally estimated by **maximum likelihood**: choose ω, α and β that make the observed returns most probable under conditionally normal days. A common shortcut, variance targeting, fixes $V_L$ at the sample variance and estimates only α and β.",
+"pt": "O EWMA não tem noção de nível normal. Se a volatilidade salta para 4%, ela fica lá até que novos retornos a puxem para baixo. O **GARCH(1,1)** acrescenta um terceiro ingrediente: uma constante que arrasta a estimativa para uma **variância de longo prazo** $V_L$.\n\nEle pode ser escrito como média ponderada de três coisas, com pesos que somam um: γ na variância de longo prazo, α no último retorno ao quadrado e β na variância anterior. Na prática, o primeiro termo é reunido em uma constante, $ω = γ V_L$. Dos parâmetros estimados se recuperam $γ = 1 − α − β$ e $V_L = ω/γ$.\n\nA soma **α + β** é a **persistência**: a fração de um choque que sobrevive mais um dia. Ela precisa ser menor que 1 para que exista um nível de longo prazo. α mede a reação às notícias e β a memória da variância passada. O EWMA é o caso particular com ω = 0, α = 1 − λ e β = λ, com persistência exatamente 1.\n\nOs parâmetros são normalmente estimados por **máxima verossimilhança**: escolhem-se ω, α e β que tornam os retornos observados mais prováveis sob dias condicionalmente normais. Um atalho comum, o variance targeting, fixa $V_L$ na variância amostral e estima só α e β."
+},
+"exam": {
+"en": "The verb is *apply*. Expect one step of the recursion and then the long-run volatility. Remember that ω is not the long-run variance, and take the square root if a volatility is asked.",
+"pt": "O verbo é *aplicar*. Espere um passo da recursão e depois a volatilidade de longo prazo. Lembre que ω não é a variância de longo prazo, e tire a raiz se pedirem volatilidade."
+},
+"formulas": [
+{
+"name": {
+"en": "GARCH(1,1) update",
+"pt": "Atualização GARCH(1,1)"
+},
+"tex": "@v{σ_n} = \\sqrt{ @w{ω} + @a{α} @r{u_{n-1}^2} + @b{β} @o{σ_{n-1}^2} }",
+"steps": [
+{
+"on": [
+"a",
+"r"
+],
+"tex": "α u_{n-1}^2",
+"h": {
+"en": "Reaction to the latest news",
+"pt": "Reação à última notícia"
+},
+"t": {
+"en": "Yesterday's squared return times α. With α = 0.08, a squared return of 0.0004 adds 0.000032 to the variance.",
+"pt": "O retorno de ontem ao quadrado vezes α. Com α = 0,08, um retorno ao quadrado de 0,0004 acrescenta 0,000032 à variância."
+}
+},
+{
+"on": [
+"b",
+"o"
+],
+"tex": "+ β σ_{n-1}^2",
+"h": {
+"en": "Add memory",
+"pt": "Some a memória"
+},
+"t": {
+"en": "β carries over most of the previous variance. A large β gives a smooth series in which shocks fade slowly.",
+"pt": "β transporta a maior parte da variância anterior. Um β grande gera uma série suave, em que os choques se dissipam devagar."
+}
+},
+{
+"on": [
+"w"
+],
+"tex": "ω = (1 - α - β) V_L",
+"h": {
+"en": "Add the pull to the long run",
+"pt": "Some a atração de longo prazo"
+},
+"t": {
+"en": "ω is the weight left over, $1 − α − β$, times the long-run variance. It is the **anchor** that EWMA lacks. Its number looks tiny because it is a slice of a daily variance.",
+"pt": "ω é o peso que sobra, $1 − α − β$, vezes a variância de longo prazo. É a **âncora** que falta ao EWMA. O número parece minúsculo porque é uma fatia de uma variância diária."
+}
+},
+{
+"on": [
+"v"
+],
+"tex": "σ_n",
+"h": {
+"en": "Sum, then root",
+"pt": "Some e tire a raiz"
+},
+"t": {
+"en": "The three pieces are variances and can be added. Only the total is turned into a volatility.",
+"pt": "As três parcelas são variâncias e podem ser somadas. Só o total é convertido em volatilidade."
+}
+}
+],
+"calc": {
+"context": {
+"en": "ω = 0.000002, α = 0.08, β = 0.90. Previous volatility 1%, latest return 2%.",
+"pt": "ω = 0,000002, α = 0,08, β = 0,90. Volatilidade anterior 1%, último retorno 2%."
+},
+"expr": "sqrt(w/1000000+a*u**2+b*s**2)",
+"ans": 0.011136,
+"num": "σ_n = \\sqrt{ {{w}} × 10^{-6} + {{a}} × {{u}}^2 + {{b}} × {{s}}^2 } = {{out}}",
+"out": {
+"name": {
+"en": "Updated daily volatility",
+"pt": "Volatilidade diária atualizada"
+},
+"f": "pct",
+"d": 3
+},
+"x": "u",
+"vars": [
+{
+"id": "w",
+"sym": "ω",
+"name": {
+"en": "omega (millionths)",
+"pt": "ômega (milionésimos)"
+},
+"val": 2,
+"min": 0,
+"max": 10,
+"step": 0.5,
+"d": 1,
+"shock": 1
+},
+{
+"id": "a",
+"sym": "α",
+"name": {
+"en": "news weight",
+"pt": "peso da notícia"
+},
+"val": 0.08,
+"min": 0.02,
+"max": 0.09,
+"step": 0.01,
+"d": 2,
+"shock": 0.02
+},
+{
+"id": "b",
+"sym": "β",
+"name": {
+"en": "memory weight",
+"pt": "peso da memória"
+},
+"val": 0.9,
+"min": 0.7,
+"max": 0.9,
+"step": 0.01,
+"d": 2,
+"shock": 0.02
+},
+{
+"id": "s",
+"sym": "σ_{n-1}",
+"name": {
+"en": "previous volatility",
+"pt": "volatilidade anterior"
+},
+"val": 0.01,
+"min": 0.002,
+"max": 0.04,
+"step": 0.001,
+"f": "pct",
+"d": 1,
+"shock": 0.002
+},
+{
+"id": "u",
+"sym": "u_{n-1}",
+"name": {
+"en": "latest return",
+"pt": "último retorno"
+},
+"val": 0.02,
+"min": -0.08,
+"max": 0.08,
+"step": 0.005,
+"f": "pct",
+"d": 1,
+"shock": 0.01
+}
+],
+"compare": [
+{
+"name": {
+"en": "Long-run volatility",
+"pt": "Volatilidade de longo prazo"
+},
+"expr": "sqrt(w/1000000/max(1-a-b,0.001))"
+}
+],
+"read": {
+"en": "The new volatility is 1.114% and the long-run level is 1%. The same shock moved EWMA to 1.086%: GARCH here gives more weight to news (8% against 6%). The long-run line is flat because news does not change the anchor.",
+"pt": "A nova volatilidade é 1,114% e o nível de longo prazo é 1%. O mesmo choque levou o EWMA a 1,086%: aqui o GARCH dá mais peso à notícia (8% contra 6%). A linha de longo prazo é plana porque notícias não mudam a âncora."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Long horizons and mean reversion",
+"pt": "Horizontes longos e reversão à média"
+},
+"los": [
+7
+],
+"body": {
+"en": "With constant volatility, or under EWMA, the best forecast for every future day equals today's estimate. Variance over h days is then h times the daily figure, and VaR scales with $\\sqrt{h}$.\n\nGARCH forecasts differently. The expected variance of a future day equals $V_L$ plus the current gap $σ^2 − V_L$, multiplied by the persistence once for each day of distance. The gap shrinks geometrically: this is **mean reversion**. With persistence 0.98 half of a gap disappears in about 34 days. The speed is $1 − α − β$.\n\nTo obtain the variance of a horizon, **add the daily forecasts** (returns are assumed serially uncorrelated) and then take the square root. Do not average volatilities.\n\nThe consequence for the square-root rule follows. If current volatility is **above** the long-run level, future days are expected to be calmer than tomorrow, and scaling tomorrow's figure by $\\sqrt{h}$ **overstates** risk. If it is **below**, the rule **understates** it. With a starting volatility of 2% against a long-run 1%, ten-day volatility is 6.12% by adding forecasts and 6.32% by the square root. Starting at 0.5%, the figures are 1.77% and 1.58%. Ten-day VaR then multiplies the horizon volatility by $z_α$ and the position value.",
+"pt": "Com volatilidade constante, ou sob EWMA, a melhor previsão para todo dia futuro é a estimativa de hoje. A variância em h dias é então h vezes a diária, e o VaR escala com $\\sqrt{h}$.\n\nO GARCH prevê de outro modo. A variância esperada de um dia futuro é $V_L$ mais a diferença atual $σ^2 − V_L$, multiplicada pela persistência uma vez para cada dia de distância. A diferença encolhe geometricamente: é a **reversão à média**. Com persistência 0,98, metade de uma diferença some em cerca de 34 dias. A velocidade é $1 − α − β$.\n\nPara obter a variância de um horizonte, **some as previsões diárias** (supõem-se retornos sem autocorrelação) e só então tire a raiz. Não faça média de volatilidades.\n\nDaí a consequência para a regra da raiz. Se a volatilidade atual está **acima** do nível de longo prazo, esperam-se dias futuros mais calmos que o de amanhã, e escalar o número de amanhã por $\\sqrt{h}$ **superestima** o risco. Se está **abaixo**, a regra **subestima**. Partindo de 2% contra um longo prazo de 1%, a volatilidade de dez dias é 6,12% somando previsões e 6,32% pela raiz. Partindo de 0,5%, os números são 1,77% e 1,58%. O VaR de dez dias multiplica então a volatilidade do horizonte por $z_α$ e pelo valor da posição."
+},
+"exam": {
+"en": "The verbs are *explain and apply*. Usual items ask for the variance t days ahead, or whether the square-root rule over- or understates. Count the exponent from the day whose variance you already know.",
+"pt": "Os verbos são *explicar e aplicar*. Itens comuns pedem a variância t dias à frente ou se a regra da raiz super ou subestima. Conte o expoente a partir do dia cuja variância já é conhecida."
+},
+"formulas": [
+{
+"name": {
+"en": "Expected variance t days ahead",
+"pt": "Variância esperada t dias à frente"
+},
+"tex": "@e{E[σ_{n+t}^2]} = @v{V_L} + @p{(α + β)^t} ( @c{σ_n^2} - @v{V_L} )",
+"steps": [
+{
+"on": [
+"v"
+],
+"tex": "V_L = \\frac{ω}{1 - α - β}",
+"h": {
+"en": "Start from the long-run level",
+"pt": "Parta do nível de longo prazo"
+},
+"t": {
+"en": "This is where forecasts end up far in the future. Solve the GARCH equation for a variance that reproduces itself on average, and the result is ω divided by the leftover weight.",
+"pt": "É onde as previsões terminam no futuro distante. Resolva a equação do GARCH para uma variância que se reproduz em média, e o resultado é ω dividido pelo peso que sobra."
+}
+},
+{
+"on": [
+"c"
+],
+"tex": "σ_n^2 - V_L",
+"h": {
+"en": "Measure today's gap",
+"pt": "Meça a diferença de hoje"
+},
+"t": {
+"en": "$σ_n^2$ is the variance already known for day n. The subtraction tells how far above or below normal conditions are. It can be negative.",
+"pt": "$σ_n^2$ é a variância já conhecida do dia n. A subtração diz quanto as condições estão acima ou abaixo do normal. Pode ser negativa."
+}
+},
+{
+"on": [
+"p"
+],
+"tex": "(α + β)^t",
+"h": {
+"en": "Let the gap decay",
+"pt": "Deixe a diferença decair"
+},
+"t": {
+"en": "Each extra day keeps a fraction α + β of the gap. The power t appears because the decay **compounds**: two days keep the fraction of a fraction.",
+"pt": "Cada dia a mais conserva a fração α + β da diferença. A potência t aparece porque o decaimento é **composto**: dois dias conservam a fração de uma fração."
+}
+},
+{
+"on": [
+"e"
+],
+"tex": "E[σ_{n+t}^2]",
+"h": {
+"en": "Add the remaining gap back",
+"pt": "Devolva o que resta da diferença"
+},
+"t": {
+"en": "Long-run level plus surviving gap gives the forecast. It is a variance; take the root for a volatility.",
+"pt": "Nível de longo prazo mais a diferença que sobrevive dá a previsão. É uma variância; tire a raiz para ter volatilidade."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Long-run daily volatility 1%, current 2%, persistence 0.98. Forecast 10 days ahead.",
+"pt": "Volatilidade diária de longo prazo de 1%, atual de 2%, persistência 0,98. Previsão para 10 dias à frente."
+},
+"expr": "sqrt(v**2+p**t*(s**2-v**2))",
+"ans": 0.018577,
+"num": "σ_{n+t} = \\sqrt{ {{v}}^2 + {{p}}^{ {{t}} } ({{s}}^2 - {{v}}^2) } = {{out}}",
+"out": {
+"name": {
+"en": "Expected daily volatility (root of expected variance)",
+"pt": "Volatilidade diária esperada (raiz da variância esperada)"
+},
+"f": "pct",
+"d": 3
+},
+"x": "t",
+"vars": [
+{
+"id": "t",
+"sym": "t",
+"name": {
+"en": "days ahead",
+"pt": "dias à frente"
+},
+"val": 10,
+"min": 0,
+"max": 150,
+"step": 1,
+"d": 0,
+"shock": 10
+},
+{
+"id": "p",
+"sym": "α+β",
+"name": {
+"en": "persistence",
+"pt": "persistência"
+},
+"val": 0.98,
+"min": 0.85,
+"max": 0.995,
+"step": 0.005,
+"d": 3,
+"shock": 0.01
+},
+{
+"id": "s",
+"sym": "σ_n",
+"name": {
+"en": "current volatility",
+"pt": "volatilidade atual"
+},
+"val": 0.02,
+"min": 0.002,
+"max": 0.04,
+"step": 0.001,
+"f": "pct",
+"d": 1,
+"shock": 0.002
+},
+{
+"id": "v",
+"sym": "\\sqrt{V_L}",
+"name": {
+"en": "long-run volatility",
+"pt": "volatilidade de longo prazo"
+},
+"val": 0.01,
+"min": 0.005,
+"max": 0.03,
+"step": 0.001,
+"f": "pct",
+"d": 1,
+"shock": 0.002
+}
+],
+"compare": [
+{
+"name": {
+"en": "Flat forecast (EWMA)",
+"pt": "Previsão constante (EWMA)"
+},
+"expr": "s"
+}
+],
+"read": {
+"en": "Ten days out the expected volatility is 1.86%, still well above the 1% anchor. The curve falls toward the anchor as t grows, while the EWMA line stays at 2%. Lower persistence makes the fall much faster.",
+"pt": "Dez dias à frente, a volatilidade esperada é 1,86%, ainda bem acima da âncora de 1%. A curva desce rumo à âncora conforme t cresce, enquanto a linha do EWMA fica em 2%. Persistência menor torna a descida muito mais rápida."
+}
+}
+}
+],
+"figs": [
+{
+"type": "xy",
+"title": {
+"en": "Mean reversion from above and from below",
+"pt": "Reversão à média vinda de cima e de baixo"
+},
+"x": {
+"label": {
+"en": "Days ahead",
+"pt": "Dias à frente"
+},
+"min": 0,
+"max": 200
+},
+"y": {
+"label": {
+"en": "Forecast daily volatility (%)",
+"pt": "Volatilidade diária prevista (%)"
+}
+},
+"params": [
+{
+"id": "q",
+"name": {
+"en": "Persistence",
+"pt": "Persistência"
+},
+"val": 0.98,
+"min": 0.9,
+"max": 0.995,
+"step": 0.005,
+"d": 3
+}
+],
+"curves": [
+{
+"name": {
+"en": "Starting at 2%",
+"pt": "Partindo de 2%"
+},
+"expr": "sqrt(1+3*q**x)"
+},
+{
+"name": {
+"en": "Starting at 0.5%",
+"pt": "Partindo de 0,5%"
+},
+"expr": "sqrt(1-0.75*q**x)"
+},
+{
+"name": {
+"en": "Long-run level",
+"pt": "Nível de longo prazo"
+},
+"expr": "1",
+"dash": true,
+"flat": true
+}
+],
+"read": {
+"en": "Both paths head to 1%. The upper one is where the square-root rule overstates horizon risk, the lower one where it understates it. Raise persistence and the approach slows.",
+"pt": "As duas trajetórias rumam para 1%. Na de cima a regra da raiz superestima o risco do horizonte, na de baixo subestima. Aumente a persistência e a aproximação fica mais lenta."
+}
+}
+]
+},
+{
+"h": {
+"en": "Implied volatility as a forecast",
+"pt": "Volatilidade implícita como previsão"
+},
+"los": [
+8
+],
+"body": {
+"en": "An option price depends on the volatility expected until expiry. Invert a pricing model: find the volatility that reproduces the market price, and you have the **implied volatility**. Its appeal is that it looks **forward**. A known event next week shows up in today's option prices, while a model fed with past returns cannot see it. It also reacts immediately.\n\nAn annual implied figure is converted to daily by dividing by $\\sqrt{252}$: 32% a year is about 2% a day. Studies generally find that it carries useful information about later volatility, often more than historical estimates.\n\nThe shortcomings are just as important. It tends to be **higher than the volatility that follows**, because option sellers charge a premium for bearing volatility risk; so it is a biased forecast. It depends on the **model** used to invert the price, and different strikes give different values, the smile or skew, although the underlying asset has only one future volatility. It exists only where options trade, at the maturities that trade, and thin markets give unreliable quotes. It reflects supply and demand for protection as well as expectation.\n\nUse it as a signal to compare with historical estimates. A wide gap says the market expects conditions unlike the recent past.",
+"pt": "O preço de uma opção depende da volatilidade esperada até o vencimento. Inverta um modelo de precificação: encontre a volatilidade que reproduz o preço de mercado e você terá a **volatilidade implícita**. Sua atração é olhar **para a frente**. Um evento conhecido na próxima semana aparece nos preços das opções de hoje, enquanto um modelo alimentado com retornos passados não o enxerga. Ela também reage de imediato.\n\nUm número anual é convertido em diário dividindo por $\\sqrt{252}$: 32% ao ano é cerca de 2% ao dia. Os estudos em geral concluem que ela traz informação útil sobre a volatilidade posterior, muitas vezes mais que as estimativas históricas.\n\nAs deficiências pesam igualmente. Ela tende a ser **maior que a volatilidade que vem depois**, porque vendedores de opções cobram um prêmio por carregar risco de volatilidade; é, portanto, uma previsão viesada. Depende do **modelo** usado para inverter o preço, e strikes diferentes dão valores diferentes, o sorriso ou skew, embora o ativo tenha uma só volatilidade futura. Só existe onde há opções negociadas, nos prazos negociados, e mercados finos dão cotações pouco confiáveis. Reflete oferta e demanda por proteção, além de expectativa.\n\nUse-a como sinal para comparar com estimativas históricas. Uma diferença grande indica que o mercado espera condições diferentes das do passado recente."
+},
+"exam": {
+"en": "The verb is *evaluate*. Choose answers that give both sides: forward-looking and informative, yet biased upward, model-dependent and limited in coverage.",
+"pt": "O verbo é *avaliar*. Escolha respostas com os dois lados: prospectiva e informativa, porém viesada para cima, dependente de modelo e de cobertura limitada."
+}
+},
+{
+"h": {
+"en": "Updating correlations",
+"pt": "Atualização de correlações"
+},
+"los": [
+9
+],
+"body": {
+"en": "Correlations move over time too. They are not updated directly. You update the **covariance** and the two **variances** with the same recursive rule, and then divide.\n\nUnder EWMA, the new covariance is λ times the old one plus $1−λ$ times the **product** of the two latest returns. The product is positive when both assets moved in the same direction and negative otherwise, so agreement pushes correlation up and disagreement pushes it down. The starting covariance is recovered from the old correlation times the two old volatilities.\n\nUse the **same λ** for all variances and covariances. Mixing decay factors can produce a matrix that is not positive semidefinite, which would imply a negative variance for some portfolio, and can even give a correlation outside −1 to 1. A GARCH version adds a constant: $\\text{cov}_n = ω + α x_{n-1} y_{n-1} + β \\text{cov}_{n-1}$, with its own long-run covariance.\n\nOne practical warning: returns must be measured over the same interval. Markets that close at different hours look less correlated in daily data than they are, because news arriving after one close shows up in that market only the next day.",
+"pt": "As correlações também mudam no tempo. Elas não são atualizadas diretamente. Atualizam-se a **covariância** e as duas **variâncias** com a mesma regra recursiva, e depois se divide.\n\nNo EWMA, a nova covariância é λ vezes a antiga mais $1−λ$ vezes o **produto** dos dois últimos retornos. O produto é positivo quando os dois ativos andaram na mesma direção e negativo caso contrário, então concordância empurra a correlação para cima e discordância para baixo. A covariância inicial vem da correlação antiga vezes as duas volatilidades antigas.\n\nUse o **mesmo λ** em todas as variâncias e covariâncias. Misturar fatores de decaimento pode gerar uma matriz que não é semidefinida positiva, o que implicaria variância negativa para alguma carteira, e até uma correlação fora de −1 a 1. A versão GARCH acrescenta uma constante: $\\text{cov}_n = ω + α x_{n-1} y_{n-1} + β \\text{cov}_{n-1}$, com sua própria covariância de longo prazo.\n\nUm cuidado prático: os retornos devem ser medidos no mesmo intervalo. Mercados que fecham em horários diferentes parecem menos correlacionados em dados diários do que são, porque a notícia que chega depois de um fechamento só aparece naquele mercado no dia seguinte."
+},
+"exam": {
+"en": "The verbs are *explain and apply*. Do all three updates, then divide the covariance by the product of the new volatilities, not the old ones.",
+"pt": "Os verbos são *explicar e aplicar*. Faça as três atualizações e depois divida a covariância pelo produto das volatilidades novas, e não das antigas."
+},
+"formulas": [
+{
+"name": {
+"en": "EWMA correlation update",
+"pt": "Atualização EWMA da correlação"
+},
+"tex": "@r{ρ_n} = \\frac{ @l{λ cov_{n-1}} + @p{(1-λ) x y} }{ \\sqrt{ @a{σ_{x,n}^2} @b{σ_{y,n}^2} } }",
+"steps": [
+{
+"on": [
+"l"
+],
+"tex": "λ cov_{n-1} = λ ρ_{n-1} σ_x σ_y",
+"h": {
+"en": "Carry the old covariance",
+"pt": "Traga a covariância antiga"
+},
+"t": {
+"en": "Rebuild it from the previous correlation times the previous volatilities, then keep the fraction λ.",
+"pt": "Reconstrua-a com a correlação anterior vezes as volatilidades anteriores e conserve a fração λ."
+}
+},
+{
+"on": [
+"p"
+],
+"tex": "(1-λ) x y",
+"h": {
+"en": "Add the latest co-movement",
+"pt": "Some o último movimento conjunto"
+},
+"t": {
+"en": "$x$ and $y$ are the latest returns of the two assets. Their **product** plays the role that the squared return plays for a single variance.",
+"pt": "$x$ e $y$ são os últimos retornos dos dois ativos. O **produto** deles cumpre o papel que o retorno ao quadrado cumpre em uma variância."
+}
+},
+{
+"on": [
+"a",
+"b"
+],
+"tex": "σ_{x,n}^2 = λ σ_{x,n-1}^2 + (1-λ) x^2",
+"h": {
+"en": "Update both variances",
+"pt": "Atualize as duas variâncias"
+},
+"t": {
+"en": "Same rule, same λ, applied to each asset. Both enter the denominator under one square root, which gives the product of the two new volatilities.",
+"pt": "Mesma regra, mesmo λ, aplicada a cada ativo. As duas entram no denominador sob uma única raiz, o que dá o produto das duas novas volatilidades."
+}
+},
+{
+"on": [
+"r"
+],
+"tex": "ρ_n",
+"h": {
+"en": "Divide to get a pure number",
+"pt": "Divida para obter um número puro"
+},
+"t": {
+"en": "Covariance divided by the product of volatilities removes the units and leaves a value between −1 and 1.",
+"pt": "A covariância dividida pelo produto das volatilidades elimina as unidades e deixa um valor entre −1 e 1."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Old volatilities 1% and 2%, old correlation 0.5. Latest returns 2% and 3%. λ = 0.94.",
+"pt": "Volatilidades antigas de 1% e 2%, correlação antiga de 0,5. Últimos retornos de 2% e 3%. λ = 0,94."
+},
+"expr": "(0.94*r*1*2+0.06*a*b)/sqrt((0.94*1+0.06*a**2)*(0.94*4+0.06*b**2))",
+"ans": 0.57712,
+"num": "ρ_n = \\frac{ 0.94 × {{r}} × 1 × 2 + 0.06 × {{a}} × {{b}} }{ \\sqrt{ (0.94 × 1 + 0.06 × {{a}}^2) (0.94 × 4 + 0.06 × {{b}}^2) } } = {{out}}",
+"out": {
+"name": {
+"en": "New correlation",
+"pt": "Nova correlação"
+},
+"d": 3
+},
+"x": "a",
+"vars": [
+{
+"id": "r",
+"sym": "ρ_{n-1}",
+"name": {
+"en": "old correlation",
+"pt": "correlação antiga"
+},
+"val": 0.5,
+"min": -0.9,
+"max": 0.9,
+"step": 0.05,
+"d": 2,
+"shock": 0.1
+},
+{
+"id": "a",
+"sym": "x",
+"name": {
+"en": "latest return of X (%)",
+"pt": "último retorno de X (%)"
+},
+"val": 2,
+"min": -6,
+"max": 6,
+"step": 0.5,
+"d": 1,
+"shock": 1
+},
+{
+"id": "b",
+"sym": "y",
+"name": {
+"en": "latest return of Y (%)",
+"pt": "último retorno de Y (%)"
+},
+"val": 3,
+"min": -6,
+"max": 6,
+"step": 0.5,
+"d": 1,
+"shock": 1
+}
+],
+"read": {
+"en": "Both assets rose by more than usual, and correlation climbs from 0.50 to 0.58. Make one return negative and it falls below 0.50. The curve is not a straight line, because the return of X also raises X's variance in the denominator.",
+"pt": "Os dois ativos subiram mais que o habitual, e a correlação vai de 0,50 para 0,58. Torne um retorno negativo e ela cai abaixo de 0,50. A curva não é uma reta, porque o retorno de X também aumenta a variância de X no denominador."
+}
+}
+}
+]
+}
+],
+"refs": [
+{
+"cite": "Engle, R. F. (1982). Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation. Econometrica.",
+"why": {
+"en": "Introduces ARCH: variance that depends on past squared surprises.",
+"pt": "Apresenta o ARCH: variância que depende das surpresas passadas ao quadrado."
+}
+},
+{
+"cite": "Bollerslev, T. (1986). Generalized Autoregressive Conditional Heteroskedasticity. Journal of Econometrics.",
+"why": {
+"en": "Adds lagged variance to ARCH, giving the GARCH model used here.",
+"pt": "Acrescenta a variância defasada ao ARCH, chegando ao modelo GARCH usado aqui."
+}
+},
+{
+"cite": "Clark, P. K. (1973). A Subordinated Stochastic Process Model with Finite Variance for Speculative Prices. Econometrica.",
+"why": {
+"en": "Explains fat tails as a mixture of normals with changing variance.",
+"pt": "Explica as caudas pesadas como mistura de normais com variância mutável."
+}
+},
+{
+"cite": "Hamilton, J. D. (1989). A New Approach to the Economic Analysis of Nonstationary Time Series and the Business Cycle. Econometrica.",
+"why": {
+"en": "The standard starting point for Markov regime-switching models.",
+"pt": "O ponto de partida padrão dos modelos de mudança de regime markoviana."
+}
+},
+{
+"cite": "Christensen, B. J., Prabhala, N. R. (1998). The Relation between Implied and Realized Volatility. Journal of Financial Economics.",
+"why": {
+"en": "Tests how well implied volatility forecasts what follows, and finds it informative and biased.",
+"pt": "Testa quão bem a volatilidade implícita prevê o que vem depois e a considera informativa e viesada."
+}
+},
+{
+"cite": "J.P. Morgan and Reuters (1996). RiskMetrics Technical Document.",
+"why": {
+"en": "Sets out EWMA with decay 0.94 for daily volatilities and correlations.",
+"pt": "Expõe o EWMA com decaimento 0,94 para volatilidades e correlações diárias."
+}
+}
+]
+}

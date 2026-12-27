@@ -1,0 +1,1811 @@
+{
+"code": "FRM-5",
+"intro": {
+"en": "Put 40% of your money in bonds, 40% in stocks and 20% in commodities. Where does the risk come from? Modern portfolio theory answers with variances and correlations. The capital asset pricing model (CAPM) asks what return each asset must offer if every investor reasons this way.\n\nThe thread uses **teaching numbers**, not market data. The risk-free rate is 3%. Expected return and volatility are 5% and 8% for bonds, 9% and 18% for stocks, 6% and 15% for commodities. Correlations are 0.20 between bonds and stocks, zero between bonds and commodities, and 0.30 between stocks and commodities.",
+"pt": "Ponha 40% do dinheiro em títulos, 40% em ações e 20% em commodities. De onde vem o risco? A teoria moderna de carteiras responde com variâncias e correlações. O modelo de precificação de ativos (CAPM) pergunta em seguida que retorno cada ativo precisa oferecer se todos os investidores raciocinam assim.\n\nO fio condutor é uma carteira com **números didáticos**, que não são dados de mercado. A taxa livre de risco é de 3%. Retorno esperado e volatilidade são de 5% e 8% nos títulos, 9% e 18% nas ações, 6% e 15% nas commodities. As correlações são 0,20 entre títulos e ações, zero entre títulos e commodities e 0,30 entre ações e commodities."
+},
+"sections": [
+{
+"h": {
+"en": "Markowitz: the risk of the whole",
+"pt": "Markowitz: o risco do conjunto"
+},
+"los": [
+1
+],
+"body": {
+"en": "Markowitz's **modern portfolio theory** describes each portfolio by two numbers: expected return and the standard deviation of return (volatility). This suffices if returns are roughly normal.\n\nExpected return is a weighted average: 0.4 × 5% + 0.4 × 9% + 0.2 × 6% = **6.80%**. Volatility is not. The weighted average of the three volatilities is 13.4%, but the portfolio's is **9.66%**, because the three assets do not move in step and part of their swings cancels. That gap is **diversification**.\n\nSo an asset cannot be judged by its own volatility alone. What matters is its covariance with the portfolio that will hold it. The **risk contribution** of an asset is its weight times that covariance, divided by the portfolio variance, and the contributions add to 100%. Bonds supply 15.9% of the risk, commodities 16.6% and stocks **67.5%**. Stocks are 40% of the money and about two thirds of the risk. Adding many assets removes the risk peculiar to each one, but not the risk they share: with equal weights, portfolio variance falls toward the average covariance, not to zero.",
+"pt": "A **teoria moderna de carteiras** de Markowitz descreve cada carteira por dois números: o retorno esperado e o desvio-padrão do retorno (volatilidade). Isso basta se os retornos forem aproximadamente normais.\n\nO retorno esperado é uma média ponderada: 0,4 × 5% + 0,4 × 9% + 0,2 × 6% = **6,80%**. A volatilidade não é. A média ponderada das três volatilidades é 13,4%, mas a da carteira é **9,66%**, porque os ativos não andam em sincronia e parte das oscilações se cancela. Essa diferença é a **diversificação**.\n\nSegue que não se julga um ativo sozinho. O que importa é sua covariância com a carteira que vai abrigá-lo. A **contribuição de risco** de um ativo é o peso vezes essa covariância, dividido pela variância da carteira, e as contribuições somam 100%. Os títulos respondem por 15,9% do risco, as commodities por 16,6% e as ações por **67,5%**. As ações são 40% do dinheiro e cerca de dois terços do risco. Acrescentar muitos ativos elimina o risco próprio de cada um, mas não o comum: com pesos iguais, a variância da carteira cai na direção da covariância média, não até zero."
+},
+"exam": {
+"en": "Expect to say what happens to risk when correlation changes. The common error is to average volatilities, which is right only when every correlation equals 1.",
+"pt": "Espere ter de dizer o que acontece com o risco quando a correlação muda. O erro comum é tirar a média das volatilidades, o que só vale quando todas as correlações são iguais a 1."
+},
+"formulas": [
+{
+"name": {
+"en": "Volatility of a three-asset portfolio",
+"pt": "Volatilidade de uma carteira de três ativos"
+},
+"tex": "@s{σ_p} = \\sqrt{ @a{\\sum w_i^2 σ_i^2} + @c{2 \\sum w_i w_j ρ_{ij} σ_i σ_j} }",
+"steps": [
+{
+"on": [
+"a"
+],
+"tex": "\\sum w_i^2 σ_i^2",
+"h": {
+"en": "Each asset alone",
+"pt": "Cada ativo sozinho"
+},
+"t": {
+"en": "Square weight times volatility. In squared percent: 10.24 for bonds, 51.84 for stocks and 9 for commodities.",
+"pt": "Eleve ao quadrado o peso vezes a volatilidade. Em percentual ao quadrado: 10,24 nos títulos, 51,84 nas ações e 9 nas commodities."
+}
+},
+{
+"on": [
+"c"
+],
+"tex": "2 \\sum w_i w_j ρ_{ij} σ_i σ_j",
+"h": {
+"en": "Each pair once, counted twice",
+"pt": "Cada par uma vez, contado em dobro"
+},
+"t": {
+"en": "A squared sum has both orders of every pair. The terms are 9.22 for bonds and stocks, zero, and 12.96.",
+"pt": "Uma soma ao quadrado traz as duas ordens de cada par. Os termos são 9,22 para títulos e ações, zero e 12,96."
+}
+},
+{
+"on": [
+"s"
+],
+"tex": "σ_p = \\sqrt{93.26}",
+"h": {
+"en": "Back to percent",
+"pt": "De volta a percentual"
+},
+"t": {
+"en": "The five numbers add to a variance of 93.26. The root returns it to the unit of returns: 9.66%.",
+"pt": "Os cinco números somam uma variância de 93,26. A raiz devolve o valor à unidade dos retornos: 9,66%."
+}
+}
+],
+"calc": {
+"context": {
+"en": "The weight in commodities is what remains after bonds and stocks.",
+"pt": "O peso em commodities é o que sobra depois de títulos e ações."
+},
+"expr": "sqrt(a**2*0.0064+b**2*0.0324+(1-a-b)**2*0.0225+2*a*b*0.00288+2*b*(1-a-b)*r*0.027)",
+"ans": 0.096573,
+"num": "σ_p = \\sqrt{ ({{a}} × 0.08)^2 + ({{b}} × 0.18)^2 + ({{c}} × 0.15)^2 + 2 × {{a}} × {{b}} × 0.00288 + 2 × {{b}} × {{c}} × {{r}} × 0.027 } = {{out}}",
+"out": {
+"name": {
+"en": "Portfolio volatility",
+"pt": "Volatilidade da carteira"
+},
+"f": "pct",
+"d": 2
+},
+"x": "b",
+"vars": [
+{
+"id": "b",
+"sym": "w_S",
+"name": {
+"en": "weight in stocks",
+"pt": "peso em ações"
+},
+"val": 0.4,
+"min": 0,
+"max": 0.6,
+"step": 0.05,
+"f": "pct",
+"d": 0,
+"shock": 0.1
+},
+{
+"id": "a",
+"sym": "w_B",
+"name": {
+"en": "weight in bonds",
+"pt": "peso em títulos"
+},
+"val": 0.4,
+"min": 0,
+"max": 0.4,
+"step": 0.05,
+"f": "pct",
+"d": 0,
+"shock": 0.1
+},
+{
+"id": "r",
+"sym": "ρ_{SC}",
+"name": {
+"en": "stock and commodity correlation",
+"pt": "correlação entre ações e commodities"
+},
+"val": 0.3,
+"min": -0.5,
+"max": 0.9,
+"step": 0.05,
+"d": 2,
+"shock": 0.2
+}
+],
+"compare": [
+{
+"name": {
+"en": "Wrong: average of volatilities",
+"pt": "Errado: média das volatilidades"
+},
+"expr": "a*0.08+b*0.18+(1-a-b)*0.15"
+}
+],
+"read": {
+"en": "More stocks raise volatility faster as their share grows. Adding bonds lowers it here mainly because commodities shrink, while the average of volatilities stays far above.",
+"pt": "Mais ações elevam a volatilidade cada vez mais depressa. Aumentar títulos a reduz sobretudo porque as commodities encolhem, e a média das volatilidades fica muito acima."
+},
+"aux": [
+{
+"id": "c",
+"expr": "1-a-b",
+"f": "pct",
+"d": 0
+}
+]
+}
+}
+],
+"figs": [
+{
+"type": "bars",
+"title": {
+"en": "Share of money and share of risk (%)",
+"pt": "Fatia do dinheiro e fatia do risco (%)"
+},
+"cats": [
+{
+"en": "Bonds",
+"pt": "Títulos"
+},
+{
+"en": "Stocks",
+"pt": "Ações"
+},
+{
+"en": "Commodities",
+"pt": "Commodities"
+}
+],
+"series": [
+{
+"name": {
+"en": "Money",
+"pt": "Dinheiro"
+},
+"vals": [
+40,
+40,
+20
+]
+},
+{
+"name": {
+"en": "Risk",
+"pt": "Risco"
+},
+"vals": [
+15.9,
+67.5,
+16.6
+]
+}
+],
+"d": 1,
+"read": {
+"en": "A portfolio that looks balanced in money is driven by stocks in risk. Risk does not follow money.",
+"pt": "Uma carteira que parece equilibrada em dinheiro é comandada pelas ações em risco. O risco não segue o dinheiro."
+}
+}
+]
+},
+{
+"h": {
+"en": "The efficient frontier and the tangency portfolio",
+"pt": "A fronteira eficiente e a carteira tangente"
+},
+"los": [
+1
+],
+"body": {
+"en": "Vary the weights in every way and plot each portfolio with volatility across and expected return up. The points fill a region. Its upper-left edge is the **efficient frontier**: no other portfolio gives more return for the same risk. It starts at the **minimum-variance portfolio**, here 75.9% bonds, 3.3% stocks and 20.8% commodities, with volatility 7.04% and return 5.34%. All bonds is inefficient: more risk, less return.\n\nThe frontier bends because correlation is below 1. Further out each extra point of return costs more volatility: going from 6% to 7% costs 2.6 points, from 7% to 8% costs 3.6.\n\nNow add an asset with no risk, paying 3%. Mixing it with a risky portfolio traces a straight line, and the steepest line touches the frontier at the **tangency portfolio**: 52.5% bonds, 30.2% stocks, 17.3% commodities, return 6.38%, volatility 8.45%. Its **Sharpe ratio**, excess return over volatility, is 0.40. The 40/40/20 portfolio has 0.394, close but not the best.\n\nWithout the riskless asset, each investor picks the frontier point that touches their highest indifference curve. With it, all pick the same risky mix and differ only in how much to lend or borrow.",
+"pt": "Mude os pesos de todas as formas possíveis e marque cada carteira com a volatilidade na horizontal e o retorno esperado na vertical. Os pontos preenchem uma região. Sua borda superior esquerda é a **fronteira eficiente**: nenhuma outra carteira dá mais retorno com o mesmo risco. Ela começa na **carteira de variância mínima**, aqui 75,9% em títulos, 3,3% em ações e 20,8% em commodities, com volatilidade de 7,04% e retorno de 5,34%. Só títulos é ineficiente: mais risco, menos retorno.\n\nA fronteira se curva porque a correlação é menor que 1. Mais adiante, cada ponto extra de retorno custa mais volatilidade: ir de 6% a 7% custa 2,6 pontos, de 7% a 8% custa 3,6.\n\nAgora acrescente um ativo sem risco que paga 3%. Misturá-lo com uma carteira arriscada traça uma reta, e a reta mais inclinada toca a fronteira na **carteira tangente**: 52,5% em títulos, 30,2% em ações, 17,3% em commodities, retorno de 6,38% e volatilidade de 8,45%. Seu **índice de Sharpe**, excesso de retorno sobre volatilidade, é 0,40. A carteira 40/40/20 tem 0,394, perto mas não é a melhor.\n\nSem o ativo sem risco, cada investidor escolhe o ponto da fronteira que toca sua curva de indiferença mais alta. Com ele, todos escolhem a mesma mistura arriscada e diferem apenas em quanto aplicam ou tomam emprestado."
+},
+"exam": {
+"en": "Items give several portfolios and ask which one is dominated. Lowest risk among those listed does not make a portfolio efficient.",
+"pt": "As questões dão várias carteiras e perguntam qual é dominada. Ter o menor risco da lista não torna uma carteira eficiente."
+},
+"figs": [
+{
+"type": "xy",
+"title": {
+"en": "Frontier and the line from the risk-free rate",
+"pt": "Fronteira e a reta que sai da taxa livre de risco"
+},
+"x": {
+"label": {
+"en": "Volatility (%)",
+"pt": "Volatilidade (%)"
+},
+"min": 7.04,
+"max": 19
+},
+"y": {
+"label": {
+"en": "Expected return (%)",
+"pt": "Retorno esperado (%)"
+}
+},
+"curves": [
+{
+"name": {
+"en": "Efficient frontier",
+"pt": "Fronteira eficiente"
+},
+"expr": "5.3415+0.22157*sqrt(max(x**2-49.511,0))"
+},
+{
+"name": {
+"en": "Line through the tangency portfolio",
+"pt": "Reta pela carteira tangente"
+},
+"expr": "3+0.39979*x",
+"dash": true
+}
+],
+"points": [
+{
+"x": "8.45",
+"y": "6.38",
+"label": {
+"en": "Tangency",
+"pt": "Tangente"
+}
+},
+{
+"x": "18",
+"y": "9",
+"label": {
+"en": "Stocks",
+"pt": "Ações"
+}
+},
+{
+"x": "15",
+"y": "6",
+"label": {
+"en": "Commodities",
+"pt": "Commodities"
+}
+}
+],
+"read": {
+"en": "The line lies on or above the curve everywhere and touches it once. Single assets sit below both. Beyond about 16.6% volatility the frontier drawn here requires a short position in bonds.",
+"pt": "A reta fica sobre a curva ou acima dela em todo o trecho e a toca uma vez. Ativos isolados ficam abaixo das duas. Acima de cerca de 16,6% de volatilidade, a fronteira desenhada exige posição vendida em títulos."
+}
+}
+]
+},
+{
+"h": {
+"en": "CAPM: assumptions and derivation",
+"pt": "CAPM: hipóteses e derivação"
+},
+"los": [
+2,
+3
+],
+"body": {
+"en": "The CAPM turns one investor's recipe into a statement about prices. It assumes risk-averse investors who care only about mean and variance over **one common period**; who have the **same expectations**; who can lend and borrow any amount at one risk-free rate; who take prices as given; and who face no taxes, transaction costs or short-sale limits.\n\nThen everyone computes the same tangency portfolio. Since every risky asset must be held by someone, that portfolio has to be the **market portfolio** M, each asset weighted by its market value. In the teaching world M is the 52.5/30.2/17.3 mix, with a premium of 3.38% over the risk-free rate.\n\nThe derivation asks one question of M: can a small shift raise its Sharpe ratio? Borrow at 3% to buy a little more of asset i. If i offers more excess return per unit of added risk than M as a whole, everyone wants more of it, its price rises and its expected return falls. **Equilibrium** requires the same ratio for every asset.\n\nWithout riskless borrowing, Black's **zero-beta** version replaces the risk-free rate with the return of a portfolio uncorrelated with M. Different expectations, taxes or non-traded wealth mean investors no longer hold the same mix. Roll added that the true market portfolio cannot be observed, which limits tests.",
+"pt": "O CAPM transforma a receita de um investidor em uma afirmação sobre preços. Ele supõe investidores avessos ao risco, que olham apenas média e variância em **um período comum**; que têm as **mesmas expectativas**; que aplicam e captam qualquer valor a uma única taxa livre de risco; que aceitam os preços como dados; e que não pagam impostos nem custos de transação, nem sofrem limites para vender a descoberto.\n\nEntão todos calculam a mesma carteira tangente. Como todo ativo arriscado precisa estar nas mãos de alguém, essa carteira tem de ser a **carteira de mercado** M, com cada ativo pesado por seu valor de mercado. No mundo didático, M é a mistura 52,5/30,2/17,3, com prêmio de 3,38% sobre a taxa livre de risco.\n\nA derivação faz uma pergunta sobre M: um pequeno deslocamento aumenta o seu Sharpe? Capte a 3% para comprar um pouco mais do ativo i. Se i oferece mais excesso de retorno por unidade de risco acrescentado do que M como um todo, todos querem mais dele, o preço sobe e o retorno esperado cai. O **equilíbrio** exige a mesma razão para todos os ativos.\n\nSem captação à taxa livre de risco, a versão **beta zero** de Black troca essa taxa pelo retorno de uma carteira não correlacionada com M. Com expectativas diferentes, impostos ou riqueza não negociável, os investidores deixam de ter a mesma mistura. Roll acrescentou que a verdadeira carteira de mercado não é observável, o que limita qualquer teste empírico."
+},
+"exam": {
+"en": "Expect to spot the statement that is not an assumption. Differing beliefs among investors, or a reward for diversifiable risk, contradict the model.",
+"pt": "Pode-se perguntar qual afirmação não é hipótese do modelo. Crenças diferentes entre investidores ou prêmio para risco diversificável contradizem o CAPM."
+},
+"formulas": [
+{
+"name": {
+"en": "Derivation in one equality",
+"pt": "A derivação em uma igualdade"
+},
+"tex": "\\frac{ @e{E(R_i) − R_f} }{ @m{σ_{iM} / σ_M} } = @s{\\frac{E(R_M) − R_f}{σ_M}}",
+"steps": [
+{
+"on": [
+"m"
+],
+"tex": "σ_{iM} / σ_M",
+"h": {
+"en": "Risk added by a little more of i",
+"pt": "Risco acrescentado por um pouco mais de i"
+},
+"t": {
+"en": "Adding a small δ changes variance by about 2 δ σ_{iM}, so volatility changes by δ times this covariance over σ_M.",
+"pt": "Somar um pequeno δ muda a variância em cerca de 2 δ σ_{iM}; a volatilidade muda δ vezes essa covariância sobre σ_M."
+}
+},
+{
+"on": [
+"e"
+],
+"tex": "E(R_i) − R_f",
+"h": {
+"en": "Return added",
+"pt": "Retorno acrescentado"
+},
+"t": {
+"en": "The purchase is financed at the risk-free rate, so each unit of δ earns only the excess over that rate.",
+"pt": "A compra é financiada à taxa livre de risco, então cada unidade de δ rende só o excesso sobre essa taxa."
+}
+},
+{
+"on": [
+"s"
+],
+"tex": "E(R_i) = R_f + \\frac{σ_{iM}}{σ_M^2} [E(R_M) − R_f]",
+"h": {
+"en": "Impose equality and solve",
+"pt": "Imponha a igualdade e resolva"
+},
+"t": {
+"en": "The ratio must equal the market Sharpe ratio. Multiply by the marginal risk and add R_f; the fraction of covariance over market variance is beta. Bonds: 2% over 5.00 gives 0.40.",
+"pt": "A razão tem de igualar o Sharpe do mercado. Multiplique pelo risco marginal e some R_f; a covariância sobre a variância do mercado é o beta. Nos títulos didáticos: 2% sobre 5,00 pontos dá 0,40."
+}
+}
+]
+}
+],
+"figs": [
+{
+"type": "bars",
+"title": {
+"en": "Excess return per point of marginal risk",
+"pt": "Excesso de retorno por ponto de risco marginal"
+},
+"cats": [
+{
+"en": "Bonds",
+"pt": "Títulos"
+},
+{
+"en": "Stocks",
+"pt": "Ações"
+},
+{
+"en": "Commodities",
+"pt": "Commodities"
+}
+],
+"series": [
+{
+"name": {
+"en": "In the 40/40/20 portfolio",
+"pt": "Na carteira 40/40/20"
+},
+"vals": [
+0.52,
+0.37,
+0.37
+]
+},
+{
+"name": {
+"en": "In the tangency portfolio",
+"pt": "Na carteira tangente"
+},
+"vals": [
+0.4,
+0.4,
+0.4
+]
+}
+],
+"d": 2,
+"read": {
+"en": "In 40/40/20 bonds pay more per unit of added risk, so shifting money to them raises the Sharpe ratio. At the tangency the three bars are level and nothing is left to gain.",
+"pt": "Na 40/40/20, os títulos pagam mais por unidade de risco acrescentado, então levar dinheiro para eles aumenta o Sharpe. Na tangente as três barras se igualam e não há mais o que ganhar."
+}
+}
+]
+},
+{
+"h": {
+"en": "Two lines: CML and SML",
+"pt": "Duas retas: CML e SML"
+},
+"los": [
+4,
+5
+],
+"body": {
+"en": "The **capital market line (CML)** is the straight line of the previous figure, now read with M: $E(R_p) = R_f + \\frac{E(R_M) − R_f}{σ_M} σ_p$. Its horizontal axis is **total risk**, and only efficient portfolios, mixes of the riskless asset and M, lie on it. Holding 59% in M and lending the rest gives 5% volatility and 5.00% expected return. Borrowing to hold 150% gives 12.7% and 8.07%.\n\nThe **security market line (SML)** has **beta** on the horizontal axis and applies to any asset or portfolio, efficient or not. Its slope is the market risk premium itself.\n\nStocks show the difference. At 18% volatility the CML would offer 10.2%, yet the CAPM expects only 9%. The market does not pay for risk that diversification removes inside M. The systematic part is beta times market volatility, 15%; the remaining, specific part earns nothing.\n\nTo apply the CAPM, take the risk-free rate, the beta and the expected market return, all for the same horizon and currency. The result is a required return. If your own forecast is higher, the asset plots above the SML: it has a positive **alpha** and looks cheap. Forecast 8.5% for an asset with beta 1.2 in the teaching world, where the SML asks 7.06%, and alpha is 1.44%.",
+"pt": "A **linha do mercado de capitais (CML)** é a reta da figura anterior, agora lida com M: $E(R_p) = R_f + \\frac{E(R_M) − R_f}{σ_M} σ_p$. O eixo horizontal é o **risco total**, e só carteiras eficientes, misturas do ativo sem risco com M, ficam sobre ela. Ter 59% em M e aplicar o resto dá volatilidade de 5% e retorno esperado de 5,00%. Captar metade a mais para ter 150% dá 12,7% e 8,07%, se a taxa de captação for mesmo de 3%.\n\nA **linha do mercado de títulos (SML)** tem o **beta** no eixo horizontal e vale para qualquer ativo ou carteira, eficiente ou não. A inclinação é o próprio prêmio de risco de mercado.\n\nAs ações mostram a diferença. Com 18% de volatilidade, a CML ofereceria 10,2%, mas o CAPM espera só 9%. O mercado não paga pelo risco que a diversificação elimina dentro de M. A parte sistemática é o beta vezes a volatilidade do mercado, 15%; a parte restante, específica, não rende prêmio.\n\nPara aplicar o CAPM, tome a taxa livre de risco, o beta e o retorno esperado do mercado, todos no mesmo horizonte e moeda. O resultado é um retorno exigido. Se a sua previsão for maior, o ativo fica acima da SML: tem **alfa** positivo e parece barato. Preveja 8,5% para um ativo de beta 1,2 no mundo didático, em que a SML pede 7,06%, e o alfa é de 1,44%."
+},
+"exam": {
+"en": "Compare by axis, scope and slope. In calculations, check which is given, market return or premium; subtracting the risk-free rate twice is the classic slip.",
+"pt": "Compare por eixo, alcance e inclinação. Nos cálculos, veja se a questão dá o retorno do mercado ou o prêmio de mercado; descontar a taxa livre de risco duas vezes é o tropeço clássico."
+},
+"formulas": [
+{
+"name": {
+"en": "Expected return from the CAPM",
+"pt": "Retorno esperado pelo CAPM"
+},
+"tex": "@e{E(R_i)} = @f{R_f} + @b{β_i} × @p{[E(R_M) − R_f]}",
+"steps": [
+{
+"on": [
+"f"
+],
+"tex": "R_f",
+"h": {
+"en": "Pay for time",
+"pt": "Pague o tempo"
+},
+"t": {
+"en": "Money left in the riskless asset earns this rate, so any risky asset with zero beta must earn it too.",
+"pt": "O dinheiro no ativo sem risco rende essa taxa; um ativo arriscado de beta zero também deve rendê-la."
+}
+},
+{
+"on": [
+"p"
+],
+"tex": "E(R_M) − R_f",
+"h": {
+"en": "Price one unit of market risk",
+"pt": "Precifique uma unidade de risco de mercado"
+},
+"t": {
+"en": "The subtraction isolates what the market pays above the riskless rate for bearing its risk.",
+"pt": "A subtração isola o que o mercado paga acima da taxa sem risco por carregar seu risco."
+}
+},
+{
+"on": [
+"b",
+"e"
+],
+"tex": "R_f + β_i [E(R_M) − R_f]",
+"h": {
+"en": "Scale by the quantity of risk",
+"pt": "Multiplique pela quantidade de risco"
+},
+"t": {
+"en": "Beta counts how many units the asset carries. Multiply it by the premium and add the riskless rate.",
+"pt": "O beta conta quantas unidades o ativo carrega. Multiplique-o pelo prêmio e some a taxa sem risco."
+}
+}
+],
+"calc": {
+"context": {
+"en": "A fictional stock with beta 1.2; market expected at 8%, risk-free 3%.",
+"pt": "Uma ação fictícia de beta 1,2; mercado esperado em 8%, taxa livre de risco de 3%."
+},
+"expr": "f+b*(m-f)",
+"ans": 0.09,
+"num": "E(R_i) = {{f}} + {{b}} × ({{m}} − {{f}}) = {{out}}",
+"out": {
+"name": {
+"en": "Required return",
+"pt": "Retorno exigido"
+},
+"f": "pct",
+"d": 2
+},
+"x": "b",
+"vars": [
+{
+"id": "b",
+"sym": "β",
+"name": {
+"en": "beta",
+"pt": "beta"
+},
+"val": 1.2,
+"min": 0,
+"max": 2,
+"step": 0.05,
+"d": 2,
+"shock": 0.2
+},
+{
+"id": "m",
+"sym": "E(R_M)",
+"name": {
+"en": "expected market return",
+"pt": "retorno esperado do mercado"
+},
+"val": 0.08,
+"min": 0.04,
+"max": 0.14,
+"step": 0.005,
+"f": "pct",
+"d": 1,
+"shock": 0.01
+},
+{
+"id": "f",
+"sym": "R_f",
+"name": {
+"en": "risk-free rate",
+"pt": "taxa livre de risco"
+},
+"val": 0.03,
+"min": 0,
+"max": 0.08,
+"step": 0.005,
+"f": "pct",
+"d": 1,
+"shock": 0.01
+}
+],
+"compare": [
+{
+"name": {
+"en": "Wrong: premium not netted",
+"pt": "Errado: sem descontar a taxa no prêmio"
+},
+"expr": "f+b*m"
+}
+],
+"read": {
+"en": "The line is the SML, with slope equal to the 5% premium. With beta above 1, a higher risk-free rate lowers the result if the market return is fixed.",
+"pt": "A reta é a SML, com inclinação igual ao prêmio de 5%. Com beta acima de 1, uma taxa livre maior reduz o resultado se o retorno do mercado ficar fixo."
+}
+}
+}
+],
+"figs": [
+{
+"type": "xy",
+"title": {
+"en": "SML of the teaching world",
+"pt": "SML do mundo didático"
+},
+"x": {
+"label": {
+"en": "Beta",
+"pt": "Beta"
+},
+"min": 0,
+"max": 2
+},
+"y": {
+"label": {
+"en": "Expected return (%)",
+"pt": "Retorno esperado (%)"
+}
+},
+"curves": [
+{
+"name": {
+"en": "SML",
+"pt": "SML"
+},
+"expr": "3+3.3796*x"
+}
+],
+"points": [
+{
+"x": "0.592",
+"y": "5",
+"label": {
+"en": "Bonds",
+"pt": "Títulos"
+}
+},
+{
+"x": "0.888",
+"y": "6",
+"label": {
+"en": "Commodities",
+"pt": "Commodities"
+}
+},
+{
+"x": "1.775",
+"y": "9",
+"label": {
+"en": "Stocks",
+"pt": "Ações"
+}
+},
+{
+"x": "1.2",
+"y": "8.5",
+"label": {
+"en": "Forecast above",
+"pt": "Previsão acima"
+}
+}
+],
+"read": {
+"en": "The three assets fall exactly on the line because betas were measured against the tangency portfolio. That is algebra, not evidence. The economic claim is that this portfolio is the market.",
+"pt": "Os três ativos caem exatamente na reta porque os betas foram medidos contra a carteira tangente. Isso é álgebra, não evidência. A afirmação econômica é que essa carteira é o mercado."
+}
+}
+]
+},
+{
+"h": {
+"en": "Beta: one asset and a portfolio",
+"pt": "Beta: um ativo e uma carteira"
+},
+"los": [
+6
+],
+"body": {
+"en": "**Beta** is the sensitivity of an asset's return to the market's: the covariance divided by the market variance, which is also the slope of a regression of the asset's excess return on the market's. A beta of 1 moves one for one with the market on average; above 1 amplifies; between 0 and 1 dampens; a negative beta offsets and, in the CAPM, justifies a return below the risk-free rate.\n\nBeta is not volatility. It keeps only the part of the movement shared with the market, through the **correlation**.\n\nFrom data, subtract each mean, multiply the paired deviations, and divide their sum by the sum of squared market deviations. The divisor of covariance and variance cancels, so sample or population conventions give the same beta.\n\nA **portfolio beta** is the weighted average of the betas, because covariance is linear. Volatility has no such property. Against the tangency portfolio the teaching betas are 0.592, 1.775 and 0.888. In the 40/40/20 portfolio they give 1.12, and the CAPM returns 3% + 1.12 × 3.38% = 6.80%, the figure found from the weights.",
+"pt": "O **beta** é a sensibilidade do retorno do ativo ao do mercado: a covariância dividida pela variância do mercado, que é também a inclinação da regressão do excesso de retorno do ativo sobre o do mercado. Beta 1 acompanha em média um para um; acima de 1 amplifica; entre 0 e 1 amortece; beta negativo compensa e, no CAPM, justifica retorno abaixo da taxa livre de risco.\n\nBeta não é volatilidade. Ele guarda só a parte do movimento compartilhada com o mercado, por meio da **correlação**.\n\nA partir de dados, subtraia cada média, multiplique os desvios aos pares e divida a soma pela soma dos quadrados dos desvios do mercado. O divisor da covariância e o da variância se cancelam, então a convenção amostral e a populacional dão o mesmo beta.\n\nO **beta da carteira** é a média ponderada dos betas, porque a covariância é linear. A volatilidade não tem essa propriedade. Contra a carteira tangente, os betas didáticos são 0,592, 1,775 e 0,888. Na carteira 40/40/20 eles dão 1,12, e o CAPM devolve 3% + 1,12 × 3,38% = 6,80%, o mesmo valor obtido pelos pesos."
+},
+"exam": {
+"en": "Questions give correlation and two volatilities, or a covariance. Divide by market variance, not volatility, and keep the correlation.",
+"pt": "As questões dão a correlação e duas volatilidades, ou uma covariância. Divida a covariância pela variância do mercado, não pela volatilidade, e não esqueça a correlação."
+},
+"formulas": [
+{
+"name": {
+"en": "Beta of a single asset",
+"pt": "Beta de um ativo"
+},
+"tex": "@b{β_i} = \\frac{ @c{ρ_{iM} σ_i σ_M} }{ @v{σ_M^2} } = @r{ρ_{iM}} \\frac{ @s{σ_i} }{ σ_M }",
+"steps": [
+{
+"on": [
+"c",
+"r"
+],
+"tex": "ρ_{iM} σ_i σ_M",
+"h": {
+"en": "Build the covariance",
+"pt": "Monte a covariância"
+},
+"t": {
+"en": "Correlation gives the direction and tightness of the link; the two volatilities give it the size of returns.",
+"pt": "A correlação dá o sentido e a firmeza da ligação; as duas volatilidades dão a ela o tamanho dos retornos."
+}
+},
+{
+"on": [
+"v"
+],
+"tex": "σ_M^2",
+"h": {
+"en": "Divide by market variance",
+"pt": "Divida pela variância do mercado"
+},
+"t": {
+"en": "The division expresses the covariance per unit of market movement, so the market's own beta equals 1.",
+"pt": "A divisão expressa a covariância por unidade de movimento do mercado, e o beta do próprio mercado vale 1."
+}
+},
+{
+"on": [
+"b",
+"s"
+],
+"tex": "ρ_{iM} \\frac{σ_i}{σ_M}",
+"h": {
+"en": "Cancel one volatility",
+"pt": "Cancele uma volatilidade"
+},
+"t": {
+"en": "Beta is relative volatility, shrunk by correlation. Stocks: 0.834 times 18 over 8.45 gives 1.775.",
+"pt": "O beta é a volatilidade relativa, encolhida pela correlação. Ações: 0,834 vezes 18 sobre 8,45 dá 1,775."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Stocks against the teaching tangency portfolio.",
+"pt": "Ações contra a carteira tangente didática."
+},
+"expr": "r*s/m",
+"ans": 1.7754,
+"num": "β = {{r}} × \\frac{ {{s}} }{ {{m}} } = {{out}}",
+"out": {
+"name": {
+"en": "Beta",
+"pt": "Beta"
+},
+"d": 2
+},
+"x": "r",
+"vars": [
+{
+"id": "r",
+"sym": "ρ_{iM}",
+"name": {
+"en": "correlation with the market",
+"pt": "correlação com o mercado"
+},
+"val": 0.8338,
+"min": -1,
+"max": 1,
+"step": 0.0001,
+"d": 3,
+"shock": 0.1
+},
+{
+"id": "s",
+"sym": "σ_i",
+"name": {
+"en": "asset volatility",
+"pt": "volatilidade do ativo"
+},
+"val": 0.18,
+"min": 0.05,
+"max": 0.4,
+"step": 0.01,
+"f": "pct",
+"d": 1,
+"shock": 0.02
+},
+{
+"id": "m",
+"sym": "σ_M",
+"name": {
+"en": "market volatility",
+"pt": "volatilidade do mercado"
+},
+"val": 0.08453,
+"min": 0.05,
+"max": 0.3,
+"step": 1e-05,
+"f": "pct",
+"d": 2,
+"shock": 0.01
+}
+],
+"read": {
+"en": "Beta is linear in correlation and in asset volatility. A calmer market raises beta when the other two inputs stay fixed, which rarely happens in practice.",
+"pt": "O beta é linear na correlação e na volatilidade do ativo. Um mercado mais calmo eleva o beta quando as outras duas entradas ficam fixas, o que raramente acontece na prática."
+}
+}
+},
+{
+"name": {
+"en": "Beta of a portfolio",
+"pt": "Beta de uma carteira"
+},
+"tex": "@p{β_p} = @a{w_B β_B} + @b{w_S β_S} + @c{w_C β_C}",
+"steps": [
+{
+"on": [
+"a"
+],
+"tex": "0.4 × 0.592",
+"h": {
+"en": "Weight the first beta",
+"pt": "Pondere o primeiro beta"
+},
+"t": {
+"en": "Bonds are 40% of the money, so they bring 40% of their own sensitivity: 0.237.",
+"pt": "Os títulos são 40% do dinheiro e trazem 40% de sua própria sensibilidade: 0,237."
+}
+},
+{
+"on": [
+"b",
+"c"
+],
+"tex": "0.4 × 1.775 + 0.2 × 0.888",
+"h": {
+"en": "Do the same for the others",
+"pt": "Faça o mesmo com os demais"
+},
+"t": {
+"en": "Stocks add 0.710 and commodities 0.178. A short position would carry a negative weight.",
+"pt": "As ações somam 0,710 e as commodities 0,178. Uma posição vendida teria peso negativo."
+}
+},
+{
+"on": [
+"p"
+],
+"tex": "β_p = 1.12",
+"h": {
+"en": "Add, with no cross terms",
+"pt": "Some, sem termos cruzados"
+},
+"t": {
+"en": "The covariance of a sum with the market is the sum of covariances, so correlations between assets are not needed.",
+"pt": "A covariância de uma soma com o mercado é a soma das covariâncias, então não se precisa das correlações entre os ativos."
+}
+}
+],
+"calc": {
+"context": {
+"en": "The commodity weight is the remainder.",
+"pt": "O peso em commodities é o que resta."
+},
+"expr": "a*0.5918+b*1.7754+(1-a-b)*0.8877",
+"ans": 1.12442,
+"num": "β_p = {{a}} × 0.592 + {{b}} × 1.775 + (1 − {{a}} − {{b}}) × 0.888 = {{out}}",
+"out": {
+"name": {
+"en": "Portfolio beta",
+"pt": "Beta da carteira"
+},
+"d": 2
+},
+"x": "b",
+"vars": [
+{
+"id": "a",
+"sym": "w_B",
+"name": {
+"en": "weight in bonds",
+"pt": "peso em títulos"
+},
+"val": 0.4,
+"min": 0,
+"max": 0.6,
+"step": 0.05,
+"f": "pct",
+"d": 0,
+"shock": 0.1
+},
+{
+"id": "b",
+"sym": "w_S",
+"name": {
+"en": "weight in stocks",
+"pt": "peso em ações"
+},
+"val": 0.4,
+"min": 0,
+"max": 0.4,
+"step": 0.05,
+"f": "pct",
+"d": 0,
+"shock": 0.1
+}
+],
+"read": {
+"en": "Moving money from commodities into stocks raises beta in a straight line, while moving it into bonds lowers beta. No correlation enters the calculation.",
+"pt": "Levar dinheiro das commodities para as ações eleva o beta em linha reta, e levá-lo para os títulos reduz o beta. Nenhuma correlação entra na conta."
+}
+}
+}
+],
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "Beta from four illustrative years (%)",
+"pt": "Beta a partir de quatro anos ilustrativos (%)"
+},
+"head": [
+{
+"en": "Market",
+"pt": "Mercado"
+},
+{
+"en": "Asset",
+"pt": "Ativo"
+},
+{
+"en": "Product of deviations",
+"pt": "Produto dos desvios"
+},
+{
+"en": "Market deviation squared",
+"pt": "Desvio do mercado ao quadrado"
+}
+],
+"rows": [
+[
+"10",
+"15",
+"28",
+"16"
+],
+[
+"−6",
+"−10",
+"216",
+"144"
+],
+[
+"14",
+"20",
+"96",
+"64"
+],
+[
+"6",
+"7",
+"0",
+"0"
+]
+],
+"read": {
+"en": "Means are 6 and 8. The third column adds to 340 and the fourth to 224, so beta is 340 / 224 = 1.52.",
+"pt": "As médias são 6 e 8. A terceira coluna soma 340 e a quarta 224, então o beta é 340 / 224 = 1,52."
+}
+}
+]
+},
+{
+"h": {
+"en": "Sharpe and Treynor: reward per unit of risk",
+"pt": "Sharpe e Treynor: prêmio por unidade de risco"
+},
+"los": [
+7
+],
+"body": {
+"en": "A return of 11% says little until you know how much risk produced it. Take one fictional year, separate from the teaching forecasts: risk-free 3%, market index return 8% with volatility 12%. Fund F returned 11% with volatility 20% and beta 0.9. Fund G returned 10% with volatility 13% and beta 1.05.\n\nThe **Sharpe ratio** divides excess return by **total volatility**. F scores 0.40, G 0.54 and the market 0.42. The **Treynor ratio** divides the same excess by **beta**. F scores 8.89%, G 6.67% and the market 5%.\n\nThe ranking flips. F has much risk of its own, which Sharpe punishes and Treynor ignores. Which is right depends on the investor. If the fund is **all** of their wealth, specific risk is borne in full: use Sharpe. If it is one slice of a well diversified portfolio, that risk largely washes out: use the Treynor ratio.\n\nReturns and risk must cover the same period; under independent returns an annual Sharpe is roughly the monthly one times the square root of 12. Treynor breaks down when beta is near zero or negative.",
+"pt": "Um retorno de 11% diz pouco sem o risco assumido. Tome um ano fictício, separado das previsões didáticas: taxa livre de risco de 3%, índice de mercado com retorno de 8% e volatilidade de 12%. O fundo F rendeu 11%, com volatilidade de 20% e beta 0,9. O fundo G rendeu 10%, com volatilidade de 13% e beta 1,05.\n\nO **índice de Sharpe** divide o excesso de retorno pela **volatilidade total**. F marca 0,40, G 0,54 e o mercado 0,42. O **índice de Treynor** divide o mesmo excesso pelo **beta**. F marca 8,89%, G 6,67% e o mercado 5%.\n\nA ordem se inverte. F tem muito risco próprio, que o Sharpe pune e o Treynor ignora. Qual está certo depende do investidor. Se o fundo é **todo** o seu patrimônio, o risco específico é suportado por inteiro: use Sharpe. Se é uma fatia de uma carteira bem diversificada, esse risco em boa parte se dilui: use Treynor.\n\nRetorno e risco precisam cobrir o mesmo período; com retornos independentes, o Sharpe anual é aproximadamente o mensal vezes a raiz de 12. O Treynor perde sentido com beta próximo de zero ou negativo."
+},
+"exam": {
+"en": "A scenario says whether the portfolio is the investor's whole wealth or a part of it; that decides the measure. Subtract the risk-free rate in both numerators.",
+"pt": "O enunciado diz se a carteira é todo o patrimônio do investidor ou uma parte; isso decide a medida. Desconte a taxa livre de risco nos dois numeradores."
+},
+"formulas": [
+{
+"name": {
+"en": "Sharpe ratio",
+"pt": "Índice de Sharpe"
+},
+"tex": "@h{\\text{Sharpe}} = \\frac{ @x{R_p − R_f} }{ @s{σ_p} }",
+"steps": [
+{
+"on": [
+"x"
+],
+"tex": "R_p − R_f",
+"h": {
+"en": "Keep what risk earned",
+"pt": "Fique com o que o risco rendeu"
+},
+"t": {
+"en": "The riskless rate was available without risk, so it is removed. Fund G: 7 points.",
+"pt": "A taxa sem risco estava disponível sem arriscar, por isso sai da conta. Fundo G: 7 pontos."
+}
+},
+{
+"on": [
+"s"
+],
+"tex": "σ_p",
+"h": {
+"en": "Measure all the movement",
+"pt": "Meça todo o movimento"
+},
+"t": {
+"en": "Total volatility includes market risk and the risk specific to the fund: 13 points.",
+"pt": "A volatilidade total inclui o risco de mercado e o específico do fundo: 13 pontos."
+}
+},
+{
+"on": [
+"h"
+],
+"tex": "\\frac{7}{13}",
+"h": {
+"en": "Divide",
+"pt": "Divida"
+},
+"t": {
+"en": "The quotient 0.54 is the slope of the line from the riskless rate to the fund.",
+"pt": "O quociente 0,54 é a inclinação da reta que vai da taxa sem risco até o fundo."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Fund G in the fictional year.",
+"pt": "Fundo G no ano fictício."
+},
+"expr": "(r-0.03)/s",
+"ans": 0.53846,
+"num": "\\text{Sharpe} = \\frac{ {{r}} − 0.03 }{ {{s}} } = {{out}}",
+"out": {
+"name": {
+"en": "Sharpe ratio",
+"pt": "Índice de Sharpe"
+},
+"d": 2
+},
+"x": "s",
+"vars": [
+{
+"id": "s",
+"sym": "σ_p",
+"name": {
+"en": "volatility",
+"pt": "volatilidade"
+},
+"val": 0.13,
+"min": 0.05,
+"max": 0.3,
+"step": 0.01,
+"f": "pct",
+"d": 0,
+"shock": 0.02
+},
+{
+"id": "r",
+"sym": "R_p",
+"name": {
+"en": "fund return",
+"pt": "retorno do fundo"
+},
+"val": 0.1,
+"min": 0,
+"max": 0.2,
+"step": 0.005,
+"f": "pct",
+"d": 1,
+"shock": 0.01
+}
+],
+"read": {
+"en": "Volatility is the denominator, so the ratio falls quickly when volatility is low and slowly when it is high. The return moves it in a straight line.",
+"pt": "A volatilidade está no denominador: o índice cai depressa quando ela é baixa e devagar quando é alta. O retorno o move em linha reta."
+}
+}
+},
+{
+"name": {
+"en": "Treynor ratio",
+"pt": "Índice de Treynor"
+},
+"tex": "@t{\\text{Treynor}} = \\frac{ @x{R_p − R_f} }{ @b{β_p} }",
+"steps": [
+{
+"on": [
+"x"
+],
+"tex": "R_p − R_f",
+"h": {
+"en": "Same numerator",
+"pt": "Mesmo numerador"
+},
+"t": {
+"en": "Again the excess over the riskless rate, which for fund F is 8 points.",
+"pt": "De novo o excesso sobre a taxa sem risco, que no fundo F é de 8 pontos."
+}
+},
+{
+"on": [
+"b"
+],
+"tex": "β_p",
+"h": {
+"en": "Count only market risk",
+"pt": "Conte só o risco de mercado"
+},
+"t": {
+"en": "Beta replaces volatility, on the view that the rest is diversified elsewhere. F has beta 0.9.",
+"pt": "O beta substitui a volatilidade, supondo que o resto se diversifica em outro lugar. F tem beta 0,9."
+}
+},
+{
+"on": [
+"t"
+],
+"tex": "\\frac{0.08}{0.9}",
+"h": {
+"en": "Compare with the premium",
+"pt": "Compare com o prêmio"
+},
+"t": {
+"en": "The result, 8.89%, is excess return per unit of beta. The market's own value is its premium, 5%.",
+"pt": "O resultado, 8,89%, é excesso de retorno por unidade de beta. O valor do mercado é o seu prêmio, 5%."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Fund F in the fictional year.",
+"pt": "Fundo F no ano fictício."
+},
+"expr": "(r-0.03)/b",
+"ans": 0.08889,
+"num": "\\text{Treynor} = \\frac{ {{r}} − 0.03 }{ {{b}} } = {{out}}",
+"out": {
+"name": {
+"en": "Treynor ratio",
+"pt": "Índice de Treynor"
+},
+"f": "pct",
+"d": 2
+},
+"x": "b",
+"vars": [
+{
+"id": "b",
+"sym": "β_p",
+"name": {
+"en": "beta",
+"pt": "beta"
+},
+"val": 0.9,
+"min": 0.3,
+"max": 2,
+"step": 0.05,
+"d": 2,
+"shock": 0.2
+},
+{
+"id": "r",
+"sym": "R_p",
+"name": {
+"en": "fund return",
+"pt": "retorno do fundo"
+},
+"val": 0.11,
+"min": 0,
+"max": 0.2,
+"step": 0.005,
+"f": "pct",
+"d": 1,
+"shock": 0.01
+}
+],
+"read": {
+"en": "A small change in a low beta moves the ratio a lot, so estimate beta with care. The curve flattens as beta grows.",
+"pt": "Uma pequena mudança em um beta baixo move muito o índice, por isso o beta precisa ser bem estimado. A curva se achata quando o beta cresce."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Jensen's alpha and the Sortino ratio",
+"pt": "Alfa de Jensen e índice de Sortino"
+},
+"los": [
+7
+],
+"body": {
+"en": "**Jensen's alpha** is the return above what the CAPM requires for the fund's beta, using what the market actually did. F needed 3% + 0.9 × 5% = 7.5% and earned 11%, so its alpha is **3.5%**. G needed 8.25% and earned 10%, alpha 1.75%. Alpha is the vertical distance to the SML, in percent per period.\n\nIt agrees with Treynor on the sign, since both rest on beta, but not always on the ranking, because Treynor divides by beta. One year of alpha is weak evidence. F's specific volatility is about 16.8%; even over five independent years the standard error of its average alpha would be near 7.5%, twice the alpha itself. A wrong benchmark can also create false alpha.\n\nThe **Sortino ratio** changes what counts as risk. The numerator is return above a **minimum acceptable return (MAR)**, chosen by the investor. The denominator, the **downside deviation**, uses only shortfalls below the MAR. Take a third fictional fund with yearly returns 14, −5, 12, 1 and 18 percent and MAR 3%. The mean is 8%. The shortfalls are 8 and 2 points, so the downside deviation is 3.69% and Sortino is **1.36**. Its Sharpe ratio, with sample volatility 9.62% and risk-free 3%, is 0.52. Compare Sortino only with Sortino.",
+"pt": "O **alfa de Jensen** é o retorno acima do que o CAPM exige para o beta do fundo, usando o que o mercado de fato fez. F precisava de 3% + 0,9 × 5% = 7,5% e rendeu 11%, logo seu alfa é de **3,5%**. G precisava de 8,25% e rendeu 10%, alfa de 1,75%. O alfa é a distância vertical até a SML, em percentual por período.\n\nEle concorda com o Treynor no sinal, pois ambos se apoiam no beta, mas nem sempre na ordem, porque o Treynor divide pelo beta. Um ano de alfa é evidência fraca. A volatilidade específica de F é de cerca de 16,8%; mesmo com cinco anos independentes, o erro-padrão do alfa médio ficaria perto de 7,5%, o dobro do próprio alfa. Um benchmark errado também pode criar alfa falso.\n\nO **índice de Sortino** muda o que conta como risco. O numerador é o retorno acima de um **retorno mínimo aceitável (MAR)**, escolhido pelo investidor. O denominador, o **desvio de downside**, usa só o que faltou para atingir o MAR. Tome um terceiro fundo fictício com retornos anuais de 14, −5, 12, 1 e 18 por cento e MAR de 3%. A média é 8%. As faltas são de 8 e 2 pontos, então o desvio de downside é de 3,69% e o Sortino é **1,36**. Seu Sharpe, com volatilidade amostral de 9,62% e taxa livre de risco de 3%, é 0,52. Compare Sortino só com Sortino."
+},
+"exam": {
+"en": "For alpha, compute the CAPM return first. For Sortino, do not use the ordinary standard deviation or average only the bad years.",
+"pt": "No alfa, calcule primeiro o retorno do CAPM. No Sortino, o erro usual é usar o desvio-padrão comum ou tirar a média só entre os anos ruins."
+},
+"formulas": [
+{
+"name": {
+"en": "Jensen's alpha",
+"pt": "Alfa de Jensen"
+},
+"tex": "@a{α_p} = @r{R_p} − [ @f{R_f} + @b{β_p (R_M − R_f)} ]",
+"steps": [
+{
+"on": [
+"f",
+"b"
+],
+"tex": "R_f + β_p (R_M − R_f)",
+"h": {
+"en": "Build the passive alternative",
+"pt": "Monte a alternativa passiva"
+},
+"t": {
+"en": "A mix of the index and the riskless asset with the same beta would have earned this, 7.5% for F.",
+"pt": "Uma mistura do índice com o ativo sem risco e mesmo beta teria rendido isto, 7,5% no caso de F."
+}
+},
+{
+"on": [
+"r"
+],
+"tex": "R_p",
+"h": {
+"en": "Take the realized return",
+"pt": "Tome o retorno realizado"
+},
+"t": {
+"en": "This is what the fund actually delivered over the same period, after whatever costs it reports.",
+"pt": "É o que o fundo de fato entregou no mesmo período, após os custos que ele informa."
+}
+},
+{
+"on": [
+"a"
+],
+"tex": "11 − 7.5 = 3.5",
+"h": {
+"en": "Subtract",
+"pt": "Subtraia"
+},
+"t": {
+"en": "The difference is what beta does not explain. It may be skill, luck or an omitted risk.",
+"pt": "A diferença é o que o beta não explica. Pode ser habilidade, sorte ou um risco omitido."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Fund F: risk-free 3%, market 8%.",
+"pt": "Fundo F: taxa livre de risco de 3%, mercado em 8%."
+},
+"expr": "r-(0.03+b*(m-0.03))",
+"ans": 0.035,
+"num": "α = {{r}} − [0.03 + {{b}} × ({{m}} − 0.03)] = {{out}}",
+"out": {
+"name": {
+"en": "Jensen's alpha",
+"pt": "Alfa de Jensen"
+},
+"f": "pct",
+"d": 2
+},
+"x": "m",
+"vars": [
+{
+"id": "r",
+"sym": "R_p",
+"name": {
+"en": "fund return",
+"pt": "retorno do fundo"
+},
+"val": 0.11,
+"min": 0,
+"max": 0.2,
+"step": 0.005,
+"f": "pct",
+"d": 1,
+"shock": 0.01
+},
+{
+"id": "b",
+"sym": "β_p",
+"name": {
+"en": "beta",
+"pt": "beta"
+},
+"val": 0.9,
+"min": 0,
+"max": 2,
+"step": 0.05,
+"d": 2,
+"shock": 0.2
+},
+{
+"id": "m",
+"sym": "R_M",
+"name": {
+"en": "market return",
+"pt": "retorno do mercado"
+},
+"val": 0.08,
+"min": -0.2,
+"max": 0.3,
+"step": 0.01,
+"f": "pct",
+"d": 0,
+"shock": 0.02
+}
+],
+"read": {
+"en": "A better market raises the hurdle by beta points for each point, so with the fund return fixed, alpha falls in a straight line.",
+"pt": "Um mercado melhor eleva a exigência em beta pontos por ponto; com o retorno do fundo fixo, o alfa cai em linha reta."
+}
+}
+},
+{
+"name": {
+"en": "Sortino ratio",
+"pt": "Índice de Sortino"
+},
+"tex": "@o{\\text{Sortino}} = \\frac{ @x{\\bar{R} − T} }{ @d{\\sqrt{ \\frac{ \\sum \\text{min}(R_t − T, 0)^2 }{ m } }} }",
+"steps": [
+{
+"on": [
+"x"
+],
+"tex": "\\bar{R} − T",
+"h": {
+"en": "Gain over the target",
+"pt": "Ganho sobre a meta"
+},
+"t": {
+"en": "Mean return minus the minimum acceptable return T: 8 minus 3 gives 5 points.",
+"pt": "Retorno médio menos o retorno mínimo aceitável T: 8 menos 3 dá 5 pontos."
+}
+},
+{
+"on": [
+"d"
+],
+"tex": "\\sqrt{(8^2 + 2^2)/5}",
+"h": {
+"en": "Penalize only shortfalls",
+"pt": "Penalize só as faltas"
+},
+"t": {
+"en": "Good years count as zero but stay among the m = 5 observations. Square each shortfall, average them and take the root.",
+"pt": "Anos bons contam como zero, mas seguem entre as m = 5 observações. Eleve cada falta ao quadrado, tire a média e a raiz."
+}
+},
+{
+"on": [
+"o"
+],
+"tex": "\\frac{5}{3.69}",
+"h": {
+"en": "Divide",
+"pt": "Divida"
+},
+"t": {
+"en": "The result, 1.36, is excess over the target for each unit of harmful dispersion.",
+"pt": "O resultado, 1,36, é o excesso sobre a meta por unidade de dispersão indesejada."
+}
+}
+],
+"calc": {
+"context": {
+"en": "The third fund: mean 8%, target 3%, downside deviation 3.69%.",
+"pt": "O terceiro fundo: média de 8%, meta de 3%, desvio de downside de 3,69%."
+},
+"expr": "(r-t)/d",
+"ans": 1.3559,
+"num": "\\text{Sortino} = \\frac{ {{r}} − {{t}} }{ {{d}} } = {{out}}",
+"out": {
+"name": {
+"en": "Sortino ratio",
+"pt": "Índice de Sortino"
+},
+"d": 2
+},
+"x": "d",
+"vars": [
+{
+"id": "d",
+"sym": "\\text{DD}",
+"name": {
+"en": "downside deviation",
+"pt": "desvio de downside"
+},
+"val": 0.036878,
+"min": 0.01,
+"max": 0.1,
+"step": 1e-06,
+"f": "pct",
+"d": 2,
+"shock": 0.01
+},
+{
+"id": "r",
+"sym": "\\bar{R}",
+"name": {
+"en": "mean return",
+"pt": "retorno médio"
+},
+"val": 0.08,
+"min": 0,
+"max": 0.2,
+"step": 0.005,
+"f": "pct",
+"d": 1,
+"shock": 0.01
+},
+{
+"id": "t",
+"sym": "T",
+"name": {
+"en": "target return",
+"pt": "retorno mínimo"
+},
+"val": 0.03,
+"min": 0,
+"max": 0.08,
+"step": 0.005,
+"f": "pct",
+"d": 1,
+"shock": 0.01
+}
+],
+"read": {
+"en": "Moving the target in this box leaves the downside deviation fixed. In real data a new target changes both parts.",
+"pt": "Mover a meta neste quadro mantém o desvio de downside fixo. Em dados reais, uma nova meta muda as duas partes."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Tracking error and information ratio",
+"pt": "Tracking error e information ratio"
+},
+"los": [
+7
+],
+"body": {
+"en": "A manager hired to beat an index is judged on the difference from it. The **active return** is the fund return minus the benchmark return in each period. **Tracking error (TE)** is the standard deviation of that difference. It measures how far the fund strays, not whether it wins: a fund that lags by exactly 1% every period has zero tracking error.\n\nThe **information ratio (IR)** divides mean active return by tracking error: reward per unit of active risk. With active returns of 3, −1, 4 and 2 percent, the mean is 2%, the sample standard deviation is 2.16% and the IR is 0.93.\n\nBack to the fictional funds against the index. G has active return 2% and tracking error 3.26%, IR **0.61**. F has active return 3% and tracking error 16.9%, IR **0.18**. F beat the index by more, but took far more active risk to do it.\n\nThe five measures therefore disagree for good reasons. Treynor and Jensen favor F, because its extra volatility is specific. Sharpe and IR favor G, which earns more for the total and for the active risk taken.",
+"pt": "Um gestor contratado para superar um índice é julgado pela diferença em relação a ele. O **retorno ativo** é o retorno do fundo menos o do benchmark em cada período. O **tracking error (TE)** é o desvio-padrão dessa diferença. Mede o quanto o fundo se afasta, não se ele ganha: um fundo que fica exatamente 1% atrás em todo período tem tracking error zero.\n\nO **information ratio (IR)** divide o retorno ativo médio pelo tracking error: prêmio por unidade de risco ativo. Com retornos ativos de 3, −1, 4 e 2 por cento, a média é 2%, o desvio-padrão amostral é 2,16% e o IR é 0,93.\n\nDe volta aos fundos fictícios, contra o índice. G tem retorno ativo de 2% e tracking error de 3,26%, IR de **0,61**. F tem retorno ativo de 3% e tracking error de 16,9%, IR de **0,18**. F superou o índice por mais, mas correu muito mais risco ativo para isso.\n\nAs cinco medidas discordam por boas razões. Treynor e Jensen preferem F, porque sua volatilidade extra é específica. Sharpe e IR preferem G, que rende mais pelo risco total e pelo risco ativo assumidos."
+},
+"exam": {
+"en": "Watch the denominator: tracking error is a standard deviation of differences, not a difference of standard deviations. Funds with equal volatility can still have a large tracking error.",
+"pt": "Atenção ao denominador: tracking error é o desvio-padrão das diferenças, não a diferença dos desvios-padrão. Fundos de volatilidade igual podem ter tracking error alto."
+},
+"formulas": [
+{
+"name": {
+"en": "Tracking error from volatilities",
+"pt": "Tracking error a partir das volatilidades"
+},
+"tex": "@t{\\text{TE}} = \\sqrt{ @p{σ_p^2} + @b{σ_B^2} − @c{2 ρ σ_p σ_B} }",
+"steps": [
+{
+"on": [
+"p",
+"b"
+],
+"tex": "σ_p^2 + σ_B^2",
+"h": {
+"en": "Add both variances",
+"pt": "Some as duas variâncias"
+},
+"t": {
+"en": "The difference of two returns is a two-position portfolio: long the fund, short the benchmark.",
+"pt": "A diferença de dois retornos é uma carteira de duas posições: comprada no fundo, vendida no benchmark."
+}
+},
+{
+"on": [
+"c"
+],
+"tex": "− 2 ρ σ_p σ_B",
+"h": {
+"en": "Remove the shared movement",
+"pt": "Retire o movimento comum"
+},
+"t": {
+"en": "The short position flips the sign of the covariance. The more they move together, the less they differ.",
+"pt": "A posição vendida inverte o sinal da covariância. Quanto mais andam juntos, menos diferem."
+}
+},
+{
+"on": [
+"t"
+],
+"tex": "\\sqrt{169 + 144 − 302.4}",
+"h": {
+"en": "Take the root",
+"pt": "Tire a raiz"
+},
+"t": {
+"en": "For G the correlation with the index is 0.969, leaving 10.6 in squared percent and a TE of 3.26%.",
+"pt": "Em G a correlação com o índice é 0,969; restam 10,6 em percentual ao quadrado e TE de 3,26%."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Fund G (volatility 13%) against the index (12%).",
+"pt": "Fundo G (volatilidade de 13%) contra o índice (12%)."
+},
+"expr": "sqrt(s**2+0.0144-2*r*s*0.12)",
+"ans": 0.032575,
+"num": "\\text{TE} = \\sqrt{ {{s}}^2 + 0.12^2 − 2 × {{r}} × {{s}} × 0.12 } = {{out}}",
+"out": {
+"name": {
+"en": "Tracking error",
+"pt": "Tracking error"
+},
+"f": "pct",
+"d": 2
+},
+"x": "r",
+"vars": [
+{
+"id": "r",
+"sym": "ρ",
+"name": {
+"en": "correlation with benchmark",
+"pt": "correlação com o benchmark"
+},
+"val": 0.9692,
+"min": 0,
+"max": 1,
+"step": 0.0001,
+"d": 3,
+"shock": 0.03
+},
+{
+"id": "s",
+"sym": "σ_p",
+"name": {
+"en": "fund volatility",
+"pt": "volatilidade do fundo"
+},
+"val": 0.13,
+"min": 0.05,
+"max": 0.3,
+"step": 0.01,
+"f": "pct",
+"d": 0,
+"shock": 0.02
+}
+],
+"read": {
+"en": "Tracking error falls steeply as correlation approaches 1. At 1 it stays above zero while the two volatilities still differ.",
+"pt": "O tracking error cai rápido quando a correlação se aproxima de 1. Mesmo em 1 continua acima de zero enquanto as volatilidades do fundo e do benchmark diferem."
+}
+}
+},
+{
+"name": {
+"en": "Information ratio",
+"pt": "Information ratio"
+},
+"tex": "@i{\\text{IR}} = \\frac{ @a{\\bar{R}_p − \\bar{R}_B} }{ @t{\\text{TE}} }",
+"steps": [
+{
+"on": [
+"a"
+],
+"tex": "\\bar{R}_p − \\bar{R}_B",
+"h": {
+"en": "Average active return",
+"pt": "Retorno ativo médio"
+},
+"t": {
+"en": "Subtract the benchmark, not the risk-free rate, because the benchmark is the passive alternative.",
+"pt": "Subtraia o benchmark, não a taxa livre de risco, porque o benchmark é a alternativa passiva."
+}
+},
+{
+"on": [
+"t"
+],
+"tex": "\\text{TE}",
+"h": {
+"en": "Price the active risk",
+"pt": "Meça o risco ativo"
+},
+"t": {
+"en": "Use the tracking error computed over the same periods, with the same frequency and the same units as the numerator.",
+"pt": "Use o tracking error calculado nos mesmos períodos, na mesma frequência e nas mesmas unidades do numerador."
+}
+},
+{
+"on": [
+"i"
+],
+"tex": "\\frac{2}{3.26}",
+"h": {
+"en": "Divide",
+"pt": "Divida"
+},
+"t": {
+"en": "Fund G obtains 0.61, which is the active return earned for each unit of deviation from the index.",
+"pt": "O fundo G obtém 0,61, que é o retorno ativo obtido para cada unidade de desvio em relação ao índice."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Fund G: active return 2%, tracking error 3.26%.",
+"pt": "Fundo G: retorno ativo de 2%, tracking error de 3,26%."
+},
+"expr": "a/t",
+"ans": 0.61398,
+"num": "\\text{IR} = \\frac{ {{a}} }{ {{t}} } = {{out}}",
+"out": {
+"name": {
+"en": "Information ratio",
+"pt": "Information ratio"
+},
+"d": 2
+},
+"x": "t",
+"vars": [
+{
+"id": "t",
+"sym": "\\text{TE}",
+"name": {
+"en": "tracking error",
+"pt": "tracking error"
+},
+"val": 0.032575,
+"min": 0.01,
+"max": 0.2,
+"step": 1e-06,
+"f": "pct",
+"d": 2,
+"shock": 0.01
+},
+{
+"id": "a",
+"sym": "\\bar{R}_p − \\bar{R}_B",
+"name": {
+"en": "mean active return",
+"pt": "retorno ativo médio"
+},
+"val": 0.02,
+"min": -0.05,
+"max": 0.1,
+"step": 0.005,
+"f": "pct",
+"d": 1,
+"shock": 0.01
+}
+],
+"read": {
+"en": "For a given active return, doubling the tracking error halves the ratio. A negative active return gives a negative ratio, which is hard to compare.",
+"pt": "Para um dado retorno ativo, dobrar o tracking error reduz o índice à metade. Um retorno ativo negativo dá índice negativo, difícil de comparar."
+}
+}
+}
+],
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "The two funds under each measure",
+"pt": "Os dois fundos em cada medida"
+},
+"head": [
+{
+"en": "Measure",
+"pt": "Medida"
+},
+{
+"en": "Fund F",
+"pt": "Fundo F"
+},
+{
+"en": "Fund G",
+"pt": "Fundo G"
+},
+{
+"en": "Risk used",
+"pt": "Risco usado"
+}
+],
+"rows": [
+[
+"Sharpe",
+{
+"en": "0.40",
+"pt": "0,40"
+},
+{
+"en": "0.54",
+"pt": "0,54"
+},
+{
+"en": "Total",
+"pt": "Total"
+}
+],
+[
+"Treynor",
+{
+"en": "8.89%",
+"pt": "8,89%"
+},
+{
+"en": "6.67%",
+"pt": "6,67%"
+},
+{
+"en": "Beta",
+"pt": "Beta"
+}
+],
+[
+"Jensen",
+{
+"en": "3.50%",
+"pt": "3,50%"
+},
+{
+"en": "1.75%",
+"pt": "1,75%"
+},
+{
+"en": "Beta",
+"pt": "Beta"
+}
+],
+[
+"Tracking error",
+{
+"en": "16.9%",
+"pt": "16,9%"
+},
+{
+"en": "3.26%",
+"pt": "3,26%"
+},
+{
+"en": "Active",
+"pt": "Ativo"
+}
+],
+[
+"IR",
+{
+"en": "0.18",
+"pt": "0,18"
+},
+{
+"en": "0.61",
+"pt": "0,61"
+},
+{
+"en": "Active",
+"pt": "Ativo"
+}
+]
+],
+"read": {
+"en": "The winner depends on which risk the investor bears. Tracking error alone ranks nobody by quality.",
+"pt": "O vencedor depende do risco que o investidor suporta. O tracking error sozinho não ordena ninguém por qualidade."
+}
+}
+]
+}
+],
+"refs": [
+{
+"cite": "Markowitz, H. (1952). Portfolio Selection. The Journal of Finance.",
+"why": {
+"en": "The origin of mean-variance choice and the efficient set.",
+"pt": "A origem da escolha por média e variância e do conjunto eficiente."
+}
+},
+{
+"cite": "Sharpe, W. F. (1964). Capital Asset Prices: A Theory of Market Equilibrium under Conditions of Risk. The Journal of Finance.",
+"why": {
+"en": "The equilibrium argument that leads to beta.",
+"pt": "O argumento de equilíbrio que leva ao beta."
+}
+},
+{
+"cite": "Black, F. (1972). Capital Market Equilibrium with Restricted Borrowing. The Journal of Business.",
+"why": {
+"en": "The zero-beta version without riskless borrowing.",
+"pt": "A versão beta zero, sem captação à taxa livre de risco."
+}
+},
+{
+"cite": "Roll, R. (1977). A Critique of the Asset Pricing Theory's Tests Part I: On Past and Potential Testability of the Theory. Journal of Financial Economics.",
+"why": {
+"en": "Why the unobservable market limits CAPM tests.",
+"pt": "Por que uma carteira de mercado não observável limita os testes do CAPM."
+}
+},
+{
+"cite": "Jensen, M. C. (1968). The Performance of Mutual Funds in the Period 1945-1964. The Journal of Finance.",
+"why": {
+"en": "Introduces alpha as a test of fund performance.",
+"pt": "Apresenta o alfa como teste de desempenho de fundos."
+}
+},
+{
+"cite": "Sortino, F. A., Price, L. N. (1994). Performance Measurement in a Downside Risk Framework. The Journal of Investing.",
+"why": {
+"en": "Builds the ratio on a target return and downside deviation.",
+"pt": "Constrói o índice sobre um retorno-alvo e o desvio de downside."
+}
+}
+]
+}
