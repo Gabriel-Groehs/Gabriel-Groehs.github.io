@@ -6,12 +6,13 @@
    © OpenStreetMap contributors (ODbL), Prefeitura de Florianópolis, SIGSC, Copernicus. */
 window.MTAIlha = (() => {
   "use strict";
-  const D = window.MTAIlhaDados;
-  if (!D) return undefined;
+  const D = window.MTAIlhaDados, V = window.MTAIlhaVisual;
+  if (!D || !V) return undefined;
   const OX = 20000, LIMITE = 10000, LADO = D.lado, PASSO = D.passo, N = LADO / PASSO + 1;
-  const SOLO = .05;                       // o asfalto fica 5 cm acima da grade do relevo
+  const SOLO = .07;                       // o asfalto fica 7 cm acima da grade do relevo
   const RAIO = 1700, SOLTA = 2300;        // carrega até aqui; descarrega além
-  const PERTO = 420, ARVORES = 650, PINTURA = 450, COLISAO = 700;
+  const PERTO = 420, ARVORES = 520, PINTURA = 380, DETALHE = 260, COLISAO = 700, PLACAS = 150;
+  const MEIO_FIO = .1;                    // degrau da calçada
   const MS_QUADRO = 4;                    // orçamento de montagem por quadro
   const params = new URLSearchParams(location.search);
   const base = document.currentScript?.src.replace(/ilha-motor\.js.*$/, "ilha/") ?? "assets/manezinho/ilha/";
@@ -45,13 +46,14 @@ window.MTAIlha = (() => {
   function height(X, z) {
     const x = X - OX, i = Math.floor(x / LADO), j = Math.floor(z / LADO);
     if (i !== ultI || j !== ultJ) { ultI = i; ultJ = j; ultT = tiles.get(i + "_" + j) ?? null; }
-    const h = ultT?.h;
+    const h = ultT?.h, cal = ultT?.calcada;
     if (!h) return grossa(x, z) + SOLO;
     let u = (x - i * LADO) / PASSO, v = (z - j * LADO) / PASSO;
     const a = Math.min(N - 2, u | 0), b = Math.min(N - 2, v | 0);
+    const alto = cal && cal[(z - j * LADO | 0) * LADO + (x - i * LADO | 0)] ? SOLO + MEIO_FIO : SOLO;
     u -= a; v -= b;
     const k = b * N + a, h0 = h[k], h1 = h[k + 1], h2 = h[k + N], h3 = h[k + N + 1];
-    return (u + v <= 1 ? h0 + (h1 - h0) * u + (h2 - h0) * v : h3 + (h2 - h3) * (1 - u) + (h1 - h3) * (1 - v)) * D.unid + SOLO;
+    return (u + v <= 1 ? h0 + (h1 - h0) * u + (h2 - h0) * v : h3 + (h2 - h3) * (1 - u) + (h1 - h3) * (1 - v)) * D.unid + alto;
   }
   function inside(X, z, m = 60) {
     const r = regiaoDe(X - OX, z);
@@ -97,15 +99,15 @@ window.MTAIlha = (() => {
   }
 
   const marcos = D.marcos.map(([n, x, z, bairro]) => [n, x + OX, z, bairro]);
-  function zone(X, z) {
+  function zone(X, z, soBairro) {
     if (X < LIMITE) return null;
-    let nome = null, melhor = 130, vila = null, perto = 1100;
+    let nome = null, melhor = 130, vila = null, perto = 2500;
     for (const [n, x, y, bairro] of marcos) {
       const d = Math.hypot(X - x, z - y);
       if (d < melhor) { melhor = d; nome = n; }
-      if (bairro && d < perto) { perto = d; vila = n; }
+      if (bairro && d * (bairro > 1 ? .55 : 1) < perto) { perto = d * (bairro > 1 ? .55 : 1); vila = n; }
     }
-    return nome ?? vila ?? regiaoDe(X - OX, z)?.nome ?? "Florianópolis";
+    return (soBairro ? null : nome) ?? vila ?? regiaoDe(X - OX, z)?.nome ?? "Florianópolis";
   }
 
   // radar em metros ao redor do jogador (contexto já centrado e girado)
@@ -136,16 +138,35 @@ window.MTAIlha = (() => {
   function trabalhador() {
     const U = 1 / 30000, HU = self.HU;
     const conta = () => {
-      const g = { p: [], n: [], c: [], uv: [], i: [], v: 0 };
-      g.quad = (a, b, c, d, n, cor, uv) => {
-        for (const [k, q] of [a, b, c, d].entries()) { g.p.push(q[0], q[1], q[2]); g.n.push(n[0], n[1], n[2]); g.c.push(cor[0], cor[1], cor[2]); if (uv) g.uv.push(uv[k][0], uv[k][1]); }
+      const g = { p: [], n: [], c: [], uv: [], a: [], i: [], v: 0 };
+      g.quad = (a, b, c, d, n, cor, uv, aux) => {
+        for (const [k, q] of [a, b, c, d].entries()) {
+          g.p.push(q[0], q[1], q[2]); g.n.push(n[0], n[1], n[2]); g.c.push(cor[0], cor[1], cor[2]);
+          if (uv) g.uv.push(uv[k][0], uv[k][1]);
+          if (aux) g.a.push(aux[0], aux[1], aux[2], aux[3]);
+        }
         g.i.push(g.v, g.v + 1, g.v + 2, g.v, g.v + 2, g.v + 3);
         g.v += 4;
       };
+      // polígono convexo plano, virado para o lado de "fora"
+      g.face = (pts, fora, cor, uv, aux) => {
+        const [a, b] = pts, c = pts[pts.length - 1], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+        const L = Math.hypot(...n) || 1, vira = n[0] * fora[0] + n[1] * fora[1] + n[2] * fora[2] < 0;
+        n = n.map(q => (vira ? -q : q) / L);
+        pts.forEach((q, k) => { g.p.push(q[0], q[1], q[2]); g.n.push(n[0], n[1], n[2]); g.c.push(cor[0], cor[1], cor[2]); g.uv.push(uv[k][0], uv[k][1]); g.a.push(aux[0], aux[1], aux[2], aux[3]); });
+        for (let k = 1; k < pts.length - 1; k++) vira ? g.i.push(g.v, g.v + k + 1, g.v + k) : g.i.push(g.v, g.v + k, g.v + k + 1);
+        g.v += pts.length;
+      };
       return g;
     };
-    const fecha = g => g.v ? { p: new Float32Array(g.p), n: new Int8Array(g.n.map(v => Math.round(v * 127))), c: new Uint8Array(g.c.map(v => Math.max(0, Math.min(255, Math.round(v * 255))))),
-      uv: g.uv.length ? new Float32Array(g.uv) : null, i: g.v > 65535 ? new Uint32Array(g.i) : new Uint16Array(g.i) } : null;
+    const esfera = p => {
+      const a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9];
+      for (let k = 0; k < p.length; k++) { const e = k % 3; if (p[k] < a[e]) a[e] = p[k]; if (p[k] > b[e]) b[e] = p[k]; }
+      return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 2];
+    };
+    const fecha = g => g.v ? { e: esfera(g.p), p: new Float32Array(g.p), n: new Int8Array(g.n.map(v => Math.round(v * 127))), c: new Uint8Array(g.c.map(v => Math.max(0, Math.min(255, Math.round(v * 255))))),
+      uv: g.uv.length ? new Float32Array(g.uv) : null, a: g.a.length ? new Uint8Array(g.a) : null, i: g.v > 65535 ? new Uint32Array(g.i) : new Uint16Array(g.i) } : null;
     const lin = h => [16, 8, 0].map(s => { const v = (h >> s & 255) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
 
     function relevo(h, N, passo) {
@@ -164,80 +185,164 @@ window.MTAIlha = (() => {
         for (let b = 0; b < m; b++) for (let a = 0; a < m; a++) vert(b * m + a, a, b, 0);
         // saia: esconde a fresta entre níveis de detalhe vizinhos
         for (let a = 0; a < m; a++) { vert(m * m + a, a, 0, 4); vert(m * m + m + a, a, m - 1, 4); vert(m * m + 2 * m + a, 0, a, 4); vert(m * m + 3 * m + a, m - 1, a, 4); }
-        return { p, n: nn, uv };
+        return { e: esfera(p), p, n: nn, uv };
       };
       return [nivel(1), nivel(4)];
     }
 
-    function vias(vi, vs, vy) {
-      const chao = conta(), asfalto = conta(), pintura = conta();
-      const CALCADA = lin(0xb9b4a8), ASF = [lin(0x5c5d60), lin(0x626366), lin(0x6b6b6a), lin(0x7a766e)], PE = lin(0xb2a58f), BRANCO = [.8, .8, .78], AMARELO = lin(0xe2b03a), CONC = lin(0x9a9a95);
+    function vias(vi, vs, vy, vf, lado) {
+      const chao = conta(), asfalto = conta(), pintura = conta(), passeio = conta(), fios = conta(), postes = [], alta = new Uint8Array(lado * lado);
+      const LAJOTA = lin(0xd9d3c6), GUIA = lin(0xcfccc4), PE = lin(0xd8c9ae), BRANCO = [.72, .72, .69], AMARELO = lin(0xdca62c), CONC = lin(0xa9a9a3), FIO = [.012, .012, .014], TINTA = [1, 1, 1];
       let o = 0;
       for (let r = 0; r < vi.length; r += 7) {
-        const n = vi[r], tipo = vi[r + 1], faixas = vi[r + 2], mao = vi[r + 3], ponte = vi[r + 4], w = vi[r + 5] / 20, s0 = vi[r + 6];
-        const X = k => vs[(o + k) * 4] * .05, Z = k => vs[(o + k) * 4 + 1] * .05, NX = k => vs[(o + k) * 4 + 2] * U, NZ = k => vs[(o + k) * 4 + 3] * U;
-        const Y = (k, lado) => { const a = vy[(o + k) * 3] * HU, c = vy[(o + k) * 3 + 1] * HU, b = vy[(o + k) * 3 + 2] * HU; return lado >= 0 ? c + (a - c) * lado : c + (b - c) * -lado; };
+        const n = vi[r], tipo = vi[r + 1], faixas = vi[r + 2], mao = vi[r + 3] & 3, piso = vi[r + 3] >> 4, ponte = vi[r + 4], w = vi[r + 5] / 20, s0 = vi[r + 6];
+        const X = k => vs[(o + k) * 4] * .05, Z = k => vs[(o + k) * 4 + 1] * .05, NX = k => vs[(o + k) * 4 + 2] * U, NZ = k => vs[(o + k) * 4 + 3] * U, F = k => vf[o + k];
+        const Y = (k, l) => { const a = vy[(o + k) * 3] * HU, c = vy[(o + k) * 3 + 1] * HU, b = vy[(o + k) * 3 + 2] * HU; return l >= 0 ? c + (a - c) * l : c + (b - c) * -l; };
         const pt = (k, d, dy) => [X(k) + NX(k) * d, Y(k, d / w) + dy, Z(k) + NZ(k) * d];
-        const faixa = (g, k, d0, d1, dy, cor) => g.quad(pt(k, d0, dy), pt(k + 1, d0, dy), pt(k + 1, d1, dy), pt(k, d1, dy), [0, 1, 0], cor);
-        let s = s0;
+        const entre = (k, f, d, dy) => { const a = pt(k, d, dy), b = pt(k + 1, d, dy); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
+        const faixa = (g, k, d0, d1, dy, cor, uv, aux) => g.quad(pt(k, d0, dy), pt(k + 1, d0, dy), pt(k + 1, d1, dy), pt(k, d1, dy), [0, 1, 0], cor, uv, aux);
+        const guia = tipo < 3 && piso < 2, comMao = mao ? faixas : faixas / 2;
+        const uvR = d => (d + w) / (2 * w) * Math.max(1, faixas);
+        const peso = k => (F(k) & 1 || k === 0 || k === n - 1) ? .25 : 1;
+        let s = s0, ultimo = null, prox = s0 + 9 + (s0 * 7) % 13;
         for (let k = 0; k < n - 1; k++) {
-          const L = Math.hypot(X(k + 1) - X(k), Z(k + 1) - Z(k));
-          if (tipo === 4) faixa(chao, k, w, -w, .06, PE);
-          else {
-            const cal = tipo < 3 ? 2 : .25;
-            faixa(chao, k, w + cal, -w - cal, .05, CALCADA);
-            // metades: acompanha a inclinação lateral
-            faixa(asfalto, k, w, 0, .08, ASF[tipo]);
-            faixa(asfalto, k, 0, -w, .08, ASF[tipo]);
-            const ponta = k < 2 || k > n - 4;
-            if (tipo < 3 && !ponta) {
-              if (!mao && w > 2.7) { if (tipo < 2) { faixa(pintura, k, .22, .1, .1, AMARELO); faixa(pintura, k, -.1, -.22, .1, AMARELO); } else if (k % 2) faixa(pintura, k, .07, -.07, .1, AMARELO); }
-              const porLado = mao ? faixas : faixas / 2;
-              if (k % 2 && porLado > 1) for (let f = 1; f < faixas; f++) { const d = -w + 2 * w * f / faixas; if (Math.abs(d) > .4 || mao) faixa(pintura, k, d + .06, d - .06, .1, BRANCO); }
+          const L = Math.hypot(X(k + 1) - X(k), Z(k + 1) - Z(k)), livre = !(F(k) & 1) && !(F(k + 1) & 1), reto = NX(k) * NX(k + 1) + NZ(k) * NZ(k + 1) > .8;
+          if (tipo === 4) { faixa(chao, k, w, -w, .06, PE); s += L; continue; }
+          if ((guia && !(F(k) & 1 && F(k + 1) & 1)) || ponte) faixa(chao, k, w + 2, -w - 2, F(k) & 1 || F(k + 1) & 1 ? .02 : .05, LAJOTA);
+          const q0 = peso(k), q1 = peso(k + 1), aux = [piso, 0, 0, 0];
+          for (const [a, b] of [[w, 0], [0, -w]]) faixa(asfalto, k, a, b, .08, TINTA, [[uvR(a), q0], [uvR(a), q1], [uvR(b), q1], [uvR(b), q0]], aux);
+          // calçada elevada com meio-fio
+          if (guia && !ponte) for (const l of [1, -1]) {
+            const bit = l > 0 ? 2 : 4;
+            if (F(k) & bit || F(k + 1) & bit || !reto) continue;
+            const a = l * w, b = l * (w + 2), topo = .07 + self.FIO, dentro = [-NX(k) * l, 0, -NZ(k) * l];
+            const v = [pt(k, a + l * .16, topo), pt(k + 1, a + l * .16, topo), pt(k + 1, b, topo), pt(k, b, topo)], g = [pt(k, a, topo), pt(k + 1, a, topo), v[1], v[0]];
+            if (l > 0) { v.reverse(); g.reverse(); }
+            passeio.quad(...v, [0, 1, 0], LAJOTA);
+            passeio.quad(...g, [0, 1, 0], GUIA);
+            passeio.quad(pt(k, a, .02), pt(k + 1, a, .02), pt(k + 1, a, topo), pt(k, a, topo), dentro, GUIA);
+            passeio.quad(pt(k, b, -.25), pt(k + 1, b, -.25), pt(k + 1, b, topo), pt(k, b, topo), dentro.map(q => -q), GUIA);
+            for (let f = 0; f < 1; f += .4 / Math.max(.4, L)) for (let d = .35; d < 2; d += .5) { const e = entre(k, f, l * (w + d), 0), i = e[0] | 0, j = e[2] | 0; if (e[0] >= 0 && e[2] >= 0 && i < lado && j < lado) alta[j * lado + i] = 1; }
+          }
+          // pintura: eixo, faixas, bordos, travessia e retenção
+          if (tipo < 3 && !piso && livre) {
+            const meio = k % 2;
+            if (!mao && w > 2.7) { if (tipo < 2) { faixa(pintura, k, .2, .09, .1, AMARELO); faixa(pintura, k, -.09, -.2, .1, AMARELO); } else if (meio) faixa(pintura, k, .06, -.06, .1, AMARELO); }
+            if (meio && comMao > 1) for (let f = 1; f < faixas; f++) { const d = -w + 2 * w * f / faixas; if (Math.abs(d) > .4 || mao) faixa(pintura, k, d + .06, d - .06, .1, BRANCO); }
+            if (tipo < 2 && w > 3) for (const d of [w - .28, -w + .28]) faixa(pintura, k, d + .06, d - .06, .1, BRANCO);
+          }
+          for (const [bit, f0, f1, ret] of [[8, 1 - 3.4 / L, 1 - .4 / L, 1 - 4.4 / L], [16, .4 / L, 3.4 / L, 4.4 / L]]) if (F(k) & bit && L > 4 && !piso) {
+            for (let d = -w + .35; d < w - .5; d += .85) pintura.quad(entre(k, f0, d + .45, .105), entre(k, f1, d + .45, .105), entre(k, f1, d, .105), entre(k, f0, d, .105), [0, 1, 0], BRANCO);
+            const [r0, r1] = ret < .5 ? [ret, ret + .35 / L] : [ret - .35 / L, ret], [d0, d1] = mao ? [w - .2, -w + .2] : bit === 8 ? [w - .2, .15] : [-.15, -w + .2];
+            if (r0 > 0 && r1 < 1) pintura.quad(entre(k, r0, d0, .105), entre(k, r1, d0, .105), entre(k, r1, d1, .105), entre(k, r0, d1, .105), [0, 1, 0], BRANCO);
+          }
+          // postes de um lado só, com três fios
+          if (tipo < 3 && !ponte) while (prox < s + L) {
+            const f = (prox - s) / L; prox += 34;
+            if (F(k) & 5 || F(k + 1) & 5) { ultimo = null; continue; }
+            const e = entre(k, f, -w - .55, .05), px = NX(k), pz = NZ(k);
+            postes.push(e[0], e[1], e[2], px, pz);
+            const alto = [e[0], e[1] + 8.1, e[2]];
+            if (ultimo) { const dx = alto[0] - ultimo[0], dz = alto[2] - ultimo[2], D = Math.hypot(dx, dz); if (D < 60) for (const lat of [-.75, 0, .75]) {
+              let ant = null;
+              for (let q = 0; q <= 5; q++) { const g = q / 5, y = ultimo[1] + (alto[1] - ultimo[1]) * g - 3.2 * g * (1 - g), pp = [ultimo[0] + dx * g + px * lat, y, ultimo[2] + dz * g + pz * lat]; if (ant) fios.quad(ant, pp, [pp[0], pp[1] + .035, pp[2]], [ant[0], ant[1] + .035, ant[2]], [0, 1, 0], FIO); ant = pp; }
+            } }
+            ultimo = alto;
+          }
+          if (ponte) {
+            for (const l of [1, -1]) {
+              const d = l * (w + (tipo < 3 ? 2 : .4)), nn = [NX(k) * l, 0, NZ(k) * l];
+              const q = (y0, y1, inv) => { const v = [pt(k, d, y0), pt(k + 1, d, y0), pt(k + 1, d, y1), pt(k, d, y1)]; if ((l < 0) !== inv) v.reverse(); chao.quad(...v, inv ? nn.map(t => -t) : nn, CONC); };
+              q(-1.2, 1, false);
+              q(0, 1, true);
             }
+            const c = w + 2;
+            chao.quad(pt(k, -c, -1.2), pt(k + 1, -c, -1.2), pt(k + 1, c, -1.2), pt(k, c, -1.2), [0, -1, 0], CONC);
           }
-          if (ponte && tipo < 4) for (const lado of [1, -1]) {
-            const d = lado * (w + (tipo < 3 ? 2 : .4)), nn = [NX(k) * lado, 0, NZ(k) * lado];
-            const q = (g, y0, y1, cor, inv) => { const v = [pt(k, d, y0), pt(k + 1, d, y0), pt(k + 1, d, y1), pt(k, d, y1)]; if ((lado < 0) !== inv) v.reverse(); g.quad(...v, inv ? nn.map(t => -t) : nn, cor); };
-            q(chao, -1.2, 1, CONC, false);
-            q(chao, 0, 1, CONC, true);
-          }
-          if (ponte && tipo < 4) { const c = w + 2; chao.quad(pt(k, -c, -1.2), pt(k + 1, -c, -1.2), pt(k + 1, c, -1.2), pt(k, c, -1.2), [0, -1, 0], CONC); }
           s += L;
         }
         o += n;
       }
-      return { chao: fecha(chao), asfalto: fecha(asfalto), pintura: fecha(pintura) };
+      return { chao: fecha(chao), asfalto: fecha(asfalto), pintura: fecha(pintura), passeio: fecha(passeio), fios: fecha(fios), postes: postes.length ? new Float32Array(postes) : null, calcada: passeio.v ? alta : null };
     }
 
-    function casas(bi, bp, bt) {
-      const PAREDE = [0xf1ead9, 0xe7dcc4, 0xe9e4da, 0xd9c7a5, 0xd8d5cd, 0xe8c9a6, 0xc9d3d3, 0xf3f0e8, 0xdcb99a, 0xcfd8c4].map(lin);
-      const TORRE = [0xe6e3dc, 0xcfcac0, 0xb9bdc0, 0xd9cdb8, 0xa8b2b8, 0xe9ddc9, 0xc8b8a4].map(lin);
-      const TELHA = [0xa8553a, 0x9c4a33, 0xb5684a, 0x8f5240].map(lin), LAJE = [0x9c9a94, 0x8b8c8c, 0xadaaa2].map(lin);
-      const par = conta(), teto = conta();
-      let r = 0, v = 0, t = 0;
+    function casas(bi, bp, bt, bc) {
+      const PAREDE = [0xf4eee0, 0xeadfc6, 0xf1efe9, 0xe3cfa8, 0xdcd9d0, 0xecc9a0, 0xc6d4d2, 0xf7f5ef, 0xe0b48e, 0xc9d6bd, 0xe9d38f, 0xd99f86, 0xb9cad8, 0xf0e3d0].map(lin);
+      const TORRE = [0xeeebe4, 0xd8d2c6, 0xc3c6c8, 0xe2d5bf, 0xb5bec4, 0xefe4d2, 0xcdb99f, 0xf5f3ee, 0xa9a49a, 0xd9c6b2].map(lin);
+      const TELHA = [0xb0603f, 0xa2512f, 0xc0764f, 0x8f5a45, 0xb56a4a].map(lin), LAJE = [0xa7a49c, 0x94948f, 0xb8b4aa].map(lin), FIBRO = lin(0x9d9d98), VIDRO = [1, 1, 1];
+      const TOLDO = [0x2d6a8a, 0xb3392f, 0x3e7a4d, 0xd99a2b, 0x5b5f66].map(lin);
+      const g = conta(), det = conta();
+      let r = 0, v = 0, t = 0, cb = 0;
       while (r < bi.length) {
-        const aneis = bi[r], nt = bi[r + 1], sem = bi[r + 3], y0 = (bi[r + 4] << 16 >> 16) * HU, y1 = (bi[r + 5] << 16 >> 16) * HU;
+        const aneis = bi[r] & 255, comercial = bi[r] >> 8, nt = bi[r + 1], nc = bi[r + 2], sem = bi[r + 3], y0 = (bi[r + 4] << 16 >> 16) * HU, y1 = (bi[r + 5] << 16 >> 16) * HU;
         r += 6;
-        const alt = y1 - y0, alto = alt > 11, cor = (alto ? TORRE : PAREDE)[sem % (alto ? 7 : 10)], ini = v, andares = Math.max(1, Math.round(alt / 3.1));
-        const inicioTeto = teto.v, corTeto = alto || sem % 5 === 0 ? LAJE[sem % 3] : TELHA[sem % 4];
+        const alt = y1 - y0, s1 = sem % 97, s2 = (sem >> 4) % 100;
+        const caixa = nc === 1 && bc[cb + 6] === 1 ? { x: bc[cb] * .05, z: bc[cb + 1] * .05, a: bc[cb + 2] * .05, b: bc[cb + 3] * .05, c: bc[cb + 4] * U, s: bc[cb + 5] * U } : null;
+        cb += nc * 7;
+        let area = 0;
+        for (let k = 0, n = bi[r]; k < n; k++) { const q = (k + 1) % n; area += bp[(v + k) * 2] * bp[(v + q) * 2 + 1] - bp[(v + q) * 2] * bp[(v + k) * 2 + 1]; }
+        area = Math.abs(area) * .00125;
+        // tipo de fachada: 0 casa, 1 residencial com sacada, 2 residencial simples, 3 comercial, 4 vidro, 5 galpão
+        let est;
+        if (area > 700 && alt < 13) est = comercial && s2 < 80 ? 3 : 5;
+        else if (alt < 8.6) est = comercial && s2 < 25 ? 2 : 0;
+        else if (alt < 17) est = comercial && s2 < 38 ? 3 : 2;
+        else est = s2 < (comercial ? 40 : 66) ? 1 : s2 < (comercial ? 58 : 84) ? 2 : s2 < (comercial ? 86 : 96) ? 3 : 4;
+        const loja = comercial && est !== 5 && (est > 0 || s1 % 3 === 0) ? 1 : 0;
+        const cor = est === 0 ? PAREDE[s1 % 14] : est === 5 ? LAJE[s1 % 3].map(q => q * 1.5) : TORRE[s1 % 10];
+        const telhado = caixa && alt < 9.6 && area < 420 && est !== 5 && (est === 0 ? s2 % 8 !== 0 : s2 % 2 === 0);
+        const curto = caixa ? Math.min(caixa.a, caixa.b) : 0, longo = caixa ? Math.max(caixa.a, caixa.b) : 0, cai = telhado ? Math.min(2.4, curto * .5) : 0;
+        const parede = telhado ? Math.max(y0 + 2.7, y1 - cai * .5) : y1, plati = telhado || est === 5 ? 0 : alt > 8 ? .95 : .45;
+        const andares = Math.max(1, Math.round((parede - y0 - .3) / 3.05)), porAndar = (parede - y0) / andares, vt = andares + plati / porAndar;
+        const aux = [est, sem % 251, loja, andares], inicio = g.v, corTeto = est === 5 ? FIBRO : LAJE[sem % 3], auxTeto = [7, 0, est === 5 ? 2 : 1, 0], plano = [est, sem % 251, 0, 0];
         for (let a = 0; a < aneis; a++, r += 6) {
           const n = bi[r];
           for (let k = 0; k < n; k++) {
-            const q = (k + 1) % n, x0 = bp[(v + k) * 2] * .05, z0 = bp[(v + k) * 2 + 1] * .05, x1 = bp[(v + q) * 2] * .05, z1 = bp[(v + q) * 2 + 1] * .05;
-            const L = Math.hypot(x1 - x0, z1 - z0);
+            const q = (k + 1) % n, x0 = bp[(v + k) * 2] * .05, z0 = bp[(v + k) * 2 + 1] * .05, x1 = bp[(v + q) * 2] * .05, z1 = bp[(v + q) * 2 + 1] * .05, L = Math.hypot(x1 - x0, z1 - z0);
             if (L < .05) continue;
-            const nx = (z1 - z0) / L, nz = -(x1 - x0) / L, m = L < 2.2 ? 0 : Math.max(1, Math.round(L / 3.2)), u0 = m ? 0 : .02, u1 = m || .1;
-            par.quad([x0, y0, z0], [x0, y1, z0], [x1, y1, z1], [x1, y0, z1], [nx, 0, nz], cor, [[u0, 0], [u0, andares], [u1, andares], [u1, 0]]);
+            const nx = (z1 - z0) / L, nz = -(x1 - x0) / L, m = L < 2 ? 0 : Math.max(1, Math.round(L / 3.2)), u1 = m || L / 3.2, topo = parede + plati;
+            g.quad([x0, y0, z0], [x0, topo, z0], [x1, topo, z1], [x1, y0, z1], [nx, 0, nz], cor, [[0, 0], [0, vt], [u1, vt], [u1, 0]], m ? aux : plano);
+            // de perto: sacadas nos prédios residenciais e toldos nas lojas
+            if (a || !m) continue;
+            const tx = (x1 - x0) / L, tz = (z1 - z0) / L, pt = (d, f, y) => [x0 + tx * d + nx * f, y, z0 + tz * d + nz * f], vao = L / m;
+            if (est === 1 && m > 1) for (let b = sem & 1; b < m; b += 2) for (let f = 1; f < andares; f++) {
+              const d0 = b * vao + .15, d1 = (b + 1) * vao - .15, y = y0 + f * porAndar, F = 1.25, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], fora = [nx, 0, nz], gv = [7, 0, 3, 0], pl = [1, 0, 0, 0];
+              det.face([pt(d0, F, y - .12), pt(d1, F, y - .12), pt(d1, F, y + .06), pt(d0, F, y + .06)], fora, cor, uv, pl);
+              det.face([pt(d0, 0, y - .12), pt(d1, 0, y - .12), pt(d1, F, y - .12), pt(d0, F, y - .12)], [0, -1, 0], cor, uv, pl);
+              det.face([pt(d0, 0, y + .06), pt(d1, 0, y + .06), pt(d1, F, y + .06), pt(d0, F, y + .06)], [0, 1, 0], cor, uv, pl);
+              det.face([pt(d0, F, y + .06), pt(d1, F, y + .06), pt(d1, F, y + 1.05), pt(d0, F, y + 1.05)], fora, VIDRO, uv, gv);
+              det.face([pt(d0, 0, y - .12), pt(d0, F, y - .12), pt(d0, F, y + 1.05), pt(d0, 0, y + 1.05)], [-tx, 0, -tz], cor, uv, pl);
+              det.face([pt(d1, 0, y - .12), pt(d1, F, y - .12), pt(d1, F, y + 1.05), pt(d1, 0, y + 1.05)], [tx, 0, tz], cor, uv, pl);
+            }
+            if (loja && L > 5 && (sem + k) % 3 === 0) det.face([pt(.3, 0, y0 + 3), pt(L - .3, 0, y0 + 3), pt(L - .3, 1.3, y0 + 2.55), pt(.3, 1.3, y0 + 2.55)], [0, 1, 0], TOLDO[s1 % 5], [[0, 1], [m, 1], [m, 0], [0, 0]], [7, 0, 4, 0]);
           }
-          for (let k = 0; k < n; k++) { teto.p.push(bp[(v + k) * 2] * .05, y1, bp[(v + k) * 2 + 1] * .05); teto.n.push(0, 1, 0); teto.c.push(...corTeto); }
-          teto.v += n;
           v += n;
         }
-        for (let k = 0; k < nt; k += 3) teto.i.push(inicioTeto + bt[t + k], inicioTeto + bt[t + k + 2], inicioTeto + bt[t + k + 1]);
+        // laje ou, nas casas, telhado de telha com caimento e beiral
+        if (telhado) {
+          const { x, z } = caixa, alongX = caixa.a >= caixa.b, ex = alongX ? [caixa.c, caixa.s] : [-caixa.s, caixa.c], ey = [-ex[1], ex[0]], B = .55, a = longo + B, b = curto + B;
+          const inc = cai / Math.max(.5, curto), yb = parede - B * inc + .04, yc = parede + cai + .04, aguas4 = s2 % 3 !== 0, cume = aguas4 ? Math.max(0, longo - curto * .95) : a, corT = TELHA[s1 % 5];
+          const P = (i, j, y) => [x + ex[0] * i + ey[0] * j, y, z + ex[1] * i + ey[1] * j], rampa = Math.hypot(b, yc - yb) / 3.2, A7 = [7, 0, 0, 0];
+          for (const l of [1, -1]) {
+            g.face([P(-a, l * b, yb), P(a, l * b, yb), P(cume, 0, yc), P(-cume, 0, yc)], [0, 1, 0], corT, [[-a / 3.2, 0], [a / 3.2, 0], [cume / 3.2, rampa], [-cume / 3.2, rampa]], A7);
+            if (aguas4) g.face([P(l * a, -b, yb), P(l * a, b, yb), P(l * cume, 0, yc)], [0, 1, 0], corT, [[-b / 3.2, 0], [b / 3.2, 0], [0, rampa]], A7);
+            else g.face([P(l * longo, -curto, parede), P(l * longo, curto, parede), P(l * longo, 0, yc - .05)], [ex[0] * l, 0, ex[1] * l], cor, [[0, 0], [1, 0], [.5, 1]], plano);
+          }
+        } else {
+          const ini = g.v, base = v - (() => { let n = 0; for (let a = 0, q = r - 6 * aneis; a < aneis; a++, q += 6) n += bi[q]; return n; })();
+          for (let k = base; k < v; k++) { const x = bp[k * 2] * .05, z = bp[k * 2 + 1] * .05; g.p.push(x, y1, z); g.n.push(0, 1, 0); g.c.push(...corTeto); g.uv.push(x / 3.2, z / 3.2); g.a.push(...auxTeto); g.v++; }
+          for (let k = 0; k < nt; k += 3) g.i.push(ini + bt[t + k], ini + bt[t + k + 2], ini + bt[t + k + 1]);
+          // casa de máquinas e caixa-d'água
+          if (caixa && alt > 13 && curto > 3.6) {
+            const h = 2.7 + s1 % 3 * .5, a = Math.min(3.2, longo * .4), b = Math.min(2.4, curto * .45), px = caixa.x + caixa.c * longo * .2 * (s1 % 3 - 1) * (caixa.a >= caixa.b ? 1 : 0), pz = caixa.z + caixa.s * longo * .2 * (s1 % 3 - 1) * (caixa.a >= caixa.b ? 1 : 0);
+            const q = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([i, j]) => [px + caixa.c * i - caixa.s * j, pz + caixa.s * i + caixa.c * j]), uv = [[0, 0], [1, 0], [1, .9], [0, .9]];
+            for (let k = 0; k < 4; k++) { const [i, j] = [q[k], q[(k + 1) % 4]]; g.face([[i[0], y1, i[1]], [j[0], y1, j[1]], [j[0], y1 + h, j[1]], [i[0], y1 + h, i[1]]], [(i[0] + j[0]) / 2 - px, 0, (i[1] + j[1]) / 2 - pz], cor, uv, plano); }
+            g.face(q.map(([i, j]) => [i, y1 + h, j]), [0, 1, 0], corTeto, [[0, 0], [1, 0], [1, 1], [0, 1]], [7, 0, 1, 0]);
+          }
+        }
         t += nt;
       }
-      return { parede: fecha(par), teto: fecha(teto) };
+      return { predio: fecha(g), detalhe: fecha(det) };
     }
 
     self.onmessage = async ({ data: { chave, b64, N, passo } }) => {
@@ -250,15 +355,15 @@ window.MTAIlha = (() => {
         const TA = { i2: Int16Array, u2: Uint16Array, u1: Uint8Array };
         const s = k => { const e = cab.s[k]; return e && new TA[e[0]](buf, 4 + nc + e[1], e[2] / TA[e[0]].BYTES_PER_ELEMENT); };
         const h = s("h"), res = { chave, h: h.slice(), solo: relevo(h, N, passo), arvores: s("a")?.slice() ?? null, caixas: null };
-        if (s("vi")) Object.assign(res, vias(s("vi"), s("vs"), s("vy")));
+        if (s("vi")) Object.assign(res, vias(s("vi"), s("vs"), s("vy"), s("vf"), (N - 1) * passo));
         if (s("bi")) {
-          Object.assign(res, casas(s("bi"), s("bp"), s("bt")));
+          Object.assign(res, casas(s("bi"), s("bp"), s("bt"), s("bc")));
           // caixas de colisão: x, z, meia-largura, meia-profundidade, cos, sen, tipo, base, topo
           const bi = s("bi"), bc = s("bc"), out = [];
           for (let r = 0, c = 0; r < bi.length;) {
             const n = bi[r + 2], y0 = (bi[r + 4] << 16 >> 16) * HU, y1 = (bi[r + 5] << 16 >> 16) * HU;
             for (let k = 0; k < n; k++, c += 7) out.push(bc[c] * .05, bc[c + 1] * .05, bc[c + 2] * .05, bc[c + 3] * .05, bc[c + 4] * U, bc[c + 5] * U, bc[c + 6], y0, y1);
-            r += 6 * (1 + bi[r]);
+            r += 6 * (1 + (bi[r] & 255));
           }
           res.caixas = new Float32Array(out);
         }
@@ -267,48 +372,33 @@ window.MTAIlha = (() => {
         res.ms = performance.now() - t0;
         const mover = [res.h.buffer];
         const anda = o => { for (const k in o) { const q = o[k]; if (q?.buffer && q !== res.h) mover.push(q.buffer); else if (q && typeof q === "object" && !ArrayBuffer.isView(q) && !(q instanceof ImageBitmap)) anda(q); } };
-        anda({ s: res.solo, a: res.chao, b: res.asfalto, c: res.pintura, d: res.parede, e: res.teto, f: res.arvores, g: res.caixas });
+        anda({ s: res.solo, a: res.chao, b: res.asfalto, c: res.pintura, d: res.predio, e: res.detalhe, h: res.passeio, i: res.fios, j: res.postes, k: res.calcada, f: res.arvores, g: res.caixas });
         if (res.foto) mover.push(res.foto);
         self.postMessage(res, [...new Set(mover)]);
       } catch (erro) { self.postMessage({ chave, erro: String(erro?.stack ?? erro) }); }
     };
   }
-  const worker = new Worker(URL.createObjectURL(new Blob([`self.HU=${D.unid};(${trabalhador})();`], { type: "text/javascript" })));
+  const worker = new Worker(URL.createObjectURL(new Blob([`self.HU=${D.unid};self.FIO=${MEIO_FIO};(${trabalhador})();`], { type: "text/javascript" })));
 
   // ---------------------------------------------------------------- materiais e montagem
   let dbg = null, T = null, M = null, raiz = null, Inst = null, Tex = null;
   const fila = [];                        // tarefas curtas de montagem
-  function janelas(brilho) {
-    const c = document.createElement("canvas");
-    c.width = c.height = 128;
-    const g = c.getContext("2d");
-    g.fillStyle = brilho ? "#000" : "#fff";
-    g.fillRect(0, 0, 128, 128);
-    if (brilho) { g.fillStyle = "#ffd9a0"; g.fillRect(36, 34, 56, 52); }
-    else {
-      g.fillStyle = "#e4e1da"; g.fillRect(0, 122, 128, 6);
-      g.fillStyle = "#c9c5bc"; g.fillRect(30, 28, 68, 66);
-      const v = g.createLinearGradient(0, 34, 0, 86);
-      v.addColorStop(0, "#6d8494"); v.addColorStop(1, "#33424e");
-      g.fillStyle = v; g.fillRect(36, 34, 56, 52);
-      g.fillStyle = "#d8d5cd"; g.fillRect(62, 34, 4, 52);
-    }
-    return c;
-  }
-  function textura(img, repete) {
+  function textura(img, { mapa = false, linear = false } = {}) {
     const t = new Tex(img);
-    t.colorSpace = "srgb";
+    if (!linear) t.colorSpace = "srgb";
     t.flipY = !(img instanceof ImageBitmap);
-    if (repete) t.wrapS = t.wrapT = 1000;
+    if (!mapa) t.wrapS = t.wrapT = 1000;
     t.generateMipmaps = true;
     t.minFilter = 1008;
-    t.anisotropy = 4;
+    t.anisotropy = 8;
     t.needsUpdate = true;
     return t;
   }
+  let fotos = null;                       // texturas de perto, decodificadas durante a abertura
+  V.imagens().then(q => { fotos = q; });
   function preparar() {
     dbg = window.__mtaDebug;
-    if (!dbg?.scene || !dbg.T3 || !dbg.world?.col || dbg.state === "loading") return false;
+    if (!fotos || !dbg?.scene || !dbg.T3 || !dbg.world?.col || dbg.state === "loading") return false;
     T = dbg.T3;
     dbg.scene.traverse(o => {
       if (!Inst && o.isInstancedMesh) Inst = o.constructor;
@@ -318,15 +408,16 @@ window.MTAIlha = (() => {
     const mat = o => new T.StandardMaterial({ vertexColors: true, roughness: .92, metalness: 0, ...o });
     const desvio = k => ({ polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -k * 2 });
     M = {
-      chao: mat(desvio(1)), asfalto: mat({ roughness: .95, ...desvio(2) }), pintura: mat({ roughness: .7, ...desvio(3) }),
-      parede: mat({ map: textura(janelas(false), true), emissive: 0xffffff, emissiveMap: textura(janelas(true), true), emissiveIntensity: 0, roughness: .8 }),
-      teto: mat({}), arvore: mat({ roughness: 1 }),
+      chao: V.calcada(T, textura, fotos, desvio(1)), passeio: V.calcada(T, textura, fotos, {}), asfalto: V.rua(T, textura, fotos, desvio(2)),
+      pintura: mat({ roughness: .7, ...desvio(3) }), predio: V.predio(T, textura), solo: V.chao(T, textura, fotos), arvore: V.copa(T), poste: mat({ roughness: .85 }), fios: new T.BasicMaterial({ color: 0x15171a, side: 2 }),
     };
     raiz = new T.Group();
     raiz.name = "ilha-real";
     dbg.scene.add(raiz);
     prepararIndices();
     prepararArvore();
+    geoArvore.computeBoundingSphere();
+    prepararPoste();
     prepararPontes();
     prepararPainel();
     return true;
@@ -342,24 +433,36 @@ window.MTAIlha = (() => {
       return new T.BufferAttribute(new Uint16Array(a), 1);
     });
   }
-  let geoArvore = null;
-  function prepararArvore() {
+  let geoArvore = null, geoPoste = null;
+  /** Junta formas simples numa geometria só, com cor por vértice; "mexe" posiciona cada ponto. */
+  function juntar(partes) {
     const p = [], n = [], c = [], i = [];
     let v = 0;
-    const junta = (g, cor, sy, y) => {
+    for (const [g, cor, mexe, claro = 0] of partes) {
       const P = g.attributes.position, G = g.attributes.normal;
-      for (let k = 0; k < P.count; k++) { const t = .8 + .35 * (P.getY(k) + 1) / 2; p.push(P.getX(k), P.getY(k) * sy + y, P.getZ(k)); n.push(G.getX(k), G.getY(k), G.getZ(k)); c.push(cor[0] * t, cor[1] * t, cor[2] * t); }
+      for (let k = 0; k < P.count; k++) { const q = mexe(P.getX(k), P.getY(k), P.getZ(k)), t = 1 + claro * G.getY(k); p.push(...q); n.push(G.getX(k), G.getY(k), G.getZ(k)); c.push(cor[0] * t, cor[1] * t, cor[2] * t); }
       for (const q of g.index.array) i.push(q + v);
       v += P.count;
       g.dispose();
-    };
-    junta(new T.Cylinder(.07, .11, .5, 5), [.13, .08, .05], 1, .25);
-    junta(new T.Sphere(1, 7, 5), [.09, .2, .05], .3, .68);
-    geoArvore = new T.BufferGeometry();
-    geoArvore.setAttribute("position", new T.BufferAttribute(new Float32Array(p), 3));
-    geoArvore.setAttribute("normal", new T.BufferAttribute(new Float32Array(n), 3));
-    geoArvore.setAttribute("color", new T.BufferAttribute(new Float32Array(c), 3));
-    geoArvore.setIndex(i);
+    }
+    const geo = new T.BufferGeometry();
+    for (const [nome, a] of [["position", p], ["normal", n], ["color", c]]) geo.setAttribute(nome, new T.BufferAttribute(new Float32Array(a), 3));
+    geo.setIndex(i);
+    return geo;
+  }
+  // poste de concreto com cruzeta, braço e luminária; x aponta para a rua
+  function prepararPoste() {
+    const conc = [.40, .39, .36], metal = [.22, .23, .24];
+    geoPoste = juntar([
+      [new T.Cylinder(.09, .15, 8.8, 7), conc, (x, y, z) => [x, y + 4.4, z]],
+      [new T.Box(1.9, .1, .1), [.2, .15, .1], (x, y, z) => [x, y + 8.05, z]],
+      [new T.Box(1.7, .07, .07), metal, (x, y, z) => [x + .85, y + 6.7 + (x + .85) * .18, z]],
+      [new T.Box(.62, .1, .24), [.75, .76, .74], (x, y, z) => [x + 1.9, y + 7.0, z]],
+    ]);
+  }
+  function prepararArvore() {
+    const verde = [.10, .20, .055], blob = (r, x, y, z, sy) => [new T.Sphere(r, 6, 4), verde, (a, b, c) => { const f = 1 + .16 * Math.sin(a * 9 + y * 20) * Math.cos(c * 8 + x * 9); return [a * f + x, b * sy * f + y, c * f + z]; }, .38];
+    geoArvore = juntar([[new T.Cylinder(.04, .075, .5, 5), [.13, .10, .07], (x, y, z) => [x, y + .25, z]], blob(.78, -.3, .5, .18, .27), blob(.7, .42, .56, -.24, .26), blob(.62, -.02, .72, -.1, .3), blob(.5, .1, .48, .62, .25)]);
   }
   // tabuleiros: superfícies de rodagem no registro do próprio jogo
   function prepararPontes() {
@@ -375,8 +478,11 @@ window.MTAIlha = (() => {
     geo.setAttribute("normal", new T.BufferAttribute(g.n, 3, true));
     if (g.c) geo.setAttribute("color", new T.BufferAttribute(g.c, 3, true));
     if (g.uv) geo.setAttribute("uv", new T.BufferAttribute(g.uv, 2));
+    if (g.a) geo.setAttribute("aux", new T.BufferAttribute(g.a, 4));
     geo.setIndex(g.i.isBufferAttribute ? g.i : new T.BufferAttribute(g.i, 1));
-    geo.computeBoundingSphere();
+    geo.boundingSphere = geoArvore.boundingSphere.clone();
+    geo.boundingSphere.center.set(g.e[0], g.e[1], g.e[2]);
+    geo.boundingSphere.radius = g.e[3];
     const m = new T.Mesh(geo, material);
     m.receiveShadow = true;
     m.castShadow = sombra;
@@ -394,19 +500,30 @@ window.MTAIlha = (() => {
     t.grupo.updateMatrix();
     t.grupo.matrixAutoUpdate = false;
     t.caixas = r.caixas;
+    t.calcada = r.calcada ?? null;
     const passo = f => fila.push({ t, f });
     passo(() => {
       raiz.add(t.grupo);
-      const mat = new T.StandardMaterial({ roughness: 1, metalness: 0, map: r.foto ? textura(r.foto, false) : null });
-      mat.color.setScalar(1.35);           // a foto aérea é escura para chão visto de perto
+      const mat = M.solo(r.foto ? textura(r.foto, { mapa: true }) : null);
       t.mat = mat;
       t.solo = r.solo.map((g, k) => { g.i = indices[k]; const m = malha(g, mat, t, false); m.visible = false; return m; });
     });
-    if (r.parede) passo(() => { t.parede = malha(r.parede, M.parede, t, true); });
-    if (r.teto) passo(() => { malha(r.teto, M.teto, t, true); });
+    if (r.predio) passo(() => { malha(r.predio, M.predio, t, true); });
     if (r.chao) passo(() => { malha(r.chao, M.chao, t, false); });
     if (r.asfalto) passo(() => { malha(r.asfalto, M.asfalto, t, false); });
+    if (r.passeio) passo(() => { t.passeio = malha(r.passeio, M.passeio, t, false); });
     if (r.pintura) passo(() => { t.pintura = malha(r.pintura, M.pintura, t, false); });
+    if (r.detalhe) passo(() => { t.detalhe = malha(r.detalhe, M.predio, t, false); });
+    if (r.fios) passo(() => { t.fios = malha(r.fios, M.fios, t, false); t.fios.receiveShadow = false; });
+    if (r.postes) passo(() => {
+      const a = r.postes, n = a.length / 5, m = new Inst(geoPoste, M.poste, n), e = m.instanceMatrix.array;
+      for (let k = 0; k < n; k++) { const c = a[k * 5 + 3], z = a[k * 5 + 4]; e.set([c, 0, z, 0, 0, 1, 0, 0, -z, 0, c, 0, a[k * 5], a[k * 5 + 1], a[k * 5 + 2], 1], k * 16); }
+      m.computeBoundingSphere();
+      m.castShadow = m.receiveShadow = true;
+      m.matrixAutoUpdate = false;
+      t.grupo.add(m);
+      t.postes = m;
+    });
     if (r.arvores) passo(() => {
       const a = r.arvores, n = a.length / 5, m = new Inst(geoArvore, M.arvore, n), e = m.instanceMatrix.array;
       for (let k = 0; k < n; k++) {
@@ -450,6 +567,7 @@ window.MTAIlha = (() => {
     tiles.delete(t.chave);
     ultI = NaN;
     for (let k = fila.length - 1; k >= 0; k--) if (fila[k].t === t) fila.splice(k, 1);
+    if (t.placas) { t.grupo.remove(t.placas); V.soltarPlacas(t.placas); }
     if (t.grupo) {
       raiz.remove(t.grupo);
       t.grupo.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh) { o.geometry.index = null; o.geometry.dispose(); } });
@@ -465,7 +583,7 @@ window.MTAIlha = (() => {
   const plano = v => v.normalize("NFD").replace(/[^a-zA-Z]/g, "").toLowerCase();
   const destinos = D.regioes.flatMap(r => r.destinos.map(([nome, x, z]) => ({ nome, x: x + OX, z })));
   const pedido = plano(params.get("ilha") ?? "");
-  const partida = pedido && destinos.find(q => plano(q.nome).includes(pedido)) || destinos[0];
+  const partida = pedido && destinos.find(q => plano(q.nome).includes(pedido)) || destinos.find(q => q.nome === "Beira-Mar Norte") || destinos[0];
   const foco = { x: partida.x, z: partida.z };   // ponto de partida, até o jogador entrar na ilha
   const dist = t => Math.hypot(Math.max(t.x - foco.x, 0, foco.x - t.x - LADO), Math.max(t.z - foco.z, 0, foco.z - t.z - LADO));
   let baixando = 0;
@@ -491,42 +609,104 @@ window.MTAIlha = (() => {
     est.workerMs = Math.max(est.workerMs, r.ms);
     montar(t, r);
   };
+  /** Placas azuis com o nome das ruas, em uma esquina de cada cruzamento. */
+  const esquinas = new Map();
+  for (const n of nos) {
+    const nomes = new Map();
+    for (const e of n.edges) if (e.name && !nomes.has(e.name)) nomes.set(e.name, e);
+    if (nomes.size < 2 || n.edges.length < 3) continue;
+    const k = Math.floor((n.x - OX) / LADO) + "_" + Math.floor(n.z / LADO);
+    if (!esquinas.has(k)) esquinas.set(k, []);
+    esquinas.get(k).push([n, [...nomes.values()].slice(0, 3)]);
+  }
+  function fazerPlacas(t) {
+    t.placas = null;
+    const lista = [];
+    for (const [n, es] of esquinas.get(t.chave) ?? []) {
+      const u = es.map(e => { const s = e.a === n ? 1 : -1; return [e.dx * s, e.dz * s, e.w / 2 + 1.3]; });
+      const [a, b] = u, cz = Math.max(.45, Math.abs(a[0] * b[1] - a[1] * b[0]));
+      const x = n.x + (a[0] * b[2] + b[0] * a[2]) / cz, z = n.z + (a[1] * b[2] + b[1] * a[2]) / cz;
+      lista.push({ x: x - t.x, z: z - t.z, y: height(x, z), faces: es.map((e, k) => [e.name, u[k][0], u[k][1]]) });
+    }
+    if (!lista.length) return;
+    fila.push({ t, f: () => { t.placas = V.placas(T, textura, lista); if (t.placas) t.grupo.add(t.placas); } });
+  }
+
+  // ---------------------------------------------------------------- nome da rua na tela
+  let ruaAtual = null;
+  function painelDaRua(X, z) {
+    let e = null, md = 60;
+    for (const q of near(X, z)) {
+      if (!q.name) continue;
+      const s = Math.max(0, Math.min(q.len, (X - q.a.x) * q.dx + (z - q.a.z) * q.dz));
+      const d = Math.max(0, Math.hypot(X - q.a.x - q.dx * s, z - q.a.z - q.dz * s) - q.w / 2) - (q.name === ruaAtual ? 5 : 0);
+      if (d < md) { md = d; e = q; }
+    }
+    ruaAtual = e?.name ?? null;
+    const local = zone(X, z, true);
+    if (!e) return { nome: local, sub: "Florianópolis" };
+    // próxima esquina no sentido em que o jogador olha
+    const yaw = dbg.player.mode === "car" ? dbg.player.car?.yaw : dbg.player.yaw, fx = Math.sin(yaw ?? 0), fz = Math.cos(yaw ?? 0);
+    let no = e.dx * fx + e.dz * fz > 0 ? e.b : e.a, veio = e, cruza = null;
+    for (let k = 0; k < 12 && !cruza; k++) {
+      cruza = no.edges.find(q => q.name && q.name !== e.name)?.name ?? null;
+      const segue = no.edges.find(q => q !== veio && q.name === e.name);
+      if (cruza || !segue) break;
+      veio = segue; no = segue.a === no ? segue.b : segue.a;
+    }
+    return { nome: e.name, sub: (cruza ? "Próxima esquina: " + cruza + " · " : "") + local };
+  }
   function detalhe(t) {
     if (!t.montado) return;
     const d = dist(t), perto = d < PERTO;
     t.solo[0].visible = perto;
     t.solo[1].visible = !perto;
     if (t.arvores) t.arvores.visible = d < ARVORES;
-    if (t.pintura) t.pintura.visible = d < PINTURA;
+    for (const k of ["pintura", "passeio", "postes"]) if (t[k]) t[k].visible = d < PINTURA;
+    if (t.detalhe) t.detalhe.visible = d < DETALHE;
+    if (t.fios) t.fios.visible = d < DETALHE * .6;
+    if (d < PLACAS && t.placas === undefined) fazerPlacas(t);
+    else if (d > PLACAS + 250 && t.placas) { t.grupo.remove(t.placas); V.soltarPlacas(t.placas); t.placas = undefined; }
     if (d < COLISAO && !t.col) colidir(t);
     else if (d > COLISAO + 200 && t.col) descolidir(t);
   }
 
   // ---------------------------------------------------------------- água: leva o plano do mar junto
-  let agua = null, aguaAtual = null;
-  const aguas = new Map();                // região → textura de profundidade
+  // profundidade: janela de 4 km ao redor do jogador, com as alturas exatas dos ladrilhos já carregados
+  const JANELA = 4096, LADO_AGUA = 512;
+  let agua = null, janela = null, refazer = false;
+  function pintarAgua() {
+    const n = LADO_AGUA, m = JANELA / n, { x0, z0 } = janela, px = janela.novo = new Uint8Array(n * n * 4), dona = janela;
+    for (let j0 = 0; j0 < n; j0 += 16) fila.push({ f: () => {
+      if (janela !== dona || px !== dona.novo) return;
+      for (let j = j0; j < j0 + 16; j++) for (let i = 0; i < n; i++) {
+        const v = Math.max(0, Math.min(255, (height(x0 + (i + .5) * m, z0 + (j + .5) * m) - SOLO + 16) / 24 * 255)), k = (j * n + i) * 4;
+        px[k] = px[k + 1] = px[k + 2] = v; px[k + 3] = 255;
+      }
+      if (j0 + 16 < n) return;
+      // a fonte só é criada uma vez: o three.js conta o uso da textura por ela
+      const dados = { data: px, width: n, height: n };
+      if (dona.tex) dona.tex.source.data = dados;
+      else { dona.tex = agua.tex.clone(); dona.tex.source = new agua.tex.source.constructor(dados); }
+      const tex = dona.tex;
+      tex.needsUpdate = true;
+      agua.m.material.uniforms.uHeight.value = tex;
+      agua.v.set(x0, z0, 1 / JANELA, 1 / JANELA);
+      if (dona.velha) { dona.velha.dispose(); dona.velha = null; }
+    } });
+  }
   function mar(naIlha) {
     if (!agua) dbg.scene.traverse(o => { if (!agua && o.isMesh && o.material?.uniforms?.uBounds) agua = { m: o, tex: o.material.uniforms.uHeight.value, b: o.material.uniforms.uBounds.value.clone(), v: o.material.uniforms.uBounds.value }; });
     if (!agua) return;
-    // agua.js já faz o mar seguir a câmera (uSwell); só o plano original precisa ser levado
-    if (naIlha && !agua.m.material.uniforms.uSwell) { agua.m.position.x = Math.round(foco.x / 50) * 50; agua.m.position.z = Math.round(foco.z / 50) * 50; }
-    const r = naIlha ? regiaoDe(foco.x - OX, foco.z) ?? regiao : null;
-    if (r === aguaAtual) return;
-    aguaAtual = r;
-    if (r && !aguas.has(r)) {
-      const n = 512, px = new Uint8Array(n * n * 4);
-      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-        const v = Math.max(0, Math.min(255, (grossa(r.x0 + (i + .5) / n * (r.x1 - r.x0), r.z0 + (j + .5) / n * (r.z1 - r.z0)) + 16) / 24 * 255));
-        px.set([v, v, v, 255], (j * n + i) * 4);
-      }
-      const tex = agua.tex.clone();
-      tex.source = new agua.tex.source.constructor({ data: px, width: n, height: n });
-      tex.needsUpdate = true;
-      aguas.set(r, tex);
+    if (!naIlha) {
+      if (janela) { agua.m.material.uniforms.uHeight.value = agua.tex; agua.v.copy(agua.b); agua.m.position.x = agua.m.position.z = 0; janela.tex?.dispose(); janela = null; }
+      return;
     }
-    agua.m.material.uniforms.uHeight.value = r ? aguas.get(r) : agua.tex;
-    if (r) agua.v.set(OX + r.x0, r.z0, 1 / (r.x1 - r.x0), 1 / (r.z1 - r.z0));
-    else { agua.v.copy(agua.b); agua.m.position.x = agua.m.position.z = 0; }
+    // agua.js já faz o mar seguir a câmera (uSwell); só o plano original precisa ser levado
+    if (!agua.m.material.uniforms.uSwell) { agua.m.position.x = Math.round(foco.x / 50) * 50; agua.m.position.z = Math.round(foco.z / 50) * 50; }
+    const x0 = Math.round(foco.x / 1024) * 1024 - JANELA / 2, z0 = Math.round(foco.z / 1024) * 1024 - JANELA / 2;
+    if (!janela || janela.x0 !== x0 || janela.z0 !== z0) { janela = { x0, z0, velha: janela?.tex ?? janela?.velha ?? null, montados: est.montados }; pintarAgua(); }
+    else if (janela.montados !== est.montados && !fila.length && !baixando) { janela.montados = est.montados; pintarAgua(); }
   }
 
   // ---------------------------------------------------------------- viagens entre as regiões (menu de pausa)
@@ -604,13 +784,14 @@ window.MTAIlha = (() => {
     if (!chegada && dbg.state === "play") {
       inicio ||= agora;
       if (naIlha && agora - inicio > 4000) chegada = true;
-      else if (!naIlha && agora - inicio > 400 + tentativas * 500 && tentativas < 10) { tentativas++; const s = spawn(); dbg.teleport(s[0], s[1], s[2]); }
+      else if ((!naIlha || !tentativas) && agora - inicio > 400 + tentativas * 500 && tentativas < 10) { tentativas++; const s = spawn(); dbg.teleport(s[0], s[1], s[2]); }
     }
     mar(Boolean(naIlha && jogando));
     if (raiz) raiz.visible = Boolean(naIlha) || !jogando;
     if (agora > varre) {
       varre = agora + 250;
-      M.parede.emissiveIntensity = dbg.hours > 18.2 || dbg.hours < 5.8 ? .55 : 0;
+      V.noite.value = dbg.hours > 18.2 || dbg.hours < 5.8 ? 1 : 0; V.rebate.value = V.noite.value ? .02 : .1;
+      V.mostrarRua(naIlha && dbg.state === "play" ? painelDaRua(p.x, p.z) : null);
       for (const t of [...tiles.values()]) dist(t) > SOLTA ? soltar(t) : detalhe(t);
       if (naIlha || viagem || !jogando) {
         const falta = [], ri = Math.ceil(RAIO / LADO), ci = Math.floor((foco.x - OX) / LADO), cj = Math.floor(foco.z / LADO);
@@ -628,7 +809,9 @@ window.MTAIlha = (() => {
       while (fila.length && performance.now() - t0 < MS_QUADRO) {
         const a = performance.now(), { f } = fila.shift();
         f();
-        est.msMax = Math.max(est.msMax, performance.now() - a);
+        const ms = performance.now() - a;
+        est.msMax = Math.max(est.msMax, ms);
+        if (ms > 8) (est.lentas ??= []).push([Math.round(ms), String(f).slice(0, 70)]);
       }
     }
   }

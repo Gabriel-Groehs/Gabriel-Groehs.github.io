@@ -11,7 +11,7 @@ ALVO = Path(__file__).resolve().parents[3] / 'manezinhogta.html'
 TROCAS = [
     # carregamento só com ?ilha (as versões ?v= são atualizadas pelo bump)
     ('<script>\n/*! Manezinho TA (c) 2026',
-     '<script>\nif (new URLSearchParams(location.search).has("ilha")) document.write(\'<script src="assets/manezinho/ilha/grafo.js?v=0"><\\/script><script src="assets/manezinho/ilha-motor.js?v=0"><\\/script>\');\n</script>\n<script>\n/*! Manezinho TA (c) 2026'),
+     '<script>\nif (new URLSearchParams(location.search).has("ilha")) document.write(\'<script src="assets/manezinho/ilha/grafo.js?v=0"><\\/script><script src="assets/manezinho/ilha-visual.js?v=0"><\\/script><script src="assets/manezinho/ilha-motor.js?v=0"><\\/script>\');\n</script>\n<script>\n/*! Manezinho TA (c) 2026'),
     # relevo e máscara de rua
     ('function Qa(i,A,e){let t=', 'function Qa(i,A,e){if(A>1e4&&window.MTAIlha)return i===gi?window.MTAIlha.height(A,e):window.MTAIlha.road(A,e);let t='),
     ('function visualTerrainHeight(x,z){\n', 'function visualTerrainHeight(x,z){\n  if(x>1e4&&window.MTAIlha)return window.MTAIlha.height(x,z);\n'),
