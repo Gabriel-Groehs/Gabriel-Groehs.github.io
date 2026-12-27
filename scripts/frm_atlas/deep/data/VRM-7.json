@@ -1,0 +1,1188 @@
+{
+"code": "VRM-7",
+"intro": {
+"en": "A trader hides losing positions. A payment is sent twice. A data centre goes down on the busiest day of the month. A court decides that a product was sold to people who should never have bought it. None of these is a market move or a borrower's default, yet each one can cost a bank more than a bad year of trading. This is **operational risk**.\n\nThe reading follows the path a risk team follows. First it classifies what can go wrong. Then it asks how much capital the regulator requires, and why the rules changed. After that it builds a distribution of annual losses, deals with the fact that the data are poor exactly where they matter most, and ends with what a bank can do to reduce the losses instead of only measuring them.",
+"pt": "Um operador esconde posições perdedoras. Um pagamento é enviado duas vezes. Um data center cai no dia mais movimentado do mês. Um tribunal decide que um produto foi vendido a quem nunca deveria tê-lo comprado. Nada disso é movimento de mercado ou default de um devedor, mas cada caso pode custar a um banco mais do que um ano ruim de tesouraria. Isso é **risco operacional**.\n\nA leitura segue o caminho de uma área de risco. Primeiro classifica o que pode dar errado. Depois pergunta quanto capital o regulador exige e por que as regras mudaram. Em seguida constrói uma distribuição de perdas anuais, lida com o fato de que os dados são fracos justamente onde mais importam, e termina no que o banco pode fazer para reduzir as perdas em vez de apenas medi-las."
+},
+"sections": [
+{
+"h": {
+"en": "What counts as operational risk",
+"pt": "O que conta como risco operacional"
+},
+"los": [
+1
+],
+"body": {
+"en": "The Basel Committee defines operational risk as the risk of loss resulting from **inadequate or failed internal processes, people and systems, or from external events**. The definition includes **legal risk**, such as fines and settlements, and excludes strategic and reputational risk. The exclusion is practical: a failed strategy and a damaged name are real, but it is hard to say which single event caused the loss and how much it was.\n\nThe four sources in the definition answer *why* a loss happened. For data collection, Basel adds a second classification with **seven event types** that answers *what* happened.\n\nTwo features separate this risk from market and credit risk. First, a bank does not take it on to earn a return. It comes attached to doing business at all, so the question is how much of it to tolerate and at what cost of control. Second, its distribution is very uneven. Most events are small and frequent, such as booking errors and card fraud. A few are rare and enormous, such as unauthorised trading or a large legal settlement.\n\nBoundaries need rules. A loan lost because the collateral was never registered has an operational cause and a credit consequence. Basel keeps losses of this kind that are already in credit risk capital out of the operational calculation, while still asking banks to identify them.",
+"pt": "O Comitê de Basileia define risco operacional como o risco de perda decorrente de **processos internos, pessoas e sistemas inadequados ou falhos, ou de eventos externos**. A definição inclui o **risco legal**, como multas e acordos, e exclui os riscos estratégico e de reputação. A exclusão é prática: uma estratégia fracassada e um nome arranhado são reais, mas é difícil dizer qual evento isolado causou a perda e de quanto ela foi.\n\nAs quatro fontes da definição respondem *por que* a perda aconteceu. Para a coleta de dados, Basileia acrescenta uma segunda classificação, com **sete tipos de evento**, que responde *o que* aconteceu.\n\nDuas características separam esse risco dos riscos de mercado e de crédito. Primeiro, o banco não o assume para obter retorno. Ele vem junto com o simples fato de operar, então a pergunta é quanto tolerar e a que custo de controle. Segundo, sua distribuição é muito desigual. A maioria dos eventos é pequena e frequente, como erros de registro e fraude com cartões. Poucos são raros e enormes, como operações não autorizadas ou um grande acordo judicial.\n\nAs fronteiras exigem regras. Um empréstimo perdido porque a garantia nunca foi registrada tem causa operacional e consequência de crédito. Basileia deixa fora do cálculo operacional as perdas desse tipo que já estão no capital de crédito, mas pede que o banco as identifique."
+},
+"exam": {
+"en": "The verb is *describe*. Expect a short story and be asked for the event type. Decide by the mechanism: who did it, and did they intend to? A mistake with no intent is usually execution and process management, even when an employee made it.",
+"pt": "O verbo é *descrever*. Espere uma pequena história e a pergunta sobre o tipo de evento. Decida pelo mecanismo: quem fez e houve intenção? Um engano sem intenção costuma ser execução e gestão de processos, mesmo quando cometido por um funcionário."
+},
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "The seven Basel event types",
+"pt": "Os sete tipos de evento de Basileia"
+},
+"head": [
+{
+"en": "Event type",
+"pt": "Tipo de evento"
+},
+{
+"en": "How it arises",
+"pt": "Como surge"
+},
+{
+"en": "Example",
+"pt": "Exemplo"
+}
+],
+"rows": [
+[
+{
+"en": "Internal fraud",
+"pt": "Fraude interna"
+},
+{
+"en": "Someone inside acts to deceive or to get around rules.",
+"pt": "Alguém de dentro age para enganar ou contornar regras."
+},
+{
+"en": "Hidden or unauthorised trades",
+"pt": "Operações ocultas ou não autorizadas"
+}
+],
+[
+{
+"en": "External fraud",
+"pt": "Fraude externa"
+},
+{
+"en": "A third party steals or deceives.",
+"pt": "Um terceiro rouba ou engana."
+},
+{
+"en": "Hacking, forged documents",
+"pt": "Invasão de sistemas, documentos falsos"
+}
+],
+[
+{
+"en": "Employment practices and workplace safety",
+"pt": "Práticas trabalhistas e segurança no trabalho"
+},
+{
+"en": "Breach of labour, health or equality rules.",
+"pt": "Violação de regras trabalhistas, de saúde ou de igualdade."
+},
+{
+"en": "Discrimination claim",
+"pt": "Ação por discriminação"
+}
+],
+[
+{
+"en": "Clients, products and business practices",
+"pt": "Clientes, produtos e práticas de negócio"
+},
+{
+"en": "Failure of a duty to clients, or a flawed product.",
+"pt": "Falha em um dever com o cliente, ou produto mal desenhado."
+},
+{
+"en": "Mis-selling, market manipulation",
+"pt": "Venda inadequada, manipulação de mercado"
+}
+],
+[
+{
+"en": "Damage to physical assets",
+"pt": "Danos a ativos físicos"
+},
+{
+"en": "Natural disaster or other external event.",
+"pt": "Desastre natural ou outro evento externo."
+},
+{
+"en": "Flooded branch",
+"pt": "Agência inundada"
+}
+],
+[
+{
+"en": "Business disruption and system failures",
+"pt": "Interrupção de negócios e falhas de sistemas"
+},
+{
+"en": "Hardware, software, telecom or utility failure.",
+"pt": "Falha de equipamento, software, telecomunicação ou energia."
+},
+{
+"en": "Payment system outage",
+"pt": "Sistema de pagamentos fora do ar"
+}
+],
+[
+{
+"en": "Execution, delivery and process management",
+"pt": "Execução, entrega e gestão de processos"
+},
+{
+"en": "Honest mistakes in processing or with counterparties and vendors.",
+"pt": "Erros sem dolo no processamento ou com contrapartes e fornecedores."
+},
+{
+"en": "Wrong amount transferred",
+"pt": "Valor errado transferido"
+}
+]
+],
+"read": {
+"en": "The first two rows are separated by where the fraudster sits. The last row is the home of unintentional errors, which tend to be the most numerous.",
+"pt": "As duas primeiras linhas se separam pela posição do fraudador. A última é a casa dos erros sem intenção, que costumam ser os mais numerosos."
+}
+}
+]
+},
+{
+"h": {
+"en": "Three capital approaches of Basel II",
+"pt": "As três abordagens de capital de Basileia II"
+},
+"los": [
+2
+],
+"body": {
+"en": "Basel II offered a ladder. Each step asked for more data and control and, in return, tied capital more closely to the bank's own profile.\n\nThe **basic indicator approach (BIA)** uses one number for the whole bank: **15% of average annual gross income** over the previous three years. Years with negative or zero income are removed from both the sum and the count.\n\nThe **standardized approach (TSA)** splits the bank into eight business lines and gives each a factor **β**. Corporate finance, trading and sales, and payment and settlement take 18%. Commercial banking and agency services take 15%. Retail banking, retail brokerage and asset management take 12%. If the total for a year is negative, it enters the average as zero, and the divisor stays at three.\n\nThe **advanced measurement approach (AMA)** let the bank build its own model. The result had to correspond to a **99.9% confidence level over one year**, the same soundness standard as for credit risk. The model had to use four inputs: internal loss data, external loss data, scenario analysis, and business environment and internal control factors. Supervisors had to approve it, and insurance could reduce the charge by at most 20%.\n\nThe comparison is a trade-off. BIA and TSA are simple and comparable but react to income, which says little about controls. AMA can react to risk, but it is expensive, and two banks could reach very different numbers from similar exposures.",
+"pt": "Basileia II oferecia uma escada. Cada degrau pedia mais dados e controles e, em troca, aproximava o capital do perfil do próprio banco.\n\nA **abordagem do indicador básico (BIA)** usa um único número para o banco inteiro: **15% da receita bruta anual média** dos três anos anteriores. Anos com receita negativa ou nula saem da soma e da contagem.\n\nA **abordagem padronizada (TSA)** divide o banco em oito linhas de negócio e dá a cada uma um fator **β**. Finanças corporativas, negociação e vendas, e pagamentos e liquidação recebem 18%. Banco comercial e serviços de agente recebem 15%. Varejo, corretagem de varejo e gestão de ativos recebem 12%. Se o total do ano é negativo, ele entra na média como zero, e o divisor continua três.\n\nA **abordagem de mensuração avançada (AMA)** permitia ao banco construir o próprio modelo. O resultado tinha de corresponder a **99,9% de confiança em um ano**, o mesmo padrão de solidez do risco de crédito. O modelo precisava usar quatro insumos: perdas internas, perdas externas, análise de cenários e fatores de ambiente de negócio e controle interno. O supervisor tinha de aprová-lo, e o seguro podia reduzir a exigência em no máximo 20%.\n\nA comparação é uma troca. BIA e TSA são simples e comparáveis, mas reagem à receita, que diz pouco sobre controles. A AMA pode reagir ao risco, mas é cara, e dois bancos podiam chegar a números muito diferentes com exposições parecidas."
+},
+"exam": {
+"en": "The verb is *compare*. Typical tasks: compute BIA with one negative year (drop it and divide by two) or choose which business line carries 12%, 15% or 18%. Note that BIA and TSA treat negative years differently.",
+"pt": "O verbo é *comparar*. Tarefas típicas: calcular a BIA com um ano negativo (retire-o e divida por dois) ou indicar qual linha carrega 12%, 15% ou 18%. Repare que BIA e TSA tratam anos negativos de formas diferentes."
+},
+"formulas": [
+{
+"name": {
+"en": "Standardized approach capital",
+"pt": "Capital na abordagem padronizada"
+},
+"tex": "@k{K_{TSA}} = \\frac{@a{\\sum_{t} max( @s{\\sum_{j} β_j @g{GI_{j t}}} , 0)}}{@n{3}}",
+"steps": [
+{
+"on": [
+"g"
+],
+"tex": "GI_{j t}",
+"h": {
+"en": "Gross income of one line in one year",
+"pt": "Receita bruta de uma linha em um ano"
+},
+"t": {
+"en": "The index $j$ names the business line and $t$ the year. Gross income is net interest income plus non-interest income. It is the only information about exposure the formula uses.",
+"pt": "O índice $j$ indica a linha de negócio e $t$ o ano. Receita bruta é o resultado líquido de juros somado às receitas não financeiras. É a única informação sobre exposição que a fórmula usa."
+}
+},
+{
+"on": [
+"s"
+],
+"tex": "\\sum β_j GI_{j t}",
+"h": {
+"en": "Weight each line and add",
+"pt": "Pondere cada linha e some"
+},
+"t": {
+"en": "Multiplying by $β_j$ turns income into capital at the rate the regulator assigns to that activity. The sum runs over the eight lines of the same year, so a loss-making line reduces the total of that year.",
+"pt": "Multiplicar por $β_j$ transforma receita em capital à taxa que o regulador atribui àquela atividade. A soma percorre as oito linhas do mesmo ano, então uma linha deficitária reduz o total daquele ano."
+}
+},
+{
+"on": [
+"a"
+],
+"tex": "max(·, 0)",
+"h": {
+"en": "Floor each year at zero, then add the years",
+"pt": "Zere anos negativos e depois some"
+},
+"t": {
+"en": "The **max** stops a very bad year from cancelling the capital of good years. It is applied to each year's total, after the lines have been netted.",
+"pt": "O **max** impede que um ano muito ruim anule o capital dos anos bons. Ele se aplica ao total de cada ano, depois da compensação entre as linhas."
+}
+},
+{
+"on": [
+"n",
+"k"
+],
+"tex": "3",
+"h": {
+"en": "Average over three years",
+"pt": "Tire a média de três anos"
+},
+"t": {
+"en": "Dividing by three smooths a single unusual year. A floored year still counts in the divisor. In BIA, by contrast, a negative year leaves both the sum and the divisor.",
+"pt": "Dividir por três suaviza um ano fora do padrão. Um ano zerado continua contando no divisor. Na BIA, ao contrário, o ano negativo sai da soma e do divisor."
+}
+}
+],
+"calc": {
+"context": {
+"en": "A bank has two lines with the same income in all three years: retail banking (β = 12%) and trading (β = 18%). Amounts in USD million.",
+"pt": "Um banco tem duas linhas com a mesma receita nos três anos: varejo (β = 12%) e negociação (β = 18%). Valores em milhões de USD."
+},
+"expr": "0.12*r+0.18*t",
+"ans": 144,
+"num": "K = 12\\text{%} × {{r}} + 18\\text{%} × {{t}} = {{out}}",
+"out": {
+"name": {
+"en": "TSA capital (USD million)",
+"pt": "Capital TSA (milhões de USD)"
+},
+"d": 1
+},
+"x": "t",
+"vars": [
+{
+"id": "r",
+"sym": "GI_R",
+"name": {
+"en": "retail income",
+"pt": "receita do varejo"
+},
+"val": 600,
+"min": 0,
+"max": 1000,
+"step": 10,
+"d": 0,
+"shock": 100
+},
+{
+"id": "t",
+"sym": "GI_T",
+"name": {
+"en": "trading income",
+"pt": "receita de negociação"
+},
+"val": 400,
+"min": 0,
+"max": 1000,
+"step": 10,
+"d": 0,
+"shock": 100
+}
+],
+"compare": [
+{
+"name": {
+"en": "BIA (15% of total)",
+"pt": "BIA (15% do total)"
+},
+"expr": "0.15*(r+t)"
+}
+],
+"read": {
+"en": "The two lines cross where retail and trading income are equal. With more retail than trading, TSA asks for less capital than BIA; with more trading, it asks for more. A dollar of trading income costs 18 cents of capital and a dollar of retail income 12, whatever the quality of controls in either.",
+"pt": "As duas linhas se cruzam onde as receitas de varejo e de negociação se igualam. Com mais varejo que negociação, a TSA pede menos capital que a BIA; com mais negociação, pede mais. Cada dólar de receita de negociação custa 18 centavos de capital, e cada dólar de varejo custa 12, qualquer que seja a qualidade dos controles."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "The standardized measurement approach",
+"pt": "A abordagem de mensuração padronizada"
+},
+"los": [
+3
+],
+"body": {
+"en": "In the December 2017 reforms known as Basel III finalisation, the Committee withdrew all three approaches and replaced them with a single **standardized approach**, usually called the standardized measurement approach (SMA). Three reasons explain it. AMA models were complex and produced **capital that could not be compared** across banks. BIA and TSA relied on gross income alone, which is weakly linked to losses and can *fall* after a bad year, lowering capital when risk has just shown itself.\n\nThe SMA has two parts. The first is size, measured by the **business indicator (BI)**, the sum of an interest, leases and dividend component, a services component and a financial component, each averaged over three years. Unlike gross income, it takes absolute values of trading results and counts expenses as well as income in services, so a trading loss does not shrink it. The BI is converted into the **business indicator component (BIC)** with marginal coefficients: 12% up to EUR 1 billion, 15% from 1 to 30 billion, and 18% above 30 billion.\n\nThe second part is the bank's own history. The **loss component (LC)** is 15 times the average annual operational loss of the previous ten years. Comparing LC with BIC gives the **internal loss multiplier (ILM)**. Capital is BIC × ILM, and risk-weighted assets are 12.5 times capital.\n\nBanks with BI up to EUR 1 billion use ILM equal to 1 unless the supervisor allows otherwise. Ten years of good data are required, with a minimum of five during the transition. National supervisors may set ILM to 1 for every bank, so the rule in force differs between countries. This lesson follows the Basel text in force since 2023.",
+"pt": "Nas reformas de dezembro de 2017, conhecidas como a finalização de Basileia III, o Comitê retirou as três abordagens e colocou no lugar uma única **abordagem padronizada**, em geral chamada de abordagem de mensuração padronizada (SMA). Três razões explicam a troca. Os modelos AMA eram complexos e geravam **capital que não se podia comparar** entre bancos. BIA e TSA dependiam só da receita bruta, que se liga pouco às perdas e pode *cair* depois de um ano ruim, reduzindo o capital quando o risco acabou de aparecer.\n\nA SMA tem duas partes. A primeira é o porte, medido pelo **indicador de negócio (BI)**, soma de um componente de juros, arrendamentos e dividendos, um componente de serviços e um componente financeiro, cada um com média de três anos. Diferente da receita bruta, ele usa o valor absoluto dos resultados de negociação e conta despesas além de receitas nos serviços, então uma perda de negociação não o encolhe. O BI vira o **componente do indicador de negócio (BIC)** com coeficientes marginais: 12% até EUR 1 bilhão, 15% de 1 a 30 bilhões e 18% acima de 30 bilhões.\n\nA segunda parte é o histórico do próprio banco. O **componente de perdas (LC)** é 15 vezes a perda operacional anual média dos dez anos anteriores. A comparação entre LC e BIC gera o **multiplicador de perdas internas (ILM)**. O capital é BIC × ILM, e os ativos ponderados pelo risco são 12,5 vezes o capital.\n\nBancos com BI de até EUR 1 bilhão usam ILM igual a 1, salvo permissão do supervisor. Exigem-se dez anos de bons dados, com mínimo de cinco na transição. O supervisor nacional pode fixar ILM igual a 1 para todos, e por isso a regra em vigor muda de país para país. Esta lição segue o texto de Basileia em vigor desde 2023."
+},
+"exam": {
+"en": "The verbs are *describe* and *explain the reasons*. Know that LC uses ten years and the factor 15, that BIC coefficients are marginal like tax brackets, and that LC equal to BIC gives ILM = 1.",
+"pt": "Os verbos são *descrever* e *explicar as razões*. Saiba que o LC usa dez anos e o fator 15, que os coeficientes do BIC são marginais como faixas de imposto e que LC igual a BIC dá ILM = 1."
+},
+"formulas": [
+{
+"name": {
+"en": "SMA capital",
+"pt": "Capital pela SMA"
+},
+"tex": "@k{ORC} = @b{BIC} × @m{ln( @c{e − 1} + ( @r{\\frac{LC}{BIC}} )^{0.8} )}",
+"steps": [
+{
+"on": [
+"b"
+],
+"tex": "BIC",
+"h": {
+"en": "Start with size",
+"pt": "Comece pelo porte"
+},
+"t": {
+"en": "BIC is built in slices: 12% of the first billion of BI, 15% of the part between 1 and 30 billion, 18% of the rest. Adding slices avoids a jump in capital when a bank crosses a threshold.",
+"pt": "O BIC é montado em fatias: 12% do primeiro bilhão de BI, 15% da parte entre 1 e 30 bilhões, 18% do restante. Somar fatias evita um salto de capital quando o banco cruza um limite."
+}
+},
+{
+"on": [
+"r"
+],
+"tex": "\\frac{LC}{BIC}",
+"h": {
+"en": "Compare history with size",
+"pt": "Compare o histórico com o porte"
+},
+"t": {
+"en": "LC is 15 times the ten-year average loss. **Dividing** it by BIC asks whether this bank has lost more or less than is typical for its size. A ratio of 1 is the neutral point.",
+"pt": "O LC é 15 vezes a perda média de dez anos. **Dividir** por BIC pergunta se este banco perdeu mais ou menos do que é típico para o seu porte. A razão 1 é o ponto neutro."
+}
+},
+{
+"on": [
+"c"
+],
+"tex": "e − 1",
+"h": {
+"en": "Anchor the multiplier at 1",
+"pt": "Ancore o multiplicador em 1"
+},
+"t": {
+"en": "The constant $e − 1$, about 1.718, is chosen so that a ratio of 1 makes the argument of the logarithm equal to $e$, whose natural log is exactly 1. A bank with no losses gets $ln(1.718) = 0.541$, which is the lowest possible multiplier.",
+"pt": "A constante $e − 1$, cerca de 1,718, é escolhida para que a razão 1 torne o argumento do logaritmo igual a $e$, cujo log natural é exatamente 1. Um banco sem perdas fica com $ln(1,718) = 0,541$, o menor multiplicador possível."
+}
+},
+{
+"on": [
+"m"
+],
+"tex": "ln(·)",
+"h": {
+"en": "Dampen the effect of history",
+"pt": "Amorteça o efeito do histórico"
+},
+"t": {
+"en": "The exponent 0.8 and the logarithm make the multiplier rise ever more slowly. Losses three times the neutral level give about 1.42, not 3. History matters, but one terrible decade does not explode the capital.",
+"pt": "O expoente 0,8 e o logaritmo fazem o multiplicador subir cada vez mais devagar. Perdas três vezes acima do nível neutro dão cerca de 1,42, e não 3. O histórico pesa, mas uma década péssima não faz o capital explodir."
+}
+},
+{
+"on": [
+"k"
+],
+"tex": "ORC",
+"h": {
+"en": "Scale size by history",
+"pt": "Escale o porte pelo histórico"
+},
+"t": {
+"en": "The **product** means the loss record adjusts capital in proportion to size. Multiply ORC by 12.5 to get risk-weighted assets, since 1/12.5 equals the 8% minimum ratio.",
+"pt": "O **produto** faz o histórico ajustar o capital em proporção ao porte. Multiplique ORC por 12,5 para obter os ativos ponderados pelo risco, pois 1/12,5 é o índice mínimo de 8%."
+}
+}
+],
+"calc": {
+"context": {
+"en": "A bank has a business indicator of EUR 11 billion and average annual operational losses of EUR 216 million over ten years.",
+"pt": "Um banco tem indicador de negócio de EUR 11 bilhões e perdas operacionais anuais médias de EUR 216 milhões em dez anos."
+},
+"expr": "1000*(0.12*min(b,1)+0.15*max(min(b,30)-1,0)+0.18*max(b-30,0))*ln(exp(1)-1+(15*l/(1000*(0.12*min(b,1)+0.15*max(min(b,30)-1,0)+0.18*max(b-30,0))))**0.8)",
+"ans": 2010.57,
+"num": "ORC = {{bic}} × ln(e − 1 + ( \\frac{ {{lc}} }{ {{bic}} } )^{0.8} ) = {{bic}} × {{ilm}} = {{out}}",
+"out": {
+"name": {
+"en": "Capital (EUR million)",
+"pt": "Capital (milhões de EUR)"
+},
+"d": 1
+},
+"aux": [
+{
+"id": "bic",
+"expr": "1000*(0.12*min(b,1)+0.15*max(min(b,30)-1,0)+0.18*max(b-30,0))",
+"d": 0
+},
+{
+"id": "lc",
+"expr": "15*l",
+"d": 0
+},
+{
+"id": "ilm",
+"expr": "ln(exp(1)-1+(15*l/(1000*(0.12*min(b,1)+0.15*max(min(b,30)-1,0)+0.18*max(b-30,0))))**0.8)",
+"d": 3
+}
+],
+"x": "l",
+"vars": [
+{
+"id": "b",
+"sym": "BI",
+"name": {
+"en": "business indicator, EUR billion",
+"pt": "indicador de negócio, bilhões de EUR"
+},
+"val": 11,
+"min": 1.5,
+"max": 40,
+"step": 0.5,
+"d": 1,
+"shock": 2
+},
+{
+"id": "l",
+"sym": "L",
+"name": {
+"en": "average annual loss, EUR million",
+"pt": "perda anual média, milhões de EUR"
+},
+"val": 216,
+"min": 0,
+"max": 600,
+"step": 6,
+"d": 0,
+"shock": 50
+}
+],
+"compare": [
+{
+"name": {
+"en": "BIC alone (ILM = 1)",
+"pt": "Só o BIC (ILM = 1)"
+},
+"expr": "1000*(0.12*min(b,1)+0.15*max(min(b,30)-1,0)+0.18*max(b-30,0))"
+}
+],
+"read": {
+"en": "BIC is 1,620 and LC is 3,240, twice the BIC, so ILM is 1.241. The curve crosses the dashed line where average losses equal 108, one fifteenth of BIC. To the left, a clean record earns a discount; to the right, a surcharge. The slope flattens as losses grow. Each extra euro of average annual loss stays in the ten-year window for a decade.",
+"pt": "O BIC é 1.620 e o LC é 3.240, o dobro do BIC, então o ILM é 1,241. A curva cruza a linha tracejada onde a perda média é 108, um quinze avos do BIC. À esquerda, um histórico limpo ganha desconto; à direita, paga acréscimo. A inclinação diminui conforme as perdas crescem. Cada euro a mais de perda anual média permanece na janela de dez anos por uma década."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Building the loss distribution by simulation",
+"pt": "A distribuição de perdas por simulação"
+},
+"los": [
+4
+],
+"body": {
+"en": "The **loss distribution approach** splits one hard question into two easier ones. *How often* do events happen in a year? *How large* is each one? The first is the **frequency distribution**, usually Poisson with mean λ, which gives the probability of 0, 1, 2 and more events when events arrive independently at a steady rate. The second is the **severity distribution**, a positive and skewed shape such as the lognormal, often with a Pareto tail for the largest losses.\n\nThe annual loss is the sum of a **random number of random amounts**. No simple formula gives its quantiles, so Monte Carlo simulation builds it. One trial works like this. Draw the number of events from the Poisson distribution, say 23. Draw 23 independent severities. Add them. Repeat hundreds of thousands of times and sort the results. The average is the **expected loss**. The 99.9th percentile is the loss exceeded in one year out of a thousand. The difference between them is the unexpected loss that capital is meant to cover, since expected losses should be covered by pricing and provisions.\n\nThe method assumes that severities are independent of each other and of the count. Real stress can break this: a weak control environment raises both.\n\nThe bars below come from simulations with 20 events a year on average. Raising the dispersion of severity changes the far quantiles much more than it changes the mean. Raising frequency acts differently. With the same severity (σ = 1.5), going from 20 to 40 events doubles the mean but raises the 99.9% loss from about 8.4 to 11.6 million.",
+"pt": "A **abordagem de distribuição de perdas** troca uma pergunta difícil por duas mais fáceis. *Com que frequência* os eventos ocorrem em um ano? *De que tamanho* é cada um? A primeira é a **distribuição de frequência**, em geral Poisson com média λ, que dá a probabilidade de 0, 1, 2 ou mais eventos quando eles chegam de forma independente a uma taxa estável. A segunda é a **distribuição de severidade**, positiva e assimétrica, como a lognormal, muitas vezes com cauda de Pareto para as maiores perdas.\n\nA perda anual é a soma de um **número aleatório de valores aleatórios**. Não há fórmula simples para seus quantis, e por isso ela é construída por simulação de Monte Carlo. Uma rodada funciona assim. Sorteie o número de eventos na Poisson, digamos 23. Sorteie 23 severidades independentes. Some. Repita centenas de milhares de vezes e ordene os resultados. A média é a **perda esperada**. O percentil 99,9 é a perda superada em um ano a cada mil. A diferença entre os dois é a perda inesperada que o capital deve cobrir, já que a esperada deve ser coberta por preço e provisões.\n\nO método supõe que as severidades são independentes entre si e da contagem. O estresse real pode quebrar isso: um ambiente de controle fraco eleva as duas.\n\nAs barras abaixo vêm de simulações com 20 eventos por ano em média. Aumentar a dispersão da severidade muda os quantis distantes muito mais do que a média. A frequência age de outro jeito. Com a mesma severidade (σ = 1,5), passar de 20 para 40 eventos dobra a média, mas leva a perda de 99,9% de cerca de 8,4 para 11,6 milhões."
+},
+"exam": {
+"en": "The verb is *explain*. Order the steps of one trial correctly: count first, then that many severities, then the sum. A frequent wrong answer multiplies one simulated severity by the number of events.",
+"pt": "O verbo é *explicar*. Ordene bem os passos de uma rodada: primeiro a contagem, depois essa quantidade de severidades, por fim a soma. Um erro frequente é multiplicar uma única severidade sorteada pelo número de eventos."
+},
+"formulas": [
+{
+"name": {
+"en": "Expected annual loss, Poisson frequency and lognormal severity",
+"pt": "Perda anual esperada, frequência Poisson e severidade lognormal"
+},
+"tex": "@s{E[S]} = @l{λ} × @x{exp( @m{μ} + @v{\\frac{σ^{2}}{2}} )}",
+"steps": [
+{
+"on": [
+"m"
+],
+"tex": "μ",
+"h": {
+"en": "The typical size of one loss",
+"pt": "O tamanho típico de uma perda"
+},
+"t": {
+"en": "If the logarithm of a loss is normal with mean μ, then $exp(μ)$ is the **median** loss: half the events are smaller.",
+"pt": "Se o logaritmo de uma perda é normal com média μ, então $exp(μ)$ é a perda **mediana**: metade dos eventos é menor."
+}
+},
+{
+"on": [
+"v"
+],
+"tex": "\\frac{σ^{2}}{2}",
+"h": {
+"en": "Add the pull of the large losses",
+"pt": "Some o puxão das perdas grandes"
+},
+"t": {
+"en": "Exponentials magnify deviations upwards more than downwards, so the mean sits above the median. The term grows with the **square** of σ.",
+"pt": "A exponencial amplia os desvios para cima mais do que para baixo, então a média fica acima da mediana. O termo cresce com o **quadrado** de σ."
+}
+},
+{
+"on": [
+"x"
+],
+"tex": "exp(μ + σ^{2}/2)",
+"h": {
+"en": "Mean severity",
+"pt": "Severidade média"
+},
+"t": {
+"en": "The sum is inside the exponential, so σ multiplies the median by a factor. With σ = 1.5 that factor is about 3.1.",
+"pt": "A soma está dentro da exponencial, então σ multiplica a mediana por um fator. Com σ = 1,5, o fator é cerca de 3,1."
+}
+},
+{
+"on": [
+"l",
+"s"
+],
+"tex": "λ",
+"h": {
+"en": "Multiply by the expected count",
+"pt": "Multiplique pela contagem esperada"
+},
+"t": {
+"en": "Because count and sizes are independent, the expected total is the expected number of events **times** the expected size of one.",
+"pt": "Como contagem e tamanhos são independentes, o total esperado é o número esperado de eventos **vezes** o tamanho esperado de um."
+}
+}
+],
+"calc": {
+"context": {
+"en": "A category has 20 events a year. Log-losses, with losses in USD thousand, have mean 3 and standard deviation 1.5.",
+"pt": "Uma categoria tem 20 eventos por ano. Os logaritmos das perdas, em milhares de USD, têm média 3 e desvio-padrão 1,5."
+},
+"expr": "l*exp(m+s**2/2)",
+"ans": 1237.36,
+"num": "E[S] = {{l}} × exp({{m}} + \\frac{ {{s}}^{2} }{2} ) = {{out}}",
+"out": {
+"name": {
+"en": "Expected annual loss (USD thousand)",
+"pt": "Perda anual esperada (milhares de USD)"
+},
+"d": 0
+},
+"x": "s",
+"vars": [
+{
+"id": "l",
+"sym": "λ",
+"name": {
+"en": "events per year",
+"pt": "eventos por ano"
+},
+"val": 20,
+"min": 1,
+"max": 60,
+"step": 1,
+"d": 0,
+"shock": 5
+},
+{
+"id": "m",
+"sym": "μ",
+"name": {
+"en": "mean of log-loss",
+"pt": "média do log da perda"
+},
+"val": 3,
+"min": 2,
+"max": 4,
+"step": 0.1,
+"d": 1,
+"shock": 0.2
+},
+{
+"id": "s",
+"sym": "σ",
+"name": {
+"en": "standard deviation of log-loss",
+"pt": "desvio-padrão do log da perda"
+},
+"val": 1.5,
+"min": 0.5,
+"max": 2.2,
+"step": 0.1,
+"d": 1,
+"shock": 0.2
+}
+],
+"compare": [
+{
+"name": {
+"en": "Count × median loss",
+"pt": "Contagem × perda mediana"
+},
+"expr": "l*exp(m)"
+}
+],
+"read": {
+"en": "The gap between the curves is what you miss if you budget with the typical loss. At σ = 1.5 the typical loss gives 402 a year and the true mean is 1,237. The sensitivity to σ is large although σ describes shape, not level.",
+"pt": "A distância entre as curvas é o que se perde ao orçar com a perda típica. Com σ = 1,5, a perda típica dá 402 por ano e a média verdadeira é 1.237. A sensibilidade a σ é grande, embora σ descreva o formato e não o nível."
+}
+}
+}
+],
+"figs": [
+{
+"type": "flow",
+"title": {
+"en": "One Monte Carlo run of the loss distribution",
+"pt": "Uma simulação de Monte Carlo da distribuição de perdas"
+},
+"nodes": [
+{
+"h": {
+"en": "Draw the count",
+"pt": "Sorteie a contagem"
+},
+"t": {
+"en": "n from Poisson(λ)",
+"pt": "n a partir de Poisson(λ)"
+}
+},
+{
+"h": {
+"en": "Draw the sizes",
+"pt": "Sorteie os tamanhos"
+},
+"t": {
+"en": "n independent severities",
+"pt": "n severidades independentes"
+}
+},
+{
+"h": {
+"en": "Add",
+"pt": "Some"
+},
+"t": {
+"en": "One simulated annual loss",
+"pt": "Uma perda anual simulada"
+}
+},
+{
+"h": {
+"en": "Repeat",
+"pt": "Repita"
+},
+"t": {
+"en": "Many thousands of years",
+"pt": "Muitos milhares de anos"
+}
+},
+{
+"h": {
+"en": "Read",
+"pt": "Leia"
+},
+"t": {
+"en": "Mean and 99.9th percentile",
+"pt": "Média e percentil 99,9"
+}
+}
+],
+"read": {
+"en": "Frequency and severity enter at different steps and are estimated from different features of the same loss database.",
+"pt": "Frequência e severidade entram em etapas diferentes e são estimadas a partir de características diferentes da mesma base de perdas."
+}
+},
+{
+"type": "bars",
+"title": {
+"en": "Annual loss in USD million, 20 events a year, μ = 3",
+"pt": "Perda anual em milhões de USD, 20 eventos por ano, μ = 3"
+},
+"cats": [
+{
+"en": "Mean",
+"pt": "Média"
+},
+{
+"en": "99% quantile",
+"pt": "Quantil de 99%"
+},
+{
+"en": "99.9% quantile",
+"pt": "Quantil de 99,9%"
+}
+],
+"series": [
+{
+"name": {
+"en": "σ = 1.0",
+"pt": "σ = 1,0"
+},
+"vals": [
+0.66,
+1.39,
+1.86
+]
+},
+{
+"name": {
+"en": "σ = 1.5",
+"pt": "σ = 1,5"
+},
+"vals": [
+1.24,
+4.23,
+8.19
+]
+},
+{
+"name": {
+"en": "σ = 2.0",
+"pt": "σ = 2,0"
+},
+"vals": [
+2.97,
+17.5,
+52.2
+]
+}
+],
+"d": 2,
+"read": {
+"en": "Each set uses one million simulated years. From σ = 1 to σ = 2 the mean rises about 4.5 times and the 99.9% loss about 28 times. The far quantile still moves between runs, so its decimals should not be trusted.",
+"pt": "Cada conjunto usa um milhão de anos simulados. De σ = 1 para σ = 2, a média sobe cerca de 4,5 vezes e a perda de 99,9% cerca de 28 vezes. O quantil distante ainda oscila entre simulações, então suas casas decimais não merecem confiança."
+}
+}
+]
+},
+{
+"h": {
+"en": "Poor data and the role of scenarios",
+"pt": "Dados fracos e o papel dos cenários"
+},
+"los": [
+5,
+6
+],
+"body": {
+"en": "A bank has thousands of records of small frauds and perhaps none of the event that would threaten it.\n\n**Collection thresholds.** Losses below a cut-off are not recorded. Fitting a distribution as if the data were complete overstates typical severity and understates frequency. The fit must treat the data as truncated.\n\n**Reporting bias.** Units may hide or split losses, and near misses often go unrecorded. In public external data the opposite happens: large losses are more likely to make the news, so the sample leans towards big ones.\n\n**Timing.** A problem may start in one year, be discovered years later and settle later still. Recent years look deceptively clean.\n\n**Relevance.** External losses come from banks of other sizes and controls, and even internal data may describe processes that no longer exist.\n\nWhere data run out, **scenario analysis** brings in judgement in a disciplined form. Business experts, risk staff, legal and IT meet in a structured workshop. For each plausible severe event they estimate how often it could occur and how much it could cost, often as a typical case and a bad case. A statement such as once in 100 years becomes a frequency λ = 0.01 and then enters the simulation beside the fitted data.\n\nThe weakness is that judgement is biased. People **anchor** on the first number mentioned, overweight recent and vivid events, and give ranges that are too narrow. Good practice collects independent estimates before discussion, asks for evidence, appoints a challenger, documents the reasoning and compares the result with external events.",
+"pt": "Um banco tem milhares de registros de pequenas fraudes e talvez nenhum do evento capaz de ameaçá-lo.\n\n**Limiar de coleta.** Perdas abaixo de um corte não são registradas. Ajustar uma distribuição como se os dados fossem completos superestima a severidade típica e subestima a frequência. O ajuste precisa tratar os dados como truncados.\n\n**Viés de reporte.** Áreas podem esconder ou fatiar perdas, e quase perdas muitas vezes não são registradas. Nas bases externas públicas acontece o contrário: perdas grandes viram notícia com mais facilidade, e a amostra pende para elas.\n\n**Tempo.** Um problema pode começar em um ano, ser descoberto anos depois e ser encerrado mais tarde ainda. Os anos recentes parecem enganosamente limpos.\n\n**Relevância.** Perdas externas vêm de bancos com outro porte e outros controles, e mesmo os dados internos podem descrever processos que já não existem.\n\nOnde os dados acabam, a **análise de cenários** traz o julgamento de forma disciplinada. Especialistas do negócio, de risco, do jurídico e de TI se reúnem em uma oficina estruturada. Para cada evento severo plausível, estimam com que frequência poderia ocorrer e quanto custaria, muitas vezes como um caso típico e um caso ruim. Uma afirmação como uma vez em 100 anos vira uma frequência λ = 0,01 e então entra na simulação ao lado dos dados ajustados.\n\nA fraqueza é que o julgamento tem vieses. As pessoas se **ancoram** no primeiro número citado, dão peso demais a eventos recentes e marcantes e informam intervalos estreitos demais. A boa prática coleta estimativas independentes antes do debate, pede evidências, nomeia um contestador, documenta o raciocínio e compara o resultado com eventos externos."
+},
+"exam": {
+"en": "The verb is *describe*. Match each data problem to the direction of its bias, and remember that scenarios complement data for rare and severe events, not for frequent small ones.",
+"pt": "O verbo é *descrever*. Associe cada problema de dados à direção do viés e lembre que cenários complementam os dados em eventos raros e severos, não nos pequenos e frequentes."
+},
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "Data problems and how they distort the estimate",
+"pt": "Problemas de dados e como distorcem a estimativa"
+},
+"head": [
+{
+"en": "Problem",
+"pt": "Problema"
+},
+{
+"en": "Effect if ignored",
+"pt": "Efeito se ignorado"
+},
+{
+"en": "Response",
+"pt": "Resposta"
+}
+],
+"rows": [
+[
+{
+"en": "Threshold",
+"pt": "Limiar"
+},
+{
+"en": "Frequency too low, typical severity too high",
+"pt": "Frequência baixa demais, severidade típica alta demais"
+},
+{
+"en": "Truncated estimation",
+"pt": "Estimação com truncamento"
+}
+],
+[
+{
+"en": "Under-reporting",
+"pt": "Subnotificação"
+},
+{
+"en": "Frequency and tail too low",
+"pt": "Frequência e cauda baixas demais"
+},
+{
+"en": "Reconcile with the ledger, independent review",
+"pt": "Conciliar com a contabilidade, revisão independente"
+}
+],
+[
+{
+"en": "Press-driven external data",
+"pt": "Dados externos guiados pela imprensa"
+},
+{
+"en": "Severity too high",
+"pt": "Severidade alta demais"
+},
+{
+"en": "Adjust for the chance of being reported",
+"pt": "Ajustar pela chance de ser noticiado"
+}
+],
+[
+{
+"en": "Late discovery and settlement",
+"pt": "Descoberta e liquidação tardias"
+},
+{
+"en": "Recent years look safe",
+"pt": "Anos recentes parecem seguros"
+},
+{
+"en": "Keep open cases, record key dates",
+"pt": "Manter casos abertos, registrar datas"
+}
+],
+[
+{
+"en": "Different size or controls",
+"pt": "Porte ou controles diferentes"
+},
+{
+"en": "Wrong level of loss",
+"pt": "Nível de perda errado"
+},
+{
+"en": "Scaling and relevance filters",
+"pt": "Escalonamento e filtros de relevância"
+}
+]
+],
+"read": {
+"en": "The direction is not always downward. A threshold pushes frequency and severity in opposite directions, and public data usually exaggerates severity.",
+"pt": "O viés nem sempre é para baixo. Um limiar empurra frequência e severidade em sentidos opostos, e bases públicas costumam exagerar a severidade."
+}
+}
+]
+},
+{
+"h": {
+"en": "The power law in the far tail",
+"pt": "A lei de potência na cauda distante"
+},
+"los": [
+9
+],
+"body": {
+"en": "Across many kinds of extreme data, the chance of exceeding a large value falls like a power of that value. For a loss $v$ and a large level $x$, the **power law** says $Prob(v > x) = K x^{−α}$. The constant K sets the level and the exponent **α**, the tail index, sets how fast the probability decays. A *small* α means a *fat* tail.\n\nDoubling the loss level multiplies its probability by $2^{−α}$. With α = 2 a loss twice as large is four times less likely. That ratio is the same at 10 million and at 100 million, which is why a few observations in the upper tail can be extended to levels never observed.\n\nTaking logarithms gives $ln P = ln K − α ln x$, a **straight line** with slope −α on a log-log plot. One can check the law by plotting the largest losses and estimate α by regression or by Hill's maximum likelihood estimator. In practice the law is used in three moves: choose a threshold $u$ above which the line looks straight, measure the fraction $q$ of losses beyond it, and extrapolate to the probability of interest.\n\nWhen several categories are added, the total tail is dominated by the category with the **lowest α**.\n\nThe limits are serious. Small changes in α move the result enormously, and α is estimated from very few points. If α is 1 or lower, the mean of the tail does not exist, so expected shortfall is undefined and averages computed from samples never settle.",
+"pt": "Em muitos tipos de dados extremos, a chance de superar um valor grande cai como uma potência desse valor. Para uma perda $v$ e um nível alto $x$, a **lei de potência** diz que $Prob(v > x) = K x^{−α}$. A constante K define o nível, e o expoente **α**, o índice de cauda, define a velocidade com que a probabilidade decai. Um α *pequeno* significa cauda *pesada*.\n\nDobrar o nível de perda multiplica sua probabilidade por $2^{−α}$. Com α = 2, uma perda duas vezes maior é quatro vezes menos provável. Essa razão é a mesma em 10 milhões e em 100 milhões, e por isso poucas observações na cauda superior podem ser estendidas a níveis nunca observados.\n\nTomando logaritmos, $ln P = ln K − α ln x$, uma **reta** de inclinação −α em um gráfico log-log. Pode-se testar a lei desenhando as maiores perdas e estimar α por regressão ou pelo estimador de máxima verossimilhança de Hill. Na prática a lei é usada em três movimentos: escolher um limiar $u$ acima do qual a reta parece valer, medir a fração $q$ de perdas além dele e extrapolar até a probabilidade desejada.\n\nQuando se somam várias categorias, a cauda do total é dominada pela categoria de **menor α**.\n\nOs limites são sérios. Pequenas mudanças em α movem muito o resultado, e α é estimado com pouquíssimos pontos. Se α é 1 ou menor, a média da cauda não existe, então o expected shortfall é indefinido e médias amostrais nunca se estabilizam."
+},
+"exam": {
+"en": "The verb is *explain how to use*. Be able to get K from one known point and then solve for the quantile. The exponent in the inversion is 1/α, and using α there is the classic slip.",
+"pt": "O verbo é *explicar como usar*. Saiba obter K a partir de um ponto conhecido e depois resolver para o quantil. O expoente na inversão é 1/α, e usar α ali é o deslize clássico."
+},
+"formulas": [
+{
+"name": {
+"en": "Quantile from a power-law tail",
+"pt": "Quantil a partir de uma cauda em lei de potência"
+},
+"tex": "@x{x_c} = @u{u} ( \\frac{@q{q}}{@c{1 − c}} )^{@a{\\frac{1}{α}}}",
+"steps": [
+{
+"on": [
+"u",
+"q"
+],
+"tex": "q = K u^{−α}",
+"h": {
+"en": "Fix the line with one point",
+"pt": "Fixe a reta com um ponto"
+},
+"t": {
+"en": "We know that a fraction $q$ of losses exceeds the level $u$. That is one point on the tail, and it gives $K = q u^{α}$ without any other data.",
+"pt": "Sabemos que uma fração $q$ das perdas supera o nível $u$. Esse é um ponto da cauda, e ele dá $K = q u^{α}$ sem outros dados."
+}
+},
+{
+"on": [
+"c"
+],
+"tex": "1 − c",
+"h": {
+"en": "State the probability you want",
+"pt": "Diga a probabilidade desejada"
+},
+"t": {
+"en": "For confidence $c$, the loss $x_c$ must be exceeded with probability $1−c$. At 99.9% that is 0.001.",
+"pt": "Para confiança $c$, a perda $x_c$ deve ser superada com probabilidade $1−c$. A 99,9% isso é 0,001."
+}
+},
+{
+"on": [
+"a"
+],
+"tex": "\\frac{1}{α}",
+"h": {
+"en": "Invert the power",
+"pt": "Inverta a potência"
+},
+"t": {
+"en": "Setting $K x^{−α} = 1−c$ gives $x^{α} = K / (1−c)$. Taking the root of order α isolates $x$. The ratio $q/(1−c)$ says how many times rarer the target is than the threshold.",
+"pt": "Fazendo $K x^{−α} = 1−c$, chega-se a $x^{α} = K / (1−c)$. A raiz de ordem α isola $x$. A razão $q/(1−c)$ diz quantas vezes o alvo é mais raro que o limiar."
+}
+},
+{
+"on": [
+"x"
+],
+"tex": "x_c",
+"h": {
+"en": "Stretch the threshold",
+"pt": "Estique o limiar"
+},
+"t": {
+"en": "The result is the threshold **multiplied** by a stretch factor. A smaller α gives a larger exponent and a longer stretch.",
+"pt": "O resultado é o limiar **multiplicado** por um fator de esticamento. Um α menor dá expoente maior e esticamento mais longo."
+}
+}
+],
+"calc": {
+"context": {
+"en": "10% of the losses in a category exceed USD 10 million, and the tail index is 2. We want the 99.9% level.",
+"pt": "10% das perdas de uma categoria superam USD 10 milhões, e o índice de cauda é 2. Queremos o nível de 99,9%."
+},
+"expr": "u*(q/(1-c))**(1/a)",
+"ans": 100,
+"num": "x = {{u}} × ( \\frac{ {{q}} }{ {{p}} } )^{1 / {{a}} } = {{out}}",
+"out": {
+"name": {
+"en": "99.9% loss quantile (USD million)",
+"pt": "Quantil de perda (milhões de USD)"
+},
+"d": 1
+},
+"aux": [
+{
+"id": "p",
+"expr": "1-c",
+"d": 4
+}
+],
+"x": "a",
+"vars": [
+{
+"id": "a",
+"sym": "α",
+"name": {
+"en": "tail index",
+"pt": "índice de cauda"
+},
+"val": 2,
+"min": 1.2,
+"max": 4,
+"step": 0.1,
+"d": 1,
+"shock": 0.3
+},
+{
+"id": "q",
+"sym": "q",
+"name": {
+"en": "share above the threshold",
+"pt": "fração acima do limiar"
+},
+"val": 0.1,
+"min": 0.02,
+"max": 0.2,
+"step": 0.01,
+"f": "pct",
+"d": 0,
+"shock": 0.02
+},
+{
+"id": "u",
+"sym": "u",
+"name": {
+"en": "threshold",
+"pt": "limiar"
+},
+"val": 10,
+"min": 5,
+"max": 30,
+"step": 1,
+"d": 0,
+"shock": 2
+},
+{
+"id": "c",
+"sym": "c",
+"name": {
+"en": "confidence level",
+"pt": "nível de confiança"
+},
+"val": 0.999,
+"min": 0.99,
+"max": 0.9995,
+"step": 0.0005,
+"f": "pct",
+"d": 2,
+"shock": 0.0005
+}
+],
+"compare": [
+{
+"name": {
+"en": "Expected shortfall, α/(α−1) × quantile",
+"pt": "Expected shortfall, α/(α−1) × quantil"
+},
+"expr": "a/(a-1)*u*(q/(1-c))**(1/a)"
+}
+],
+"read": {
+"en": "The curve is very steep on the left: the same data with α = 1.5 give 215 instead of 100, and with α = 3 give 46. Expected shortfall is α/(α−1) times the quantile, which is 2 times here, and it explodes as α approaches 1.",
+"pt": "A curva é muito íngreme à esquerda: os mesmos dados com α = 1,5 dão 215 em vez de 100, e com α = 3 dão 46. O expected shortfall é α/(α−1) vezes o quantil, aqui 2 vezes, e explode quando α se aproxima de 1."
+}
+}
+}
+],
+"figs": [
+{
+"type": "xy",
+"title": {
+"en": "Probability of exceeding a loss, for three tail indices",
+"pt": "Probabilidade de superar uma perda, para três índices de cauda"
+},
+"x": {
+"label": {
+"en": "Loss (USD million)",
+"pt": "Perda (milhões de USD)"
+},
+"min": 20,
+"max": 100
+},
+"y": {
+"label": {
+"en": "Exceedance probability",
+"pt": "Probabilidade de excedência"
+},
+"pct": true
+},
+"curves": [
+{
+"name": {
+"en": "α = 1.5",
+"pt": "α = 1,5"
+},
+"expr": "0.1*(x/10)**(-1.5)"
+},
+{
+"name": {
+"en": "α = 2",
+"pt": "α = 2"
+},
+"expr": "0.1*(x/10)**(-2)"
+},
+{
+"name": {
+"en": "α = 3",
+"pt": "α = 3"
+},
+"expr": "0.1*(x/10)**(-3)",
+"dash": true
+}
+],
+"read": {
+"en": "All three agree that 10% of losses exceed 10 million. At 100 million they give 0.32%, 0.10% and 0.01%. The data near the threshold cannot show a difference this large far away.",
+"pt": "As três concordam que 10% das perdas superam 10 milhões. Em 100 milhões, dão 0,32%, 0,10% e 0,01%. Os dados perto do limiar não mostram uma diferença tão grande lá longe."
+}
+}
+]
+},
+{
+"h": {
+"en": "Causes, self-assessment, indicators and training",
+"pt": "Causas, autoavaliação, indicadores e treinamento"
+},
+"los": [
+7
+],
+"body": {
+"en": "Management starts by asking what **causes** losses. The method is to link loss events and near misses to conditions that existed before them: staff turnover, overtime, transaction volume, system age, number of manual steps, lack of training. A statistical study looks for factors that move with loss frequency across units or over time. Correlation is a lead, not proof: a busy period may raise both overtime and errors. Once a cause is credible, the bank can compare the **cost of a control** with the losses it is expected to avoid.\n\nThe **risk and control self-assessment (RCSA)** asks each business unit to list its main risks, estimate likelihood and impact before controls (**inherent risk**), judge whether the controls are designed and working, and state what remains (**residual risk**). The people closest to the process know it best, and the exercise makes them own it. They also have reasons to look good, so the second line must challenge the answers with loss data and audit findings.\n\n**Key risk indicators (KRIs)** are measurable signals that move before losses do: unreconciled items, failed trades, system downtime, staff turnover, overdue access reviews. A useful KRI has a clear link to a cause, is collected often, and has thresholds that trigger action.\n\n**Education** acts on the people source directly. Staff need to know which conduct is unacceptable and why, how to report a near miss without punishment, and how to treat clients. Messages and documents should be written as if they might be read in court, which limits legal risk.",
+"pt": "A gestão começa perguntando o que **causa** as perdas. O método é ligar eventos e quase perdas a condições que existiam antes: rotatividade, horas extras, volume de transações, idade dos sistemas, número de etapas manuais, falta de treinamento. Um estudo estatístico procura fatores que se movem com a frequência de perdas entre áreas ou no tempo. Correlação é pista, não prova: um período de pico pode elevar horas extras e erros ao mesmo tempo. Quando uma causa é crível, o banco pode comparar o **custo de um controle** com as perdas que ele deve evitar.\n\nA **autoavaliação de riscos e controles (RCSA)** pede que cada área liste seus principais riscos, estime probabilidade e impacto antes dos controles (**risco inerente**), julgue se os controles estão bem desenhados e funcionando e declare o que sobra (**risco residual**). Quem está mais perto do processo o conhece melhor, e o exercício faz a área assumi-lo. Essas pessoas também têm motivo para parecer bem, então a segunda linha deve contestar as respostas com dados de perdas e achados de auditoria.\n\nOs **indicadores-chave de risco (KRIs)** são sinais mensuráveis que se movem antes das perdas: itens não conciliados, operações com falha, indisponibilidade de sistemas, rotatividade, revisões de acesso atrasadas. Um bom KRI tem ligação clara com uma causa, é coletado com frequência e tem limites que disparam ação.\n\nA **educação** atua diretamente na fonte pessoas. A equipe precisa saber que condutas são inaceitáveis e por quê, como reportar uma quase perda sem punição e como tratar o cliente. Mensagens e documentos devem ser escritos como se pudessem ser lidos em um tribunal, o que limita o risco legal."
+},
+"exam": {
+"en": "The verb is *describe*. Keep the roles apart: RCSA is judgement by the unit about its risks and controls; a KRI is an observable number that warns early; loss data record what already happened.",
+"pt": "O verbo é *descrever*. Separe os papéis: a RCSA é o julgamento da área sobre riscos e controles; um KRI é um número observável que alerta cedo; a base de perdas registra o que já aconteceu."
+}
+},
+{
+"h": {
+"en": "Capital allocation and insurance: getting incentives right",
+"pt": "Alocação de capital e seguro: acertar os incentivos"
+},
+"los": [
+8,
+10
+],
+"body": {
+"en": "Once total capital is known, it is **allocated to business units**. The purpose is behaviour. A unit charged for capital pays for the risk it creates, sees it in its return on capital and has a reason to reduce it. A key based only on revenue is simple but charges a careful unit and a careless one alike. Better keys use the unit's loss history, scenario results, RCSA scores and KRIs, or its **contribution** to the group quantile. Because risks in different units rarely peak together, stand-alone figures add to more than the group total, and the diversification benefit must be shared by some rule.\n\nA bank can also buy **insurance**, for example against fraud, property damage or directors' liability. Insurers then face two classic problems of information.\n\n**Moral hazard** appears *after* the contract: a covered firm has less reason to prevent losses. **Adverse selection** appears *before* it: firms that know their controls are weak want insurance most, and a single average premium drives the good ones away.\n\nInsurers respond with deductibles, coinsurance, policy limits and exclusions, which leave part of each loss with the bank. They also inspect controls, price by risk and may cancel or reprice after changes, such as a new management or a new line of business. Under AMA insurance could lower capital up to the 20% cap. Under the current approach it works through losses: recoveries actually received reduce the net loss that feeds the loss component.",
+"pt": "Conhecido o capital total, ele é **alocado às áreas de negócio**. O propósito é o comportamento. Uma área cobrada pelo capital paga pelo risco que cria, o vê no retorno sobre capital e tem motivo para reduzi-lo. Um critério baseado só em receita é simples, mas cobra igual a área cuidadosa e a descuidada. Critérios melhores usam o histórico de perdas da área, os cenários, as notas de RCSA e os KRIs, ou sua **contribuição** para o quantil do grupo. Como os riscos das áreas raramente atingem o pico juntos, os valores isolados somam mais que o total do grupo, e o benefício de diversificação precisa ser repartido por alguma regra.\n\nO banco também pode comprar **seguro**, por exemplo contra fraude, danos patrimoniais ou responsabilidade de administradores. A seguradora enfrenta então dois problemas clássicos de informação.\n\nO **risco moral** surge *depois* do contrato: a empresa coberta tem menos razão para prevenir perdas. A **seleção adversa** surge *antes*: quem sabe que seus controles são fracos é quem mais quer seguro, e um prêmio médio único afasta os bons.\n\nAs seguradoras respondem com franquias, cosseguro, limites de cobertura e exclusões, que deixam parte de cada perda com o banco. Também inspecionam controles, precificam pelo risco e podem cancelar ou reprecificar após mudanças, como nova gestão ou nova linha de negócio. Na AMA, o seguro podia reduzir o capital até o teto de 20%. Na abordagem atual, ele age pelas perdas: as recuperações efetivamente recebidas reduzem a perda líquida que alimenta o componente de perdas."
+},
+"exam": {
+"en": "Separate the two problems by timing: moral hazard changes behaviour after the policy is bought; adverse selection changes who buys it. Deductibles are aimed mainly at moral hazard, screening and risk-based premiums mainly at adverse selection.",
+"pt": "Separe os dois problemas pelo momento: o risco moral muda o comportamento depois da contratação; a seleção adversa muda quem contrata. Franquias miram sobretudo o risco moral; triagem e prêmio por risco miram sobretudo a seleção adversa."
+}
+}
+],
+"refs": [
+{
+"cite": "Basel Committee on Banking Supervision (2017). Basel III: Finalising post-crisis reforms.",
+"why": {
+"en": "The text that introduced the standardized approach: business indicator, coefficients, loss multiplier and data standards.",
+"pt": "O texto que introduziu a abordagem padronizada: indicador de negócio, coeficientes, multiplicador de perdas e padrões de dados."
+}
+},
+{
+"cite": "Basel Committee on Banking Supervision (2006). International Convergence of Capital Measurement and Capital Standards.",
+"why": {
+"en": "Basel II, comprehensive version: the three earlier approaches, business lines, event types and the insurance cap.",
+"pt": "Basileia II, versão abrangente: as três abordagens anteriores, linhas de negócio, tipos de evento e o teto do seguro."
+}
+},
+{
+"cite": "Chavez-Demoulin, V., Embrechts, P., Nešlehová, J. (2006). Quantitative models for operational risk: Extremes, dependence and aggregation. Journal of Banking and Finance.",
+"why": {
+"en": "Shows what extreme value methods can and cannot do with operational loss data, including very heavy tails and dependence.",
+"pt": "Mostra o que os métodos de valores extremos podem e não podem fazer com perdas operacionais, inclusive caudas muito pesadas e dependência."
+}
+},
+{
+"cite": "Hill, B. M. (1975). A Simple General Approach to Inference About the Tail of a Distribution. The Annals of Statistics.",
+"why": {
+"en": "The estimator of the tail index that uses only the largest observations.",
+"pt": "O estimador do índice de cauda que usa apenas as maiores observações."
+}
+},
+{
+"cite": "Gabaix, X. (2009). Power Laws in Economics and Finance. Annual Review of Economics.",
+"why": {
+"en": "A readable survey of where power laws appear, why they arise and how to estimate them.",
+"pt": "Uma revisão acessível de onde as leis de potência aparecem, por que surgem e como estimá-las."
+}
+},
+{
+"cite": "Akerlof, G. A. (1970). The Market for \"Lemons\": Quality Uncertainty and the Market Mechanism. The Quarterly Journal of Economics.",
+"why": {
+"en": "The classic account of adverse selection, which explains why a single average price can empty a market of good risks.",
+"pt": "A análise clássica da seleção adversa, que explica por que um preço médio único pode expulsar os bons riscos do mercado."
+}
+}
+]
+}

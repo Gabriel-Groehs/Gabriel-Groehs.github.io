@@ -1,0 +1,1331 @@
+{
+"code": "VRM-13",
+"intro": {
+"en": "DV01 assumes the whole curve moves together. Curves do not behave that way: short rates jump with central bank decisions while long rates barely react, and the middle can bulge on its own. A book with zero DV01 can still lose a great deal.\n\nThis reading replaces one number with a few. **Principal components** let the data say which shapes of movement matter. **Key rates** and **forward buckets** let the user choose where on the curve to look. With a vector of exposures you can see where the risk sits, hedge each part and estimate how volatile the portfolio is.",
+"pt": "O DV01 supõe que a curva inteira se move junta. As curvas não se comportam assim: as taxas curtas saltam com decisões do banco central enquanto as longas mal reagem, e o meio pode se arquear sozinho. Um livro com DV01 zero ainda pode perder muito.\n\nEsta leitura troca um número por alguns poucos. Os **componentes principais** deixam os dados dizerem quais formatos de movimento importam. As **taxas-chave** e os **buckets forward** deixam o usuário escolher onde olhar na curva. Com um vetor de exposições, vê-se onde o risco está, protege-se cada parte e estima-se a volatilidade da carteira."
+},
+"sections": [
+{
+"h": {
+"en": "Principal components: letting the data choose the factors",
+"pt": "Componentes principais: os dados escolhem os fatores"
+},
+"los": [
+1
+],
+"body": {
+"en": "Daily changes of neighbouring rates are highly correlated. Thirty tenors do not carry thirty independent pieces of information. **Principal components analysis** (PCA) finds a new set of variables that describe the same movements with less redundancy.\n\nIt starts from the covariance matrix of rate changes. Each principal component is a fixed **pattern** across tenors: a list saying how much each rate moves when that factor moves. The first pattern is chosen to explain as much total variance as possible. The second explains as much as possible of what remains, while being **uncorrelated** with the first, and so on. With as many components as tenors, nothing is lost. The gain comes from dropping the small ones.\n\nIn government and swap curves the first three have recognizable shapes. **Level**: all rates move in the same direction by similar amounts. **Slope**: short and long rates move in opposite directions. **Curvature**: the middle moves against both ends. Level dominates by far.\n\nThe illustration uses three tenors with daily volatilities of 6, 6.5 and 5.5 basis points for 2, 10 and 30 years, and correlations of 0.80 (2 and 10), 0.90 (10 and 30) and 0.65 (2 and 30). The three components explain **86.3%, 11.3% and 2.3%** of total variance. These inputs are invented for teaching, and the computation on them is exact.\n\nThe patterns come from a sample, so they change with the period and the market. They are statistical objects: nobody trades the second component, and its sign is arbitrary.",
+"pt": "As variações diárias de taxas vizinhas são muito correlacionadas. Trinta prazos não carregam trinta informações independentes. A **análise de componentes principais** (PCA) encontra um novo conjunto de variáveis que descreve os mesmos movimentos com menos redundância.\n\nEla parte da matriz de covariância das variações de taxas. Cada componente principal é um **padrão** fixo ao longo dos prazos: uma lista que diz quanto cada taxa se move quando aquele fator se move. O primeiro padrão é escolhido para explicar o máximo possível da variância total. O segundo explica o máximo do que resta, sendo **não correlacionado** com o primeiro, e assim por diante. Com tantos componentes quantos prazos, nada se perde. O ganho vem de descartar os pequenos.\n\nEm curvas de governo e de swaps, os três primeiros têm formatos reconhecíveis. **Nível**: todas as taxas se movem na mesma direção, em quantidades parecidas. **Inclinação**: curtas e longas se movem em sentidos opostos. **Curvatura**: o meio se move contra as duas pontas. O nível domina com folga.\n\nA ilustração usa três prazos com volatilidades diárias de 6, 6,5 e 5,5 pontos-base para 2, 10 e 30 anos, e correlações de 0,80 (2 e 10), 0,90 (10 e 30) e 0,65 (2 e 30). Os três componentes explicam **86,3%, 11,3% e 2,3%** da variância total. Os insumos são inventados para ensino, e a conta sobre eles é exata.\n\nOs padrões vêm de uma amostra, então mudam com o período e com o mercado. São objetos estatísticos: ninguém negocia o segundo componente, e seu sinal é arbitrário."
+},
+"exam": {
+"en": "The verb is *describe and identify*. Know the three shapes and their order of importance. A common wrong statement is that principal components are correlated or that they are chosen by the analyst.",
+"pt": "O verbo é *descrever e identificar*. Saiba os três formatos e sua ordem de importância. Uma afirmação errada comum é que os componentes são correlacionados ou escolhidos pelo analista."
+},
+"formulas": [
+{
+"name": {
+"en": "A rate change as a sum of factors",
+"pt": "Variação de taxa como soma de fatores"
+},
+"tex": "@r{Δr_i} = @a{a_{i1} F_1} + @b{a_{i2} F_2} + @c{a_{i3} F_3}",
+"steps": [
+{
+"on": [
+"a"
+],
+"tex": "a_{i1} F_1",
+"h": {
+"en": "The level factor",
+"pt": "O fator de nível"
+},
+"t": {
+"en": "$F_1$ is today's size of the factor, in standard deviations. The loading $a_{i1}$ says how many basis points tenor $i$ moves per unit of it.",
+"pt": "$F_1$ é o tamanho do fator hoje, em desvios-padrão. A carga $a_{i1}$ diz quantos pontos-base o prazo $i$ se move por unidade dele."
+}
+},
+{
+"on": [
+"b"
+],
+"tex": "+ a_{i2} F_2",
+"h": {
+"en": "Add the slope",
+"pt": "Some a inclinação"
+},
+"t": {
+"en": "Because the factors are uncorrelated, their effects can simply be **added**, and their variances add too.",
+"pt": "Como os fatores são não correlacionados, seus efeitos podem ser simplesmente **somados**, e as variâncias também se somam."
+}
+},
+{
+"on": [
+"c"
+],
+"tex": "+ a_{i3} F_3",
+"h": {
+"en": "Add the curvature",
+"pt": "Some a curvatura"
+},
+"t": {
+"en": "The third term is a small correction that bends the middle of the curve against the ends.",
+"pt": "O terceiro termo é uma correção pequena que arqueia o meio da curva contra as pontas."
+}
+},
+{
+"on": [
+"r"
+],
+"tex": "Δr_i",
+"h": {
+"en": "Read the change",
+"pt": "Leia a variação"
+},
+"t": {
+"en": "With three tenors and three factors the identity is exact. With many tenors and three factors it becomes an approximation that leaves a small residual.",
+"pt": "Com três prazos e três fatores, a identidade é exata. Com muitos prazos e três fatores, vira uma aproximação que deixa um resíduo pequeno."
+}
+}
+]
+}
+],
+"figs": [
+{
+"type": "bars",
+"title": {
+"en": "Loadings of the three components, in basis points",
+"pt": "Cargas dos três componentes, em pontos-base"
+},
+"cats": [
+{
+"en": "2 years",
+"pt": "2 anos"
+},
+{
+"en": "10 years",
+"pt": "10 anos"
+},
+{
+"en": "30 years",
+"pt": "30 anos"
+}
+],
+"series": [
+{
+"name": {
+"en": "Level",
+"pt": "Nível"
+},
+"vals": [
+5.3,
+6.36,
+5.02
+]
+},
+{
+"name": {
+"en": "Slope",
+"pt": "Inclinação"
+},
+"vals": [
+-2.77,
+0.72,
+2.02
+]
+},
+{
+"name": {
+"en": "Curvature",
+"pt": "Curvatura"
+},
+"vals": [
+-0.43,
+1.16,
+-1.01
+]
+}
+],
+"d": 2,
+"read": {
+"en": "Each bar is the move caused by a one standard deviation shock to the factor. Level bars share a sign. Slope bars go from negative at the short end to positive at the long end. Curvature has the middle opposite to both ends. Square and add the three bars of one tenor and you recover its variance.",
+"pt": "Cada barra é o movimento causado por um choque de um desvio-padrão no fator. As barras de nível têm o mesmo sinal. As de inclinação vão de negativas na ponta curta a positivas na longa. Na curvatura, o meio é oposto às duas pontas. Eleve ao quadrado e some as três barras de um prazo e você recupera a variância dele."
+}
+}
+]
+},
+{
+"h": {
+"en": "Key rate shifts and KR01",
+"pt": "Key rate shifts e KR01"
+},
+"los": [
+2
+],
+"body": {
+"en": "PCA says how the curve has tended to move. A hedger often wants something more practical: exposures tied to maturities where there are liquid instruments. **Key rate analysis** picks a few **key rates**, for example 2, 5, 10 and 30 years, and declares that every other rate is determined by them.\n\nEach key rate gets its own shift shape. The shift of one key is a full 1 basis point at its own maturity and falls **linearly to zero** at the neighbouring keys. The first key also covers everything shorter, and the last covers everything longer. The shapes are triangles with flat ends.\n\nThe design has one property worth checking: at every maturity the shifts **add up to 1**. Moving all key rates together by 1 basis point therefore reproduces a parallel shift. That is why the pieces sum to DV01.\n\nThe **key rate 01** (KR01) of a key is the change in value for a 1 basis point fall in that key rate, with its neighbouring rates adjusted as the shape prescribes and the other keys unchanged. It is a DV01 restricted to one region of the curve.\n\nThe choice of keys is a modelling decision. More keys give finer control and require more hedging instruments. The linear shape is a convenience: real curves do not move in triangles, and a kink appears at each key. The method can also shift spot rates or par yields. With **par yields** as keys, a par bond at a key maturity has exposure to that key only, which makes hedging very direct. This reading's numbers shift **spot rates**, with three keys at 2, 10 and 30 years to keep the arithmetic visible.",
+"pt": "A PCA diz como a curva costumou se mover. Quem faz hedge muitas vezes quer algo mais prático: exposições ligadas a prazos em que há instrumentos líquidos. A **análise de key rates** escolhe algumas **taxas-chave**, por exemplo 2, 5, 10 e 30 anos, e declara que todas as outras são determinadas por elas.\n\nCada taxa-chave tem seu próprio formato de choque. O choque de uma chave vale 1 ponto-base inteiro no seu prazo e cai **linearmente até zero** nas chaves vizinhas. A primeira chave cobre também tudo o que é mais curto, e a última, tudo o que é mais longo. Os formatos são triângulos com pontas planas.\n\nO desenho tem uma propriedade que vale conferir: em qualquer prazo os choques **somam 1**. Mover todas as taxas-chave juntas em 1 ponto-base reproduz, portanto, um deslocamento paralelo. Por isso as partes somam o DV01.\n\nO **key rate 01** (KR01) de uma chave é a variação de valor para uma queda de 1 ponto-base naquela taxa-chave, com as taxas vizinhas ajustadas como o formato manda e as outras chaves paradas. É um DV01 restrito a uma região da curva.\n\nA escolha das chaves é uma decisão de modelagem. Mais chaves dão controle mais fino e exigem mais instrumentos de hedge. O formato linear é uma conveniência: curvas reais não se movem em triângulos, e surge um bico em cada chave. O método pode chocar taxas spot ou yields ao par. Com **yields ao par** como chaves, um título ao par no prazo de uma chave tem exposição só a ela, o que torna o hedge muito direto. Os números desta leitura chocam **taxas spot**, com três chaves em 2, 10 e 30 anos para a aritmética ficar visível."
+},
+"exam": {
+"en": "Expect to say how a key shift decays and what the shifts add to. Trap: believing that a key rate shift moves only the single maturity, leaving its neighbours fixed.",
+"pt": "Espere dizer como o choque de uma chave decai e quanto os choques somam. Armadilha: achar que o choque move só o prazo da chave, deixando os vizinhos parados."
+},
+"figs": [
+{
+"type": "xy",
+"title": {
+"en": "The three key rate shifts add to a parallel shift",
+"pt": "Os três choques somam um deslocamento paralelo"
+},
+"x": {
+"label": {
+"en": "Maturity in years",
+"pt": "Prazo em anos"
+},
+"min": 0,
+"max": 35
+},
+"y": {
+"label": {
+"en": "Shift in basis points",
+"pt": "Choque em pontos-base"
+},
+"min": 0,
+"max": 1.1
+},
+"curves": [
+{
+"name": {
+"en": "2-year key",
+"pt": "Chave de 2 anos"
+},
+"expr": "iff(x<=2,1,iff(x<10,(10-x)/8,0))"
+},
+{
+"name": {
+"en": "10-year key",
+"pt": "Chave de 10 anos"
+},
+"expr": "iff(x<=2,0,iff(x<=10,(x-2)/8,iff(x<30,(30-x)/20,0)))"
+},
+{
+"name": {
+"en": "30-year key",
+"pt": "Chave de 30 anos"
+},
+"expr": "iff(x<=10,0,iff(x<30,(x-10)/20,1))"
+}
+],
+"read": {
+"en": "Choose any maturity and add the heights of the three lines: the total is 1. A 6-year rate receives half of the 2-year shift and half of the 10-year shift.",
+"pt": "Escolha qualquer prazo e some as alturas das três linhas: o total é 1. A taxa de 6 anos recebe metade do choque de 2 anos e metade do de 10."
+}
+}
+]
+},
+{
+"h": {
+"en": "Calculating a portfolio's KR01s",
+"pt": "Calculando os KR01 de uma carteira"
+},
+"los": [
+3
+],
+"body": {
+"en": "The general recipe has three steps. Price every position. Shift one key rate by 1 basis point and reprice. The difference, with the sign flipped, is that position's KR01 for that key. Then **add across positions**, because they all face the same shift. Do not add across keys until you want the total DV01.\n\nA zero-coupon bond makes this transparent. It has one cash flow, so it only feels the shift at its own maturity. Its KR01 is its DV01 split according to the heights of the shift shapes at that date.\n\nThe portfolio is long USD 100 million face of a 5-year zero and USD 50 million face of a 20-year zero, on a flat 5% curve compounded semiannually. Their values are 78.12 and 18.62 million. The 5-year date lies between the 2 and 10 year keys: it receives weights of 5/8 and 3/8, giving KR01s of **23,813** and **14,289**. The 20-year date lies halfway between 10 and 30: each gets **18,158**.\n\nBy key, the portfolio has **23,813** at 2 years, **32,447** at 10 years and **18,158** at 30 years, in USD per basis point. The total is **74,418**, its DV01.\n\nThe vector says more than the total. The 5-year bond, with no cash flow at 2 or 10 years, shows up in both keys: the method distributes risk to the nearest keys, it does not locate cash flows exactly. A coupon bond is treated the same way, flow by flow, and because early coupons sit near the short keys, it spreads across more keys than a zero of equal maturity.",
+"pt": "A receita geral tem três passos. Precifique cada posição. Choque uma taxa-chave em 1 ponto-base e reprecifique. A diferença, com o sinal invertido, é o KR01 daquela posição para aquela chave. Depois **some entre posições**, porque todas enfrentam o mesmo choque. Não some entre chaves até querer o DV01 total.\n\nUm título zero-cupom deixa isso transparente. Ele tem um só fluxo, então só sente o choque no próprio vencimento. Seu KR01 é seu DV01 repartido conforme as alturas dos formatos de choque naquela data.\n\nA carteira está comprada em USD 100 million de face de um zero de 5 anos e USD 50 million de face de um zero de 20 anos, numa curva plana de 5% com capitalização semestral. Os valores são 78,12 e 18,62 milhões. A data de 5 anos fica entre as chaves de 2 e 10: recebe pesos de 5/8 e 3/8, o que dá KR01 de **23.813** e **14.289**. A data de 20 anos fica a meio caminho entre 10 e 30: cada uma recebe **18.158**.\n\nPor chave, a carteira tem **23.813** em 2 anos, **32.447** em 10 anos e **18.158** em 30 anos, em USD por ponto-base. O total é **74.418**, o seu DV01.\n\nO vetor diz mais que o total. O título de 5 anos, sem fluxo em 2 nem em 10 anos, aparece nas duas chaves: o método distribui o risco entre as chaves mais próximas, não localiza os fluxos com exatidão. Um título com cupom é tratado do mesmo modo, fluxo a fluxo, e como os primeiros cupons ficam perto das chaves curtas, ele se espalha por mais chaves que um zero de mesmo prazo."
+},
+"exam": {
+"en": "The verb is *calculate*. Add position KR01s key by key, keeping signs for short positions. Check that the sum over keys is close to the DV01.",
+"pt": "O verbo é *calcular*. Some os KR01 das posições chave a chave, mantendo o sinal das posições vendidas. Confira se a soma entre chaves fica perto do DV01."
+},
+"formulas": [
+{
+"name": {
+"en": "KR01 of a portfolio at one key",
+"pt": "KR01 de uma carteira em uma chave"
+},
+"tex": "@K{KR01_{10}} = @a{F_5 k_5} + @b{F_{20} k_{20}}",
+"steps": [
+{
+"on": [
+"a"
+],
+"tex": "F_5 k_5",
+"h": {
+"en": "First position",
+"pt": "Primeira posição"
+},
+"t": {
+"en": "$F_5$ is the face of the 5-year zero in millions and $k_5$ its 10-year KR01 per million: 142.89. **Multiplying** scales the unit exposure to the holding.",
+"pt": "$F_5$ é a face do zero de 5 anos em milhões, e $k_5$ é seu KR01 de 10 anos por milhão: 142,89. **Multiplicar** leva a exposição unitária ao tamanho da posição."
+}
+},
+{
+"on": [
+"b"
+],
+"tex": "F_{20} k_{20}",
+"h": {
+"en": "Second position",
+"pt": "Segunda posição"
+},
+"t": {
+"en": "The 20-year zero has 363.17 per million at the same key. A short position would enter with a negative face.",
+"pt": "O zero de 20 anos tem 363,17 por milhão na mesma chave. Uma posição vendida entraria com face negativa."
+}
+},
+{
+"on": [
+"K"
+],
+"tex": "KR01_{10}",
+"h": {
+"en": "Add within the key",
+"pt": "Some dentro da chave"
+},
+"t": {
+"en": "Both losses happen in the same scenario, a move of the 10-year key, so they **add**. Repeat for the other keys to build the vector.",
+"pt": "As duas perdas ocorrem no mesmo cenário, um movimento da chave de 10 anos, por isso **se somam**. Repita nas outras chaves para montar o vetor."
+}
+}
+],
+"calc": {
+"context": {
+"en": "USD 100 million face of the 5-year zero and 50 million of the 20-year zero.",
+"pt": "USD 100 million de face do zero de 5 anos e 50 milhões do zero de 20."
+},
+"expr": "a*142.887+b*363.165",
+"ans": 32446.95,
+"num": "KR01_{10} = {{a}} × 142.887 + {{b}} × 363.165 = {{out}}",
+"out": {
+"name": {
+"en": "10-year KR01 (USD)",
+"pt": "KR01 de 10 anos (USD)"
+},
+"d": 0
+},
+"x": "b",
+"vars": [
+{
+"id": "a",
+"sym": "F_5",
+"name": {
+"en": "face of 5-year zero, million",
+"pt": "face do zero de 5 anos, milhões"
+},
+"val": 100,
+"min": -200,
+"max": 200,
+"step": 5,
+"shock": 10,
+"d": 0
+},
+{
+"id": "b",
+"sym": "F_{20}",
+"name": {
+"en": "face of 20-year zero, million",
+"pt": "face do zero de 20 anos, milhões"
+},
+"val": 50,
+"min": -200,
+"max": 200,
+"step": 5,
+"shock": 10,
+"d": 0
+}
+],
+"read": {
+"en": "The result is linear in both positions. Making the 20-year face negative enough brings the 10-year KR01 to zero, but the other keys stay exposed: one trade cannot clear a whole vector.",
+"pt": "O resultado é linear nas duas posições. Uma face de 20 anos negativa o bastante zera o KR01 de 10 anos, mas as outras chaves seguem expostas: uma operação não limpa um vetor inteiro."
+}
+}
+}
+],
+"figs": [
+{
+"type": "xy",
+"title": {
+"en": "Where a zero's risk lands, by maturity (USD 1 million face)",
+"pt": "Onde cai o risco de um zero, por prazo (USD 1 million de face)"
+},
+"x": {
+"label": {
+"en": "Maturity of the zero in years",
+"pt": "Prazo do zero em anos"
+},
+"min": 0.5,
+"max": 30
+},
+"y": {
+"label": {
+"en": "KR01 in USD",
+"pt": "KR01 em USD"
+}
+},
+"curves": [
+{
+"name": {
+"en": "2-year key",
+"pt": "Chave de 2 anos"
+},
+"expr": "(100*x*(1.025)**(-2*x-1)*0.1)*iff(x<=2,1,iff(x<10,(10-x)/8,0))"
+},
+{
+"name": {
+"en": "10-year key",
+"pt": "Chave de 10 anos"
+},
+"expr": "(100*x*(1.025)**(-2*x-1)*0.1)*iff(x<=2,0,iff(x<=10,(x-2)/8,iff(x<30,(30-x)/20,0)))"
+},
+{
+"name": {
+"en": "30-year key",
+"pt": "Chave de 30 anos"
+},
+"expr": "(100*x*(1.025)**(-2*x-1)*0.1)*iff(x<=10,0,iff(x<30,(x-10)/20,1))"
+}
+],
+"read": {
+"en": "The three curves add to the DV01 of the zero. Between two keys the risk is handed gradually from one to the next.",
+"pt": "As três curvas somam o DV01 do zero. Entre duas chaves, o risco passa gradualmente de uma para a outra."
+}
+}
+]
+},
+{
+"h": {
+"en": "Hedging the key rate exposures",
+"pt": "Hedge das exposições por taxa-chave"
+},
+"los": [
+4
+],
+"body": {
+"en": "To remove three exposures you need **three instruments** with different profiles. The unknowns are their face amounts, and there is one equation per key: what the hedges contribute at that key must cancel what the portfolio has there.\n\nThe instruments are par bonds with 5% coupons maturing at 2, 10 and 30 years. Per 100 face, the 2-year bond has a KR01 of 0.0188 at its key and nothing elsewhere. The 10-year bond has 0.0079 at 2 years, from its early coupons, and 0.0700 at 10. The 30-year bond has 0.0079, 0.0441 and 0.1024.\n\nThe structure is **triangular**, which allows solving by hand. Only the 30-year bond touches the 30-year key, so start there: 18,158 divided by 0.1024 per 100 gives **USD 17.7 million** to sell. Move to 10 years. The 30-year short already removes part of the 32,447; the 10-year bond covers the rest, **USD 35.2 million**. Finally the 2-year key: after subtracting what the two longer bonds removed, sell **USD 104.4 million** of the 2-year.\n\nSolving in the wrong order, or hedging each key as if the instruments had no cross exposure, leaves residual risk. With par yields as key rates the cross terms vanish and each face is one division.\n\nThe hedge covers only movements that the key rate model can describe. A rate at 6 years that moves on its own is not a combination of the three triangles. The KR01s also drift with rates and time, and the large 2-year short has to be financed.",
+"pt": "Para eliminar três exposições são necessários **três instrumentos** com perfis diferentes. As incógnitas são as faces, e há uma equação por chave: o que os hedges contribuem naquela chave precisa cancelar o que a carteira tem ali.\n\nOs instrumentos são títulos ao par com cupom de 5% vencendo em 2, 10 e 30 anos. Por 100 de face, o de 2 anos tem KR01 de 0,0188 na sua chave e nada nas outras. O de 10 anos tem 0,0079 em 2 anos, vindo dos primeiros cupons, e 0,0700 em 10. O de 30 anos tem 0,0079, 0,0441 e 0,1024.\n\nA estrutura é **triangular**, o que permite resolver à mão. Só o título de 30 anos toca a chave de 30, então comece por ela: 18.158 dividido por 0,1024 por 100 dá **USD 17,7 million** a vender. Passe aos 10 anos. A venda de 30 anos já elimina parte dos 32.447; o título de 10 cobre o resto, **USD 35,2 million**. Por fim a chave de 2 anos: descontado o que os dois títulos longos eliminaram, vendem-se **USD 104,4 million** do de 2 anos.\n\nResolver na ordem errada, ou proteger cada chave como se os instrumentos não tivessem exposição cruzada, deixa risco residual. Com yields ao par como taxas-chave, os termos cruzados desaparecem e cada face é uma única divisão.\n\nO hedge cobre apenas os movimentos que o modelo de key rates consegue descrever. Uma taxa de 6 anos que se mova sozinha não é combinação dos três triângulos. Os KR01 também se alteram com as taxas e o tempo, e a grande venda de 2 anos precisa ser financiada."
+},
+"exam": {
+"en": "The verb is *calculate*. Start with the key that only one instrument touches. Sell to offset positive KR01, and carry each cross exposure into the next equation.",
+"pt": "O verbo é *calcular*. Comece pela chave que só um instrumento toca. Venda para compensar KR01 positivo e leve cada exposição cruzada para a equação seguinte."
+},
+"formulas": [
+{
+"name": {
+"en": "Back substitution for the 10-year face",
+"pt": "Substituição para a face de 10 anos"
+},
+"tex": "@f{F_{10}} = \\frac{@a{− KR_{10}} − @c{F_{30} h_{30}}}{@d{h_{10}}}",
+"steps": [
+{
+"on": [
+"c"
+],
+"tex": "F_{30} h_{30}",
+"h": {
+"en": "First solve the longest key",
+"pt": "Resolva antes a chave mais longa"
+},
+"t": {
+"en": "$F_{30} = −KR_{30} / 1023.66$ in millions. $h_{30} = 441.33$ is the exposure per million that this same bond has at the **10-year** key.",
+"pt": "$F_{30} = −KR_{30} / 1023,66$, em milhões. $h_{30} = 441,33$ é a exposição por milhão que esse mesmo título tem na chave de **10 anos**."
+}
+},
+{
+"on": [
+"a"
+],
+"tex": "− KR_{10}",
+"h": {
+"en": "State the target",
+"pt": "Declare o alvo"
+},
+"t": {
+"en": "The hedges must deliver **minus** the portfolio's exposure. We subtract what the 30-year position already delivers.",
+"pt": "Os hedges precisam entregar o **oposto** da exposição da carteira. Subtraímos o que a posição de 30 anos já entrega."
+}
+},
+{
+"on": [
+"d"
+],
+"tex": "h_{10}",
+"h": {
+"en": "Divide by the unit exposure",
+"pt": "Divida pela exposição unitária"
+},
+"t": {
+"en": "Each million of the 10-year bond gives 700.17 at its key. **Dividing** turns a KR01 to be covered into a face amount.",
+"pt": "Cada milhão do título de 10 anos dá 700,17 na sua chave. **Dividir** transforma o KR01 a cobrir em face."
+}
+},
+{
+"on": [
+"f"
+],
+"tex": "F_{10}",
+"h": {
+"en": "Continue to the 2-year key",
+"pt": "Siga para a chave de 2 anos"
+},
+"t": {
+"en": "Repeat with both $F_{10}$ and $F_{30}$ removed from the target: each has 78.93 per million there, and the 2-year bond has 188.08.",
+"pt": "Repita retirando do alvo $F_{10}$ e $F_{30}$: cada um tem 78,93 por milhão ali, e o título de 2 anos tem 188,08."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Exposures of 32,447 at 10 years and 18,158 at 30 years.",
+"pt": "Exposições de 32.447 em 10 anos e 18.158 em 30 anos."
+},
+"expr": "(0-b-(0-c/1023.66)*441.33)/700.17",
+"ans": -35.16,
+"num": "F_{10} = \\frac{ −{{b}} − ({{g}}) × 441.33 }{ 700.17 } = {{out}}",
+"out": {
+"name": {
+"en": "Face of 10-year hedge (million)",
+"pt": "Face do hedge de 10 anos (milhões)"
+},
+"d": 2
+},
+"x": "b",
+"aux": [
+{
+"id": "g",
+"expr": "0-c/1023.66",
+"d": 2
+}
+],
+"vars": [
+{
+"id": "b",
+"sym": "KR_{10}",
+"name": {
+"en": "portfolio KR01 at 10 years",
+"pt": "KR01 da carteira em 10 anos"
+},
+"val": 32447,
+"min": 0,
+"max": 80000,
+"step": 100,
+"shock": 5000,
+"d": 0
+},
+{
+"id": "c",
+"sym": "KR_{30}",
+"name": {
+"en": "portfolio KR01 at 30 years",
+"pt": "KR01 da carteira em 30 anos"
+},
+"val": 18158,
+"min": 0,
+"max": 60000,
+"step": 100,
+"shock": 5000,
+"d": 0
+}
+],
+"read": {
+"en": "More 30-year exposure means **less** of the 10-year bond is needed, because the larger 30-year short brings extra 10-year coverage with it. If it grows enough, the 10-year trade turns into a purchase.",
+"pt": "Mais exposição em 30 anos significa precisar de **menos** do título de 10, porque a venda maior em 30 anos traz junto mais cobertura em 10. Se crescer o bastante, a operação de 10 anos vira compra."
+}
+}
+}
+],
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "KR01 in USD: portfolio, hedges and what is left",
+"pt": "KR01 em USD: carteira, hedges e o que sobra"
+},
+"head": [
+{
+"en": "Position",
+"pt": "Posição"
+},
+{
+"en": "2 years",
+"pt": "2 anos"
+},
+{
+"en": "10 years",
+"pt": "10 anos"
+},
+{
+"en": "30 years",
+"pt": "30 anos"
+}
+],
+"rows": [
+[
+{
+"en": "Portfolio",
+"pt": "Carteira"
+},
+{
+"en": "23,813",
+"pt": "23.813"
+},
+{
+"en": "32,447",
+"pt": "32.447"
+},
+{
+"en": "18,158",
+"pt": "18.158"
+}
+],
+[
+{
+"en": "Sell 17.74 million of 30-year",
+"pt": "Vende 17,74 milhões de 30 anos"
+},
+{
+"en": "−1,400",
+"pt": "−1.400"
+},
+{
+"en": "−7,829",
+"pt": "−7.829"
+},
+{
+"en": "−18,158",
+"pt": "−18.158"
+}
+],
+[
+{
+"en": "Sell 35.16 million of 10-year",
+"pt": "Vende 35,16 milhões de 10 anos"
+},
+{
+"en": "−2,775",
+"pt": "−2.775"
+},
+{
+"en": "−24,618",
+"pt": "−24.618"
+},
+{
+"en": "0",
+"pt": "0"
+}
+],
+[
+{
+"en": "Sell 104.41 million of 2-year",
+"pt": "Vende 104,41 milhões de 2 anos"
+},
+{
+"en": "−19,638",
+"pt": "−19.638"
+},
+{
+"en": "0",
+"pt": "0"
+},
+{
+"en": "0",
+"pt": "0"
+}
+],
+[
+{
+"en": "Net",
+"pt": "Líquido"
+},
+{
+"en": "0",
+"pt": "0"
+},
+{
+"en": "0",
+"pt": "0"
+},
+{
+"en": "0",
+"pt": "0"
+}
+]
+],
+"read": {
+"en": "Read each column downward: it sums to zero. The empty cells above the diagonal are what make the solution sequential.",
+"pt": "Leia cada coluna de cima para baixo: soma zero. Os zeros abaixo da diagonal são o que torna a solução sequencial."
+}
+}
+]
+},
+{
+"h": {
+"en": "From exposures to volatility",
+"pt": "Das exposições à volatilidade"
+},
+"los": [
+5
+],
+"body": {
+"en": "A KR01 vector says how much is lost per basis point at each key. To know how large a typical daily result is, you need to know how much the keys usually move and **how they move together**.\n\nWith key rates, multiply each KR01 by the volatility of its rate in basis points to get a standalone amount in USD: here 142,878, 210,906 and 99,869. They cannot simply be added, since the three rates do not always move in the same direction. The variance is the sum of the squares plus twice every pair product times its correlation. The result is a daily volatility of about **USD 423,700**, below the 453,700 that a plain sum would give.\n\nPCA reaches the same place by another route. First translate the exposures into **factor exposures**: for each component, multiply each KR01 by that key's weight in the pattern and add. Because the factors are uncorrelated, there are no cross terms: square each factor exposure times its volatility and add.\n\nWith the three components the answer is identical, USD 423,700, because three factors carry all the information of three keys. With the **level factor alone** it is USD 423,600. This portfolio is long at every key, so it is almost a pure level bet. A curve trade, long one key and short another with little DV01, would look riskless under level alone and be exposed mostly to slope.\n\nTurning volatility into VaR requires a further assumption, usually normality: multiply by 2.326 for 99% over one day. Both methods also assume that past covariances describe tomorrow.",
+"pt": "Um vetor de KR01 diz quanto se perde por ponto-base em cada chave. Para saber o tamanho de um resultado diário típico, é preciso saber quanto as chaves costumam se mover e **como se movem juntas**.\n\nCom key rates, multiplique cada KR01 pela volatilidade da taxa em pontos-base e obtenha um valor isolado em USD: aqui 142.878, 210.906 e 99.869. Eles não podem ser simplesmente somados, pois as três taxas nem sempre andam na mesma direção. A variância é a soma dos quadrados mais duas vezes cada produto de pares vezes a correlação. O resultado é uma volatilidade diária de cerca de **USD 423.700**, abaixo dos 453.700 de uma soma simples.\n\nA PCA chega ao mesmo lugar por outro caminho. Primeiro traduza as exposições em **exposições a fatores**: para cada componente, multiplique cada KR01 pelo peso da chave no padrão e some. Como os fatores são não correlacionados, não há termos cruzados: eleve ao quadrado cada exposição a fator vezes sua volatilidade e some.\n\nCom os três componentes a resposta é idêntica, USD 423.700, porque três fatores carregam toda a informação de três chaves. Só com o **fator de nível** dá USD 423.600. Esta carteira está comprada em todas as chaves, então é quase uma aposta pura em nível. Uma operação de curva, comprada em uma chave e vendida em outra com pouco DV01, pareceria sem risco só com o nível e estaria exposta sobretudo à inclinação.\n\nTransformar volatilidade em VaR exige outra hipótese, em geral a normalidade: multiplique por 2,326 para 99% em um dia. Os dois métodos também supõem que as covariâncias passadas descrevem o amanhã."
+},
+"exam": {
+"en": "The verb is *apply*. Two checks: use volatilities in basis points to match KR01 per basis point, and include correlations for key rates but not for principal components.",
+"pt": "O verbo é *aplicar*. Duas conferências: use volatilidades em pontos-base para casar com o KR01 por ponto-base e inclua correlações nas key rates, mas não nos componentes principais."
+},
+"formulas": [
+{
+"name": {
+"en": "Volatility from key rate exposures",
+"pt": "Volatilidade a partir das exposições por chave"
+},
+"tex": "@s{σ_P} = \\sqrt{ @q{\\sum x_i^2} + @c{2 \\sum ρ_{ij} x_i x_j} }",
+"steps": [
+{
+"on": [
+"q"
+],
+"tex": "x_i = KR_i σ_i",
+"h": {
+"en": "Standalone amounts",
+"pt": "Valores isolados"
+},
+"t": {
+"en": "Exposure times typical move gives USD. Square each one, since variances are what add.",
+"pt": "Exposição vezes movimento típico dá USD. Eleve cada um ao quadrado, pois o que se soma são variâncias."
+}
+},
+{
+"on": [
+"c"
+],
+"tex": "2 ρ_{ij} x_i x_j",
+"h": {
+"en": "Cross terms",
+"pt": "Termos cruzados"
+},
+"t": {
+"en": "One for each pair of keys. The **2** counts both orders, and $ρ_{ij}$ says how often the two moves reinforce each other.",
+"pt": "Um para cada par de chaves. O **2** conta as duas ordens, e $ρ_{ij}$ diz o quanto os dois movimentos se reforçam."
+}
+},
+{
+"on": [
+"s"
+],
+"tex": "\\sqrt{…}",
+"h": {
+"en": "Return to currency",
+"pt": "Volte à moeda"
+},
+"t": {
+"en": "The root brings USD squared back to USD. The result is one standard deviation of daily P&L.",
+"pt": "A raiz devolve USD ao quadrado para USD. O resultado é um desvio-padrão do P&L diário."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Volatilities of 6, 6.5 and 5.5 bp; correlations of 0.80, 0.65 (2 and 30) and 0.90 (10 and 30).",
+"pt": "Volatilidades de 6, 6,5 e 5,5 pb; correlações de 0,80, 0,65 (2 e 30) e 0,90 (10 e 30)."
+},
+"expr": "sqrt((6*a)**2+(6.5*b)**2+(5.5*c)**2+1.6*(6*a)*(6.5*b)+1.3*(6*a)*(5.5*c)+1.8*(6.5*b)*(5.5*c))",
+"ans": 423731,
+"num": "σ_P = \\sqrt{ (6 × {{a}})^2 + (6.5 × {{b}})^2 + (5.5 × {{c}})^2 + \\text{cross} } = {{out}}",
+"out": {
+"name": {
+"en": "Daily volatility (USD)",
+"pt": "Volatilidade diária (USD)"
+},
+"d": 0
+},
+"x": "b",
+"vars": [
+{
+"id": "a",
+"sym": "KR_2",
+"name": {
+"en": "KR01 at 2 years",
+"pt": "KR01 em 2 anos"
+},
+"val": 23813,
+"min": -60000,
+"max": 60000,
+"step": 100,
+"shock": 5000,
+"d": 0
+},
+{
+"id": "b",
+"sym": "KR_{10}",
+"name": {
+"en": "KR01 at 10 years",
+"pt": "KR01 em 10 anos"
+},
+"val": 32447,
+"min": -60000,
+"max": 60000,
+"step": 100,
+"shock": 5000,
+"d": 0
+},
+{
+"id": "c",
+"sym": "KR_{30}",
+"name": {
+"en": "KR01 at 30 years",
+"pt": "KR01 em 30 anos"
+},
+"val": 18158,
+"min": -60000,
+"max": 60000,
+"step": 100,
+"shock": 5000,
+"d": 0
+}
+],
+"compare": [
+{
+"name": {
+"en": "Sum of standalone amounts",
+"pt": "Soma dos valores isolados"
+},
+"expr": "6*abs(a)+6.5*abs(b)+5.5*abs(c)"
+}
+],
+"read": {
+"en": "Let the 10-year exposure go negative. Volatility falls to a minimum that is not zero, because no single key can offset the other two, and then rises again. The dashed sum ignores offsets and is always higher.",
+"pt": "Deixe a exposição de 10 anos ficar negativa. A volatilidade cai até um mínimo que não é zero, porque uma chave sozinha não compensa as outras duas, e depois volta a subir. A soma tracejada ignora as compensações e é sempre maior."
+}
+}
+},
+{
+"name": {
+"en": "Volatility from principal components",
+"pt": "Volatilidade a partir dos componentes principais"
+},
+"tex": "@s{σ_P} = \\sqrt{ @a{(e_1 v_1)^2} + @b{(e_2 v_2)^2} + @c{(e_3 v_3)^2} }",
+"steps": [
+{
+"on": [
+"a"
+],
+"tex": "e_1 v_1",
+"h": {
+"en": "Level",
+"pt": "Nível"
+},
+"t": {
+"en": "$e_1$ is the portfolio exposure to the level pattern, the sum of each KR01 times its unit weight: 43,764. $v_1$ is the factor volatility, 9.68 bp.",
+"pt": "$e_1$ é a exposição da carteira ao padrão de nível, a soma de cada KR01 vezes seu peso unitário: 43.764. $v_1$ é a volatilidade do fator, 9,68 pb."
+}
+},
+{
+"on": [
+"b"
+],
+"tex": "e_2 v_2",
+"h": {
+"en": "Slope",
+"pt": "Inclinação"
+},
+"t": {
+"en": "Exposure −1,708 and volatility 3.50 bp. The sign disappears when squared. Its contribution is small in this portfolio.",
+"pt": "Exposição de −1.708 e volatilidade de 3,50 pb. O sinal desaparece ao elevar ao quadrado. Sua contribuição é pequena nesta carteira."
+}
+},
+{
+"on": [
+"c"
+],
+"tex": "e_3 v_3",
+"h": {
+"en": "Curvature",
+"pt": "Curvatura"
+},
+"t": {
+"en": "Exposure 5,600 and volatility 1.59 bp. It is the smallest of the three factors.",
+"pt": "Exposição de 5.600 e volatilidade de 1,59 pb, a menor das três. É o fator que menos varia entre os três."
+}
+},
+{
+"on": [
+"s"
+],
+"tex": "\\sqrt{…}",
+"h": {
+"en": "Add squares only",
+"pt": "Some só os quadrados"
+},
+"t": {
+"en": "Zero correlation between factors removes every cross term. Dropping small factors removes further terms and gives a close lower figure.",
+"pt": "A correlação nula entre fatores elimina todos os termos cruzados. Descartar fatores pequenos elimina mais termos e dá um valor próximo, um pouco menor."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Factor exposures of the portfolio.",
+"pt": "Exposições da carteira aos fatores."
+},
+"expr": "sqrt((9.679*a)**2+(3.504*b)**2+(1.594*c)**2)",
+"ans": 423725,
+"num": "σ_P = \\sqrt{ (9.679 × {{a}})^2 + (3.504 × {{b}})^2 + (1.594 × {{c}})^2 } = {{out}}",
+"out": {
+"name": {
+"en": "Daily volatility (USD)",
+"pt": "Volatilidade diária (USD)"
+},
+"d": 0
+},
+"x": "b",
+"vars": [
+{
+"id": "a",
+"sym": "e_1",
+"name": {
+"en": "level exposure",
+"pt": "exposição a nível"
+},
+"val": 43764,
+"min": 0,
+"max": 80000,
+"step": 100,
+"shock": 5000,
+"d": 0
+},
+{
+"id": "b",
+"sym": "e_2",
+"name": {
+"en": "slope exposure",
+"pt": "exposição a inclinação"
+},
+"val": -1708,
+"min": -60000,
+"max": 60000,
+"step": 100,
+"shock": 5000,
+"d": 0
+},
+{
+"id": "c",
+"sym": "e_3",
+"name": {
+"en": "curvature exposure",
+"pt": "exposição a curvatura"
+},
+"val": 5600,
+"min": -60000,
+"max": 60000,
+"step": 100,
+"shock": 5000,
+"d": 0
+}
+],
+"compare": [
+{
+"name": {
+"en": "Level only",
+"pt": "Só nível"
+},
+"expr": "9.679*abs(a)"
+}
+],
+"read": {
+"en": "Near the current values, slope and curvature barely register. Increase the slope exposure and the gap with the level-only line opens quickly: that gap is the risk a one-factor model would miss.",
+"pt": "Perto dos valores atuais, inclinação e curvatura quase não aparecem. Aumente a exposição à inclinação e a distância para a linha de só nível cresce depressa: essa distância é o risco que um modelo de um fator perderia."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Forward buckets, compared with key rates",
+"pt": "Buckets forward comparados às key rates"
+},
+"los": [
+6
+],
+"body": {
+"en": "A third approach divides the time axis into **buckets**, such as 0 to 2, 2 to 10 and 10 to 30 years. The **forward bucket 01** is the change in value for a 1 basis point fall in all **forward rates** inside one bucket, leaving every other forward unchanged.\n\nA forward rate applies to one period. A cash flow is discounted through all the periods before it, so it is sensitive to every bucket it crosses, and to none after it. A 15-year flow crosses all of 0 to 2, all of 2 to 10 and five years of 10 to 30.\n\nFor the 100 million face 15-year zero, DV01 is 69,734. On a flat curve every half-year counts equally, so the buckets receive it in proportion to the years crossed: 2/15, 8/15 and 5/15, or **9,298**, **37,192** and **23,245**. The key rate view of the same bond gives **0**, **52,296** and **17,439**. Both add to 69,734.\n\nThe difference is in what moves. A key rate shift changes **spot** rates near a maturity, which implies forwards rising in one place and falling later. A bucket shift changes **forwards** in one interval, which changes all spot rates from that point onward. Key rates are natural when hedging with liquid bonds or swaps at key maturities. Buckets are natural for a swap desk that manages many dates and wants to know in which period the exposure lies, and the shapes are flat and disjoint, with no overlap.\n\nIn practice buckets are often many and narrow, more than there are liquid hedges, so they serve to **report** risk and the desk then chooses a smaller set of trades.",
+"pt": "Uma terceira abordagem divide o eixo do tempo em **buckets**, como 0 a 2, 2 a 10 e 10 a 30 anos. O **forward bucket 01** é a variação de valor para uma queda de 1 ponto-base em todas as **taxas forward** de um bucket, mantendo as demais forwards paradas.\n\nUma taxa forward vale para um período. Um fluxo de caixa é descontado por todos os períodos anteriores a ele, então é sensível a todo bucket que atravessa e a nenhum depois dele. Um fluxo de 15 anos atravessa todo o bucket de 0 a 2, todo o de 2 a 10 e cinco anos do de 10 a 30.\n\nPara o zero de 15 anos com 100 milhões de face, o DV01 é 69.734. Numa curva plana todo semestre pesa igual, então os buckets o recebem na proporção dos anos atravessados: 2/15, 8/15 e 5/15, ou **9.298**, **37.192** e **23.245**. A visão por key rates do mesmo título dá **0**, **52.296** e **17.439**. As duas somam 69.734.\n\nA diferença está no que se move. Um choque de key rate altera taxas **spot** perto de um prazo, o que implica forwards subindo num trecho e caindo depois. Um choque de bucket altera **forwards** num intervalo, o que muda todas as spots daquele ponto em diante. Key rates são naturais para hedge com títulos ou swaps líquidos nos prazos-chave. Buckets são naturais para uma mesa de swaps que administra muitas datas e quer saber em que período está a exposição, e seus formatos são planos e disjuntos, sem sobreposição.\n\nNa prática, os buckets costumam ser muitos e estreitos, mais numerosos que os hedges líquidos, então servem para **reportar** o risco, e a mesa escolhe um conjunto menor de operações."
+},
+"exam": {
+"en": "The verb is *describe, define and compare*. Remember which rates move: spot (or par) for KR01, forwards for bucket 01. A long-dated flow shows up in early buckets but not necessarily in early keys.",
+"pt": "O verbo é *descrever, definir e comparar*. Lembre quais taxas se movem: spot (ou par) no KR01, forwards no bucket 01. Um fluxo longo aparece nos primeiros buckets, mas não necessariamente nas primeiras chaves."
+},
+"formulas": [
+{
+"name": {
+"en": "Forward bucket 01 of a zero on a flat curve",
+"pt": "Forward bucket 01 de um zero em curva plana"
+},
+"tex": "@B{FB01} = @d{DV01} × \\frac{@o{min(T, b) − a}}{@t{T}}",
+"steps": [
+{
+"on": [
+"d"
+],
+"tex": "DV01",
+"h": {
+"en": "Total sensitivity",
+"pt": "Sensibilidade total"
+},
+"t": {
+"en": "This is what a shift of every forward produces, which is the parallel shift. It is the total to be shared among buckets.",
+"pt": "É o que produz um choque em todos os forwards, isto é, o deslocamento paralelo. É o total a ser repartido entre os buckets."
+}
+},
+{
+"on": [
+"o"
+],
+"tex": "min(T, b) − a",
+"h": {
+"en": "Years of the bucket actually crossed",
+"pt": "Anos do bucket de fato atravessados"
+},
+"t": {
+"en": "The bucket runs from $a$ to $b$. The flow at $T$ stops the count if it comes first. A negative result means the flow ends before the bucket, and the value is zero.",
+"pt": "O bucket vai de $a$ a $b$. O fluxo em $T$ interrompe a contagem se vier antes. Um resultado negativo significa que o fluxo termina antes do bucket, e o valor é zero."
+}
+},
+{
+"on": [
+"t"
+],
+"tex": "T",
+"h": {
+"en": "Share of the whole path",
+"pt": "Fração do caminho todo"
+},
+"t": {
+"en": "**Dividing** by $T$ gives the fraction of the discounting path inside the bucket. The ratio is a number between zero and one.",
+"pt": "**Dividir** por $T$ dá a fração do caminho de desconto que está dentro do bucket. A razão é um número entre zero e um."
+}
+},
+{
+"on": [
+"B"
+],
+"tex": "FB01",
+"h": {
+"en": "Multiply",
+"pt": "Multiplique"
+},
+"t": {
+"en": "The fraction **times** DV01 is the bucket exposure. Over contiguous buckets the fractions add to one.",
+"pt": "A fração **vezes** o DV01 é a exposição do bucket. Em buckets contíguos, as frações somam um."
+}
+}
+],
+"calc": {
+"context": {
+"en": "15-year zero with DV01 of 69,734 and the bucket from 2 to 10 years.",
+"pt": "Zero de 15 anos com DV01 de 69.734 e o bucket de 2 a 10 anos."
+},
+"expr": "v*max(0,min(t,b)-a)/t",
+"ans": 37191.5,
+"num": "FB01 = {{v}} × \\frac{ min({{t}}, {{b}}) − {{a}} }{ {{t}} } = {{out}}",
+"out": {
+"name": {
+"en": "Forward bucket 01 (USD)",
+"pt": "Forward bucket 01 (USD)"
+},
+"d": 0
+},
+"x": "t",
+"vars": [
+{
+"id": "t",
+"sym": "T",
+"name": {
+"en": "maturity of the zero",
+"pt": "prazo do zero"
+},
+"val": 15,
+"min": 1,
+"max": 30,
+"step": 0.5,
+"shock": 2,
+"d": 1
+},
+{
+"id": "a",
+"sym": "a",
+"name": {
+"en": "bucket start",
+"pt": "início do bucket"
+},
+"val": 2,
+"min": 0,
+"max": 9,
+"step": 1,
+"shock": 1,
+"d": 0
+},
+{
+"id": "b",
+"sym": "b",
+"name": {
+"en": "bucket end",
+"pt": "fim do bucket"
+},
+"val": 10,
+"min": 10,
+"max": 30,
+"step": 1,
+"shock": 2,
+"d": 0
+},
+{
+"id": "v",
+"sym": "DV01",
+"name": {
+"en": "DV01 of the zero (USD)",
+"pt": "DV01 do zero (USD)"
+},
+"val": 69734,
+"min": 10000,
+"max": 150000,
+"step": 100,
+"shock": 5000,
+"d": 0
+}
+],
+"read": {
+"en": "With DV01 held fixed, the bucket share is zero until the maturity passes the bucket start, rises, and then declines as a longer flow spreads its path over later years. In reality DV01 also changes with maturity.",
+"pt": "Com o DV01 fixo, a fatia do bucket é zero até o prazo passar do início, sobe e depois cai conforme um fluxo mais longo espalha o caminho por anos posteriores. Na realidade, o DV01 também muda com o prazo."
+}
+}
+}
+],
+"figs": [
+{
+"type": "bars",
+"title": {
+"en": "One 15-year zero, two ways of locating its risk",
+"pt": "Um zero de 15 anos, duas formas de localizar o risco"
+},
+"cats": [
+{
+"en": "Short (2-year key or 0 to 2)",
+"pt": "Curto (chave 2 ou 0 a 2)"
+},
+{
+"en": "Middle (10-year key or 2 to 10)",
+"pt": "Meio (chave 10 ou 2 a 10)"
+},
+{
+"en": "Long (30-year key or 10 to 30)",
+"pt": "Longo (chave 30 ou 10 a 30)"
+}
+],
+"series": [
+{
+"name": {
+"en": "KR01",
+"pt": "KR01"
+},
+"vals": [
+0,
+52296,
+17439
+]
+},
+{
+"name": {
+"en": "Forward bucket 01",
+"pt": "Forward bucket 01"
+},
+"vals": [
+9298,
+37192,
+23245
+]
+}
+],
+"d": 0,
+"read": {
+"en": "The totals match and the distributions do not. Neither is the true location of the risk; each answers a different shock.",
+"pt": "Os totais coincidem e as distribuições não. Nenhuma é a localização verdadeira do risco; cada uma responde a um choque diferente."
+}
+}
+]
+},
+{
+"h": {
+"en": "Durations by key and by bucket",
+"pt": "Durations por chave e por bucket"
+},
+"los": [
+7
+],
+"body": {
+"en": "A KR01 is money, so it depends on the size of the book. Dividing by the portfolio value gives the corresponding **key rate duration**: the percentage change in value per unit change in that key rate. The same operation on a bucket 01 gives a **bucket duration**.\n\nThe conversion is the one that links DV01 and duration. A KR01 is a change per basis point, and a basis point is 0.0001, so divide the KR01 by the value times 0.0001.\n\nThe portfolio of two zeros is worth USD 96.74 million. Its key rate durations are **2.46** at 2 years, **3.35** at 10 and **1.88** at 30. They add to **7.69**, which is the effective duration of the portfolio. A 10 basis point rise in the 10-year key alone costs about 3.35 times 0.10%, or 0.335% of value.\n\nDurations make books of different size comparable, for instance a fund against its benchmark. The difference in key rate duration at each key shows where the fund is positioned relative to the index, even when total duration is the same. For hedging, stay with KR01: trade sizes come from money.\n\nTwo cautions. A portfolio with small net value, such as a swap or a hedged book, produces very large durations that mean little, so report KR01 in that case. And key rate durations inherit every assumption of the shifts that produced them, including which curve was shocked.",
+"pt": "Um KR01 é dinheiro, então depende do tamanho do livro. Dividindo pelo valor da carteira, obtém-se a **key rate duration** correspondente: a variação percentual de valor por unidade de variação daquela taxa-chave. A mesma operação num bucket 01 dá uma **duration de bucket**.\n\nA conversão é a mesma que liga DV01 e duration. Um KR01 é uma variação por ponto-base, e um ponto-base é 0,0001, então divida o KR01 pelo valor vezes 0,0001.\n\nA carteira dos dois zeros vale USD 96,74 million. Suas key rate durations são **2,46** em 2 anos, **3,35** em 10 e **1,88** em 30. Elas somam **7,69**, que é a duration efetiva da carteira. Uma alta de 10 pontos-base só na chave de 10 anos custa cerca de 3,35 vezes 0,10%, ou 0,335% do valor.\n\nDurations tornam comparáveis livros de tamanhos diferentes, por exemplo um fundo contra seu índice de referência. A diferença de key rate duration em cada chave mostra onde o fundo está posicionado em relação ao índice, mesmo com a duration total igual. Para hedge, fique com o KR01: o tamanho das operações sai do dinheiro.\n\nDois cuidados. Uma carteira de valor líquido pequeno, como um swap ou um livro protegido, produz durations enormes que dizem pouco, e nesse caso reporte o KR01. E as key rate durations herdam todas as hipóteses dos choques que as produziram, inclusive qual curva foi chocada."
+},
+"exam": {
+"en": "The verb is *calculate*. Divide by value **and** by 0.0001, in the same currency units. The sum over keys should be close to effective duration.",
+"pt": "O verbo é *calcular*. Divida pelo valor **e** por 0,0001, na mesma unidade monetária. A soma entre chaves deve ficar perto da duration efetiva."
+},
+"formulas": [
+{
+"name": {
+"en": "Key rate duration",
+"pt": "Key rate duration"
+},
+"tex": "@D{D_k} = \\frac{@k{KR01_k}}{@p{P} × @b{0.0001}}",
+"steps": [
+{
+"on": [
+"k"
+],
+"tex": "KR01_k",
+"h": {
+"en": "Money at risk at the key",
+"pt": "Dinheiro em risco na chave"
+},
+"t": {
+"en": "USD gained per basis point fall in key rate $k$. It comes from repricing with that key shifted.",
+"pt": "USD ganhos por ponto-base de queda na taxa-chave $k$. Vem da reprecificação com aquela chave chocada."
+}
+},
+{
+"on": [
+"p"
+],
+"tex": "P",
+"h": {
+"en": "Make it relative",
+"pt": "Torne relativo"
+},
+"t": {
+"en": "**Dividing** by portfolio value turns money into a fraction, so size drops out. Use the same currency units as the KR01.",
+"pt": "**Dividir** pelo valor da carteira transforma dinheiro em fração, e o tamanho sai da conta. Use a mesma unidade monetária do KR01."
+}
+},
+{
+"on": [
+"b"
+],
+"tex": "0.0001",
+"h": {
+"en": "Per unit of rate",
+"pt": "Por unidade de taxa"
+},
+"t": {
+"en": "The KR01 refers to 0.0001 of rate. Dividing by it expresses the fraction per 1.00 of rate, the duration convention.",
+"pt": "O KR01 se refere a 0,0001 de taxa. Dividir por isso expressa a fração por 1,00 de taxa, a convenção da duration."
+}
+},
+{
+"on": [
+"D"
+],
+"tex": "D_k",
+"h": {
+"en": "Add to check",
+"pt": "Some para conferir"
+},
+"t": {
+"en": "Summing $D_k$ over the keys gives the duration for a parallel shift. A large gap from effective duration signals an error.",
+"pt": "Somar os $D_k$ entre as chaves dá a duration para um deslocamento paralelo. Uma diferença grande para a duration efetiva indica erro."
+}
+}
+],
+"calc": {
+"context": {
+"en": "10-year KR01 of 32,447 on a portfolio worth 96.74 million.",
+"pt": "KR01 de 10 anos de 32.447 numa carteira de 96,74 milhões."
+},
+"expr": "k/(p*1000000*0.0001)",
+"ans": 3.354,
+"num": "D_{10} = \\frac{ {{k}} }{ {{p}} × 1000000 × 0.0001 } = {{out}}",
+"out": {
+"name": {
+"en": "Key rate duration",
+"pt": "Key rate duration"
+},
+"d": 2
+},
+"x": "p",
+"vars": [
+{
+"id": "k",
+"sym": "KR01_k",
+"name": {
+"en": "KR01 (USD)",
+"pt": "KR01 (USD)"
+},
+"val": 32447,
+"min": 0,
+"max": 80000,
+"step": 100,
+"shock": 5000,
+"d": 0
+},
+{
+"id": "p",
+"sym": "P",
+"name": {
+"en": "portfolio value, million",
+"pt": "valor da carteira, milhões"
+},
+"val": 96.74,
+"min": 10,
+"max": 200,
+"step": 0.5,
+"shock": 10,
+"d": 2
+}
+],
+"read": {
+"en": "The curve is a hyperbola in the value. The same money exposure on a small book is a very large duration, which is the case of leveraged or hedged positions.",
+"pt": "A curva é uma hipérbole no valor. A mesma exposição em dinheiro num livro pequeno é uma duration enorme, que é o caso de posições alavancadas ou protegidas."
+}
+}
+}
+]
+}
+],
+"refs": [
+{
+"cite": "Litterman, R., Scheinkman, J. (1991). Common Factors Affecting Bond Returns. Journal of Fixed Income.",
+"why": {
+"en": "The paper that popularized level, steepness and curvature as the factors behind government bond returns.",
+"pt": "O artigo que popularizou nível, inclinação e curvatura como fatores por trás dos retornos de títulos públicos."
+}
+},
+{
+"cite": "Ho, T. S. Y. (1992). Key Rate Durations. Journal of Fixed Income.",
+"why": {
+"en": "Defines key rate durations and the linear shift shapes.",
+"pt": "Define as key rate durations e os formatos lineares de choque."
+}
+},
+{
+"cite": "Pearson, K. (1901). On Lines and Planes of Closest Fit to Systems of Points in Space. Philosophical Magazine.",
+"why": {
+"en": "The geometric origin of principal components.",
+"pt": "A origem geométrica dos componentes principais."
+}
+},
+{
+"cite": "Nelson, C. R., Siegel, A. F. (1987). Parsimonious Modeling of Yield Curves. Journal of Business.",
+"why": {
+"en": "A parametric curve whose three terms behave much like level, slope and curvature.",
+"pt": "Uma curva paramétrica cujos três termos se comportam como nível, inclinação e curvatura."
+}
+},
+{
+"cite": "Tuckman, B., Serrat, A. (2011). Fixed Income Securities: Tools for Today's Markets. Wiley.",
+"why": {
+"en": "Key rate and bucket exposures, hedging with several instruments and PCA in textbook form.",
+"pt": "Exposições por key rate e bucket, hedge com vários instrumentos e PCA em forma de livro-texto."
+}
+}
+]
+}

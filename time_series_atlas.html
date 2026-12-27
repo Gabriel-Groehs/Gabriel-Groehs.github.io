@@ -460,14 +460,15 @@ body{overflow:hidden}button{font:inherit;color:inherit}
   .topbar{padding:12px 14px}
 }
 </style>
-<link rel="stylesheet" href="assets/ts-atlas-lab/lab.css"></head>
-<body><div class="app"><aside class="sidebar"><div class="cover"><div class="coverTop"><span>Forecasting Storytelling</span><span>Ed. 2026</span></div><svg class="coverArt" viewBox="0 0 240 84" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#14202b" stroke-width=".8"/></pattern></defs><path class="ca-hatch" d="M152 40 L234 12 L234 70 Z" style="stroke-width:.8"/><path class="ca-line" d="M6 77 H234"/><path class="ca-line" d="M152 4 V77" style="stroke-dasharray:3 3"/><polyline class="ca-line" style="stroke-width:1.6" points="6,60 13,51 20,56 27,45 34,50 41,39 48,47 55,37 62,43 69,31 76,41 83,34 90,39 97,27 104,35 111,30 118,37 125,28 132,36 139,30 146,38 152,40"/><polyline class="ca-line" style="stroke:var(--accent);stroke-width:2.4" points="152,40 162,34 172,39 182,31 192,36 202,29 212,34 222,27 234,31"/><circle class="ca-red" cx="152" cy="40" r="3.2"/><path class="ca-line" d="M14 77 V71 M24 77 V73 M34 77 V74 M44 77 V75" style="stroke:var(--accent);stroke-width:2"/></svg><div class="coverBand"><h1>Time Series Atlas</h1><p class="subtitle">Estatística, econometria, machine learning e deep learning para previsão, com ativações, métricas e janelas</p></div><div class="coverFoot"><span class="authorName">Gabriel Groehs</span><span class="coverCount" id="archCount"></span></div></div><a class="portfolioBtn" href="https://gabriel-groehs.github.io/portfolio.html" target="_blank" rel="noopener noreferrer">Acessar portfólio <span class="arrowOut">↗</span></a><p class="intro">Escolha um diagrama no sumário e clique em qualquer bloco para abrir o aprofundamento: teoria, fórmulas, gráficos interativos, código Python, bibliotecas e livros de referência.</p><button type="button" class="shelfBtn" id="shelfBtn"><span class="shelfStack" id="shelfStack"></span><span><b>Estante de referência</b><small id="shelfCount">livros</small></span></button><div class="tocHead">Sumário</div><nav class="menu" id="menu" aria-label="Sumário de diagramas"></nav></aside>
+<link rel="stylesheet" href="assets/ts-atlas-lab/lab.css"><link rel="stylesheet" href="assets/ts-atlas-lab/topo.css"><script src="assets/page-inspection-shortcuts.js" defer></script>
+</head>
+<body><div class="app"><aside class="sidebar"><div class="cover"><div class="coverTop"><span>Forecasting Storytelling</span><span>Ed. 2026</span></div><svg class="coverArt" viewBox="0 0 240 84" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#14202b" stroke-width=".8"/></pattern></defs><path class="ca-hatch" d="M152 40 L234 12 L234 70 Z" style="stroke-width:.8"/><path class="ca-line" d="M6 77 H234"/><path class="ca-line" d="M152 4 V77" style="stroke-dasharray:3 3"/><polyline class="ca-line" style="stroke-width:1.6" points="6,60 13,51 20,56 27,45 34,50 41,39 48,47 55,37 62,43 69,31 76,41 83,34 90,39 97,27 104,35 111,30 118,37 125,28 132,36 139,30 146,38 152,40"/><polyline class="ca-line" style="stroke:var(--accent);stroke-width:2.4" points="152,40 162,34 172,39 182,31 192,36 202,29 212,34 222,27 234,31"/><circle class="ca-red" cx="152" cy="40" r="3.2"/><path class="ca-line" d="M14 77 V71 M24 77 V73 M34 77 V74 M44 77 V75" style="stroke:var(--accent);stroke-width:2"/></svg><div class="coverBand"><h1>Time Series Atlas</h1><p class="subtitle">Estatística, econometria, machine learning e deep learning para previsão, com ativações, métricas e janelas</p></div><div class="coverFoot"><span class="authorName">Gabriel Groehs</span><span class="coverCount" id="archCount"></span></div></div><a class="portfolioBtn" href="https://gabriel-groehs.github.io/portfolio.html" target="_blank" rel="noopener noreferrer">Acessar portfólio <span class="arrowOut">↗</span></a><p class="intro">Cada capítulo abre com o modelo animado: diagrama técnico, fórmula e resultado. Role para o fluxograma e clique em qualquer bloco para o aprofundamento: teoria, fórmulas, gráficos interativos, código Python, bibliotecas e livros de referência.</p><button type="button" class="shelfBtn" id="shelfBtn"><span class="shelfStack" id="shelfStack"></span><span><b>Estante de referência</b><small id="shelfCount">livros</small></span></button><div class="tocHead">Sumário</div><nav class="menu" id="menu" aria-label="Sumário de diagramas"></nav></aside>
 <main class="stage"><section class="paper"><header class="topbar"><div class="titleWrap"><div class="metaRow"><span class="meta" id="basisBadge">Livro</span><span class="meta" id="chapter">Capítulo</span><span class="meta" id="tag">Tipo</span></div><h2 id="title">Diagrama</h2><p id="summary"></p></div><div class="controls"><button class="control primary" id="togglePlay">Animar fluxo</button><button class="control" id="replay" title="Animar novamente desde o início" aria-label="Reiniciar animação">↻</button><button class="control" id="prev" title="Etapa anterior" aria-label="Etapa anterior">←</button><button class="control" id="next" title="Próxima etapa" aria-label="Próxima etapa">→</button></div></header>
 <div class="explainRow"><div class="box"><div class="stepTop"><span class="stepBadge">Leitura guiada</span><span class="stepCount" id="storyStep">1 / 1</span></div><h3 id="storyTitle"></h3><p id="storyBody"></p><div class="progress"><i id="progress"></i></div></div><div class="box ref"><h4 class="refTitle">Livros e referências</h4><div id="pageInfo"></div><p id="sourceNote"></p><ul id="refList"></ul></div></div>
 <div class="canvasArea"><div class="zoomTools"><button class="zoomBtn" id="zoomOut" title="Diminuir zoom" aria-label="Diminuir zoom">−</button><span class="zoomPct" id="zoomPct">100%</span><button class="zoomBtn" id="zoomIn" title="Aumentar zoom" aria-label="Aumentar zoom">+</button><button class="zoomBtn" id="zoomFit" title="Ajustar ao espaço">Fit</button><button class="zoomBtn" id="zoomReset" title="Zoom 100%">100%</button><button class="zoomBtn" id="focusToggle" title="Zoom automático opcional na etapa atual">Foco etapa: OFF</button></div><svg id="svg" viewBox="0 0 1500 820" preserveAspectRatio="xMidYMid meet" aria-label="Diagrama animado"></svg></div>
-<figcaption class="figCaption"><span class="figText" id="figCaption"></span><span class="figHint">clique em um bloco para o aprofundamento · roda = zoom · arraste = mover</span></figcaption>
+<figcaption class="figCaption"><span class="figText" id="figCaption"></span><span class="figHint">clique em um bloco para o aprofundamento · <kbd>▶</kbd> executa o modelo · <kbd>Ctrl</kbd> + roda = zoom · arraste = mover</span></figcaption>
 </section><section class="labPage" id="labPage" aria-label="Laboratório: modelos em execução"></section></main></div>
-<div class="onboardingGuide" id="onboardingGuide" aria-live="polite"><div class="hand">☜</div><div class="guideKicker">Primeira navegação</div><strong>Comece pela Anatomia de uma série temporal</strong><p>Escolha um diagrama no sumário. Depois, clique em qualquer bloco para abrir o aprofundamento com teoria, fórmulas, gráficos interativos e livros.</p><div class="guideActions"><button id="guideStart">Abrir a primeira</button><button id="guideDismiss">Entendi</button></div></div>
+<div class="onboardingGuide" id="onboardingGuide" aria-live="polite"><div class="hand">☜</div><div class="guideKicker">Primeira navegação</div><strong>Comece pela Anatomia de uma série temporal</strong><p>Primeiro, veja o modelo animado: diagrama, fórmula e resultado. Depois, role para o fluxograma e clique em qualquer bloco para abrir a teoria, os gráficos interativos e os livros.</p><div class="guideActions"><button id="guideStart">Abrir a primeira</button><button id="guideDismiss">Entendi</button></div></div>
 <div class="shelf" id="shelf" role="dialog" aria-modal="true" aria-label="Estante de referência"><div class="shelfPanel"><button class="close" id="shelfClose" aria-label="Fechar estante">×</button><div class="shelfHead"><span class="drawerBadge">Bibliografia</span><h2>Estante de referência</h2><p>Os livros que sustentam os modelos deste atlas, com o motivo de cada leitura e onde cada um é usado. Clique em um diagrama para abri-lo. Capas via Open Library.</p></div><div id="shelfGrid"></div></div></div>
 <aside class="drawer" id="drawer" aria-label="Detalhes do componente"><button class="close" id="close" aria-label="Fechar painel">×</button><span class="drawerBadge" id="drawerBadge">Componente</span><h2 id="drawerTitle">Elemento</h2><div class="archname" id="drawerArch"></div><nav class="ddNav" id="ddNav" aria-label="Seções"></nav><div id="ddBody"></div></aside><div class="tooltip" id="tooltip"></div>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -1612,9 +1613,9 @@ const wh=[1,2,3].map(k=>{let a=0,b=0;wk.forEach((v,t)=>{a+=v*Math.cos(2*Math.PI*
 const fourierWk=(x,K)=>{let s=wm;for(let k=1;k<=K;k++)s+=wh[k-1][0]*Math.cos(2*Math.PI*k*x/7)+wh[k-1][1]*Math.sin(2*Math.PI*k*x/7);return s;};
 
 /* =====================================================================================
-   D2 — Box-Jenkins: ARIMA, SARIMA e ARIMAX
+   D2 — Box-Jenkins: ARIMA, SARIMA e SARIMAX
    ===================================================================================== */
-ARCH({id:'arima',name:'Box-Jenkins: ARIMA, SARIMA e ARIMAX',chapter:'Fundamentos & Estatística Clássica',basis:'Parte I',
+ARCH({id:'arima',name:'Box-Jenkins: ARIMA, SARIMA e SARIMAX',chapter:'Fundamentos & Estatística Clássica',basis:'Parte I',
  tag:'identificação • estimação • diagnóstico • previsão',
  summary:'O ciclo de Box e Jenkins: estacionarizar a série, identificar ordens pelo correlograma, estimar por máxima verossimilhança, escolher por AICc, validar os resíduos e prever com intervalos — com extensões para memória longa, intervenções e regressores.',
  references:[['FPP3 — Cap. 9: ARIMA models','https://otexts.com/fpp3/arima.html'],
@@ -1627,8 +1628,8 @@ ARCH({id:'arima',name:'Box-Jenkins: ARIMA, SARIMA e ARIMAX',chapter:'Fundamentos
    R`A série depois das transformações e diferenças que a tornam estacionária: $w_t=(1-B)^d(1-B^m)^D\,y_t$, em geral após log ou Box-Cox.`,
    R`Define o "I" do ARIMA. As ordens $d$ e $D$ vêm de testes de raiz unitária (KPSS, ADF) e de força sazonal — nunca do AIC, que não compara dados diferenciados de formas distintas.`,
    'pmdarima.arima.ndiffs / nsdiffs, statsmodels.tsa.statespace.tools.diff'],
-  ['ar_exog',0,1,'Regressores exógenos','feriados • preço • macro','source','source',0,'arimax',
-   R`Variáveis observadas que explicam parte da dinâmica: calendário, preço, promoção, indicadores macroeconômicos.`,
+  ['ar_exog',0,1,'Regressores exógenos','Selic • IPCA • câmbio','source','source',0,'arimax',
+   R`Variáveis observadas que explicam parte da dinâmica: Selic, IPCA, câmbio, atividade; em outros contextos, calendário, preço e promoção.`,
    R`Entram como regressão $\beta^{\top}x_t$ cujo erro segue um ARIMA; para prever é preciso conhecer (ou prever) os valores futuros de $x_t$.`,
    'SARIMAX(exog=...), statsforecast AutoARIMA com colunas exógenas'],
   ['ar_acf',1,0,'ACF / PACF','corte × decaimento','monitor','rose',1,'acf_pacf',
@@ -1675,24 +1676,28 @@ ARCH({id:'arima',name:'Box-Jenkins: ARIMA, SARIMA e ARIMAX',chapter:'Fundamentos
    R`Variáveis indicadoras para eventos conhecidos (pulso, degrau, rampa) e detecção de outliers aditivos e de nível.`,
    R`Mede o efeito do evento e impede que ele distorça a identificação e as estimativas do ARIMA.`,
    'SARIMAX com dummies, R: tsoutliers::tso'],
-  ['ar_arimax',5,'B','Regressão com erros ARIMA','ARIMAX • função de transferência','model','gold',6,'arimax',
+  ['ar_arimax',4,'B','Regressão com erros ARIMA','ARIMAX • função de transferência','model','gold',6,'arimax',
    R`Regressão linear com erro ARIMA ou função de transferência com regressores defasados.`,
    R`Combina explicação estrutural ($x_t$) e dinâmica residual (ARIMA) numa única previsão com intervalos coerentes.`,
-   'SARIMAX(exog=X), R: fable::ARIMA(y ~ x)']
+   'SARIMAX(exog=X), R: fable::ARIMA(y ~ x)'],
+  ['ar_sarimax',5,'B','SARIMAX','sazonalidade + Selic, IPCA','model','gold',6,'sarimax',
+   R`Regressão $y_t=\beta^{\top}x_t+\eta_t$ cujo erro segue um SARIMA$(p,d,q)(P,D,Q)_m$: a versão completa da família.`,
+   R`Os regressores explicam os desvios de cada período e o SARIMA cuida da tendência, do ciclo e da memória que sobram. Prever exige o caminho futuro de $x_t$.`,
+   'SARIMAX(y, exog=X, order, seasonal_order).get_forecast(exog=X_futuro)']
  ],
  edges:[['ar_series','ar_acf',1,'identifica'],['ar_acf','ar_ar',1,'PACF corta em p'],['ar_ar','ar_ma',2,'ARMA(p,q)'],
   ['ar_acf','ar_seasonal',2,'lags m, 2m'],['ar_ma','ar_mle',3,'φ, θ'],['ar_seasonal','ar_mle',3,'Φ, Θ'],
   ['ar_mle','ar_ic',3,'log L'],['ar_ic','ar_diag',4,'candidato'],['ar_diag','ar_model',4,'ruído branco'],
   ['ar_diag','ar_mle',4,'re-especificar','dashed'],['ar_model','ar_fc',5,'pesos ψ'],
   ['ar_ar','ar_long',6,'d fracionário','dashed'],['ar_model','ar_interv',6,'outliers','dashed'],
-  ['ar_interv','ar_arimax',6,'dummies'],['ar_exog','ar_arimax',6,'Xβ','dashed'],['ar_arimax','ar_fc',6,'X futuros']],
+  ['ar_interv','ar_arimax',6,'dummies'],['ar_exog','ar_arimax',6,'Xβ','dashed'],['ar_arimax','ar_sarimax',6,'+ sazonal'],['ar_sarimax','ar_fc',6,'X futuros']],
  story:[['1. Estacionarizar antes de identificar','Transformações e diferenças (d, D) deixam a série com média e variância estáveis; regressores conhecidos ficam à parte.',['ar_series','ar_exog']],
   ['2. Ler o correlograma','ACF e PACF da série diferenciada sugerem as ordens: a PACF corta no AR, a ACF corta no MA.',['ar_acf','ar_ar']],
   ['3. Montar a estrutura ARMA sazonal','Termos MA e sazonais completam o modelo multiplicativo (p,d,q)(P,D,Q)m.',['ar_ma','ar_seasonal']],
   ['4. Estimar e comparar candidatos','Máxima verossimilhança estima os coeficientes; o AICc escolhe entre ordens com o mesmo d e D.',['ar_mle','ar_ic']],
   ['5. Diagnosticar os resíduos','Os resíduos devem ser ruído branco; se não forem, volta-se à especificação.',['ar_diag','ar_model']],
   ['6. Prever com incerteza','Os pesos ψ convertem o modelo em variâncias do erro h passos à frente e em intervalos de previsão.',['ar_fc']],
-  ['7. Estender o modelo','Memória longa, intervenções e regressores adaptam o ARIMA a dados reais.',['ar_long','ar_interv','ar_arimax']]]
+  ['7. Estender o modelo','Memória longa, intervenções e regressores adaptam o ARIMA a dados reais; o SARIMAX junta sazonalidade e regressores.',['ar_long','ar_interv','ar_arimax','ar_sarimax']]]
 });
 
 /* =====================================================================================
@@ -2255,11 +2260,11 @@ print(res.summary().tables[1])                          # omega estimados e erro
 
 T('arimax',{title:'Regressão com erros ARIMA, ARIMAX e funções de transferência',kicker:'Box-Jenkins · regressores',
  stack:['statsmodels SARIMAX (exog)','statsforecast (exógenas em df)','R: fable::ARIMA(y ~ x)','pmdarima'],
- lead:R`Quando há variáveis que explicam a série — preço, promoção, calendário, juros — o ARIMA vira um modelo de regressão cujo erro é autocorrelacionado. A forma da especificação muda a interpretação dos coeficientes e a validade dos intervalos.`,
+ lead:R`Quando há variáveis que explicam a série (Selic, IPCA, câmbio, preço, calendário), o ARIMA vira um modelo de regressão cujo erro é autocorrelacionado. A forma da especificação muda a interpretação dos coeficientes e a validade dos intervalos.`,
  body:[R`A **regressão com erros ARIMA** escreve $y_t=\beta^{\top}x_t+\eta_t$, com $\eta_t$ seguindo um ARIMA. É o que o <code>SARIMAX</code> do statsmodels e o <code>ARIMA(y ~ x)</code> do fable estimam. O coeficiente $\beta$ tem a interpretação usual de regressão (efeito de $x$ sobre $y$), e o erro ARIMA absorve a dinâmica não explicada. Ignorar a autocorrelação (OLS puro) deixa $\beta$ não viesado sob exogeneidade, mas com erros-padrão errados e previsões ineficientes.`,
-  R`O **ARIMAX** "literal" inclui $x_t$ na equação com defasagens de $y$: $\phi(B)y_t=\beta x_t+\theta(B)\varepsilon_t$. Aqui $\beta$ é condicional aos valores passados de $y$ e o efeito total de $x$ se distribui no tempo como $\beta/\phi(B)$ — por isso a forma de regressão com erros ARIMA costuma ser preferida pela clareza. Generalizando, a **função de transferência** de Box e Jenkins, $y_t=\frac{\omega(B)}{\delta(B)}B^bx_t+N_t$, modela atraso puro $b$, efeito imediato e decaimento.`,
+  R`O **ARIMAX** "literal" inclui $x_t$ na equação com defasagens de $y$: $\phi(B)y_t=\beta x_t+\theta(B)\varepsilon_t$. Aqui $\beta$ é condicional aos valores passados de $y$ e o efeito total de $x$ se distribui no tempo como $\beta/\phi(B)$ — por isso a forma de regressão com erros ARIMA costuma ser preferida pela clareza. Generalizando, a **função de transferência** de Box e Jenkins, $y_t=\frac{\omega(B)}{\delta(B)}B^bx_t+N_t$, modela atraso puro $b$, efeito imediato e decaimento. No laboratório, a Selic entra nos juros do crédito sem atraso puro, com efeito imediato de 0,40 e memória $\delta=0{,}6$: o repasse de longo prazo é $0{,}40/(1-0{,}6)=1$, isto é, 1 p.p. de Selic acaba em cerca de 1 p.p. nos juros.`,
   R`Com $d>0$, a diferenciação se aplica a $y$ **e** aos regressores — a relação estimada é entre variações. Regredir séries não estacionárias em níveis sem cointegração gera **regressão espúria** (Granger e Newbold, 1974). Para identificar defasagens de $x$, use a correlação cruzada após **pré-branqueamento**: filtre $x$ pelo seu próprio ARIMA e aplique o mesmo filtro a $y$, para que a autocorrelação de $x$ não contamine o correlograma cruzado.`,
-  R`O ponto prático decisivo: **prever $y$ exige valores futuros de $x$**. Regressores de calendário e preços planejados são conhecidos; indicadores macro precisam ser previstos (e sua incerteza não entra nos intervalos padrão) ou tratados como cenários — exatamente o uso em stress testing e projeções forward-looking de perdas de crédito.`],
+  R`O ponto prático decisivo: **prever $y$ exige valores futuros de $x$**. Regressores de calendário são conhecidos; Selic, IPCA e câmbio precisam ser previstos (e sua incerteza não entra nos intervalos padrão) ou tratados como cenários — exatamente o uso em stress testing e projeções forward-looking de perdas de crédito.`],
  formulas:[{caption:'Regressão com erros ARIMA',tex:R`y_t=\beta_0+\beta^{\top}x_t+\eta_t,\qquad \phi(B)(1-B)^d\,\eta_t=\theta(B)\,\varepsilon_t`},
   {caption:'ARIMAX (regressor na equação dinâmica)',tex:R`\phi(B)\,y_t=c+\beta\,x_t+\theta(B)\,\varepsilon_t\;\;\Rightarrow\;\; \text{efeito de longo prazo}=\frac{\beta}{1-\sum_i\phi_i}`},
   {caption:'Função de transferência e resposta ao impulso',tex:R`y_t=\frac{\omega_0}{1-\delta B}\,B^{b}\,x_t+N_t,\qquad v_j=\begin{cases}0,&j<b\\ \omega_0\,\delta^{\,j-b},&j\ge b\end{cases}`}],
@@ -2271,22 +2276,27 @@ T('arimax',{title:'Regressão com erros ARIMA, ARIMAX e funções de transferên
 import pandas as pd
 from statsmodels.tsa.statespace.sarimax import SARIMAX
 
-# y: vendas semanais; X: preço e promoção (conhecidos no futuro) + mídia defasada
-X = pd.DataFrame({
-    "preco": df["preco"],
-    "promo": df["promo"],
-    "midia_l1": df["midia"].shift(1),
-    "midia_l2": df["midia"].shift(2),
-}).dropna()
-y = df.loc[X.index, "vendas"]
+def sgs(codigo, inicio="01/01/2012"):
+    """série mensal do Banco Central (SGS)"""
+    url = (f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados"
+           f"?formato=json&dataInicial={inicio}")
+    s = pd.read_json(url)
+    return s.set_index(pd.to_datetime(s["data"], dayfirst=True))["valor"].asfreq("MS")
 
-# regressão com erros SARIMA: y_t = X_t b + eta_t,  eta_t ~ ARIMA(1,0,1)(1,0,0)[52]
-res = SARIMAX(y, exog=X, order=(1, 0, 1), seasonal_order=(1, 0, 0, 52)).fit(disp=False)
-print(res.params.filter(like="midia"))         # efeitos defasados (transferência discreta)
 
-# a previsão exige o caminho futuro dos regressores (cenário)
-X_fut = cenario[X.columns].iloc[:8]
-fc = res.get_forecast(steps=8, exog=X_fut).summary_frame(alpha=0.05)
+selic, juros = sgs(4189), sgs(20714)           # Selic e taxa média do crédito
+d_selic = selic.diff()
+X = pd.concat({f"d_selic_l{k}": d_selic.shift(k) for k in range(7)}, axis=1)
+mes = pd.get_dummies(X.index.month, prefix="m", drop_first=True, dtype=float)
+X = X.join(mes.set_index(X.index)).dropna()    # sazonalidade por dummies
+y = juros.diff().reindex(X.index).dropna()
+X = X.loc[y.index]
+
+# transferência discreta: um coeficiente por defasagem, com erro AR(1)
+res = SARIMAX(y, exog=X, order=(1, 0, 0), trend="c").fit(disp=False)
+v = res.params.filter(like="d_selic")
+print(v.round(2))                              # resposta ao impulso v_j
+print("repasse em 6 meses:", round(v.sum(), 2))
 `},
  practices:[['ok','Prefira regressão com erros ARIMA: $\\beta$ mantém a interpretação usual de efeito.'],
   ['ok','Use pré-branqueamento antes de ler a correlação cruzada para escolher defasagens.'],
@@ -2302,6 +2312,68 @@ fc = res.get_forecast(steps=8, exog=X_fut).summary_frame(alpha=0.05)
 /* =====================================================================================
    TÓPICOS — SUAVIZAÇÃO EXPONENCIAL
    ===================================================================================== */
+T('sarimax',{title:'SARIMAX: sazonalidade, dinâmica e regressores no mesmo modelo',kicker:'Box-Jenkins · modelo completo com X',
+ stack:['statsmodels SARIMAX','statsforecast AutoARIMA (exógenas)','pmdarima.auto_arima(X=...)','R: fable::ARIMA(y ~ x)'],
+ lead:R`O SARIMAX reúne as peças do capítulo: AR e MA para a memória curta, I para a tendência, S para o ciclo que se repete e X para as causas observáveis. Na forma usada pelo statsmodels, é uma **regressão cujo erro segue um SARIMA**.`,
+ body:[R`A equação tem dois andares. No primeiro, $y_t=\beta^{\top}x_t+\eta_t$ separa o que os regressores explicam. No segundo, o erro $\eta_t$ segue um SARIMA$(p,d,q)(P,D,Q)_m$. Sem $x_t$ o modelo volta a ser o SARIMA; sem os termos sazonais, é a regressão com erros ARIMA. Cada letra do nome liga ou desliga uma peça.`,
+  R`Os coeficientes são estimados **em conjunto**, por máxima verossimilhança ou por soma de quadrados condicional. Fazer em duas etapas (mínimos quadrados e depois um SARIMA nos resíduos) ignora a autocorrelação ao medir $\beta$: os erros-padrão ficam errados e a estimativa perde eficiência. Com $d$ ou $D$ maiores que zero, as diferenças valem para $y$ **e** para $x$; por isso um regressor constante ou perfeitamente sazonal deixa de ser identificado.`,
+  R`No laboratório, a inadimplência das famílias é explicada pela **Selic** de 6 meses antes e pelo **IPCA** em 12 meses de 4 meses antes. Cada 1 p.p. de Selic está associado a cerca de 0,13 p.p. de inadimplência. O efeito do IPCA é menor (0,03) e fica no limite da significância (p ≈ 0,05). A taxa de desemprego, testada nos mesmos dados, saiu com sinal **negativo**: na pandemia o desemprego subiu e a inadimplência caiu, com auxílio e renegociação. Um coeficiente significativo com sinal estranho é aviso, não descoberta.`,
+  R`O regressor precisa trazer informação que a sazonalidade ainda não tem: o que é igual todo ano já está no S. Defasar o regressor tem duas vantagens: respeita o tempo da economia (a dívida leva meses para virar atraso acima de 90 dias) e torna conhecidos os primeiros meses do futuro de $x$.`,
+  R`O ponto decisivo é o **futuro de $x$**. O calendário é conhecido; juros, inflação e câmbio não são, a não ser nos meses cobertos pela defasagem. Avaliar o modelo com os valores realizados mede o potencial da relação, não o desempenho que se teria na prática. Reporte também o erro com o que era conhecido na origem (previsão do Focus, por exemplo, ou o último valor). Em *stress testing*, o caminho de $x$ é o próprio cenário.`,
+  R`Para sazonalidade longa ou múltipla (dados horários com ciclos de 24 h e 168 h), a diferença sazonal pesa e trata só um período. A alternativa é levar a sazonalidade para o X, com **termos de Fourier**, e deixar um ARMA curto no erro: a regressão harmônica dinâmica.`],
+ formulas:[{caption:'SARIMAX como regressão com erro SARIMA',tex:R`y_t=\beta^{\top}x_t+\eta_t,\qquad \phi(B)\,\Phi(B^m)\,(1-B)^d(1-B^m)^D\,\eta_t=\theta(B)\,\Theta(B^m)\,\varepsilon_t`},
+  {caption:'Previsão condicional ao caminho dos regressores',tex:R`\hat y_{T+h}=\hat\beta^{\top}x_{T+h}+\hat\eta_{T+h|T},\qquad \operatorname{Var}=\sigma^2\sum_{j<h}\psi_j^2\;\;(x_{T+h}\text{ tratado como conhecido})`},
+  {caption:'Quando x também é previsto (um regressor, erros independentes)',tex:R`\operatorname{Var}(y_{T+h}-\hat y_{T+h})\approx\beta^2\operatorname{Var}(x_{T+h}-\hat x_{T+h})+\sigma^2\sum_{j<h}\psi_j^2`}],
+ charts:[{kind:'line',title:'Série mensal com um regressor: $y_t=\\beta x_t+\\eta_t$',x:[0,72],xlabel:'mês',ylabel:'y',
+   series:[{label:'y observada',color:'accent',points:p=>{const n=73,x=TS.noise(n,31,1),e=TS.noise(n,9,.35);return TS.pts(x.map((v,t)=>20+.06*t+2.4*Math.sin(2*Math.PI*t/12)+e[t]+p*v));}},
+    {label:'erro η (tendência + ciclo)',color:'gold',points:()=>{const n=73,e=TS.noise(n,9,.35);return TS.pts(e.map((v,t)=>20+.06*t+2.4*Math.sin(2*Math.PI*t/12)+v));}}],
+   param:{label:'Efeito $\\beta$ do regressor',min:0,max:3,step:.1,value:1.2,fmt:v=>nf(v)},
+   caption:'Com $\\beta=0$ as duas curvas coincidem e o SARIMA basta. Quanto maior o efeito, mais a série se afasta do padrão sazonal, e mais o X tem a explicar.'}],
+ code:{lang:'python',src:R`
+import pandas as pd
+from statsmodels.tsa.statespace.sarimax import SARIMAX
+
+def sgs(codigo, inicio="01/01/2012"):
+    """série mensal do Banco Central (SGS)"""
+    url = (f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados"
+           f"?formato=json&dataInicial={inicio}")
+    s = pd.read_json(url)
+    return s.set_index(pd.to_datetime(s["data"], dayfirst=True))["valor"].asfreq("MS")
+
+
+inad, selic, ipca12 = sgs(21112), sgs(4189), sgs(13522)
+X = pd.DataFrame({"selic_l6": selic.shift(6), "ipca12_l4": ipca12.shift(4)})
+y = inad["2013":]
+treino, teste = y[:-12], y[-12:]
+
+mod = SARIMAX(treino, exog=X.loc[treino.index],
+              order=(0, 1, 1), seasonal_order=(0, 1, 1, 12))
+res = mod.fit(disp=False)
+print(res.summary().tables[1])                 # betas, ma.L1, ma.S.L12
+
+# X futuro: o que a origem conhece; depois disso, o último valor repetido
+T = treino.index[-1]
+fut = lambda s, k: s[:T].reindex(s.index).ffill().shift(k).loc[teste.index]
+X_origem = pd.DataFrame({"selic_l6": fut(selic, 6), "ipca12_l4": fut(ipca12, 4)})
+fc = res.get_forecast(steps=12, exog=X_origem).summary_frame(alpha=0.05)
+
+# estresse: Selic 3 p.p. acima a partir do primeiro mês previsto
+X_stress = X_origem.copy()
+X_stress.iloc[6:, 0] += 3                      # só chega à inadimplência no 7º mês
+stress = res.get_forecast(steps=12, exog=X_stress).predicted_mean
+`},
+ practices:[['ok','Compare sempre com o SARIMA sem X no mesmo teste: o regressor precisa pagar o próprio custo.'],
+  ['ok','Escolha defasagens com sentido econômico e confirme por AIC só no treino; confira o sinal de cada coeficiente.'],
+  ['warn','Erro medido com X realizado é otimista; reporte também o erro com o X conhecido na origem.'],
+  ['warn','O intervalo padrão trata X futuro como certo: com X previsto, ele fica estreito demais.'],
+  ['note','Para ciclos longos ou múltiplos, troque o S por termos de Fourier dentro do X.']],
+ metrics:['β e erros-padrão','Ljung-Box dos resíduos','AICc com e sem X','MASE sazonal: X realizado × X na origem'],
+ books:[['peixeiro','Cap. 9: Adding external variables to our model'],['fpp3','Cap. 10: Dynamic regression models'],['box','Cap. 9: Analysis of seasonal time series']],
+ refs:[{t:'statsmodels — SARIMAX: Introduction (exemplos com exog)',u:'https://www.statsmodels.org/stable/examples/notebooks/generated/statespace_sarimax_stata.html'},
+  {t:'statsmodels — SARIMAX',u:'https://www.statsmodels.org/stable/generated/statsmodels.tsa.statespace.sarimax.SARIMAX.html'},
+  {t:'FPP3 — Cap. 10: Dynamic regression models',u:'https://otexts.com/fpp3/dynamic.html'},
+  {t:'Hyndman, R. J. — The ARIMAX model muddle (blog Hyndsight, 2010)',u:'https://robjhyndman.com/hyndsight/arimax/'}]});
+
 T('ses',{title:'Suavização exponencial simples (SES)',kicker:'Suavização exponencial · nível',
  stack:['statsmodels SimpleExpSmoothing / ETSModel','statsforecast SimpleExponentialSmoothingOptimized','R: fable::ETS(y ~ error("A") + trend("N") + season("N"))'],
  lead:R`A SES prevê com uma média ponderada de todas as observações passadas, em que os pesos decaem geometricamente. Um único parâmetro, $\alpha$, equilibra reatividade a mudanças de nível e filtragem de ruído — e o método é surpreendentemente difícil de bater.`,
@@ -3741,7 +3813,7 @@ ARCH({id:'dyn_regression',name:'Regressão dinâmica, Prophet e sazonalidades co
   ['Prophet — documentação','https://facebook.github.io/prophet/']],
  groups:[['g1','ENTRADAS',0,0,'T','outline',0],['g2','TERMOS DO MODELO',1,3,'T','outline',1],['g3','AJUSTE',4,4,'T','outline',4],['g4','SAÍDA',5,5,'T','outline',5],['g5','SÉRIES HIERÁRQUICAS',0,5,'B','dashed',6]],
  nodes:[
-  ['dr_y',0,0,'Série alvo','demanda • receita • carga','source','source',0,'dynamic_regression',
+  ['dr_y',0,0,'Série alvo','juros • inadimplência • demanda','source','source',0,'dynamic_regression',
    R`Série a prever — tipicamente diária, semanal ou mensal de negócio — com tendência, sazonalidades, eventos e dependência de variáveis externas.`,
    R`É modelada como soma de termos (tendência, sazonalidade, eventos, regressores) mais um erro $\eta_t$ possivelmente autocorrelacionado.`,
    'pandas; statsforecast; prophet'],
@@ -3761,12 +3833,12 @@ ARCH({id:'dyn_regression',name:'Regressão dinâmica, Prophet e sazonalidades co
    R`Pares de seno e cosseno nos harmônicos $k=1,\dots,K$ do período $m$.`,
    R`Aproximam padrões sazonais longos ou de período não inteiro (52,18 semanas; 365,25 dias) com apenas $2K$ parâmetros.`,
    'statsmodels Fourier e DeterministicProcess; sktime FourierFeatures'],
-  ['dr_reg',2,1,'Regressores + erro ARIMA','erros correlacionados','model','accent',2,'dynamic_regression',
+  ['dr_reg',2,1,'Regressores + erro ARIMA','Selic • dólar • IPCA','model','accent',2,'dynamic_regression',
    R`Regressão em que o erro $\eta_t$ segue um ARIMA, em vez de ser ruído branco.`,
    R`Combina o efeito de variáveis externas com a dinâmica de curto prazo e corrige erros-padrão e intervalos de previsão.`,
    'statsmodels SARIMAX(exog=...); fable ARIMA(y ~ x)'],
   ['dr_gam',3,0,'Modelo aditivo (GAM)','splines • penalização','model','gold',3,'gam',
-   R`Modelo aditivo com funções suaves (splines penalizadas) do tempo, da temperatura, da hora do dia etc.`,
+   R`Modelo aditivo com funções suaves (splines penalizadas) de cada variável: retorno do dólar, inflação, temperatura, hora do dia etc.`,
    R`Captura efeitos não lineares com suavidade escolhida por REML ou GCV, mantendo a interpretabilidade termo a termo.`,
    'pygam; mgcv (R); statsmodels GLMGam'],
   ['dr_multi',3,1,'Múltiplas sazonalidades','MSTL • TBATS • diária+semanal+anual','model','gold',3,'tbats',
@@ -4273,8 +4345,9 @@ T('dynamic_regression',{title:'Regressão dinâmica: regressores com erros ARIMA
  lead:R`A regressão dinâmica escreve $y_t$ como função de variáveis externas mais um erro $\eta_t$ que segue um ARIMA. Ela junta a informação dos regressores com a dinâmica serial; ajustar por OLS ignorando a autocorrelação dá erros-padrão errados, testes enganosos e previsões ineficientes.`,
  body:[R`O erro de regressão $\eta_t$ é modelado como ARIMA, e o termo de inovação $\varepsilon_t$ é que deve ser ruído branco. Parâmetros de regressão e ARIMA são estimados **conjuntamente** por máxima verossimilhança. No <code>statsmodels</code>, o <code>SARIMAX</code> com <code>exog</code> é exatamente regressão com erros SARIMA; isso difere do ARIMAX "puro", em que $y_{t-1}$ entra no lado direito e $\beta$ deixa de ser o efeito marginal de $x$ — com erros ARIMA, $\beta$ mantém a interpretação usual de regressão.`,
   R`Se $y$ e $x$ são integrados, a regressão em níveis pode ser **espúria** (Granger & Newbold, 1974): $R^2$ alto e $t$ significativos sem relação real. A regra prática (FPP3, cap. 10) é diferenciar **todas** as variáveis quando o erro precisar de diferenciação, salvo cointegração. Tendências merecem atenção: uma tendência determinística com erros ARMA e um passeio aleatório com drift dão previsões pontuais parecidas, mas intervalos radicalmente diferentes — a incerteza do primeiro é limitada; a do segundo cresce com $\sqrt h$.`,
-  R`Efeitos frequentemente se distribuem no tempo: publicidade, juros e preço agem com defasagens. Regressores defasados (defasagens distribuídas) capturam isso; a forma geométrica de Koyck, $\gamma_k=\gamma_0\lambda^k$, resume o efeito com dois parâmetros e dá o **efeito de longo prazo** $\gamma_0/(1-\lambda)$. O número de defasagens é escolhido por AICc, com todas as especificações ajustadas na mesma amostra.`,
-  R`Para prever, os **valores futuros dos regressores** são necessários. Eles podem ser conhecidos (calendário, feriados), controlados (preço planejado, cenário de política) ou previstos (clima, PIB). No último caso, o intervalo do modelo subestima a incerteza, pois trata $x$ futuro como certo; a solução é usar cenários, previsões probabilísticas dos regressores ou regressores defasados de pelo menos $h$ períodos.`],
+  R`Em **risco de mercado**, a regressão dinâmica mede sensibilidades. No laboratório, a variação mensal da taxa prefixada de 2 anos é explicada pela Selic (0,38 p.p. por p.p.), pelo dólar (0,07 p.p. por 1% de alta) e pelo IPCA do mês (0,28 p.p. por p.p.). Multiplicar os betas por um cenário dá o choque na taxa, e a fórmula do preço transforma o choque em perda. Os betas não são constantes: o do dólar mais que dobrou entre 2017–2021 e 2022–2026. Reestime em janelas antes de usar em estresse.`,
+  R`Efeitos frequentemente se distribuem no tempo: juros, câmbio e preço agem com defasagens. Regressores defasados (defasagens distribuídas) capturam isso; a forma geométrica de Koyck, $\gamma_k=\gamma_0\lambda^k$, resume o efeito com dois parâmetros e dá o **efeito de longo prazo** $\gamma_0/(1-\lambda)$. O número de defasagens é escolhido por AICc, com todas as especificações ajustadas na mesma amostra.`,
+  R`Para prever, os **valores futuros dos regressores** são necessários. Eles podem ser conhecidos (calendário, feriados), controlados (preço planejado, cenário de política) ou previstos (IPCA, câmbio, PIB). No último caso, o intervalo do modelo subestima a incerteza, pois trata $x$ futuro como certo; a solução é usar cenários, previsões probabilísticas dos regressores ou regressores defasados de pelo menos $h$ períodos.`],
  formulas:[{caption:'Regressão com erros ARIMA',tex:R`y_t=\beta_0+\beta_1x_{1,t}+\dots+\beta_kx_{k,t}+\eta_t,\qquad \phi(B)(1-B)^d\eta_t=\theta(B)\varepsilon_t`,
    where:[[R`\eta_t`,'erro de regressão (autocorrelacionado)'],[R`\varepsilon_t`,'inovação: deve ser ruído branco']]},
   {caption:'Estimação em diferenças quando o erro é integrado',tex:R`y'_t=\beta_1x'_{1,t}+\dots+\beta_kx'_{k,t}+\eta'_t,\qquad y'_t=y_t-y_{t-1}`},
@@ -4292,22 +4365,37 @@ T('dynamic_regression',{title:'Regressão dinâmica: regressores com erros ARIMA
    caption:'Um choque em $x$ afeta $y$ por vários períodos; a soma dos pesos é o efeito de longo prazo.'}],
  code:{lang:'python',src:R`
 import pandas as pd
+import numpy as np
 import statsmodels.api as sm
 
-# consumo explicado por renda e preço (com defasagem de 1 período no preço)
-X = pd.DataFrame({"renda": renda, "preco": preco, "preco_l1": preco.shift(1)}).dropna()
-y = consumo.loc[X.index]
+def sgs(codigo, inicio="01/01/2012"):
+    """série mensal do Banco Central (SGS)"""
+    url = (f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados"
+           f"?formato=json&dataInicial={inicio}")
+    s = pd.read_json(url)
+    return s.set_index(pd.to_datetime(s["data"], dayfirst=True))["valor"].asfreq("MS")
 
-mod = sm.tsa.SARIMAX(y, exog=X, order=(1, 0, 1), trend="c")   # regressão com erros ARMA(1,1)
+
+# pre2: taxa prefixada de 2 anos, média do mês (% a.a.), com índice mensal
+X = pd.DataFrame({
+    "d_selic": sgs(4189).diff(),                     # p.p.
+    "d_dolar": 100 * np.log(sgs(3698)).diff(),       # %
+    "ipca": sgs(433),                                # % no mês
+})
+base = X.join(pre2.diff().rename("d_pre2")).dropna()
+y, X = base["d_pre2"], base[X.columns]
+
+mod = sm.tsa.SARIMAX(y, exog=X, order=(1, 0, 0), trend="c")   # erro AR(1)
 res = mod.fit(disp=False)
-print(res.summary())                     # β e parâmetros ARMA estimados conjuntamente (MLE)
-print(sm.stats.acorr_ljungbox(res.resid, lags=[12], model_df=2))   # inovações ≈ ruído branco?
+print(res.summary().tables[1])                       # sensibilidades e phi
+print(sm.stats.acorr_ljungbox(res.resid, lags=[12], model_df=1))
 
-# a previsão exige valores FUTUROS dos regressores: cenário planejado de preço e renda projetada
-X_fut = pd.DataFrame({"renda": renda_proj, "preco": preco_plano,
-                      "preco_l1": preco_plano_l1}, index=idx_futuro)
-fc = res.get_forecast(steps=len(X_fut), exog=X_fut)
-print(fc.summary_frame(alpha=0.05))      # média e IC 95% (condicionais ao cenário)
+# estresse: Selic +1 p.p., dólar +10%, IPCA +0,5 p.p.
+choque = pd.Series({"d_selic": 1.0, "d_dolar": 10.0, "ipca": 0.5})
+dy = (res.params[X.columns] * choque).sum()          # p.p. na taxa
+y0 = pre2.iloc[-1]
+perda = ((1 + y0 / 100) / (1 + (y0 + dy) / 100)) ** 2 - 1
+print(f"taxa {dy:+.2f} p.p.; preço {perda:+.1%}")
 `},
  practices:[['ok','Verifique que as inovações $\\varepsilon_t$ (não os resíduos de regressão $\\eta_t$) são ruído branco.'],
   ['ok','Se alguma variável precisa de diferenciação, diferencie todas — salvo relação de cointegração explícita.'],
@@ -4476,7 +4564,8 @@ T('gam',{title:'Modelos aditivos generalizados (GAM) para séries',kicker:'Estat
  stack:['pygam','mgcv (R)','statsmodels GLMGam','qgam (R)'],
  lead:R`Os GAMs (Hastie & Tibshirani, 1986; Wood, 2017) escrevem a resposta como soma de funções suaves dos preditores, cada uma uma spline penalizada cujo grau de suavidade é **estimado dos dados** (REML ou GCV), e não fixado a priori.`,
  body:[R`Cada função $f_j$ é expandida numa base de splines e ajustada por mínimos quadrados penalizados: o termo $\lambda_j\boldsymbol\beta^\top\mathbf S_j\boldsymbol\beta$ pune a curvatura (tipicamente $\int f''(x)^2dx$). Com $\lambda\to0$ a curva interpola o ruído; com $\lambda\to\infty$ vira uma reta. A complexidade efetiva é medida pelos **graus de liberdade efetivos** (traço da matriz chapéu), e $\lambda$ é escolhido por GCV ou, de forma mais estável, por REML (Wood, 2011).`,
-  R`Em séries temporais, os GAMs brilham quando há **efeitos não lineares de covariáveis**: carga elétrica em função da temperatura (aquecimento e refrigeração formam um U), da hora do dia e do tipo de dia. Bases **cíclicas** (cc no mgcv, cp no pygam) garantem continuidade entre dezembro e janeiro ou entre 23h e 0h; **produtos tensoriais** modelam interações suaves como hora × temperatura. Modelos desse tipo estão por trás de previsões operacionais de carga, como as da EDF (Pierrot & Goude, 2011), e o Prophet é explicitamente um GAM.`,
+  R`Em **risco de mercado**, o caso clássico é a volatilidade: ela sobe depois de grandes quedas e de grandes altas, um U parecido com a *news impact curve* da família GARCH. O laboratório estima essa curva para o dólar, sem impor a forma, e soma o efeito do IPCA em 12 meses.`,
+  R`Em séries de energia, os GAMs brilham pelos **efeitos não lineares de covariáveis**: carga elétrica em função da temperatura (aquecimento e refrigeração formam um U), da hora do dia e do tipo de dia. Bases **cíclicas** (cc no mgcv, cp no pygam) garantem continuidade entre dezembro e janeiro ou entre 23h e 0h; **produtos tensoriais** modelam interações suaves como hora × temperatura. Modelos desse tipo estão por trás de previsões operacionais de carga, como as da EDF (Pierrot & Goude, 2011), e o Prophet é explicitamente um GAM.`,
   R`O cuidado central é a **autocorrelação dos erros**: tratando observações correlacionadas como independentes, o critério de suavidade escolhe $\lambda$ pequeno demais e a tendência fica sinuosa, ajustando ruído. As saídas são incluir defasagens da resposta como preditores, modelar o erro como AR (gamm no mgcv) ou escolher a suavidade por validação temporal.`,
   R`Para previsão, lembre que splines **extrapolam mal**: fora do domínio dos dados a função continua linearmente (thin plate) ou de forma arbitrária. Uma spline do tempo é ótima para descrever a tendência passada, mas perigosa para projetá-la; prefira tendências paramétricas simples para o futuro e use as splines para os efeitos de covariáveis dentro da faixa observada.`],
  formulas:[{caption:'Modelo aditivo generalizado',tex:R`g\!\left(\mathbb E[y_t]\right)=\beta_0+f_1(x_{1t})+f_2(x_{2t})+f_{12}(x_{1t},x_{2t})+\dots`},
@@ -4489,24 +4578,39 @@ T('gam',{title:'Modelos aditivos generalizados (GAM) para séries',kicker:'Estat
    caption:'Suavizador de Whittaker (penalidade na segunda diferença — uma P-spline discreta, Eilers 2003). λ pequeno segue o ruído (edf alto); λ grande achata a curva em direção a uma reta (edf → 2).',illustrative:true}],
  code:{lang:'python',src:R`
 import numpy as np
-from pygam import LinearGAM, s, f, te
+import pandas as pd
+from pygam import LinearGAM, s
 
-# carga horária: tendência suave + ciclo diário (base cíclica) + dia da semana + temperatura
-# + interação hora × temperatura
-X = np.column_stack([t, hora, dia_semana, temperatura])
-gam = LinearGAM(s(0, n_splines=20) + s(1, basis="cp", n_splines=24) + f(2)
-                + s(3, n_splines=15) + te(1, 3))
-gam.gridsearch(X, y, lam=np.logspace(-3, 3, 11))   # escolhe λ por GCV/UBRE
-gam.summary()                                      # edf por termo
+def sgs(codigo, ini, fim):
+    """série do Banco Central (SGS); as diárias aceitam no máximo 10 anos por consulta"""
+    url = (f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados"
+           f"?formato=json&dataInicial=01/01/{ini}&dataFinal=31/12/{fim}")
+    d = pd.read_json(url)
+    return d.set_index(pd.to_datetime(d["data"], dayfirst=True))["valor"]
 
-XX = gam.generate_X_grid(term=3)
-efeito_temp, ic = gam.partial_dependence(term=3, X=XX, width=0.95)   # curva em U da temperatura
+dolar = pd.concat([sgs(1, 2012, 2019), sgs(1, 2020, 2026)])
+r = 100 * np.log(dolar).diff().dropna()
+sem = r.resample("W-FRI")
+df = pd.DataFrame({"ret": sem.sum(), "vol": np.sqrt(sem.apply(lambda v: (v**2).mean()) * 252)})
+ipca12 = sgs(13522, 2011, 2026).shift(2)              # só o que já foi divulgado
+df["ipca12"] = ipca12.reindex(df.index, method="ffill")
+df["y"] = np.log(df["vol"]).shift(-1)                 # volatilidade da semana seguinte
+df = df.replace(-np.inf, np.nan).dropna()
+
+X, y = df[["ret", "ipca12"]].values, df["y"].values
+gam = LinearGAM(s(0, n_splines=10) + s(1, n_splines=10))
+gam.gridsearch(X[:-104], y[:-104], lam=np.logspace(-1, 5, 13))   # suavidade por GCV
+gam.summary()                                         # edf por termo
+
+XX = gam.generate_X_grid(term=0)
+efeito, ic = gam.partial_dependence(term=0, X=XX, width=0.95)    # o U do retorno
+rmse = np.sqrt(np.mean((y[-104:] - gam.predict(X[-104:]))**2))
 `},
  practices:[['ok','Use bases cíclicas para hora do dia, dia do ano e direção do vento.'],
   ['ok','Verifique a ACF dos resíduos; se houver autocorrelação, inclua defasagens ou modele erro AR.'],
   ['warn','Não extrapole splines do tempo para o futuro: prefira tendência paramétrica e splines para covariáveis.'],
   ['note','edf próximo do máximo da base indica base pequena demais — aumente o número de nós.']],
- metrics:['edf por termo','GCV / REML','ACF dos resíduos','erro fora da amostra por faixa de temperatura'],
+ metrics:['edf por termo','GCV / REML','ACF dos resíduos','erro fora da amostra por faixa da covariável'],
  books:[['wood','Caps. 4–7: introdução, suavizadores, teoria e mgcv'],['esl','Cap. 5: Basis Expansions; Cap. 9.1: Generalized Additive Models']],
  refs:[{t:'Hastie, T. & Tibshirani, R. (1986). Generalized additive models. Statistical Science 1(3), 297–310.',u:'https://doi.org/10.1214/ss/1177013604'},
   {t:'Wood, S. N. (2011). Fast stable REML and ML estimation of semiparametric GLMs. JRSS B 73(1), 3–36.',u:'https://doi.org/10.1111/j.1467-9868.2010.00749.x'},
@@ -11030,9 +11134,24 @@ function updateRefBox(){const pi=document.getElementById('pageInfo');const ks=(w
 function loadArch(id){clearTimer();playing=false;autoFocus=false;fitLocked=true;updatePlayBtn();updateFocusBtn();active=ARCHS.find(a=>a.id===id)||orderedArchs()[0];step=active.story.length-1;document.getElementById('title').textContent=active.name;document.getElementById('summary').textContent=active.summary;document.getElementById('summary').title=active.summary;document.getElementById('chapter').textContent=active.chapter;document.getElementById('tag').textContent=active.tag;const bb=document.getElementById('basisBadge');bb.textContent=active.basis;bb.className='meta book';const figN=orderedArchs().indexOf(active)+1;document.getElementById('figCaption').innerHTML=`<b>Figura ${figN}.</b><i>${htmlEsc(active.name)}.</i> ${htmlEsc(active.tag||'')}`;updateRefBox();closeDrawer();renderSVG();try{history.replaceState(null,'','#'+active.id)}catch(e){}fitToContent(false);showCompleteFlow();}
 function renderSVG(){svg.innerHTML='';nodeEls.clear();edgeEls.clear();edgeLabelEls.clear();groupEls.clear();const defs=el('defs');const marker=el('marker',{id:'arrow',markerWidth:'12',markerHeight:'12',refX:'9',refY:'5.2',orient:'auto',markerUnits:'strokeWidth'});marker.appendChild(el('path',{d:'M0,0 L11,5.2 L0,10.4 z',fill:'#3a3a3a'}));defs.appendChild(marker);svg.appendChild(defs);
 (active.groups||[]).forEach(g=>{const gg=el('g',{'data-id':g.id,'data-stage':g.stage});const frame=el('rect',{x:g.x,y:g.y,width:g.w,height:g.h,rx:'22',class:'groupFrame'+(g.tone==='dashed'?' dashed':'')});gg.appendChild(frame);const headerW=Math.min(g.w-28,Math.max(175,g.label.length*9.5+46));const headerH=34;const headerX=g.x+18;const headerY=g.y-13;const dashedCls=g.tone==='dashed'?' dashed':'';const hr=el('rect',{x:headerX,y:headerY,width:headerW,height:headerH,rx:'2',class:'groupHeader'+dashedCls});gg.appendChild(hr);const txt=el('text',{x:headerX+12,y:g.y+9,class:'groupLabel'+dashedCls});txt.textContent=g.label;const groupFont=Math.max(10,Math.min(12.8,(headerW-26)/Math.max(1,g.label.length*.66)));txt.style.fontSize=groupFont+'px';gg.appendChild(txt);svg.appendChild(gg);groupEls.set(g.id,gg);});
-const map=Object.fromEntries(active.nodes.map(n=>[n.id,n])); active.edges.forEach(e=>{const a=map[e.from], b=map[e.to]; if(!a||!b) return; const path=el('path',{id:'edge_'+e.id,class:'edge'+(e.style==='dashed'?' dashed':'')+(e.style!=='dashed'?' flowing':''),'data-stage':e.stage}); path.setAttribute('d',routeEdge(a,b,e)); svg.appendChild(path); edgeEls.set(e.id,path); if(e.label){const p=edgeMid(a,b,e); const t=el('text',{x:p.x,y:p.y,class:'edgeLabel','text-anchor':'middle','data-stage':e.stage}); t.textContent=e.label; svg.appendChild(t); edgeLabelEls.set(e.id,t);}});
+const map=Object.fromEntries(active.nodes.map(n=>[n.id,n])); active.edges.forEach(e=>{const a=map[e.from], b=map[e.to]; if(!a||!b) return; const path=el('path',{id:'edge_'+e.id,class:'edge'+(e.style==='dashed'?' dashed':'')+(e.style!=='dashed'?' flowing':''),'data-stage':e.stage}); path.setAttribute('d',routeEdge(a,b,e)); svg.appendChild(path); edgeEls.set(e.id,path); });
 active.nodes.forEach(n=>{const g=el('g',{class:'nodeG','data-id':n.id,'data-stage':n.stage});const rect=el('rect',{x:n.x,y:n.y,width:n.w,height:n.h,rx:'6',class:'nodeBox',fill:COLORS[n.tone]||'#fff'});g.appendChild(rect);const ix=n.x+20, iy=n.y+n.h/2; drawIcon(g,n.type,ix,iy); drawNodeText(g,n,n.x+50); g.addEventListener('mouseenter',ev=>highlightNode(n.id,ev)); g.addEventListener('mouseleave',()=>clearHighlight()); g.addEventListener('mousemove',moveTooltip); g.addEventListener('pointerdown',ev=>ev.stopPropagation()); g.addEventListener('click',()=>openDrawer(n)); svg.appendChild(g); nodeEls.set(n.id,g);});
+placeLabels();
 }
+/* junta trechos colineares e escolhe, para cada rótulo, a posição que não cobre blocos, cabeçalhos nem outros rótulos */
+function placeLabels(){const CW=6.35,LH=11.5,placed=[];const heads=(active.groups||[]).map(g=>({x:g.x+18,y:g.y-13,w:Math.min(g.w-28,Math.max(175,g.label.length*9.5+46)),h:34}));
+const ov=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+const merge=p=>{const o=[p[0]];for(let i=1;i<p.length;i++){const q=p[i],l=o[o.length-1],k=o[o.length-2];if(q.x===l.x&&q.y===l.y)continue;if(k&&((k.x===l.x&&l.x===q.x)||(k.y===l.y&&l.y===q.y)))o[o.length-1]=q;else o.push(q);}return o;};
+const segs=[];active.edges.forEach(e=>{if(e._pts){const m=merge(e._pts);for(let i=0;i<m.length-1;i++)segs.push({e:e.id,p:m[i],q:m[i+1]});}});
+const wrap=s=>{const w=/ /.test(s)?s.split(' '):s.split(/(?<=-)/);const J=/ /.test(s)?' ':'';if(w.length<2)return [s];let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(J),b=w.slice(i).join(J),m=Math.max(a.length,b.length);if(!best||m<best.m)best={m,l:[a,b]};}return best.l;};
+active.edges.forEach(e=>{if(!e.label||!edgeEls.has(e.id))return;let best=null;const forms=[[e.label]];const w2=wrap(e.label);if(w2.length>1)forms.push(w2);
+segs.filter(s=>s.e===e.id).forEach(s=>{const hz=s.p.y===s.q.y,len=Math.abs(s.p.x-s.q.x)+Math.abs(s.p.y-s.q.y);if(len<8)return;
+[1,.88,.79].forEach((z,zi)=>forms.forEach((L,fi)=>{const w=Math.max(...L.map(t=>t.length))*CW*z,h=L.length*LH;[.5,.35,.65,.22,.78].forEach((t,ti)=>{const x=s.p.x+(s.q.x-s.p.x)*t,y=s.p.y+(s.q.y-s.p.y)*t;
+(hz?[[0,-5-h/2,0],[0,6+h/2,3]]:[[0,0,4],[w/2+7,0,0],[-w/2-7,0,1]]).forEach(([dx,dy,c])=>{const b={x:x+dx-w/2,y:y+dy-h/2,w,h};let sc=c+ti*2+fi*3+zi*5-Math.min(len,160)*.05;
+active.nodes.forEach(n=>{sc+=ov(b,n)*3;});heads.forEach(r=>{sc+=ov(b,r)*3;});placed.forEach(r=>{sc+=ov(b,r)*5;});
+segs.forEach(o=>{if(o===s)return;const r={x:Math.min(o.p.x,o.q.x)-1,y:Math.min(o.p.y,o.q.y)-1,w:Math.abs(o.p.x-o.q.x)+2,h:Math.abs(o.p.y-o.q.y)+2};if(ov(b,r)>0)sc+=o.e===e.id?6:22;});
+if(!best||sc<best.sc)best={sc,b,L,z};});});}));});
+if(!best)return;placed.push(best.b);const cx=best.b.x+best.b.w/2,t=el('text',{x:cx,y:best.b.y+8.8,class:'edgeLabel','text-anchor':'middle','data-stage':e.stage});best.L.forEach((ln,i)=>{const ts=el('tspan',{x:cx,dy:i?LH:0});ts.textContent=ln;t.appendChild(ts);});if(best.z<1)t.style.fontSize=(10.5*best.z).toFixed(1)+'px';svg.appendChild(t);edgeLabelEls.set(e.id,t);});}
 function drawIcon(g,type,x,y){const c=el('circle',{cx:x,cy:y,r:'14',fill:'#fff',stroke:'#14202b','stroke-width':'1'});g.appendChild(c); if(type==='database'){g.appendChild(el('ellipse',{cx:x,cy:y-6,rx:'7',ry:'3',class:'nodeIcon'}));g.appendChild(el('path',{d:`M ${x-7} ${y-6} V ${y+6} M ${x+7} ${y-6} V ${y+6} M ${x-7} ${y} C ${x-4} ${y+3}, ${x+4} ${y+3}, ${x+7} ${y} M ${x-7} ${y+6} C ${x-4} ${y+9}, ${x+4} ${y+9}, ${x+7} ${y+6}`,class:'nodeIcon'}));} else if(type==='model'){g.appendChild(el('path',{d:`M${x-7},${y} C${x-7},${y-6} ${x-1},${y-8} ${x},${y-4} C${x+1},${y-8} ${x+7},${y-6} ${x+7},${y} C${x+7},${y+6} ${x+1},${y+8} ${x},${y+4} C${x-1},${y+8} ${x-7},${y+6} ${x-7},${y} Z M${x},${y-4} V${y+4}`,class:'nodeIcon'}));} else if(type==='api'){g.appendChild(el('path',{d:`M${x-7},${y-4} H${x+7} V${y+4} H${x-7} Z M${x-4},${y} H${x+4}`,class:'nodeIcon'}));} else if(type==='monitor'){g.appendChild(el('rect',{x:x-8,y:y-6,width:'16',height:'10',rx:'2',class:'nodeIcon'}));g.appendChild(el('path',{d:`M${x-3},${y+8} H${x+3} M${x},${y+4} V${y+8} M${x-5},${y} L${x-2},${y-2} L${x+1},${y+2} L${x+5},${y-2}`,class:'nodeIcon'}));} else if(type==='artifact'){g.appendChild(el('path',{d:`M${x-6},${y-8} H${x+2} L${x+6},${y-4} V${y+8} H${x-6} Z M${x+2},${y-8} V${y-4} H${x+6}`,class:'nodeIcon'}));} else if(type==='source'){g.appendChild(el('circle',{cx:x,cy:y-3,r:'3.6',class:'nodeIcon'}));g.appendChild(el('path',{d:`M${x-7},${y+7} C${x-5},${y+1} ${x+5},${y+1} ${x+7},${y+7}`,class:'nodeIcon'}));} else if(type==='output'){g.appendChild(el('path',{d:`M${x-7},${y} H${x+4} M${x+1},${y-4} L${x+6},${y} L${x+1},${y+4}`,class:'nodeIcon'}));} else {g.appendChild(el('path',{d:`M${x-7},${y-5} H${x+7} M${x-7},${y} H${x+7} M${x-7},${y+5} H${x+7}`,class:'nodeIcon'}));}}
 
 function splitLines(text,maxChars,limit=2){
@@ -11083,7 +11202,7 @@ function contentBounds(){
   if(!items.length) return {x:0,y:0,w:1500,h:820};
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
   items.forEach(n=>{minX=Math.min(minX,n.x);minY=Math.min(minY,n.y);maxX=Math.max(maxX,n.x+n.w);maxY=Math.max(maxY,n.y+n.h)});
-  const padX=Math.max(105,(maxX-minX)*.085), padY=Math.max(88,(maxY-minY)*.105);
+  const padX=46, padY=40;
   return {x:minX-padX,y:minY-padY,w:(maxX-minX)+2*padX,h:(maxY-minY)+2*padY};
 }
 
@@ -11097,7 +11216,8 @@ function boundsForIds(ids){
 function focusStory(ids){const b=boundsForIds(ids);if(!b)return; const svgRatio=Math.max(svg.clientWidth,1)/Math.max(svg.clientHeight,1);let w=b.w,h=b.h;if(w/h>svgRatio)h=w/svgRatio;else w=h*svgRatio;const cx=b.x+b.w/2,cy=b.y+b.h/2;view={x:cx-w/2,y:cy-h/2,w:w,h:h};applyView();}
 
 function applyView(){svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`); const pct=Math.round((fitView.w/view.w)*100); document.getElementById('zoomPct').textContent=`${pct}%`;}
-function fitToContent(animated=true){fitView=contentBounds(); view={...fitView}; fitLocked=true; applyView();}
+function fitCanvas(b){const c=svg.parentElement,w=c.clientWidth;if(!w)return;const st=document.querySelector('.stage').clientHeight||800;const h=Math.round(Math.max(380,Math.min(st*.86,w*b.h/b.w+44)));document.querySelector('.paper').style.setProperty('--canvasH',h+'px');}
+function fitToContent(animated=true){fitView=contentBounds();fitCanvas(fitView); view={...fitView}; fitLocked=true; applyView();}
 function resetZoom(){fitLocked=false;const cx=fitView.x+fitView.w/2,cy=fitView.y+fitView.h/2; const baseW=Math.min(1500,fitView.w), baseH=baseW*(svg.clientHeight/Math.max(svg.clientWidth,1)); view={x:cx-baseW/2,y:cy-baseH/2,w:baseW,h:baseH}; applyView();}
 function zoomAt(clientX,clientY,factor){
   fitLocked=false; const rect=svg.getBoundingClientRect(); if(!rect.width||!rect.height)return;
@@ -11125,7 +11245,7 @@ function showTooltip(ev,text){const t=document.getElementById('tooltip'); t.text
 function moveTooltip(ev){const t=document.getElementById('tooltip'); t.style.left=(ev.clientX+12)+'px'; t.style.top=(ev.clientY+12)+'px';}
 function hideTooltip(){document.getElementById('tooltip').classList.remove('show')}
 function openDrawer(n){if(window.DD){DD.openNode(n.id);return;} document.getElementById('drawerTitle').textContent=n.label; document.getElementById('drawerArch').textContent=active.name; document.getElementById('ddBody').textContent=(n.what||'')+' '+(n.does||''); document.getElementById('drawer').classList.add('open');}
-function closeDrawer(){document.getElementById('drawer').classList.remove('open'); if(window.DD)DD.clearTimers(); nodeEls.forEach(g=>g.classList.remove('selected')); try{if(location.hash.indexOf('/')>-1)history.replaceState(null,'','#'+active.id)}catch(e){}}
+function closeDrawer(){if(!document.getElementById('drawer').classList.contains('open'))return;document.getElementById('drawer').classList.remove('open'); if(window.DD)DD.clearTimers(); nodeEls.forEach(g=>g.classList.remove('selected')); try{if(location.hash.indexOf('/')>-1)history.replaceState(null,'','#'+active.id)}catch(e){}}
 function setMenuActive(id){document.querySelectorAll('.archBtn').forEach(b=>{const on=b.dataset.archId===id;b.classList.toggle('active',on);if(on)b.scrollIntoView({block:'nearest'});});}
 document.getElementById('togglePlay').onclick=togglePlay; document.getElementById('replay').onclick=()=>{startAnimationFromBeginning();}; document.getElementById('prev').onclick=()=>{playing=false;clearTimer();updatePlayBtn();showStep(Math.max(0,step-1));}; document.getElementById('next').onclick=()=>{playing=false;clearTimer();updatePlayBtn();showStep(Math.min(active.story.length-1,step+1));}; document.getElementById('close').onclick=closeDrawer; document.addEventListener('keydown',e=>{if(e.key==='Escape') closeDrawer(); if(e.key==='ArrowRight') showStep(step+1); if(e.key==='ArrowLeft') showStep(step-1); if(e.key===' '){e.preventDefault(); togglePlay();}});
 
@@ -11137,7 +11257,7 @@ document.getElementById('zoomIn').onclick=()=>{autoFocus=false;updateFocusBtn();
 document.getElementById('zoomOut').onclick=()=>{autoFocus=false;updateFocusBtn();zoomCenter(1.22)};
 document.getElementById('zoomFit').onclick=()=>{autoFocus=false;fitLocked=true;updateFocusBtn();fitToContent()};
 document.getElementById('zoomReset').onclick=()=>{autoFocus=false;updateFocusBtn();resetZoom()};
-svg.addEventListener('wheel',e=>{e.preventDefault();autoFocus=false;fitLocked=false;updateFocusBtn();zoomAt(e.clientX,e.clientY,e.deltaY>0?1.12:.89);},{passive:false});
+svg.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();autoFocus=false;fitLocked=false;updateFocusBtn();zoomAt(e.clientX,e.clientY,e.deltaY>0?1.12:.89);},{passive:false});
 svg.addEventListener('pointerdown',e=>{if(e.button!==0)return;autoFocus=false;fitLocked=false;updateFocusBtn();isPanning=true;svg.classList.add('panning');panStart={clientX:e.clientX,clientY:e.clientY,view:{...view}};svg.setPointerCapture(e.pointerId)});
 svg.addEventListener('pointermove',e=>{if(!isPanning||!panStart)return;const r=svg.getBoundingClientRect();const dx=(e.clientX-panStart.clientX)/r.width*panStart.view.w,dy=(e.clientY-panStart.clientY)/r.height*panStart.view.h;view.x=panStart.view.x-dx;view.y=panStart.view.y-dy;applyView()});
 svg.addEventListener('pointerup',e=>{isPanning=false;panStart=null;svg.classList.remove('panning');try{svg.releasePointerCapture(e.pointerId)}catch{}});
@@ -11178,13 +11298,9 @@ if(window.DD&&DD.books){const nb=Object.keys(DD.books).length;document.getElemen
 window.addEventListener('resize',()=>{if(fitLocked){clearTimeout(window.__fitTimer);window.__fitTimer=setTimeout(()=>fitToContent(false),90);}});
 window.__initHash=location.hash; renderMenu(); const hashParts=decodeURIComponent(location.hash.slice(1)).split('/'); const hashArch=ARCHS.find(a=>a.id===hashParts[0]); const firstArch=hashArch||orderedArchs()[0]; setMenuActive(firstArch.id); loadArch(firstArch.id); if(hashArch){if(hashParts[1]&&window.DD)setTimeout(()=>DD.openNode(hashParts[1]),150);} else if(hashParts[0]!=='lab') setTimeout(startOnboarding,700);
 </script>
-<script>
-document.addEventListener('contextmenu', function (event) {
-  event.preventDefault();
-});
-</script>
 <!-- Laboratório "Modelos em execução": motor + modelos por tipo (assets/ts-atlas-lab) -->
 <script src="assets/ts-atlas-lab/lab.js"></script>
+<script src="assets/ts-atlas-lab/dados-macro.js"></script>
 <script src="assets/ts-atlas-lab/labs-estat.js"></script>
 <script src="assets/ts-atlas-lab/labs-estat-es.js"></script>
 <script src="assets/ts-atlas-lab/labs-econ.js"></script>
@@ -11194,4 +11310,7 @@ document.addEventListener('contextmenu', function (event) {
 <script src="assets/ts-atlas-lab/labs-dl-seq.js"></script>
 <script src="assets/ts-atlas-lab/labs-dl-mlp.js"></script>
 <script src="assets/ts-atlas-lab/labs-dl-trf.js"></script>
+<script src="assets/ts-atlas-lab/labs-base.js"></script>
+<!-- Modelo animado no topo de cada capítulo, fluxograma abaixo -->
+<script src="assets/ts-atlas-lab/topo.js"></script>
 </body></html>

@@ -1,0 +1,1658 @@
+[
+ {
+  "id": "FRM27-FRM-1-LO1-Q3",
+  "set": "train",
+  "stem_en": "Nordvale Foods, a fictional firm, decides to sell a new frozen product abroad, where demand is uncertain. Before launch it caps the cash it will commit and sets a weekly review of sales against that cap. Which description is most accurate?",
+  "stem_pt": "A Nordvale Foods, empresa fictícia, decide vender um novo congelado no exterior, onde a demanda é incerta. Antes do lançamento, limita o caixa que comprometerá e define uma revisão semanal das vendas frente a esse limite. Qual descrição é a mais precisa?",
+  "options": [
+   {
+    "en": "The launch is risk taking for return; the cap and review manage it but leave demand uncertain",
+    "pt": "O lançamento é tomada de risco em busca de retorno; limite e revisão a gerenciam, sem eliminar a incerteza"
+   },
+   {
+    "en": "The cap turns the launch into risk avoidance, so the firm no longer takes any risk",
+    "pt": "O limite transforma o lançamento em evitar risco, de modo que a empresa não assume risco algum"
+   },
+   {
+    "en": "The launch is risk management because new revenue is the aim, and the cap is risk taking",
+    "pt": "O lançamento é gestão de risco porque visa receita nova, e o limite é a tomada de risco"
+   },
+   {
+    "en": "The weekly review removes demand uncertainty, so the committed cash stops being at risk",
+    "pt": "A revisão semanal remove a incerteza da demanda, e o caixa comprometido deixa de estar em risco"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "The firm deliberately accepts uncertain demand to earn a return, and then bounds and monitors the exposure.",
+    "pt": "A empresa aceita deliberadamente a demanda incerta para obter retorno e depois limita e monitora a exposição."
+   },
+   {
+    "en": "Avoidance means not entering the activity; a capped exposure is still an exposure.",
+    "pt": "Evitar significa não entrar na atividade; uma exposição limitada continua sendo exposição."
+   },
+   {
+    "en": "The two roles are swapped: accepting uncertainty for revenue is the risk taking.",
+    "pt": "Os papéis estão trocados: aceitar incerteza em troca de receita é a tomada de risco."
+   },
+   {
+    "en": "Monitoring reveals what is happening and allows a response; it does not make demand certain.",
+    "pt": "O monitoramento mostra o que ocorre e permite reagir; não torna a demanda certa."
+   }
+  ],
+  "steps_en": "Separate the two decisions: accepting the uncertain venture (risk taking) and bounding and watching the exposure (risk management). Management does not remove the uncertainty.",
+  "steps_pt": "Separe as duas decisões: aceitar o empreendimento incerto (tomada de risco) e limitar e acompanhar a exposição (gestão de risco). A gestão não elimina a incerteza.",
+  "kind": "concept",
+  "difficulty": 2,
+  "time_s": 110
+ },
+ {
+  "id": "FRM27-FRM-1-LO1-Q4",
+  "set": "train",
+  "stem_en": "Project X loses exactly USD 1 million every year, with certainty. Project Y earns USD 2 million a year on average, but its yearly result can range from a large loss to a large gain. In the usual sense of risk as uncertainty about outcomes, which statement is right?",
+  "stem_pt": "O projeto X perde exatamente USD 1 milhão por ano, com certeza. O projeto Y ganha em média USD 2 milhões por ano, mas o resultado anual pode ir de uma grande perda a um grande ganho. No sentido usual de risco como incerteza sobre resultados, qual afirmação está correta?",
+  "options": [
+   {
+    "en": "Y is riskier: its result is uncertain, whereas the loss on X is a known cost",
+    "pt": "Y é mais arriscado: o resultado é incerto, e a perda de X é custo conhecido"
+   },
+   {
+    "en": "X is riskier: it loses money every year, while Y makes money on average",
+    "pt": "X é mais arriscado: perde dinheiro todo ano, enquanto Y ganha dinheiro em média"
+   },
+   {
+    "en": "Neither is risky: X is fully known and Y has a positive expected result",
+    "pt": "Nenhum é arriscado: X é totalmente conhecido e Y tem resultado esperado positivo"
+   },
+   {
+    "en": "Both are equally risky: each of them can show a loss in a given year",
+    "pt": "Os dois são igualmente arriscados: cada um pode apresentar perda em um dado ano"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "Risk concerns dispersion around what is expected; a certain loss can be budgeted and priced.",
+    "pt": "Risco diz respeito à dispersão em torno do esperado; uma perda certa pode ser orçada e precificada."
+   },
+   {
+    "en": "This confuses risk with loss; a sure loss is bad but not uncertain.",
+    "pt": "Confunde risco com perda; uma perda certa é ruim, mas não é incerta."
+   },
+   {
+    "en": "A positive mean does not remove the chance of a large loss around it.",
+    "pt": "Uma média positiva não elimina a chance de uma grande perda em torno dela."
+   },
+   {
+    "en": "The possibility of a loss is not the measure; X has no uncertainty at all.",
+    "pt": "A possibilidade de perda não é a medida; X não tem incerteza alguma."
+   }
+  ],
+  "steps_en": "Compare uncertainty, not the sign of the mean: X has a single possible outcome, Y has many, so Y carries the risk.",
+  "steps_pt": "Compare a incerteza, não o sinal da média: X tem um único resultado possível, Y tem muitos; portanto, o risco está em Y.",
+  "kind": "concept",
+  "difficulty": 1,
+  "time_s": 90
+ },
+ {
+  "id": "FRM27-FRM-1-LO2-Q3",
+  "set": "train",
+  "stem_en": "A desk runs 200 equally likely scenarios for its one-day loss (losses are positive, USD million). The eight largest losses are 42, 30, 26, 22, 20, 18, 17 and 16. Define the 97.5% expected shortfall as the average of the worst 2.5% of outcomes. What is it?",
+  "stem_pt": "Uma mesa gera 200 cenários igualmente prováveis para a perda de um dia (perdas positivas, em USD milhões). As oito maiores perdas são 42, 30, 26, 22, 20, 18, 17 e 16. Defina o expected shortfall a 97,5% como a média dos 2,5% piores resultados. Qual é o seu valor?",
+  "options": [
+   {
+    "en": "USD 20.0 million",
+    "pt": "USD 20,0 milhões"
+   },
+   {
+    "en": "USD 28.0 million",
+    "pt": "USD 28,0 milhões"
+   },
+   {
+    "en": "USD 30.0 million",
+    "pt": "USD 30,0 milhões"
+   },
+   {
+    "en": "USD 42.0 million",
+    "pt": "USD 42,0 milhões"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "This is the fifth largest loss, a quantile-type figure like VaR, not the average of the tail.",
+    "pt": "É a quinta maior perda, um número do tipo quantil como o VaR, e não a média da cauda."
+   },
+   {
+    "en": "2.5% of 200 is 5 scenarios, and the mean of 42, 30, 26, 22 and 20 is 28.",
+    "pt": "2,5% de 200 são 5 cenários, e a média de 42, 30, 26, 22 e 20 é 28."
+   },
+   {
+    "en": "Averages only the four largest losses, one scenario short of the 2.5% tail.",
+    "pt": "Calcula a média só das quatro maiores perdas, um cenário a menos que a cauda de 2,5%."
+   },
+   {
+    "en": "This is the single worst scenario, not the expected loss in the tail.",
+    "pt": "É o pior cenário isolado, não a perda esperada na cauda."
+   }
+  ],
+  "steps_en": "Tail size = 200 × (1 − 0.975) = 5 scenarios. ES = (42 + 30 + 26 + 22 + 20) / 5 = 140 / 5 = USD 28.0 million.",
+  "steps_pt": "Tamanho da cauda = 200 × (1 − 0,975) = 5 cenários. ES = (42 + 30 + 26 + 22 + 20) / 5 = 140 / 5 = USD 28,0 milhões.",
+  "kind": "calc",
+  "difficulty": 3,
+  "time_s": 140,
+  "check": "(42+30+26+22+20)/round(200*(1-0.975))",
+  "ans": 28.0,
+  "tol": 0.005
+ },
+ {
+  "id": "FRM27-FRM-1-LO2-Q4",
+  "set": "train",
+  "stem_en": "The head of risk at a fictional insurer asks what would happen to the whole firm if a deep recession and a funding squeeze hit at the same time. Which tool answers this most directly?",
+  "stem_pt": "O responsável por riscos de uma seguradora fictícia pergunta o que aconteceria com a empresa inteira se uma recessão profunda e um aperto de funding ocorressem ao mesmo tempo. Qual ferramenta responde a isso de forma mais direta?",
+  "options": [
+   {
+    "en": "The one-day 99% VaR of each trading desk, added up across the desks to give a firm total",
+    "pt": "O VaR de um dia a 99% de cada mesa, somado entre as mesas para obter um total da empresa"
+   },
+   {
+    "en": "A delta and duration report showing the effect of small moves in each market price",
+    "pt": "Um relatório de delta e duration com o efeito de pequenos movimentos em cada preço de mercado"
+   },
+   {
+    "en": "A firm-wide stress scenario applied consistently to credit, market and liquidity exposures",
+    "pt": "Um cenário de estresse da empresa inteira, aplicado por igual a crédito, mercado e liquidez"
+   },
+   {
+    "en": "A backtest comparing the last year of daily profit and loss with the reported VaR figures",
+    "pt": "Um backtest comparando o último ano de resultados diários com os valores de VaR reportados"
+   }
+  ],
+  "correct": 2,
+  "why": [
+   {
+    "en": "It covers trading positions over one day under normal calibration, not a recession with funding stress.",
+    "pt": "Cobre posições de negociação em um dia, com calibração normal, e não uma recessão com estresse de funding."
+   },
+   {
+    "en": "Sensitivities are local and one factor at a time; they miss large joint shocks.",
+    "pt": "Sensibilidades são locais e de um fator por vez; não captam grandes choques conjuntos."
+   },
+   {
+    "en": "One narrative shocks all exposures together, which is the integrated view that ERM seeks.",
+    "pt": "Uma única narrativa choca todas as exposições em conjunto, que é a visão integrada buscada pelo ERM."
+   },
+   {
+    "en": "A backtest checks a model against the past; it does not simulate a new severe state.",
+    "pt": "O backtest confronta um modelo com o passado; não simula um novo estado severo."
+   }
+  ],
+  "steps_en": "The question asks for a severe joint event across the firm, so choose the tool that is forward-looking, severe and firm-wide: an integrated stress scenario.",
+  "steps_pt": "A pergunta trata de um evento severo e conjunto em toda a empresa; escolha a ferramenta prospectiva, severa e abrangente: um cenário de estresse integrado.",
+  "kind": "concept",
+  "difficulty": 2,
+  "time_s": 100
+ },
+ {
+  "id": "FRM27-FRM-1-LO3-Q3",
+  "set": "train",
+  "stem_en": "A bank has one loan with exposure at default of USD 20 million, one-year default probability 1.5% and a fixed loss given default of 40%. The loan either defaults or not. What is the unexpected loss, here defined as the standard deviation of the one-year loss?",
+  "stem_pt": "Um banco tem um empréstimo com exposição no default de USD 20 milhões, probabilidade de default em um ano de 1,5% e perda dado o default fixa de 40%. O empréstimo ou entra em default ou não. Qual é a perda inesperada, aqui definida como o desvio-padrão da perda em um ano?",
+  "options": [
+   {
+    "en": "USD 0.12 million",
+    "pt": "USD 0,12 milhão"
+   },
+   {
+    "en": "USD 0.97 million",
+    "pt": "USD 0,97 milhão"
+   },
+   {
+    "en": "USD 1.54 million",
+    "pt": "USD 1,54 milhão"
+   },
+   {
+    "en": "USD 2.43 million",
+    "pt": "USD 2,43 milhões"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "This is the expected loss, 20 × 0.015 × 0.40, not the dispersion around it.",
+    "pt": "É a perda esperada, 20 × 0,015 × 0,40, e não a dispersão em torno dela."
+   },
+   {
+    "en": "20 × 0.40 × √(0.015 × 0.985) is the standard deviation of a two-outcome loss.",
+    "pt": "20 × 0,40 × √(0,015 × 0,985) é o desvio-padrão de uma perda com dois resultados."
+   },
+   {
+    "en": "Puts loss given default inside the square root; a fixed LGD multiplies the standard deviation directly.",
+    "pt": "Coloca a perda dado o default dentro da raiz; uma LGD fixa multiplica o desvio-padrão diretamente."
+   },
+   {
+    "en": "Leaves out loss given default and treats the whole exposure as lost on default.",
+    "pt": "Omite a perda dado o default e trata toda a exposição como perdida no default."
+   }
+  ],
+  "steps_en": "UL = EAD × LGD × √(PD × (1 − PD)) = 20 × 0.40 × √(0.015 × 0.985) = 8 × 0.12155 = USD 0.97 million.",
+  "steps_pt": "UL = EAD × LGD × √(PD × (1 − PD)) = 20 × 0,40 × √(0,015 × 0,985) = 8 × 0,12155 = USD 0,97 milhão.",
+  "kind": "calc",
+  "difficulty": 3,
+  "time_s": 150,
+  "check": "20*0.40*math.sqrt(0.015*(1-0.015))",
+  "ans": 0.97,
+  "tol": 0.005
+ },
+ {
+  "id": "FRM27-FRM-1-LO3-Q4",
+  "set": "train",
+  "stem_en": "A card lender expects losses of USD 8 million a year, covered by pricing and provisions. Its 99.9% one-year loss quantile is USD 65 million, and it holds economic capital equal to the quantile minus expected loss. This year losses are USD 20 million. Which reading is correct?",
+  "stem_pt": "Um emissor de cartões espera perdas de USD 8 milhões por ano, cobertas por preço e provisões. O quantil de perda de um ano a 99,9% é USD 65 milhões, e ele mantém capital econômico igual ao quantil menos a perda esperada. Neste ano as perdas são de USD 20 milhões. Qual leitura está correta?",
+  "options": [
+   {
+    "en": "Losses used USD 20 million of the USD 65 million of capital held for unexpected loss",
+    "pt": "As perdas consumiram USD 20 milhões dos USD 65 milhões de capital para perda inesperada"
+   },
+   {
+    "en": "Losses ran USD 12 million above expected, well within the USD 57 million of capital",
+    "pt": "As perdas superaram o esperado em USD 12 milhões, bem dentro do capital de USD 57 milhões"
+   },
+   {
+    "en": "The standard deviation of losses is USD 12 million, the gap seen between actual and expected",
+    "pt": "O desvio-padrão das perdas é USD 12 milhões, a diferença observada entre o real e o esperado"
+   },
+   {
+    "en": "The expected loss estimate is shown to be wrong, since losses came in at 2.5 times its value",
+    "pt": "A estimativa de perda esperada mostra-se errada, pois as perdas foram 2,5 vezes o seu valor"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "Counts expected loss twice: capital is 57, and the first 8 of losses is covered by pricing and provisions.",
+    "pt": "Conta a perda esperada duas vezes: o capital é 57, e os primeiros 8 são cobertos por preço e provisões."
+   },
+   {
+    "en": "Excess over expected loss is 20 − 8 = 12, and capital is 65 − 8 = 57.",
+    "pt": "O excesso sobre a perda esperada é 20 − 8 = 12, e o capital é 65 − 8 = 57."
+   },
+   {
+    "en": "One year's excess is a single outcome, not a standard deviation.",
+    "pt": "O excesso de um ano é um único resultado, não um desvio-padrão."
+   },
+   {
+    "en": "Expected loss is a long-run average; single years can be well above it without any error.",
+    "pt": "A perda esperada é uma média de longo prazo; anos isolados podem ficar bem acima dela sem erro."
+   }
+  ],
+  "steps_en": "Capital = 65 − 8 = 57. Realized excess over expected loss = 20 − 8 = 12, which is less than 57.",
+  "steps_pt": "Capital = 65 − 8 = 57. Excesso realizado sobre a perda esperada = 20 − 8 = 12, menor que 57.",
+  "kind": "judgment",
+  "difficulty": 3,
+  "time_s": 140
+ },
+ {
+  "id": "FRM27-FRM-1-LO4-Q3",
+  "set": "train",
+  "stem_en": "Desk A earned USD 12 million using USD 100 million of economic capital. Desk B earned USD 9 million using USD 50 million. Both figures are already net of costs and expected loss. Traders are paid a share of profit in dollars. Which conclusion is best supported?",
+  "stem_pt": "A mesa A ganhou USD 12 milhões usando USD 100 milhões de capital econômico. A mesa B ganhou USD 9 milhões usando USD 50 milhões. Ambos os valores já são líquidos de custos e perda esperada. Os operadores recebem uma fração do lucro em dólares. Qual conclusão é mais bem sustentada?",
+  "options": [
+   {
+    "en": "A is the better desk, since USD 12 million beats USD 9 million whatever capital each one used",
+    "pt": "A é a melhor mesa, pois USD 12 milhões superam USD 9 milhões qualquer que seja o capital usado"
+   },
+   {
+    "en": "B is the riskier desk in total, since a higher return on capital proves that it takes more risk",
+    "pt": "B é a mesa mais arriscada no total, pois maior retorno sobre o capital prova que assume mais risco"
+   },
+   {
+    "en": "The bonus rule is neutral, since both desks are paid the same share of whatever profit they make",
+    "pt": "A regra de bônus é neutra, pois as duas mesas recebem a mesma fração do lucro que geram"
+   },
+   {
+    "en": "B earns more per unit of risk capital, yet the bonus rule rewards A for using more of it",
+    "pt": "B ganha mais por unidade de capital de risco, mas a regra de bônus premia A por usar mais capital"
+   }
+  ],
+  "correct": 3,
+  "why": [
+   {
+    "en": "Ignores the risk taken to produce the profit.",
+    "pt": "Ignora o risco assumido para gerar o lucro."
+   },
+   {
+    "en": "B uses half the economic capital; a higher ratio does not mean more total risk.",
+    "pt": "B usa metade do capital econômico; uma razão maior não significa mais risco total."
+   },
+   {
+    "en": "An equal share of unadjusted profit still rewards deploying more risk capital.",
+    "pt": "Uma fração igual do lucro sem ajuste ainda premia o uso de mais capital de risco."
+   },
+   {
+    "en": "Return on capital is 18% for B against 12% for A, while a share of dollar profit pays A more.",
+    "pt": "O retorno sobre o capital é 18% em B contra 12% em A, enquanto a fração do lucro paga mais a A."
+   }
+  ],
+  "steps_en": "Return on capital: A = 12/100 = 12%, B = 9/50 = 18%. Pay on dollar profit: A > B. The incentive diverges from risk-adjusted performance.",
+  "steps_pt": "Retorno sobre capital: A = 12/100 = 12%, B = 9/50 = 18%. Pagamento sobre lucro em dólares: A > B. O incentivo diverge do desempenho ajustado ao risco.",
+  "kind": "judgment",
+  "difficulty": 2,
+  "time_s": 130
+ },
+ {
+  "id": "FRM27-FRM-1-LO4-Q4",
+  "set": "train",
+  "stem_en": "Traders at a fictional dealer set the month-end prices of their own illiquid positions, and their bonus depends on the resulting profit. Which change addresses this conflict of interest most directly?",
+  "stem_pt": "Operadores de uma corretora fictícia definem os preços de fim de mês das próprias posições ilíquidas, e o bônus deles depende do lucro resultante. Qual mudança trata esse conflito de interesses de forma mais direta?",
+  "options": [
+   {
+    "en": "Ask the traders to document their month-end prices in more detail and sign each one of them",
+    "pt": "Pedir aos operadores que documentem os preços de fim de mês com mais detalhe e assinem cada um"
+   },
+   {
+    "en": "Raise the desk's VaR limit so that traders have less reason to smooth their reported results",
+    "pt": "Elevar o limite de VaR da mesa para que os operadores tenham menos motivo para suavizar resultados"
+   },
+   {
+    "en": "Give price verification to a unit outside the desk, with its own reporting line",
+    "pt": "Atribuir a verificação de preços a uma área fora da mesa, com linha de reporte própria"
+   },
+   {
+    "en": "Pay the bonus every month instead of every year so that pricing errors come to light sooner",
+    "pt": "Pagar o bônus todo mês em vez de todo ano para que erros de preço apareçam mais cedo"
+   }
+  ],
+  "correct": 2,
+  "why": [
+   {
+    "en": "Better documentation leaves the interested party in control of the valuation.",
+    "pt": "Melhor documentação mantém a parte interessada no controle da avaliação."
+   },
+   {
+    "en": "A wider limit allows more risk and does nothing about self-marking.",
+    "pt": "Um limite maior permite mais risco e não resolve a autoavaliação das posições."
+   },
+   {
+    "en": "It separates the person who benefits from the number from the person who validates it.",
+    "pt": "Separa quem se beneficia do número de quem o valida."
+   },
+   {
+    "en": "Faster payment strengthens the short-term incentive and can lock in pay before losses appear.",
+    "pt": "Pagar mais rápido reforça o incentivo de curto prazo e pode garantir o pagamento antes das perdas."
+   }
+  ],
+  "steps_en": "The conflict is that the beneficiary controls the measurement. Segregate the duty: independent price verification.",
+  "steps_pt": "O conflito está em o beneficiário controlar a mensuração. Segregue a função: verificação independente de preços.",
+  "kind": "concept",
+  "difficulty": 2,
+  "time_s": 110
+ },
+ {
+  "id": "FRM27-FRM-1-LO5-Q3",
+  "set": "train",
+  "stem_en": "After rumours about a bank, depositors withdraw large sums within a week. The bank can replace the money only at a very high cost. Which risk class is most directly involved?",
+  "stem_pt": "Após boatos sobre um banco, depositantes sacam grandes quantias em uma semana. O banco só consegue repor o dinheiro a um custo muito alto. Qual classe de risco está mais diretamente envolvida?",
+  "options": [
+   {
+    "en": "Market liquidity risk, from wide bid–ask spreads on assets held",
+    "pt": "Risco de liquidez de mercado, por spreads amplos nos ativos"
+   },
+   {
+    "en": "Credit risk, from borrowers who fail to repay the loans they took",
+    "pt": "Risco de crédito, por tomadores que não pagam os empréstimos"
+   },
+   {
+    "en": "Funding liquidity risk, from strain in meeting outflows",
+    "pt": "Risco de liquidez de funding, pela dificuldade de honrar saídas"
+   },
+   {
+    "en": "Operational risk, from a failed system or a broken internal process",
+    "pt": "Risco operacional, por falha de sistema ou de processo interno"
+   }
+  ],
+  "correct": 2,
+  "why": [
+   {
+    "en": "That concerns the cost of selling a position; the stem describes lost funding.",
+    "pt": "Refere-se ao custo de vender uma posição; o enunciado descreve perda de captação."
+   },
+   {
+    "en": "No borrower default is described; the outflow is on the liability side.",
+    "pt": "Não há default de tomador; a saída ocorre no lado do passivo."
+   },
+   {
+    "en": "The problem is raising cash to meet obligations as they fall due.",
+    "pt": "O problema é levantar caixa para honrar obrigações no vencimento."
+   },
+   {
+    "en": "No process or system failure is described.",
+    "pt": "Não há descrição de falha de processo ou de sistema."
+   }
+  ],
+  "steps_en": "Withdrawals plus expensive replacement funding define funding liquidity risk.",
+  "steps_pt": "Saques somados a captação substituta cara definem o risco de liquidez de funding.",
+  "kind": "concept",
+  "difficulty": 1,
+  "time_s": 90
+ },
+ {
+  "id": "FRM27-FRM-1-LO5-Q4",
+  "set": "train",
+  "stem_en": "An employee hides large trading losses by falsifying records. When the scheme is found, the positions are closed at a further loss and several clients leave. Which description of the risks is most accurate?",
+  "stem_pt": "Um funcionário esconde grandes perdas de negociação falsificando registros. Descoberto o esquema, as posições são encerradas com perda adicional e vários clientes vão embora. Qual descrição dos riscos é a mais precisa?",
+  "options": [
+   {
+    "en": "An operational failure that let market losses build and then harmed reputation",
+    "pt": "Uma falha operacional que deixou crescer perdas de mercado e depois abalou a reputação"
+   },
+   {
+    "en": "A market risk event only, because the money was lost through price moves in the positions",
+    "pt": "Apenas um evento de risco de mercado, pois o dinheiro foi perdido por movimentos de preços"
+   },
+   {
+    "en": "A credit risk event first of all, because clients who leave will no longer pay the bank",
+    "pt": "Antes de tudo um evento de risco de crédito, pois clientes que saem deixarão de pagar o banco"
+   },
+   {
+    "en": "A strategic risk event only, because management chose to be active in the trading business",
+    "pt": "Apenas um evento de risco estratégico, pois a administração escolheu atuar em negociação"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "Internal fraud is operational; price moves create the losses and departures reflect reputational damage.",
+    "pt": "Fraude interna é operacional; preços geram as perdas e a saída de clientes reflete dano reputacional."
+   },
+   {
+    "en": "Ignores the falsified records, which allowed the exposure to exist and grow.",
+    "pt": "Ignora os registros falsificados, que permitiram a existência e o crescimento da exposição."
+   },
+   {
+    "en": "Clients leaving is lost business, not a counterparty failing on an obligation.",
+    "pt": "A saída de clientes é perda de negócios, não contraparte descumprindo obrigação."
+   },
+   {
+    "en": "The loss stems from fraud and failed controls, not from the choice of business.",
+    "pt": "A perda decorre de fraude e falha de controles, não da escolha do negócio."
+   }
+  ],
+  "steps_en": "Trace the chain: internal fraud (operational) → uncontrolled positions lose on price moves (market) → clients leave (reputational).",
+  "steps_pt": "Siga a cadeia: fraude interna (operacional) → posições sem controle perdem com preços (mercado) → clientes saem (reputacional).",
+  "kind": "judgment",
+  "difficulty": 2,
+  "time_s": 110
+ },
+ {
+  "id": "FRM27-FRM-1-LO6-Q3",
+  "set": "train",
+  "stem_en": "A leveraged fund's assets fall in price. Lenders then demand more collateral, the fund sells the same assets to raise cash, and prices fall further. What does this show?",
+  "stem_pt": "Os ativos de um fundo alavancado caem de preço. Os credores exigem mais garantias, o fundo vende os mesmos ativos para levantar caixa e os preços caem ainda mais. O que isso mostra?",
+  "options": [
+   {
+    "en": "Market and liquidity risks feeding each other",
+    "pt": "Riscos de mercado e de liquidez se realimentando"
+   },
+   {
+    "en": "Market and liquidity risks offsetting each other",
+    "pt": "Riscos de mercado e de liquidez se compensando"
+   },
+   {
+    "en": "Operational risk from a failure of the collateral process",
+    "pt": "Risco operacional por falha no processo de garantias"
+   },
+   {
+    "en": "Independent risks that can safely be measured one at a time",
+    "pt": "Riscos independentes, que podem ser medidos um de cada vez"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "Price losses trigger cash needs, and forced sales deepen the price losses.",
+    "pt": "Perdas de preço geram necessidade de caixa, e as vendas forçadas aprofundam as perdas."
+   },
+   {
+    "en": "The loop amplifies the loss; nothing offsets it.",
+    "pt": "O ciclo amplifica a perda; nada a compensa."
+   },
+   {
+    "en": "The collateral call worked as designed.",
+    "pt": "A chamada de garantia funcionou como previsto."
+   },
+   {
+    "en": "Separate measurement misses the feedback between them.",
+    "pt": "A medição separada não capta a realimentação entre eles."
+   }
+  ],
+  "steps_en": "A price fall leads to a margin call, then forced selling, then a further fall: a reinforcing spiral.",
+  "steps_pt": "Queda de preço leva a chamada de margem, depois venda forçada e nova queda: uma espiral que se reforça.",
+  "kind": "concept",
+  "difficulty": 1,
+  "time_s": 90
+ },
+ {
+  "id": "FRM27-FRM-1-LO6-Q4",
+  "set": "train",
+  "stem_en": "A report adds a 1-day 99% market VaR to 1-year 99.9% credit and operational VaRs, all in USD, and calls the result total VaR. What is the clearest problem?",
+  "stem_pt": "Um relatório soma um VaR de mercado de um dia a 99% com VaRs de crédito e operacional de um ano a 99,9%, todos em USD, e chama o resultado de VaR total. Qual é o problema mais evidente?",
+  "options": [
+   {
+    "en": "The credit and operational losses cannot be stated in money terms",
+    "pt": "Perdas de crédito e operacionais não podem ser expressas em dinheiro"
+   },
+   {
+    "en": "The market VaR must be the largest of the three before adding them",
+    "pt": "O VaR de mercado precisa ser o maior dos três antes da soma"
+   },
+   {
+    "en": "The sum already deducts too much credit for diversification",
+    "pt": "A soma já desconta um benefício de diversificação grande demais"
+   },
+   {
+    "en": "The figures use different horizons and confidence levels",
+    "pt": "Os números usam horizontes e níveis de confiança diferentes"
+   }
+  ],
+  "correct": 3,
+  "why": [
+   {
+    "en": "Both are routinely measured in currency units.",
+    "pt": "Ambas são rotineiramente medidas em unidades monetárias."
+   },
+   {
+    "en": "There is no ordering requirement for aggregation.",
+    "pt": "Não há exigência de ordem para a agregação."
+   },
+   {
+    "en": "A simple sum deducts no diversification credit at all.",
+    "pt": "A soma simples não desconta benefício algum de diversificação."
+   },
+   {
+    "en": "A sum is meaningful only after the measures are put on a common basis.",
+    "pt": "A soma só faz sentido depois de colocar as medidas em uma base comum."
+   }
+  ],
+  "steps_en": "Check the basis before aggregating: 1 day at 99% and 1 year at 99.9% are not comparable quantities.",
+  "steps_pt": "Verifique a base antes de agregar: 1 dia a 99% e 1 ano a 99,9% não são grandezas comparáveis.",
+  "kind": "concept",
+  "difficulty": 1,
+  "time_s": 90
+ },
+ {
+  "id": "FRM27-FRM-2-LO1-Q3",
+  "set": "train",
+  "stem_en": "A toolmaker is offered a plant in a country where assets could be seized. No insurer will cover this, the loss could exceed the firm's equity buffer, and the board has ruled such exposure outside its appetite. Which strategy fits?",
+  "stem_pt": "Uma fabricante de ferramentas recebe a oferta de uma planta em um país onde ativos podem ser confiscados. Nenhuma seguradora cobre isso, a perda pode superar o colchão de patrimônio, e o conselho considera essa exposição fora do apetite. Qual estratégia é adequada?",
+  "options": [
+   {
+    "en": "Avoid the exposure by not making that investment",
+    "pt": "Evitar a exposição, não fazendo esse investimento"
+   },
+   {
+    "en": "Retain the exposure and budget for the expected yearly loss",
+    "pt": "Reter a exposição e orçar a perda anual esperada do risco"
+   },
+   {
+    "en": "Transfer the exposure by selling the local currency forward",
+    "pt": "Transferir a exposição vendendo a termo a moeda local"
+   },
+   {
+    "en": "Mitigate the exposure by widening the plant's product range",
+    "pt": "Mitigar a exposição ampliando a linha de produtos da planta"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "The risk is outside appetite, too large to bear and cannot be transferred.",
+    "pt": "O risco está fora do apetite, é grande demais para suportar e não pode ser transferido."
+   },
+   {
+    "en": "Retention suits small or affordable risks, not one that could exhaust equity.",
+    "pt": "A retenção serve a riscos pequenos ou suportáveis, não a um que possa consumir o patrimônio."
+   },
+   {
+    "en": "A currency forward covers exchange rate moves, not seizure of assets.",
+    "pt": "Um termo de moeda cobre câmbio, não confisco de ativos."
+   },
+   {
+    "en": "More products do not reduce the chance or size of seizure.",
+    "pt": "Mais produtos não reduzem a chance nem o tamanho do confisco."
+   }
+  ],
+  "steps_en": "Outside appetite + very large + not transferable → avoidance.",
+  "steps_pt": "Fora do apetite + muito grande + não transferível → evitar.",
+  "kind": "judgment",
+  "difficulty": 2,
+  "time_s": 110
+ },
+ {
+  "id": "FRM27-FRM-2-LO1-Q4",
+  "set": "train",
+  "stem_en": "A copper miner faces (i) price swings that could endanger debt service, (ii) frequent small equipment breakdowns that cash flow easily absorbs and (iii) a rare fire that could destroy its only plant. Which mix of strategies is most sensible?",
+  "stem_pt": "Uma mineradora de cobre enfrenta (i) oscilações de preço que podem ameaçar o serviço da dívida, (ii) quebras pequenas e frequentes de equipamentos, facilmente absorvidas pelo caixa, e (iii) um incêndio raro que pode destruir sua única planta. Qual combinação de estratégias é a mais sensata?",
+  "options": [
+   {
+    "en": "Hedge part of the price risk, insure the breakdowns and retain the fire",
+    "pt": "Fazer hedge de parte do preço, segurar as quebras e reter o incêndio"
+   },
+   {
+    "en": "Retain the price risk as core, retain the breakdowns and insure the fire",
+    "pt": "Reter o preço por ser central, reter as quebras e segurar o incêndio"
+   },
+   {
+    "en": "Hedge part of the price risk, retain the breakdowns and insure the fire",
+    "pt": "Fazer hedge de parte do preço, reter as quebras e segurar o incêndio"
+   },
+   {
+    "en": "Avoid the price risk by closing, retain the breakdowns and hedge the fire",
+    "pt": "Evitar o risco de preço fechando a mina, reter as quebras e fazer hedge do incêndio"
+   }
+  ],
+  "correct": 2,
+  "why": [
+   {
+    "en": "Pays premiums for predictable small losses and keeps the one that could ruin the firm.",
+    "pt": "Paga prêmio por perdas pequenas e previsíveis e mantém a que pode arruinar a empresa."
+   },
+   {
+    "en": "Core exposure may be kept, but not when its swings threaten debt service.",
+    "pt": "A exposição central pode ser mantida, mas não quando ameaça o serviço da dívida."
+   },
+   {
+    "en": "Each tool matches the size, frequency and transferability of its risk.",
+    "pt": "Cada ferramenta corresponde ao tamanho, à frequência e à possibilidade de transferência do risco."
+   },
+   {
+    "en": "Closing gives up the business, and a fire is an insurable hazard, not a market price to hedge.",
+    "pt": "Fechar abandona o negócio, e incêndio é um risco segurável, não um preço de mercado."
+   }
+  ],
+  "steps_en": "Classify each risk: large market price risk → partial hedge; small frequent losses → retain; rare catastrophe → insure.",
+  "steps_pt": "Classifique cada risco: preço de mercado relevante → hedge parcial; perdas pequenas e frequentes → reter; catástrofe rara → segurar.",
+  "kind": "judgment",
+  "difficulty": 3,
+  "time_s": 140
+ },
+ {
+  "id": "FRM27-FRM-2-LO2-Q3",
+  "set": "train",
+  "stem_en": "A haulier buys USD 50 million of fuel a year; the annual price volatility is 20%. Its board accepts a one-tailed 95% loss from fuel prices of at most USD 6 million (z = 1.645, normal changes, zero mean). With a perfect hedge, what minimum fraction of purchases must be hedged?",
+  "stem_pt": "Uma transportadora compra USD 50 milhões de combustível por ano; a volatilidade anual do preço é 20%. O conselho aceita uma perda unicaudal a 95% por preço de combustível de no máximo USD 6 milhões (z = 1,645, variações normais, média zero). Com hedge perfeito, qual fração mínima das compras deve ser protegida?",
+  "options": [
+   {
+    "en": "36.5%",
+    "pt": "36,5%"
+   },
+   {
+    "en": "40.0%",
+    "pt": "40,0%"
+   },
+   {
+    "en": "88.0%",
+    "pt": "88,0%"
+   },
+   {
+    "en": "63.5%",
+    "pt": "63,5%"
+   }
+  ],
+  "correct": 3,
+  "why": [
+   {
+    "en": "This is the largest fraction that may stay unhedged, not the fraction to hedge.",
+    "pt": "É a maior fração que pode ficar sem hedge, não a fração a proteger."
+   },
+   {
+    "en": "Uses one standard deviation, 10 million, and forgets the 95% quantile.",
+    "pt": "Usa um desvio-padrão, 10 milhões, e esquece o quantil de 95%."
+   },
+   {
+    "en": "Compares the loss limit with the whole purchase amount, 1 − 6/50.",
+    "pt": "Compara o limite de perda com o valor total das compras, 1 − 6/50."
+   },
+   {
+    "en": "Unhedged VaR is 16.45, so only 6/16.45 = 36.5% may stay open.",
+    "pt": "O VaR sem hedge é 16,45; só 6/16,45 = 36,5% podem ficar abertos."
+   }
+  ],
+  "steps_en": "Unhedged VaR = 1.645 × 0.20 × 50 = USD 16.45 million. Hedged fraction h satisfies (1 − h) × 16.45 ≤ 6, so h ≥ 1 − 6/16.45 = 63.5%.",
+  "steps_pt": "VaR sem hedge = 1,645 × 0,20 × 50 = USD 16,45 milhões. A fração h satisfaz (1 − h) × 16,45 ≤ 6; logo h ≥ 1 − 6/16,45 = 63,5%.",
+  "kind": "calc",
+  "difficulty": 2,
+  "time_s": 160,
+  "check": "(1-6/(1.645*0.20*50))*100",
+  "ans": 63.5,
+  "tol": 0.005
+ },
+ {
+  "id": "FRM27-FRM-2-LO2-Q4",
+  "set": "train",
+  "stem_en": "A firm estimates that it could absorb losses of up to USD 100 million (risk capacity). Its board set a risk appetite of USD 60 million, and the current risk profile measures USD 75 million. What follows?",
+  "stem_pt": "Uma empresa estima que consegue absorver perdas de até USD 100 milhões (capacidade de risco). O conselho definiu apetite ao risco de USD 60 milhões, e o perfil de risco atual mede USD 75 milhões. O que se conclui?",
+  "options": [
+   {
+    "en": "Risk is acceptable as it stands, because it remains USD 25 million below capacity",
+    "pt": "O risco é aceitável como está, pois segue USD 25 milhões abaixo da capacidade"
+   },
+   {
+    "en": "Capacity should be lowered to USD 75 million so that it matches the current profile",
+    "pt": "A capacidade deve ser reduzida para USD 75 milhões para igualar o perfil atual"
+   },
+   {
+    "en": "Appetite may be ignored until the profile goes above the capacity of USD 100 million",
+    "pt": "O apetite pode ser ignorado até o perfil ultrapassar a capacidade de USD 100 milhões"
+   },
+   {
+    "en": "Risk exceeds appetite and should be brought back, although it is within capacity",
+    "pt": "O risco excede o apetite e deve ser trazido de volta, embora caiba na capacidade"
+   }
+  ],
+  "correct": 3,
+  "why": [
+   {
+    "en": "Treats capacity as the operating limit, which makes the appetite meaningless.",
+    "pt": "Trata a capacidade como limite operacional, o que esvazia o apetite."
+   },
+   {
+    "en": "Capacity reflects the ability to absorb loss; it is not reset to match positions.",
+    "pt": "A capacidade reflete o poder de absorver perdas; não se ajusta às posições."
+   },
+   {
+    "en": "Waiting until capacity is breached means acting only when the firm may not survive the loss.",
+    "pt": "Esperar a capacidade ser rompida é agir só quando a empresa pode não resistir à perda."
+   },
+   {
+    "en": "Appetite is the boundary the firm chose; being below capacity does not authorise exceeding it.",
+    "pt": "O apetite é o limite escolhido pela empresa; estar abaixo da capacidade não autoriza excedê-lo."
+   }
+  ],
+  "steps_en": "Order the three numbers: appetite 60 < profile 75 < capacity 100. The profile breaches appetite.",
+  "steps_pt": "Ordene os três números: apetite 60 < perfil 75 < capacidade 100. O perfil viola o apetite.",
+  "kind": "concept",
+  "difficulty": 1,
+  "time_s": 90
+ },
+ {
+  "id": "FRM27-FRM-2-LO3-Q3",
+  "set": "train",
+  "stem_en": "A miller must buy wheat in three months and goes long futures today at USD 6.00 per bushel. At purchase, the local spot price is USD 6.70 and the futures contract is closed at USD 6.50. Ignoring costs and margin interest, what is the effective price per bushel?",
+  "stem_pt": "Um moinho precisa comprar trigo em três meses e compra futuros hoje a USD 6,00 por bushel. Na compra, o preço à vista local é USD 6,70 e o futuro é encerrado a USD 6,50. Sem custos nem juros de margem, qual é o preço efetivo por bushel?",
+  "options": [
+   {
+    "en": "USD 6.00",
+    "pt": "USD 6,00"
+   },
+   {
+    "en": "USD 6.20",
+    "pt": "USD 6,20"
+   },
+   {
+    "en": "USD 6.70",
+    "pt": "USD 6,70"
+   },
+   {
+    "en": "USD 7.20",
+    "pt": "USD 7,20"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "Assumes the hedge locks the initial futures price exactly and ignores the basis at closing.",
+    "pt": "Supõe que o hedge trava exatamente o futuro inicial e ignora a base no encerramento."
+   },
+   {
+    "en": "Spot 6.70 less the futures gain of 0.50 gives 6.20.",
+    "pt": "O à vista de 6,70 menos o ganho de 0,50 no futuro resulta em 6,20."
+   },
+   {
+    "en": "This is the spot price paid before counting the futures gain.",
+    "pt": "É o preço à vista pago, sem contar o ganho no futuro."
+   },
+   {
+    "en": "Adds the futures gain to the spot price; a long position gains when futures rise, which lowers the cost.",
+    "pt": "Soma o ganho do futuro ao à vista; a posição comprada ganha com a alta, o que reduz o custo."
+   }
+  ],
+  "steps_en": "Futures gain = 6.50 − 6.00 = 0.50. Effective price = 6.70 − 0.50 = USD 6.20, equal to 6.00 plus the closing basis of 0.20.",
+  "steps_pt": "Ganho no futuro = 6,50 − 6,00 = 0,50. Preço efetivo = 6,70 − 0,50 = USD 6,20, igual a 6,00 mais a base final de 0,20.",
+  "kind": "calc",
+  "difficulty": 2,
+  "time_s": 110,
+  "check": "6.70-(6.50-6.00)",
+  "ans": 6.2,
+  "tol": 0.001
+ },
+ {
+  "id": "FRM27-FRM-2-LO3-Q4",
+  "set": "train",
+  "stem_en": "A farm sells futures for its whole expected maize harvest. A drought then halves the crop, and maize prices rise sharply. What is the main consequence of the hedge?",
+  "stem_pt": "Uma fazenda vende futuros para toda a colheita esperada de milho. Uma seca reduz a safra à metade, e o preço do milho sobe muito. Qual é a principal consequência do hedge?",
+  "options": [
+   {
+    "en": "The futures gain from the price rise makes up for the lost crop",
+    "pt": "O ganho nos futuros com a alta compensa a safra que foi perdida"
+   },
+   {
+    "en": "Losses on the futures with no crop behind them are not offset",
+    "pt": "Perdas nos futuros sem safra correspondente ficam sem compensação"
+   },
+   {
+    "en": "Revenue stays locked, since the price was fixed for the harvest",
+    "pt": "A receita segue travada, pois o preço foi fixado para a colheita"
+   },
+   {
+    "en": "The exchange cuts the contracts to match the smaller harvest",
+    "pt": "A bolsa reduz os contratos para igualar a safra que foi menor"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "A short futures position loses when the price rises.",
+    "pt": "Uma posição vendida em futuros perde quando o preço sobe."
+   },
+   {
+    "en": "Half the short position has become a speculative exposure to a rising price.",
+    "pt": "Metade da posição vendida virou exposição especulativa a um preço em alta."
+   },
+   {
+    "en": "The hedge fixes a price on a quantity, and the quantity produced has changed.",
+    "pt": "O hedge fixa preço sobre uma quantidade, e a quantidade produzida mudou."
+   },
+   {
+    "en": "Exchange contracts stay as traded until the holder closes them.",
+    "pt": "Contratos de bolsa permanecem como negociados até o titular encerrá-los."
+   }
+  ],
+  "steps_en": "Crop = half of the hedged quantity. The excess short futures lose as prices rise and have no physical gain to offset them: volume risk.",
+  "steps_pt": "Safra = metade da quantidade protegida. Os futuros em excesso perdem com a alta e não têm ganho físico que os compense: risco de volume.",
+  "kind": "judgment",
+  "difficulty": 2,
+  "time_s": 110
+ },
+ {
+  "id": "FRM27-FRM-2-LO4-Q3",
+  "set": "train",
+  "stem_en": "A firm borrows USD 20 million at the reference rate plus 1.50% and enters a matching swap in which it pays 4.00% fixed and receives the reference rate. Ignoring day counts and default, what is its annual net interest cost?",
+  "stem_pt": "Uma empresa toma USD 20 milhões à taxa de referência mais 1,50% e contrata um swap de mesmo valor em que paga 4,00% fixo e recebe a taxa de referência. Sem contagem de dias nem default, qual é o custo líquido anual de juros?",
+  "options": [
+   {
+    "en": "USD 0.30 million",
+    "pt": "USD 0,30 milhão"
+   },
+   {
+    "en": "USD 0.50 million",
+    "pt": "USD 0,50 milhão"
+   },
+   {
+    "en": "USD 0.80 million",
+    "pt": "USD 0,80 milhão"
+   },
+   {
+    "en": "USD 1.10 million",
+    "pt": "USD 1,10 milhão"
+   }
+  ],
+  "correct": 3,
+  "why": [
+   {
+    "en": "Counts only the loan spread and omits the swap's fixed leg.",
+    "pt": "Conta só o spread do empréstimo e omite a ponta fixa do swap."
+   },
+   {
+    "en": "Subtracts the spread from the fixed rate, 4.00% − 1.50%.",
+    "pt": "Subtrai o spread da taxa fixa, 4,00% − 1,50%."
+   },
+   {
+    "en": "Counts only the fixed swap rate and forgets the loan spread.",
+    "pt": "Conta só a taxa fixa do swap e esquece o spread do empréstimo."
+   },
+   {
+    "en": "The reference rate cancels, leaving 4.00% + 1.50% = 5.50% on 20 million.",
+    "pt": "A taxa de referência se cancela, restando 4,00% + 1,50% = 5,50% sobre 20 milhões."
+   }
+  ],
+  "steps_en": "Net rate = (ref + 1.50%) + 4.00% − ref = 5.50%. Cost = 20 × 5.50% = USD 1.10 million.",
+  "steps_pt": "Taxa líquida = (ref + 1,50%) + 4,00% − ref = 5,50%. Custo = 20 × 5,50% = USD 1,10 milhão.",
+  "kind": "calc",
+  "difficulty": 1,
+  "time_s": 90,
+  "check": "20*(0.04+0.015)",
+  "ans": 1.1,
+  "tol": 0.001
+ },
+ {
+  "id": "FRM27-FRM-2-LO4-Q4",
+  "set": "train",
+  "stem_en": "An airline must buy 2,000,000 gallons of jet fuel and cross-hedges with heating oil futures of 42,000 gallons each. Correlation of price changes is 0.80; the standard deviation is 0.030 for jet fuel and 0.025 for futures. How many contracts give the minimum-variance hedge (nearest whole number, no tailing)?",
+  "stem_pt": "Uma companhia aérea precisa comprar 2.000.000 de galões de querosene e faz cross hedge com futuros de heating oil de 42.000 galões cada. A correlação das variações de preço é 0,80; o desvio-padrão é 0,030 no querosene e 0,025 no futuro. Quantos contratos formam o hedge de variância mínima (número inteiro mais próximo, sem tailing)?",
+  "options": [
+   {
+    "en": "Buy 32 contracts",
+    "pt": "Comprar 32 contratos"
+   },
+   {
+    "en": "Buy 38 contracts",
+    "pt": "Comprar 38 contratos"
+   },
+   {
+    "en": "Buy 46 contracts",
+    "pt": "Comprar 46 contratos"
+   },
+   {
+    "en": "Buy 48 contracts",
+    "pt": "Comprar 48 contratos"
+   }
+  ],
+  "correct": 2,
+  "why": [
+   {
+    "en": "Inverts the volatility ratio, using 0.025/0.030.",
+    "pt": "Inverte a razão de volatilidades, usando 0,025/0,030."
+   },
+   {
+    "en": "Uses the correlation alone as the hedge ratio.",
+    "pt": "Usa apenas a correlação como razão de hedge."
+   },
+   {
+    "en": "h* = 0.80 × 0.030/0.025 = 0.96, and 0.96 × 2,000,000/42,000 = 45.7.",
+    "pt": "h* = 0,80 × 0,030/0,025 = 0,96, e 0,96 × 2.000.000/42.000 = 45,7."
+   },
+   {
+    "en": "Hedges one gallon for one gallon, ignoring correlation and volatilities.",
+    "pt": "Protege galão por galão, ignorando correlação e volatilidades."
+   }
+  ],
+  "steps_en": "h* = ρ × σ_S/σ_F = 0.80 × 0.030/0.025 = 0.96. N = h* × 2,000,000/42,000 = 45.7 → buy 46 contracts.",
+  "steps_pt": "h* = ρ × σ_S/σ_F = 0,80 × 0,030/0,025 = 0,96. N = h* × 2.000.000/42.000 = 45,7 → comprar 46 contratos.",
+  "kind": "calc",
+  "difficulty": 3,
+  "time_s": 160,
+  "check": "round(0.80*0.030/0.025*2000000/42000)",
+  "ans": 46,
+  "tol": 0.001
+ },
+ {
+  "id": "FRM27-FRM-2-LO5-Q3",
+  "set": "train",
+  "stem_en": "A desk holds a USD 40 million position with daily return volatility of 1.2% (normal, zero mean). Its one-day 99% VaR limit is USD 1.5 million and z = 2.326. What share of the limit is in use?",
+  "stem_pt": "Uma mesa tem posição de USD 40 milhões com volatilidade diária de retorno de 1,2% (normal, média zero). O limite de VaR de um dia a 99% é USD 1,5 milhão e z = 2,326. Que parcela do limite está em uso?",
+  "options": [
+   {
+    "en": "32.0%",
+    "pt": "32,0%"
+   },
+   {
+    "en": "52.6%",
+    "pt": "52,6%"
+   },
+   {
+    "en": "74.4%",
+    "pt": "74,4%"
+   },
+   {
+    "en": "134.4%",
+    "pt": "134,4%"
+   }
+  ],
+  "correct": 2,
+  "why": [
+   {
+    "en": "Uses one standard deviation, 0.48 million, without the 99% quantile.",
+    "pt": "Usa um desvio-padrão, 0,48 milhão, sem o quantil de 99%."
+   },
+   {
+    "en": "Uses the 95% quantile of 1.645 although the limit is set at 99%.",
+    "pt": "Usa o quantil de 95%, 1,645, embora o limite seja a 99%."
+   },
+   {
+    "en": "VaR is 2.326 × 0.012 × 40 = 1.116, which is 74.4% of 1.5.",
+    "pt": "O VaR é 2,326 × 0,012 × 40 = 1,116, ou seja, 74,4% de 1,5."
+   },
+   {
+    "en": "Divides the limit by the VaR, which would wrongly signal a breach.",
+    "pt": "Divide o limite pelo VaR, o que sinalizaria um estouro inexistente."
+   }
+  ],
+  "steps_en": "VaR = 2.326 × 0.012 × 40 = USD 1.1165 million. Usage = 1.1165/1.5 = 74.4%.",
+  "steps_pt": "VaR = 2,326 × 0,012 × 40 = USD 1,1165 milhão. Uso = 1,1165/1,5 = 74,4%.",
+  "kind": "calc",
+  "difficulty": 2,
+  "time_s": 120,
+  "check": "2.326*0.012*40/1.5*100",
+  "ans": 74.4,
+  "tol": 0.005
+ },
+ {
+  "id": "FRM27-FRM-2-LO5-Q4",
+  "set": "train",
+  "stem_en": "A desk has only a premium-paid limit on its options. A trader stays within it by selling options to fund other purchases, so net premium is near zero while potential losses grow large. What is the best response?",
+  "stem_pt": "Uma mesa tem apenas um limite de prêmio pago em opções. Um operador se mantém dentro dele vendendo opções para financiar outras compras: o prêmio líquido fica perto de zero, enquanto as perdas potenciais crescem muito. Qual é a melhor resposta?",
+  "options": [
+   {
+    "en": "Add sensitivity and stress limits that capture the sold options",
+    "pt": "Incluir limites de sensibilidade e de estresse que captem as vendas"
+   },
+   {
+    "en": "Lower the premium limit, since a smaller budget restrains the sales",
+    "pt": "Reduzir o limite de prêmio, pois um orçamento menor contém as vendas"
+   },
+   {
+    "en": "Keep the limit, since a position that costs nothing adds no risk",
+    "pt": "Manter o limite, pois uma posição sem custo não acrescenta risco"
+   },
+   {
+    "en": "Remove all limits on options, since derivatives are hedging tools",
+    "pt": "Retirar os limites de opções, pois derivativos servem para hedge"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "Limits must measure the exposure itself; net premium can be near zero with large tail risk.",
+    "pt": "Limites devem medir a própria exposição; o prêmio líquido pode ser quase zero com grande risco de cauda."
+   },
+   {
+    "en": "Selling options reduces net premium paid, so a tighter premium cap does not bind the problem.",
+    "pt": "Vender opções reduz o prêmio líquido pago; um teto menor não alcança o problema."
+   },
+   {
+    "en": "Zero initial cost does not mean zero potential loss.",
+    "pt": "Custo inicial nulo não significa perda potencial nula."
+   },
+   {
+    "en": "Derivatives can add leverage and risk when not used as hedges.",
+    "pt": "Derivativos podem adicionar alavancagem e risco quando não são hedge."
+   }
+  ],
+  "steps_en": "The premium limit is being gamed. Use measures tied to exposure: delta, gamma, vega and stress-loss limits.",
+  "steps_pt": "O limite de prêmio está sendo contornado. Use medidas ligadas à exposição: limites de delta, gama, vega e perda sob estresse.",
+  "kind": "judgment",
+  "difficulty": 2,
+  "time_s": 120
+ },
+ {
+  "id": "FRM27-FRM-3-LO1-Q3",
+  "set": "train",
+  "stem_en": "Before the crisis, a fictional bank financed long-term illiquid assets mostly with short-term wholesale money. Which Basel III standard targets this structural funding mismatch over a one-year horizon?",
+  "stem_pt": "Antes da crise, um banco fictício financiava ativos ilíquidos de longo prazo principalmente com captação de atacado de curto prazo. Qual padrão de Basileia III trata esse descasamento estrutural de funding em um horizonte de um ano?",
+  "options": [
+   {
+    "en": "The liquidity coverage ratio (LCR)",
+    "pt": "O índice de cobertura de liquidez (LCR)"
+   },
+   {
+    "en": "The net stable funding ratio (NSFR)",
+    "pt": "A razão de funding estável líquido (NSFR)"
+   },
+   {
+    "en": "The non-risk-based leverage ratio",
+    "pt": "O índice de alavancagem sem ponderação"
+   },
+   {
+    "en": "The capital conservation buffer",
+    "pt": "O adicional de conservação de capital"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "The LCR covers a 30-day stress with high-quality liquid assets, not the structural profile.",
+    "pt": "O LCR cobre um estresse de 30 dias com ativos líquidos de alta qualidade, não o perfil estrutural."
+   },
+   {
+    "en": "The NSFR compares available with required stable funding over a one-year horizon.",
+    "pt": "O NSFR compara a captação estável disponível com a requerida em horizonte de um ano."
+   },
+   {
+    "en": "It limits balance sheet size relative to capital, not funding maturity.",
+    "pt": "Limita o tamanho do balanço frente ao capital, não o prazo da captação."
+   },
+   {
+    "en": "It is a capital cushion that restricts distributions, not a funding rule.",
+    "pt": "É um colchão de capital que restringe distribuições, não uma regra de funding."
+   }
+  ],
+  "steps_en": "Structural mismatch + one-year horizon → NSFR.",
+  "steps_pt": "Descasamento estrutural + horizonte de um ano → NSFR.",
+  "kind": "concept",
+  "difficulty": 2,
+  "time_s": 90
+ },
+ {
+  "id": "FRM27-FRM-3-LO1-Q4",
+  "set": "train",
+  "stem_en": "A bank redesigns trader pay in line with post-crisis expectations. Which design best addresses profits that are booked today but may turn into losses years later?",
+  "stem_pt": "Um banco redesenha a remuneração dos operadores conforme as expectativas pós-crise. Qual desenho trata melhor lucros registrados hoje que podem virar perdas anos depois?",
+  "options": [
+   {
+    "en": "Pay the whole bonus in cash as soon as the profit is booked",
+    "pt": "Pagar todo o bônus em dinheiro assim que o lucro for registrado"
+   },
+   {
+    "en": "Defer part of the bonus, subject to reduction or clawback",
+    "pt": "Diferir parte do bônus, sujeito a redução ou devolução"
+   },
+   {
+    "en": "Base the bonus only on revenue, which is simple to verify",
+    "pt": "Basear o bônus somente na receita, que é simples de verificar"
+   },
+   {
+    "en": "Let each desk head set the bonus pool without board review",
+    "pt": "Deixar cada chefe de mesa definir o bônus sem revisão do conselho"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "Pays before the risk matures, the weakness reformers targeted.",
+    "pt": "Paga antes de o risco amadurecer, a fraqueza que as reformas visaram."
+   },
+   {
+    "en": "Deferral with malus or clawback ties pay to how the risk actually turns out.",
+    "pt": "O diferimento com redução ou devolução vincula o pagamento ao desfecho do risco."
+   },
+   {
+    "en": "Revenue ignores both cost of risk and later losses.",
+    "pt": "A receita ignora o custo do risco e as perdas posteriores."
+   },
+   {
+    "en": "Removes independent oversight of incentives.",
+    "pt": "Retira a supervisão independente sobre os incentivos."
+   }
+  ],
+  "steps_en": "The problem is the time mismatch between pay and risk; deferral with clawback aligns them.",
+  "steps_pt": "O problema é o descompasso temporal entre pagamento e risco; o diferimento com devolução os alinha.",
+  "kind": "concept",
+  "difficulty": 2,
+  "time_s": 90
+ },
+ {
+  "id": "FRM27-FRM-3-LO2-Q3",
+  "set": "train",
+  "stem_en": "A chief executive asks internal audit, which has strong staff, to take over daily monitoring of trading limits and the approval of exceptions. What is the best response under the three lines model?",
+  "stem_pt": "Um diretor-presidente pede que a auditoria interna, que tem equipe forte, assuma o monitoramento diário dos limites de negociação e a aprovação de exceções. Qual é a melhor resposta no modelo de três linhas?",
+  "options": [
+   {
+    "en": "Accept, since internal audit is independent and therefore best placed to run it",
+    "pt": "Aceitar, pois a auditoria interna é independente e, portanto, a mais indicada"
+   },
+   {
+    "en": "Accept, provided that internal audit reviews its own monitoring once a year",
+    "pt": "Aceitar, desde que a auditoria interna revise o próprio monitoramento todo ano"
+   },
+   {
+    "en": "Give it to the trading desk, which knows the positions and can clear its breaches",
+    "pt": "Dar a tarefa à mesa, que conhece as posições e pode liberar os próprios estouros"
+   },
+   {
+    "en": "Give it to the risk function and keep audit as an independent reviewer",
+    "pt": "Dar a tarefa à área de risco e manter a auditoria como revisora independente"
+   }
+  ],
+  "correct": 3,
+  "why": [
+   {
+    "en": "Independence is lost once audit owns the activity and its decisions.",
+    "pt": "A independência se perde quando a auditoria passa a ser dona da atividade e das decisões."
+   },
+   {
+    "en": "Self-review is not independent assurance.",
+    "pt": "Revisar o próprio trabalho não é avaliação independente."
+   },
+   {
+    "en": "The first line owns the risk but should not approve its own exceptions.",
+    "pt": "A primeira linha é dona do risco, mas não deve aprovar as próprias exceções."
+   },
+   {
+    "en": "Daily monitoring is second-line work; audit cannot give independent assurance on what it runs.",
+    "pt": "O monitoramento diário é da segunda linha; a auditoria não pode avaliar com independência o que executa."
+   }
+  ],
+  "steps_en": "Assign roles: business owns risk, the risk function monitors and challenges, internal audit assesses both independently.",
+  "steps_pt": "Distribua os papéis: o negócio é dono do risco, a área de risco monitora e questiona, a auditoria interna avalia ambos com independência.",
+  "kind": "judgment",
+  "difficulty": 3,
+  "time_s": 130
+ },
+ {
+  "id": "FRM27-FRM-3-LO2-Q4",
+  "set": "train",
+  "stem_en": "A board receives a 200-page risk report six weeks after month-end. Limit breaches appear in appendices, and figures are not compared with risk appetite. Which change best reflects good practice?",
+  "stem_pt": "Um conselho recebe um relatório de risco de 200 páginas seis semanas após o fim do mês. Os estouros de limite ficam nos anexos, e os números não são comparados com o apetite ao risco. Qual mudança reflete melhor as boas práticas?",
+  "options": [
+   {
+    "en": "Send a timely summary against appetite that puts breaches up front",
+    "pt": "Enviar um resumo tempestivo, frente ao apetite, com os estouros em destaque"
+   },
+   {
+    "en": "Add position-level detail so that directors can check each desk themselves",
+    "pt": "Acrescentar detalhe por posição para que os conselheiros confiram cada mesa"
+   },
+   {
+    "en": "Report breaches only after they are closed, so that the facts are complete",
+    "pt": "Reportar estouros só depois de encerrados, para que os fatos estejam completos"
+   },
+   {
+    "en": "Replace the report with a yearly oral briefing given by the chief executive",
+    "pt": "Substituir o relatório por uma exposição oral anual feita pelo presidente"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "Directors need timely, decision-useful information tied to the appetite they approved.",
+    "pt": "Conselheiros precisam de informação tempestiva, útil à decisão e ligada ao apetite que aprovaram."
+   },
+   {
+    "en": "More volume worsens the problem and pushes directors into management work.",
+    "pt": "Mais volume agrava o problema e empurra o conselho para tarefas da administração."
+   },
+   {
+    "en": "Delays escalation until the board can no longer act.",
+    "pt": "Atrasa o escalonamento até o conselho não poder mais agir."
+   },
+   {
+    "en": "Too infrequent and filtered through a single manager.",
+    "pt": "Pouco frequente e filtrada por um único gestor."
+   }
+  ],
+  "steps_en": "Good reporting is timely, concise, compared with appetite and escalates exceptions.",
+  "steps_pt": "Bom reporte é tempestivo, conciso, comparado ao apetite e escalona exceções.",
+  "kind": "judgment",
+  "difficulty": 3,
+  "time_s": 120
+ },
+ {
+  "id": "FRM27-FRM-3-LO3-Q3",
+  "set": "train",
+  "stem_en": "Management proposes a fast-growing new lending line. It would breach the concentration level in the approved risk appetite, but forecast returns are high. What should the board do?",
+  "stem_pt": "A administração propõe uma nova linha de crédito de rápido crescimento. Ela romperia o nível de concentração do apetite ao risco aprovado, mas o retorno projetado é alto. O que o conselho deve fazer?",
+  "options": [
+   {
+    "en": "Approve the line now and ask the CRO to raise the limit after launch",
+    "pt": "Aprovar a linha já e pedir ao CRO que eleve o limite após o lançamento"
+   },
+   {
+    "en": "Withhold approval unless a reviewed appetite can soundly support it",
+    "pt": "Negar aprovação, salvo se um apetite revisto a sustentar com solidez"
+   },
+   {
+    "en": "Leave the choice to management, since new products are operational",
+    "pt": "Deixar a escolha à administração, pois produtos novos são operacionais"
+   },
+   {
+    "en": "Appoint directors to run the new line and approve each of its loans",
+    "pt": "Designar conselheiros para gerir a linha e aprovar cada empréstimo dela"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "Changes appetite after the fact and bypasses the board's own approval.",
+    "pt": "Muda o apetite depois do fato e contorna a aprovação do próprio conselho."
+   },
+   {
+    "en": "The board owns the appetite; any change must be deliberate and tested against capital and capability.",
+    "pt": "O conselho é dono do apetite; qualquer mudança deve ser deliberada e testada contra capital e capacidade."
+   },
+   {
+    "en": "A move that breaches appetite is squarely a board matter.",
+    "pt": "Um movimento que rompe o apetite é claramente matéria do conselho."
+   },
+   {
+    "en": "Directors oversee; running the business removes their independence.",
+    "pt": "Conselheiros supervisionam; gerir o negócio elimina sua independência."
+   }
+  ],
+  "steps_en": "Compare the proposal with the approved appetite; if it breaches it, approve only after a formal, supported revision, otherwise decline.",
+  "steps_pt": "Compare a proposta com o apetite aprovado; se o rompe, aprove só após revisão formal e fundamentada, ou recuse.",
+  "kind": "judgment",
+  "difficulty": 3,
+  "time_s": 130
+ },
+ {
+  "id": "FRM27-FRM-3-LO3-Q4",
+  "set": "train",
+  "stem_en": "A board forms a risk committee of directors with financial expertise to study limits and stress tests in detail. What happens to the board's responsibility for risk oversight?",
+  "stem_pt": "Um conselho cria um comitê de risco, com conselheiros de experiência financeira, para analisar limites e testes de estresse em detalhe. O que acontece com a responsabilidade do conselho pela supervisão de risco?",
+  "options": [
+   {
+    "en": "The board keeps it, using the committee for the detailed work",
+    "pt": "O conselho a mantém, usando o comitê para o trabalho detalhado"
+   },
+   {
+    "en": "It passes to the committee, whose chair now answers for it alone",
+    "pt": "Passa ao comitê, cujo presidente agora responde sozinho por ela"
+   },
+   {
+    "en": "It passes to the CRO, who supplies the reports to the committee",
+    "pt": "Passa ao CRO, que fornece os relatórios analisados pelo comitê"
+   },
+   {
+    "en": "It is suspended until the committee reports that a limit failed",
+    "pt": "Fica suspensa até o comitê informar que um limite foi rompido"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "Delegating work does not delegate ultimate accountability.",
+    "pt": "Delegar o trabalho não delega a responsabilidade final."
+   },
+   {
+    "en": "A committee acts on behalf of the board and reports back to it.",
+    "pt": "O comitê age em nome do conselho e presta contas a ele."
+   },
+   {
+    "en": "The CRO is management; overseen, not the overseer.",
+    "pt": "O CRO integra a administração; é supervisionado, não supervisor."
+   },
+   {
+    "en": "Oversight is continuous, not triggered only by breaches.",
+    "pt": "A supervisão é contínua, não acionada apenas por estouros."
+   }
+  ],
+  "steps_en": "Separate delegation of analysis from accountability: the latter stays with the whole board.",
+  "steps_pt": "Separe delegação da análise de responsabilidade: esta permanece com o conselho inteiro.",
+  "kind": "concept",
+  "difficulty": 2,
+  "time_s": 90
+ },
+ {
+  "id": "FRM27-FRM-3-LO4-Q3",
+  "set": "train",
+  "stem_en": "A lending unit pays bonuses on revenue. Its book brings USD 12 million of revenue, USD 3 million of operating cost and USD 4 million of expected loss, and uses USD 40 million of economic capital. The appetite requires a 15% RAROC, here (revenue − cost − expected loss)/capital. What is the RAROC?",
+  "stem_pt": "Uma unidade de crédito paga bônus sobre a receita. A carteira gera USD 12 milhões de receita, USD 3 milhões de custo operacional e USD 4 milhões de perda esperada, e usa USD 40 milhões de capital econômico. O apetite exige RAROC de 15%, aqui (receita − custo − perda esperada)/capital. Qual é o RAROC?",
+  "options": [
+   {
+    "en": "30.0%",
+    "pt": "30,0%"
+   },
+   {
+    "en": "22.5%",
+    "pt": "22,5%"
+   },
+   {
+    "en": "20.0%",
+    "pt": "20,0%"
+   },
+   {
+    "en": "12.5%",
+    "pt": "12,5%"
+   }
+  ],
+  "correct": 3,
+  "why": [
+   {
+    "en": "Divides revenue by capital, the view the bonus rule encourages.",
+    "pt": "Divide a receita pelo capital, a visão que a regra de bônus estimula."
+   },
+   {
+    "en": "Deducts operating cost but omits expected loss.",
+    "pt": "Deduz o custo operacional, mas omite a perda esperada."
+   },
+   {
+    "en": "Deducts expected loss but omits operating cost.",
+    "pt": "Deduz a perda esperada, mas omite o custo operacional."
+   },
+   {
+    "en": "(12 − 3 − 4)/40 = 12.5%, below the 15% hurdle although revenue earns a bonus.",
+    "pt": "(12 − 3 − 4)/40 = 12,5%, abaixo do mínimo de 15%, embora a receita gere bônus."
+   }
+  ],
+  "steps_en": "RAROC = (12 − 3 − 4)/40 = 5/40 = 12.5% < 15%: revenue-based pay rewards business that misses the risk-adjusted hurdle.",
+  "steps_pt": "RAROC = (12 − 3 − 4)/40 = 5/40 = 12,5% < 15%: o bônus por receita premia negócio que não atinge o mínimo ajustado ao risco.",
+  "kind": "calc",
+  "difficulty": 2,
+  "time_s": 130,
+  "check": "(12-3-4)/40*100",
+  "ans": 12.5,
+  "tol": 0.005
+ },
+ {
+  "id": "FRM27-FRM-3-LO4-Q4",
+  "set": "train",
+  "stem_en": "A bank's board states a low appetite for credit risk, yet the strategic plan aims to double unsecured lending to weak borrowers within two years. What is the right conclusion?",
+  "stem_pt": "O conselho de um banco declara baixo apetite ao risco de crédito, mas o plano estratégico pretende dobrar em dois anos o crédito sem garantia a tomadores frágeis. Qual é a conclusão correta?",
+  "options": [
+   {
+    "en": "Strategy overrides appetite once the plan is approved",
+    "pt": "A estratégia prevalece sobre o apetite após aprovada"
+   },
+   {
+    "en": "Appetite applies to trading risk and not to lending",
+    "pt": "O apetite vale para negociação, não para o crédito"
+   },
+   {
+    "en": "Strategy and appetite conflict and must be reconciled",
+    "pt": "Estratégia e apetite conflitam e precisam ser conciliados"
+   },
+   {
+    "en": "No conflict exists if lending bonuses rise with volume",
+    "pt": "Não há conflito se o bônus do crédito subir com o volume"
+   }
+  ],
+  "correct": 2,
+  "why": [
+   {
+    "en": "Appetite would then constrain nothing.",
+    "pt": "Nesse caso o apetite não restringiria nada."
+   },
+   {
+    "en": "Appetite covers all material risks, credit included.",
+    "pt": "O apetite abrange todos os riscos relevantes, inclusive crédito."
+   },
+   {
+    "en": "A plan that needs more risk than the appetite allows cannot stand alongside it unchanged.",
+    "pt": "Um plano que exige mais risco que o permitido não pode coexistir com o apetite sem mudança."
+   },
+   {
+    "en": "Volume bonuses push further past the stated appetite.",
+    "pt": "Bônus por volume empurram ainda mais para além do apetite declarado."
+   }
+  ],
+  "steps_en": "Compare the risk the strategy requires with the risk the board accepts; they are inconsistent.",
+  "steps_pt": "Compare o risco exigido pela estratégia com o aceito pelo conselho; são incoerentes.",
+  "kind": "concept",
+  "difficulty": 1,
+  "time_s": 90
+ },
+ {
+  "id": "FRM27-FRM-3-LO5-Q3",
+  "set": "train",
+  "stem_en": "Finance and the risk function report different figures for the bank's exposure to the same group of clients, because each uses its own data definitions. What is the best action?",
+  "stem_pt": "Finanças e a área de risco reportam valores diferentes para a exposição do banco ao mesmo grupo de clientes, pois cada uma usa suas próprias definições de dados. Qual é a melhor ação?",
+  "options": [
+   {
+    "en": "Report whichever figure is lower, to avoid overstating the risk",
+    "pt": "Reportar o menor dos valores, para não exagerar o risco do grupo"
+   },
+   {
+    "en": "Agree shared definitions and reconcile, with named data owners",
+    "pt": "Acordar definições comuns e conciliar, com donos dos dados"
+   },
+   {
+    "en": "Let each function keep its figure, to preserve their independence",
+    "pt": "Deixar cada área manter seu valor, para preservar a independência"
+   },
+   {
+    "en": "Have the client relationship managers choose the correct figure",
+    "pt": "Pedir aos gerentes de relacionamento que escolham o valor correto"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "Picking the lower number can hide a real concentration.",
+    "pt": "Escolher o menor número pode esconder uma concentração real."
+   },
+   {
+    "en": "Both functions depend on the same underlying data, so the fix has to be joint and owned.",
+    "pt": "As duas áreas dependem dos mesmos dados; a correção precisa ser conjunta e ter responsáveis."
+   },
+   {
+    "en": "Independence of challenge does not require inconsistent data.",
+    "pt": "Independência para questionar não exige dados incoerentes."
+   },
+   {
+    "en": "The business has an interest in the result and does not solve the definitional gap.",
+    "pt": "O negócio tem interesse no resultado e isso não resolve a divergência de definições."
+   }
+  ],
+  "steps_en": "The root cause is inconsistent definitions across units; fix it jointly: common definitions, reconciliation and ownership.",
+  "steps_pt": "A causa são definições incoerentes entre áreas; corrija em conjunto: definições comuns, conciliação e responsáveis.",
+  "kind": "judgment",
+  "difficulty": 2,
+  "time_s": 100
+ },
+ {
+  "id": "FRM27-FRM-3-LO5-Q4",
+  "set": "train",
+  "stem_en": "A desk plans a large swap hedge with daily collateral exchange. Which approach best recognises how units depend on one another in managing its risk?",
+  "stem_pt": "Uma mesa planeja um grande hedge com swaps e troca diária de garantias. Qual abordagem reconhece melhor a dependência entre áreas na gestão desse risco?",
+  "options": [
+   {
+    "en": "Desk, treasury, operations, legal and risk plan the collateral flows together",
+    "pt": "Mesa, tesouraria, operações, jurídico e risco planejam juntos as garantias"
+   },
+   {
+    "en": "Treasury handles the calls alone when they arrive, since funding is its own job",
+    "pt": "A tesouraria trata as chamadas sozinha quando chegam, pois funding é função dela"
+   },
+   {
+    "en": "The desk handles every step alone, since it chose the hedge and knows its value",
+    "pt": "A mesa cuida de todas as etapas sozinha, pois escolheu o hedge e conhece o valor"
+   },
+   {
+    "en": "Internal audit approves each collateral call before operations may release cash",
+    "pt": "A auditoria interna aprova cada chamada antes que operações liberem o caixa"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "The trade creates cash needs, processing tasks, contract terms and exposures held by different units.",
+    "pt": "A operação gera necessidade de caixa, tarefas operacionais, cláusulas e exposições em áreas distintas."
+   },
+   {
+    "en": "Treasury cannot plan liquidity for trades and terms it does not know about.",
+    "pt": "A tesouraria não planeja liquidez para operações e cláusulas que desconhece."
+   },
+   {
+    "en": "Removes segregation and ignores funding, processing and legal dependencies.",
+    "pt": "Elimina a segregação e ignora dependências de funding, processamento e jurídico."
+   },
+   {
+    "en": "Puts audit inside daily operations and costs it independence.",
+    "pt": "Coloca a auditoria na operação diária e compromete sua independência."
+   }
+  ],
+  "steps_en": "List what the trade touches: cash (treasury), margining (operations), agreement terms (legal), exposure and stress (risk).",
+  "steps_pt": "Liste o que a operação afeta: caixa (tesouraria), margens (operações), contrato (jurídico), exposição e estresse (risco).",
+  "kind": "concept",
+  "difficulty": 2,
+  "time_s": 110
+ },
+ {
+  "id": "FRM27-FRM-3-LO6-Q3",
+  "set": "train",
+  "stem_en": "It is proposed that the head of internal audit report only to the chief financial officer, who would set the audit plan, budget and appraisal. What should the audit committee require?",
+  "stem_pt": "Propõe-se que o chefe da auditoria interna responda apenas ao diretor financeiro, que definiria o plano de auditoria, o orçamento e a avaliação. O que o comitê de auditoria deve exigir?",
+  "options": [
+   {
+    "en": "The proposal as made, since the CFO understands the accounts best",
+    "pt": "A proposta como está, pois o diretor financeiro conhece melhor as contas"
+   },
+   {
+    "en": "Reporting to the external auditor, to make internal audit independent",
+    "pt": "Reporte ao auditor externo, para tornar a auditoria interna independente"
+   },
+   {
+    "en": "Daily direction of every audit by the committee members themselves",
+    "pt": "A condução diária de cada auditoria pelos próprios membros do comitê"
+   },
+   {
+    "en": "Functional reporting to the committee, which oversees plan and head",
+    "pt": "Reporte funcional ao comitê, que supervisiona o plano e a chefia"
+   }
+  ],
+  "correct": 3,
+  "why": [
+   {
+    "en": "Expertise does not remove the conflict of auditing one's own superior.",
+    "pt": "Conhecimento não elimina o conflito de auditar o próprio superior."
+   },
+   {
+    "en": "Internal audit is a function of the firm and is overseen by its board committee.",
+    "pt": "A auditoria interna é função da própria empresa, supervisionada por comitê do conselho."
+   },
+   {
+    "en": "The committee oversees and does not manage the day-to-day work.",
+    "pt": "O comitê supervisiona, não gerencia o trabalho do dia a dia."
+   },
+   {
+    "en": "Audit reviews finance processes, so the finance chief should not control its scope or its head.",
+    "pt": "A auditoria revisa processos financeiros; o diretor financeiro não deve controlar seu escopo nem sua chefia."
+   }
+  ],
+  "steps_en": "Protect independence with a functional line to the committee (plan, resources, appointment, appraisal); administrative matters may sit elsewhere.",
+  "steps_pt": "Proteja a independência com linha funcional ao comitê (plano, recursos, nomeação, avaliação); assuntos administrativos podem ficar em outro lugar.",
+  "kind": "judgment",
+  "difficulty": 2,
+  "time_s": 110
+ },
+ {
+  "id": "FRM27-FRM-3-LO6-Q4",
+  "set": "train",
+  "stem_en": "An anonymous report to the audit committee alleges that a senior finance manager is booking revenue before it is earned. What is the committee's best course?",
+  "stem_pt": "Uma denúncia anônima ao comitê de auditoria alega que um gerente sênior de finanças registra receita antes de ela ser realizada. Qual é a melhor conduta do comitê?",
+  "options": [
+   {
+    "en": "Send it to the manager named and accept their written answer",
+    "pt": "Encaminhar ao gerente citado e aceitar a resposta escrita dele"
+   },
+   {
+    "en": "Wait for the external auditor to test revenue at the year end",
+    "pt": "Aguardar o auditor externo testar a receita no fim do exercício"
+   },
+   {
+    "en": "Oversee an independent investigation and protect the reporter",
+    "pt": "Supervisionar uma apuração independente e proteger o denunciante"
+   },
+   {
+    "en": "Have committee members rewrite the revenue entries themselves",
+    "pt": "Fazer os membros do comitê refazerem os lançamentos de receita"
+   }
+  ],
+  "correct": 2,
+  "why": [
+   {
+    "en": "The accused cannot investigate the accusation.",
+    "pt": "O acusado não pode apurar a própria acusação."
+   },
+   {
+    "en": "Delay allows misstatement to continue and leaves the complaint unhandled.",
+    "pt": "A demora permite que a distorção continue e deixa a denúncia sem tratamento."
+   },
+   {
+    "en": "The allegation touches reporting integrity and controls, the committee's core remit.",
+    "pt": "A alegação atinge a integridade do reporte e os controles, núcleo das atribuições do comitê."
+   },
+   {
+    "en": "Correcting the books is management's task, after the facts are established.",
+    "pt": "Corrigir a contabilidade cabe à administração, depois de apurados os fatos."
+   }
+  ],
+  "steps_en": "Treat it through the whistleblower process: independent investigation, committee oversight, no retaliation.",
+  "steps_pt": "Trate pelo canal de denúncias: apuração independente, supervisão do comitê e proteção contra retaliação.",
+  "kind": "judgment",
+  "difficulty": 2,
+  "time_s": 100
+ }
+]

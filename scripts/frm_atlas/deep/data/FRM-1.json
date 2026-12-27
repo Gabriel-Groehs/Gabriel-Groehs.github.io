@@ -1,0 +1,1173 @@
+{
+ "code": "FRM-1",
+ "intro": {
+  "en": "A bank that takes no risk earns little more than the government pays on its bills. A bank that takes risk without knowing how much can disappear in a quarter. Risk management works between those two points: it decides which risks are worth taking, how large they may be and who answers for them.\n\nThis reading gives the vocabulary used by the rest of the FRM program. The thread is one small portfolio: **100 loans of USD 1 million each**, with a 2% chance of default per year and 45% lost on each default. It separates what you expect to lose from how much the result can move, and shows why adding risks together is harder than it looks.",
+  "pt": "Um banco que não assume risco ganha pouco mais do que o governo paga em seus títulos. Um banco que assume risco sem saber quanto pode desaparecer em um trimestre. A gestão de riscos trabalha entre esses dois pontos: decide quais riscos valem a pena, de que tamanho podem ser e quem responde por eles.\n\nEsta leitura dá o vocabulário usado no restante do programa FRM. O fio condutor é uma carteira pequena: **100 empréstimos de USD 1 milhão cada**, com 2% de chance de default por ano e 45% de perda em cada default. Com ela se separa o que se espera perder do quanto o resultado pode variar, e se vê por que somar riscos é mais difícil do que parece."
+ },
+ "sections": [
+  {
+   "h": {
+    "en": "Risk, risk taking and risk management",
+    "pt": "Risco, tomada de risco e gestão de riscos"
+   },
+   "los": [
+    1
+   ],
+   "body": {
+    "en": "**Risk** is the possibility that an outcome differs from what was expected, in a way that matters to whoever is exposed. Two ingredients are needed: uncertainty about what will happen and **exposure** to it. An exchange rate that may move is no risk to a firm with nothing priced in that currency. Knight separated risk, where probabilities can reasonably be estimated, from uncertainty, where they cannot. Most real problems sit between the two.\n\n**Risk taking** is the deliberate acceptance of exposure in exchange for an expected reward. A lender takes credit risk because the spread is expected to exceed the losses and costs. **Risk management** is the discipline that identifies those exposures, measures them, decides what to do and checks the result. It does not aim at zero risk, since removing all risk would also remove the reason to be in business.\n\nFor each risk a firm has four broad choices. It can **avoid** the activity, **retain** the exposure and hold capital against it, **mitigate** it with collateral, limits or controls, or **transfer** it through insurance or derivatives. Transfer usually creates a new exposure: a hedge leaves basis risk and a counterparty that may fail. The yardstick for these choices is the **risk appetite**, the amount and type of risk the board is willing to accept.",
+    "pt": "**Risco** é a possibilidade de um resultado diferir do esperado, de um modo que importa para quem está exposto. São necessários dois ingredientes: incerteza sobre o que vai acontecer e **exposição** a isso. Um câmbio que pode oscilar não é risco para uma empresa sem nada cotado naquela moeda. Knight separou o risco, em que as probabilidades podem ser estimadas com alguma confiança, da incerteza, em que não podem. A maioria dos problemas reais fica entre os dois.\n\n**Tomar risco** é aceitar deliberadamente uma exposição em troca de uma recompensa esperada. O banco assume risco de crédito porque espera que o spread supere as perdas e os custos. A **gestão de riscos** é a disciplina que identifica essas exposições, mede, decide o que fazer e confere o resultado. O objetivo não é risco zero, pois eliminar todo o risco eliminaria também a razão de existir do negócio.\n\nPara cada risco há quatro escolhas amplas. A firma pode **evitar** a atividade, **reter** a exposição e manter capital contra ela, **mitigar** com garantias, limites ou controles, ou **transferir** por meio de seguros ou derivativos. A transferência costuma criar uma exposição nova: o hedge deixa risco de base e uma contraparte que pode falhar. A régua dessas escolhas é o **apetite ao risco**, a quantidade e o tipo de risco que o conselho aceita correr."
+   },
+   "exam": {
+    "en": "*Explain* and *compare* items test the boundary between the two activities. The usual wrong option says that the goal of risk management is to minimize or eliminate risk.",
+    "pt": "Itens de *explicar* e *comparar* testam a fronteira entre as duas atividades. A alternativa errada de sempre diz que o objetivo da gestão de riscos é minimizar ou eliminar o risco."
+   },
+   "figs": [
+    {
+     "type": "flow",
+     "title": {
+      "en": "The risk management cycle",
+      "pt": "O ciclo da gestão de riscos"
+     },
+     "nodes": [
+      {
+       "h": {
+        "en": "Identify",
+        "pt": "Identificar"
+       },
+       "t": {
+        "en": "Which exposures exist, including the ones nobody chose.",
+        "pt": "Que exposições existem, inclusive as que ninguém escolheu."
+       }
+      },
+      {
+       "h": {
+        "en": "Measure",
+        "pt": "Medir"
+       },
+       "t": {
+        "en": "Size each one with numbers, judgement or both.",
+        "pt": "Dimensionar cada uma com números, julgamento ou ambos."
+       }
+      },
+      {
+       "h": {
+        "en": "Decide",
+        "pt": "Decidir"
+       },
+       "t": {
+        "en": "Avoid, retain, mitigate or transfer, within appetite.",
+        "pt": "Evitar, reter, mitigar ou transferir, dentro do apetite."
+       }
+      },
+      {
+       "h": {
+        "en": "Monitor",
+        "pt": "Monitorar"
+       },
+       "t": {
+        "en": "Compare with limits, report and revise.",
+        "pt": "Comparar com limites, reportar e revisar."
+       }
+      }
+     ],
+     "read": {
+      "en": "The last box feeds the first. A portfolio that was inside its limits can leave them without a single new trade, because volatility or credit quality changed.",
+      "pt": "A última caixa alimenta a primeira. Uma carteira que estava dentro dos limites pode sair deles sem nenhuma operação nova, porque a volatilidade ou a qualidade de crédito mudou."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Measuring and managing: numbers, judgement and ERM",
+    "pt": "Medir e gerir: números, julgamento e ERM"
+   },
+   "los": [
+    2
+   ],
+   "body": {
+    "en": "Quantitative tools answer different questions. **Sensitivities** (duration, delta) say how much value changes for a small move in one variable. **Value-at-Risk** is the loss not exceeded with probability c. **Expected shortfall** (ES) is the mean of the worst 1 − c of outcomes. **Stress tests** ask what a severe chosen scenario would cost, without saying how likely it is.\n\nApply two of them to one loan of the portfolio: it loses USD 0.45 million with probability 2%, otherwise nothing. At 95% the VaR is zero, because no loss occurs 98% of the time. The worst 5% of outcomes holds the 2% of defaults plus 3% of zeros, so ES = 0.02 × 0.45 / 0.05 = USD 0.18 million. Averaging every loss at or above VaR would take in all the zeros and give 0.009, which is wrong.\n\n**Qualitative tools** cover what has little data: **risk and control self-assessment** (the business rates its own risks and controls), **key risk indicators** (early signals such as staff turnover or failed payments), scenario workshops and expert judgement. They are subjective, so they need challenge from people outside the business line.\n\n**Enterprise risk management (ERM)** puts both kinds under one view for the whole firm, with a common appetite, clear owners and attention to how risks combine. A silo can hedge a risk that another area already offsets, or miss the same borrower appearing in three desks.",
+    "pt": "As ferramentas quantitativas respondem a perguntas diferentes. **Sensibilidades** (duration, delta) dizem quanto o valor muda para um pequeno movimento em uma variável. O **Value-at-Risk** é a perda não excedida com probabilidade c. O **expected shortfall** (ES) é a média dos 1 − c piores resultados. **Testes de estresse** perguntam quanto custaria um cenário severo escolhido, sem dizer quão provável ele é.\n\nAplique duas delas a um empréstimo da carteira: ele perde USD 0,45 milhão com probabilidade de 2% e, nos demais casos, nada. A 95% o VaR é zero, porque em 98% das vezes não há perda. Os 5% piores resultados contêm os 2% de default mais 3% de zeros, então ES = 0,02 × 0,45 / 0,05 = USD 0,18 milhão. Tirar a média de todas as perdas iguais ou maiores que o VaR incluiria todos os zeros e daria 0,009, o que está errado.\n\n**Ferramentas qualitativas** cobrem o que tem poucos dados: **autoavaliação de riscos e controles** (a própria área avalia seus riscos e controles), **indicadores-chave de risco** (sinais antecipados como rotatividade de pessoal ou pagamentos com falha), oficinas de cenários e julgamento de especialistas. São subjetivas, por isso precisam ser contestadas por gente de fora da área de negócio.\n\nA **gestão integrada de riscos (ERM)** põe os dois tipos sob uma visão única da firma, com apetite comum, donos definidos e atenção à forma como os riscos se combinam. Um silo pode proteger um risco que outra área já compensa, ou não perceber o mesmo devedor aparecendo em três mesas."
+   },
+   "exam": {
+    "en": "You may have to pick the tool that fits a problem. A frequent mistake is to read a stress loss as a probability statement, or to treat VaR as the maximum loss.",
+    "pt": "Pode ser preciso escolher a ferramenta adequada a um problema. Erros frequentes são ler a perda de um estresse como afirmação de probabilidade ou tratar o VaR como perda máxima."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Expected shortfall of a single loan",
+      "pt": "Expected shortfall de um único empréstimo"
+     },
+     "tex": "@e{\\text{ES}} = \\frac{ @p{\\text{PD}} × @l{L} }{ @q{1 − c} }",
+     "steps": [
+      {
+       "on": [
+        "q"
+       ],
+       "tex": "1 − c",
+       "h": {
+        "en": "Fix the size of the tail",
+        "pt": "Fixe o tamanho da cauda"
+       },
+       "t": {
+        "en": "At 95% confidence the tail holds 5% of the probability. Everything ES averages must fit inside it.",
+        "pt": "Com 95% de confiança, a cauda contém 5% de probabilidade. Tudo o que entra na média do ES precisa caber nela."
+       }
+      },
+      {
+       "on": [
+        "p",
+        "l"
+       ],
+       "tex": "\\text{PD} × L",
+       "h": {
+        "en": "Weight the losses in the tail",
+        "pt": "Pondere as perdas da cauda"
+       },
+       "t": {
+        "en": "The default, with loss L, takes 2% of the tail. The other 3% are outcomes with zero loss, which add nothing to the weighted sum.",
+        "pt": "O default, com perda L, ocupa 2% da cauda. Os outros 3% são resultados de perda zero, que nada acrescentam à soma ponderada."
+       }
+      },
+      {
+       "on": [
+        "e"
+       ],
+       "tex": "\\frac{\\text{PD} × L}{1 − c}",
+       "h": {
+        "en": "Divide by the whole tail",
+        "pt": "Divida pela cauda inteira"
+       },
+       "t": {
+        "en": "Dividing by 5%, not by 2%, turns the sum into the average of the worst 5%. This form holds while PD is at most 1 − c; above that the tail is all default and ES equals L.",
+        "pt": "Dividir por 5%, e não por 2%, transforma a soma na média dos 5% piores. A forma vale enquanto a PD é no máximo 1 − c; acima disso a cauda é só default e o ES é igual a L."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "One loan: loss of USD 0.45 million on default, PD 2%.",
+       "pt": "Um empréstimo: perda de USD 0,45 milhão no default, PD de 2%."
+      },
+      "expr": "iff(p<=1-c,p*L/(1-c),L)",
+      "ans": 0.18,
+      "num": "\\text{ES} = \\frac{ {{p}} × {{L}} }{ 1 − {{c}} } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Expected shortfall (USD million)",
+        "pt": "Expected shortfall (USD milhão)"
+       },
+       "d": 3
+      },
+      "x": "p",
+      "vars": [
+       {
+        "id": "p",
+        "sym": "\\text{PD}",
+        "name": {
+         "en": "probability of default",
+         "pt": "probabilidade de default"
+        },
+        "val": 0.02,
+        "min": 0.005,
+        "max": 0.1,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       },
+       {
+        "id": "c",
+        "sym": "c",
+        "name": {
+         "en": "confidence level",
+         "pt": "nível de confiança"
+        },
+        "val": 0.95,
+        "min": 0.9,
+        "max": 0.975,
+        "step": 0.005,
+        "d": 1,
+        "shock": 0.02,
+        "f": "pct"
+       },
+       {
+        "id": "L",
+        "sym": "L",
+        "name": {
+         "en": "loss on default, USD million",
+         "pt": "perda no default, USD milhão"
+        },
+        "val": 0.45,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.1
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Wrong: mean of losses at or above VaR",
+         "pt": "Errado: média das perdas iguais ou acima do VaR"
+        },
+        "expr": "iff(p<=1-c,p*L,L)"
+       }
+      ],
+      "read": {
+       "en": "ES rises in proportion to PD until PD reaches 1 − c, then stays at L. VaR would be zero along the whole rising part and jump to L at the kink. The wrong average is far too low because it spreads one loss over every outcome.",
+       "pt": "O ES sobe em proporção à PD até a PD chegar a 1 − c e então fica em L. O VaR seria zero em todo o trecho que sobe e saltaria para L na quina. A média errada fica muito baixa porque dilui a perda em todos os resultados."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "table",
+     "title": {
+      "en": "What each tool sees and misses",
+      "pt": "O que cada ferramenta vê e o que não vê"
+     },
+     "head": [
+      {
+       "en": "Tool",
+       "pt": "Ferramenta"
+      },
+      {
+       "en": "Question answered",
+       "pt": "Pergunta respondida"
+      },
+      {
+       "en": "Blind spot",
+       "pt": "Ponto cego"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Sensitivity",
+        "pt": "Sensibilidade"
+       },
+       {
+        "en": "What does a small move cost?",
+        "pt": "Quanto custa um movimento pequeno?"
+       },
+       {
+        "en": "Large, joint moves",
+        "pt": "Movimentos grandes e conjuntos"
+       }
+      ],
+      [
+       {
+        "en": "VaR",
+        "pt": "VaR"
+       },
+       {
+        "en": "Where does the tail start?",
+        "pt": "Onde começa a cauda?"
+       },
+       {
+        "en": "Size of losses beyond it",
+        "pt": "Tamanho das perdas além dele"
+       }
+      ],
+      [
+       {
+        "en": "Expected shortfall",
+        "pt": "Expected shortfall"
+       },
+       {
+        "en": "How bad is the tail on average?",
+        "pt": "Quão ruim é a cauda em média?"
+       },
+       {
+        "en": "Needs much tail data",
+        "pt": "Exige muitos dados de cauda"
+       }
+      ],
+      [
+       {
+        "en": "Stress test",
+        "pt": "Teste de estresse"
+       },
+       {
+        "en": "What if this scenario happens?",
+        "pt": "E se este cenário acontecer?"
+       },
+       {
+        "en": "Likelihood, other scenarios",
+        "pt": "Probabilidade e outros cenários"
+       }
+      ],
+      [
+       {
+        "en": "Self-assessment and indicators",
+        "pt": "Autoavaliação e indicadores"
+       },
+       {
+        "en": "Where are controls weak?",
+        "pt": "Onde os controles são fracos?"
+       },
+       {
+        "en": "Bias and self-interest",
+        "pt": "Viés e interesse próprio"
+       }
+      ]
+     ],
+     "read": {
+      "en": "No row covers the blind spots of all the others, which is the practical case for combining tools.",
+      "pt": "Nenhuma linha cobre os pontos cegos de todas as outras, e esse é o argumento prático para combinar ferramentas."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Expected loss: the cost you plan for",
+    "pt": "Perda esperada: o custo que se planeja"
+   },
+   "los": [
+    3
+   ],
+   "body": {
+    "en": "A lender knows that some borrowers will not pay; it only does not know which ones. **Expected loss (EL)** is the mean of the loss distribution over a horizon. For one loan it needs three quantities: the **probability of default (PD)**, the **exposure at default (EAD)** and the **loss given default (LGD)**, the fraction of the exposure that is not recovered.\n\nFor the portfolio, each loan has EL = 0.02 × 0.45 × 1,000,000 = USD 9,000, and the 100 loans add up to **USD 0.9 million**. Means add whatever the correlation between the borrowers, so no assumption about joint defaults is needed here.\n\nBecause EL is predictable on average, it is a **cost of doing business**. It is built into the price (at least 0.90% a year on this book, before funding, operating costs and a return on capital) and covered by provisions. Examples beyond lending are routine card fraud and small processing errors.\n\nOne hypothesis hides inside the product: PD, LGD and EAD are multiplied as if they did not move together. In bad years defaults rise while collateral loses value, and the last section shows how much that can matter.",
+    "pt": "Quem empresta sabe que alguns devedores não vão pagar; só não sabe quais. A **perda esperada (EL)** é a média da distribuição de perdas em um horizonte. Para um empréstimo ela pede três quantidades: a **probabilidade de default (PD)**, a **exposição no default (EAD)** e a **perda dado o default (LGD)**, a fração da exposição que não é recuperada.\n\nNa carteira, cada empréstimo tem EL = 0,02 × 0,45 × 1.000.000 = USD 9.000, e os 100 somam **USD 0,9 milhão**. Médias se somam qualquer que seja a correlação entre os devedores, então aqui não é preciso nenhuma hipótese sobre defaults conjuntos.\n\nComo a EL é previsível em média, ela é um **custo do negócio**. Entra no preço (pelo menos 0,90% ao ano nesta carteira, antes de captação, custos operacionais e retorno sobre o capital) e é coberta por provisões. Fora do crédito, são exemplos a fraude rotineira em cartões e pequenos erros de processamento.\n\nHá uma hipótese escondida no produto: PD, LGD e EAD são multiplicados como se não andassem juntos. Em anos ruins os defaults sobem enquanto as garantias perdem valor, e a última seção mostra quanto isso pode pesar."
+   },
+   "exam": {
+    "en": "Calculation items give a recovery rate instead of LGD, so use LGD = 1 − recovery. EL adds across loans without any correlation input.",
+    "pt": "Itens de cálculo dão a taxa de recuperação no lugar da LGD: use LGD = 1 − recuperação. A EL se soma entre empréstimos sem nenhuma correlação."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Expected loss of a portfolio of equal loans",
+      "pt": "Perda esperada de uma carteira de empréstimos iguais"
+     },
+     "tex": "@t{\\text{EL}} = @k{m} × @p{\\text{PD}} × @g{\\text{LGD}} × @e{\\text{EAD}}",
+     "steps": [
+      {
+       "on": [
+        "e"
+       ],
+       "tex": "\\text{EAD}",
+       "h": {
+        "en": "Start with what is at stake",
+        "pt": "Comece pelo que está em jogo"
+       },
+       "t": {
+        "en": "The amount owed when the borrower fails, here USD 1 million. It is the ceiling of the loss on one loan.",
+        "pt": "O valor devido quando o devedor falha, aqui USD 1 milhão. É o teto da perda em um empréstimo."
+       }
+      },
+      {
+       "on": [
+        "g"
+       ],
+       "tex": "\\text{LGD} × \\text{EAD}",
+       "h": {
+        "en": "Keep only what is not recovered",
+        "pt": "Fique só com o que não se recupera"
+       },
+       "t": {
+        "en": "Multiplying by LGD takes a fraction of the exposure. This is the loss if default happens: USD 0.45 million.",
+        "pt": "Multiplicar pela LGD toma uma fração da exposição. É a perda se o default ocorrer: USD 0,45 milhão."
+       }
+      },
+      {
+       "on": [
+        "p"
+       ],
+       "tex": "\\text{PD} × \\text{LGD} × \\text{EAD}",
+       "h": {
+        "en": "Weight by how often it happens",
+        "pt": "Pondere pela frequência"
+       },
+       "t": {
+        "en": "The loss is either 0.45 million, with probability PD, or zero. The mean weights each value by its probability, and the zero drops out.",
+        "pt": "A perda é 0,45 milhão, com probabilidade PD, ou zero. A média pondera cada valor por sua probabilidade, e o zero desaparece."
+       }
+      },
+      {
+       "on": [
+        "k",
+        "t"
+       ],
+       "tex": "m × \\text{PD} × \\text{LGD} × \\text{EAD}",
+       "h": {
+        "en": "Add the loans",
+        "pt": "Some os empréstimos"
+       },
+       "t": {
+        "en": "With m equal loans the sum becomes a multiplication by m. Summing means is valid even when defaults are correlated.",
+        "pt": "Com m empréstimos iguais, a soma vira uma multiplicação por m. Somar médias vale mesmo com defaults correlacionados."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "The reference portfolio: 100 loans of USD 1 million, PD 2%, LGD 45%.",
+       "pt": "A carteira de referência: 100 empréstimos de USD 1 milhão, PD de 2%, LGD de 45%."
+      },
+      "expr": "m*p*g*E",
+      "ans": 0.9,
+      "num": "\\text{EL} = {{m}} × {{p}} × {{g}} × {{E}} = {{out}}",
+      "out": {
+       "name": {
+        "en": "Expected loss (USD million)",
+        "pt": "Perda esperada (USD milhão)"
+       },
+       "d": 2
+      },
+      "x": "p",
+      "vars": [
+       {
+        "id": "m",
+        "sym": "m",
+        "name": {
+         "en": "number of loans",
+         "pt": "número de empréstimos"
+        },
+        "val": 100,
+        "min": 10,
+        "max": 500,
+        "step": 10,
+        "d": 0,
+        "shock": 10
+       },
+       {
+        "id": "p",
+        "sym": "\\text{PD}",
+        "name": {
+         "en": "probability of default",
+         "pt": "probabilidade de default"
+        },
+        "val": 0.02,
+        "min": 0.001,
+        "max": 0.15,
+        "step": 0.001,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       },
+       {
+        "id": "g",
+        "sym": "\\text{LGD}",
+        "name": {
+         "en": "loss given default",
+         "pt": "perda dado o default"
+        },
+        "val": 0.45,
+        "min": 0.05,
+        "max": 1,
+        "step": 0.05,
+        "d": 0,
+        "shock": 0.1,
+        "f": "pct"
+       },
+       {
+        "id": "E",
+        "sym": "\\text{EAD}",
+        "name": {
+         "en": "exposure per loan, USD million",
+         "pt": "exposição por empréstimo, USD milhão"
+        },
+        "val": 1,
+        "min": 0.5,
+        "max": 5,
+        "step": 0.5,
+        "d": 1,
+        "shock": 0.5
+       }
+      ],
+      "read": {
+       "en": "The line is straight: doubling PD, LGD or exposure doubles EL. One extra percentage point of PD adds USD 0.45 million, half of the starting figure.",
+       "pt": "A linha é reta: dobrar PD, LGD ou exposição dobra a EL. Um ponto percentual a mais de PD acrescenta USD 0,45 milhão, metade do valor inicial."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Around the mean: dispersion, excess and capital",
+    "pt": "Em torno da média: dispersão, excesso e capital"
+   },
+   "los": [
+    3
+   ],
+   "body": {
+    "en": "Expected loss is an average, not a forecast for the year: here it is matched exactly only when two loans default, about 9% of years. Three different objects describe the gap. The **dispersion of loss** is a standard deviation, a property of the distribution, often called unexpected loss (UL) in portfolio credit models. The **realized excess** is one year's loss minus EL: with 5 defaults the book loses USD 2.25 million, an excess of 1.35 million. **Economic capital** is a high loss quantile minus EL, the buffer for a chosen confidence level. Texts call all of these unexpected loss because each concerns loss beyond the mean. Here the standard deviation is called dispersion, and UL in the capital sense means quantile minus EL, as in the Basel internal ratings formulas.\n\nDispersion depends on whether borrowers fail together. With **independent** defaults it is USD 0.63 million. With a pairwise **default correlation** of 5% it is 1.54 million, while EL stays at 0.9.\n\nCorrelation alone does not fix a quantile; a distribution must be chosen. Assuming a beta-binomial model (all loans share one random default rate), the 99.9% loss is 11.7 million with 5% correlation, against 3.15 million under independence. Capital is then **10.8 million** instead of 2.25. A one-factor Gaussian copula calibrated to the same 5% correlation between defaults (about 25% between assets) gives 13.5 million, so the choice of model is itself a risk. Examples of losses that capital is meant for: a recession that multiplies defaults, or a large internal fraud.",
+    "pt": "A perda esperada é uma média, não a previsão do ano: aqui ela só se repete exatamente quando dois empréstimos entram em default, cerca de 9% dos anos. Três objetos diferentes descrevem a distância. A **dispersão da perda** é um desvio-padrão, propriedade da distribuição, muitas vezes chamado de perda inesperada (UL) em modelos de carteira de crédito. O **excesso realizado** é a perda de um ano menos a EL: com 5 defaults a carteira perde USD 2,25 milhões, um excesso de 1,35 milhão. O **capital econômico** é um quantil alto da perda menos a EL, o colchão para um nível de confiança escolhido. Os textos chamam todos de perda inesperada porque os três tratam do que vai além da média. Aqui o desvio-padrão é chamado de dispersão, e UL no sentido de capital quer dizer quantil menos EL, como nas fórmulas de classificação interna de Basileia.\n\nA dispersão depende de os devedores falharem juntos ou não. Com defaults **independentes** ela é de USD 0,63 milhão. Com **correlação de default** de 5% entre cada par, é de 1,54 milhão, enquanto a EL continua em 0,9.\n\nA correlação sozinha não determina um quantil; é preciso escolher uma distribuição. Supondo um modelo beta-binomial (todos os empréstimos dividem uma taxa de default aleatória), a perda a 99,9% é de 11,7 milhões com correlação de 5%, contra 3,15 milhões com independência. O capital passa então a **10,8 milhões** em vez de 2,25. Uma cópula gaussiana de um fator, calibrada para os mesmos 5% entre defaults (cerca de 25% entre ativos), dá 13,5 milhões, de modo que a escolha do modelo é um risco em si. São perdas para as quais o capital existe: uma recessão que multiplica defaults ou uma grande fraude interna."
+   },
+   "exam": {
+    "en": "Read what the question means by UL. A single loan gives a standard deviation with PD(1 − PD) under the root; a capital question asks for quantile minus EL. Do not subtract EL from a standard deviation.",
+    "pt": "Veja o que a questão chama de UL. Um empréstimo isolado dá um desvio-padrão com PD(1 − PD) sob a raiz; uma questão de capital pede quantil menos EL. Não subtraia a EL de um desvio-padrão."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Dispersion of loss with default correlation",
+      "pt": "Dispersão da perda com correlação de default"
+     },
+     "tex": "@s{σ_P} = @x{\\text{LGD} × \\text{EAD}} × \\sqrt{ @k{m} @v{\\text{PD} (1 − \\text{PD})} @c{[1 + (m − 1) ρ]} }",
+     "steps": [
+      {
+       "on": [
+        "v"
+       ],
+       "tex": "\\text{PD} (1 − \\text{PD})",
+       "h": {
+        "en": "Variance of one default",
+        "pt": "Variância de um default"
+       },
+       "t": {
+        "en": "A default indicator is 1 with probability PD and 0 otherwise. Its variance is PD times (1 − PD): 0.0196. It is largest when the outcome is a coin toss.",
+        "pt": "O indicador de default vale 1 com probabilidade PD e 0 no resto. Sua variância é PD vezes (1 − PD): 0,0196. Ela é máxima quando o resultado é um cara ou coroa."
+       }
+      },
+      {
+       "on": [
+        "k"
+       ],
+       "tex": "m \\text{PD} (1 − \\text{PD})",
+       "h": {
+        "en": "Add independent variances",
+        "pt": "Some variâncias independentes"
+       },
+       "t": {
+        "en": "For independent loans the variances add, so m loans give m times the variance. The standard deviation then grows only with the square root of m.",
+        "pt": "Em empréstimos independentes as variâncias se somam, então m empréstimos dão m vezes a variância. O desvio-padrão cresce só com a raiz de m."
+       }
+      },
+      {
+       "on": [
+        "c"
+       ],
+       "tex": "1 + (m − 1) ρ",
+       "h": {
+        "en": "Count the pairs that move together",
+        "pt": "Conte os pares que andam juntos"
+       },
+       "t": {
+        "en": "Each loan also has a covariance ρ PD (1 − PD) with each of the other m − 1. The bracket multiplies the independent variance: 5.95 for 100 loans at 5%.",
+        "pt": "Cada empréstimo tem ainda covariância ρ PD (1 − PD) com cada um dos outros m − 1. O colchete multiplica a variância independente: 5,95 para 100 empréstimos a 5%."
+       }
+      },
+      {
+       "on": [
+        "x",
+        "s"
+       ],
+       "tex": "σ_P = \\text{LGD} × \\text{EAD} × \\sqrt{\\text{variance}}",
+       "h": {
+        "en": "Turn defaults into money",
+        "pt": "Converta defaults em dinheiro"
+       },
+       "t": {
+        "en": "The root gives the standard deviation of the number of defaults. Multiplying by the loss per default gives money. LGD is taken as fixed and all loans as equal.",
+        "pt": "A raiz dá o desvio-padrão do número de defaults. Multiplicar pela perda por default dá dinheiro. A LGD é tratada como fixa e os empréstimos como iguais."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Same portfolio, default correlation of 5% between any two borrowers.",
+       "pt": "A mesma carteira, com correlação de default de 5% entre quaisquer dois devedores."
+      },
+      "expr": "g*E*sqrt(m*p*(1-p)*(1+(m-1)*r))",
+      "ans": 1.5367,
+      "num": "σ_P = {{g}} × {{E}} × \\sqrt{ {{m}} × {{p}} × (1 − {{p}}) × [1 + ({{m}} − 1) × {{r}}] } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Loss standard deviation (USD million)",
+        "pt": "Desvio-padrão da perda (USD milhão)"
+       },
+       "d": 2
+      },
+      "x": "r",
+      "vars": [
+       {
+        "id": "r",
+        "sym": "ρ",
+        "name": {
+         "en": "default correlation",
+         "pt": "correlação de default"
+        },
+        "val": 0.05,
+        "min": 0,
+        "max": 0.3,
+        "step": 0.01,
+        "d": 0,
+        "shock": 0.02,
+        "f": "pct"
+       },
+       {
+        "id": "m",
+        "sym": "m",
+        "name": {
+         "en": "number of loans",
+         "pt": "número de empréstimos"
+        },
+        "val": 100,
+        "min": 10,
+        "max": 500,
+        "step": 10,
+        "d": 0,
+        "shock": 50
+       },
+       {
+        "id": "p",
+        "sym": "\\text{PD}",
+        "name": {
+         "en": "probability of default",
+         "pt": "probabilidade de default"
+        },
+        "val": 0.02,
+        "min": 0.001,
+        "max": 0.15,
+        "step": 0.001,
+        "d": 1,
+        "shock": 0.01,
+        "f": "pct"
+       },
+       {
+        "id": "g",
+        "sym": "\\text{LGD}",
+        "name": {
+         "en": "loss given default",
+         "pt": "perda dado o default"
+        },
+        "val": 0.45,
+        "min": 0.05,
+        "max": 1,
+        "step": 0.05,
+        "d": 0,
+        "shock": 0.1,
+        "f": "pct"
+       },
+       {
+        "id": "E",
+        "sym": "\\text{EAD}",
+        "name": {
+         "en": "exposure per loan, USD million",
+         "pt": "exposição por empréstimo, USD milhão"
+        },
+        "val": 1,
+        "min": 0.5,
+        "max": 5,
+        "step": 0.5,
+        "d": 1,
+        "shock": 0.5
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Independent defaults",
+         "pt": "Defaults independentes"
+        },
+        "expr": "g*E*sqrt(m*p*(1-p))"
+       }
+      ],
+      "read": {
+       "en": "The curve climbs fastest near zero: moving from 0 to 5% multiplies dispersion by 2.4. Raise the number of loans with correlation above zero and relative dispersion stops falling at a floor. With 5% the floor is about 1.41 million per 100 million lent.",
+       "pt": "A curva sobe mais depressa perto de zero: ir de 0 a 5% multiplica a dispersão por 2,4. Aumente o número de empréstimos com correlação acima de zero e a dispersão relativa para de cair em um piso. Com 5%, o piso é de cerca de 1,41 milhão por 100 milhões emprestados."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "bars",
+     "title": {
+      "en": "Probability of each number of defaults (%)",
+      "pt": "Probabilidade de cada número de defaults (%)"
+     },
+     "cats": [
+      {
+       "en": "0",
+       "pt": "0"
+      },
+      {
+       "en": "1",
+       "pt": "1"
+      },
+      {
+       "en": "2",
+       "pt": "2"
+      },
+      {
+       "en": "3",
+       "pt": "3"
+      },
+      {
+       "en": "4",
+       "pt": "4"
+      },
+      {
+       "en": "5",
+       "pt": "5"
+      },
+      {
+       "en": "6",
+       "pt": "6"
+      },
+      {
+       "en": "7",
+       "pt": "7"
+      },
+      {
+       "en": "8",
+       "pt": "8"
+      },
+      {
+       "en": "9+",
+       "pt": "9+"
+      }
+     ],
+     "series": [
+      {
+       "name": {
+        "en": "Independent",
+        "pt": "Independentes"
+       },
+       "vals": [
+        13.3,
+        27.1,
+        27.3,
+        18.2,
+        9.0,
+        3.5,
+        1.1,
+        0.3,
+        0.1,
+        0.0
+       ]
+      },
+      {
+       "name": {
+        "en": "Default correlation 5%, beta-binomial",
+        "pt": "Correlação de default 5%, beta-binomial"
+       },
+       "vals": [
+        49.2,
+        15.9,
+        9.3,
+        6.3,
+        4.5,
+        3.3,
+        2.5,
+        1.9,
+        1.5,
+        5.6
+       ]
+      }
+     ],
+     "d": 1,
+     "read": {
+      "en": "Both have a mean of 2 defaults. Correlation moves probability to the two ends: years with no default go from 13% to 49%, and years with 9 or more go from 0.02% to 5.6%. Quiet years become more common and bad years much worse.",
+      "pt": "As duas têm média de 2 defaults. A correlação leva probabilidade para as duas pontas: anos sem default passam de 13% para 49%, e anos com 9 ou mais passam de 0,02% para 5,6%. Anos calmos ficam mais comuns e anos ruins, muito piores."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Risk, reward and conflicts of interest",
+    "pt": "Risco, retorno e conflitos de interesse"
+   },
+   "los": [
+    4
+   ],
+   "body": {
+    "en": "Investors demand a higher **expected** return for bearing more risk. Expected is the key word: a riskier position can deliver less, or lose. In the capital asset pricing model only **systematic risk**, measured by beta, earns a premium, because the rest can be diversified away. Inside a firm, profit is compared with the capital the risk consumes, as in **risk-adjusted return on capital (RAROC)**.\n\nSuppose the portfolio brings USD 3.0 million of margin and 0.8 million of operating cost. After the 0.9 million of expected loss, 1.3 million remains. Over 10.8 million of capital that is 12.0%, short of a fictional hurdle of 15%. With capital of 2.25 million, computed as if defaults were independent, the same book shows 57.8%. Whoever chooses the correlation chooses whether the deal looks good.\n\nThat is where **conflicts of interest** enter. A desk paid on this year's profit gains by understating risk. Its bonus shares the gains but not the losses, an option-like payoff that rewards volatility. Managers may act against shareholders (an **agency problem**), and shareholders with limited liability may prefer more risk than depositors and creditors would accept. The remedies separate the person who takes the risk from the one who measures it: an independent risk function reporting to the board, deferred pay with clawback, and limits set outside the business.",
+    "pt": "Investidores exigem retorno **esperado** maior para carregar mais risco. A palavra decisiva é esperado: a posição mais arriscada pode entregar menos, ou perder. No modelo de precificação de ativos (CAPM) só o **risco sistemático**, medido pelo beta, recebe prêmio, porque o restante pode ser diversificado. Dentro da firma, o lucro é comparado ao capital que o risco consome, como no **retorno ajustado ao risco sobre o capital (RAROC)**.\n\nSuponha que a carteira traga USD 3,0 milhões de margem e 0,8 milhão de custo operacional. Depois de 0,9 milhão de perda esperada sobra 1,3 milhão. Sobre 10,8 milhões de capital isso dá 12,0%, abaixo de um mínimo fictício de 15%. Com capital de 2,25 milhões, calculado como se os defaults fossem independentes, a mesma carteira mostra 57,8%. Quem escolhe a correlação escolhe se o negócio parece bom.\n\nÉ aí que entram os **conflitos de interesse**. Uma mesa remunerada pelo lucro do ano ganha ao subestimar o risco. Seu bônus participa dos ganhos, mas não das perdas, um payoff parecido com o de uma opção, que premia a volatilidade. Gestores podem agir contra os acionistas (**problema de agência**), e acionistas com responsabilidade limitada podem preferir mais risco do que depositantes e credores aceitariam. Os remédios separam quem assume o risco de quem o mede: área de risco independente que responde ao conselho, remuneração diferida com devolução (clawback) e limites definidos fora do negócio."
+   },
+   "exam": {
+    "en": "*Interpret* items describe an incentive and ask what behaviour follows. Watch for claims that higher risk guarantees higher return, or that every risk earns a premium.",
+    "pt": "Itens de *interpretar* descrevem um incentivo e perguntam que comportamento resulta. Cuidado com afirmações de que mais risco garante mais retorno ou de que todo risco é remunerado."
+   },
+   "figs": [
+    {
+     "type": "bars",
+     "title": {
+      "en": "Same strategies seen by the firm and by the trader (USD million)",
+      "pt": "As mesmas estratégias vistas pela firma e pelo operador (USD milhão)"
+     },
+     "cats": [
+      {
+       "en": "Firm: expected profit",
+       "pt": "Firma: lucro esperado"
+      },
+      {
+       "en": "Trader: expected bonus",
+       "pt": "Operador: bônus esperado"
+      }
+     ],
+     "series": [
+      {
+       "name": {
+        "en": "Safe: earns 1 for sure",
+        "pt": "Segura: ganha 1 com certeza"
+       },
+       "vals": [
+        1.0,
+        0.1
+       ]
+      },
+      {
+       "name": {
+        "en": "Risky: earns 3 at 90%, loses 25 at 10%",
+        "pt": "Arriscada: ganha 3 a 90%, perde 25 a 10%"
+       },
+       "vals": [
+        0.2,
+        0.27
+       ]
+      }
+     ],
+     "d": 2,
+     "read": {
+      "en": "The bonus is 10% of profit when positive and zero otherwise. The firm prefers the safe strategy by 1.0 against 0.2; the trader prefers the risky one by 0.27 against 0.10. The loss of 25 is missing from the bonus.",
+      "pt": "O bônus é 10% do lucro quando positivo e zero nos demais casos. A firma prefere a estratégia segura por 1,0 contra 0,2; o operador prefere a arriscada por 0,27 contra 0,10. A perda de 25 não aparece no bônus."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "The main classes of risk",
+    "pt": "As principais classes de risco"
+   },
+   "los": [
+    5
+   ],
+   "body": {
+    "en": "Classes are sorted by the **source** of the loss, because the source decides who owns the risk and how it is measured.\n\n**Market risk** comes from changes in prices: interest rates, exchange rates, equities, commodities. **Credit risk** comes from a counterparty that fails to pay or becomes less likely to pay, which includes default, rating downgrades and wider spreads on what you hold, and settlement failures.\n\n**Liquidity risk** has two faces. **Funding liquidity** risk is being unable to meet payments when due, for example when depositors withdraw or short-term debt is not renewed. **Market liquidity** risk is being unable to sell without moving the price sharply.\n\n**Operational risk** is loss from failed or inadequate processes, people and systems, or from external events: fraud, outages, cyberattacks, legal penalties. The Basel definition includes legal risk and excludes strategic and reputational risk.\n\n**Business risk** is uncertainty in revenues and costs from demand, competition and margins. **Strategic risk** is a large decision that goes wrong, such as entering a market at great cost and failing. **Reputational risk** is the loss of trust by customers, funders or supervisors, usually as a consequence of another event, and it can turn a contained loss into a run.\n\nThe label is less important than tracing the chain. A wrong payment sent to the wrong account is operational; if the receiver cannot return it, a credit exposure appears.",
+    "pt": "As classes se organizam pela **origem** da perda, porque a origem decide quem é o dono do risco e como ele é medido.\n\n**Risco de mercado** vem de variações de preços: juros, câmbio, ações, commodities. **Risco de crédito** vem de uma contraparte que deixa de pagar ou passa a ter menor chance de pagar, o que inclui default, rebaixamento de rating, abertura de spread no que se detém e falhas de liquidação.\n\n**Risco de liquidez** tem duas faces. O de **captação (funding)** é não conseguir honrar pagamentos no vencimento, por exemplo quando depositantes sacam ou a dívida curta não é renovada. O de **mercado** é não conseguir vender sem mover muito o preço.\n\n**Risco operacional** é a perda por processos, pessoas e sistemas falhos ou inadequados, ou por eventos externos: fraude, interrupções, ataques cibernéticos, penalidades legais. A definição de Basileia inclui o risco legal e exclui o estratégico e o reputacional.\n\n**Risco de negócio** é a incerteza de receitas e custos vinda de demanda, concorrência e margens. **Risco estratégico** é uma grande decisão que dá errado, como entrar em um mercado a alto custo e fracassar. **Risco reputacional** é a perda de confiança de clientes, financiadores ou supervisores, em geral como consequência de outro evento, e pode transformar uma perda contida em corrida.\n\nO rótulo importa menos que seguir a cadeia. Um pagamento enviado para a conta errada é operacional; se quem recebeu não puder devolver, surge uma exposição de crédito."
+   },
+   "exam": {
+    "en": "Scenarios ask you to classify the cause, so look at what started the loss. Separate funding liquidity (cash) from market liquidity (selling price).",
+    "pt": "Os cenários pedem para classificar a causa: olhe o que iniciou a perda. Separe liquidez de captação (caixa) de liquidez de mercado (preço de venda)."
+   },
+   "figs": [
+    {
+     "type": "table",
+     "title": {
+      "en": "Source, mechanism and impact",
+      "pt": "Origem, mecanismo e impacto"
+     },
+     "head": [
+      {
+       "en": "Class",
+       "pt": "Classe"
+      },
+      {
+       "en": "How it arises",
+       "pt": "Como surge"
+      },
+      {
+       "en": "Typical impact",
+       "pt": "Impacto típico"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Market",
+        "pt": "Mercado"
+       },
+       {
+        "en": "Prices and rates move",
+        "pt": "Preços e taxas se movem"
+       },
+       {
+        "en": "Value and earnings fall",
+        "pt": "Caem valor e resultado"
+       }
+      ],
+      [
+       {
+        "en": "Credit",
+        "pt": "Crédito"
+       },
+       {
+        "en": "Counterparty weakens or defaults",
+        "pt": "Contraparte piora ou dá default"
+       },
+       {
+        "en": "Write-offs, provisions",
+        "pt": "Baixas e provisões"
+       }
+      ],
+      [
+       {
+        "en": "Funding liquidity",
+        "pt": "Liquidez de captação"
+       },
+       {
+        "en": "Cash leaves or is not renewed",
+        "pt": "Caixa sai ou não é renovado"
+       },
+       {
+        "en": "Forced sales, insolvency",
+        "pt": "Vendas forçadas, insolvência"
+       }
+      ],
+      [
+       {
+        "en": "Market liquidity",
+        "pt": "Liquidez de mercado"
+       },
+       {
+        "en": "Few buyers, wide spreads",
+        "pt": "Poucos compradores, spread alto"
+       },
+       {
+        "en": "Sale far below mark",
+        "pt": "Venda muito abaixo da marcação"
+       }
+      ],
+      [
+       {
+        "en": "Operational",
+        "pt": "Operacional"
+       },
+       {
+        "en": "Process, people, system or external failure",
+        "pt": "Falha de processo, pessoa, sistema ou externa"
+       },
+       {
+        "en": "Direct loss, fines",
+        "pt": "Perda direta, multas"
+       }
+      ],
+      [
+       {
+        "en": "Business and strategic",
+        "pt": "Negócio e estratégico"
+       },
+       {
+        "en": "Demand, competition, bad choices",
+        "pt": "Demanda, concorrência, escolhas ruins"
+       },
+       {
+        "en": "Lasting loss of revenue",
+        "pt": "Perda duradoura de receita"
+       }
+      ],
+      [
+       {
+        "en": "Reputational",
+        "pt": "Reputacional"
+       },
+       {
+        "en": "Trust is lost after an event",
+        "pt": "Confiança se perde após um evento"
+       },
+       {
+        "en": "Customers and funding leave",
+        "pt": "Clientes e captação saem"
+       }
+      ]
+     ],
+     "read": {
+      "en": "The last column overlaps: several classes end in a shortage of cash. Liquidity is often where another risk becomes fatal.",
+      "pt": "A última coluna se sobrepõe: várias classes terminam em falta de caixa. A liquidez costuma ser o ponto em que outro risco se torna fatal."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Interaction and the problem of adding up",
+    "pt": "Interação e o problema de somar"
+   },
+   "los": [
+    6
+   ],
+   "body": {
+    "en": "Risk factors feed each other. A price fall causes market losses, which trigger margin calls; meeting them forces sales; sales push prices down again and reduce the value of collateral, so credit losses rise and lenders pull funding. A model that measures each box alone misses the loop.\n\nThe interaction can change even the expected loss. Let the year be normal with 90% probability (PD 1%, LGD 40%) or stressed with 10% (PD 11%, LGD 90%). Average PD is 2% and average LGD 45%, and their product on 100 million gives 0.9 million. Weighting the loss of each state gives **1.35 million**, because high LGD arrives exactly when defaults do.\n\n**Aggregation** turns several risks into one number, and it is difficult for concrete reasons. Market risk may be measured over ten days and credit over one year. Confidence levels and accounting bases differ. Distributions have different shapes. Data sit in separate systems. Correlations are estimated from few stressed observations and tend to **rise in crises**.\n\nAdding stand-alone VaRs ignores diversification, as if every bad case happened together. It is not a guaranteed ceiling either: VaR is **not subadditive** in general, so the VaR of a merged book can exceed the sum. Expected shortfall is subadditive. Integrated stress tests help, since one coherent scenario moves all factors at once.",
+    "pt": "Os fatores de risco se alimentam. Uma queda de preços gera perdas de mercado, que disparam chamadas de margem; atendê-las força vendas; as vendas derrubam os preços de novo e reduzem o valor das garantias, então as perdas de crédito sobem e os financiadores retiram recursos. Um modelo que mede cada caixa sozinha não vê o ciclo.\n\nA interação pode mudar até a perda esperada. Suponha um ano normal com probabilidade de 90% (PD 1%, LGD 40%) ou de estresse com 10% (PD 11%, LGD 90%). A PD média é 2% e a LGD média 45%, e o produto sobre 100 milhões dá 0,9 milhão. Ponderar a perda de cada estado dá **1,35 milhão**, porque a LGD alta chega justamente junto com os defaults.\n\n**Agregar** é transformar vários riscos em um só número, e isso é difícil por motivos concretos. O risco de mercado pode ser medido em dez dias e o de crédito em um ano. Níveis de confiança e bases contábeis diferem. As distribuições têm formatos diferentes. Os dados estão em sistemas separados. Correlações são estimadas com poucas observações de estresse e tendem a **subir nas crises**.\n\nSomar VaRs isolados ignora a diversificação, como se todos os casos ruins acontecessem juntos. Também não é um teto garantido: o VaR **não é subaditivo** em geral, então o VaR do livro unido pode superar a soma. O expected shortfall é subaditivo. Testes de estresse integrados ajudam, porque um único cenário coerente move todos os fatores ao mesmo tempo."
+   },
+   "exam": {
+    "en": "Expect to say why a total is unreliable. The square-root formula needs a correlation and a distributional assumption; the plain sum is not always conservative for VaR.",
+    "pt": "Espere ter de dizer por que um total não é confiável. A fórmula da raiz exige uma correlação e uma hipótese sobre a distribuição; a soma simples nem sempre é conservadora para o VaR."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Variance-covariance aggregation of two risks",
+      "pt": "Agregação de dois riscos por variância-covariância"
+     },
+     "tex": "@t{K} = \\sqrt{ @a{K_1^2} + @b{K_2^2} + @r{2 ρ K_1 K_2} }",
+     "steps": [
+      {
+       "on": [
+        "a",
+        "b"
+       ],
+       "tex": "K_1^2 + K_2^2",
+       "h": {
+        "en": "Square each stand-alone figure",
+        "pt": "Eleve cada valor isolado ao quadrado"
+       },
+       "t": {
+        "en": "When every capital figure is the same multiple of a standard deviation, its square behaves like a variance, and variances are what add.",
+        "pt": "Quando cada capital é o mesmo múltiplo de um desvio-padrão, seu quadrado se comporta como variância, e variâncias são o que se soma."
+       }
+      },
+      {
+       "on": [
+        "r"
+       ],
+       "tex": "2 ρ K_1 K_2",
+       "h": {
+        "en": "Add the co-movement",
+        "pt": "Some o movimento conjunto"
+       },
+       "t": {
+        "en": "The cross term is the covariance on the same scale. It appears twice, once for each order of the pair. At zero correlation it vanishes.",
+        "pt": "O termo cruzado é a covariância na mesma escala. Ele aparece duas vezes, uma para cada ordem do par. Com correlação zero, desaparece."
+       }
+      },
+      {
+       "on": [
+        "t"
+       ],
+       "tex": "K = \\sqrt{K_1^2 + K_2^2 + 2 ρ K_1 K_2}",
+       "h": {
+        "en": "Return to money",
+        "pt": "Volte a dinheiro"
+       },
+       "t": {
+        "en": "The root undoes the squares. At ρ = 1 the result is the plain sum. Below that it is smaller, under elliptical distributions such as the normal; skewed credit losses break this.",
+        "pt": "A raiz desfaz os quadrados. Com ρ = 1 o resultado é a soma simples. Abaixo disso é menor, em distribuições elípticas como a normal; perdas de crédito assimétricas quebram essa hipótese."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Credit capital of USD 10.8 million and a fictional market capital of 6 million, same horizon and confidence, correlation 0.3.",
+       "pt": "Capital de crédito de USD 10,8 milhões e um capital de mercado fictício de 6 milhões, mesmo horizonte e confiança, correlação 0,3."
+      },
+      "expr": "sqrt(a**2+b**2+2*r*a*b)",
+      "ans": 13.839,
+      "num": "K = \\sqrt{ {{a}}^2 + {{b}}^2 + 2 × {{r}} × {{a}} × {{b}} } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Aggregate capital (USD million)",
+        "pt": "Capital agregado (USD milhão)"
+       },
+       "d": 2
+      },
+      "x": "r",
+      "vars": [
+       {
+        "id": "r",
+        "sym": "ρ",
+        "name": {
+         "en": "correlation between the risks",
+         "pt": "correlação entre os riscos"
+        },
+        "val": 0.3,
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.2
+       },
+       {
+        "id": "a",
+        "sym": "K_1",
+        "name": {
+         "en": "credit capital",
+         "pt": "capital de crédito"
+        },
+        "val": 10.8,
+        "min": 1,
+        "max": 20,
+        "step": 0.2,
+        "d": 1,
+        "shock": 1
+       },
+       {
+        "id": "b",
+        "sym": "K_2",
+        "name": {
+         "en": "market capital",
+         "pt": "capital de mercado"
+        },
+        "val": 6,
+        "min": 1,
+        "max": 20,
+        "step": 0.5,
+        "d": 1,
+        "shock": 1
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Simple sum",
+         "pt": "Soma simples"
+        },
+        "expr": "a+b"
+       }
+      ],
+      "read": {
+       "en": "The sum is 16.8 and the total at 0.3 is 13.84, a claimed benefit of 2.96. If the correlation is 0.8 in a crisis the total is 16.01, and most of the benefit that justified a smaller buffer is gone.",
+       "pt": "A soma é 16,8 e o total a 0,3 é 13,84, um benefício declarado de 2,96. Se a correlação for 0,8 em uma crise, o total é 16,01, e quase todo o benefício que justificava um colchão menor desaparece."
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "refs": [
+  {
+   "cite": "Knight, F. H. (1921). Risk, Uncertainty and Profit. Houghton Mifflin.",
+   "why": {
+    "en": "The classic distinction between measurable risk and uncertainty.",
+    "pt": "A distinção clássica entre risco mensurável e incerteza."
+   }
+  },
+  {
+   "cite": "Jensen, M. C., Meckling, W. H. (1976). Theory of the Firm: Managerial Behavior, Agency Costs and Ownership Structure. Journal of Financial Economics.",
+   "why": {
+    "en": "The source of agency costs between managers, shareholders and creditors.",
+    "pt": "A origem dos custos de agência entre gestores, acionistas e credores."
+   }
+  },
+  {
+   "cite": "Basel Committee on Banking Supervision (2005). An Explanatory Note on the Basel II IRB Risk Weight Functions. Bank for International Settlements.",
+   "why": {
+    "en": "Shows capital as a 99.9% loss minus expected loss.",
+    "pt": "Mostra o capital como a perda a 99,9% menos a perda esperada."
+   }
+  },
+  {
+   "cite": "Artzner, P., Delbaen, F., Eber, J.-M., Heath, D. (1999). Coherent Measures of Risk. Mathematical Finance.",
+   "why": {
+    "en": "Why VaR can violate subadditivity and what a sound measure requires.",
+    "pt": "Por que o VaR pode violar a subaditividade e o que uma boa medida exige."
+   }
+  },
+  {
+   "cite": "Brunnermeier, M. K., Pedersen, L. H. (2009). Market Liquidity and Funding Liquidity. Review of Financial Studies.",
+   "why": {
+    "en": "Models the loop between margins, forced sales and prices.",
+    "pt": "Modela o ciclo entre margens, vendas forçadas e preços."
+   }
+  },
+  {
+   "cite": "Rosenberg, J. V., Schuermann, T. (2006). A General Approach to Integrated Risk Management with Skewed, Fat-Tailed Risks. Journal of Financial Economics.",
+   "why": {
+    "en": "Aggregates market, credit and operational risk and compares shortcuts.",
+    "pt": "Agrega riscos de mercado, crédito e operacional e compara atalhos."
+   }
+  }
+ ]
+}

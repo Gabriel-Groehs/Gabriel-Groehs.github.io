@@ -1,0 +1,807 @@
+{
+"code": "VRM-2",
+"intro": {
+"en": "A VaR definition tells you which number you want. It does not tell you how to get it. To get it you need two things: a description of how the **risk factors** can move, and a way to translate each move into a gain or loss on your positions.\n\nEvery method in this reading is a choice about those two things. **Historical simulation** takes the moves from the past. The **delta-normal** method assumes they are normal and treats the portfolio as a straight line. **Monte Carlo** draws them from a model and reprices everything. The methods disagree most when the portfolio is curved or when markets stop behaving as they did before.",
+"pt": "A definição de VaR diz qual número você quer. Ela não diz como obtê-lo. Para isso são necessárias duas coisas: uma descrição de como os **fatores de risco** podem se mover e uma maneira de traduzir cada movimento em ganho ou perda nas suas posições.\n\nTodo método desta leitura é uma escolha sobre essas duas coisas. A **simulação histórica** tira os movimentos do passado. O método **delta-normal** supõe que eles são normais e trata a carteira como uma reta. O **Monte Carlo** os sorteia de um modelo e reprecifica tudo. Os métodos divergem mais quando a carteira é curva ou quando o mercado deixa de se comportar como antes."
+},
+"sections": [
+{
+"h": {
+"en": "Linear and non-linear portfolios",
+"pt": "Carteiras lineares e não lineares"
+},
+"los": [
+1
+],
+"body": {
+"en": "A portfolio is **linear** in a risk factor when its change in value is a fixed multiple of the change in the factor. Own 1,000 shares: a rise of 1 in the price earns 1,000, a rise of 10 earns 10,000, and a fall of 10 loses 10,000. The multiple does not depend on where the price is or how far it travels. Stocks, spot positions, forwards and futures are linear or close to it, and so are bonds for small yield changes.\n\nA portfolio is **non-linear** when the multiple itself changes as the factor moves. An option is the standard example. A call that is far out of the money barely reacts to the share price. The same call deep in the money moves almost one for one. Its sensitivity, called **delta**, is different at every price, and the rate at which delta changes is **gamma**.\n\nMortgage-backed securities, callable bonds, caps, floors and most structured products carry options inside them and can bend sharply.\n\nThe distinction matters because it decides what information you need. For a linear portfolio, the distribution of the factors gives you the distribution of profit and loss directly: rescale it and you are done. For a non-linear one you must pass each scenario through a pricing function, or accept an approximation. It also breaks a comfortable symmetry. If the factor is normal, the profit and loss of a linear position is normal, while that of an option is **skewed**: the holder has limited losses and long gains, and the writer has the reverse.",
+"pt": "Uma carteira é **linear** em um fator de risco quando a variação do seu valor é um múltiplo fixo da variação do fator. Tenha 1.000 ações: uma alta de 1 no preço rende 1.000, uma alta de 10 rende 10.000 e uma queda de 10 perde 10.000. O múltiplo não depende de onde o preço está nem de quanto ele anda. Ações, posições à vista, forwards e futuros são lineares ou quase, assim como títulos para pequenas variações de taxa.\n\nUma carteira é **não linear** quando o próprio múltiplo muda conforme o fator se move. A opção é o exemplo padrão. Uma call muito fora do dinheiro quase não reage ao preço da ação. A mesma call muito dentro do dinheiro anda quase um para um. Sua sensibilidade, o **delta**, é diferente em cada preço, e a velocidade com que o delta muda é o **gamma**.\n\nTítulos lastreados em hipotecas, títulos resgatáveis, caps, floors e a maioria dos produtos estruturados carregam opções embutidas e podem se curvar bastante.\n\nA distinção importa porque define a informação necessária. Em uma carteira linear, a distribuição dos fatores já fornece a distribuição de ganhos e perdas: basta mudar a escala. Em uma não linear, é preciso passar cada cenário por uma função de precificação ou aceitar uma aproximação. Ela também quebra uma simetria confortável. Se o fator é normal, o resultado de uma posição linear é normal, enquanto o de uma opção é **assimétrico**: o titular tem perdas limitadas e ganhos longos, e o lançador tem o inverso."
+},
+"exam": {
+"en": "You may get a list of instruments and be asked which make the portfolio non-linear. Look for optionality, including the hidden kind such as prepayment rights. A forward is linear even though it is a derivative.",
+"pt": "A questão pode listar instrumentos e perguntar quais tornam a carteira não linear. Procure opcionalidade, inclusive a escondida, como o direito de pré-pagamento. Um forward é linear, mesmo sendo derivativo."
+},
+"figs": [
+{
+"type": "xy",
+"title": {
+"en": "A share is a straight line, a call is a curve",
+"pt": "A ação é uma reta, a call é uma curva"
+},
+"x": {
+"label": {
+"en": "Change in the share price",
+"pt": "Variação no preço da ação"
+},
+"min": -30,
+"max": 30
+},
+"y": {
+"label": {
+"en": "Change in value",
+"pt": "Variação de valor"
+}
+},
+"curves": [
+{
+"name": {
+"en": "Long call, at the money",
+"pt": "Call comprada, no dinheiro"
+},
+"expr": "(100+x)*N((ln((100+x)/100)+0.01125)/0.15)-100*N((ln((100+x)/100)-0.01125)/0.15)-5.9785"
+},
+{
+"name": {
+"en": "0.53 shares (same slope today)",
+"pt": "0,53 ação (mesma inclinação hoje)"
+},
+"expr": "0.5299*x",
+"dash": true
+}
+],
+"read": {
+"en": "The call has strike 100, three months to expiry, 30% annual volatility and zero interest rate. Near zero the two lines coincide. Far from zero they separate: the call never loses more than its premium of 5.98, and it gains faster than the shares as the price rises. The gap between the curves is what a linear method cannot see.",
+"pt": "A call tem strike 100, três meses até o vencimento, volatilidade anual de 30% e juro zero. Perto de zero as duas linhas coincidem. Longe de zero elas se separam: a call nunca perde mais que o prêmio de 5,98 e ganha mais rápido que as ações quando o preço sobe. A distância entre as curvas é o que um método linear não enxerga."
+}
+}
+]
+},
+{
+"h": {
+"en": "Historical simulation: replay the past on today's book",
+"pt": "Simulação histórica: repassar o passado na carteira de hoje"
+},
+"los": [
+2
+],
+"body": {
+"en": "Historical simulation asks what would happen to **today's portfolio** if one of the recent days happened again. The recipe has four moves. Choose the risk factors. Collect their daily changes over a window, say 500 days. Apply each change to today's levels, which produces 500 hypothetical tomorrows. Revalue the portfolio in each one and record the loss.\n\nThe unit of history that is replayed is the change, usually in percentage terms for prices and exchange rates and in absolute terms for interest rates and spreads. A share that traded at 20 and now trades at 80 moves in proportion to 80. With several factors, all the changes of a scenario come from the **same day**.\n\nThen sort the losses from worst to best. With 500 scenarios and 99% confidence, the tail holds 1% of them, which is five. A common convention reads **VaR** as the fifth worst loss and **expected shortfall** as the average of those five. A second convention averages only the losses strictly **worse** than VaR, which here are four. Others interpolate between neighbouring observations. In the exam, read which one the question describes.\n\nThe strength of the method is what it does not assume. No normal distribution, no correlation matrix: fat tails, skewness and the way factors moved together on each day are already inside the data.\n\nThe weakness is the same fact read backwards. The method can only produce moves that occurred in the window. Every day has **equal weight**, so a calm year gives a low VaR even if yesterday was violent, and a crisis stays in the number until the day it drops out, when VaR can fall abruptly with no change in the market. With 500 observations, a 99% estimate rests on five points, and a 99.9% estimate on less than one.",
+"pt": "A simulação histórica pergunta o que aconteceria com a **carteira de hoje** se um dos dias recentes se repetisse. A receita tem quatro movimentos. Escolha os fatores de risco. Reúna suas variações diárias em uma janela, por exemplo 500 dias. Aplique cada variação aos níveis de hoje, o que produz 500 amanhãs hipotéticos. Reavalie a carteira em cada um e anote a perda.\n\nO que se repete da história é a variação, em geral percentual para preços e câmbio e absoluta para juros e spreads. Uma ação que valia 20 e hoje vale 80 se move em proporção a 80. Com vários fatores, todas as variações de um cenário vêm do **mesmo dia**.\n\nDepois ordene as perdas da pior para a melhor. Com 500 cenários e 99% de confiança, a cauda tem 1% deles, ou seja, cinco. Uma convenção comum lê o **VaR** como a quinta pior perda e o **expected shortfall** como a média dessas cinco. Uma segunda convenção faz a média só das perdas estritamente **piores** que o VaR, que aqui são quatro. Outras interpolam entre observações vizinhas. Na prova, veja qual delas o enunciado descreve.\n\nA força do método está no que ele não supõe. Não há distribuição normal nem matriz de correlações: caudas pesadas, assimetria e o modo como os fatores andaram juntos em cada dia já estão nos dados.\n\nA fraqueza é o mesmo fato lido ao contrário. O método só produz movimentos que ocorreram na janela. Todos os dias têm **peso igual**, então um ano calmo dá um VaR baixo mesmo que ontem tenha sido violento, e uma crise permanece no número até o dia em que sai da janela, quando o VaR pode cair de repente sem que o mercado mude. Com 500 observações, a estimativa de 99% se apoia em cinco pontos, e a de 99,9% em menos de um."
+},
+"exam": {
+"en": "The verbs are *describe and explain*, and small ranking problems are common practice. Count the tail observations first, then pick the VaR, then average for ES. Typical trap: applying historical price levels instead of historical changes.",
+"pt": "Os verbos são *descrever e explicar*, e pequenos problemas de ordenação são um bom treino. Conte primeiro as observações da cauda, depois escolha o VaR e só então faça a média do ES. Armadilha típica: aplicar níveis históricos de preço em vez de variações históricas."
+},
+"formulas": [
+{
+"name": {
+"en": "Expected shortfall from the five worst of 500",
+"pt": "Expected shortfall com as cinco piores de 500"
+},
+"tex": "@e{\\text{ES}} = \\frac{ @f{L_1 + L_2 + L_3 + L_4} + @v{L_5} }{ @k{5} }",
+"steps": [
+{
+"on": [
+"k"
+],
+"tex": "5 = 500 × (1 - 0.99)",
+"h": {
+"en": "Count the tail",
+"pt": "Conte a cauda"
+},
+"t": {
+"en": "The number of tail scenarios is the number of observations times the tail probability. Multiplying 500 by 1% gives five. This count fixes both which loss is VaR and the divisor of ES.",
+"pt": "O número de cenários da cauda é o número de observações vezes a probabilidade da cauda. Multiplicar 500 por 1% dá cinco. Essa contagem define qual perda é o VaR e qual é o divisor do ES."
+}
+},
+{
+"on": [
+"v"
+],
+"tex": "L_5",
+"h": {
+"en": "Read VaR at the edge",
+"pt": "Leia o VaR na borda"
+},
+"t": {
+"en": "With losses sorted so that $L_1$ is the worst, $L_5$ is the fifth worst: the **edge** of the tail. This is the VaR under the convention used here. It ignores how large the four losses above it are.",
+"pt": "Com as perdas ordenadas de modo que $L_1$ é a pior, $L_5$ é a quinta pior: a **borda** da cauda. Este é o VaR pela convenção usada aqui. Ele ignora o tamanho das quatro perdas acima dele."
+}
+},
+{
+"on": [
+"f"
+],
+"tex": "L_1 + L_2 + L_3 + L_4",
+"h": {
+"en": "Add the losses beyond the edge",
+"pt": "Some as perdas além da borda"
+},
+"t": {
+"en": "The sum brings back the information VaR discarded. Each scenario has the same probability, so no weights are needed: adding them and dividing by the count is a plain average.",
+"pt": "A soma traz de volta a informação que o VaR descartou. Cada cenário tem a mesma probabilidade, então não são necessários pesos: somar e dividir pela contagem é uma média simples."
+}
+},
+{
+"on": [
+"e"
+],
+"tex": "\\text{ES}",
+"h": {
+"en": "Divide to get the average",
+"pt": "Divida para obter a média"
+},
+"t": {
+"en": "Dividing by five gives the average loss in the worst 1% of scenarios. It can never be below $L_5$, because every term in the sum is at least as large as $L_5$.",
+"pt": "Dividir por cinco dá a perda média no 1% de piores cenários. O resultado nunca fica abaixo de $L_5$, porque cada termo da soma é pelo menos igual a $L_5$."
+}
+}
+],
+"calc": {
+"context": {
+"en": "The five largest losses among 500 scenarios are 12, 10, 9, 8 and 7 million.",
+"pt": "As cinco maiores perdas entre 500 cenários são 12, 10, 9, 8 e 7 milhões."
+},
+"expr": "(a+b+c+d+g)/5",
+"ans": 9.2,
+"num": "\\text{ES} = \\frac{ {{a}} + {{b}} + {{c}} + {{d}} + {{g}} }{ 5 } = {{out}}",
+"out": {
+"name": {
+"en": "99% ES (million)",
+"pt": "ES 99% (milhões)"
+},
+"d": 2
+},
+"x": "a",
+"vars": [
+{
+"id": "a",
+"sym": "L_1",
+"name": {
+"en": "worst loss",
+"pt": "pior perda"
+},
+"val": 12,
+"min": 12,
+"max": 40,
+"step": 1,
+"d": 0,
+"shock": 5
+},
+{
+"id": "b",
+"sym": "L_2",
+"name": {
+"en": "second worst",
+"pt": "segunda pior"
+},
+"val": 10,
+"min": 9,
+"max": 12,
+"step": 0.5,
+"d": 1,
+"shock": 1
+},
+{
+"id": "c",
+"sym": "L_3",
+"name": {
+"en": "third worst",
+"pt": "terceira pior"
+},
+"val": 9,
+"min": 8,
+"max": 10,
+"step": 0.5,
+"d": 1,
+"shock": 0.5
+},
+{
+"id": "d",
+"sym": "L_4",
+"name": {
+"en": "fourth worst",
+"pt": "quarta pior"
+},
+"val": 8,
+"min": 7,
+"max": 9,
+"step": 0.5,
+"d": 1,
+"shock": 0.5
+},
+{
+"id": "g",
+"sym": "L_5",
+"name": {
+"en": "fifth worst",
+"pt": "quinta pior"
+},
+"val": 7,
+"min": 4,
+"max": 8,
+"step": 0.5,
+"d": 1,
+"shock": 1
+}
+],
+"compare": [
+{
+"name": {
+"en": "99% VaR (fifth worst)",
+"pt": "VaR 99% (quinta pior)"
+},
+"expr": "min(a,b,c,d,g)"
+}
+],
+"read": {
+"en": "VaR is 7 and ES is 9.2. Averaging only the four losses beyond VaR would give 9.75. Raise the worst loss from 12 to 40: VaR does not move, ES climbs from 9.2 to 14.8. Each extra million in any tail scenario adds 0.2 to ES, one fifth, because five scenarios share the average.",
+"pt": "O VaR é 7 e o ES é 9,2. A média só das quatro perdas além do VaR daria 9,75. Aumente a pior perda de 12 para 40: o VaR não se mexe e o ES sobe de 9,2 para 14,8. Cada milhão extra em um cenário da cauda acrescenta 0,2 ao ES, um quinto, porque cinco cenários dividem a média."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Delta-normal for linear derivatives",
+"pt": "Delta-normal para derivativos lineares"
+},
+"los": [
+4
+],
+"body": {
+"en": "The delta-normal method makes two simplifications. The changes in the risk factors are **jointly normal**, usually with mean zero over short horizons. And the portfolio's value changes linearly with them. Under those two conditions the portfolio's profit and loss is a sum of normal variables, so it is normal too, and one number, its standard deviation, gives both VaR and ES.\n\nThe first step is **mapping**: express every position as an amount of money exposed to each factor. For a share the exposure is the market value. For a forward or future on an asset it is delta times the number of units times the spot price, with delta equal or very close to one. A plain interest rate swap can be read as a fixed-rate bond minus a floating-rate bond, and its yield risk measured with **modified duration** times value.\n\nThe second step is to combine exposures. Variances and covariances add; volatilities do not. A short position enters with a negative exposure, so a hedge shows up naturally as a negative covariance term that lowers the total.\n\nThe third step is to multiply the portfolio's standard deviation by $z_α$: 1.645 at 95%, 2.326 at 99%. For expected shortfall replace $z_α$ with $φ(z_α)/(1−α)$, which is 2.665 at 99%. Longer horizons use the square root of time, under the same independence assumption as before. For a single forward this is simply $\\text{VaR} = |δ| Q S z_α σ \\sqrt{h}$: on 1,000 ounces of gold at USD 2,000 with 1% daily volatility, the one-day 99% figure is about USD 46,500.",
+"pt": "O método delta-normal faz duas simplificações. As variações dos fatores de risco são **conjuntamente normais**, em geral com média zero em prazos curtos. E o valor da carteira muda linearmente com elas. Com essas duas condições, o resultado da carteira é uma soma de variáveis normais, portanto também é normal, e um único número, seu desvio-padrão, fornece VaR e ES.\n\nO primeiro passo é o **mapeamento**: escrever cada posição como um valor em dinheiro exposto a cada fator. Para uma ação, a exposição é o valor de mercado. Para um forward ou futuro sobre um ativo, é o delta vezes a quantidade vezes o preço à vista, com delta igual ou muito próximo de um. Um swap de juros simples pode ser lido como um título prefixado menos um pós-fixado, e seu risco de taxa é medido pela **duration modificada** vezes o valor.\n\nO segundo passo é combinar as exposições. Variâncias e covariâncias se somam; volatilidades não. Uma posição vendida entra com exposição negativa, e o hedge aparece naturalmente como um termo de covariância negativo que reduz o total.\n\nO terceiro passo é multiplicar o desvio-padrão da carteira por $z_α$: 1,645 a 95% e 2,326 a 99%. Para o expected shortfall, troque $z_α$ por $φ(z_α)/(1−α)$, que vale 2,665 a 99%. Prazos maiores usam a raiz do tempo, com a mesma hipótese de independência de antes. Para um único forward, isso é simplesmente $\\text{VaR} = |δ| Q S z_α σ \\sqrt{h}$: em 1.000 onças de ouro a USD 2.000 com volatilidade diária de 1%, o valor de um dia a 99% é cerca de USD 46.500."
+},
+"exam": {
+"en": "The verb is *calculate*. Watch for units: daily volatility with a ten-day horizon, contract multipliers, and yield volatility given in basis points. Multiply the duration by the yield volatility in decimals, not in percentage points.",
+"pt": "O verbo é *calcular*. Cuidado com as unidades: volatilidade diária com horizonte de dez dias, multiplicadores de contrato e volatilidade de taxa em pontos-base. Multiplique a duration pela volatilidade da taxa em decimais, não em pontos percentuais."
+},
+"formulas": [
+{
+"name": {
+"en": "Delta-normal VaR with two factors",
+"pt": "VaR delta-normal com dois fatores"
+},
+"tex": "@v{\\text{VaR}} = @z{z_α} \\sqrt{ @a{(x_1 σ_1)^2} + @b{(x_2 σ_2)^2} + @c{2 ρ x_1 σ_1 x_2 σ_2} }",
+"steps": [
+{
+"on": [
+"a"
+],
+"tex": "(x_1 σ_1)^2",
+"h": {
+"en": "Variance from the first exposure",
+"pt": "Variância da primeira exposição"
+},
+"t": {
+"en": "$x_1$ is the money exposed to factor 1. Multiplying by its daily volatility gives the standard deviation in money; squaring gives the variance that this exposure would carry alone.",
+"pt": "$x_1$ é o dinheiro exposto ao fator 1. Multiplicar pela volatilidade diária dá o desvio-padrão em dinheiro; elevar ao quadrado dá a variância que essa exposição teria sozinha."
+}
+},
+{
+"on": [
+"b"
+],
+"tex": "(x_2 σ_2)^2",
+"h": {
+"en": "Variance from the second",
+"pt": "Variância da segunda"
+},
+"t": {
+"en": "The same for the second exposure. The two variances are added because variances, unlike standard deviations, are the quantities that accumulate.",
+"pt": "O mesmo para a segunda exposição. As duas variâncias são somadas porque são elas, e não os desvios-padrão, que se acumulam."
+}
+},
+{
+"on": [
+"c"
+],
+"tex": "2 ρ x_1 σ_1 x_2 σ_2",
+"h": {
+"en": "Add the interaction",
+"pt": "Some a interação"
+},
+"t": {
+"en": "The **covariance** term is positive when both positions tend to lose together and negative when one tends to offset the other. A negative $x_2$ with positive correlation makes it negative: that is a hedge.",
+"pt": "O termo de **covariância** é positivo quando as duas posições tendem a perder juntas e negativo quando uma compensa a outra. Um $x_2$ negativo com correlação positiva o torna negativo: isso é um hedge."
+}
+},
+{
+"on": [
+"z",
+"v"
+],
+"tex": "z_α σ_P",
+"h": {
+"en": "Root, then quantile",
+"pt": "Raiz e depois quantil"
+},
+"t": {
+"en": "The square root returns to money and gives the portfolio standard deviation $σ_P$. Multiplying by $z_α$ moves that many standard deviations into the loss tail.",
+"pt": "A raiz devolve o número a dinheiro e dá o desvio-padrão da carteira $σ_P$. Multiplicar por $z_α$ avança essa quantidade de desvios-padrão dentro da cauda de perdas."
+}
+}
+],
+"calc": {
+"context": {
+"en": "USD 10 million exposed to factor 1 (daily volatility 2%) and USD 5 million to factor 2 (1%). Correlation 0.3, 99%.",
+"pt": "USD 10 milhões expostos ao fator 1 (volatilidade diária de 2%) e USD 5 milhões ao fator 2 (1%). Correlação 0,3, 99%."
+},
+"expr": "Ninv(0.99)*sqrt((u*0.02)**2+(w*0.01)**2+2*r*u*0.02*w*0.01)",
+"ans": 0.5123,
+"num": "\\text{VaR} = 2.326 × \\sqrt{ ({{u}} × 0.02)^2 + ({{w}} × 0.01)^2 + 2 ({{r}}) ({{u}} × 0.02) ({{w}} × 0.01) } = {{out}}",
+"out": {
+"name": {
+"en": "1-day 99% VaR (million)",
+"pt": "VaR 99% de 1 dia (milhões)"
+},
+"d": 3
+},
+"x": "r",
+"vars": [
+{
+"id": "u",
+"sym": "x_1",
+"name": {
+"en": "exposure to factor 1 (million)",
+"pt": "exposição ao fator 1 (milhões)"
+},
+"val": 10,
+"min": -20,
+"max": 20,
+"step": 1,
+"d": 0,
+"shock": 2
+},
+{
+"id": "w",
+"sym": "x_2",
+"name": {
+"en": "exposure to factor 2 (million)",
+"pt": "exposição ao fator 2 (milhões)"
+},
+"val": 5,
+"min": -20,
+"max": 20,
+"step": 1,
+"d": 0,
+"shock": 2
+},
+{
+"id": "r",
+"sym": "ρ",
+"name": {
+"en": "correlation",
+"pt": "correlação"
+},
+"val": 0.3,
+"min": -1,
+"max": 1,
+"step": 0.05,
+"d": 2,
+"shock": 0.2
+}
+],
+"compare": [
+{
+"name": {
+"en": "Sum of stand-alone VaRs",
+"pt": "Soma dos VaRs isolados"
+},
+"expr": "Ninv(0.99)*(abs(u)*0.02+abs(w)*0.01)"
+}
+],
+"read": {
+"en": "The portfolio VaR is 0.512 million against 0.582 million for the two positions added separately. The gap is diversification. Make the second exposure negative and, with positive correlation, VaR falls further: the position now works as a partial hedge.",
+"pt": "O VaR da carteira é 0,512 milhão, contra 0,582 milhão das duas posições somadas separadamente. A diferença é a diversificação. Torne a segunda exposição negativa e, com correlação positiva, o VaR cai mais: a posição passa a funcionar como hedge parcial."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Delta-normal for options and other curved positions",
+"pt": "Delta-normal para opções e outras posições curvas"
+},
+"los": [
+3
+],
+"body": {
+"en": "To use the same machinery on a non-linear derivative, replace the curve by its **tangent** at today's price. The change in value is approximated by delta times the change in the underlying. An option on a share then behaves like a holding of δ shares, and its VaR is $|δ| S z_α σ$. Delta is positive for a long call and negative for a long put; the absolute value takes care of the sign when the position stands alone, and the sign must be kept when positions on the same factor are netted.\n\nFor a portfolio of many options on the same underlying, add the deltas first and apply the formula once. With several underlyings, each net delta times its price gives the exposure $x_i$ of the previous section.\n\nThe tangent is good near the point of contact and deteriorates with distance, which is exactly where VaR looks. The next term of the Taylor expansion, **delta-gamma**, adds half of gamma times the squared price change. Because the square is positive whichever way the price moves, positive gamma always helps the holder and negative gamma always hurts.\n\nThat gives a rule to remember. For **long options** (positive gamma), delta-normal *overstates* VaR: the true loss curve flattens as the price moves against you. For **short options** (negative gamma), it *understates* VaR, which is the dangerous direction.\n\nDelta-gamma has its own limits. The quadratic eventually turns back and reports gains on a move that in reality keeps losing or stays flat. And with gamma in the formula, profit and loss is no longer normal even if the factor is, so multiplying a standard deviation by $z_α$ no longer gives the exact quantile. For a single underlying, evaluating the loss at the extreme price move works; for a general book, full revaluation is safer.",
+"pt": "Para usar a mesma máquina em um derivativo não linear, troque a curva pela **tangente** no preço de hoje. A variação de valor é aproximada por delta vezes a variação do ativo. Uma opção sobre ação passa a se comportar como uma posição de δ ações, e seu VaR é $|δ| S z_α σ$. O delta é positivo em uma call comprada e negativo em uma put comprada; o módulo resolve o sinal quando a posição está sozinha, e o sinal deve ser mantido ao compensar posições no mesmo fator.\n\nEm uma carteira com muitas opções sobre o mesmo ativo, some primeiro os deltas e aplique a fórmula uma vez. Com vários ativos, cada delta líquido vezes o preço dá a exposição $x_i$ da seção anterior.\n\nA tangente é boa perto do ponto de contato e piora com a distância, que é exatamente para onde o VaR olha. O termo seguinte da expansão de Taylor, o **delta-gamma**, soma metade do gamma vezes a variação de preço ao quadrado. Como o quadrado é positivo em qualquer direção, gamma positivo sempre ajuda o titular e gamma negativo sempre prejudica.\n\nDaí sai uma regra para guardar. Em **opções compradas** (gamma positivo), o delta-normal *superestima* o VaR: a curva de perda real se achata quando o preço anda contra você. Em **opções vendidas** (gamma negativo), ele *subestima* o VaR, que é o erro perigoso.\n\nO delta-gamma também tem limites. A parábola acaba dando a volta e informa ganhos em um movimento que na realidade continua perdendo ou fica estável. E, com o gamma na fórmula, o resultado deixa de ser normal mesmo que o fator seja, de modo que multiplicar um desvio-padrão por $z_α$ não dá mais o quantil exato. Com um único ativo, avaliar a perda no movimento extremo de preço funciona; em uma carteira geral, a reavaliação completa é mais segura."
+},
+"exam": {
+"en": "Expect to compute the delta-normal VaR of an option and then say whether it over- or understates risk. Decide with the sign of gamma, not with whether the option is a call or a put.",
+"pt": "Espere calcular o VaR delta-normal de uma opção e depois dizer se ele super ou subestima o risco. Decida pelo sinal do gamma, e não por a opção ser call ou put."
+},
+"formulas": [
+{
+"name": {
+"en": "Loss of a long call with the gamma correction",
+"pt": "Perda de uma call comprada com a correção de gamma"
+},
+"tex": "@v{\\text{VaR}} ≈ @d{|δ|} @m{ΔS} - @h{\\frac{1}{2}} @g{Γ} @q{(ΔS)^2} , \\text{ } @m{ΔS = z_α σ S}",
+"steps": [
+{
+"on": [
+"m"
+],
+"tex": "ΔS = z_α σ S",
+"h": {
+"en": "Find the bad price move",
+"pt": "Ache o movimento ruim de preço"
+},
+"t": {
+"en": "$z_α σ$ is the extreme percentage move and multiplying by $S$ turns it into price units. With 2.326, 2% and a price of 100, the move is 4.65. For a long call the bad direction is down.",
+"pt": "$z_α σ$ é o movimento percentual extremo, e multiplicar por $S$ o converte em unidades de preço. Com 2,326, 2% e preço 100, o movimento é 4,65. Em uma call comprada, a direção ruim é a queda."
+}
+},
+{
+"on": [
+"d"
+],
+"tex": "|δ| ΔS",
+"h": {
+"en": "Linear loss along the tangent",
+"pt": "Perda linear pela tangente"
+},
+"t": {
+"en": "Delta times the move is the delta-normal VaR. It assumes the option keeps losing at today's rate all the way down.",
+"pt": "Delta vezes o movimento é o VaR delta-normal. Ele supõe que a opção continua perdendo no ritmo de hoje até o fim da queda."
+}
+},
+{
+"on": [
+"g",
+"q"
+],
+"tex": "Γ (ΔS)^2",
+"h": {
+"en": "Measure how much the slope bends",
+"pt": "Meça quanto a inclinação se curva"
+},
+"t": {
+"en": "Gamma is the change in delta per unit of price. As the price falls, delta shrinks. The square appears because the lost slope **accumulates** over the whole move: a larger delta change over a longer distance.",
+"pt": "O gamma é a mudança do delta por unidade de preço. Conforme o preço cai, o delta encolhe. O quadrado aparece porque a inclinação perdida se **acumula** ao longo do movimento: uma mudança maior de delta em uma distância maior."
+}
+},
+{
+"on": [
+"h",
+"v"
+],
+"tex": "\\frac{1}{2} Γ (ΔS)^2",
+"h": {
+"en": "Take half and subtract",
+"pt": "Tome a metade e subtraia"
+},
+"t": {
+"en": "Delta starts at δ and ends near $δ − Γ ΔS$, so the average change in delta over the path is half of $Γ ΔS$: that is the one half. We **subtract** because for the holder the curvature reduces the loss. For a written call the sign becomes plus.",
+"pt": "O delta começa em δ e termina perto de $δ − Γ ΔS$, então a mudança média do delta no caminho é metade de $Γ ΔS$: daí o um meio. **Subtraímos** porque, para o titular, a curvatura reduz a perda. Para uma call vendida o sinal vira mais."
+}
+}
+],
+"calc": {
+"context": {
+"en": "One call with delta 0.6 and gamma 0.04 on a share at 100 with 2% daily volatility. 99%, one day.",
+"pt": "Uma call com delta 0,6 e gamma 0,04 sobre uma ação a 100 com volatilidade diária de 2%. 99%, um dia."
+},
+"expr": "d*Ninv(0.99)*v*s-0.5*g*(Ninv(0.99)*v*s)**2",
+"ans": 2.3587,
+"num": "\\text{VaR} ≈ {{d}} × {{m}} - \\frac{1}{2} × {{g}} × {{m}}^2 = {{out}}",
+"out": {
+"name": {
+"en": "Delta-gamma VaR per call",
+"pt": "VaR delta-gamma por call"
+},
+"d": 3
+},
+"aux": [
+{
+"id": "m",
+"expr": "Ninv(0.99)*v*s",
+"d": 3
+}
+],
+"x": "v",
+"vars": [
+{
+"id": "d",
+"sym": "δ",
+"name": {
+"en": "delta",
+"pt": "delta"
+},
+"val": 0.6,
+"min": 0.3,
+"max": 0.9,
+"step": 0.05,
+"d": 2,
+"shock": 0.05
+},
+{
+"id": "g",
+"sym": "Γ",
+"name": {
+"en": "gamma",
+"pt": "gamma"
+},
+"val": 0.04,
+"min": 0,
+"max": 0.08,
+"step": 0.005,
+"d": 3,
+"shock": 0.01
+},
+{
+"id": "v",
+"sym": "σ",
+"name": {
+"en": "daily volatility",
+"pt": "volatilidade diária"
+},
+"val": 0.02,
+"min": 0.005,
+"max": 0.04,
+"step": 0.001,
+"f": "pct",
+"d": 1,
+"shock": 0.005
+},
+{
+"id": "s",
+"sym": "S",
+"name": {
+"en": "share price",
+"pt": "preço da ação"
+},
+"val": 100,
+"min": 50,
+"max": 150,
+"step": 5,
+"d": 0,
+"shock": 10
+}
+],
+"compare": [
+{
+"name": {
+"en": "Delta-normal (no gamma)",
+"pt": "Delta-normal (sem gamma)"
+},
+"expr": "d*Ninv(0.99)*v*s"
+},
+{
+"name": {
+"en": "Written call (gamma adds)",
+"pt": "Call vendida (gamma soma)"
+},
+"expr": "d*Ninv(0.99)*v*s+0.5*g*(Ninv(0.99)*v*s)**2"
+}
+],
+"read": {
+"en": "Delta-normal gives 2.79. With gamma the holder's VaR is 2.36 and the writer's is 3.22. At low volatility the three curves are nearly one; they spread apart with the square of the move, which is why the error grows fastest in turbulent markets.",
+"pt": "O delta-normal dá 2,79. Com o gamma, o VaR do titular é 2,36 e o do lançador é 3,22. Com volatilidade baixa, as três curvas quase coincidem; elas se abrem com o quadrado do movimento, e por isso o erro cresce mais rápido em mercados turbulentos."
+}
+}
+}
+],
+"figs": [
+{
+"type": "xy",
+"title": {
+"en": "Exact repricing against delta and delta-gamma",
+"pt": "Reprecificação exata contra delta e delta-gamma"
+},
+"x": {
+"label": {
+"en": "Change in the share price",
+"pt": "Variação no preço da ação"
+},
+"min": -30,
+"max": 20
+},
+"y": {
+"label": {
+"en": "Change in call value",
+"pt": "Variação no valor da call"
+}
+},
+"curves": [
+{
+"name": {
+"en": "Exact (Black-Scholes)",
+"pt": "Exata (Black-Scholes)"
+},
+"expr": "(100+x)*N((ln((100+x)/100)+0.01125)/0.15)-100*N((ln((100+x)/100)-0.01125)/0.15)-5.9785"
+},
+{
+"name": {
+"en": "Delta",
+"pt": "Delta"
+},
+"expr": "0.5299*x",
+"dash": true
+},
+{
+"name": {
+"en": "Delta-gamma",
+"pt": "Delta-gamma"
+},
+"expr": "0.5299*x+0.5*0.02652*x**2",
+"dash": true
+}
+],
+"read": {
+"en": "Same call as in the first section. For a fall of 10, exact repricing loses 3.96, delta predicts 5.30 and delta-gamma 3.97. For a fall of 30, the exact loss is 5.94, delta predicts 15.90 and delta-gamma 3.96: the parabola has turned back. Gamma fixes moderate moves, not extreme ones.",
+"pt": "A mesma call da primeira seção. Para uma queda de 10, a reprecificação exata perde 3,96, o delta prevê 5,30 e o delta-gamma 3,97. Para uma queda de 30, a perda exata é 5,94, o delta prevê 15,90 e o delta-gamma 3,96: a parábola deu a volta. O gamma corrige movimentos moderados, e não os extremos."
+}
+}
+]
+},
+{
+"h": {
+"en": "Where delta-normal fails",
+"pt": "Onde o delta-normal falha"
+},
+"los": [
+5
+],
+"body": {
+"en": "Each limitation comes from one of the assumptions that made the method quick, so it is easier to derive them than to memorize a list.\n\n**Normality.** Returns have fatter tails than the normal curve and are often skewed. The 99% quantile of the real distribution can be well beyond 2.326 standard deviations, and the gap widens at higher confidence. The error is in the direction of too little risk.\n\n**Linearity.** Curvature is ignored. The error is largest for options near the strike and close to expiry, where gamma is high, and for large moves. A book can be **delta-neutral**, show a VaR of zero and still lose heavily: sell a call and a put at the same strike and any large move, up or down, costs money.\n\n**Stable covariances.** Volatilities and correlations are estimated from a window and held fixed. Both change, often together and in the unfavourable direction. A large covariance matrix also has to be estimated, and it must be positive semidefinite for the variance never to come out negative.\n\n**Time scaling.** The square root of time assumes independent days and a portfolio that does not change. An option's delta changes over ten days even if you do not trade.\n\n**What is left out.** Liquidity costs, model error in the deltas themselves, and jumps do not appear in the formula.\n\nIt still earns its place: for large books dominated by linear positions, at short horizons and moderate confidence, it is close to the answers of heavier methods at a fraction of the cost, and it decomposes risk by factor.",
+"pt": "Cada limitação vem de uma das hipóteses que tornaram o método rápido, então é mais fácil deduzi-las que decorar uma lista.\n\n**Normalidade.** Os retornos têm caudas mais pesadas que a normal e costumam ser assimétricos. O quantil de 99% da distribuição real pode ficar bem além de 2,326 desvios-padrão, e a diferença aumenta com a confiança. O erro vai na direção de risco a menos.\n\n**Linearidade.** A curvatura é ignorada. O erro é maior em opções perto do strike e próximas do vencimento, onde o gamma é alto, e em movimentos grandes. Uma carteira pode ser **delta-neutra**, mostrar VaR zero e ainda assim perder muito: venda uma call e uma put no mesmo strike e qualquer movimento grande, para cima ou para baixo, custa dinheiro.\n\n**Covariâncias estáveis.** Volatilidades e correlações são estimadas em uma janela e mantidas fixas. Ambas mudam, muitas vezes juntas e na direção desfavorável. Também é preciso estimar uma matriz grande de covariâncias, que deve ser semidefinida positiva para que a variância nunca saia negativa.\n\n**Escalonamento no tempo.** A raiz do tempo supõe dias independentes e uma carteira que não muda. O delta de uma opção muda em dez dias mesmo sem nenhuma negociação.\n\n**O que fica de fora.** Custos de liquidez, erro de modelo nos próprios deltas e saltos não aparecem na fórmula.\n\nEle ainda tem seu lugar: Em carteiras grandes dominadas por posições lineares, em prazos curtos e confiança moderada, ele fica próximo das respostas de métodos mais pesados a uma fração do custo e decompõe o risco por fator."
+},
+"exam": {
+"en": "Typical question: which portfolio is *least* suited to delta-normal? Pick the one with the largest gamma relative to delta, often short at-the-money options near expiry. A delta-neutral book is not a risk-free book.",
+"pt": "Pergunta típica: qual carteira é *menos* adequada ao delta-normal? Escolha a de maior gamma em relação ao delta, em geral opções vendidas no dinheiro perto do vencimento. Carteira delta-neutra não é carteira sem risco."
+},
+"figs": []
+},
+{
+"h": {
+"en": "Monte Carlo simulation",
+"pt": "Simulação de Monte Carlo"
+},
+"los": [
+6
+],
+"body": {
+"en": "Monte Carlo keeps the full revaluation of historical simulation and replaces history with a **model**. You specify how the risk factors behave, draw a large number of random outcomes, reprice the portfolio in each, and read VaR and ES from the resulting losses exactly as before.\n\nFor a share following geometric Brownian motion, one draw is $S_h = S_0 \\text{exp}((μ − σ^2/2)h + σ \\sqrt{h} ε)$, where ε is a standard normal number. The factors must move together in a believable way, so independent random numbers are combined to have the desired correlations, usually by **Cholesky decomposition** of the correlation matrix.\n\nIts **strengths** follow from the freedom to choose the model and the pricing function. It handles options, path-dependent payoffs such as averages and barriers, many factors at once, fat-tailed or jump distributions, and horizons at which the portfolio rebalances along the way.\n\nIts **weaknesses** follow from the same freedom. The output is only as good as the model and its calibration: simulating a million times from a normal distribution still gives normal tails. Computation is heavy, especially when each revaluation of an instrument itself requires a simulation. And there is **sampling error**, which shrinks with the square root of the number of draws: halving it takes four times as many. More draws reduce noise around the model's answer and do nothing about the model being wrong.",
+"pt": "O Monte Carlo mantém a reavaliação completa da simulação histórica e troca a história por um **modelo**. Você especifica como os fatores de risco se comportam, sorteia um número grande de resultados, reprecifica a carteira em cada um e lê VaR e ES das perdas resultantes, do mesmo jeito de antes.\n\nPara uma ação que segue um movimento browniano geométrico, um sorteio é $S_h = S_0 \\text{exp}((μ − σ^2/2)h + σ \\sqrt{h} ε)$, em que ε é um número normal padrão. Os fatores precisam se mover juntos de modo crível, então números aleatórios independentes são combinados para ter as correlações desejadas, em geral pela **decomposição de Cholesky** da matriz de correlação.\n\nSeus **pontos fortes** vêm da liberdade de escolher o modelo e a função de preço. Ele trata opções, payoffs dependentes da trajetória, como médias e barreiras, muitos fatores ao mesmo tempo, distribuições de cauda pesada ou com saltos e prazos em que a carteira se rebalanceia no caminho.\n\nSeus **pontos fracos** vêm da mesma liberdade. O resultado só é tão bom quanto o modelo e a calibração: simular um milhão de vezes uma normal continua dando caudas normais. O custo computacional é alto, principalmente quando cada reavaliação de um instrumento exige outra simulação. E há **erro amostral**, que encolhe com a raiz do número de sorteios: reduzi-lo à metade exige quatro vezes mais. Mais sorteios diminuem o ruído em torno da resposta do modelo e não fazem nada contra um modelo errado."
+},
+"exam": {
+"en": "Expect *explain* and strength-or-weakness choices. The classic distractor says Monte Carlo makes no distributional assumption; that describes historical simulation, not this method.",
+"pt": "Espere *explicar* e escolhas entre forças e fraquezas. O distrator clássico diz que o Monte Carlo não supõe distribuição; isso descreve a simulação histórica, e não este método."
+},
+"figs": []
+},
+{
+"h": {
+"en": "When correlations break down",
+"pt": "Quando as correlações quebram"
+},
+"los": [
+7
+],
+"body": {
+"en": "All three methods rely, openly or implicitly, on how factors have moved together. **Correlation breakdown** is the tendency of that relationship to change precisely in stressed markets. Assets that looked nearly unrelated in calm periods fall together when investors sell whatever they can to raise cash, meet margin calls or cut leverage. Sometimes a relationship changes sign, and a hedge starts adding to the loss.\n\nThe consequence for VaR and ES is direct. The diversification benefit is computed from correlations. If they are estimated from a quiet window, the benefit is overstated and the risk understated, and the error appears on the days the measure was meant to cover. Volatilities usually rise at the same time, so the two effects multiply.\n\nIn a delta-normal model the response is to **stress the matrix**: recompute with correlations raised, or taken from a crisis period, taking care that the modified matrix remains internally consistent. In historical simulation, include a stressed window. In Monte Carlo, use a dependence structure in which extreme moves cluster, or switch parameters between regimes. In every case, report the **stressed figure** next to the normal one rather than blending them into a single average.\n\nFor limits this means that a portfolio whose VaR is small only because of offsetting positions is relying on an estimate that is least reliable when it matters. Gross exposure limits and scenario analysis are useful partly because they do not depend on that estimate.",
+"pt": "Os três métodos dependem, de forma aberta ou implícita, de como os fatores andaram juntos. A **quebra de correlação** é a tendência de essa relação mudar justamente em mercados estressados. Ativos que pareciam quase sem relação em períodos calmos caem juntos quando os investidores vendem o que conseguem para levantar caixa, atender chamadas de margem ou reduzir alavancagem. Às vezes a relação troca de sinal, e o hedge passa a aumentar a perda.\n\nA consequência para VaR e ES é direta. O benefício da diversificação é calculado a partir das correlações. Se elas vêm de uma janela tranquila, o benefício é superestimado e o risco subestimado, e o erro aparece nos dias que a medida deveria cobrir. As volatilidades costumam subir ao mesmo tempo, então os dois efeitos se multiplicam.\n\nEm um modelo delta-normal, a resposta é **estressar a matriz**: recalcular com correlações elevadas, ou tiradas de um período de crise, cuidando para que a matriz modificada continue consistente. Na simulação histórica, inclua uma janela de estresse. No Monte Carlo, use uma estrutura de dependência em que os movimentos extremos se agrupem ou alterne parâmetros entre regimes. Em todos os casos, informe o **número estressado** ao lado do normal, em vez de misturá-los em uma média.\n\nPara os limites, uma carteira cujo VaR é pequeno só por causa de posições que se compensam depende de uma estimativa que é menos confiável quando mais importa. Limites de exposição bruta e análise de cenários são úteis, em parte, porque não dependem dessa estimativa."
+},
+"exam": {
+"en": "The verb is *describe*. The expected idea is that risk is understated when calm-period correlations are used. For a long-short book, remember that falling correlation, not rising, is what hurts.",
+"pt": "O verbo é *descrever*. A ideia esperada é que o risco é subestimado quando se usam correlações de períodos calmos. Em uma carteira comprada e vendida, lembre que o que prejudica é a correlação cair, e não subir."
+},
+"figs": [
+{
+"type": "xy",
+"title": {
+"en": "VaR as correlation and volatility rise",
+"pt": "VaR conforme sobem correlação e volatilidade"
+},
+"x": {
+"label": {
+"en": "Correlation",
+"pt": "Correlação"
+},
+"min": -0.5,
+"max": 1
+},
+"y": {
+"label": {
+"en": "1-day 99% VaR (million)",
+"pt": "VaR 99% de 1 dia (milhões)"
+}
+},
+"curves": [
+{
+"name": {
+"en": "Normal volatility (2%)",
+"pt": "Volatilidade normal (2%)"
+},
+"expr": "2.3263*0.2*sqrt(2+2*x)"
+},
+{
+"name": {
+"en": "Volatility doubled (4%)",
+"pt": "Volatilidade dobrada (4%)"
+},
+"expr": "2.3263*0.4*sqrt(2+2*x)",
+"dash": true
+}
+],
+"read": {
+"en": "Two positions of 10 million each. Moving correlation from 0.2 to 0.9 raises VaR from 0.72 to 0.91 million, about 26% more. Moving to the dashed curve as well takes it to 1.81 million, two and a half times the calm estimate.",
+"pt": "Duas posições de 10 milhões cada. Levar a correlação de 0,2 para 0,9 eleva o VaR de 0,72 para 0,91 milhão, cerca de 26% a mais. Passar também para a curva tracejada o leva a 1,81 milhão, duas vezes e meia a estimativa de período calmo."
+}
+}
+]
+},
+{
+"h": {
+"en": "Worst-case analysis: the other question",
+"pt": "Análise do pior caso: a outra pergunta"
+},
+"los": [
+8
+],
+"body": {
+"en": "VaR asks which loss is exceeded with a given probability in **one** period. A manager who will live through 100 periods may care about something else: how bad will the **worst of them** be? That is worst-case scenario analysis.\n\nThe difference is large. A one-day 99% VaR is expected to be exceeded once in 100 days. The probability of at least one exceedance in those days is $1 − 0.99^{100}$, about 63%, assuming independence. Saying that a loss beyond VaR is unlikely is true for tomorrow and false for the next five months.\n\nWorst-case analysis therefore studies the distribution of the **maximum loss** over H periods. It can report the expected worst loss, its median, or a high percentile of it, and these answer questions about size that VaR leaves open. It can be simulated by keeping the worst loss of each of many paths. With normal daily losses of standard deviation 1 million, the median worst loss in 100 days is 2.46 million, already above the one-day 99% VaR of 2.33 million.\n\nThe two measures are complements. VaR is easier to backtest, since exceptions occur often enough to count, and it is the language of limits. Worst-case figures grow with the length of the horizon and depend heavily on the assumed tail, so they are harder to verify and more sensitive to model choice. Neither is a true maximum: with a distribution that has no upper bound, some larger loss is always possible. It is still statistical, unlike a stress scenario chosen by judgement.",
+"pt": "O VaR pergunta que perda é excedida com certa probabilidade em **um** período. Um gestor que vai atravessar 100 períodos pode se importar com outra coisa: quão ruim será o **pior deles**? Essa é a análise do pior caso.\n\nA diferença é grande. Espera-se que um VaR de um dia a 99% seja excedido uma vez em 100 dias. A probabilidade de pelo menos um excesso nesses dias é $1 − 0,99^{100}$, cerca de 63%, supondo independência. Dizer que uma perda além do VaR é improvável vale para amanhã e não vale para os próximos cinco meses.\n\nA análise do pior caso estuda, portanto, a distribuição da **maior perda** ao longo de H períodos. Ela pode informar a pior perda esperada, sua mediana ou um percentil alto dela, e isso responde a perguntas sobre tamanho que o VaR deixa em aberto. Ela pode ser simulada guardando a pior perda de cada uma de muitas trajetórias. Com perdas diárias normais de desvio-padrão 1 milhão, a mediana da pior perda em 100 dias é 2,46 milhões, já acima do VaR de um dia a 99%, de 2,33 milhões.\n\nAs duas medidas se complementam. O VaR é mais fácil de submeter a backtesting, pois as exceções ocorrem com frequência suficiente para serem contadas, e é a linguagem dos limites. Os números de pior caso crescem com o horizonte e dependem muito da cauda suposta, então são mais difíceis de verificar e mais sensíveis à escolha do modelo. Nenhum dos dois é um máximo verdadeiro: com uma distribuição sem limite superior, sempre é possível uma perda maior. E continua sendo estatístico, ao contrário de um cenário de estresse escolhido por julgamento."
+},
+"exam": {
+"en": "Contrast the questions: VaR gives a threshold with a probability for one period; worst-case analysis describes the size of the largest loss over many periods, and it is larger.",
+"pt": "Contraste as perguntas: o VaR dá um limiar com uma probabilidade para um período; a análise do pior caso descreve o tamanho da maior perda em muitos períodos, e ela é maior."
+}
+}
+],
+"refs": [
+{
+"cite": "J.P. Morgan and Reuters (1996). RiskMetrics Technical Document.",
+"why": {
+"en": "The document that spread the delta-normal approach: mapping of positions, covariance matrices and the square root of time.",
+"pt": "O documento que difundiu a abordagem delta-normal: mapeamento de posições, matrizes de covariância e raiz do tempo."
+}
+},
+{
+"cite": "Pritsker, M. (2006). The Hidden Dangers of Historical Simulation. Journal of Banking and Finance.",
+"why": {
+"en": "Shows how slowly historical simulation reacts to changes in risk and compares it with weighted versions.",
+"pt": "Mostra a lentidão da simulação histórica para reagir a mudanças de risco e a compara com versões ponderadas."
+}
+},
+{
+"cite": "Boyle, P. P. (1977). Options: A Monte Carlo Approach. Journal of Financial Economics.",
+"why": {
+"en": "The first use of simulation to value options, the engine that full-revaluation Monte Carlo relies on.",
+"pt": "O primeiro uso de simulação para precificar opções, o motor em que se apoia o Monte Carlo com reavaliação completa."
+}
+},
+{
+"cite": "Britten-Jones, M., Schaefer, S. M. (1999). Non-Linear Value-at-Risk. European Finance Review.",
+"why": {
+"en": "Treats VaR for portfolios with options through a quadratic approximation, extending the delta-normal idea.",
+"pt": "Trata o VaR de carteiras com opções por uma aproximação quadrática, estendendo a ideia delta-normal."
+}
+},
+{
+"cite": "Longin, F., Solnik, B. (2001). Extreme Correlation of International Equity Markets. Journal of Finance.",
+"why": {
+"en": "Evidence that correlation between equity markets rises in large falls but not in large rises.",
+"pt": "Evidência de que a correlação entre mercados de ações sobe em grandes quedas, mas não em grandes altas."
+}
+}
+]
+}

@@ -1,0 +1,1421 @@
+{
+ "code": "FRM-2",
+ "intro": {
+  "en": "A firm does not have to live with every risk its business creates. It can walk away from some, shrink others, pay someone else to carry them, and keep the rest on purpose. This reading is about making that choice deliberately and then carrying it out.\n\nThe logic runs in four steps. Decide how much loss the firm is willing to take, its **risk appetite**. Ask whether changing the exposure adds value. Pick an instrument and size it, with numbers for commodity prices, currencies and interest rates. Finally, set **limits** so that what was decided is what actually happens.",
+  "pt": "Uma firma não precisa conviver com todo risco que o seu negócio cria. Pode desistir de alguns, encolher outros, pagar para alguém carregá-los e manter o resto de propósito. Esta leitura trata de fazer essa escolha de forma deliberada e depois executá-la.\n\nO raciocínio segue quatro passos. Decidir quanta perda a firma aceita sofrer, o seu **apetite ao risco**. Perguntar se mudar a exposição gera valor. Escolher um instrumento e dimensioná-lo, com contas para preço de commodity, câmbio e juros. Por fim, fixar **limites** para que o que foi decidido seja o que de fato acontece."
+ },
+ "sections": [
+  {
+   "h": {
+    "en": "Four answers to an exposure",
+    "pt": "Quatro respostas a uma exposição"
+   },
+   "los": [
+    1
+   ],
+   "body": {
+    "en": "Take any exposure and you have four basic answers.\n\n**Accept** (retain) it: do nothing and absorb the outcome from earnings and capital. This suits losses that are small, or frequent and predictable enough to be priced into the product. It also suits risks the firm understands better than whoever would take them over. A lender earns its living by retaining credit risk it has assessed.\n\n**Avoid** it: do not enter the activity, or leave it. This fits when the loss could be large relative to capital and the expected reward does not pay for it. The price is the forgone business.\n\n**Mitigate** it: keep the activity but reduce the probability or the size of the loss, through controls, collateral, diversification or contract terms. This fits frequent losses with identifiable causes, such as processing errors.\n\n**Transfer** it: pay another party to bear it, through insurance, derivatives or securitisation. This fits rare and severe losses, or risks outside the firm's expertise, when the premium is lower than the cost of holding **capital** against them.\n\nThe test behind the four is **comparative advantage**: who can carry this risk most cheaply? Real programs mix answers. A firm may insure the catastrophic layer of a property risk, retain the deductible and install sprinklers to mitigate both.",
+    "pt": "Diante de qualquer exposição há quatro respostas básicas.\n\n**Aceitar** (reter): não fazer nada e absorver o resultado com lucros e capital. Serve a perdas pequenas, ou frequentes e previsíveis o bastante para entrar no preço do produto. Serve também a riscos que a firma entende melhor do que quem os assumiria. Um banco vive de reter risco de crédito que ele mesmo avaliou.\n\n**Evitar**: não entrar na atividade, ou sair dela. Cabe quando a perda pode ser grande em relação ao capital e o retorno esperado não a remunera. O preço é o negócio que se deixa de fazer.\n\n**Mitigar**: manter a atividade, mas reduzir a probabilidade ou o tamanho da perda, com controles, garantias, diversificação ou cláusulas contratuais. Cabe em perdas frequentes com causas identificáveis, como erros de processamento.\n\n**Transferir**: pagar a outra parte para suportar o risco, por seguro, derivativos ou securitização. Cabe em perdas raras e severas, ou em riscos fora da competência da firma, quando o prêmio custa menos que manter **capital** contra eles.\n\nO critério por trás das quatro é a **vantagem comparativa**: quem carrega esse risco com menor custo? Programas reais misturam respostas. Uma firma pode segurar a camada catastrófica de um risco patrimonial, reter a franquia e instalar sprinklers para mitigar as duas."
+   },
+   "exam": {
+    "en": "The verb is *compare*. A short case gives frequency, severity and cost, and asks for the best strategy. The usual error is transferring a small, frequent loss whose premium exceeds its expected value plus any capital saved.",
+    "pt": "O verbo é *comparar*. Um caso curto informa frequência, severidade e custo e pede a melhor estratégia. O erro usual é transferir uma perda pequena e frequente cujo prêmio supera o valor esperado somado ao capital poupado."
+   },
+   "figs": [
+    {
+     "type": "table",
+     "title": {
+      "en": "Frequency and severity as a first filter",
+      "pt": "Frequência e severidade como primeiro filtro"
+     },
+     "head": [
+      {
+       "en": "Loss profile",
+       "pt": "Perfil da perda"
+      },
+      {
+       "en": "Usual first answer",
+       "pt": "Primeira resposta usual"
+      },
+      {
+       "en": "Why",
+       "pt": "Por quê"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Frequent, small",
+        "pt": "Frequente, pequena"
+       },
+       {
+        "en": "Accept and price it",
+        "pt": "Aceitar e precificar"
+       },
+       {
+        "en": "Predictable; premiums would mostly pay the insurer's costs.",
+        "pt": "Previsível; o prêmio pagaria sobretudo os custos da seguradora."
+       }
+      ],
+      [
+       {
+        "en": "Frequent, large",
+        "pt": "Frequente, grande"
+       },
+       {
+        "en": "Avoid, or redesign",
+        "pt": "Evitar, ou redesenhar"
+       },
+       {
+        "en": "Nobody sells cover for it cheaply.",
+        "pt": "Ninguém vende cobertura barata para isso."
+       }
+      ],
+      [
+       {
+        "en": "Rare, small",
+        "pt": "Rara, pequena"
+       },
+       {
+        "en": "Accept",
+        "pt": "Aceitar"
+       },
+       {
+        "en": "Managing it costs more than it loses.",
+        "pt": "Administrá-la custa mais que a perda."
+       }
+      ],
+      [
+       {
+        "en": "Rare, severe",
+        "pt": "Rara, severa"
+       },
+       {
+        "en": "Transfer",
+        "pt": "Transferir"
+       },
+       {
+        "en": "Capital to absorb it would sit idle most years.",
+        "pt": "O capital para absorvê-la ficaria parado na maioria dos anos."
+       }
+      ]
+     ],
+     "read": {
+      "en": "This grid is a teaching shortcut. Mitigation can be added to any row when its cost is below the loss it prevents.",
+      "pt": "A grade é um atalho didático. A mitigação pode entrar em qualquer linha quando custa menos que a perda que evita."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Risk appetite: from a sentence to a hedge ratio",
+    "pt": "Apetite ao risco: de uma frase a um percentual de hedge"
+   },
+   "los": [
+    2
+   ],
+   "body": {
+    "en": "Three words are easy to mix up. **Risk capacity** is the most the firm could lose and still survive: it depends on capital, liquidity and access to funding. **Risk appetite** is the amount and type of risk the board chooses to take in pursuit of its strategy. **Risk tolerance** is the acceptable range for a specific measure, such as the largest loss from exchange rates in a year. Usage differs between firms, so read how a question defines them. Appetite should sit well inside capacity, leaving room for errors of estimation.\n\nAppetite matters because it changes decisions. A tolerance turns the question \"should we hedge?\" into arithmetic. Suppose a fictional importer has an exposure of USD 100 million, a stress move of 15% against it, and a hedge that costs 1% of the amount covered. Unhedged, the stress loses 15 million. If the board tolerates 6 million, part of the exposure must be hedged; the rest may stay open.\n\nThe same number then feeds **limits** for the people who act: a minimum hedge ratio, a maximum open position, a trigger for escalation. A lower appetite means more hedging or less business. A higher appetite permits more retention, provided capacity supports it.",
+    "pt": "Três expressões são fáceis de confundir. **Capacidade de risco** é o máximo que a firma poderia perder e continuar viva: depende de capital, liquidez e acesso a financiamento. **Apetite ao risco** é a quantidade e o tipo de risco que o conselho escolhe assumir para cumprir a estratégia. **Tolerância ao risco** é a faixa aceitável para uma medida específica, como a maior perda cambial em um ano. O uso varia entre firmas, então leia como a questão define cada termo. O apetite deve ficar bem dentro da capacidade, com folga para erros de estimativa.\n\nO apetite importa porque muda decisões. Uma tolerância transforma a pergunta \"devemos fazer hedge?\" em aritmética. Suponha um importador fictício com exposição de USD 100 milhões, um movimento de estresse de 15% contra ele e um hedge que custa 1% do valor coberto. Sem hedge, o estresse tira 15 milhões. Se o conselho tolera 6 milhões, parte da exposição precisa ser coberta; o resto pode ficar aberto.\n\nO mesmo número alimenta depois os **limites** de quem executa: um percentual mínimo de hedge, uma posição aberta máxima, um gatilho de escalonamento. Apetite menor significa mais hedge ou menos negócio. Apetite maior permite reter mais, desde que a capacidade sustente."
+   },
+   "exam": {
+    "en": "Expect to *explain* how appetite drives a choice. Do not answer that appetite is the maximum loss the firm can survive: that is capacity.",
+    "pt": "Espere ter de *explicar* como o apetite conduz uma escolha. Não responda que apetite é a perda máxima que a firma suporta: isso é capacidade."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Smallest hedge ratio that respects a stress tolerance",
+      "pt": "Menor percentual de hedge que respeita a tolerância no estresse"
+     },
+     "tex": "@h{h_{min}} = \\frac{@g{E s} − @t{T}}{@d{E (s − c)}}",
+     "steps": [
+      {
+       "on": [
+        "g"
+       ],
+       "tex": "E s",
+       "h": {
+        "en": "Loss with no hedge",
+        "pt": "Perda sem hedge"
+       },
+       "t": {
+        "en": "Exposure $E$ times the adverse move $s$ gives the stress loss in money. Multiplication turns a percentage into an amount.",
+        "pt": "A exposição $E$ vezes o movimento adverso $s$ dá a perda de estresse em dinheiro."
+       }
+      },
+      {
+       "on": [
+        "t"
+       ],
+       "tex": "E s − T",
+       "h": {
+        "en": "The excess to remove",
+        "pt": "O excesso a eliminar"
+       },
+       "t": {
+        "en": "Subtracting the tolerance $T$ leaves the part of the loss the board will not accept. If it is negative, no hedge is required.",
+        "pt": "Subtrair a tolerância $T$ deixa a parte da perda que o conselho não aceita. Se for negativa, nenhum hedge é exigido."
+       }
+      },
+      {
+       "on": [
+        "d"
+       ],
+       "tex": "E (s − c)",
+       "h": {
+        "en": "What a full hedge removes",
+        "pt": "O que um hedge total elimina"
+       },
+       "t": {
+        "en": "A full hedge takes away the move $s$ but charges the cost $c$, so the net relief is their difference, times exposure.",
+        "pt": "O hedge total retira o movimento $s$, mas cobra o custo $c$; o alívio líquido é a diferença entre eles, vezes a exposição."
+       }
+      },
+      {
+       "on": [
+        "h"
+       ],
+       "tex": "h_{min}",
+       "h": {
+        "en": "Share of the full hedge needed",
+        "pt": "Fração necessária do hedge total"
+       },
+       "t": {
+        "en": "Dividing the excess by the relief of a full hedge gives the fraction to cover, because relief grows in proportion to the fraction.",
+        "pt": "Dividir o excesso pelo alívio do hedge total dá a fração a cobrir, pois o alívio cresce em proporção a ela."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Exposure USD 100 million, stress move 15%, hedge cost 1%, tolerance USD 6 million.",
+       "pt": "Exposição de USD 100 milhões, estresse de 15%, custo de hedge de 1%, tolerância de USD 6 milhões."
+      },
+      "expr": "max(0,(e*s-t)/(e*(s-c)))",
+      "ans": 0.642857,
+      "num": "h_{min} = \\frac{ {{e}} × {{s}} − {{t}} }{ {{e}} × ({{s}} − {{c}}) } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Minimum hedge ratio",
+        "pt": "Percentual mínimo de hedge"
+       },
+       "f": "pct",
+       "d": 1
+      },
+      "x": "t",
+      "vars": [
+       {
+        "id": "t",
+        "sym": "T",
+        "name": {
+         "en": "tolerance (USD million)",
+         "pt": "tolerância (USD milhões)"
+        },
+        "val": 6,
+        "min": 3,
+        "max": 14,
+        "step": 0.5,
+        "d": 1,
+        "shock": 1
+       },
+       {
+        "id": "e",
+        "sym": "E",
+        "name": {
+         "en": "exposure (USD million)",
+         "pt": "exposição (USD milhões)"
+        },
+        "val": 100,
+        "min": 50,
+        "max": 150,
+        "step": 5,
+        "d": 0,
+        "shock": 10
+       },
+       {
+        "id": "s",
+        "sym": "s",
+        "name": {
+         "en": "stress move",
+         "pt": "movimento de estresse"
+        },
+        "val": 0.15,
+        "min": 0.05,
+        "max": 0.3,
+        "step": 0.01,
+        "d": 0,
+        "shock": 0.03,
+        "f": "pct"
+       },
+       {
+        "id": "c",
+        "sym": "c",
+        "name": {
+         "en": "hedge cost",
+         "pt": "custo do hedge"
+        },
+        "val": 0.01,
+        "min": 0,
+        "max": 0.02,
+        "step": 0.001,
+        "d": 1,
+        "shock": 0.005,
+        "f": "pct"
+       }
+      ],
+      "read": {
+       "en": "The answer is 64.3%. Tolerance enters with a negative sign: each extra million of appetite releases about 7 points of hedge. A larger stress move raises the requirement. At a tolerance of 12 million, which could be the firm's capacity, only 21.4% would be needed.",
+       "pt": "A resposta é 64,3%. A tolerância entra com sinal negativo: cada milhão a mais de apetite libera cerca de 7 pontos de hedge. Um estresse maior eleva a exigência. Com tolerância de 12 milhões, que poderia ser a capacidade da firma, bastariam 21,4%."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Why hedge at all",
+    "pt": "Por que fazer hedge"
+   },
+   "los": [
+    3
+   ],
+   "body": {
+    "en": "Start from a world with no taxes, no distress costs, no transaction costs and equal information. There, following Modigliani and Miller, **hedging does not create value**. Shareholders can hedge or diversify on their own, and a fairly priced forward has zero value when signed. The firm only moves risk around.\n\nValue appears when one of those assumptions fails. **Financial distress** is costly: lost customers, legal fees, forced sales. Lower volatility makes distress less likely. **Taxes** that are convex, for instance because losses earn no immediate relief, make a stable profit cheaper than a volatile one with the same mean. Take profit of 40 million, up or down 100, with equal odds and a 30% tax on gains only. Expected tax is 0.5 × 0.3 × 140 = 21. Locking in 40 costs 12 in tax and saves 9.\n\nA third reason is **underinvestment**. A firm short of cash after a bad year may drop good projects because outside money is expensive. Hedging keeps internal funds available when they are needed. A fourth is **agency**: managers with concentrated wealth in the firm, or lenders fearing risk shifting, change behaviour when volatility is high; cleaner earnings also make performance easier to judge.\n\nThe disadvantages are premiums and spreads, management time, forgone gains, cash for margin, and new risks. Some hedging can also serve managers more than owners.",
+    "pt": "Comece por um mundo sem impostos, sem custos de dificuldade financeira, sem custos de transação e com informação igual para todos. Nele, na linha de Modigliani e Miller, **o hedge não cria valor**. O acionista pode fazer hedge ou diversificar por conta própria, e um contrato a termo a preço justo vale zero na assinatura. A firma apenas muda o risco de lugar.\n\nO valor aparece quando alguma dessas hipóteses falha. A **dificuldade financeira** é cara: clientes perdidos, custos legais, vendas forçadas. Menos volatilidade a torna menos provável. **Impostos** convexos, por exemplo porque prejuízos não geram alívio imediato, tornam um lucro estável mais barato que um volátil de mesma média. Tome um lucro de 40 milhões, para mais ou para menos 100, com chances iguais e imposto de 30% só sobre ganhos. O imposto esperado é 0,5 × 0,3 × 140 = 21. Travar 40 custa 12 de imposto e poupa 9.\n\nUm terceiro motivo é o **subinvestimento**. Sem caixa depois de um ano ruim, a firma pode abandonar bons projetos porque o dinheiro externo é caro. O hedge mantém recursos próprios disponíveis quando são necessários. Um quarto é o **problema de agência**: gestores com patrimônio concentrado na firma, ou credores temendo aumento de risco, mudam de comportamento sob alta volatilidade; lucros mais limpos também facilitam avaliar o desempenho.\n\nAs desvantagens são prêmios e spreads, tempo de gestão, ganhos abandonados, caixa para margem e riscos novos. Algum hedge também pode servir mais aos gestores que aos donos."
+   },
+   "exam": {
+    "en": "The verb is *evaluate*. \"Hedging raises value because it lowers volatility\" is incomplete: name the friction that makes lower volatility worth money.",
+    "pt": "O verbo é *avaliar*. \"O hedge aumenta o valor porque reduz a volatilidade\" é incompleto: diga qual fricção faz a menor volatilidade valer dinheiro."
+   },
+   "figs": [
+    {
+     "type": "xy",
+     "title": {
+      "en": "Tax saved by locking in the mean profit",
+      "pt": "Imposto poupado ao travar o lucro médio"
+     },
+     "x": {
+      "label": {
+       "en": "Profit swing (USD million)",
+       "pt": "Oscilação do lucro (USD milhões)"
+      },
+      "min": 0,
+      "max": 150
+     },
+     "y": {
+      "label": {
+       "en": "Expected tax (USD million)",
+       "pt": "Imposto esperado (USD milhões)"
+      }
+     },
+     "curves": [
+      {
+       "name": {
+        "en": "Unhedged",
+        "pt": "Sem hedge"
+       },
+       "expr": "0.3*(max(40+x,0)+max(40-x,0))/2"
+      },
+      {
+       "name": {
+        "en": "Hedged",
+        "pt": "Com hedge"
+       },
+       "expr": "12",
+       "dash": true,
+       "flat": true
+      }
+     ],
+     "read": {
+      "en": "The curves coincide while profit stays positive in both states: the tax is then linear and hedging saves nothing. The gap opens only when the swing exceeds 40 and a loss becomes possible.",
+      "pt": "As curvas coincidem enquanto o lucro é positivo nos dois estados: o imposto é linear e o hedge não poupa nada. A diferença só surge quando a oscilação passa de 40 e um prejuízo se torna possível."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Where hedges go wrong",
+    "pt": "Onde o hedge dá errado"
+   },
+   "los": [
+    3
+   ],
+   "body": {
+    "en": "A hedge can be right on paper and still hurt. **Basis risk** is the first reason: the hedge instrument and the exposure differ in grade, location or date, so their prices do not move one for one.\n\nThe second is **liquidity**. Futures are settled daily. If the price moves against the hedge, cash leaves now, while the offsetting gain on the exposure arrives only when the goods are bought or sold. A firm can run out of money while being economically hedged. The losses of Metallgesellschaft in oil hedges in the early 1990s are the classic debate on this mismatch.\n\nThird, the **volume** may be wrong. If sales fall, a hedge sized to the forecast becomes a speculative position for the excess. Fourth, hedge ratios for options rest on a **model**, and keeping them current (dynamic hedging) costs a spread at every adjustment. Fifth, **accounting**: the derivative may be marked to market through profit while the exposure is not yet recorded. Hedge accounting can align the two, but it demands documentation and evidence of effectiveness. Sixth, an over-the-counter dealer may fail to pay, which is **counterparty risk**.\n\nThe defences are a written objective, a forecast updated often, cash reserved for margin and an independent check that each trade offsets a real exposure.",
+    "pt": "Um hedge pode estar certo no papel e ainda assim machucar. O **risco de base** é a primeira razão: o instrumento e a exposição diferem em qualidade, local ou data, e os preços não andam um a um.\n\nA segunda é a **liquidez**. Futuros são ajustados diariamente. Se o preço vai contra o hedge, o caixa sai agora, enquanto o ganho compensatório na exposição só chega quando a mercadoria é comprada ou vendida. A firma pode ficar sem dinheiro estando economicamente protegida. As perdas da Metallgesellschaft com hedges de petróleo no início dos anos 1990 são o debate clássico sobre esse descasamento.\n\nTerceira, o **volume** pode estar errado. Se as vendas caem, um hedge dimensionado pela previsão vira posição especulativa no excesso. Quarta, os percentuais de hedge de opções dependem de **modelo**, e mantê-los atualizados (hedge dinâmico) custa um spread a cada ajuste. Quinta, a **contabilidade**: o derivativo pode ser marcado a mercado no resultado enquanto a exposição ainda não está registrada. A contabilidade de hedge pode alinhar os dois, mas exige documentação e evidência de efetividade. Sexta, a instituição na ponta de um contrato de balcão pode não pagar, e esse é o **risco de contraparte**.\n\nAs defesas são um objetivo escrito, previsão revista com frequência, caixa reservado para margem e uma checagem independente de que cada operação compensa uma exposição real."
+   },
+   "exam": {
+    "en": "Given a story, name the challenge. A margin call on a sound hedge is liquidity risk, not basis risk. Basis risk is about the price difference.",
+    "pt": "Diante de um caso, nomeie o desafio. Chamada de margem em um hedge bem montado é risco de liquidez, não de base. Risco de base trata da diferença de preços."
+   },
+   "figs": [
+    {
+     "type": "flow",
+     "title": {
+      "en": "How a sound hedge can create a cash crisis",
+      "pt": "Como um bom hedge pode criar uma crise de caixa"
+     },
+     "nodes": [
+      {
+       "h": {
+        "en": "Buy futures",
+        "pt": "Compra de futuros"
+       },
+       "t": {
+        "en": "40 contracts of 25 tonnes at USD 9,000",
+        "pt": "40 contratos de 25 toneladas a USD 9.000"
+       }
+      },
+      {
+       "h": {
+        "en": "Price falls",
+        "pt": "Preço cai"
+       },
+       "t": {
+        "en": "Futures drop to USD 8,150",
+        "pt": "O futuro cai para USD 8.150"
+       }
+      },
+      {
+       "h": {
+        "en": "Margin paid now",
+        "pt": "Margem paga agora"
+       },
+       "t": {
+        "en": "USD 850,000 in cash",
+        "pt": "USD 850.000 em caixa"
+       }
+      },
+      {
+       "h": {
+        "en": "Gain comes later",
+        "pt": "Ganho vem depois"
+       },
+       "t": {
+        "en": "Metal is bought cheaper only at delivery",
+        "pt": "O metal só sai mais barato na compra"
+       }
+      }
+     ],
+     "read": {
+      "en": "The illustrative loss on the futures is matched by a cheaper purchase, but the two cash flows have different dates. The liquidity plan must cover the gap.",
+      "pt": "A perda ilustrativa no futuro é compensada por uma compra mais barata, mas os dois fluxos têm datas diferentes. O plano de liquidez precisa cobrir o intervalo."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Pricing risk: hedging a commodity with futures",
+    "pt": "Risco de preço: hedge de commodity com futuros"
+   },
+   "los": [
+    4
+   ],
+   "body": {
+    "en": "A fictional cable maker, Serra Cabos, must buy 1,000 tonnes of copper in six months. It fears a price rise, so it **buys** futures (a long hedge). A producer that fears a fall would sell them (a short hedge).\n\nThe futures price today is USD 9,000 per tonne. Define **basis** as spot minus futures. Suppose at purchase spot is 9,800 and futures 9,750. The futures gain 750, and the net cost is 9,800 − 750 = 9,050. If instead spot is 8,200 and futures 8,150, the futures lose 850 and the net cost is 8,200 + 850 = 9,050 again. The price is locked at the initial futures price **plus the final basis**. Only the basis of 50 was unknown.\n\nWhen the futures contract is on a related but different product, a one-for-one hedge is no longer best. The **minimum-variance hedge ratio** scales the position by correlation and relative volatility of price changes. With ρ = 0.9, σ of 300 for the metal bought and 360 for the futures, the ratio is 0.75: 750 tonnes, or 30 contracts of 25 tonnes. The risk that remains has standard deviation 300 × √(1 − 0.81) ≈ 131, down from 300.\n\nThe firm can also avoid derivatives with a fixed-price supply contract or a clause passing cost changes to customers.",
+    "pt": "Uma fabricante de cabos fictícia, a Serra Cabos, precisa comprar 1.000 toneladas de cobre em seis meses. Ela teme uma alta e por isso **compra** futuros (hedge comprado). Um produtor que teme queda os venderia (hedge vendido).\n\nO futuro hoje está em USD 9.000 por tonelada. Defina **base** como preço à vista menos futuro. Suponha que na compra o à vista esteja em 9.800 e o futuro em 9.750. O futuro ganha 750, e o custo líquido é 9.800 − 750 = 9.050. Se o à vista for 8.200 e o futuro 8.150, o futuro perde 850 e o custo líquido é 8.200 + 850 = 9.050 de novo. O preço fica travado no futuro inicial **mais a base final**. Só a base de 50 era desconhecida.\n\nQuando o futuro é sobre um produto parecido, mas diferente, cobrir um para um deixa de ser o melhor. A **razão de hedge de variância mínima** ajusta a posição pela correlação e pela volatilidade relativa das variações de preço. Com ρ = 0,9, σ de 300 para o metal comprado e de 360 para o futuro, a razão é 0,75: 750 toneladas, ou 30 contratos de 25 toneladas. O risco que sobra tem desvio-padrão de 300 × √(1 − 0,81) ≈ 131, ante 300.\n\nA firma também pode dispensar derivativos com um contrato de fornecimento a preço fixo ou uma cláusula de repasse aos clientes."
+   },
+   "exam": {
+    "en": "The verb is *apply*. Settle direction first (buy to protect a purchase), then size, then add the basis. The common slip is inverting the volatility ratio: the exposure's σ goes on top.",
+    "pt": "O verbo é *aplicar*. Defina primeiro a direção (comprar para proteger uma compra), depois o tamanho, depois some a base. O deslize comum é inverter a razão de volatilidades: o σ da exposição vai em cima."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Net price paid with a long futures hedge",
+      "pt": "Preço líquido pago com hedge comprado em futuros"
+     },
+     "tex": "@p{P} = @s{S_T} − @h{h} (@g{F_T − F_0})",
+     "steps": [
+      {
+       "on": [
+        "s"
+       ],
+       "tex": "S_T",
+       "h": {
+        "en": "Pay the market",
+        "pt": "Pague o mercado"
+       },
+       "t": {
+        "en": "The metal is bought in the spot market at the price of that day, $S_T$.",
+        "pt": "O metal é comprado no mercado à vista ao preço do dia, $S_T$. Este é o custo que ficaria sem proteção."
+       }
+      },
+      {
+       "on": [
+        "g"
+       ],
+       "tex": "F_T − F_0",
+       "h": {
+        "en": "Gain on each tonne of futures",
+        "pt": "Ganho por tonelada de futuro"
+       },
+       "t": {
+        "en": "A buyer of futures gains when the price rises from $F_0$ to $F_T$. The difference is that gain per tonne.",
+        "pt": "Quem compra futuros ganha quando o preço sobe de $F_0$ para $F_T$. A diferença é o ganho em cada tonelada."
+       }
+      },
+      {
+       "on": [
+        "h"
+       ],
+       "tex": "h",
+       "h": {
+        "en": "Share covered",
+        "pt": "Fração coberta"
+       },
+       "t": {
+        "en": "$h$ is the fraction of the purchase hedged: 1 for all of it, 0 for none. Multiplying scales the gain.",
+        "pt": "$h$ é a fração da compra coberta: 1 para tudo, 0 para nada. A multiplicação dimensiona o ganho."
+       }
+      },
+      {
+       "on": [
+        "p"
+       ],
+       "tex": "P",
+       "h": {
+        "en": "Subtract the gain",
+        "pt": "Subtraia o ganho"
+       },
+       "t": {
+        "en": "A gain reduces cost, hence the minus sign. With $h = 1$ and $F_T = S_T − b$, the expression collapses to $F_0 + b$.",
+        "pt": "Ganho reduz custo, daí o sinal de menos. Com $h = 1$ e $F_T = S_T − b$, a expressão se reduz a $F_0 + b$."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Initial futures 9,000, final spot 9,800, final basis 50, full hedge.",
+       "pt": "Futuro inicial 9.000, à vista final 9.800, base final 50, hedge total."
+      },
+      "expr": "s-h*(s-b-f)",
+      "ans": 9050,
+      "num": "P = {{s}} − {{h}} × ( {{s}} − {{b}} − {{f}} ) = {{out}}",
+      "out": {
+       "name": {
+        "en": "Net price (USD per tonne)",
+        "pt": "Preço líquido (USD por tonelada)"
+       },
+       "d": 0
+      },
+      "x": "s",
+      "vars": [
+       {
+        "id": "s",
+        "sym": "S_T",
+        "name": {
+         "en": "final spot",
+         "pt": "à vista final"
+        },
+        "val": 9800,
+        "min": 7500,
+        "max": 11000,
+        "step": 50,
+        "d": 0,
+        "shock": 500
+       },
+       {
+        "id": "h",
+        "sym": "h",
+        "name": {
+         "en": "fraction hedged",
+         "pt": "fração coberta"
+        },
+        "val": 1,
+        "min": 0,
+        "max": 1.5,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.25
+       },
+       {
+        "id": "b",
+        "sym": "b",
+        "name": {
+         "en": "final basis",
+         "pt": "base final"
+        },
+        "val": 50,
+        "min": -200,
+        "max": 300,
+        "step": 10,
+        "d": 0,
+        "shock": 50
+       },
+       {
+        "id": "f",
+        "sym": "F_0",
+        "name": {
+         "en": "initial futures",
+         "pt": "futuro inicial"
+        },
+        "val": 9000,
+        "min": 8000,
+        "max": 10000,
+        "step": 50,
+        "d": 0,
+        "shock": 200
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Unhedged",
+         "pt": "Sem hedge"
+        },
+        "expr": "s"
+       }
+      ],
+      "read": {
+       "en": "At h = 1 the solid line is flat: the final spot no longer matters. Above 1 it slopes downwards, meaning the firm now profits from a rise it was meant to be protected against. Basis moves the flat line one for one.",
+       "pt": "Com h = 1 a linha cheia é horizontal: o à vista final deixa de importar. Acima de 1 ela passa a descer, ou seja, a firma agora lucra com a alta da qual queria se proteger. A base desloca a linha um para um."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "Number of contracts for minimum variance",
+      "pt": "Número de contratos de variância mínima"
+     },
+     "tex": "@n{N} = @r{ρ} \\frac{@a{σ_S}}{@b{σ_F}} × \\frac{@q{Q}}{@k{K}}",
+     "steps": [
+      {
+       "on": [
+        "a",
+        "b"
+       ],
+       "tex": "\\frac{σ_S}{σ_F}",
+       "h": {
+        "en": "Match the size of the swings",
+        "pt": "Iguale o tamanho das oscilações"
+       },
+       "t": {
+        "en": "If futures move more than the exposure, less than one tonne of futures offsets one tonne. Hence exposure volatility over futures volatility.",
+        "pt": "Se o futuro oscila mais que a exposição, menos de uma tonelada de futuro compensa uma tonelada. Daí a volatilidade da exposição sobre a do futuro."
+       }
+      },
+      {
+       "on": [
+        "r"
+       ],
+       "tex": "ρ",
+       "h": {
+        "en": "Trust only what moves together",
+        "pt": "Confie só no que anda junto"
+       },
+       "t": {
+        "en": "Correlation shrinks the ratio: the unrelated part of the futures movement would add risk.",
+        "pt": "A correlação encolhe a razão: a parte do movimento do futuro sem relação somaria risco."
+       }
+      },
+      {
+       "on": [
+        "q",
+        "k"
+       ],
+       "tex": "\\frac{Q}{K}",
+       "h": {
+        "en": "Turn tonnes into contracts",
+        "pt": "Converta toneladas em contratos"
+       },
+       "t": {
+        "en": "Divide the quantity exposed $Q$ by the contract size $K$. This is the one-for-one count.",
+        "pt": "Divida a quantidade exposta $Q$ pelo tamanho do contrato $K$. É a contagem um para um."
+       }
+      },
+      {
+       "on": [
+        "n"
+       ],
+       "tex": "N",
+       "h": {
+        "en": "Multiply",
+        "pt": "Multiplique"
+       },
+       "t": {
+        "en": "The ratio times the one-for-one count gives the contracts to trade, rounded to a whole number.",
+        "pt": "A razão vezes a contagem um para um dá os contratos a negociar, arredondados para um inteiro."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "ρ = 0.9, σ of 300 and 360 per tonne, 1,000 tonnes, contracts of 25.",
+       "pt": "ρ = 0,9, σ de 300 e 360 por tonelada, 1.000 toneladas, contratos de 25."
+      },
+      "expr": "r*u/v*q/k",
+      "ans": 30,
+      "num": "N = {{r}} × \\frac{ {{u}} }{ {{v}} } × \\frac{ {{q}} }{ {{k}} } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Contracts",
+        "pt": "Contratos"
+       },
+       "d": 1
+      },
+      "x": "r",
+      "vars": [
+       {
+        "id": "r",
+        "sym": "ρ",
+        "name": {
+         "en": "correlation",
+         "pt": "correlação"
+        },
+        "val": 0.9,
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.1
+       },
+       {
+        "id": "u",
+        "sym": "σ_S",
+        "name": {
+         "en": "exposure volatility",
+         "pt": "volatilidade da exposição"
+        },
+        "val": 300,
+        "min": 100,
+        "max": 500,
+        "step": 10,
+        "d": 0,
+        "shock": 30
+       },
+       {
+        "id": "v",
+        "sym": "σ_F",
+        "name": {
+         "en": "futures volatility",
+         "pt": "volatilidade do futuro"
+        },
+        "val": 360,
+        "min": 100,
+        "max": 500,
+        "step": 10,
+        "d": 0,
+        "shock": 30
+       },
+       {
+        "id": "q",
+        "sym": "Q",
+        "name": {
+         "en": "tonnes exposed",
+         "pt": "toneladas expostas"
+        },
+        "val": 1000,
+        "min": 250,
+        "max": 2000,
+        "step": 50,
+        "d": 0,
+        "shock": 100
+       },
+       {
+        "id": "k",
+        "sym": "K",
+        "name": {
+         "en": "tonnes per contract",
+         "pt": "toneladas por contrato"
+        },
+        "val": 25,
+        "min": 5,
+        "max": 50,
+        "step": 5,
+        "d": 0,
+        "shock": 5
+       }
+      ],
+      "read": {
+       "en": "Contracts rise in a straight line with correlation and fall as futures become more volatile. At zero correlation the best futures position is none.",
+       "pt": "Os contratos sobem em linha reta com a correlação e caem quando o futuro fica mais volátil. Com correlação zero, a melhor posição em futuros é nenhuma."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Currency risk: forward or option",
+    "pt": "Risco cambial: termo ou opção"
+   },
+   "los": [
+    4
+   ],
+   "body": {
+    "en": "Lakeshore Instruments, a fictional US exporter, will receive EUR 10 million in six months. Rates are quoted as **USD per EUR**, so a lower rate means fewer dollars.\n\nA **forward** sale of the euros at 1.10 fixes USD 11 million, whatever happens. It costs nothing at signature, apart from the dealer's spread, but gives up any gain. The level 1.10 is no forecast: it follows from the spot rate and the two interest rates.\n\nA **put option** on the euro with strike 1.10 sets a floor and keeps the upside. It costs a premium, here USD 0.025 per euro, or USD 250,000. To keep the comparison simple, treat that amount as already carried forward to the settlement date.\n\nAt a final rate of 1.00, the open position yields 10.0 million, the forward 11.0 and the put 10.75. At 1.10 the results are 11.0, 11.0 and 10.75. At 1.20 they are 12.0, 11.0 and 11.75. The option beats the forward only above **1.125**, the forward rate plus the premium.\n\nChoose the forward when the amount is certain and the goal is a known margin. Choose the option when the receipt may not happen, as in a tender, or when the firm will pay to keep the upside. A **natural hedge**, such as buying inputs in euros, shrinks the exposure before any trade; a currency swap covers a long series of flows.",
+    "pt": "A Lakeshore Instruments, exportadora americana fictícia, receberá EUR 10 milhões em seis meses. A cotação é em **USD por EUR**, então uma taxa menor significa menos dólares.\n\nUma venda **a termo** dos euros a 1,10 fixa USD 11 milhões, aconteça o que acontecer. Não custa nada na assinatura, além do spread do banco, mas abre mão de qualquer ganho. O nível de 1,10 não é uma previsão: decorre da taxa à vista e das duas taxas de juros.\n\nUma **opção de venda** (put) sobre o euro com exercício em 1,10 cria um piso e preserva a alta. Custa um prêmio, aqui USD 0,025 por euro, ou USD 250 mil. Para simplificar a comparação, trate esse valor como já levado à data de liquidação.\n\nCom taxa final de 1,00, a posição aberta rende 10,0 milhões, o termo 11,0 e a put 10,75. A 1,10 os resultados são 11,0, 11,0 e 10,75. A 1,20 são 12,0, 11,0 e 11,75. A opção só supera o termo acima de **1,125**, a taxa a termo somada ao prêmio.\n\nEscolha o termo quando o valor é certo e o objetivo é uma margem conhecida. Escolha a opção quando o recebimento pode não acontecer, como em uma licitação, ou quando a firma aceita pagar para manter a alta. Um **hedge natural**, como comprar insumos em euros, reduz a exposição antes de qualquer operação; um swap de moedas cobre uma série longa de fluxos."
+   },
+   "exam": {
+    "en": "Check the quotation before anything else. A firm that receives foreign currency sells it forward or buys a put; a firm that pays it does the opposite with a forward or a call. Do not forget the premium.",
+    "pt": "Confira a cotação antes de tudo. Quem recebe moeda estrangeira a vende a termo ou compra uma put; quem paga faz o contrário, com termo ou call. Não esqueça o prêmio."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Dollars received with a protective put",
+      "pt": "Dólares recebidos com uma put de proteção"
+     },
+     "tex": "@u{U} = @n{Q} (@m{max(S_T, K)} − @p{π})",
+     "steps": [
+      {
+       "on": [
+        "m"
+       ],
+       "tex": "max(S_T, K)",
+       "h": {
+        "en": "The better of two rates",
+        "pt": "A melhor entre duas taxas"
+       },
+       "t": {
+        "en": "At expiry the firm sells at the market rate $S_T$ or exercises and sells at the strike $K$, whichever is higher.",
+        "pt": "No vencimento a firma vende à taxa de mercado $S_T$ ou exerce e vende a $K$, a que for maior."
+       }
+      },
+      {
+       "on": [
+        "p"
+       ],
+       "tex": "− π",
+       "h": {
+        "en": "Pay for the choice",
+        "pt": "Pague pela escolha"
+       },
+       "t": {
+        "en": "The premium $π$ per euro is paid in every outcome, so it is subtracted outside the maximum.",
+        "pt": "O prêmio $π$ por euro é pago em qualquer resultado, por isso é subtraído fora do máximo."
+       }
+      },
+      {
+       "on": [
+        "n"
+       ],
+       "tex": "Q",
+       "h": {
+        "en": "Scale to the receipt",
+        "pt": "Escale pelo recebimento"
+       },
+       "t": {
+        "en": "Multiply the net rate by the euros received, $Q$. Multiplication turns a rate into dollars.",
+        "pt": "Multiplique a taxa líquida pelos euros recebidos, $Q$. A multiplicação transforma taxa em dólares."
+       }
+      },
+      {
+       "on": [
+        "u"
+       ],
+       "tex": "U",
+       "h": {
+        "en": "Dollar proceeds",
+        "pt": "Receita em dólares"
+       },
+       "t": {
+        "en": "The floor is $Q (K − π)$, here 10.75 million, and there is no ceiling.",
+        "pt": "O piso é $Q (K − π)$, aqui 10,75 milhões, e não há teto."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "EUR 10 million, strike 1.10, premium 0.025, final rate 1.00.",
+       "pt": "EUR 10 milhões, exercício 1,10, prêmio 0,025, taxa final 1,00."
+      },
+      "expr": "q*(max(s,k)-p)",
+      "ans": 10.75,
+      "num": "U = {{q}} × ( max({{s}}, {{k}}) − {{p}} ) = {{out}}",
+      "out": {
+       "name": {
+        "en": "Proceeds with put (USD million)",
+        "pt": "Receita com put (USD milhões)"
+       },
+       "d": 2
+      },
+      "x": "s",
+      "vars": [
+       {
+        "id": "s",
+        "sym": "S_T",
+        "name": {
+         "en": "final rate (USD per EUR)",
+         "pt": "taxa final (USD por EUR)"
+        },
+        "val": 1.0,
+        "min": 0.9,
+        "max": 1.3,
+        "step": 0.005,
+        "d": 3,
+        "shock": 0.05
+       },
+       {
+        "id": "k",
+        "sym": "K",
+        "name": {
+         "en": "strike, equal to forward",
+         "pt": "exercício, igual ao termo"
+        },
+        "val": 1.1,
+        "min": 1.0,
+        "max": 1.2,
+        "step": 0.005,
+        "d": 3,
+        "shock": 0.02
+       },
+       {
+        "id": "p",
+        "sym": "π",
+        "name": {
+         "en": "premium per euro",
+         "pt": "prêmio por euro"
+        },
+        "val": 0.025,
+        "min": 0,
+        "max": 0.06,
+        "step": 0.001,
+        "d": 3,
+        "shock": 0.005
+       },
+       {
+        "id": "q",
+        "sym": "Q",
+        "name": {
+         "en": "euros (million)",
+         "pt": "euros (milhões)"
+        },
+        "val": 10,
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "d": 0,
+        "shock": 1
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Unhedged",
+         "pt": "Sem hedge"
+        },
+        "expr": "q*s"
+       },
+       {
+        "name": {
+         "en": "Forward at K",
+         "pt": "Termo a K"
+        },
+        "expr": "q*k"
+       }
+      ],
+      "read": {
+       "en": "The forward is flat, the open position is a straight line, and the put follows the floor and then rises. No strategy is best at every rate. The put is worst near the strike, where the premium buys nothing that gets used.",
+       "pt": "O termo é horizontal, a posição aberta é uma reta, e a put segue o piso e depois sobe. Nenhuma estratégia é a melhor em toda taxa. A put é a pior perto do exercício, onde o prêmio compra algo que não é usado."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Interest rate risk: paying fixed on a swap",
+    "pt": "Risco de juros: pagar fixo em um swap"
+   },
+   "los": [
+    4
+   ],
+   "body": {
+    "en": "Ponte Alta Logistics, also fictional, owes USD 200 million at a floating reference rate plus 1.80%, paid once a year. A rise in rates raises its cost.\n\nIt enters a swap in which it **pays fixed 4.20% and receives the floating reference** on the same notional. No principal changes hands; only the difference in interest is settled. Three flows result: pay the lender reference + 1.80%, receive reference from the dealer, pay 4.20% to the dealer. The reference cancels, leaving 4.20% + 1.80% = **6.00%**, or 12 million a year.\n\nCheck two final rates. At 3%, the loan costs 9.6 million and the firm pays 2.4 million on the swap: 12.0. At 6%, the loan costs 15.6 million and the firm receives 3.6 million: 12.0.\n\nThe lender's spread is not hedged, and it stays in the total. The result is exact only if loan and swap share index, dates, day count and notional. If the loan is prepaid, the swap survives and becomes a position of its own, possibly with a cost to unwind.\n\nOther tools serve other goals. A **cap** limits the rate while keeping the benefit of a fall, for a premium. A forward rate agreement fixes one future period. A firm with floating-rate assets may prefer to stay floating.",
+    "pt": "A Ponte Alta Logística, também fictícia, deve USD 200 milhões a uma taxa de referência flutuante mais 1,80%, paga uma vez por ano. Uma alta de juros eleva o custo.\n\nEla contrata um swap em que **paga 4,20% fixos e recebe a referência flutuante** sobre o mesmo valor nocional. Nenhum principal troca de mãos; liquida-se apenas a diferença de juros. Resultam três fluxos: pagar ao credor referência + 1,80%, receber referência do banco, pagar 4,20% ao banco. A referência se cancela e sobra 4,20% + 1,80% = **6,00%**, ou 12 milhões por ano.\n\nConfira duas taxas finais. A 3%, o empréstimo custa 9,6 milhões e a firma paga 2,4 milhões no swap: 12,0. A 6%, o empréstimo custa 15,6 milhões e a firma recebe 3,6 milhões: 12,0.\n\nO spread do credor não é protegido e permanece no total. O resultado só é exato se empréstimo e swap tiverem o mesmo índice, datas, contagem de dias e nocional. Se o empréstimo for pré-pago, o swap sobrevive e vira uma posição própria, possivelmente com custo para desfazer.\n\nOutras ferramentas servem a outros objetivos. Um **cap** limita a taxa e preserva o benefício de uma queda, mediante prêmio. Um acordo de taxa futura (FRA) fixa um período. Uma firma com ativos flutuantes pode preferir continuar flutuante."
+   },
+   "exam": {
+    "en": "Floating-rate debt is fixed by **paying fixed**. Sum the three flows and keep the loan spread. Receiving fixed doubles the exposure instead.",
+    "pt": "Dívida flutuante se fixa **pagando fixo**. Some os três fluxos e mantenha o spread do empréstimo. Receber fixo dobra a exposição."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Net annual cost of swapped floating debt",
+      "pt": "Custo anual líquido da dívida flutuante com swap"
+     },
+     "tex": "@c{C} = @d{L (R + m)} − @w{N (R − K)}",
+     "steps": [
+      {
+       "on": [
+        "d"
+       ],
+       "tex": "L (R + m)",
+       "h": {
+        "en": "Interest on the loan",
+        "pt": "Juros do empréstimo"
+       },
+       "t": {
+        "en": "Principal $L$ times the reference $R$ plus the spread $m$. This is what the lender charges.",
+        "pt": "O principal $L$ vezes a referência $R$ mais o spread $m$. É o que o credor cobra."
+       }
+      },
+      {
+       "on": [
+        "w"
+       ],
+       "tex": "N (R − K)",
+       "h": {
+        "en": "Net swap receipt",
+        "pt": "Recebimento líquido do swap"
+       },
+       "t": {
+        "en": "On notional $N$ the firm receives $R$ and pays the fixed rate $K$. The difference is negative when rates are low.",
+        "pt": "Sobre o nocional $N$, a firma recebe $R$ e paga a taxa fixa $K$. A diferença é negativa com juros baixos."
+       }
+      },
+      {
+       "on": [
+        "c"
+       ],
+       "tex": "C",
+       "h": {
+        "en": "Net the two",
+        "pt": "Compense os dois"
+       },
+       "t": {
+        "en": "A receipt reduces cost, so it is subtracted. When $N = L$, $R$ cancels and $C = L (K + m)$.",
+        "pt": "Um recebimento reduz o custo, por isso é subtraído. Quando $N = L$, $R$ se cancela e $C = L (K + m)$."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Loan and swap of USD 200 million, reference 3%, fixed 4.20%, spread 1.80%.",
+       "pt": "Empréstimo e swap de USD 200 milhões, referência 3%, fixa 4,20%, spread 1,80%."
+      },
+      "expr": "l*(r+m)-q*(r-k)",
+      "ans": 12.0,
+      "num": "C = {{l}} × ({{r}} + {{m}}) − {{q}} × ({{r}} − {{k}}) = {{out}}",
+      "out": {
+       "name": {
+        "en": "Net cost (USD million)",
+        "pt": "Custo líquido (USD milhões)"
+       },
+       "d": 2
+      },
+      "x": "r",
+      "vars": [
+       {
+        "id": "r",
+        "sym": "R",
+        "name": {
+         "en": "reference rate",
+         "pt": "taxa de referência"
+        },
+        "val": 0.03,
+        "min": 0,
+        "max": 0.09,
+        "step": 0.0025,
+        "d": 2,
+        "shock": 0.01,
+        "f": "pct"
+       },
+       {
+        "id": "q",
+        "sym": "N",
+        "name": {
+         "en": "swap notional (USD million)",
+         "pt": "nocional do swap (USD milhões)"
+        },
+        "val": 200,
+        "min": 0,
+        "max": 300,
+        "step": 10,
+        "d": 0,
+        "shock": 50
+       },
+       {
+        "id": "l",
+        "sym": "L",
+        "name": {
+         "en": "loan (USD million)",
+         "pt": "empréstimo (USD milhões)"
+        },
+        "val": 200,
+        "min": 100,
+        "max": 300,
+        "step": 10,
+        "d": 0,
+        "shock": 20
+       },
+       {
+        "id": "k",
+        "sym": "K",
+        "name": {
+         "en": "fixed rate",
+         "pt": "taxa fixa"
+        },
+        "val": 0.042,
+        "min": 0.02,
+        "max": 0.07,
+        "step": 0.001,
+        "d": 2,
+        "shock": 0.005,
+        "f": "pct"
+       },
+       {
+        "id": "m",
+        "sym": "m",
+        "name": {
+         "en": "loan spread",
+         "pt": "spread do empréstimo"
+        },
+        "val": 0.018,
+        "min": 0,
+        "max": 0.04,
+        "step": 0.001,
+        "d": 2,
+        "shock": 0.0025,
+        "f": "pct"
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Unhedged",
+         "pt": "Sem swap"
+        },
+        "expr": "l*(r+m)"
+       }
+      ],
+      "read": {
+       "en": "With matched notionals the line is flat at 12 million. Set the notional to 250 and it slopes down: the firm now gains from rising rates and pays 13.1 million when the reference is 2%. That is over-hedging.",
+       "pt": "Com nocionais iguais a linha é horizontal em 12 milhões. Leve o nocional a 250 e ela desce: a firma passa a ganhar com a alta e paga 13,1 milhões com referência de 2%. É o excesso de hedge."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Limits and derivatives: keeping the decision in force",
+    "pt": "Limites e derivativos: manter a decisão em vigor"
+   },
+   "los": [
+    5
+   ],
+   "body": {
+    "en": "A **risk limit** turns appetite into a number someone watches every day. Its value depends on independent measurement, a clear owner and a rule for breaches: reduce the position, or obtain approval before exceeding it. No single limit sees everything, so firms layer them.\n\n**Utilisation** is current exposure divided by the limit. A desk with USD 50 million, daily volatility of 1.2% and a 99% one-day normal VaR limit of 1.8 million has VaR of 2.326 × 0.012 × 50 ≈ 1.40 million, or 77.5% of the limit. It could hold about 64.5 million before breaching. If volatility rises, utilisation climbs with no new trade.\n\nDerivatives are the main instruments for reshaping exposure. **Exchange-traded** contracts are standardised, cleared through a central counterparty and margined daily. That makes them liquid and limits default risk, at the price of basis risk and cash calls. **Over-the-counter** contracts fit the exposure in amount and date, but carry counterparty risk and may be costly to exit. Many standard OTC swaps are also centrally cleared, and collateral is common in the rest.\n\nThe same contract hedges or speculates depending on what it offsets. Its impact should therefore be judged on the net position, including cash needs under stress.",
+    "pt": "Um **limite de risco** transforma o apetite em um número que alguém acompanha todo dia. Seu valor depende de medição independente, um responsável claro e uma regra para violações: reduzir a posição, ou obter aprovação antes de ultrapassar. Nenhum limite enxerga tudo, por isso as firmas os sobrepõem.\n\nA **utilização** é a exposição atual dividida pelo limite. Uma mesa com USD 50 milhões, volatilidade diária de 1,2% e limite de VaR normal de um dia, a 99%, de 1,8 milhão, tem VaR de 2,326 × 0,012 × 50 ≈ 1,40 milhão, ou 77,5% do limite. Poderia carregar cerca de 64,5 milhões antes de violá-lo. Se a volatilidade sobe, a utilização aumenta sem nenhuma operação nova.\n\nDerivativos são os principais instrumentos para remodelar a exposição. Contratos de **bolsa** são padronizados, compensados por uma contraparte central e ajustados diariamente. Isso dá liquidez e limita o risco de calote, ao preço de risco de base e chamadas de caixa. Contratos de **balcão** se ajustam à exposição em valor e data, mas carregam risco de contraparte e podem ser caros de encerrar. Muitos swaps padronizados de balcão também são compensados centralmente, e nos demais é comum haver garantias.\n\nO mesmo contrato protege ou especula conforme o que compensa. Seu efeito deve então ser julgado pela posição líquida, incluindo a necessidade de caixa sob estresse."
+   },
+   "exam": {
+    "en": "The verb is *assess*: say what each tool controls and what escapes it. A position within its notional limit can still breach VaR or lose heavily in a stress scenario.",
+    "pt": "O verbo é *avaliar*: diga o que cada ferramenta controla e o que lhe escapa. Uma posição dentro do limite de nocional ainda pode violar o VaR ou perder muito em um estresse."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Utilisation of a VaR limit",
+      "pt": "Utilização de um limite de VaR"
+     },
+     "tex": "@u{u} = \\frac{@z{z_α} @d{σ} @v{V}}{@l{M}}",
+     "steps": [
+      {
+       "on": [
+        "d",
+        "v"
+       ],
+       "tex": "σ V",
+       "h": {
+        "en": "Typical daily swing",
+        "pt": "Oscilação diária típica"
+       },
+       "t": {
+        "en": "Daily volatility $σ$ times the position $V$ gives one standard deviation in money. It is the yardstick for risk.",
+        "pt": "A volatilidade diária $σ$ vezes a posição $V$ dá um desvio-padrão em dinheiro. É a régua do risco."
+       }
+      },
+      {
+       "on": [
+        "z"
+       ],
+       "tex": "z_α",
+       "h": {
+        "en": "Move into the tail",
+        "pt": "Vá até a cauda"
+       },
+       "t": {
+        "en": "Multiplying by the normal quantile $z_α$ gives VaR, taking the mean as zero. It sets how far into the tail.",
+        "pt": "Multiplicar pelo quantil normal $z_α$ dá o VaR, com média zero. Ele define até onde ir na cauda."
+       }
+      },
+      {
+       "on": [
+        "l"
+       ],
+       "tex": "M",
+       "h": {
+        "en": "Compare with the limit",
+        "pt": "Compare com o limite"
+       },
+       "t": {
+        "en": "Dividing by the limit $M$ expresses VaR as a share of what is allowed.",
+        "pt": "Dividir pelo limite $M$ expressa o VaR como fração do permitido. A divisão torna mesas diferentes comparáveis."
+       }
+      },
+      {
+       "on": [
+        "u"
+       ],
+       "tex": "u",
+       "h": {
+        "en": "Read the result",
+        "pt": "Leia o resultado"
+       },
+       "t": {
+        "en": "Above 100% is a breach. Many firms set a warning level below that. Warnings give time to act.",
+        "pt": "Acima de 100% há violação. Muitas firmas definem um alerta abaixo disso. O alerta dá tempo de agir."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Position 50 million, daily volatility 1.2%, limit 1.8 million, 99%.",
+       "pt": "Posição de 50 milhões, volatilidade diária de 1,2%, limite de 1,8 milhão, 99%."
+      },
+      "expr": "Ninv(a)*d*v/l",
+      "ans": 0.775449,
+      "num": "u = \\frac{ {{z}} × {{d}} × {{v}} }{ {{l}} } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Limit utilisation",
+        "pt": "Utilização do limite"
+       },
+       "f": "pct",
+       "d": 1
+      },
+      "aux": [
+       {
+        "id": "z",
+        "expr": "Ninv(a)",
+        "d": 3
+       }
+      ],
+      "x": "d",
+      "vars": [
+       {
+        "id": "d",
+        "sym": "σ",
+        "name": {
+         "en": "daily volatility",
+         "pt": "volatilidade diária"
+        },
+        "val": 0.012,
+        "min": 0.005,
+        "max": 0.03,
+        "step": 0.001,
+        "d": 1,
+        "shock": 0.003,
+        "f": "pct"
+       },
+       {
+        "id": "v",
+        "sym": "V",
+        "name": {
+         "en": "position (USD million)",
+         "pt": "posição (USD milhões)"
+        },
+        "val": 50,
+        "min": 10,
+        "max": 100,
+        "step": 1,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "l",
+        "sym": "M",
+        "name": {
+         "en": "VaR limit (USD million)",
+         "pt": "limite de VaR (USD milhões)"
+        },
+        "val": 1.8,
+        "min": 0.5,
+        "max": 4,
+        "step": 0.1,
+        "d": 1,
+        "shock": 0.2
+       },
+       {
+        "id": "a",
+        "sym": "α",
+        "name": {
+         "en": "confidence level",
+         "pt": "nível de confiança"
+        },
+        "val": 0.99,
+        "min": 0.95,
+        "max": 0.999,
+        "step": 0.001,
+        "d": 1,
+        "shock": 0.005,
+        "f": "pct"
+       }
+      ],
+      "read": {
+       "en": "Utilisation is proportional to volatility. With the position unchanged, a volatility near 1.55% already takes it to 100%. A breach can be created by the market alone.",
+       "pt": "A utilização é proporcional à volatilidade. Com a posição inalterada, uma volatilidade perto de 1,55% já a leva a 100%. O mercado sozinho pode criar uma violação."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "table",
+     "title": {
+      "en": "What each limit sees and misses",
+      "pt": "O que cada limite vê e não vê"
+     },
+     "head": [
+      {
+       "en": "Limit",
+       "pt": "Limite"
+      },
+      {
+       "en": "Sees",
+       "pt": "Vê"
+      },
+      {
+       "en": "Misses",
+       "pt": "Não vê"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Stop-loss",
+        "pt": "Stop-loss"
+       },
+       {
+        "en": "Accumulated losses",
+        "pt": "Perdas acumuladas"
+       },
+       {
+        "en": "Risk before money is lost; price gaps",
+        "pt": "Risco antes da perda; saltos de preço"
+       }
+      ],
+      [
+       {
+        "en": "Notional",
+        "pt": "Nocional"
+       },
+       {
+        "en": "Gross size, simply",
+        "pt": "Tamanho bruto, de forma simples"
+       },
+       {
+        "en": "Volatility, offsets, optionality",
+        "pt": "Volatilidade, compensações, opcionalidade"
+       }
+      ],
+      [
+       {
+        "en": "Sensitivity (Greeks, DV01)",
+        "pt": "Sensibilidade (gregas, DV01)"
+       },
+       {
+        "en": "Effect of a small move in one factor",
+        "pt": "Efeito de um pequeno movimento em um fator"
+       },
+       {
+        "en": "Large moves and joint moves",
+        "pt": "Movimentos grandes e conjuntos"
+       }
+      ],
+      [
+       {
+        "en": "VaR",
+        "pt": "VaR"
+       },
+       {
+        "en": "A loss quantile across positions",
+        "pt": "Um quantil de perda do conjunto"
+       },
+       {
+        "en": "Losses beyond it; regime change",
+        "pt": "Perdas além dele; mudança de regime"
+       }
+      ],
+      [
+       {
+        "en": "Concentration",
+        "pt": "Concentração"
+       },
+       {
+        "en": "Dependence on one name or sector",
+        "pt": "Dependência de um nome ou setor"
+       },
+       {
+        "en": "Common factors across names",
+        "pt": "Fatores comuns entre nomes"
+       }
+      ],
+      [
+       {
+        "en": "Stress",
+        "pt": "Estresse"
+       },
+       {
+        "en": "Loss in chosen severe scenarios",
+        "pt": "Perda em cenários severos escolhidos"
+       },
+       {
+        "en": "Scenarios nobody chose; likelihood",
+        "pt": "Cenários não escolhidos; probabilidade"
+       }
+      ]
+     ],
+     "read": {
+      "en": "The gaps of one row are covered by another, which is the case for using several together.",
+      "pt": "As lacunas de uma linha são cobertas por outra, e por isso vale usar várias em conjunto."
+     }
+    }
+   ]
+  }
+ ],
+ "refs": [
+  {
+   "cite": "Smith, C. W., Stulz, R. M. (1985). The Determinants of Firms' Hedging Policies. Journal of Financial and Quantitative Analysis.",
+   "why": {
+    "en": "Links hedging value to taxes, distress costs and managers' incentives.",
+    "pt": "Liga o valor do hedge a impostos, custos de dificuldade financeira e incentivos dos gestores."
+   }
+  },
+  {
+   "cite": "Froot, K. A., Scharfstein, D. S., Stein, J. C. (1993). Risk Management: Coordinating Corporate Investment and Financing Policies. Journal of Finance.",
+   "why": {
+    "en": "The underinvestment argument: hedge so that cash exists when good projects appear.",
+    "pt": "O argumento do subinvestimento: proteger-se para haver caixa quando surgem bons projetos."
+   }
+  },
+  {
+   "cite": "Stulz, R. M. (1996). Rethinking Risk Management. Journal of Applied Corporate Finance.",
+   "why": {
+    "en": "Argues that the goal is to avoid costly tail outcomes, and that comparative advantage may justify bearing some risks.",
+    "pt": "Defende que o objetivo é evitar resultados de cauda custosos e que a vantagem comparativa pode justificar assumir alguns riscos."
+   }
+  },
+  {
+   "cite": "Ederington, L. H. (1979). The Hedging Performance of the New Futures Markets. Journal of Finance.",
+   "why": {
+    "en": "Applies the minimum-variance hedge to futures and measures its effectiveness.",
+    "pt": "Aplica o hedge de variância mínima a futuros e mede sua efetividade."
+   }
+  },
+  {
+   "cite": "Mello, A. S., Parsons, J. E. (1995). Maturity Structure of a Hedge Matters: Lessons from the Metallgesellschaft Debacle. Journal of Applied Corporate Finance.",
+   "why": {
+    "en": "Shows why the timing of hedge cash flows matters for liquidity.",
+    "pt": "Mostra por que o calendário dos fluxos do hedge importa para a liquidez."
+   }
+  }
+ ]
+}

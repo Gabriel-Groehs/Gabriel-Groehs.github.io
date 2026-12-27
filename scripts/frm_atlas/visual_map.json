@@ -1,0 +1,18 @@
+{
+"carteira":["portfolio-variance", "capm", "cml", "performance", "treynor", "apt", "erm"],
+"distribuicao":["random-variable", "binomial", "normal", "lognormal", "poisson", "exponential", "uniform", "student-t", "chi-square-f", "skew-kurt", "hypothesis", "confidence-interval", "risk-measures", "parametric-var", "historical-var", "historical-es", "credit-el-ul", "operational-loss"],
+"probabilidade":["risk-taxonomy", "probability", "bayes", "conditional-expectation", "classification-metrics"],
+"dispersao":["multivariate", "sample-moments", "sample-variance", "ols", "multiple-regression", "f-test", "regression-diagnostics", "durbin-watson", "kendall", "kmeans", "ml-prediction", "futures-hedge"],
+"serie-temporal":["stationarity", "acf-ar1", "nonstationary", "arima-difference", "returns", "ewma-quant", "serial-vol-scaling", "garch"],
+"simulacao":["monte-carlo", "bootstrap", "correlated-simulation"],
+"fluxo-de-caixa":["mortgages", "smm-cpr", "rates", "discounting", "bond-accrual", "bond-price", "ytm", "bond-holding-return", "macaulay-calc", "swaps", "currency-swap", "par-swap", "corporate-bond"],
+"curva-e-duration":["bootstrap-zero", "duration", "convexity", "bond-immunization", "effective-duration", "key-rate", "rate-futures", "bond-futures-ctd"],
+"payoff":["derivatives", "option-payoff", "put-payoff", "spreads", "straddle", "covered-call", "exotic", "barrier-path"],
+"superficie-de-opcao":["bsm", "bsm-put", "implied-vol", "greeks", "delta-hedge", "gamma-bsm", "vega-bsm", "theta-rho"],
+"arvore":["binomial-tree", "american-tree", "tree-split"],
+"nao-arbitragem":["forward-pricing", "commodity", "fx", "futures-stock-index", "put-call", "short-selling"],
+"margem-e-camaras":["ccp", "futures-margin", "exchange-otc"],
+"balanco-e-cascata":["banks", "insurance", "funds", "value", "capital-value", "risk-appetite", "stress", "country-risk"],
+"caso-e-processo":["governance", "risk-transfer", "risk-data", "disasters", "gfc", "ethics"],
+"matriz-de-transicao":["ratings"]
+}

@@ -1,0 +1,664 @@
+[
+ {
+  "id": "FRM27-FRM-7-LO1-Q3",
+  "lo_id": "FRM27-FRM-7-LO1",
+  "reading": "Chapter 7. Principles for Effective Data Aggregation and Risk Reporting",
+  "objective": "Explain the potential benefits of having effective risk data aggregation and reporting.",
+  "study_note": {
+   "pt": "Agregação e reporte eficazes (princípios BCBS 239) dão uma visão tempestiva e integrada das exposições, melhoram a tomada de decisão estratégica e de risco, aceleram a identificação de concentrações e a resposta a crises, reduzem o risco operacional e o custo de processos manuais, facilitam a conformidade regulatória e apoiam a resolução de bancos em dificuldade. Ex.: consolidar exposição a uma contraparte entre unidades em horas.",
+   "en": "Effective risk data aggregation and reporting (BCBS 239 principles) provide a timely, integrated view of exposures, improve strategic and risk decision-making, speed identification of concentrations and crisis response, reduce operational risk and the cost of manual processes, ease regulatory compliance and support resolution of banks in distress. Example: consolidating exposure to a counterparty across units within hours."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is a benefit of effective risk data aggregation and reporting?",
+    "options": [
+     "Elimination of the need for expert judgment in risk decisions, since automated reports now decide on limits",
+     "Guaranteed protection against all losses in a crisis, because every exposure is visible in real time",
+     "Lower capital requirements regardless of the firm's risk profile, as supervisors reward better reporting, with a discount applied across all risk classes",
+     "Faster, more reliable information for management and the board, improving decisions, crisis response and the identification of risk concentrations"
+    ],
+    "correct": 3,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-7-LO1-Q4",
+  "lo_id": "FRM27-FRM-7-LO1",
+  "reading": "Chapter 7. Principles for Effective Data Aggregation and Risk Reporting",
+  "objective": "Explain the potential benefits of having effective risk data aggregation and reporting.",
+  "study_note": {
+   "pt": "Agregação e reporte eficazes (princípios BCBS 239) dão uma visão tempestiva e integrada das exposições, melhoram a tomada de decisão estratégica e de risco, aceleram a identificação de concentrações e a resposta a crises, reduzem o risco operacional e o custo de processos manuais, facilitam a conformidade regulatória e apoiam a resolução de bancos em dificuldade. Ex.: consolidar exposição a uma contraparte entre unidades em horas.",
+   "en": "Effective risk data aggregation and reporting (BCBS 239 principles) provide a timely, integrated view of exposures, improve strategic and risk decision-making, speed identification of concentrations and crisis response, reduce operational risk and the cost of manual processes, ease regulatory compliance and support resolution of banks in distress. Example: consolidating exposure to a counterparty across units within hours."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is a benefit of effective risk data aggregation and reporting?",
+    "options": [
+     "Elimination of the need for expert judgment in risk decisions, since automated reports now decide on limits",
+     "Guaranteed protection against all losses in a crisis, because every exposure is visible in real time",
+     "Lower capital requirements regardless of the firm's risk profile, as supervisors reward better reporting, with a discount applied across all risk classes",
+     "Faster, more reliable information for management and the board, improving decisions, crisis response and the identification of risk concentrations"
+    ],
+    "correct": 3,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-7-LO2-Q3",
+  "lo_id": "FRM27-FRM-7-LO2",
+  "reading": "Chapter 7. Principles for Effective Data Aggregation and Risk Reporting",
+  "objective": "Explain challenges to the implementation of a strong risk data aggregation and reporting process and the potential impacts of using poor-quality data.",
+  "study_note": {
+   "pt": "Desafios: sistemas legados fragmentados, dados em silos, definições inconsistentes, baixa qualidade e falta de proprietários de dados, custos de investimento, aquisições e complexidade de grupos. Dados ruins levam a medidas de risco incorretas, decisões equivocadas, multas e dano reputacional, atrasos em relatórios e incapacidade de ver exposições agregadas em crise, como se viu em 2008, quando bancos não conseguiram identificar rapidamente a exposição a contrapartes.",
+   "en": "Challenges: fragmented legacy systems, siloed data, inconsistent definitions, poor quality and lack of data owners, investment costs, acquisitions and group complexity. Poor data lead to wrong risk measures, flawed decisions, fines and reputational damage, report delays and inability to see aggregate exposures in a crisis, as in 2008 when banks could not quickly identify counterparty exposures."
+  },
+  "existing_questions": [
+   {
+    "stem": "A bank consolidates risk exposures from several legacy systems with inconsistent identifiers and manual spreadsheets. Which is the most likely impact on its risk reporting?",
+    "options": [
+     "Slower, less accurate and less complete aggregation, with more errors and missed concentrations, especially under stress",
+     "Greater accuracy because manual review by analysts adds an extra layer of control over the system data",
+     "No impact if each system is accurate on its own, since consolidation only sums figures already validated",
+     "Faster reporting because inconsistencies are automatically resolved when the spreadsheets are consolidated, leaving no residual reconciliation work"
+    ],
+    "correct": 0,
+    "kind": "judgment"
+   },
+   {
+    "stem": "During a counterparty's sudden distress, a banking group needs its total exposure by the next morning. Each subsidiary uses its own counterparty codes and no one owns the mapping between them. What is the most likely consequence?",
+    "options": [
+     "The group's total exposure falls, since each code is netted across subsidiaries",
+     "The total arrives late, with exposures possibly missed or double counted",
+     "Only regulatory reporting suffers, while internal decisions are unaffected",
+     "Errors offset across subsidiaries, so the group total remains accurate"
+    ],
+    "correct": 1,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-7-LO2-Q4",
+  "lo_id": "FRM27-FRM-7-LO2",
+  "reading": "Chapter 7. Principles for Effective Data Aggregation and Risk Reporting",
+  "objective": "Explain challenges to the implementation of a strong risk data aggregation and reporting process and the potential impacts of using poor-quality data.",
+  "study_note": {
+   "pt": "Desafios: sistemas legados fragmentados, dados em silos, definições inconsistentes, baixa qualidade e falta de proprietários de dados, custos de investimento, aquisições e complexidade de grupos. Dados ruins levam a medidas de risco incorretas, decisões equivocadas, multas e dano reputacional, atrasos em relatórios e incapacidade de ver exposições agregadas em crise, como se viu em 2008, quando bancos não conseguiram identificar rapidamente a exposição a contrapartes.",
+   "en": "Challenges: fragmented legacy systems, siloed data, inconsistent definitions, poor quality and lack of data owners, investment costs, acquisitions and group complexity. Poor data lead to wrong risk measures, flawed decisions, fines and reputational damage, report delays and inability to see aggregate exposures in a crisis, as in 2008 when banks could not quickly identify counterparty exposures."
+  },
+  "existing_questions": [
+   {
+    "stem": "A bank consolidates risk exposures from several legacy systems with inconsistent identifiers and manual spreadsheets. Which is the most likely impact on its risk reporting?",
+    "options": [
+     "Slower, less accurate and less complete aggregation, with more errors and missed concentrations, especially under stress",
+     "Greater accuracy because manual review by analysts adds an extra layer of control over the system data",
+     "No impact if each system is accurate on its own, since consolidation only sums figures already validated",
+     "Faster reporting because inconsistencies are automatically resolved when the spreadsheets are consolidated, leaving no residual reconciliation work"
+    ],
+    "correct": 0,
+    "kind": "judgment"
+   },
+   {
+    "stem": "During a counterparty's sudden distress, a banking group needs its total exposure by the next morning. Each subsidiary uses its own counterparty codes and no one owns the mapping between them. What is the most likely consequence?",
+    "options": [
+     "The group's total exposure falls, since each code is netted across subsidiaries",
+     "The total arrives late, with exposures possibly missed or double counted",
+     "Only regulatory reporting suffers, while internal decisions are unaffected",
+     "Errors offset across subsidiaries, so the group total remains accurate"
+    ],
+    "correct": 1,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-7-LO3-Q3",
+  "lo_id": "FRM27-FRM-7-LO3",
+  "reading": "Chapter 7. Principles for Effective Data Aggregation and Risk Reporting",
+  "objective": "Describe key governance principles related to risk data aggregation and risk reporting.",
+  "study_note": {
+   "pt": "Princípios de governança do BCBS 239: governança (conselho e alta administração responsáveis e cientes das limitações), arquitetura de dados e infraestrutura de TI que suportem agregação mesmo em estresse, validação independente dos processos e planos de ação para lacunas. Também exige responsabilização por dados e para reporte, com alta administração ciente de limitações e consistência com políticas e processos de risco.",
+   "en": "BCBS 239 governance principles: governance (board and senior management accountable and aware of limitations), data architecture and IT infrastructure that support aggregation even under stress, independent validation of processes and action plans for gaps. It also requires accountability for data and reporting, with senior management aware of limitations and consistency with risk policies and processes."
+  },
+  "existing_questions": [
+   {
+    "stem": "Under the governance principles for risk data aggregation and reporting (BCBS 239), which statement is correct?",
+    "options": [
+     "Data aggregation is an IT matter that the board need not review, as long as the IT budget is approved",
+     "Aggregation capabilities should be validated only by the same unit that builds them, since it knows the data best",
+     "Board and senior management must ensure aggregation capabilities and reporting are supported by strong governance and independent validation",
+     "Governance requirements apply only in normal conditions and are suspended during stress, when speed matters most, and independent validation is optional for systemically important banks"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   },
+   {
+    "stem": "A bank is about to acquire another institution whose risk systems are incompatible with its own. In line with the BCBS 239 governance principle, what should happen?",
+    "options": [
+     "The IT team should take sole ownership, so the board need not be told of the gaps",
+     "Data issues should be studied only after the merged bank files its first report",
+     "Due diligence should assess the effect on risk data aggregation capabilities",
+     "The acquired firm should keep separate reports that are never added together"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-7-LO3-Q4",
+  "lo_id": "FRM27-FRM-7-LO3",
+  "reading": "Chapter 7. Principles for Effective Data Aggregation and Risk Reporting",
+  "objective": "Describe key governance principles related to risk data aggregation and risk reporting.",
+  "study_note": {
+   "pt": "Princípios de governança do BCBS 239: governança (conselho e alta administração responsáveis e cientes das limitações), arquitetura de dados e infraestrutura de TI que suportem agregação mesmo em estresse, validação independente dos processos e planos de ação para lacunas. Também exige responsabilização por dados e para reporte, com alta administração ciente de limitações e consistência com políticas e processos de risco.",
+   "en": "BCBS 239 governance principles: governance (board and senior management accountable and aware of limitations), data architecture and IT infrastructure that support aggregation even under stress, independent validation of processes and action plans for gaps. It also requires accountability for data and reporting, with senior management aware of limitations and consistency with risk policies and processes."
+  },
+  "existing_questions": [
+   {
+    "stem": "Under the governance principles for risk data aggregation and reporting (BCBS 239), which statement is correct?",
+    "options": [
+     "Data aggregation is an IT matter that the board need not review, as long as the IT budget is approved",
+     "Aggregation capabilities should be validated only by the same unit that builds them, since it knows the data best",
+     "Board and senior management must ensure aggregation capabilities and reporting are supported by strong governance and independent validation",
+     "Governance requirements apply only in normal conditions and are suspended during stress, when speed matters most, and independent validation is optional for systemically important banks"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   },
+   {
+    "stem": "A bank is about to acquire another institution whose risk systems are incompatible with its own. In line with the BCBS 239 governance principle, what should happen?",
+    "options": [
+     "The IT team should take sole ownership, so the board need not be told of the gaps",
+     "Data issues should be studied only after the merged bank files its first report",
+     "Due diligence should assess the effect on risk data aggregation capabilities",
+     "The acquired firm should keep separate reports that are never added together"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-7-LO4-Q3",
+  "lo_id": "FRM27-FRM-7-LO4",
+  "reading": "Chapter 7. Principles for Effective Data Aggregation and Risk Reporting",
+  "objective": "Describe characteristics of effective data architecture, IT infrastructure, and risk-reporting practices.",
+  "study_note": {
+   "pt": "Arquitetura e TI: modelo de dados integrado, taxonomia e definições comuns, fonte única de verdade, governança de dados com proprietários, automação e rastreabilidade (data lineage), capacidade de resistir a estresse. Aggregation: precisão, integridade, completude, tempestividade e adaptabilidade. Reporte: relatórios precisos, abrangentes, claros e úteis, com frequência adequada e distribuição às pessoas certas, e capacidade de relatórios ad hoc.",
+   "en": "Architecture and IT: integrated data model, common taxonomy and definitions, single source of truth, data governance with owners, automation and traceability (data lineage), resilience under stress. Aggregation qualities: accuracy, integrity, completeness, timeliness and adaptability. Reporting: accurate, comprehensive, clear and useful reports, with suitable frequency and distribution to the right people, plus ad hoc reporting capability."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following best describes effective data architecture and risk reporting practices?",
+    "options": [
+     "Separate data definitions in each business unit to preserve autonomy, reconciled by hand at month-end",
+     "Reports prepared mainly by hand at fixed month-end dates, with a standard format that never changes",
+     "Integrated data taxonomies and architecture across the group, with accurate, complete, clear and timely reports available ad hoc in stress",
+     "Detailed reports with every metric available so that recipients can find whatever they need themselves, with no need for any common data taxonomy across the group"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-7-LO4-Q4",
+  "lo_id": "FRM27-FRM-7-LO4",
+  "reading": "Chapter 7. Principles for Effective Data Aggregation and Risk Reporting",
+  "objective": "Describe characteristics of effective data architecture, IT infrastructure, and risk-reporting practices.",
+  "study_note": {
+   "pt": "Arquitetura e TI: modelo de dados integrado, taxonomia e definições comuns, fonte única de verdade, governança de dados com proprietários, automação e rastreabilidade (data lineage), capacidade de resistir a estresse. Aggregation: precisão, integridade, completude, tempestividade e adaptabilidade. Reporte: relatórios precisos, abrangentes, claros e úteis, com frequência adequada e distribuição às pessoas certas, e capacidade de relatórios ad hoc.",
+   "en": "Architecture and IT: integrated data model, common taxonomy and definitions, single source of truth, data governance with owners, automation and traceability (data lineage), resilience under stress. Aggregation qualities: accuracy, integrity, completeness, timeliness and adaptability. Reporting: accurate, comprehensive, clear and useful reports, with suitable frequency and distribution to the right people, plus ad hoc reporting capability."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following best describes effective data architecture and risk reporting practices?",
+    "options": [
+     "Separate data definitions in each business unit to preserve autonomy, reconciled by hand at month-end",
+     "Reports prepared mainly by hand at fixed month-end dates, with a standard format that never changes",
+     "Integrated data taxonomies and architecture across the group, with accurate, complete, clear and timely reports available ad hoc in stress",
+     "Detailed reports with every metric available so that recipients can find whatever they need themselves, with no need for any common data taxonomy across the group"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-8-LO1-Q3",
+  "lo_id": "FRM27-FRM-8-LO1",
+  "reading": "Chapter 8. Enterprise Risk Management and Future Trends",
+  "objective": "Describe Enterprise Risk Management (ERM) and compare an ERM program with a traditional silo-based risk management program.",
+  "study_note": {
+   "pt": "ERM é uma abordagem integrada e de toda a empresa para identificar, avaliar, agregar e gerenciar todos os riscos de forma consistente, alinhada à estratégia e ao apetite ao risco, com visão de portfólio e efeitos de diversificação. Na gestão em silos, cada área (mercado, crédito, operacional) gere seu risco com métricas próprias, sem visão consolidada, o que pode gerar lacunas, duplicações e decisões subótimas. ERM tem governança centralizada, CRO e linguagem comum.",
+   "en": "ERM is an integrated, enterprise-wide approach to identifying, assessing, aggregating and managing all risks consistently, aligned with strategy and risk appetite, with a portfolio view and diversification effects. In silo-based management, each area (market, credit, operational) manages its own risk with its own metrics and no consolidated view, which can create gaps, duplication and suboptimal decisions. ERM has centralized governance, a CRO and a common language."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which statement best compares an enterprise risk management (ERM) program with a traditional silo-based approach?",
+    "options": [
+     "ERM manages risks holistically, considering interactions and aggregating them against one risk appetite; silos manage each risk type apart",
+     "ERM manages each risk in isolation with specialized teams, while silo-based programs aggregate them into a portfolio view",
+     "ERM focuses only on financial risks such as market and credit, while silos also consider strategic and operational risks, with a central team supplying every estimate",
+     "ERM eliminates the need for business-line ownership of risk because a central team makes all risk decisions"
+    ],
+    "correct": 0,
+    "kind": "judgment"
+   },
+   {
+    "stem": "A firm's treasury buys protection against a rise in the euro, while a subsidiary independently buys protection against a fall in the euro for a matching amount and date. Each desk meets its own limits. How would an ERM program most likely treat this?",
+    "options": [
+     "Net the exposures across the firm first, then hedge only what is left over",
+     "Keep both hedges, since each desk has stayed within its own separate limit",
+     "Add the two exposures together and hedge the gross total a third time over",
+     "Stop measuring currency risk at desks, leaving only a yearly board review"
+    ],
+    "correct": 0,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-8-LO1-Q4",
+  "lo_id": "FRM27-FRM-8-LO1",
+  "reading": "Chapter 8. Enterprise Risk Management and Future Trends",
+  "objective": "Describe Enterprise Risk Management (ERM) and compare an ERM program with a traditional silo-based risk management program.",
+  "study_note": {
+   "pt": "ERM é uma abordagem integrada e de toda a empresa para identificar, avaliar, agregar e gerenciar todos os riscos de forma consistente, alinhada à estratégia e ao apetite ao risco, com visão de portfólio e efeitos de diversificação. Na gestão em silos, cada área (mercado, crédito, operacional) gere seu risco com métricas próprias, sem visão consolidada, o que pode gerar lacunas, duplicações e decisões subótimas. ERM tem governança centralizada, CRO e linguagem comum.",
+   "en": "ERM is an integrated, enterprise-wide approach to identifying, assessing, aggregating and managing all risks consistently, aligned with strategy and risk appetite, with a portfolio view and diversification effects. In silo-based management, each area (market, credit, operational) manages its own risk with its own metrics and no consolidated view, which can create gaps, duplication and suboptimal decisions. ERM has centralized governance, a CRO and a common language."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which statement best compares an enterprise risk management (ERM) program with a traditional silo-based approach?",
+    "options": [
+     "ERM manages risks holistically, considering interactions and aggregating them against one risk appetite; silos manage each risk type apart",
+     "ERM manages each risk in isolation with specialized teams, while silo-based programs aggregate them into a portfolio view",
+     "ERM focuses only on financial risks such as market and credit, while silos also consider strategic and operational risks, with a central team supplying every estimate",
+     "ERM eliminates the need for business-line ownership of risk because a central team makes all risk decisions"
+    ],
+    "correct": 0,
+    "kind": "judgment"
+   },
+   {
+    "stem": "A firm's treasury buys protection against a rise in the euro, while a subsidiary independently buys protection against a fall in the euro for a matching amount and date. Each desk meets its own limits. How would an ERM program most likely treat this?",
+    "options": [
+     "Net the exposures across the firm first, then hedge only what is left over",
+     "Keep both hedges, since each desk has stayed within its own separate limit",
+     "Add the two exposures together and hedge the gross total a third time over",
+     "Stop measuring currency risk at desks, leaving only a yearly board review"
+    ],
+    "correct": 0,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-8-LO2-Q3",
+  "lo_id": "FRM27-FRM-8-LO2",
+  "reading": "Chapter 8. Enterprise Risk Management and Future Trends",
+  "objective": "Describe the motivations for a firm to adopt an ERM initiative.",
+  "study_note": {
+   "pt": "Motivações: obter visão consolidada e identificar interações de riscos, melhorar a alocação de capital e o desempenho ajustado ao risco, reduzir perdas e a volatilidade de resultados, atender exigências de reguladores, agências de rating e acionistas, apoiar decisões estratégicas, evitar surpresas e eventos extremos, e reduzir custos pela eliminação de duplicidades. Ex.: reação regulatória pós-crise e pressão de investidores.",
+   "en": "Motivations: gain a consolidated view and identify risk interactions, improve capital allocation and risk-adjusted performance, reduce losses and earnings volatility, meet requirements of regulators, rating agencies and shareholders, support strategic decisions, avoid surprises and extreme events, and cut costs by eliminating duplication. Example: post-crisis regulatory response and investor pressure."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is a typical motivation for a firm to adopt an ERM initiative?",
+    "options": [
+     "Replacing the board's oversight with a single risk manager",
+     "Guaranteeing that no losses will occur in future",
+     "Avoiding all disclosure of risk to external parties",
+     "Better understanding of aggregate risk and interdependencies, improved capital allocation and decision making, and meeting regulator, rating agency and investor expectations"
+    ],
+    "correct": 3,
+    "kind": "concept"
+   },
+   {
+    "stem": "A board finds that capital is allocated to business lines by revenue, and two lines with similar profits turn out to carry very different risks and to lose money in the same scenarios. Which motivation for adopting ERM does this best illustrate?",
+    "options": [
+     "Allocating capital according to risk, with concentrations seen across lines",
+     "Removing all earnings volatility, so that no business line can ever lose money",
+     "Letting each line choose its own risk metric, so as to speed up local decisions",
+     "Replacing the board's oversight with a single model that sets capital by itself"
+    ],
+    "correct": 0,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-8-LO2-Q4",
+  "lo_id": "FRM27-FRM-8-LO2",
+  "reading": "Chapter 8. Enterprise Risk Management and Future Trends",
+  "objective": "Describe the motivations for a firm to adopt an ERM initiative.",
+  "study_note": {
+   "pt": "Motivações: obter visão consolidada e identificar interações de riscos, melhorar a alocação de capital e o desempenho ajustado ao risco, reduzir perdas e a volatilidade de resultados, atender exigências de reguladores, agências de rating e acionistas, apoiar decisões estratégicas, evitar surpresas e eventos extremos, e reduzir custos pela eliminação de duplicidades. Ex.: reação regulatória pós-crise e pressão de investidores.",
+   "en": "Motivations: gain a consolidated view and identify risk interactions, improve capital allocation and risk-adjusted performance, reduce losses and earnings volatility, meet requirements of regulators, rating agencies and shareholders, support strategic decisions, avoid surprises and extreme events, and cut costs by eliminating duplication. Example: post-crisis regulatory response and investor pressure."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is a typical motivation for a firm to adopt an ERM initiative?",
+    "options": [
+     "Replacing the board's oversight with a single risk manager",
+     "Guaranteeing that no losses will occur in future",
+     "Avoiding all disclosure of risk to external parties",
+     "Better understanding of aggregate risk and interdependencies, improved capital allocation and decision making, and meeting regulator, rating agency and investor expectations"
+    ],
+    "correct": 3,
+    "kind": "concept"
+   },
+   {
+    "stem": "A board finds that capital is allocated to business lines by revenue, and two lines with similar profits turn out to carry very different risks and to lose money in the same scenarios. Which motivation for adopting ERM does this best illustrate?",
+    "options": [
+     "Allocating capital according to risk, with concentrations seen across lines",
+     "Removing all earnings volatility, so that no business line can ever lose money",
+     "Letting each line choose its own risk metric, so as to speed up local decisions",
+     "Replacing the board's oversight with a single model that sets capital by itself"
+    ],
+    "correct": 0,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-8-LO3-Q3",
+  "lo_id": "FRM27-FRM-8-LO3",
+  "reading": "Chapter 8. Enterprise Risk Management and Future Trends",
+  "objective": "Explain best practices for the governance and implementation of an ERM program.",
+  "study_note": {
+   "pt": "Boas práticas: apoio e patrocínio do conselho e do CEO, CRO com independência e autoridade, estrutura de governança clara (comitê de risco, três linhas de defesa), apetite ao risco definido e ligado à estratégia, taxonomia comum, métricas e agregação consistentes, integração com planejamento e remuneração, implementação gradual e comunicação, e revisão contínua. Falhas comuns: ERM tratado como compliance, sem influência real nas decisões.",
+   "en": "Best practices: board and CEO sponsorship, a CRO with independence and authority, clear governance structure (risk committee, three lines of defense), a defined risk appetite tied to strategy, common taxonomy, consistent metrics and aggregation, integration with planning and compensation, phased rollout with communication, and continuous review. Common failure: ERM treated as compliance, with no real influence on decisions."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is considered a best practice for the governance and implementation of an ERM program?",
+    "options": [
+     "Implementing ERM entirely within the internal audit function",
+     "Senior-level sponsorship, usually a CRO, with board oversight, a clearly defined risk appetite and common risk language and metrics across the firm",
+     "Allowing each business unit to define its own risk categories",
+     "Launching the program with no link to strategy or performance targets"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-8-LO3-Q4",
+  "lo_id": "FRM27-FRM-8-LO3",
+  "reading": "Chapter 8. Enterprise Risk Management and Future Trends",
+  "objective": "Explain best practices for the governance and implementation of an ERM program.",
+  "study_note": {
+   "pt": "Boas práticas: apoio e patrocínio do conselho e do CEO, CRO com independência e autoridade, estrutura de governança clara (comitê de risco, três linhas de defesa), apetite ao risco definido e ligado à estratégia, taxonomia comum, métricas e agregação consistentes, integração com planejamento e remuneração, implementação gradual e comunicação, e revisão contínua. Falhas comuns: ERM tratado como compliance, sem influência real nas decisões.",
+   "en": "Best practices: board and CEO sponsorship, a CRO with independence and authority, clear governance structure (risk committee, three lines of defense), a defined risk appetite tied to strategy, common taxonomy, consistent metrics and aggregation, integration with planning and compensation, phased rollout with communication, and continuous review. Common failure: ERM treated as compliance, with no real influence on decisions."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is considered a best practice for the governance and implementation of an ERM program?",
+    "options": [
+     "Implementing ERM entirely within the internal audit function",
+     "Senior-level sponsorship, usually a CRO, with board oversight, a clearly defined risk appetite and common risk language and metrics across the firm",
+     "Allowing each business unit to define its own risk categories",
+     "Launching the program with no link to strategy or performance targets"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-8-LO4-Q3",
+  "lo_id": "FRM27-FRM-8-LO4",
+  "reading": "Chapter 8. Enterprise Risk Management and Future Trends",
+  "objective": "Describe risk culture, explain the characteristics of a strong corporate risk culture, and describe challenges to the establishment of a strong risk culture at a firm.",
+  "study_note": {
+   "pt": "Cultura de risco são as normas, atitudes e comportamentos de uma organização em relação a assumir e gerir riscos. Uma cultura forte tem tom da liderança, responsabilização, comunicação aberta e escalonamento de problemas, incentivos alinhados, e tratamento do risco como responsabilidade de todos. Desafios: pressão por lucros, silos, incentivos de curto prazo, medo de relatar más notícias, diversidade de práticas em unidades e países e dificuldade de medir cultura.",
+   "en": "Risk culture is the norms, attitudes and behaviors of an organization toward taking and managing risk. A strong culture has tone at the top, accountability, open communication and escalation of problems, aligned incentives, and risk treated as everyone's responsibility. Challenges: profit pressure, silos, short-term incentives, fear of reporting bad news, differing practices across units and countries, and the difficulty of measuring culture."
+  },
+  "existing_questions": [
+   {
+    "stem": "A firm's front-line employees hide errors for fear of punishment, and senior managers rarely discuss risk in strategy meetings. Which assessment regarding risk culture is most accurate?",
+    "options": [
+     "The culture is strong because fear of punishment reduces risk taking",
+     "Risk culture depends solely on written policies, which apparently exist",
+     "Risk culture is the responsibility of the risk department only",
+     "The culture is weak: a strong risk culture needs tone from the top, open communication and escalation of problems, accountability and incentives consistent with risk appetite"
+    ],
+    "correct": 3,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-8-LO4-Q4",
+  "lo_id": "FRM27-FRM-8-LO4",
+  "reading": "Chapter 8. Enterprise Risk Management and Future Trends",
+  "objective": "Describe risk culture, explain the characteristics of a strong corporate risk culture, and describe challenges to the establishment of a strong risk culture at a firm.",
+  "study_note": {
+   "pt": "Cultura de risco são as normas, atitudes e comportamentos de uma organização em relação a assumir e gerir riscos. Uma cultura forte tem tom da liderança, responsabilização, comunicação aberta e escalonamento de problemas, incentivos alinhados, e tratamento do risco como responsabilidade de todos. Desafios: pressão por lucros, silos, incentivos de curto prazo, medo de relatar más notícias, diversidade de práticas em unidades e países e dificuldade de medir cultura.",
+   "en": "Risk culture is the norms, attitudes and behaviors of an organization toward taking and managing risk. A strong culture has tone at the top, accountability, open communication and escalation of problems, aligned incentives, and risk treated as everyone's responsibility. Challenges: profit pressure, silos, short-term incentives, fear of reporting bad news, differing practices across units and countries, and the difficulty of measuring culture."
+  },
+  "existing_questions": [
+   {
+    "stem": "A firm's front-line employees hide errors for fear of punishment, and senior managers rarely discuss risk in strategy meetings. Which assessment regarding risk culture is most accurate?",
+    "options": [
+     "The culture is strong because fear of punishment reduces risk taking",
+     "Risk culture depends solely on written policies, which apparently exist",
+     "Risk culture is the responsibility of the risk department only",
+     "The culture is weak: a strong risk culture needs tone from the top, open communication and escalation of problems, accountability and incentives consistent with risk appetite"
+    ],
+    "correct": 3,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-8-LO5-Q3",
+  "lo_id": "FRM27-FRM-8-LO5",
+  "reading": "Chapter 8. Enterprise Risk Management and Future Trends",
+  "objective": "Explain the role of scenario analysis in the implementation of an ERM program and describe its advantages and disadvantages.",
+  "study_note": {
+   "pt": "Análise de cenários explora resultados sob eventos plausíveis, mesmo de baixa probabilidade, e dentro do ERM complementa medidas estatísticas como o VaR, estimula discussão estratégica, revela vulnerabilidades e interações de riscos e apoia o planejamento de contingência. Vantagens: intuitiva, não depende de distribuição histórica e inclui eventos inéditos. Desvantagens: subjetividade, dificuldade de atribuir probabilidades, risco de omitir cenários e dependência da qualidade dos pressupostos.",
+   "en": "Scenario analysis explores outcomes under plausible events, even low-probability ones, and within ERM complements statistical measures such as VaR, stimulates strategic discussion, reveals vulnerabilities and risk interactions and supports contingency planning. Advantages: intuitive, not tied to historical distributions, and can include unprecedented events. Disadvantages: subjectivity, difficulty assigning probabilities, risk of omitted scenarios and dependence on assumption quality."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following describes an advantage and a disadvantage of scenario analysis in an ERM program?",
+    "options": [
+     "It produces objective probabilities for each scenario, but it can only reproduce past events",
+     "It can explore severe, forward-looking events and interactions not seen in historical data, but it is subjective and the choice and probability of scenarios are hard to justify",
+     "It requires no judgment, but it cannot be used for operational risk",
+     "It replaces the need for quantitative models, but it is always cheap and quick to run"
+    ],
+    "correct": 1,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-8-LO5-Q4",
+  "lo_id": "FRM27-FRM-8-LO5",
+  "reading": "Chapter 8. Enterprise Risk Management and Future Trends",
+  "objective": "Explain the role of scenario analysis in the implementation of an ERM program and describe its advantages and disadvantages.",
+  "study_note": {
+   "pt": "Análise de cenários explora resultados sob eventos plausíveis, mesmo de baixa probabilidade, e dentro do ERM complementa medidas estatísticas como o VaR, estimula discussão estratégica, revela vulnerabilidades e interações de riscos e apoia o planejamento de contingência. Vantagens: intuitiva, não depende de distribuição histórica e inclui eventos inéditos. Desvantagens: subjetividade, dificuldade de atribuir probabilidades, risco de omitir cenários e dependência da qualidade dos pressupostos.",
+   "en": "Scenario analysis explores outcomes under plausible events, even low-probability ones, and within ERM complements statistical measures such as VaR, stimulates strategic discussion, reveals vulnerabilities and risk interactions and supports contingency planning. Advantages: intuitive, not tied to historical distributions, and can include unprecedented events. Disadvantages: subjectivity, difficulty assigning probabilities, risk of omitted scenarios and dependence on assumption quality."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following describes an advantage and a disadvantage of scenario analysis in an ERM program?",
+    "options": [
+     "It produces objective probabilities for each scenario, but it can only reproduce past events",
+     "It can explore severe, forward-looking events and interactions not seen in historical data, but it is subjective and the choice and probability of scenarios are hard to justify",
+     "It requires no judgment, but it cannot be used for operational risk",
+     "It replaces the need for quantitative models, but it is always cheap and quick to run"
+    ],
+    "correct": 1,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-8-LO6-Q3",
+  "lo_id": "FRM27-FRM-8-LO6",
+  "reading": "Chapter 8. Enterprise Risk Management and Future Trends",
+  "objective": "Explain the use of scenario analysis in stress testing programs and capital planning.",
+  "study_note": {
+   "pt": "Em stress testing, cenários (históricos, hipotéticos, macroeconômicos ou reversos) definem choques severos mas plausíveis cujo impacto em resultados, ativos ponderados por risco e capital é projetado. Na capital planning, o banco verifica se manteria capital acima dos mínimos regulatórios e de seu apetite ao longo do cenário adverso, decidindo sobre dividendos, recompras, captações e ajustes de portfólio. Reguladores exigem programas como CCAR/DFAST e ICAAP.",
+   "en": "In stress testing, scenarios (historical, hypothetical, macroeconomic or reverse) define severe but plausible shocks whose impact on earnings, risk-weighted assets and capital is projected. In capital planning, the bank checks whether it would keep capital above regulatory minimums and its own appetite throughout the adverse scenario, deciding on dividends, buybacks, capital raising and portfolio adjustments. Supervisors require programs such as CCAR/DFAST and ICAAP."
+  },
+  "existing_questions": [
+   {
+    "stem": "How is scenario analysis used in stress testing programs and capital planning?",
+    "options": [
+     "Only the most probable scenario is used, to forecast next quarter's earnings",
+     "Scenarios are used solely for marketing communications to investors",
+     "Severe but plausible scenarios are translated into impacts on earnings, losses and capital to test whether capital remains above requirements and to inform buffers and management actions",
+     "Scenarios are applied only to liquidity, never to capital"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-8-LO6-Q4",
+  "lo_id": "FRM27-FRM-8-LO6",
+  "reading": "Chapter 8. Enterprise Risk Management and Future Trends",
+  "objective": "Explain the use of scenario analysis in stress testing programs and capital planning.",
+  "study_note": {
+   "pt": "Em stress testing, cenários (históricos, hipotéticos, macroeconômicos ou reversos) definem choques severos mas plausíveis cujo impacto em resultados, ativos ponderados por risco e capital é projetado. Na capital planning, o banco verifica se manteria capital acima dos mínimos regulatórios e de seu apetite ao longo do cenário adverso, decidindo sobre dividendos, recompras, captações e ajustes de portfólio. Reguladores exigem programas como CCAR/DFAST e ICAAP.",
+   "en": "In stress testing, scenarios (historical, hypothetical, macroeconomic or reverse) define severe but plausible shocks whose impact on earnings, risk-weighted assets and capital is projected. In capital planning, the bank checks whether it would keep capital above regulatory minimums and its own appetite throughout the adverse scenario, deciding on dividends, buybacks, capital raising and portfolio adjustments. Supervisors require programs such as CCAR/DFAST and ICAAP."
+  },
+  "existing_questions": [
+   {
+    "stem": "How is scenario analysis used in stress testing programs and capital planning?",
+    "options": [
+     "Only the most probable scenario is used, to forecast next quarter's earnings",
+     "Scenarios are used solely for marketing communications to investors",
+     "Severe but plausible scenarios are translated into impacts on earnings, losses and capital to test whether capital remains above requirements and to inform buffers and management actions",
+     "Scenarios are applied only to liquidity, never to capital"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-9-LO1-Q3",
+  "lo_id": "FRM27-FRM-9-LO1",
+  "reading": "Chapter 9. Learning from Financial Disasters",
+  "objective": "Analyze the following factors that contributed to the given case studies of financial disasters and examine the key lessons learned from these case studies: - Interest rate risk, including the 1980s savings and loan crisis in the U.S.",
+  "study_note": {
+   "pt": "Na crise das S&Ls dos anos 1980 nos EUA, as instituições financiavam hipotecas de taxa fixa e longo prazo com depósitos de curto prazo, com descasamento de duration. Quando os juros subiram no fim dos anos 1970 e início dos 80, o custo de captação superou o retorno dos ativos e o valor de mercado dos ativos caiu, gerando insolvência. Desregulamentação, seguro de depósitos com risco moral e fraca supervisão agravaram o problema. Lições: gestão de gap e duration, hedge com swaps e supervisão tempestiva.",
+   "en": "In the 1980s US S&L crisis, thrifts funded long-term fixed-rate mortgages with short-term deposits, a duration mismatch. When rates rose in the late 1970s and early 1980s, funding costs exceeded asset yields and the market value of assets fell, producing insolvency. Deregulation, deposit insurance with moral hazard and weak supervision worsened the problem. Lessons: gap and duration management, hedging with swaps and timely supervision.",
+   "f": "ΔVE ≈ −(D_A − (L/A)·D_L)·A·Δy"
+  },
+  "existing_questions": [
+   {
+    "stem": "Which statement best describes the main cause of the 1980s U.S. savings and loan (S&L) crisis from an interest rate risk perspective?",
+    "options": [
+     "S&Ls funded long-term fixed-rate mortgages with short-term deposits, so rising short-term rates raised funding costs above asset yields; deregulation and weak supervision then encouraged risk taking",
+     "S&Ls funded short-term floating-rate loans with long-term fixed-rate debt, so falling rates hurt them",
+     "The crisis resulted mainly from foreign exchange mismatches in S&L balance sheets",
+     "S&Ls suffered because deposit insurance made depositors monitor risk more closely"
+    ],
+    "correct": 0,
+    "kind": "judgment"
+   },
+   {
+    "stem": "A thrift holds 30-year fixed-rate mortgages yielding 7%, funded by deposits that reprice every three months and cost 5%. Short rates jump so that deposits now cost 10%. Ignoring other items, which outcome follows?",
+    "options": [
+     "Net interest margin widens, since higher market rates lift the mortgage income",
+     "Margin turns negative, but the mortgages gain value and offset the lost income",
+     "Net interest margin turns negative and the mortgages lose market value",
+     "Margin stays at 2%, because deposit insurance fixes the cost of the deposits"
+    ],
+    "correct": 2,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-9-LO1-Q4",
+  "lo_id": "FRM27-FRM-9-LO1",
+  "reading": "Chapter 9. Learning from Financial Disasters",
+  "objective": "Analyze the following factors that contributed to the given case studies of financial disasters and examine the key lessons learned from these case studies: - Interest rate risk, including the 1980s savings and loan crisis in the U.S.",
+  "study_note": {
+   "pt": "Na crise das S&Ls dos anos 1980 nos EUA, as instituições financiavam hipotecas de taxa fixa e longo prazo com depósitos de curto prazo, com descasamento de duration. Quando os juros subiram no fim dos anos 1970 e início dos 80, o custo de captação superou o retorno dos ativos e o valor de mercado dos ativos caiu, gerando insolvência. Desregulamentação, seguro de depósitos com risco moral e fraca supervisão agravaram o problema. Lições: gestão de gap e duration, hedge com swaps e supervisão tempestiva.",
+   "en": "In the 1980s US S&L crisis, thrifts funded long-term fixed-rate mortgages with short-term deposits, a duration mismatch. When rates rose in the late 1970s and early 1980s, funding costs exceeded asset yields and the market value of assets fell, producing insolvency. Deregulation, deposit insurance with moral hazard and weak supervision worsened the problem. Lessons: gap and duration management, hedging with swaps and timely supervision.",
+   "f": "ΔVE ≈ −(D_A − (L/A)·D_L)·A·Δy"
+  },
+  "existing_questions": [
+   {
+    "stem": "Which statement best describes the main cause of the 1980s U.S. savings and loan (S&L) crisis from an interest rate risk perspective?",
+    "options": [
+     "S&Ls funded long-term fixed-rate mortgages with short-term deposits, so rising short-term rates raised funding costs above asset yields; deregulation and weak supervision then encouraged risk taking",
+     "S&Ls funded short-term floating-rate loans with long-term fixed-rate debt, so falling rates hurt them",
+     "The crisis resulted mainly from foreign exchange mismatches in S&L balance sheets",
+     "S&Ls suffered because deposit insurance made depositors monitor risk more closely"
+    ],
+    "correct": 0,
+    "kind": "judgment"
+   },
+   {
+    "stem": "A thrift holds 30-year fixed-rate mortgages yielding 7%, funded by deposits that reprice every three months and cost 5%. Short rates jump so that deposits now cost 10%. Ignoring other items, which outcome follows?",
+    "options": [
+     "Net interest margin widens, since higher market rates lift the mortgage income",
+     "Margin turns negative, but the mortgages gain value and offset the lost income",
+     "Net interest margin turns negative and the mortgages lose market value",
+     "Margin stays at 2%, because deposit insurance fixes the cost of the deposits"
+    ],
+    "correct": 2,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 1
+ }
+]

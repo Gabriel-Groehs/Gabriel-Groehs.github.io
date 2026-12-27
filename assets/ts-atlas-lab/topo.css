@@ -1,0 +1,65 @@
+/* Time Series Atlas · modelo animado no topo do capítulo, fluxograma abaixo */
+.stage.labMode .mvBar,.stage.labMode .mv,.stage.labMode .mvCaps{display:none}
+
+/* barra fixa: capítulo + alternância entre as duas vistas */
+.mvBar{position:sticky;top:-14px;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:-14px -16px 10px;padding:8px 18px;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line2);box-shadow:0 4px 14px rgba(20,32,43,.05)}
+.mvTit{display:flex;align-items:baseline;gap:10px;min-width:0}
+.mvTit span{flex:none;font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);padding:2px 6px}
+.mvTit h2{margin:0;font-family:var(--serif);font-size:18px;font-weight:600;line-height:1.2;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mvSeg{flex:none;display:inline-flex;border:1px solid var(--ink)}
+.mvSeg button{display:flex;align-items:center;gap:7px;border:0;background:#fff;padding:5px 13px 5px 8px;font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer;transition:background .2s,color .2s}
+.mvSeg button+button{border-left:1px solid var(--ink)}
+.mvSeg i{font:700 10px/17px var(--mono);width:17px;height:17px;border-radius:50%;text-align:center;background:var(--line);color:var(--ink2)}
+.mvSeg button:hover{background:var(--wash)}
+.mvSeg button.on{background:var(--ink);color:#fff}
+.mvSeg button.on i{background:var(--accent);color:#fff}
+
+/* modelos do capítulo */
+.mvChips{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 9px}
+.mvChips .lab-k{margin-right:5px}
+.mvChips button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:#fff;padding:4px 11px 4px 7px;font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.mvChips button i{font:600 10px var(--mono);color:var(--accent)}
+.mvChips button:hover{border-color:var(--accent);color:var(--accent)}
+.mvChips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.mvChips button.on i{color:#cfeadd}
+
+.mvFoot{display:flex;align-items:stretch;gap:8px;margin:10px 0 16px}
+.mvDown{flex:1;display:flex;align-items:center;gap:10px;border:1px solid var(--line2);border-left:3px solid var(--accent);background:#fff;padding:9px 14px;text-align:left;cursor:pointer;font-size:13px;color:var(--muted)}
+.mvDown b{color:var(--ink);font-weight:600}
+.mvDown svg{width:18px;height:18px;margin-left:auto;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:mvBob 1.8s ease-in-out infinite}
+.mvDown:hover{border-color:var(--accent)}
+@keyframes mvBob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+.mvNext{border:1px solid var(--line2);background:#fff;padding:9px 14px;font-size:13px;color:var(--ink2);cursor:pointer}
+.mvNext[hidden],.mv[hidden]{display:none}
+.mvNext:hover{border-color:var(--accent);color:var(--accent)}
+.mvBar button:focus-visible,.mv button:focus-visible,.mvCaps button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* fluxograma: a altura acompanha o desenho, sem faixas vazias */
+.paper{min-height:0;grid-template-rows:auto auto var(--canvasH,560px) auto}
+#svg{touch-action:pan-y}
+.edgeLabel{font-size:10.5px;fill:#3f4b56}
+.edgeLabel.visible{opacity:1}
+.zoomTools{top:auto;bottom:8px}
+.runBadge{cursor:pointer}
+.runBadge circle{fill:#fff;stroke:var(--accent);stroke-width:1.6;transition:fill .15s}
+.runBadge path{fill:var(--accent);transition:fill .15s}
+.runBadge:hover circle,.nodeG.emCena .runBadge circle{fill:var(--accent)}
+.runBadge:hover path,.nodeG.emCena .runBadge path{fill:#fff}
+.nodeG.emCena .nodeBox{stroke:var(--accent);stroke-width:2.4}
+.figHint kbd{font:inherit;border:1px solid var(--line2);padding:0 3px;border-radius:2px}
+
+.mvCaps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+.mvCaps button{border:1px solid var(--line2);background:#fff;padding:9px 14px;cursor:pointer;text-align:left}
+.mvCaps button.prox{text-align:right}
+.mvCaps button:hover{border-color:var(--accent)}
+.mvCaps small{display:block;font-family:var(--mono);font-size:10px;color:var(--accent);margin-bottom:2px}
+.mvCaps b{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--ink)}
+
+@media(max-width:1180px){.mvTit h2{font-size:16px}}
+@media(max-width:760px){
+  .mvBar{top:-10px;margin:-10px -10px 10px;padding:7px 10px;flex-wrap:wrap;gap:6px}
+  .mvTit h2{white-space:normal;font-size:15px}
+  .mvSeg{width:100%}.mvSeg button{flex:1;justify-content:center}
+  .mvFoot{flex-direction:column}.mvDown span{display:none}
+}
+@media(prefers-reduced-motion:reduce){.mvDown svg{animation:none}}

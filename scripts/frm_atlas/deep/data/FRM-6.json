@@ -1,0 +1,1510 @@
+{
+ "code": "FRM-6",
+ "intro": {
+  "en": "Two stocks can have the same CAPM beta and react very differently when interest rates jump. A single market factor cannot show that. **Multifactor models** describe a return through several sources of common risk, and the **Arbitrage Pricing Theory** (APT) explains what expected return each exposure should earn if nobody can make money from nothing.\n\nThe thread is a portfolio of **USD 100 million** with a beta of 1.20 to a market factor and 0.50 to an interest-rate factor. The risk-free rate is 3%, the market premium 5% and the rate premium 2%. With these numbers you will compute its expected return, hedge both exposures and see what risk is still there afterwards.",
+  "pt": "Duas ações podem ter o mesmo beta do CAPM e reagir de modo muito diferente quando os juros saltam. Um único fator de mercado não mostra isso. Os **modelos multifatoriais** descrevem o retorno por várias fontes de risco comum, e a **Arbitrage Pricing Theory** (APT) explica que retorno esperado cada exposição deve pagar se ninguém consegue ganhar dinheiro do nada.\n\nO fio condutor é uma carteira de **USD 100 milhões** com beta de 1,20 a um fator de mercado e de 0,50 a um fator de juros. A taxa livre de risco é 3%, o prêmio de mercado 5% e o prêmio do fator de juros 2%. Com esses números você vai calcular o retorno esperado, proteger as duas exposições e ver que risco ainda sobra."
+ },
+ "sections": [
+  {
+   "h": {
+    "en": "The factor model: common causes and private news",
+    "pt": "O modelo de fatores: causas comuns e notícias próprias"
+   },
+   "los": [
+    2,
+    3
+   ],
+   "body": {
+    "en": "A **factor model** splits a return into what was expected and two kinds of surprise. A **factor surprise** is the difference between the realized value of a common variable and the value expected for it. An **idiosyncratic surprise** belongs to one asset: a lost contract, a fire, a fraud.\n\nThe **factor beta** (or loading) says how many percentage points the return moves for a one-point surprise in that factor, holding the other factors fixed. A beta of 0.50 to rates means that a surprise of 2 points in the rate factor adds 1 point of return. The sign depends on how the factor is defined. Here it is the return of a rate-factor portfolio, which is not the change in yields.\n\nOnly the surprise enters because the expected value is already inside $E(R)$. If the market was expected to return 8% and it returns 8%, the market adds nothing to the result, however large the 8% looks.\n\nThe model also needs assumptions about the leftover term $ε$. It has mean zero, it is uncorrelated with the factors, and in the strict version it is uncorrelated across assets. If two banks share an exposure that no factor captures, their residuals move together and the model understates joint risk.",
+    "pt": "Um **modelo de fatores** divide o retorno no que era esperado e em dois tipos de surpresa. A **surpresa de fator** é a diferença entre o valor realizado de uma variável comum e o valor que se esperava dela. A **surpresa idiossincrática** pertence a um só ativo: um contrato perdido, um incêndio, uma fraude.\n\nO **beta de fator** (ou carga) diz quantos pontos percentuais o retorno se move para uma surpresa de um ponto naquele fator, mantidos os outros fixos. Um beta de 0,50 em juros significa que uma surpresa de 2 pontos no fator de juros soma 1 ponto ao retorno. O sinal depende de como o fator é definido. Aqui ele é o retorno de uma carteira do fator de juros, que não é a variação das taxas.\n\nSó a surpresa entra porque o valor esperado já está dentro de $E(R)$. Se o mercado deveria render 8% e rende 8%, ele nada acrescenta ao resultado, por maiores que os 8% pareçam.\n\nO modelo também exige hipóteses sobre o termo que sobra, $ε$. Ele tem média zero, não se correlaciona com os fatores e, na versão estrita, não se correlaciona entre ativos. Se dois bancos compartilham uma exposição que nenhum fator captura, seus resíduos andam juntos e o modelo subestima o risco conjunto."
+   },
+   "exam": {
+    "en": "Calculation items give expected and actual values of each factor. Use the difference, not the level, and add it to $E(R)$, not to the risk-free rate.",
+    "pt": "Itens de cálculo dão o valor esperado e o realizado de cada fator. Use a diferença, não o nível, e some-a a $E(R)$, não à taxa livre de risco."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Realized return with factor surprises",
+      "pt": "Retorno realizado com surpresas de fator"
+     },
+     "tex": "@r{R} = @m{E(R)} + @a{β_M F_M} + @b{β_I F_I} + @e{ε}",
+     "steps": [
+      {
+       "on": [
+        "m"
+       ],
+       "tex": "E(R)",
+       "h": {
+        "en": "Start from the forecast",
+        "pt": "Parta da previsão"
+       },
+       "t": {
+        "en": "If every factor comes out as expected and nothing private happens, this is the return.",
+        "pt": "Se cada fator sair como esperado e nada específico acontecer, este é o retorno."
+       }
+      },
+      {
+       "on": [
+        "a",
+        "b"
+       ],
+       "tex": "β_M F_M + β_I F_I",
+       "h": {
+        "en": "Scale each surprise",
+        "pt": "Escale cada surpresa"
+       },
+       "t": {
+        "en": "Here F is actual minus expected. Multiplying by beta converts a surprise in the factor into points of return; the effects add because the model is linear.",
+        "pt": "Aqui F é o realizado menos o esperado. Multiplicar pelo beta converte a surpresa do fator em pontos de retorno; os efeitos se somam porque o modelo é linear."
+       }
+      },
+      {
+       "on": [
+        "e",
+        "r"
+       ],
+       "tex": "R = E(R) + β_M F_M + β_I F_I + ε",
+       "h": {
+        "en": "Add the private news",
+        "pt": "Some a notícia própria"
+       },
+       "t": {
+        "en": "Whatever the factors do not explain is collected in the residual. It is specific to this asset and has zero expected value.",
+        "pt": "O que os fatores não explicam fica no resíduo. Ele é específico deste ativo e tem valor esperado zero."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Expected return 10%. The market factor comes in 4 points below forecast, the rate factor 1 point above, and the asset-specific news adds 0.8%.",
+       "pt": "Retorno esperado de 10%. O fator de mercado vem 4 pontos abaixo do previsto, o de juros 1 ponto acima, e a notícia própria soma 0,8%."
+      },
+      "expr": "q+b*u+g*w+k",
+      "ans": 0.065,
+      "num": "R = {{q}} + {{b}} × ({{u}}) + {{g}} × {{w}} + {{k}} = {{out}}",
+      "out": {
+       "name": {
+        "en": "Realized return",
+        "pt": "Retorno realizado"
+       },
+       "f": "pct",
+       "d": 2
+      },
+      "x": "u",
+      "vars": [
+       {
+        "id": "u",
+        "sym": "F_M",
+        "name": {
+         "en": "market surprise",
+         "pt": "surpresa de mercado"
+        },
+        "val": -0.04,
+        "min": -0.2,
+        "max": 0.2,
+        "step": 0.01,
+        "d": 1,
+        "f": "pct",
+        "shock": 0.02
+       },
+       {
+        "id": "w",
+        "sym": "F_I",
+        "name": {
+         "en": "rate-factor surprise",
+         "pt": "surpresa do fator de juros"
+        },
+        "val": 0.01,
+        "min": -0.05,
+        "max": 0.05,
+        "step": 0.005,
+        "d": 1,
+        "f": "pct",
+        "shock": 0.01
+       },
+       {
+        "id": "b",
+        "sym": "β_M",
+        "name": {
+         "en": "market beta",
+         "pt": "beta de mercado"
+        },
+        "val": 1.2,
+        "min": 0,
+        "max": 2,
+        "step": 0.1,
+        "d": 2,
+        "shock": 0.2
+       },
+       {
+        "id": "g",
+        "sym": "β_I",
+        "name": {
+         "en": "rate beta",
+         "pt": "beta de juros"
+        },
+        "val": 0.5,
+        "min": -1,
+        "max": 2,
+        "step": 0.1,
+        "d": 2,
+        "shock": 0.2
+       },
+       {
+        "id": "q",
+        "sym": "E(R)",
+        "name": {
+         "en": "expected return",
+         "pt": "retorno esperado"
+        },
+        "val": 0.1,
+        "min": 0,
+        "max": 0.2,
+        "step": 0.005,
+        "d": 1,
+        "f": "pct",
+        "shock": 0.01
+       },
+       {
+        "id": "k",
+        "sym": "ε",
+        "name": {
+         "en": "idiosyncratic surprise",
+         "pt": "surpresa idiossincrática"
+        },
+        "val": 0.008,
+        "min": -0.1,
+        "max": 0.1,
+        "step": 0.002,
+        "d": 1,
+        "f": "pct",
+        "shock": 0.01
+       }
+      ],
+      "read": {
+       "en": "The slope of the line is the market beta: each point of market surprise moves the return by 1.2 points. At zero surprise the return is still 11.3%, because the rate and private surprises were positive.",
+       "pt": "A inclinação da reta é o beta de mercado: cada ponto de surpresa do mercado move o retorno em 1,2 ponto. Com surpresa zero o retorno ainda é 11,3%, porque as surpresas de juros e a própria foram positivas."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "The APT: diversify, then forbid free money",
+    "pt": "A APT: diversificar e depois proibir dinheiro de graça"
+   },
+   "los": [
+    1
+   ],
+   "body": {
+    "en": "Ross built the APT on three ideas. First, returns follow a **factor structure** with a few common factors. Second, there are enough assets to form **well-diversified portfolios**, in which the residuals largely cancel. Third, there is **no arbitrage**: a portfolio that costs nothing and carries no risk cannot earn a positive return. It also assumes that investors can borrow, lend and sell short with little friction.\n\nDiversification matters because a residual cannot be hedged with factor portfolios. With equal weights and uncorrelated residuals of the same size, the residual volatility of $m$ assets is $σ_ε$ divided by $\\sqrt{m}$.\n\nNow take a well-diversified portfolio Q with betas 1.20 and 0.50, but expected to earn 11% instead of 10%. Buy USD 100 million of Q, short USD 120 million of factor portfolio A (betas 1 and 0, expected 8%) and USD 50 million of B (betas 0 and 1, expected 5%), and lend the remaining USD 70 million at 3%. The trade needs no money, has zero factor betas and expects USD 1 million a year. Traders would buy Q and sell the replica until the gap closed.\n\nThe conclusion is **linear pricing**: expected excess return equals each beta times the premium of that factor. A constant premium per unit of beta is what stops one exposure from having two prices.",
+    "pt": "Ross construiu a APT sobre três ideias. Primeiro, os retornos seguem uma **estrutura de fatores**, com poucos fatores comuns. Segundo, há ativos suficientes para formar **carteiras bem diversificadas**, em que os resíduos em boa parte se cancelam. Terceiro, não há **arbitragem**: uma carteira que não custa nada e não tem risco não pode render um valor positivo. Supõe-se ainda que se possa captar, aplicar e vender a descoberto com pouco atrito.\n\nA diversificação importa porque o resíduo não se protege com carteiras de fator. Com pesos iguais e resíduos não correlacionados de mesmo tamanho, a volatilidade residual de $m$ ativos é $σ_ε$ dividido por $\\sqrt{m}$.\n\nTome agora uma carteira bem diversificada Q com betas 1,20 e 0,50, mas da qual se esperam 11% em vez de 10%. Compre USD 100 milhões de Q, venda a descoberto USD 120 milhões da carteira de fator A (betas 1 e 0, retorno esperado de 8%) e USD 50 milhões de B (betas 0 e 1, retorno esperado de 5%), e aplique os USD 70 milhões restantes a 3%. A operação não exige dinheiro, tem betas zero e promete USD 1 milhão por ano. Os arbitradores comprariam Q e venderiam a réplica até a diferença sumir.\n\nA conclusão é a **precificação linear**: o retorno esperado em excesso é cada beta vezes o prêmio do fator. Um prêmio constante por unidade de beta é o que impede uma exposição de ter dois preços."
+   },
+   "exam": {
+    "en": "*Explain* items ask for the assumptions. The wrong options usually import normal returns, mean-variance investors or a market portfolio, none of which the APT requires.",
+    "pt": "Itens de *explicar* pedem as hipóteses. As alternativas erradas costumam importar retornos normais, investidores de média-variância ou carteira de mercado, e a APT não exige nada disso."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Residual volatility of an equally weighted portfolio",
+      "pt": "Volatilidade residual de uma carteira com pesos iguais"
+     },
+     "tex": "@s{σ_p} = \\frac{ @a{σ_ε} }{ \\sqrt{ @m{m} } }",
+     "steps": [
+      {
+       "on": [
+        "a"
+       ],
+       "tex": "σ_ε^{2}",
+       "h": {
+        "en": "Start with one residual",
+        "pt": "Comece com um resíduo"
+       },
+       "t": {
+        "en": "Each asset carries private noise with the same variance. Variances, not volatilities, are what can be added.",
+        "pt": "Cada ativo carrega um ruído próprio com a mesma variância. O que se pode somar são variâncias, não volatilidades."
+       }
+      },
+      {
+       "on": [
+        "m"
+       ],
+       "tex": "\\frac{σ_ε^{2}}{m}",
+       "h": {
+        "en": "Weight and add",
+        "pt": "Pondere e some"
+       },
+       "t": {
+        "en": "Each weight is 1/m and enters the variance squared. Adding m equal uncorrelated terms leaves the single variance divided by m.",
+        "pt": "Cada peso é 1/m e entra ao quadrado na variância. Somar m termos iguais não correlacionados deixa a variância de um dividida por m."
+       }
+      },
+      {
+       "on": [
+        "s"
+       ],
+       "tex": "σ_p = \\frac{σ_ε}{\\sqrt{m}}",
+       "h": {
+        "en": "Return to volatility",
+        "pt": "Volte à volatilidade"
+       },
+       "t": {
+        "en": "The square root restores the unit of return. To halve the residual risk the number of assets must be multiplied by four.",
+        "pt": "A raiz devolve a unidade de retorno. Para reduzir o risco residual à metade, o número de ativos precisa ser multiplicado por quatro."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "100 assets, equal weights, residual volatility of 30% each, residuals uncorrelated.",
+       "pt": "100 ativos, pesos iguais, volatilidade residual de 30% cada, resíduos não correlacionados."
+      },
+      "expr": "s/sqrt(m)",
+      "ans": 0.03,
+      "num": "σ_p = \\frac{ {{s}} }{ \\sqrt{ {{m}} } } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Residual volatility of the portfolio",
+        "pt": "Volatilidade residual da carteira"
+       },
+       "f": "pct",
+       "d": 2
+      },
+      "x": "m",
+      "vars": [
+       {
+        "id": "m",
+        "sym": "m",
+        "name": {
+         "en": "number of assets",
+         "pt": "número de ativos"
+        },
+        "val": 100,
+        "min": 5,
+        "max": 500,
+        "step": 5,
+        "d": 0,
+        "shock": 25
+       },
+       {
+        "id": "s",
+        "sym": "σ_ε",
+        "name": {
+         "en": "residual volatility of one asset",
+         "pt": "volatilidade residual de um ativo"
+        },
+        "val": 0.3,
+        "min": 0.1,
+        "max": 0.6,
+        "step": 0.05,
+        "d": 0,
+        "f": "pct",
+        "shock": 0.05
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Residuals with 5% pairwise correlation",
+         "pt": "Resíduos com correlação de 5% entre pares"
+        },
+        "expr": "s*sqrt(0.05+0.95/m)"
+       }
+      ],
+      "read": {
+       "en": "The curve falls fast and then flattens. With a small correlation between residuals it stops falling near 6.7%, however many assets are added: that common part is a missing factor.",
+       "pt": "A curva cai depressa e depois achata. Com uma pequena correlação entre resíduos, ela para de cair perto de 6,7%, por mais ativos que entrem: essa parte comum é um fator que falta."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "table",
+     "title": {
+      "en": "The arbitrage against a mispriced Q (USD million)",
+      "pt": "A arbitragem contra um Q mal precificado (USD milhões)"
+     },
+     "head": [
+      {
+       "en": "Position",
+       "pt": "Posição"
+      },
+      {
+       "en": "Value",
+       "pt": "Valor"
+      },
+      {
+       "en": "Market beta × value",
+       "pt": "Beta de mercado × valor"
+      },
+      {
+       "en": "Rate beta × value",
+       "pt": "Beta de juros × valor"
+      },
+      {
+       "en": "Expected gain",
+       "pt": "Ganho esperado"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Long Q",
+        "pt": "Comprado em Q"
+       },
+       "100",
+       "120",
+       "50",
+       {
+        "en": "11.0",
+        "pt": "11,0"
+       }
+      ],
+      [
+       {
+        "en": "Short A",
+        "pt": "Vendido em A"
+       },
+       "−120",
+       "−120",
+       "0",
+       {
+        "en": "−9.6",
+        "pt": "−9,6"
+       }
+      ],
+      [
+       {
+        "en": "Short B",
+        "pt": "Vendido em B"
+       },
+       "−50",
+       "0",
+       "−50",
+       {
+        "en": "−2.5",
+        "pt": "−2,5"
+       }
+      ],
+      [
+       {
+        "en": "Risk-free lending",
+        "pt": "Aplicação livre de risco"
+       },
+       "70",
+       "0",
+       "0",
+       {
+        "en": "2.1",
+        "pt": "2,1"
+       }
+      ],
+      [
+       {
+        "en": "Total",
+        "pt": "Total"
+       },
+       "0",
+       "0",
+       "0",
+       {
+        "en": "1.0",
+        "pt": "1,0"
+       }
+      ]
+     ],
+     "read": {
+      "en": "Zero in the first three totals and a positive number in the last is the signature of arbitrage. It is riskless only if Q, A and B carry no residual risk.",
+      "pt": "Zero nos três primeiros totais e um número positivo no último é a assinatura da arbitragem. Só é sem risco se Q, A e B não tiverem risco residual."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "APT against CAPM: same straight line, different reasons",
+    "pt": "APT contra CAPM: a mesma reta por razões diferentes"
+   },
+   "los": [
+    1
+   ],
+   "body": {
+    "en": "The CAPM is an **equilibrium** model. Its investors choose by mean and variance, share the same expectations over one period, can borrow and lend at the risk-free rate and trade without frictions. They all hold the same risky mix, the **market portfolio**, so beta against that portfolio is the only priced risk.\n\nThe APT asks much less about preferences. It needs no normal returns and no market portfolio. It only needs the factor structure, diversification and someone willing to exploit a mispricing. The price of this freedom is silence: the theory **does not name the factors**, does not say how many there are and does not fix the size or even the sign of each premium.\n\nThe two can agree. If there is a single factor and it is the market, the APT equation looks exactly like the CAPM. The argument is still different, and the APT relation is **approximate** for individual assets. A few small assets can be mispriced without creating a riskless trade, since their residuals cannot be diversified away. For well-diversified portfolios the relation must hold closely.\n\nTesting also differs. Roll argued that the CAPM cannot be properly tested because the true market portfolio, with all risky wealth, is not observable. APT tests depend instead on the factors chosen.",
+    "pt": "O CAPM é um modelo de **equilíbrio**. Seus investidores escolhem por média e variância, têm as mesmas expectativas para um período, captam e aplicam à taxa livre de risco e negociam sem atrito. Todos carregam a mesma combinação de ativos de risco, a **carteira de mercado**, e por isso o beta contra ela é o único risco remunerado.\n\nA APT exige muito menos das preferências. Dispensa retornos normais e carteira de mercado. Basta a estrutura de fatores, a diversificação e alguém disposto a explorar um erro de preço. O preço dessa liberdade é o silêncio: a teoria **não diz quais são os fatores**, nem quantos são, e não fixa o tamanho nem o sinal de cada prêmio.\n\nAs duas podem coincidir. Se há um único fator e ele é o mercado, a equação da APT fica igual à do CAPM. O argumento continua sendo outro, e a relação da APT é **aproximada** para ativos individuais. Alguns poucos ativos pequenos podem estar mal precificados sem criar uma operação sem risco, pois seus resíduos não se diluem. Para carteiras bem diversificadas a relação precisa valer de perto.\n\nOs testes também diferem. Roll argumentou que o CAPM não pode ser testado de forma adequada porque a verdadeira carteira de mercado, com toda a riqueza de risco, não é observável. Os testes da APT dependem, por sua vez, dos fatores escolhidos."
+   },
+   "exam": {
+    "en": "*Compare* items reward the direction of the logic: equilibrium with preferences for CAPM, no arbitrage with a factor structure for APT. Saying the APT is simply the CAPM with more betas misses this.",
+    "pt": "Itens de *comparar* premiam a direção da lógica: equilíbrio com preferências no CAPM, ausência de arbitragem com estrutura de fatores na APT. Dizer que a APT é só o CAPM com mais betas perde isso."
+   },
+   "figs": [
+    {
+     "type": "table",
+     "title": {
+      "en": "What each theory asks and delivers",
+      "pt": "O que cada teoria exige e entrega"
+     },
+     "head": [
+      {
+       "en": "Point",
+       "pt": "Ponto"
+      },
+      "CAPM",
+      "APT"
+     ],
+     "rows": [
+      [
+       {
+        "en": "Logic",
+        "pt": "Lógica"
+       },
+       {
+        "en": "Market equilibrium",
+        "pt": "Equilíbrio de mercado"
+       },
+       {
+        "en": "No arbitrage",
+        "pt": "Ausência de arbitragem"
+       }
+      ],
+      [
+       {
+        "en": "Investors",
+        "pt": "Investidores"
+       },
+       {
+        "en": "All mean-variance, same expectations",
+        "pt": "Todos de média-variância, mesmas expectativas"
+       },
+       {
+        "en": "No preference model beyond wanting more",
+        "pt": "Sem modelo de preferências além de querer mais"
+       }
+      ],
+      [
+       {
+        "en": "Priced risk",
+        "pt": "Risco remunerado"
+       },
+       {
+        "en": "Market beta",
+        "pt": "Beta de mercado"
+       },
+       {
+        "en": "Betas to several unnamed factors",
+        "pt": "Betas a vários fatores não nomeados"
+       }
+      ],
+      [
+       {
+        "en": "Holds for",
+        "pt": "Vale para"
+       },
+       {
+        "en": "Every asset",
+        "pt": "Todo ativo"
+       },
+       {
+        "en": "Well-diversified portfolios, approximately for assets",
+        "pt": "Carteiras bem diversificadas, aproximadamente para ativos"
+       }
+      ],
+      [
+       {
+        "en": "Weak point",
+        "pt": "Ponto fraco"
+       },
+       {
+        "en": "Unobservable market portfolio",
+        "pt": "Carteira de mercado não observável"
+       },
+       {
+        "en": "Choice of factors",
+        "pt": "Escolha dos fatores"
+       }
+      ]
+     ],
+     "read": {
+      "en": "The APT gains generality by giving up the identity of the risk: the analyst has to supply what the theory leaves open.",
+      "pt": "A APT ganha generalidade abrindo mão da identidade do risco: cabe ao analista fornecer o que a teoria deixa em aberto."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Expected return with one and with several factors",
+    "pt": "Retorno esperado com um e com vários fatores"
+   },
+   "los": [
+    3
+   ],
+   "body": {
+    "en": "An expected return starts with the **risk-free rate**, which pays for time alone. Then each exposure is paid at the price of its factor. The **factor risk premium** $λ$ is the expected return above the risk-free rate of a portfolio with a beta of 1 to that factor and 0 to the others.\n\nWith only the market factor, the portfolio earns $3% + 1.2 × 5% = 9%$. Adding the rate factor contributes $0.5 × 2% = 1%$, for a total of **10%**. In money, that is USD 10 million a year on USD 100 million, in expectation and not as a promise.\n\nWatch what the question gives you. A premium is already net of the risk-free rate. If instead you receive the expected **total return** of the factor portfolio, here 8% for the market factor, subtract 3% before multiplying. Multiplying 1.2 by 8% would pay the time value of money more than once.\n\nBetas are not weights and need not add to one. A negative beta lowers the expected return when the premium is positive, because the asset tends to gain when the factor disappoints and so works as insurance.",
+    "pt": "O retorno esperado começa pela **taxa livre de risco**, que paga só o tempo. Depois cada exposição é paga ao preço do seu fator. O **prêmio de risco do fator** $λ$ é o retorno esperado acima da taxa livre de risco de uma carteira com beta 1 naquele fator e 0 nos demais.\n\nSó com o fator de mercado, a carteira rende $3% + 1,2 × 5% = 9%$. O fator de juros contribui com $0,5 × 2% = 1%$, e o total é **10%**. Em dinheiro são USD 10 milhões por ano sobre USD 100 milhões, como expectativa e não como promessa.\n\nRepare no que a questão fornece. O prêmio já vem líquido da taxa livre de risco. Se vier o **retorno total** esperado da carteira do fator, aqui 8% no de mercado, subtraia 3% antes de multiplicar. Multiplicar 1,2 por 8% pagaria o valor do dinheiro no tempo mais de uma vez.\n\nBetas não são pesos e não precisam somar um. Um beta negativo reduz o retorno esperado quando o prêmio é positivo, porque o ativo tende a ganhar quando o fator decepciona e assim funciona como seguro."
+   },
+   "exam": {
+    "en": "*Calculate* items test one and two factors with the risk-free rate included once. Typical slips are omitting it or using factor total returns as premia.",
+    "pt": "Itens de *calcular* testam um e dois fatores com a taxa livre de risco contada uma vez. Os deslizes típicos são esquecê-la ou usar retorno total do fator como prêmio."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Two-factor expected return",
+      "pt": "Retorno esperado com dois fatores"
+     },
+     "tex": "@r{E(R)} = @f{R_f} + @a{β_M λ_M} + @b{β_I λ_I}",
+     "steps": [
+      {
+       "on": [
+        "f"
+       ],
+       "tex": "R_f",
+       "h": {
+        "en": "Pay for time",
+        "pt": "Pague o tempo"
+       },
+       "t": {
+        "en": "A position with no factor exposure and no residual risk must earn the risk-free rate, 3%.",
+        "pt": "Uma posição sem exposição a fatores e sem risco residual deve render a taxa livre de risco, 3%."
+       }
+      },
+      {
+       "on": [
+        "a"
+       ],
+       "tex": "R_f + β_M λ_M",
+       "h": {
+        "en": "Price the market exposure",
+        "pt": "Precifique a exposição ao mercado"
+       },
+       "t": {
+        "en": "Beta counts the units of market risk and λ is the price of one unit. The product is the reward for that exposure.",
+        "pt": "O beta conta as unidades de risco de mercado e λ é o preço de uma unidade. O produto é a remuneração dessa exposição."
+       }
+      },
+      {
+       "on": [
+        "b",
+        "r"
+       ],
+       "tex": "R_f + β_M λ_M + β_I λ_I",
+       "h": {
+        "en": "Add the second exposure",
+        "pt": "Some a segunda exposição"
+       },
+       "t": {
+        "en": "Rewards add because the pricing relation is linear. Each new factor contributes one more product; the single-factor model stops at the previous line.",
+        "pt": "As remunerações se somam porque a relação de preço é linear. Cada fator novo traz mais um produto; o modelo de um fator para na linha anterior."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Risk-free rate 3%, market beta 1.2 with premium 5%, rate beta 0.5 with premium 2%.",
+       "pt": "Taxa livre de risco de 3%, beta de mercado 1,2 com prêmio de 5%, beta de juros 0,5 com prêmio de 2%."
+      },
+      "expr": "r+b*p+g*q",
+      "ans": 0.1,
+      "num": "E(R) = {{r}} + {{b}} × {{p}} + {{g}} × {{q}} = {{out}}",
+      "out": {
+       "name": {
+        "en": "Expected return",
+        "pt": "Retorno esperado"
+       },
+       "f": "pct",
+       "d": 2
+      },
+      "x": "b",
+      "vars": [
+       {
+        "id": "b",
+        "sym": "β_M",
+        "name": {
+         "en": "market beta",
+         "pt": "beta de mercado"
+        },
+        "val": 1.2,
+        "min": 0,
+        "max": 2,
+        "step": 0.1,
+        "d": 2,
+        "shock": 0.2
+       },
+       {
+        "id": "g",
+        "sym": "β_I",
+        "name": {
+         "en": "rate beta",
+         "pt": "beta de juros"
+        },
+        "val": 0.5,
+        "min": -1,
+        "max": 2,
+        "step": 0.1,
+        "d": 2,
+        "shock": 0.2
+       },
+       {
+        "id": "p",
+        "sym": "λ_M",
+        "name": {
+         "en": "market premium",
+         "pt": "prêmio de mercado"
+        },
+        "val": 0.05,
+        "min": 0,
+        "max": 0.1,
+        "step": 0.005,
+        "d": 1,
+        "f": "pct",
+        "shock": 0.01
+       },
+       {
+        "id": "q",
+        "sym": "λ_I",
+        "name": {
+         "en": "rate-factor premium",
+         "pt": "prêmio do fator de juros"
+        },
+        "val": 0.02,
+        "min": -0.02,
+        "max": 0.06,
+        "step": 0.005,
+        "d": 1,
+        "f": "pct",
+        "shock": 0.01
+       },
+       {
+        "id": "r",
+        "sym": "R_f",
+        "name": {
+         "en": "risk-free rate",
+         "pt": "taxa livre de risco"
+        },
+        "val": 0.03,
+        "min": 0,
+        "max": 0.1,
+        "step": 0.005,
+        "d": 1,
+        "f": "pct",
+        "shock": 0.01
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Single factor (market only)",
+         "pt": "Um fator (só mercado)"
+        },
+        "expr": "r+b*p"
+       }
+      ],
+      "read": {
+       "en": "Both lines rise by the market premium for each unit of market beta. The vertical gap, 1 point, is the reward for the rate exposure that the single-factor model ignores.",
+       "pt": "As duas retas sobem o prêmio de mercado a cada unidade de beta. A distância vertical, 1 ponto, é a remuneração da exposição a juros que o modelo de um fator ignora."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "The inputs and where they come from",
+    "pt": "Os insumos e de onde eles vêm"
+   },
+   "los": [
+    2
+   ],
+   "body": {
+    "en": "A multifactor model needs a **list of factors**, a **beta** for each asset against each factor, a **premium** per factor, the risk-free rate and a description of the residual. For risk measurement it also needs the volatilities and correlations of the factors.\n\nFactors come from three families. **Macroeconomic** factors are surprises in variables such as industrial production, inflation or the term spread, as studied by Chen, Roll and Ross. **Fundamental** factors are built from firm traits, such as size or valuation. **Statistical** factors are extracted from the return data, for example by principal components; they fit well and are hard to name.\n\nBetas are usually the slopes of a **time-series regression** of excess returns on factor values. The choices of window and frequency change the answer. A long window reduces noise but mixes a firm with what it used to be. A short window is current and noisy.\n\nPremia are harder. For a factor that is a traded portfolio, the premium is estimated from its average excess return. Inflation surprises are not traded, so their premium has to be inferred from how average returns differ across assets with different betas, or through a portfolio built to mimic the factor.\n\nFactors that are strongly correlated with each other make individual betas unstable: the regression can tell their joint effect better than the share of each. Adding factors raises the fit inside the sample and can worsen the forecast outside it.",
+    "pt": "Um modelo multifatorial precisa de uma **lista de fatores**, um **beta** de cada ativo contra cada fator, um **prêmio** por fator, a taxa livre de risco e uma descrição do resíduo. Para medir risco também pede as volatilidades e correlações dos fatores.\n\nOs fatores vêm de três famílias. Os **macroeconômicos** são surpresas em variáveis como produção industrial, inflação ou a inclinação da curva, como estudaram Chen, Roll e Ross. Os **fundamentalistas** são montados a partir de características das firmas, como tamanho ou avaliação. Os **estatísticos** saem dos próprios retornos, por componentes principais por exemplo; ajustam bem e são difíceis de nomear.\n\nOs betas costumam ser as inclinações de uma **regressão em série temporal** dos retornos em excesso contra os fatores. A escolha de janela e frequência muda a resposta. Uma janela longa reduz o ruído, mas mistura a firma com o que ela já foi. Uma curta é atual e ruidosa.\n\nOs prêmios são mais difíceis. Se o fator é uma carteira negociada, o prêmio é estimado pela média do seu retorno em excesso. Surpresas de inflação não são negociadas, então o prêmio precisa ser inferido de como os retornos médios diferem entre ativos com betas distintos, ou por uma carteira construída para imitar o fator.\n\nFatores muito correlacionados entre si deixam os betas individuais instáveis: a regressão enxerga melhor o efeito conjunto do que a parte de cada um. Acrescentar fatores melhora o ajuste dentro da amostra e pode piorar a previsão fora dela."
+   },
+   "exam": {
+    "en": "You may be asked to tell inputs apart: the beta belongs to the asset, the premium to the factor. A high regression fit does not show that a factor is priced.",
+    "pt": "Pode ser preciso distinguir os insumos: o beta é do ativo, o prêmio é do fator. Um bom ajuste na regressão não mostra que o fator é remunerado."
+   }
+  },
+  {
+   "h": {
+    "en": "Hedging several factors at once",
+    "pt": "Protegendo vários fatores de uma vez"
+   },
+   "los": [
+    4
+   ],
+   "body": {
+    "en": "A hedge adds positions whose factor exposures cancel those of the portfolio. Exposure here is **beta times value**, so the portfolio has USD 120 million of market exposure and USD 50 million of rate exposure.\n\nThe easy case uses **factor portfolios**, each with beta 1 to one factor and 0 to the rest. Short USD 120 million of A and USD 50 million of B. The short sales raise USD 170 million, which goes into the risk-free asset. The result has zero market beta and zero rate beta. With no alpha its expected return on the USD 100 million of capital is **3%**, the risk-free rate: the hedge gave up the 7% of premia together with the risk that earned them.\n\nThe cancellation also holds outcome by outcome. In the surprise example of the first section the portfolio returns 6.5%, A returns 4% and B 6%. Then $6.5 − 1.2 × 4 − 0.5 × 6 + 1.7 × 3 = 3.8%$, which is the risk-free rate plus the 0.8% of private news.\n\nReal instruments are rarely pure. If each has exposure to both factors, one equation per factor gives a system: the hedge positions, weighted by their betas, must equal the portfolio exposures. With $K$ factors you need at least $K$ instruments whose beta vectors are independent of each other. With fewer instruments there is generally no exact solution, and two nearly identical instruments require enormous offsetting positions.",
+    "pt": "Um hedge acrescenta posições cujas exposições a fatores cancelam as da carteira. Exposição aqui é **beta vezes valor**, portanto a carteira tem USD 120 milhões de exposição a mercado e USD 50 milhões a juros.\n\nO caso fácil usa **carteiras de fator**, cada uma com beta 1 em um fator e 0 nos demais. Venda USD 120 milhões de A e USD 50 milhões de B. As vendas a descoberto levantam USD 170 milhões, aplicados no ativo livre de risco. O conjunto fica com beta zero em mercado e em juros. Sem alfa, seu retorno esperado sobre os USD 100 milhões de capital é **3%**, a taxa livre de risco: o hedge abriu mão dos 7% de prêmios junto com o risco que os rendia.\n\nO cancelamento também vale cenário a cenário. No exemplo de surpresas da primeira seção a carteira rende 6,5%, A rende 4% e B rende 6%. Então $6,5 − 1,2 × 4 − 0,5 × 6 + 1,7 × 3 = 3,8%$, que é a taxa livre de risco mais os 0,8% de notícia própria.\n\nInstrumentos reais raramente são puros. Se cada um tem exposição aos dois fatores, uma equação por fator forma um sistema: as posições de hedge, ponderadas por seus betas, devem igualar as exposições da carteira. Com $K$ fatores são necessários pelo menos $K$ instrumentos com vetores de beta independentes entre si. Com menos instrumentos, em geral não há solução exata, e dois instrumentos quase iguais exigem posições enormes que se compensam."
+   },
+   "exam": {
+    "en": "*Explain how to construct* often becomes a two-equation system. Check the direction (short to cancel a positive beta) and substitute the answer into both equations.",
+    "pt": "*Explicar como montar* costuma virar um sistema de duas equações. Confira a direção (vender para cancelar beta positivo) e substitua a resposta nas duas equações."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Short position in instrument C for a two-factor hedge",
+      "pt": "Posição vendida no instrumento C em um hedge de dois fatores"
+     },
+     "tex": "@h{H_C} = @v{V} \\frac{ @b{β_M} − @d{d} @g{β_I} }{ 1 − @c{c} d }",
+     "steps": [
+      {
+       "on": [
+        "b",
+        "d"
+       ],
+       "tex": "h_C + d h_D = β_M",
+       "h": {
+        "en": "Cancel the market exposure",
+        "pt": "Cancele a exposição a mercado"
+       },
+       "t": {
+        "en": "Instrument C has market beta 1; D has market beta d. Per dollar of portfolio, the two short amounts together must supply its market beta.",
+        "pt": "O instrumento C tem beta de mercado 1; D tem beta de mercado d. Por dólar de carteira, as duas vendas juntas precisam fornecer o beta de mercado dela."
+       }
+      },
+      {
+       "on": [
+        "c",
+        "g"
+       ],
+       "tex": "c h_C + h_D = β_I",
+       "h": {
+        "en": "Cancel the rate exposure",
+        "pt": "Cancele a exposição a juros"
+       },
+       "t": {
+        "en": "C brings a rate beta c as a side effect and D has rate beta 1. The second equation makes the total match the portfolio.",
+        "pt": "C traz um beta de juros c como efeito colateral e D tem beta de juros 1. A segunda equação faz o total igualar o da carteira."
+       }
+      },
+      {
+       "on": [
+        "h",
+        "v"
+       ],
+       "tex": "H_C = V \\frac{β_M − d β_I}{1 − c d}",
+       "h": {
+        "en": "Eliminate D and scale",
+        "pt": "Elimine D e escale"
+       },
+       "t": {
+        "en": "Take h_D from the second equation and replace it in the first, then multiply by the portfolio value V to obtain money. A denominator near zero means the instruments are almost the same bet.",
+        "pt": "Tire h_D da segunda equação e substitua na primeira, depois multiplique pelo valor V da carteira para obter dinheiro. Denominador perto de zero significa que os instrumentos são quase a mesma aposta."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Portfolio of USD 100 million with betas 1.2 and 0.5. C has betas (1; 0.2) and D has betas (0.3; 1).",
+       "pt": "Carteira de USD 100 milhões com betas 1,2 e 0,5. C tem betas (1; 0,2) e D tem betas (0,3; 1)."
+      },
+      "expr": "V*(b-d*g)/(1-c*d)",
+      "ans": 111.702,
+      "num": "H_C = {{V}} × \\frac{ {{b}} − {{d}} × {{g}} }{ 1 − {{c}} × {{d}} } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Short position in C (USD million)",
+        "pt": "Posição vendida em C (USD milhões)"
+       },
+       "d": 1
+      },
+      "x": "c",
+      "vars": [
+       {
+        "id": "c",
+        "sym": "c",
+        "name": {
+         "en": "rate beta of C",
+         "pt": "beta de juros de C"
+        },
+        "val": 0.2,
+        "min": 0,
+        "max": 0.9,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.1
+       },
+       {
+        "id": "d",
+        "sym": "d",
+        "name": {
+         "en": "market beta of D",
+         "pt": "beta de mercado de D"
+        },
+        "val": 0.3,
+        "min": 0,
+        "max": 0.9,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.1
+       },
+       {
+        "id": "b",
+        "sym": "β_M",
+        "name": {
+         "en": "portfolio market beta",
+         "pt": "beta de mercado da carteira"
+        },
+        "val": 1.2,
+        "min": 0.5,
+        "max": 2,
+        "step": 0.1,
+        "d": 2,
+        "shock": 0.2
+       },
+       {
+        "id": "g",
+        "sym": "β_I",
+        "name": {
+         "en": "portfolio rate beta",
+         "pt": "beta de juros da carteira"
+        },
+        "val": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "d": 2,
+        "shock": 0.2
+       },
+       {
+        "id": "V",
+        "sym": "V",
+        "name": {
+         "en": "portfolio value, USD million",
+         "pt": "valor da carteira, USD milhões"
+        },
+        "val": 100,
+        "min": 10,
+        "max": 500,
+        "step": 10,
+        "d": 0,
+        "shock": 10
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Wrong: treating C as a pure market portfolio",
+         "pt": "Errado: tratar C como carteira pura de mercado"
+        },
+        "expr": "V*b"
+       }
+      ],
+      "read": {
+       "en": "The correct short in C is USD 111.7 million, and D needs 27.7 million, found from the second equation. Using 120 million and ignoring the cross exposures would leave betas of the wrong sign in the book.",
+       "pt": "A venda correta em C é de USD 111,7 milhões, e D pede 27,7 milhões, obtidos pela segunda equação. Usar 120 milhões e ignorar as exposições cruzadas deixaria betas com sinal trocado no livro."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "table",
+     "title": {
+      "en": "The hedge with factor portfolios (USD million)",
+      "pt": "O hedge com carteiras de fator (USD milhões)"
+     },
+     "head": [
+      {
+       "en": "Position",
+       "pt": "Posição"
+      },
+      {
+       "en": "Value",
+       "pt": "Valor"
+      },
+      {
+       "en": "Market beta × value",
+       "pt": "Beta de mercado × valor"
+      },
+      {
+       "en": "Rate beta × value",
+       "pt": "Beta de juros × valor"
+      },
+      {
+       "en": "Expected gain",
+       "pt": "Ganho esperado"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Portfolio",
+        "pt": "Carteira"
+       },
+       "100",
+       "120",
+       "50",
+       {
+        "en": "10.0",
+        "pt": "10,0"
+       }
+      ],
+      [
+       {
+        "en": "Short A",
+        "pt": "Vendido em A"
+       },
+       "−120",
+       "−120",
+       "0",
+       {
+        "en": "−9.6",
+        "pt": "−9,6"
+       }
+      ],
+      [
+       {
+        "en": "Short B",
+        "pt": "Vendido em B"
+       },
+       "−50",
+       "0",
+       "−50",
+       {
+        "en": "−2.5",
+        "pt": "−2,5"
+       }
+      ],
+      [
+       {
+        "en": "Risk-free asset",
+        "pt": "Ativo livre de risco"
+       },
+       "170",
+       "0",
+       "0",
+       {
+        "en": "5.1",
+        "pt": "5,1"
+       }
+      ],
+      [
+       {
+        "en": "Total",
+        "pt": "Total"
+       },
+       "100",
+       "0",
+       "0",
+       {
+        "en": "3.0",
+        "pt": "3,0"
+       }
+      ]
+     ],
+     "read": {
+      "en": "The capital is still USD 100 million. Borrowing that amount at 3% would turn this into the self-financing trade of the APT section, whose gain is zero when there is no alpha.",
+      "pt": "O capital continua sendo USD 100 milhões. Tomar esse valor emprestado a 3% transformaria o conjunto na operação autofinanciada da seção da APT, de ganho zero quando não há alfa."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "What the hedge leaves behind",
+    "pt": "O que o hedge deixa para trás"
+   },
+   "los": [
+    2
+   ],
+   "body": {
+    "en": "A factor hedge removes the exposures that are **in the model**, at the betas **you estimated**. Three things remain.\n\nThe first is **idiosyncratic risk**. Shorting factor portfolios does nothing to the private news of the assets you hold. A concentrated book can be fully hedged on paper and still lose heavily on one name. Only diversification, or an instrument on that specific name, reduces it.\n\nThe second is **model risk**. A missing factor, say a currency or an oil price, stays in the residual and shows up as a loss the model called private. Linear betas also miss options and other payoffs whose sensitivity changes with the level of the factor.\n\nThe third is **estimation error and drift**. Suppose the true market beta is 1.4 while the hedge used 1.2. The remaining 0.2 costs USD 2 million in a 10% market surprise on USD 100 million. Rebalancing helps, at the price of transaction costs, and it always works with betas measured in the past. Hedge instruments add their own frictions: short-selling costs, margin calls, basis between the instrument and the factor, and counterparty risk.",
+    "pt": "Um hedge de fatores remove as exposições que estão **no modelo**, nos betas que **você estimou**. Três coisas sobram.\n\nA primeira é o **risco idiossincrático**. Vender carteiras de fator não faz nada contra a notícia própria dos ativos que você tem. Uma carteira concentrada pode estar toda protegida no papel e ainda perder muito em um único nome. Só a diversificação, ou um instrumento sobre aquele nome, reduz isso.\n\nA segunda é o **risco de modelo**. Um fator ausente, como um câmbio ou o petróleo, fica no resíduo e aparece como uma perda que o modelo chamava de específica. Betas lineares também perdem opções e outros retornos cuja sensibilidade muda com o nível do fator.\n\nA terceira é o **erro de estimação e a mudança dos betas**. Suponha que o beta de mercado verdadeiro seja 1,4 e o hedge tenha usado 1,2. Os 0,2 restantes custam USD 2 milhões numa surpresa de mercado de −10% sobre USD 100 milhões. Rebalancear ajuda, ao preço de custos de transação, e sempre usa betas medidos no passado. Os instrumentos de hedge trazem atritos próprios: custo de venda a descoberto, chamadas de margem, base entre o instrumento e o fator e risco de contraparte."
+   },
+   "exam": {
+    "en": "The tempting wrong statement is that a factor-neutral portfolio is riskless. It is neutral only to the listed factors, at the estimated betas.",
+    "pt": "A afirmação errada e tentadora é que uma carteira neutra a fatores não tem risco. Ela é neutra só aos fatores listados, nos betas estimados."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Result of the exposure left by wrong betas",
+      "pt": "Resultado da exposição deixada por betas errados"
+     },
+     "tex": "@x{X} = @v{V} [ (@t{β} − @h{h}) @f{F_M} + (@g{γ} − @j{j}) @w{F_I} ]",
+     "steps": [
+      {
+       "on": [
+        "t",
+        "h",
+        "g",
+        "j"
+       ],
+       "tex": "β − h",
+       "h": {
+        "en": "Net each beta",
+        "pt": "Calcule o beta líquido"
+       },
+       "t": {
+        "en": "β and γ are the true market and rate betas; h and j are the betas actually hedged. Their differences are what is still exposed.",
+        "pt": "β e γ são os betas verdadeiros de mercado e juros; h e j são os betas de fato protegidos. As diferenças são o que continua exposto."
+       }
+      },
+      {
+       "on": [
+        "f",
+        "w"
+       ],
+       "tex": "(β − h) F_M + (γ − j) F_I",
+       "h": {
+        "en": "Apply the surprises",
+        "pt": "Aplique as surpresas"
+       },
+       "t": {
+        "en": "Each net beta multiplies its factor surprise, and the two effects add. Errors of opposite sign can offset by luck.",
+        "pt": "Cada beta líquido multiplica a surpresa do seu fator, e os dois efeitos se somam. Erros de sinais opostos podem se compensar por sorte."
+       }
+      },
+      {
+       "on": [
+        "v",
+        "x"
+       ],
+       "tex": "X = V [ (β − h) F_M + (γ − j) F_I ]",
+       "h": {
+        "en": "Convert to money",
+        "pt": "Converta em dinheiro"
+       },
+       "t": {
+        "en": "Multiplying by the portfolio value turns a return into a gain or loss. Residual news comes on top of this.",
+        "pt": "Multiplicar pelo valor da carteira transforma retorno em ganho ou perda. A notícia residual vem por cima disso."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "USD 100 million, true betas 1.4 and 0.5, hedge built on 1.2 and 0.5, market surprise −10%.",
+       "pt": "USD 100 milhões, betas verdadeiros 1,4 e 0,5, hedge montado sobre 1,2 e 0,5, surpresa de mercado de −10%."
+      },
+      "expr": "V*((b-h)*u+(g-j)*w)",
+      "ans": -2,
+      "num": "X = {{V}} × [({{b}} − {{h}}) × ({{u}}) + ({{g}} − {{j}}) × {{w}}] = {{out}}",
+      "out": {
+       "name": {
+        "en": "Unhedged gain or loss (USD million)",
+        "pt": "Ganho ou perda sem proteção (USD milhões)"
+       },
+       "d": 2
+      },
+      "x": "b",
+      "vars": [
+       {
+        "id": "b",
+        "sym": "β",
+        "name": {
+         "en": "true market beta",
+         "pt": "beta de mercado verdadeiro"
+        },
+        "val": 1.4,
+        "min": 0.8,
+        "max": 1.8,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.1
+       },
+       {
+        "id": "h",
+        "sym": "h",
+        "name": {
+         "en": "hedged market beta",
+         "pt": "beta de mercado protegido"
+        },
+        "val": 1.2,
+        "min": 0.8,
+        "max": 1.8,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.1
+       },
+       {
+        "id": "u",
+        "sym": "F_M",
+        "name": {
+         "en": "market surprise",
+         "pt": "surpresa de mercado"
+        },
+        "val": -0.1,
+        "min": -0.25,
+        "max": 0.25,
+        "step": 0.01,
+        "d": 0,
+        "f": "pct",
+        "shock": 0.05
+       },
+       {
+        "id": "g",
+        "sym": "γ",
+        "name": {
+         "en": "true rate beta",
+         "pt": "beta de juros verdadeiro"
+        },
+        "val": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.1
+       },
+       {
+        "id": "j",
+        "sym": "j",
+        "name": {
+         "en": "hedged rate beta",
+         "pt": "beta de juros protegido"
+        },
+        "val": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.1
+       },
+       {
+        "id": "w",
+        "sym": "F_I",
+        "name": {
+         "en": "rate-factor surprise",
+         "pt": "surpresa do fator de juros"
+        },
+        "val": 0.01,
+        "min": -0.05,
+        "max": 0.05,
+        "step": 0.005,
+        "d": 1,
+        "f": "pct",
+        "shock": 0.01
+       },
+       {
+        "id": "V",
+        "sym": "V",
+        "name": {
+         "en": "portfolio value, USD million",
+         "pt": "valor da carteira, USD milhões"
+        },
+        "val": 100,
+        "min": 10,
+        "max": 500,
+        "step": 10,
+        "d": 0,
+        "shock": 10
+       }
+      ],
+      "read": {
+       "en": "The line crosses zero where the true beta equals the hedged one. On each side the error costs or earns money in proportion to the size of the surprise.",
+       "pt": "A reta cruza zero onde o beta verdadeiro iguala o protegido. De cada lado, o erro custa ou rende dinheiro na proporção do tamanho da surpresa."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "bars",
+     "title": {
+      "en": "Variance before and after a perfect factor hedge (percent squared)",
+      "pt": "Variância antes e depois de um hedge de fatores perfeito (% ao quadrado)"
+     },
+     "cats": [
+      {
+       "en": "Market factor",
+       "pt": "Fator de mercado"
+      },
+      {
+       "en": "Rate factor",
+       "pt": "Fator de juros"
+      },
+      {
+       "en": "Idiosyncratic",
+       "pt": "Idiossincrático"
+      }
+     ],
+     "series": [
+      {
+       "name": {
+        "en": "Before",
+        "pt": "Antes"
+       },
+       "vals": [
+        368.6,
+        9,
+        16
+       ]
+      },
+      {
+       "name": {
+        "en": "After",
+        "pt": "Depois"
+       },
+       "vals": [
+        0,
+        0,
+        16
+       ]
+      }
+     ],
+     "d": 1,
+     "read": {
+      "en": "Illustrative inputs: factor volatilities of 16% and 6%, uncorrelated, and a 4% residual. Volatility falls from 19.8% to 4% with a perfect hedge, and the residual bar does not move.",
+      "pt": "Insumos ilustrativos: volatilidades de fator de 16% e 6%, sem correlação, e resíduo de 4%. A volatilidade cai de 19,8% para 4% com um hedge perfeito, e a barra residual não se mexe."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "The Fama-French three-factor model",
+    "pt": "O modelo de três fatores de Fama-French"
+   },
+   "los": [
+    5
+   ],
+   "body": {
+    "en": "Fama and French found that small firms and firms with a high ratio of **book value to market value** had average returns that market beta did not explain. Their model adds two portfolios to the market.\n\n**SMB** (small minus big) is the return of small-firm stocks minus that of large ones. **HML** (high minus low) is the return of high book-to-market stocks, called value, minus low ones, called growth. In the original construction, stocks are sorted by size and by book-to-market, and each factor averages over the other sort so that one effect does not stand in for the other. Both factors are long-short portfolios, so their premium is their return, with no risk-free rate to subtract. The market factor is the market return minus the risk-free rate.\n\nThe loadings come from a regression of the excess return of the asset on the three factors. A positive $s$ says the asset behaves like a small firm, a negative $h$ that it behaves like a growth stock, whatever its actual size or label. The market loading here can differ from the CAPM beta, because part of the common movement moves to the new factors.\n\nWith illustrative inputs (premia of 5%, 2% and 3%; loadings 1.1, 0.6 and −0.3; risk-free 3%) the expected return is **8.8%**. If the asset earned 10% on average while the factors paid those premia, the intercept $α$ would be 1.2%.\n\nThe model describes the data better than the CAPM, yet why size and value should be rewarded is still debated: extra risk, investor behaviour or luck in the sample.",
+    "pt": "Fama e French observaram que firmas pequenas e firmas com alta razão entre **valor contábil e valor de mercado** tinham retornos médios que o beta de mercado não explicava. O modelo deles acrescenta duas carteiras ao mercado.\n\n**SMB** (small minus big) é o retorno das ações de firmas pequenas menos o das grandes. **HML** (high minus low) é o retorno das ações de alto book-to-market, chamadas de valor, menos o das de baixo, chamadas de crescimento. Na construção original as ações são ordenadas por tamanho e por book-to-market, e cada fator faz a média sobre a outra ordenação, para que um efeito não se passe pelo outro. Os dois são carteiras compradas e vendidas, então o prêmio é o próprio retorno, sem taxa livre de risco a descontar. O fator de mercado é o retorno do mercado menos a taxa livre de risco.\n\nAs cargas vêm de uma regressão do retorno em excesso do ativo contra os três fatores. Um $s$ positivo diz que o ativo se comporta como firma pequena, um $h$ negativo que se comporta como ação de crescimento, qualquer que seja seu tamanho ou rótulo. A carga de mercado aqui pode diferir do beta do CAPM, porque parte do movimento comum passa aos novos fatores.\n\nCom insumos ilustrativos (prêmios de 5%, 2% e 3%; cargas 1,1, 0,6 e −0,3; taxa livre de risco de 3%) o retorno esperado é **8,8%**. Se o ativo rendeu 10% em média enquanto os fatores pagaram esses prêmios, o intercepto $α$ é de 1,2%.\n\nO modelo descreve os dados melhor que o CAPM, mas o motivo de tamanho e valor serem remunerados segue em debate: risco adicional, comportamento dos investidores ou sorte da amostra."
+   },
+   "exam": {
+    "en": "*Apply* items give three loadings and three premia. Keep the sign of each loading and do not subtract the risk-free rate from SMB or HML.",
+    "pt": "Itens de *aplicar* dão três cargas e três prêmios. Mantenha o sinal de cada carga e não desconte a taxa livre de risco de SMB nem de HML."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Fama-French expected return",
+      "pt": "Retorno esperado de Fama-French"
+     },
+     "tex": "@r{E(R)} = @f{R_f} + @m{b λ_M} + @s{s λ_S} + @h{h λ_H}",
+     "steps": [
+      {
+       "on": [
+        "f",
+        "m"
+       ],
+       "tex": "R_f + b λ_M",
+       "h": {
+        "en": "Begin with the market",
+        "pt": "Comece pelo mercado"
+       },
+       "t": {
+        "en": "Time value plus the market loading times the market excess return. This has the shape of the CAPM, with a loading estimated alongside the other factors.",
+        "pt": "O valor do tempo mais a carga de mercado vezes o excesso do mercado. Tem a forma do CAPM, com uma carga estimada junto dos outros fatores."
+       }
+      },
+      {
+       "on": [
+        "s"
+       ],
+       "tex": "R_f + b λ_M + s λ_S",
+       "h": {
+        "en": "Add the size exposure",
+        "pt": "Some a exposição a tamanho"
+       },
+       "t": {
+        "en": "λ_S is the SMB premium. A positive loading adds it; a large firm with negative s would subtract it.",
+        "pt": "λ_S é o prêmio de SMB. Uma carga positiva o soma; uma firma grande com s negativo o subtrai."
+       }
+      },
+      {
+       "on": [
+        "h",
+        "r"
+       ],
+       "tex": "R_f + b λ_M + s λ_S + h λ_H",
+       "h": {
+        "en": "Add the value exposure",
+        "pt": "Some a exposição a valor"
+       },
+       "t": {
+        "en": "λ_H is the HML premium. A growth stock has negative h, so its expected return falls when the value premium is positive.",
+        "pt": "λ_H é o prêmio de HML. Uma ação de crescimento tem h negativo, então seu retorno esperado cai quando o prêmio de valor é positivo."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Illustrative small growth stock: loadings 1.1, 0.6 and −0.3; premia 5%, 2% and 3%; risk-free 3%.",
+       "pt": "Ação ilustrativa pequena e de crescimento: cargas 1,1, 0,6 e −0,3; prêmios de 5%, 2% e 3%; taxa livre de risco de 3%."
+      },
+      "expr": "r+b*p+s*q+h*v",
+      "ans": 0.088,
+      "num": "E(R) = {{r}} + {{b}} × {{p}} + {{s}} × {{q}} + ({{h}}) × {{v}} = {{out}}",
+      "out": {
+       "name": {
+        "en": "Expected return",
+        "pt": "Retorno esperado"
+       },
+       "f": "pct",
+       "d": 2
+      },
+      "x": "h",
+      "vars": [
+       {
+        "id": "h",
+        "sym": "h",
+        "name": {
+         "en": "HML loading",
+         "pt": "carga em HML"
+        },
+        "val": -0.3,
+        "min": -1,
+        "max": 1,
+        "step": 0.1,
+        "d": 2,
+        "shock": 0.2
+       },
+       {
+        "id": "s",
+        "sym": "s",
+        "name": {
+         "en": "SMB loading",
+         "pt": "carga em SMB"
+        },
+        "val": 0.6,
+        "min": -0.5,
+        "max": 1.5,
+        "step": 0.1,
+        "d": 2,
+        "shock": 0.2
+       },
+       {
+        "id": "b",
+        "sym": "b",
+        "name": {
+         "en": "market loading",
+         "pt": "carga de mercado"
+        },
+        "val": 1.1,
+        "min": 0.5,
+        "max": 1.8,
+        "step": 0.1,
+        "d": 2,
+        "shock": 0.2
+       },
+       {
+        "id": "p",
+        "sym": "λ_M",
+        "name": {
+         "en": "market premium",
+         "pt": "prêmio de mercado"
+        },
+        "val": 0.05,
+        "min": 0,
+        "max": 0.1,
+        "step": 0.005,
+        "d": 1,
+        "f": "pct",
+        "shock": 0.01
+       },
+       {
+        "id": "q",
+        "sym": "λ_S",
+        "name": {
+         "en": "SMB premium",
+         "pt": "prêmio de SMB"
+        },
+        "val": 0.02,
+        "min": -0.03,
+        "max": 0.06,
+        "step": 0.005,
+        "d": 1,
+        "f": "pct",
+        "shock": 0.01
+       },
+       {
+        "id": "v",
+        "sym": "λ_H",
+        "name": {
+         "en": "HML premium",
+         "pt": "prêmio de HML"
+        },
+        "val": 0.03,
+        "min": -0.03,
+        "max": 0.06,
+        "step": 0.005,
+        "d": 1,
+        "f": "pct",
+        "shock": 0.01
+       },
+       {
+        "id": "r",
+        "sym": "R_f",
+        "name": {
+         "en": "risk-free rate",
+         "pt": "taxa livre de risco"
+        },
+        "val": 0.03,
+        "min": 0,
+        "max": 0.1,
+        "step": 0.005,
+        "d": 1,
+        "f": "pct",
+        "shock": 0.01
+       }
+      ],
+      "compare": [
+       {
+        "name": {
+         "en": "Market term only, same loading",
+         "pt": "Só o termo de mercado, mesma carga"
+        },
+        "expr": "r+b*p"
+       }
+      ],
+      "read": {
+       "en": "The line rises with h at a slope equal to the HML premium. At h = −0.3 the value term takes 0.9 point away while the size term adds 1.2, so the result sits just above the market-only 8.5%.",
+       "pt": "A reta sobe com h com inclinação igual ao prêmio de HML. Em h = −0,3 o termo de valor tira 0,9 ponto e o de tamanho soma 1,2, e o resultado fica pouco acima dos 8,5% só de mercado."
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "refs": [
+  {
+   "cite": "Ross, S. A. (1976). The Arbitrage Theory of Capital Asset Pricing. Journal of Economic Theory.",
+   "why": {
+    "en": "The original derivation of the APT from a factor structure and no arbitrage.",
+    "pt": "A derivação original da APT a partir de estrutura de fatores e ausência de arbitragem."
+   }
+  },
+  {
+   "cite": "Chamberlain, G., Rothschild, M. (1983). Arbitrage, Factor Structure, and Mean-Variance Analysis on Large Asset Markets. Econometrica.",
+   "why": {
+    "en": "Studies the argument with many assets and residuals that may be correlated.",
+    "pt": "Estuda o argumento com muitos ativos e resíduos que podem ser correlacionados."
+   }
+  },
+  {
+   "cite": "Roll, R., Ross, S. A. (1980). An Empirical Investigation of the Arbitrage Pricing Theory. The Journal of Finance.",
+   "why": {
+    "en": "An early test using statistically extracted factors.",
+    "pt": "Um dos primeiros testes, com fatores extraídos estatisticamente."
+   }
+  },
+  {
+   "cite": "Chen, N.-F., Roll, R., Ross, S. A. (1986). Economic Forces and the Stock Market. The Journal of Business.",
+   "why": {
+    "en": "Which macroeconomic variables can serve as priced factors.",
+    "pt": "Que variáveis macroeconômicas podem servir de fatores remunerados."
+   }
+  },
+  {
+   "cite": "Fama, E. F., French, K. R. (1993). Common Risk Factors in the Returns on Stocks and Bonds. Journal of Financial Economics.",
+   "why": {
+    "en": "Construction of SMB and HML and the regressions behind the three-factor model.",
+    "pt": "A construção de SMB e HML e as regressões por trás do modelo de três fatores."
+   }
+  },
+  {
+   "cite": "Roll, R. (1977). A Critique of the Asset Pricing Theory's Tests Part I: On Past and Potential Testability of the Theory. Journal of Financial Economics.",
+   "why": {
+    "en": "Why the unobservable market portfolio limits tests of the CAPM.",
+    "pt": "Por que a carteira de mercado não observável limita os testes do CAPM."
+   }
+  }
+ ]
+}

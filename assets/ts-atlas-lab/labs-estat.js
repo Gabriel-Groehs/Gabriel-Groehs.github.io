@@ -741,85 +741,92 @@ LAB.add({
   }
 });
 
+/* ---------- dados reais (dados-macro.js): Banco Central e Tesouro; índice 0 = jan/2012 ---------- */
+const MAC = window.LAB_MACRO;
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const mesAno = i => MESES[i % 12] + '/' + (12 + Math.floor(i / 12));
+
 /* ===================================================================
-   ARIMAX / função de transferência com erro AR(1)
+   ARIMAX / função de transferência com erro ARIMA(1,1,0): repasse da Selic
    =================================================================== */
 LAB.add({
-  id:'arimax', ord:50, tipo:'estat', fam:'bj', apps:['demanda','causal','macro'], topics:['arimax'],
+  id:'arimax', ord:50, tipo:'estat', fam:'bj', apps:['financas','macro','causal'], topics:['arimax'],
   name:'ARIMAX — regressor com função de transferência',
-  title:'Vendas explicadas pela mídia com defasagem b e decaimento δ, mais um erro AR(1); previsão condicional ao cenário de investimento',
-  oque:'Regressão dinâmica: o regressor $x_t$ entra por uma função de transferência $\\omega_0B^b/(1-\\delta B)$ (ganho, defasagem pura e decaimento) e o que sobra é um erro ARMA, $y_t=\\beta_0+v(B)x_t+\\eta_t$.',
-  quando:'Quando há causas observáveis da série: mídia e preço em vendas, temperatura em carga, juros em crédito. É a forma de usar cenários de $x$ em planejamento e *stress testing*.',
-  limite:'Prever $y$ exige valores futuros de $x$: a incerteza do cenário não entra no intervalo. Com $x$ endógeno ou séries não estacionárias sem cointegração, o ganho estimado é espúrio.',
+  title:'Repasse da Selic aos juros do crédito: ganho, memória e previsão condicionada ao cenário de Selic (dados reais do Banco Central)',
+  oque:'O regressor $x_t$ entra por uma função de transferência $\\omega_0B^b/(1-\\delta B)$ (ganho, atraso puro e decaimento) e o que sobra é um erro ARIMA: $\\nabla y_t=c+v(B)\\nabla x_t+\\eta_t$.',
+  quando:'Quando uma causa observável age aos poucos: Selic nos juros do crédito, câmbio na inflação, juros na inadimplência. Serve para risco de taxa de juros e *stress testing*.',
+  limite:'Prever $y$ exige o futuro de $x$, e a incerteza do cenário não entra no intervalo. O modelo mede associação: a Selic também reage à economia. Séries com tendência precisam ser diferenciadas, senão a regressão é espúria.',
   exec:'real',
-  execNote:'Série semanal sintética: mídia $x_t$ com campanhas a cada 26 semanas e vendas $y_t$ geradas com $b=2$, $\\omega_0=1{,}2$, $\\delta=0{,}5$ e erro AR(1) com $\\phi=0{,}6$. Tudo é <b>reestimado</b> aqui: $b$ e $\\delta$ por grade e $\\beta_0$, $\\omega_0$, $\\phi$ por Cochrane-Orcutt nas 132 primeiras semanas.',
-  summary:'A CCF pré-branqueada acha a defasagem, a função de transferência converte mídia em vendas com ganho e memória, o erro AR(1) leva a autocorrelação restante, e a previsão responde ao cenário de mídia escolhido.',
+  execNote:'<b>Dados reais</b> do Banco Central (SGS): Selic (4189) e taxa média de juros do crédito, total (20714), mensais desde jan/2012. Os 12 últimos meses são o teste. A sazonalidade da taxa sai por médias mensais do treino; $b$ e $\\delta$ vêm de uma grade, e $c$, $\\omega_0$ e $\\phi$ de Cochrane-Orcutt. O MAE é a média de 17 origens de 12 meses, com reestimação em cada uma e a Selic realizada como cenário.',
+  summary:'A Selic passa por um filtro com ganho e memória e explica boa parte da variação dos juros do crédito. O repasse estimado é perto de 1 para 1, e a previsão responde ao cenário de Selic escolhido.',
   run(){
-    const N = 156, H = 24, T = N - H, burn = 60, NN = N + burn, b0 = 2, w00 = 1.2, de0 = .5, ph0 = .6, be0 = 40, sde = 1.1;
-    const r = M.rng(41), xs = []; let u = 0;
-    for (let t = 0; t < NN; t++){ u = .7 * u + 1.3 * M.randn(r); const k = (((t - burn) % 26) + 26) % 26, camp = (k >= 17 && k < 21) ? 6 : 0; xs.push(Math.max(0, 10 + u + camp)); }
-    const zt = [], eta0 = [], ys = [];
-    for (let t = 0; t < NN; t++){ const xin = t >= b0 ? xs[t - b0] : 10; zt.push(xin + de0 * (t ? zt[t - 1] : 20)); eta0.push((t ? ph0 * eta0[t - 1] : 0) + sde * M.randn(r)); ys.push(be0 + w00 * zt[t] + eta0[t]); }
-    const x = xs.slice(burn), y = ys.slice(burn), xtr = x.slice(0, T), ytr = y.slice(0, T), xm = M.mean(xtr), s0 = 6;
-    const zOf = (b, d, xx) => { const z = []; for (let t = 0; t < xx.length; t++){ const xin = t >= b ? xx[t - b] : xm; z.push(xin + d * (t ? z[t - 1] : xm / (1 - d))); } return z; };
-    const co = z => {
-      let phi = 0, beta = [0, 0];
-      for (let it = 0; it < 8; it++){
-        const X = [], Yv = []; for (let t = s0; t < T; t++){ X.push([1 - phi, z[t] - phi * z[t - 1]]); Yv.push(ytr[t] - phi * ytr[t - 1]); }
-        beta = M.ols(X, Yv); const et = ytr.map((v, t) => v - beta[0] - beta[1] * z[t]); let num = 0, den = 0;
-        for (let t = s0 + 1; t < T; t++){ num += et[t] * et[t - 1]; den += et[t - 1] ** 2; } phi = num / den;
-      }
-      const eta = ytr.map((v, t) => v - beta[0] - beta[1] * z[t]); let sse = 0; for (let t = s0 + 1; t < T; t++) sse += (eta[t] - phi * eta[t - 1]) ** 2;
-      return {phi, beta, sse, eta};
+    const y = MAC.taxa, N = y.length, x = MAC.selic.slice(0, N), H = 12, T = N - H, s0 = 9;
+    const d = a => a.map((v, t) => t ? v - a[t - 1] : 0), dy0 = d(y), dx = d(x);
+    const zOf = (b, de, a) => { const z = []; a.forEach((_, t) => z.push((t - b >= 1 ? a[t - b] : 0) + de * (t ? z[t - 1] : 0))); return z; };
+    /* estima tudo só com os n primeiros meses */
+    const estima = (n, bs, ds) => {
+      const mt = M.mean(dy0.slice(1, n)), saz = M.range(12).map(m => M.mean(M.range(n).filter(t => t && t % 12 === m).map(t => dy0[t])) - mt), dy = dy0.map((v, t) => v - saz[t % 12]);
+      const co = z => {
+        let phi = 0, be = [0, 0], eta;
+        for (let it = 0; it < 6; it++){
+          let a = 0, b = 0, c = 0, g = 0, h = 0; const k = 1 - phi;
+          for (let t = s0 + 1; t < n; t++){ const v = z[t] - phi * z[t - 1], w = dy[t] - phi * dy[t - 1]; a += k * k; b += k * v; c += v * v; g += k * w; h += v * w; }
+          const D = a * c - b * b; be = [(c * g - b * h) / D, (a * h - b * g) / D, a / D];
+          eta = dy.map((v, t) => v - be[0] - be[1] * z[t]); let nu = 0, de = 0;
+          for (let t = s0 + 1; t < n; t++){ nu += eta[t] * eta[t - 1]; de += eta[t - 1] ** 2; } phi = nu / de;
+        }
+        let sse = 0; for (let t = s0 + 1; t < n; t++) sse += (eta[t] - phi * eta[t - 1]) ** 2; return {phi, be, eta, sse};
+      };
+      let o = null; const porB = [];
+      bs.forEach(b => { let m = Infinity; ds.forEach(q => { const z = zOf(b, q, dx), c = co(z); if (c.sse < m) m = c.sse; if (!o || c.sse < o.sse) o = {...c, b, d:q, z}; }); porB.push(m); });
+      const prever = xf => { const zz = zOf(o.b, o.d, d([...x.slice(0, n), ...xf])); let L = y[n - 1]; return xf.map((_, h) => (L += o.be[0] + o.be[1] * zz[n + h] + o.phi ** (h + 1) * o.eta[n - 1] + saz[(n + h) % 12])); };
+      const semX = () => { let L = y[n - 1]; return M.range(H).map(h => (L += mt + saz[(n + h) % 12])); };
+      return {...o, porB, saz, dy, prever, semX};
     };
-    let best = null, nG = 0;
-    for (let b = 0; b <= 4; b++) for (let d = 0; d <= .9001; d += .02){ nG++; const z = zOf(b, d, xtr), c = co(z); if (!best || c.sse < best.sse) best = {...c, b, d, z}; }
-    const {b, d, phi, beta, eta, z} = best, [b0h, w0h] = beta, sig = Math.sqrt(best.sse / (T - s0 - 1 - 5));
-    const eps = eta.map((v, t) => t > s0 ? v - phi * eta[t - 1] : null);
-    const effect = z.map((v, t) => t >= s0 ? b0h + w0h * v : null), fit = ytr.map((v, t) => t > s0 ? b0h + w0h * z[t] + phi * eta[t - 1] : null);
-    const ax = acfOf(xtr, 1)[0], pw = a => { const m = M.mean(a); return a.slice(1).map((v, t) => (v - m) - ax * (a[t] - m)); };
-    const xp = pw(xtr), yp = pw(ytr), sx = M.sd(xp), sy = M.sd(yp), mxp = M.mean(xp), myp = M.mean(yp), nP = xp.length;
-    const ccf = Array.from({length:11}, (_, k) => { let s = 0; for (let t = k; t < nP; t++) s += (xp[t - k] - mxp) * (yp[t] - myp); return s / ((nP - 1) * sx * sy); });
-    const bPeak = ccf.indexOf(Math.max(...ccf)), vj = Array.from({length:16}, (_, j) => j < b ? 0 : w0h * d ** (j - b));
-    const xBase = x.slice(T), xAlt = xBase.map(v => v * 1.3);
-    const fcOf = xf => { const zz = zOf(b, d, [...xtr, ...xf]); return xf.map((_, h) => b0h + w0h * zz[T + h] + phi ** (h + 1) * eta[T - 1]); };
-    const fcB = fcOf(xBase), fcA = fcOf(xAlt), sdh = Array.from({length:H}, (_, h) => sig * Math.sqrt(M.sum(Array.from({length:h + 1}, (_, j) => phi ** (2 * j)))));
-    const bd = q => ({lo:fcB.map((v, h) => v - q * sdh[h]), hi:fcB.map((v, h) => v + q * sdh[h])});
-    const test = y.slice(T), mae = M.mae(test, fcB), mase = M.mase(test, fcB, ytr, 1), delta = M.mean(fcA.map((v, h) => v - fcB[h]));
-    return {N, H, T, x, y, xtr, ytr, b, d, phi, b0h, w0h, sig, eps, effect, fit, ccf, bPeak, cb:2 / Math.sqrt(nP), vj, gainLP:w0h / (1 - d), xBase, xAlt, fcB, fcA, sdh, b95:bd(1.96), b80:bd(1.2816), test, mae, mase, delta, nG, ax};
+    const bs = M.range(7), ds = M.range(48).map(q => q / 50), nG = bs.length * ds.length, A = estima(T, bs, ds), {b, d:de, phi, be, eta, z, saz} = A;
+    const dm = M.mean(A.dy.slice(s0 + 1, T)), sst = M.sum(A.dy.slice(s0 + 1, T).map(v => (v - dm) ** 2)), r2b = A.porB.map(v => 1 - v / sst);
+    const w0 = be[1], sig = Math.sqrt(A.sse / (T - s0 - 1 - 5)), seW = sig * Math.sqrt(be[2]);
+    const eps = eta.map((v, t) => t > s0 ? v - phi * eta[t - 1] : null), fit = y.map((v, t) => t > s0 && t < T ? v - eps[t] : null);
+    const vj = M.range(13).map(j => j < b ? 0 : w0 * de ** (j - b)), ac = []; vj.reduce((s, v) => { ac.push(s + v); return s + v; }, 0);
+    const xB = x.slice(T), xA = xB.map(v => v + 2), fcB = A.prever(xB), fcA = A.prever(xA);
+    const rol = M.range(17).map(i => T - 48 + 3 * i).map(n => { const o = estima(n, [b], M.range(19).map(q => q / 20)), te = y.slice(n, n + H); return [M.mae(te, o.prever(x.slice(n, n + H))), M.mae(te, o.semX()), o.be[1] / (1 - o.d)]; });
+    const psi = M.range(H).map(j => M.sum(M.range(j + 1).map(i => phi ** i))), sdh = fanSd(psi, sig);
+    const bd = q => ({lo:fcB.map((v, h) => v - q * sdh[h]), hi:fcB.map((v, h) => v + q * sdh[h])}), test = y.slice(T);
+    const x0 = T - 60, ef = []; let L = y[x0]; for (let t = x0; t < T; t++){ if (t > x0) L += be[0] + w0 * z[t] + saz[t % 12]; ef.push(L); }
+    return {N, H, T, x, y, b, d:de, phi, c:be[0], w0, seW, sig, eps, fit, r2b, vj, ac, ganho:w0 / (1 - de), xB, xA, fcB, fcA, b95:bd(1.96), b80:bd(1.2816), test,
+      mae:M.mean(rol.map(r => r[0])), mae0:M.mean(rol.map(r => r[1])), gMin:Math.min(...rol.map(r => r[2])), gMax:Math.max(...rol.map(r => r[2])), ganhaX:rol.filter(r => r[0] < r[1]).length, nO:rol.length, um:M.mae(test, fcB), delta:fcA[H - 1] - fcB[H - 1], nG, x0, ef, r2:r2b[b]};
   },
   steps:[
-    {t:'Defasagem b', d:'CCF pré-branqueada', cap:'A mídia é autocorrelacionada, o que borra a correlação cruzada. Filtrando $x$ e $y$ pelo AR(1) de $x$ (pré-branqueamento), a CCF mostra um pico limpo: as vendas reagem à mídia com 2 semanas de atraso, o operador $B^b$.',
-     live:R => `\\tilde x_t=(1-${tn(R.ax, 2)}B)x_t\\quad r_{\\tilde x\\tilde y}(k):\\;k=0\\!:${tn(R.ccf[0], 2)},\\;k=1\\!:${tn(R.ccf[1], 2)},\\;k=${R.bPeak}\\!:${tn(R.ccf[R.bPeak], 2)}\\;\\Rightarrow\\;b=${R.bPeak}`},
-    {t:'Transferência', d:'ganho $\\omega_0$, decaimento $\\delta$', cap:'O filtro recursivo $1/(1-\\delta B)$ acumula a mídia com memória geométrica (o *adstock*) e o ganho $\\omega_0$ converte em vendas. A resposta ao impulso $v_j$ é zero até $b$ e depois decai à taxa δ.',
-     live:R => `v_j=\\hat\\omega_0\\hat\\delta^{\\,j-b}:\\;v_${R.b}=${tn(R.vj[R.b], 2)},\\;v_${R.b + 1}=${tn(R.vj[R.b + 1], 2)},\\;v_${R.b + 2}=${tn(R.vj[R.b + 2], 2)}\\quad\\text{ganho LP}=\\dfrac{\\hat\\omega_0}{1-\\hat\\delta}=${tn(R.gainLP, 2)}`},
-    {t:'Erro AR(1)', d:'Cochrane-Orcutt', cap:'O que a mídia não explica, $\\eta_t$, ainda é autocorrelacionado. O erro AR(1) é estimado junto: a regressão é refeita em quase-diferenças $y_t-\\phi y_{t-1}$ até convergir, para cada par ($b$, δ) da grade.',
-     live:R => `\\hat\\beta_0=${tn(R.b0h, 2)},\\;\\hat\\omega_0=${tn(R.w0h, 3)},\\;\\hat\\delta=${tn(R.d, 2)},\\;\\hat\\phi=${tn(R.phi, 3)},\\;\\hat\\sigma=${tn(R.sig, 3)}\\quad(${R.nG}\\text{ pares }(b,\\delta))`},
-    {t:'Cenários da mídia', d:'base e +30%', cap:'Para prever $y$ é preciso fixar o futuro de $x$. O cenário base é o plano de mídia executado; o alternativo aumenta o investimento em 30%. Com $b=2$, as duas primeiras semanas já estão decididas.',
-     live:R => `x_{T+h}^{\\text{base}}:\\;\\bar x=${tn(M.mean(R.xBase), 2)}\\qquad x_{T+h}^{\\text{alto}}=1{,}3\\,x_{T+h}^{\\text{base}}:\\;\\bar x=${tn(M.mean(R.xAlt), 2)}`},
-    {t:'Previsão condicional', d:'$y$ dado o cenário', cap:'A previsão soma a constante, o efeito da mídia do cenário e o erro AR(1) que decai como $\\phi^h$. O intervalo só carrega a incerteza de $\\eta$: o cenário é tratado como conhecido.',
-     live:R => `\\hat y_{T+1}=${tn(R.fcB[0], 2)}\\quad \\overline{\\Delta\\hat y}_{\\text{alto}-\\text{base}}=${tn(R.delta, 2)}\\quad \\text{MAE}_{\\text{base}}=${tn(R.mae, 2)},\\;\\text{MASE}=${tn(R.mase, 2)}`}
+    {t:'Atraso $b$', d:'quando a reação começa', cap:'Os juros do crédito e a Selic têm tendência, então os dois entram em diferenças (∇). Para cada atraso de 0 a 6 meses, o modelo é reestimado: o $R^2$ é maior sem atraso puro. A reação começa no próprio mês.',
+     live:R => `R^2(b):\\;\\;b=0\\!:\\,${tn(R.r2b[0], 2)}\\quad b=1\\!:\\,${tn(R.r2b[1], 2)}\\quad b=2\\!:\\,${tn(R.r2b[2], 2)}\\quad b=3\\!:\\,${tn(R.r2b[3], 2)}\\;\\Rightarrow\\;\\hat b=${R.b}`},
+    {t:'Transferência', d:'ganho $\\omega_0$, memória $\\delta$', cap:'O filtro $1/(1-\\delta B)$ guarda memória das altas passadas. Cada 1 p.p. a mais na Selic move os juros em $\\omega_0$ no mês, e o efeito seguinte decai à taxa δ. A soma é o repasse de longo prazo, próximo de 1 para 1 e estável quando se muda a amostra.',
+     live:R => `\\hat\\omega_0=${tn(R.w0, 2)}\\;(\\pm${tn(R.seW, 2)}),\\;\\;\\hat\\delta=${tn(R.d, 2)}\\qquad\\text{repasse}=\\dfrac{\\hat\\omega_0}{1-\\hat\\delta}=${tn(R.ganho, 2)}\\;\\;(${tn(R.gMin, 2)}\\text{ a }${tn(R.gMax, 2)}\\text{ em }${R.nO}\\text{ origens})`},
+    {t:'Erro ARIMA(1,1,0)', d:'o que a Selic não explica', cap:'O que sobra, $\\eta_t$, é um AR(1) sobre as diferenças. Aqui φ sai perto de zero: a própria diferença já tirou a memória, e o choque ε resume spread, inadimplência e concorrência, que o modelo não vê.',
+     live:R => `\\hat c=${tn(R.c, 3)},\\;\\;\\hat\\phi=${tn(R.phi, 2)},\\;\\;\\hat\\sigma=${tn(R.sig, 2)}\\text{ p.p.},\\;\\;R^2=${tn(R.r2, 2)}\\quad(${R.nG}\\text{ pares }(b,\\delta))`},
+    {t:'Cenários de Selic', d:'realizada e +2 p.p.', cap:'Para prever os juros é preciso fixar o futuro da Selic. O cenário base usa a Selic que de fato ocorreu, para avaliar o modelo. O de alta soma 2 p.p. a partir do primeiro mês previsto.',
+     live:R => `x_{T+1}:\\;${tn(R.xB[0], 2)}\\%\\text{ (base)}\\quad ${tn(R.xA[0], 2)}\\%\\text{ (alta)}\\qquad x_{T+12}:\\;${tn(R.xB[11], 2)}\\%\\quad ${tn(R.xA[11], 2)}\\%`},
+    {t:'Previsão condicional', d:'juros dado o cenário', cap:'A previsão acumula a deriva, a sazonalidade e o efeito filtrado da Selic. No cenário de alta, os juros sobem aos poucos até quase todo o choque. O intervalo só carrega a incerteza do erro. Em 17 origens, conhecer a Selic corta o erro médio de 12 meses pela metade; na última, mostrada no gráfico, os juros subiram mais do que ela explica.',
+     live:R => `\\hat y_{T+12}=${tn(R.fcB[11], 1)}\\%\\quad\\text{alta}-\\text{base}=+${tn(R.delta, 2)}\\text{ p.p.}\\quad\\text{MAE médio}:\\;${tn(R.mae, 2)}\\text{ com Selic},\\;${tn(R.mae0, 2)}\\text{ sem}`}
   ],
-  live:R => `\\text{+30\\% de mídia}\\;\\Rightarrow\\;+${tn(R.delta, 2)}\\text{ em vendas por semana}\\;\\;(\\approx\\text{ganho LP}\\times\\Delta\\bar x=${tn(R.gainLP * (M.mean(R.xAlt) - M.mean(R.xBase)), 2)}\\text{ no regime})`,
+  live:R => `\\text{Selic +2 p.p.}\\;\\Rightarrow\\;{\\text{juros: }{+}${tn(2 * R.ac[0], 2)}\\text{ no 1º mês},\\;{+}${tn(2 * R.ac[2], 2)}\\text{ no 3º},\\;{+}${tn(R.delta, 2)}\\text{ em 12 meses}}`,
   formula:[
-    [[0, '\\tilde x_t=(1-\\alpha B)x_t,\\;\\;\\arg\\max_k r_{\\tilde x\\tilde y}(k)=b'], '\\quad', [1, 'v(B)=\\dfrac{\\omega_0B^{b}}{1-\\delta B}'], '\\quad', [[1, 2], 'y_t=\\beta_0+v(B)\\,x_t+\\eta_t']],
-    [[2, '(1-\\phi B)\\,\\eta_t=\\varepsilon_t'], '\\quad', [3, 'x_{T+h}\\in\\{\\text{base},\\,\\text{alto}\\}'], '\\quad', [4, '\\hat y_{T+h}=\\hat\\beta_0+\\hat v(B)\\,x_{T+h}+\\hat\\phi^{\\,h}\\hat\\eta_T']]
+    [[[1, 2], '\\nabla y_t=c+v(B)\\,\\nabla x_t+\\eta_t'], '\\qquad', [1, 'v(B)=\\dfrac{\\omega_0B^{b}}{1-\\delta B}'], '\\qquad', [0, '\\hat b=\\arg\\max_b R^2(b)']],
+    [[2, '(1-\\phi B)\\,\\eta_t=\\varepsilon_t'], '\\qquad', [3, 'x_{T+h}\\in\\{\\text{base},\\,+2\\}'], '\\qquad', [4, '\\hat y_{T+h}=y_T+\\textstyle\\sum_{j\\le h}\\widehat{\\nabla y}_{T+j}']]
   ],
   diagram(K, R){
-    const T = R.T, nT = 40, n = nT + R.H, xt = R.x.slice(T - nT, T);
-    const xlo = Math.min(...xt, ...R.xAlt), xhi = Math.max(...xt, ...R.xAlt), xb = {x:14, y:38, w:98, h:48, lo:xlo, hi:xhi};
+    const T = R.T, nT = 36, n = nT + R.H, xt = R.x.slice(T - nT, T);
+    const xlo = Math.min(...xt, ...R.xA), xhi = Math.max(...xt, ...R.xA), xb = {x:14, y:38, w:98, h:48, lo:xlo, hi:xhi};
     const yt = R.y.slice(T - nT, T), ylo = Math.min(...yt, ...R.b95.lo, ...R.fcA), yhi = Math.max(...yt, ...R.b95.hi, ...R.fcA);
-    const pb = {x:498, y:154, w:166, h:100, lo:ylo, hi:yhi}, Xp = i => pb.x + i / (n - 1) * pb.w, Yp = v => pb.y + pb.h - (v - ylo) / (yhi - ylo) * pb.h;
-    const Xx = i => xb.x + i / (n - 1) * xb.w, cyz = 172, cya = v => cyz - v / .6 * 24, vmax = Math.max(...R.vj);
+    const pb = {x:498, y:154, w:166, h:100, lo:ylo, hi:yhi}, Xp = i => pb.x + i / (n - 1) * pb.w, Xx = i => xb.x + i / (n - 1) * xb.w;
     return `
-      ${K.txt(63, 22, 'regressor $x_t$', {c:'t1', s:0})}
+      ${K.txt(63, 22, 'Selic $x_t$', {c:'t1', s:0})}
       ${K.box({x:8, y:30, w:110, h:64, s:0, n:0})}
       ${K.spark({...xb, data:[...xt, ...nul(R.H)], s:0, n:0, hot:[]})}
       ${K.line(f1(Xx(nT - .5)), 34, f1(Xx(nT - .5)), 90, {c:'dsh', s:3})}
-      ${K.curve(K.sv([...nul(nT - 1), xt[nT - 1], ...R.xBase], xb), {s:3, n:3})}
-      ${K.curve(K.sv([...nul(nT - 1), xt[nT - 1], ...R.xAlt], xb), {s:3, n:3, dash:true})}
+      ${K.curve(K.sv([...nul(nT - 1), xt[nT - 1], ...R.xB], xb), {s:3, n:3})}
+      ${K.curve(K.sv([...nul(nT - 1), xt[nT - 1], ...R.xA], xb), {s:3, n:3, dash:true})}
       ${K.edge([[118, 62], [136, 62]], {s:0})}
-      ${K.delay({x:136, y:49, t:'$B^b$', s:0, n:0})}
+      ${K.delay({x:136, y:49, t:'$∇B^b$', s:0, n:0})}
       ${K.txt(155, 42, `$b$ = ${R.b}`, {c:'tmb', s:0, n:0})}
       ${K.edge([[174, 62], [198, 62]], {s:1})}
       ${K.op({x:210, y:62, t:'Σ', s:1, n:1})}
@@ -829,32 +836,33 @@ LAB.add({
       ${K.delay({x:233, y:90, t:'$δB$', s:1, n:1})}
       ${K.edge([[233, 103], [210, 103], [210, 74]], {s:1})}
       ${gain(306, 62, 'r', '$ω_0$', {s:1, n:1})}
-      ${K.txt(306, 38, nm(R.w0h, 2), {c:'tmb', s:1, n:1})}
-      ${K.edge([[322, 62], [418, 62]], {s:1, lbl:'efeito $v(B)x_t$', lp:[370, 54]})}
+      ${K.txt(306, 38, nm(R.w0, 2), {c:'tmb', s:1, n:1})}
+      ${K.edge([[322, 62], [418, 62]], {s:1, lbl:'$v(B)∇x_t$', lp:[370, 54]})}
       ${K.op({x:430, y:62, t:'Σ', s:1, n:1})}
-      ${K.edge([[430, 22], [430, 50]], {s:1, lbl:'$β_0$', lp:[438, 34], la:'start'})}
-      ${K.edge([[442, 62], [470, 62]], {s:1})}
-      ${K.txt(571, 22, 'vendas $y_t$', {c:'t1', s:0})}
-      ${K.box({x:470, y:30, w:202, h:64, s:0, n:0, badge:false})}
-      ${K.spark({x:476, y:38, w:190, h:48, data:R.ytr.slice(T - 104), s:0, n:0})}
+      ${K.edge([[430, 22], [430, 50]], {s:1, lbl:'$c$', lp:[438, 34], la:'start'})}
+      ${K.edge([[442, 62], [468, 62]], {s:1})}
+      ${K.delay({x:468, y:49, t:'$∇^{−1}$', s:1, n:1})}
+      ${K.edge([[506, 62], [522, 62]], {s:1})}
+      ${K.txt(597, 22, 'juros do crédito $y_t$', {c:'t1', s:0})}
+      ${K.box({x:522, y:30, w:150, h:64, s:0, n:0, badge:false})}
+      ${K.spark({x:528, y:38, w:138, h:48, data:R.y.slice(0, T), s:0, n:0})}
       ${K.box({x:386, y:122, w:88, h:44, t:tt('$1/(1−φB)$'), sub:`$φ$ = ${nm(R.phi, 2)}`, s:2, n:2})}
       ${K.edge([[430, 122], [430, 74]], {s:2, lbl:'$η_t$', lp:[438, 102], la:'start'})}
       ${K.edge([[430, 196], [430, 166]], {s:2})}
       ${K.box({x:386, y:196, w:88, h:48, s:2, n:2, badge:false})}
-      ${K.spark({x:392, y:202, w:76, h:36, data:R.eps.slice(T - 70), s:2, n:2})}
+      ${K.spark({x:392, y:202, w:76, h:36, data:R.eps.slice(T - 70, T), s:2, n:2})}
       ${K.txt(430, 258, 'choque $ε_t$', {c:'t2', s:2, n:2, hot:[2]})}
-      ${K.txt(74, 124, 'CCF pré-branqueada', {c:'t2', s:0, n:0, hot:[0]})}
+      ${K.txt(74, 124, '$R^2$ por atraso $b$', {c:'t2', s:0, n:0, hot:[0]})}
       ${K.box({x:8, y:132, w:132, h:68, s:0, n:0, badge:false})}
-      ${K.line(16, cyz, 132, cyz, {s:0})}
-      ${K.line(16, f1(cya(R.cb)), 132, f1(cya(R.cb)), {c:'dsh', s:0})}${K.line(16, f1(cya(-R.cb)), 132, f1(cya(-R.cb)), {c:'dsh', s:0})}
-      ${K.bars({x:16, y:148, w:116, h:48, data:R.ccf, lo:-.6, hi:.6, signed:true, s:0, n:0})}
-      ${K.txt(74, 214, `pico em $k$ = ${R.bPeak}`, {c:'tm', s:0, n:0, hot:[0]})}
+      ${K.bars({x:16, y:140, w:116, h:44, data:R.r2b.map(v => Math.max(0, v)), lo:0, hi:Math.max(...R.r2b) * 1.05, s:0, n:0})}
+      ${R.r2b.map((_, i) => K.txt(f1(16 + (i + .5) * 116 / 7), 195, String(i), {c:'tm', s:0})).join('')}
+      ${K.txt(74, 214, 'meses de atraso', {c:'tm', s:0, n:0, hot:[0]})}
       ${K.txt(228, 132, 'resposta ao impulso $v_j$', {c:'t2', s:1, n:1, hot:[1]})}
       ${K.box({x:156, y:140, w:144, h:60, s:1, n:1, badge:false})}
-      ${K.bars({x:164, y:148, w:128, h:44, data:R.vj, lo:0, hi:vmax * 1.05, s:1, n:1})}
-      ${K.txt(228, 214, `ganho LP = ${nm(R.gainLP, 2)}`, {c:'tm', s:1, n:1, hot:[1]})}
-      ${K.box({x:8, y:228, w:352, h:60, t:tt('Cochrane-Orcutt em grade ($b$, $δ$)'), sub:[`$b$ = ${R.b} · $δ$ = ${nm(R.d, 2)} · $ω_0$ = ${nm(R.w0h, 2)} · $β_0$ = ${nm(R.b0h, 1)}`, `$φ$ = ${nm(R.phi, 2)} · $σ$ = ${nm(R.sig, 2)} · ${R.nG} pares avaliados`], s:2, n:2})}
-      ${K.edge([[571, 94], [571, 128]], {s:4})}
+      ${K.bars({x:164, y:148, w:128, h:44, data:R.vj, lo:0, hi:Math.max(...R.vj) * 1.05, s:1, n:1})}
+      ${K.txt(228, 214, `repasse total = ${nm(R.ganho, 2)}`, {c:'tm', s:1, n:1, hot:[1]})}
+      ${K.box({x:8, y:228, w:352, h:60, t:tt('Cochrane-Orcutt em grade ($b$, $δ$)'), sub:[`$b$ = ${R.b} · $δ$ = ${nm(R.d, 2)} · $ω_0$ = ${nm(R.w0, 2)} · $c$ = ${nm(R.c, 3)}`, `$φ$ = ${nm(R.phi, 2)} · $σ$ = ${nm(R.sig, 2)} · ${R.nG} pares avaliados`], s:2, n:2})}
+      ${K.edge([[597, 94], [597, 128]], {s:4})}
       ${K.box({x:490, y:128, w:182, h:134, s:4, n:4, badge:false})}
       ${K.txt(581, 146, 'previsão condicional', {c:'t2', s:4, n:4, hot:[4]})}
       ${K.spark({...pb, data:[...yt, ...nul(R.H)], s:4, n:0, hot:[]})}
@@ -862,34 +870,213 @@ LAB.add({
       ${K.line(f1(Xp(nT - .5)), 152, f1(Xp(nT - .5)), 256, {c:'dsh', s:4})}
       ${K.curve(K.sv([...nul(nT - 1), yt[nT - 1], ...R.fcB], pb), {s:4, n:4})}
       ${K.curve(K.sv([...nul(nT - 1), yt[nT - 1], ...R.fcA], pb), {s:4, n:4, dash:true})}
-      ${K.txt(666, f1(Yp(Math.max(...R.fcA)) - 6), '+30%', {c:'tm', a:'end', s:4, n:4})}`;
+      ${K.txt(581, 278, 'tracejada: Selic +2 p.p.', {c:'tm', s:4, n:4, hot:[4]})}`;
   },
   chart(R){
-    const T = R.T, x0 = T - 52;
+    const T = R.T, x0 = R.x0, cut = a => a.slice(x0, T).map((v, i) => [x0 + i, v]).filter(p => p[1] != null);
     return {
-      W:520, H:300, x:[x0, R.N - 1], xlabel:'semana',
+      W:520, H:300, x:[x0, R.N - 1], xlabel:'mês',
+      xticks:M.range(R.N).filter(t => t >= x0 && t % 12 === 0).map(t => [t, mesAno(t)]),
       origin:{x:T - .5, label:'origem T', s:3},
       panels:[
-        {h:.62, ylabel:'vendas $y_t$', layers:[
-          {type:'line', pts:R.ytr.slice(x0).map((v, i) => [x0 + i, v]), s:0, c:'obs', col:'#14202b', label:'observado'},
-          {type:'line', pts:R.effect.slice(x0).map((v, i) => [x0 + i, v]), s:1, n:1, w:1.4, label:'efeito da mídia', hot:[1]},
-          {type:'line', pts:R.fit.slice(x0).map((v, i) => [x0 + i, v]), s:2, n:2, w:1.2, label:'ajuste 1 passo', hot:[2]},
+        {h:.62, ylabel:'juros do crédito (% a.a.)', layers:[
+          {type:'line', pts:cut(R.y), s:0, c:'obs', col:'#14202b', label:'observado'},
+          {type:'line', data:R.ef, x0, s:1, n:1, w:1.4, label:'só Selic e sazonalidade', hot:[1]},
+          {type:'line', pts:cut(R.fit), s:2, n:2, w:1.2, label:'ajuste 1 passo', hot:[2]},
           {type:'band', lo:R.b95.lo, hi:R.b95.hi, x0:T, s:4, n:4, op:.15, label:'95%'},
           {type:'dots', data:R.test, x0:T, s:4, c:'obs', col:'#14202b', r:2, label:'real'},
-          {type:'line', data:[R.ytr[T - 1], ...R.fcA], x0:T - 1, s:4, n:4, w:1.8, dash:true, label:'cenário +30%'},
-          {type:'line', data:[R.ytr[T - 1], ...R.fcB], x0:T - 1, s:4, n:4, w:2.3, label:'cenário base', hot:[4]}
+          {type:'line', data:[R.y[T - 1], ...R.fcA], x0:T - 1, s:4, n:4, w:1.8, dash:true, label:'Selic +2 p.p.'},
+          {type:'line', data:[R.y[T - 1], ...R.fcB], x0:T - 1, s:4, n:4, w:2.3, label:'cenário base', hot:[4]}
         ]},
-        {h:.38, ylabel:'mídia $x_t$ e cenários', layers:[
-          {type:'line', pts:R.xtr.slice(x0).map((v, i) => [x0 + i, v]), s:0, n:0, w:1.4},
-          {type:'line', data:[R.xtr[T - 1], ...R.xAlt], x0:T - 1, s:3, n:3, w:1.6, dash:true},
-          {type:'line', data:[R.xtr[T - 1], ...R.xBase], x0:T - 1, s:3, n:3, w:1.8, hot:[3]}
+        {h:.38, ylabel:'Selic (% a.a.)', layers:[
+          {type:'line', pts:cut(R.x), s:0, n:0, w:1.6},
+          {type:'line', data:[R.x[T - 1], ...R.xA], x0:T - 1, s:3, n:3, w:1.6, dash:true},
+          {type:'line', data:[R.x[T - 1], ...R.xB], x0:T - 1, s:3, n:3, w:1.8, hot:[3]}
         ]}
       ],
       readouts:[
-        {label:'$\\hat\\omega_0$', v:R.w0h, dec:2, s:1},
-        {label:'$\\hat\\delta$', v:R.d, dec:2, s:1},
-        {label:'$\\hat\\phi$', v:R.phi, dec:2, s:2},
-        {label:'Δ cenário', v:R.delta, dec:2, s:4}
+        {label:'$\\hat\\omega_0$', v:R.w0, dec:2, s:1},
+        {label:'Repasse', v:R.ganho, dec:2, s:1},
+        {label:'MAE com Selic', v:R.mae, dec:2, s:4},
+        {label:'MAE sem', v:R.mae0, dec:2, s:4, n:0}
+      ]
+    };
+  }
+});
+
+/* ===================================================================
+   SARIMAX(0,1,1)(0,1,1)₁₂ com Selic e IPCA: inadimplência das famílias
+   =================================================================== */
+LAB.add({
+  id:'sarimax', ord:55, tipo:'estat', fam:'bj', apps:['financas','macro'], topics:['sarimax'],
+  name:'SARIMAX — sazonalidade e variáveis exógenas juntas',
+  title:'SARIMAX(0,1,1)(0,1,1)₁₂ para a inadimplência das famílias, com Selic e IPCA defasados (dados reais do Banco Central)',
+  oque:'Uma regressão cujo erro é um SARIMA: $y_t=\\beta^{\\top}x_t+\\eta_t$, com $\\eta_t$ seguindo um SARIMA$(p,d,q)(P,D,Q)_m$. Sem $x_t$, volta a ser o SARIMA; sem a parte sazonal, é a regressão com erros ARIMA.',
+  quando:'Séries sazonais com causas macroeconômicas: inadimplência com Selic e IPCA, crédito com renda, carga com atividade. É a base usual de projeção *forward-looking* (IFRS 9) e de *stress testing*.',
+  limite:'O efeito de $x$ é linear e fixo no tempo, e mede associação, não causa. Prever exige o futuro de $x$: defasagens longas ajudam, porque parte dele já é conhecida, mas além delas é preciso um cenário.',
+  exec:'real',
+  execNote:'<b>Dados reais</b> do Banco Central (SGS): inadimplência PF com recursos livres (21112), Selic (4189) e IPCA em 12 meses (13522). As defasagens são escolhidas por AIC no treino e os coeficientes saem juntos por soma de quadrados condicional (CSS). O MASE é a média de 17 origens de 12 meses, com coeficientes reestimados em cada uma; as defasagens ficam fixas, o que favorece um pouco o modelo.',
+  summary:'A Selic de 6 meses atrás e o IPCA de 4 meses atrás explicam parte da inadimplência, o SARIMA cuida da tendência e da sazonalidade que sobram, e a previsão soma as duas partes.',
+  run(){
+    const I0 = 12, y = MAC.inad.slice(I0), N = y.length, H = 12, T = N - H, lag = (a, k) => y.map((_, t) => a[t + I0 - k]);
+    const dd = a => a.map((v, t) => t >= 13 ? v - a[t - 1] - a[t - 12] + a[t - 13] : 0);
+    const inv = (a, p, q, n) => { const e = new Float64Array(n), r = p * q; for (let t = 13; t < n; t++) e[t] = a[t] - p * e[t - 1] - q * e[t - 12] - r * e[t - 13]; return e; };
+    const wy = dd(y);
+    /* para cada (θ, Θ), β sai exato por mínimos quadrados nas séries filtradas */
+    const ajuste = (X, n) => {
+      const wx = X.map(dd), dot = (a, b) => { let s = 0; for (let t = 13; t < n; t++) s += a[t] * b[t]; return s; };
+      const at = (p, q) => {
+        const fy = inv(wy, p, q, n), F = wx.map(a => inv(a, p, q, n)); let b = [], v = [];
+        if (F.length === 1){ const a = dot(F[0], F[0]); b = [dot(F[0], fy) / a]; v = [1 / a]; }
+        if (F.length === 2){ const a = dot(F[0], F[0]), c = dot(F[1], F[1]), d = dot(F[0], F[1]), g = dot(F[0], fy), h = dot(F[1], fy), D = a * c - d * d; b = [(c * g - d * h) / D, (a * h - d * g) / D]; v = [c / D, a / D]; }
+        const e = fy.map((u, t) => u - b.reduce((s, w, j) => s + w * F[j][t], 0)); return {p, q, b, v, e, s:dot(e, e)};
+      };
+      let o = {s:Infinity}; const testa = (p, q) => { const c = at(Math.max(-.98, Math.min(.98, p)), Math.max(-.98, Math.min(.98, q))); if (c.s < o.s) o = c; };
+      for (let p = -.9; p <= .91; p += .15) for (let q = -.9; q <= .31; q += .15) testa(p, q);
+      for (const h of [.05, .015]){ const {p, q} = o; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (i || j) testa(p + i * h, q + j * h); }
+      const m = n - 13; o.sig = Math.sqrt(o.s / (m - 2 - X.length)); o.aic = m * Math.log(o.s / m) + 2 * (2 + X.length); o.X = X; return o;
+    };
+    const aicS = M.range(13).map(k => ajuste([lag(MAC.selic, k)], T).aic), kS = aicS.indexOf(Math.min(...aicS));
+    const aicI = M.range(13).map(k => ajuste([lag(MAC.selic, kS), lag(MAC.ipca12, k)], T).aic), kI = aicI.indexOf(Math.min(...aicI));
+    const XS = lag(MAC.selic, kS), XI = lag(MAC.ipca12, kI), X = [XS, XI];
+    const prever = (o, n, xf) => {
+      const z = y.slice(0, n).map((v, t) => v - o.b.reduce((s, w, j) => s + w * o.X[j][t], 0)), e = Array.from(o.e);
+      for (let h = 0; h < H; h++){ const t = n + h; e.push(0); z.push(z[t - 1] + z[t - 12] - z[t - 13] + o.p * e[t - 1] + o.q * e[t - 12] + o.p * o.q * e[t - 13]); }
+      return {eta:z, y:M.range(H).map(h => z[n + h] + o.b.reduce((s, w, j) => s + w * xf[j][h], 0))};
+    };
+    /* futuro dos regressores: o que a origem conhece (por causa da defasagem) e, depois disso, o último valor repetido */
+    const fut = (a, k, n) => M.range(H).map(h => a[Math.min(n + h + I0 - k, n + I0 - 1)]);
+    const xOp = [fut(MAC.selic, kS, T), fut(MAC.ipca12, kI, T)], xRe = X.map(a => a.slice(T, N)), xCh = [xOp[0].map((v, h) => v + (h >= kS ? 3 : 0)), xOp[1]];
+    const A = ajuste(X, T), S = ajuste([], T), P = prever(A, T, xOp), fc = P.y, eta = P.eta, fcR = prever(A, T, xRe).y, fcC = prever(A, T, xCh).y, fc0 = prever(S, T, []).y;
+    const esc = n => { let s = 0; for (let t = 12; t < n; t++) s += Math.abs(y[t] - y[t - 12]); return s / (n - 12); }, ms = (f, n) => M.mae(y.slice(n, n + H), f) / esc(n);
+    const origens = M.range(17).map(i => T - 48 + 3 * i), rol = origens.map(n => { const a = ajuste(X, n), s = ajuste([], n);
+      return [ms(prever(s, n, []).y, n), ms(prever(a, n, [fut(MAC.selic, kS, n), fut(MAC.ipca12, kI, n)]).y, n), ms(prever(a, n, X.map(v => v.slice(n, n + H))).y, n)]; });
+    const c = Array(H + 14).fill(0); c[0] = 1; c[1] = A.p; c[12] = A.q; c[13] = A.p * A.q;
+    const psi = []; for (let j = 0; j < H; j++) psi.push(c[j] + (psi[j - 1] || 0));
+    const sdh = fanSd(psi, A.sig), b95 = {lo:fc.map((v, h) => v - 1.96 * sdh[h]), hi:fc.map((v, h) => v + 1.96 * sdh[h])};
+    const med = X.map(a => M.mean(a.slice(0, T))), ef = y.map((_, t) => A.b[0] * (XS[t] - med[0]) + A.b[1] * (XI[t] - med[1]));
+    const efF = xOp[0].map((v, h) => A.b[0] * (v - med[0]) + A.b[1] * (xOp[1][h] - med[1])), efC = efF.map((v, h) => v + A.b[0] * (xCh[0][h] - xOp[0][h]));
+    const w = dd(eta.slice(0, T)), e = Array.from(A.e), fit = y.map((v, t) => t >= 13 && t < T ? v - e[t] : null);
+    return {I0, N, H, T, y, test:y.slice(T), XS, XI, kS, kI, aicS, aicI, dAic:S.aic - A.aic, b1:A.b[0], b2:A.b[1], se:A.v.map(v => A.sig * Math.sqrt(v)), th:A.p, TH:A.q, sig:A.sig, sig0:S.sig,
+      eta, w, e, fit, ef, efF, efC, xOp, fc, fcR, fcC, fc0, b95, acfW:acfOf(w.slice(13), 14), lb:ljung(e.slice(13), 24, 2),
+      um:[ms(fc0, T), ms(fc, T), ms(fcR, T)], mv:[0, 1, 2].map(k => M.mean(rol.map(r => r[k]))), nO:origens.length, ganha:rol.filter(r => r[1] < r[0]).length};
+  },
+  steps:[
+    {t:'Série e exógenas', d:'inadimplência, Selic, IPCA', cap:'A inadimplência das famílias tem ciclo longo e sazonalidade. As candidatas a explicá-la são a Selic e o IPCA em 12 meses, defasados: o aperto no bolso leva meses até virar atraso acima de 90 dias.',
+     live:R => `\\text{${mesAno(R.T + R.I0 - 1)}}:\\;\\;y_T=${tn(R.y[R.T - 1], 2)}\\%\\qquad \\text{Selic}=${tn(MAC.selic[R.T + R.I0 - 1], 2)}\\%\\qquad \\text{IPCA}_{12}=${tn(MAC.ipca12[R.T + R.I0 - 1], 2)}\\%`},
+    {t:'Efeito de $x$', d:'o X: $\\beta^{\\top}x_t$', cap:'O AIC testa defasagens de 0 a 12 meses. Para a Selic vence a de 6, com 3 e 8 meses logo atrás; para o IPCA, a de 4, com efeito menor e menos certo. Cada variável passa por um ganho: quantos pontos de inadimplência vêm de 1 p.p. a mais. O que sobra é $\\eta_t$.',
+     live:R => `\\hat\\beta_{\\text{Selic}}=${tn(R.b1, 3)}\\;(\\pm${tn(R.se[0], 3)}),\\;\\text{lag }${R.kS}\\qquad \\hat\\beta_{\\text{IPCA}}=${tn(R.b2, 3)}\\;(\\pm${tn(R.se[1], 3)}),\\;\\text{lag }${R.kI}`},
+    {t:'Diferenças em $\\eta_t$', d:'o I e o S: $d=1,\\;D=1$', cap:'O que sobrou ainda tem tendência e ciclo anual. As diferenças nos lags 1 e 12 os removem. É o mesmo caminho do SARIMA, só que aplicado ao erro da regressão, e não à série bruta.',
+     live:R => `w_T=\\nabla\\nabla_{12}\\hat\\eta_T=${tn(R.w[R.T - 1], 3)}\\qquad r_1=${tn(R.acfW[0], 2)},\\;\\; r_{12}=${tn(R.acfW[11], 2)}`},
+    {t:'Estimação', d:'$\\hat\\beta,\\hat\\theta,\\hat\\Theta$ de uma vez', cap:'Os quatro coeficientes minimizam juntos a soma dos quadrados do choque ε. Com Selic e IPCA, o desvio-padrão do choque cai e o AIC melhora em relação ao SARIMA puro.',
+     live:R => `\\hat\\theta=${tn(R.th, 2)},\\;\\hat\\Theta=${tn(R.TH, 2)}\\quad \\hat\\sigma:\\;${tn(R.sig0, 3)}\\to${tn(R.sig, 3)}\\quad \\Delta\\text{AIC}=-${tn(R.dAic, 1)}\\quad Q_{24}=${tn(R.lb.Q, 1)}\\;(p=${tn(R.lb.p, 2)})`},
+    {t:'Futuro de $x$', d:'conhecido ou cenário', cap:'Aqui a defasagem ajuda: a Selic que afeta os próximos 6 meses já aconteceu. Depois disso, a previsão repete o último valor. Num estresse de +3 p.p. logo após a origem, a inadimplência só reage no 7º mês.',
+     live:R => `x_{T+1..T+${R.kS}}\\text{: Selic conhecida}\\qquad +3\\text{ p.p. em }T{+}1\\;\\Rightarrow\\;+${tn(3 * R.b1, 2)}\\text{ p.p. de inadimplência a partir de }T{+}${R.kS + 1}`},
+    {t:'Previsão', d:'$\\hat\\beta^{\\top}x_{T+h}+\\hat\\eta_{T+h}$', cap:'A previsão soma o efeito das exógenas e a previsão SARIMA do erro. Numa só origem o acaso pesa; por isso a comparação é a média de 17 origens. As exógenas reduzem o erro mesmo usando só o que se sabia na data.',
+     live:R => `\\text{MASE médio}:\\;${tn(R.mv[0], 2)}\\text{ sem }x,\\;\\;${tn(R.mv[1], 2)}\\text{ com }x\\text{ da origem},\\;\\;${tn(R.mv[2], 2)}\\text{ com }x\\text{ realizado}`}
+  ],
+  live:R => `{\\hat y_{T+12}=${tn(R.fc[11], 2)}\\%\\;[${tn(R.b95.lo[11], 2)};\\,${tn(R.b95.hi[11], 2)}]}\\quad\\allowbreak{\\text{melhor que sem }x\\text{ em }${R.ganha}\\text{ de }${R.nO}\\text{ origens}}`,
+  formula:[
+    [[0, 'y_t'], '=', [1, '\\beta_1\\,\\text{Selic}_{t-6}+\\beta_2\\,\\text{IPCA}_{t-4}'], '+\\;\\eta_t', '\\qquad', [2, '(1-B)(1-B^{12})\\,\\eta_t'], '=', [3, '(1+\\theta B)(1+\\Theta B^{12})\\,\\varepsilon_t']],
+    [[3, '(\\hat\\beta,\\hat\\theta,\\hat\\Theta)=\\arg\\min\\textstyle\\sum_t\\hat\\varepsilon_t^{2}'], '\\qquad', [5, '\\hat y_{T+h}='], [4, '\\hat\\beta^{\\top}x_{T+h}'], [5, '+\\;\\hat\\eta_{T+h}']]
+  ],
+  diagram(K, R){
+    const T = R.T, nT = 36, n = nT + R.H, yt = R.y.slice(T - nT, T), lo = Math.min(...yt, ...R.b95.lo), hi = Math.max(...yt, ...R.b95.hi);
+    const pb = {x:16, y:196, w:172, h:82, lo, hi}, Xp = i => pb.x + i / (n - 1) * pb.w;
+    return `
+      ${K.txt(54, 22, `Selic$_{t−${R.kS}}$`, {c:'t1', s:0})}
+      ${K.box({x:8, y:30, w:92, h:52, s:0, n:0})}
+      ${K.spark({x:14, y:36, w:80, h:40, data:R.XS.slice(0, T), s:0, n:0})}
+      ${K.txt(54, 102, `IPCA$_{t−${R.kI}}$`, {c:'t1', s:0})}
+      ${K.box({x:8, y:110, w:92, h:52, s:0, n:0, badge:false})}
+      ${K.spark({x:14, y:116, w:80, h:40, data:R.XI.slice(0, T), s:0, n:0})}
+      ${K.edge([[100, 56], [116, 56]], {s:1})}
+      ${gain(132, 56, 'r', 'β₁', {s:1, n:1})}
+      ${K.txt(134, 32, nm(R.b1, 2), {c:'tmb', s:1, n:1})}
+      ${K.edge([[100, 136], [116, 136]], {s:1})}
+      ${gain(132, 136, 'r', 'β₂', {s:1, n:1})}
+      ${K.txt(134, 112, nm(R.b2, 2), {c:'tmb', s:1, n:1})}
+      ${K.edge([[148, 56], [178, 56]], {s:1})}
+      ${K.edge([[148, 136], [190, 136], [190, 68]], {s:1})}
+      ${K.op({x:190, y:56, t:'Σ', s:1, n:1})}
+      ${K.edge([[202, 56], [264, 56]], {s:1, lbl:'$β′x_t$', lp:[230, 48]})}
+      ${K.op({x:276, y:56, t:'Σ', s:1, n:1})}
+      ${K.txt(262, 74, '−', {c:'tmb', s:1, n:1, hot:[1]})}
+      ${K.box({x:208, y:110, w:84, h:52, s:0, n:0, badge:false})}
+      ${K.spark({x:214, y:116, w:72, h:40, data:R.y.slice(0, T), s:0, n:0, fill:true})}
+      ${K.txt(250, 176, 'inadimplência $y_t$', {c:'t1', s:0})}
+      ${K.edge([[276, 110], [276, 68]], {s:1})}
+      ${K.txt(286, 84, '+', {c:'tmb', s:1, n:1, hot:[1]})}
+      ${K.edge([[288, 56], [352, 56]], {s:2, lbl:'$η_t$', lp:[306, 48]})}
+      ${dot(325, 56, 2)}
+      ${K.edge([[325, 56], [325, 92]], {s:2, flow:false})}
+      ${K.delay({x:306, y:92, t:'$B$', s:2, n:2})}
+      ${K.edge([[344, 105], [364, 105], [364, 68]], {s:2})}
+      ${K.op({x:364, y:56, t:'Σ', s:2, n:2})}
+      ${K.txt(374, 84, '−', {c:'tmb', s:2, n:2, hot:[2]})}
+      ${K.edge([[376, 56], [434, 56]], {s:2, lbl:'$∇η_t$', lp:[390, 48]})}
+      ${dot(407, 56, 2)}
+      ${K.edge([[407, 56], [407, 92]], {s:2, flow:false})}
+      ${K.delay({x:388, y:92, t:'$B^{12}$', s:2, n:2})}
+      ${K.edge([[426, 105], [446, 105], [446, 68]], {s:2})}
+      ${K.op({x:446, y:56, t:'Σ', s:2, n:2})}
+      ${K.txt(456, 84, '−', {c:'tmb', s:2, n:2, hot:[2]})}
+      ${K.txt(394, 138, 'SARIMA sobre o erro $η_t$', {c:'t2', s:2, n:2, hot:[2]})}
+      ${K.edge([[458, 56], [496, 56]], {s:2})}
+      ${K.txt(584, 22, '$w_t$ estacionária', {c:'t1', s:2})}
+      ${K.box({x:496, y:30, w:176, h:52, s:2, n:2})}
+      ${K.spark({x:504, y:36, w:160, h:40, data:R.w.slice(13), s:2, n:2})}
+      ${K.edge([[584, 82], [584, 108]], {s:3})}
+      ${K.box({x:496, y:108, w:176, h:46, t:'MA(1)×MA(1)$_{12}$', sub:`$θ$ = ${nm(R.th)} · $Θ$ = ${nm(R.TH)}`, s:3, n:3})}
+      ${K.edge([[584, 154], [584, 186]], {s:3, lbl:'choque $ε_t$', lp:[626, 174]})}
+      ${K.box({x:496, y:186, w:176, h:52, s:3, n:3, badge:false})}
+      ${K.spark({x:504, y:192, w:96, h:40, data:R.e.slice(13), s:3, n:3})}
+      ${K.txt(636, 208, 'Ljung-Box', {c:'tm', s:3})}
+      ${K.txt(636, 224, `p = ${nm(R.lb.p)}`, {c:'tmb', s:3, n:3})}
+      ${K.box({x:384, y:250, w:288, h:42, t:'$β$, $θ$ e $Θ$ estimados juntos (CSS)', sub:`$σ$ do choque: ${nm(R.sig0, 3)} sem $x$ → ${nm(R.sig, 3)} com $x$`, s:3, n:3, badge:false})}
+      ${K.edge([[496, 212], [464, 212]], {s:5})}
+      ${K.box({x:324, y:188, w:140, h:48, t:'Prevê $η_{T+h}$', sub:'desfaz as diferenças', s:5, n:5, badge:false})}
+      ${K.edge([[324, 212], [292, 212]], {s:5})}
+      ${K.op({x:280, y:212, t:'Σ', s:5, n:5})}
+      ${K.box({x:212, y:250, w:136, h:42, t:'$β′x_{T+h}$', sub:'Selic e IPCA futuros', s:4, n:4})}
+      ${K.edge([[280, 250], [280, 224]], {s:4})}
+      ${K.edge([[268, 212], [196, 212]], {s:5, lbl:'$ŷ_{T+h}$', lp:[230, 204]})}
+      ${K.txt(102, 180, 'previsão e faixa de 95%', {c:'t2', s:5, n:5, hot:[5]})}
+      ${K.box({x:8, y:188, w:188, h:104, s:5, n:5})}
+      ${K.spark({...pb, data:[...yt, ...nul(R.H)], s:5, n:0, hot:[]})}
+      ${band([...nul(nT), ...R.b95.lo], [...nul(nT), ...R.b95.hi], pb, 5, 5)}
+      ${K.line(f1(Xp(nT - .5)), 194, f1(Xp(nT - .5)), 284, {c:'dsh', s:5})}
+      ${K.curve(K.sv([...nul(nT - 1), yt[nT - 1], ...R.fc], pb), {s:5, n:5})}`;
+  },
+  chart(R){
+    const T = R.T, x0 = T - 72, cut = a => a.slice(x0, T).map((v, i) => [x0 + i, v]).filter(p => p[1] != null);
+    return {
+      W:520, H:300, x:[x0, R.N - 1], xlabel:'mês',
+      xticks:M.range(R.N).filter(t => t >= x0 && t % 12 === 0).map(t => [t, mesAno(t + R.I0)]),
+      origin:{x:T - .5, label:'origem T', s:4},
+      panels:[
+        {h:.64, ylabel:'inadimplência PF (%)', layers:[
+          {type:'line', pts:cut(R.y), s:0, n:0, c:'obs', label:'observado'},
+          {type:'line', pts:cut(R.eta), s:1, n:1, w:1.3, c:'only', hot:[1, 2]},
+          {type:'line', pts:cut(R.fit), s:3, n:3, w:1.3, label:'ajuste 1 passo', hot:[3]},
+          {type:'band', lo:R.b95.lo, hi:R.b95.hi, x0:T, s:5, n:5, op:.15, label:'95%'},
+          {type:'dots', data:R.test, x0:T, s:5, c:'obs', r:2, label:'real (teste)'},
+          {type:'line', data:R.fc0, x0:T, s:5, n:2, w:1.5, dash:true, label:'SARIMA sem $x$', hot:[5]},
+          {type:'line', data:R.fc, x0:T, s:5, n:5, w:2.3, label:'SARIMAX', hot:[5]},
+          {type:'scan', data:R.fc, x0:T, s:5, n:5}
+        ]},
+        {h:.36, ylabel:'efeito $β′x_t$ (p.p.)', layers:[
+          {type:'bars', data:R.ef.slice(x0, T), x0, signed:true, s:1, n:1, wf:.6},
+          {type:'line', pts:cut(R.w), s:2, n:2, w:1.5, c:'only', hot:[2]},
+          {type:'bars', data:R.efF, x0:T, signed:true, s:4, n:4, wf:.6},
+          {type:'line', data:R.efC, x0:T, s:4, n:4, w:1.5, dash:true, label:'Selic +3 p.p. em $T$+1', hot:[4]}
+        ]}
+      ],
+      readouts:[
+        {label:'$\\hat\\beta$ Selic', v:R.b1, dec:2, s:1},
+        {label:'$\\hat\\beta$ IPCA', v:R.b2, dec:2, s:1},
+        {label:'MASE sem $x$', v:R.mv[0], dec:2, s:5, n:2},
+        {label:'MASE com $x$', v:R.mv[1], dec:2, s:5}
       ]
     };
   }

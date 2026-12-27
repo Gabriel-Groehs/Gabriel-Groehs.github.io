@@ -1,0 +1,1248 @@
+{
+ "code": "QA-11",
+ "intro": {
+  "en": "Many of the series a risk manager watches have no fixed level: prices, indices, output, the size of a loan book. Treating them as stationary produces confident and wrong conclusions. The first task in this reading is to say **what kind of non-stationarity** is present.\n\nThree sources appear. A trend that is a function of time, a seasonal pattern tied to the calendar, and a **unit root**, where shocks never fade. The first two can be modelled by regression and forecast with intervals. The third needs a test and, usually, differencing. An optional last section extends autoregression to several series at once.",
+  "pt": "Muitas séries que um gestor de risco acompanha não têm nível fixo: preços, índices, produção, o tamanho de uma carteira de crédito. Tratá-las como estacionárias produz conclusões confiantes e erradas. A primeira tarefa desta leitura é dizer **que tipo de não estacionariedade** está presente.\n\nAparecem três fontes. Uma tendência que é função do tempo, um padrão sazonal preso ao calendário e a **raiz unitária**, em que os choques nunca se apagam. As duas primeiras podem ser modeladas por regressão e previstas com intervalos. A terceira pede um teste e, em geral, diferenciação. Uma última seção opcional estende a autorregressão a várias séries de uma vez."
+ },
+ "sections": [
+  {
+   "h": {
+    "en": "Time trends: straight and curved",
+    "pt": "Tendências no tempo: retas e curvas"
+   },
+   "los": [
+    1
+   ],
+   "body": {
+    "en": "A series can fail to be stationary simply because its mean moves with the calendar. A **deterministic trend** writes that movement as a function of time $t$, adds noise around it and estimates it by least squares.\n\nThe **linear trend**, $Y_t = β_0 + β_1 t + ε_t$, adds the same *amount* every period: $β_1$ units per quarter, whether the level is 100 or 10,000. That is rarely right for prices or output, which tend to grow by a similar *percentage*.\n\nTwo nonlinear forms cover most cases. The **quadratic trend**, $Y_t = β_0 + β_1 t + β_2 t^2 + ε_t$, lets the increment itself change: the slope is $β_1 + 2 β_2 t$. It fits acceleration or saturation well inside the sample, but the squared term dominates far ahead and can turn a rising series into a falling one.\n\nThe **log-linear trend**, $ln Y_t = β_0 + β_1 t + ε_t$, is a straight line for the logarithm and an exponential curve for the level. Here $β_1$ is the continuously compounded growth rate: 0.02 means about 2.02% per period, because $exp(0.02) = 1.0202$. It needs a positive series.\n\nTo choose, look at the residuals. A straight line forced on exponential data leaves a U shape: positive residuals at both ends, negative in the middle. A trend also removes only predictable movement. What is left may still be autocorrelated, and then it calls for the ARMA tools of the previous reading.",
+    "pt": "Uma série pode deixar de ser estacionária simplesmente porque sua média anda com o calendário. Uma **tendência determinística** escreve esse movimento como função do tempo $t$, soma um ruído em torno dele e o estima por mínimos quadrados.\n\nA **tendência linear**, $Y_t = β_0 + β_1 t + ε_t$, acrescenta a mesma *quantia* a cada período: $β_1$ unidades por trimestre, esteja o nível em 100 ou em 10 000. Isso raramente vale para preços ou produção, que tendem a crescer por um *percentual* parecido.\n\nDuas formas não lineares cobrem a maioria dos casos. A **tendência quadrática**, $Y_t = β_0 + β_1 t + β_2 t^2 + ε_t$, deixa o próprio incremento mudar: a inclinação é $β_1 + 2 β_2 t$. Ela ajusta bem aceleração ou saturação dentro da amostra, mas o termo ao quadrado domina lá na frente e pode transformar uma série crescente em decrescente.\n\nA **tendência log-linear**, $ln Y_t = β_0 + β_1 t + ε_t$, é uma reta para o logaritmo e uma curva exponencial para o nível. Aqui $β_1$ é a taxa de crescimento composta continuamente: 0,02 significa cerca de 2,02% por período, porque $exp(0,02) = 1,0202$. Ela exige uma série positiva.\n\nPara escolher, olhe os resíduos. Uma reta forçada sobre dados exponenciais deixa um formato de U: resíduos positivos nas duas pontas e negativos no meio. A tendência também remove apenas o movimento previsível. O que sobra ainda pode ser autocorrelacionado, e aí pede as ferramentas ARMA da leitura anterior."
+   },
+   "exam": {
+    "en": "*Describe*: match the functional form to the growth pattern. The frequent error is reading the slope of a log-linear model as units instead of a growth rate.",
+    "pt": "*Descrever*: associe a forma funcional ao padrão de crescimento. O erro frequente é ler a inclinação do modelo log-linear como unidades em vez de taxa de crescimento."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Level implied by a log-linear trend",
+      "pt": "Nível implicado por uma tendência log-linear"
+     },
+     "tex": "@y{T_t} = exp(@a{β_0} + @b{β_1 t})",
+     "steps": [
+      {
+       "on": [
+        "a"
+       ],
+       "tex": "β_0",
+       "h": {
+        "en": "Starting point, in logs",
+        "pt": "Ponto de partida, em log"
+       },
+       "t": {
+        "en": "The intercept is the logarithm of the trend level at $t = 0$, so it is not read in the units of the series.",
+        "pt": "O intercepto é o logaritmo do nível de tendência em $t = 0$, portanto não se lê nas unidades da série."
+       }
+      },
+      {
+       "on": [
+        "b"
+       ],
+       "tex": "β_1 t",
+       "h": {
+        "en": "Add growth period by period",
+        "pt": "Some o crescimento período a período"
+       },
+       "t": {
+        "en": "**Multiplying** the rate by the number of periods accumulates it. In logarithms growth adds up.",
+        "pt": "**Multiplicar** a taxa pelo número de períodos a acumula. Em logaritmos, o crescimento se soma."
+       }
+      },
+      {
+       "on": [
+        "y"
+       ],
+       "tex": "T_t",
+       "h": {
+        "en": "Exponentiate",
+        "pt": "Exponencie"
+       },
+       "t": {
+        "en": "The exponential returns to the original units and turns those additions into compounding. With normal errors this is the median of $Y_t$; the mean is larger by the factor $exp(σ^2/2)$.",
+        "pt": "A exponencial volta às unidades originais e transforma as somas em capitalização. Com erros normais este é o valor mediano de $Y_t$; a média é maior pelo fator $exp(σ^2/2)$."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "β₀ = 4.6, β₁ = 0.02, period 40.",
+       "pt": "β₀ = 4,6, β₁ = 0,02, período 40."
+      },
+      "expr": "exp(a+b*t)",
+      "ans": 221.406,
+      "num": "T_t = exp({{a}} + {{b}} × {{t}}) = {{out}}",
+      "out": {
+       "name": {
+        "en": "Trend level",
+        "pt": "Nível de tendência"
+       },
+       "d": 2
+      },
+      "x": "t",
+      "vars": [
+       {
+        "id": "a",
+        "sym": "β_0",
+        "name": {
+         "en": "intercept (log)",
+         "pt": "intercepto (log)"
+        },
+        "val": 4.6,
+        "min": 4,
+        "max": 5,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.05
+       },
+       {
+        "id": "b",
+        "sym": "β_1",
+        "name": {
+         "en": "growth per period",
+         "pt": "crescimento por período"
+        },
+        "val": 0.02,
+        "min": 0,
+        "max": 0.05,
+        "step": 0.001,
+        "d": 3,
+        "shock": 0.005
+       },
+       {
+        "id": "t",
+        "sym": "t",
+        "name": {
+         "en": "period",
+         "pt": "período"
+        },
+        "val": 40,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "d": 0,
+        "shock": 4
+       }
+      ],
+      "read": {
+       "en": "The solid curve bends upward because each step is a percentage of a larger base. The dashed straight line with the same starting level and first-period slope falls further behind as t grows.",
+       "pt": "A curva cheia se inclina para cima porque cada passo é um percentual de uma base maior. A reta tracejada, com o mesmo nível inicial e a mesma inclinação no começo, fica cada vez mais para trás conforme t cresce."
+      },
+      "compare": [
+       {
+        "name": {
+         "en": "Linear with the same initial slope",
+         "pt": "Linear com a mesma inclinação inicial"
+        },
+        "expr": "exp(a)*(1+b*t)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Seasonality by regression",
+    "pt": "Sazonalidade por regressão"
+   },
+   "los": [
+    2
+   ],
+   "body": {
+    "en": "**Seasonality** is a pattern tied to the calendar: retail sales in December, energy demand in winter. When the pattern is stable, a regression can carry it with **dummy variables**, indicators that equal 1 in a given season and 0 otherwise.\n\nWith $s$ seasons and an intercept, use $s − 1$ dummies. For quarters, $Y_t = β_0 + γ_2 D_{2t} + γ_3 D_{3t} + γ_4 D_{4t} + ε_t$. The first quarter is the **base**: its mean is $β_0$, and each $γ_j$ is the difference between quarter $j$ and quarter 1. The second quarter therefore has mean $β_0 + γ_2$.\n\nIncluding all four dummies and the intercept creates the **dummy variable trap**. In every row the four indicators add to 1, which is exactly the column of the intercept, so the coefficients cannot be separated. Dropping the intercept is the other valid choice; then each coefficient is the mean of its own quarter.\n\nA trend can be added, $Y_t = β_0 + β_1 t + Σ γ_j D_{jt} + ε_t$. The seasonal coefficients then measure vertical shifts between parallel trend lines. With monthly data there are 11 dummies.\n\nInterpretation depends on the base. Changing it changes every $γ$ and the intercept, while the fitted values stay identical. In a log model, $γ_j$ is an approximate percentage difference from the base season. To check whether seasonality matters at all, test the dummy coefficients jointly with an F test, not one at a time. A seasonal pattern that drifts over time is better handled with seasonal ARMA terms or seasonal differences.",
+    "pt": "**Sazonalidade** é um padrão preso ao calendário: vendas no varejo em dezembro, demanda de energia no inverno. Quando o padrão é estável, uma regressão consegue carregá-lo com **variáveis dummy**, indicadores que valem 1 em certa estação e 0 nas demais.\n\nCom $s$ estações e um intercepto, use $s − 1$ dummies. Para trimestres, $Y_t = β_0 + γ_2 D_{2t} + γ_3 D_{3t} + γ_4 D_{4t} + ε_t$. O primeiro trimestre é a **base**: sua média é $β_0$, e cada $γ_j$ é a diferença entre o trimestre $j$ e o primeiro. O segundo trimestre, portanto, tem média $β_0 + γ_2$.\n\nIncluir as quatro dummies e o intercepto cria a **armadilha da variável dummy**. Em toda linha os quatro indicadores somam 1, que é exatamente a coluna do intercepto, e os coeficientes não podem ser separados. Retirar o intercepto é a outra escolha válida; aí cada coeficiente é a média do próprio trimestre.\n\nDá para acrescentar uma tendência, $Y_t = β_0 + β_1 t + Σ γ_j D_{jt} + ε_t$. Os coeficientes sazonais passam a medir deslocamentos verticais entre retas de tendência paralelas. Com dados mensais são 11 dummies.\n\nA interpretação depende da base. Trocá-la muda todos os $γ$ e o intercepto, enquanto os valores ajustados continuam idênticos. Em um modelo em log, $γ_j$ é uma diferença percentual aproximada em relação à estação base. Para saber se há sazonalidade, teste os coeficientes das dummies em conjunto, com um teste F, e não um de cada vez. Um padrão sazonal que se desloca com o tempo é tratado melhor com termos ARMA sazonais ou diferenças sazonais."
+   },
+   "exam": {
+    "en": "Count the dummies (s − 1 with an intercept) and compute a season's fitted value. Do not forget that the base season has no γ.",
+    "pt": "Conte as dummies (s − 1 com intercepto) e calcule o valor ajustado de uma estação. Não esqueça que a estação base não tem γ."
+   },
+   "figs": [
+    {
+     "type": "bars",
+     "title": {
+      "en": "Fitted quarterly means: β₀ = 50, γ₂ = 6, γ₃ = −4, γ₄ = 9",
+      "pt": "Médias trimestrais ajustadas: β₀ = 50, γ₂ = 6, γ₃ = −4, γ₄ = 9"
+     },
+     "d": 0,
+     "cats": [
+      {
+       "en": "Q1 (base)",
+       "pt": "T1 (base)"
+      },
+      {
+       "en": "Q2",
+       "pt": "T2"
+      },
+      {
+       "en": "Q3",
+       "pt": "T3"
+      },
+      {
+       "en": "Q4",
+       "pt": "T4"
+      }
+     ],
+     "series": [
+      {
+       "name": {
+        "en": "Fitted mean",
+        "pt": "Média ajustada"
+       },
+       "vals": [
+        50,
+        56,
+        46,
+        59
+       ]
+      }
+     ],
+     "read": {
+      "en": "Only Q1 is read straight from the intercept. Every other bar is the intercept plus its own coefficient, and a negative coefficient means a season below the base, not a negative level.",
+      "pt": "Só o T1 se lê direto no intercepto. Cada uma das outras barras é o intercepto mais o próprio coeficiente, e um coeficiente negativo indica estação abaixo da base, não um nível negativo."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Point and interval forecasts",
+    "pt": "Previsão pontual e por intervalo"
+   },
+   "los": [
+    6,
+    7
+   ],
+   "body": {
+    "en": "To forecast $h$ periods ahead from the last observation $T$, evaluate the model at date $T + h$. The trend is easy: replace $t$ by $T + h$. Seasonal dummies take the values of the **target** season, found by counting forward from the season of $T$. The future shock is replaced by its mean, zero. The result is the **point forecast**, the conditional expectation of $Y_{T+h}$.\n\nSuppose $T = 40$ is a fourth quarter and we want $h = 3$. Period 41 is Q1, 42 is Q2 and 43 is Q3, so the Q3 coefficient applies. In general, the remainder of $(T + h)$ divided by $s$ identifies the season when period 1 is the first season.\n\nA single number hides the uncertainty. If the errors are normal white noise with standard deviation $σ$, the 95% **interval forecast** is the point forecast plus and minus $1.96 σ$. We estimate $σ$ by the standard error of the regression. This width does not grow with $h$, because a deterministic trend with white noise errors accumulates nothing: the shock of period 43 is equally uncertain whether we forecast it now or later.\n\nTwo caveats. The interval ignores **parameter uncertainty**; errors in the estimated slope are multiplied by $T + h$, so the true interval is wider and widens with distance. And if the residuals follow an AR or MA process, that part should be forecast too, which moves the point forecast and makes the variance depend on $h$.\n\nFor a log model, forecast the logarithm, build the interval there and exponentiate both ends. The interval becomes asymmetric around the median.",
+    "pt": "Para prever $h$ períodos à frente da última observação $T$, avalie o modelo na data $T + h$. A tendência é simples: troque $t$ por $T + h$. As dummies sazonais assumem os valores da estação **de destino**, achada contando para a frente a partir da estação de $T$. O choque futuro é substituído por sua média, zero. O resultado é a **previsão pontual**, a esperança condicional de $Y_{T+h}$.\n\nSuponha que $T = 40$ seja um quarto trimestre e queremos $h = 3$. O período 41 é T1, o 42 é T2 e o 43 é T3, então vale o coeficiente do terceiro trimestre. Em geral, o resto da divisão de $(T + h)$ por $s$ identifica a estação quando o período 1 é a primeira estação.\n\nUm número sozinho esconde a incerteza. Se os erros são ruído branco normal com desvio-padrão $σ$, a **previsão por intervalo** de 95% é a previsão pontual mais e menos $1,96 σ$. Estimamos $σ$ pelo erro-padrão da regressão. Essa largura não cresce com $h$, porque uma tendência determinística com erros de ruído branco não acumula nada: o choque do período 43 é igualmente incerto, seja previsto agora ou depois.\n\nDuas ressalvas. O intervalo ignora a **incerteza dos parâmetros**; erros na inclinação estimada são multiplicados por $T + h$, então o intervalo verdadeiro é mais largo e se abre com a distância. E, se os resíduos seguem um AR ou MA, essa parte também deve ser prevista, o que desloca a previsão pontual e faz a variância depender de $h$.\n\nEm um modelo em log, preveja o logaritmo, construa o intervalo ali e exponencie as duas pontas. O intervalo fica assimétrico em torno da mediana."
+   },
+   "exam": {
+    "en": "*Construct* and *calculate*: get the season of T + h right, use T + h (not h) in the trend, and use 1.96 for 95% or 1.645 for 90%.",
+    "pt": "*Construir* e *calcular*: acerte a estação de T + h, use T + h (e não h) na tendência e use 1,96 para 95% ou 1,645 para 90%."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Point forecast with trend and season",
+      "pt": "Previsão pontual com tendência e estação"
+     },
+     "tex": "@f{\\hat{Y}_{T+h}} = @a{\\hat{β}_0} + @b{\\hat{β}_1 (T + h)} + @g{\\hat{γ}_j}",
+     "steps": [
+      {
+       "on": [
+        "a"
+       ],
+       "tex": "\\hat{β}_0",
+       "h": {
+        "en": "Base level",
+        "pt": "Nível da base"
+       },
+       "t": {
+        "en": "The estimated intercept is the level of the base season when the time index is zero.",
+        "pt": "O intercepto estimado é o nível da estação base quando o índice de tempo vale zero."
+       }
+      },
+      {
+       "on": [
+        "b"
+       ],
+       "tex": "\\hat{β}_1 (T + h)",
+       "h": {
+        "en": "Carry the trend to the target date",
+        "pt": "Leve a tendência até a data de destino"
+       },
+       "t": {
+        "en": "**Add** $h$ to $T$ first, then multiply by the slope. Using only $h$ restarts the clock at zero.",
+        "pt": "Primeiro **some** $h$ a $T$, depois multiplique pela inclinação. Usar só $h$ reinicia o relógio do zero."
+       }
+      },
+      {
+       "on": [
+        "g"
+       ],
+       "tex": "\\hat{γ}_j",
+       "h": {
+        "en": "Shift for the season",
+        "pt": "Desloque pela estação"
+       },
+       "t": {
+        "en": "Only the dummy of the target quarter equals 1, so only one $γ$ is added, or none for the base quarter.",
+        "pt": "Só a dummy do trimestre de destino vale 1, então apenas um $γ$ é somado, ou nenhum na estação base."
+       }
+      },
+      {
+       "on": [
+        "f"
+       ],
+       "tex": "\\hat{Y}_{T+h}",
+       "h": {
+        "en": "Point forecast",
+        "pt": "Previsão pontual"
+       },
+       "t": {
+        "en": "The error term is absent because its expected value in the future is zero, although its variance is not.",
+        "pt": "O termo de erro não aparece porque seu valor esperado no futuro é zero, embora a variância não seja."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Intercept 50, slope 1.5, T = 40 (Q4), h = 3, so the target is Q3 with γ₃ = −4.",
+       "pt": "Intercepto 50, inclinação 1,5, T = 40 (4º trimestre), h = 3; o destino é o 3º trimestre, com γ₃ = −4."
+      },
+      "expr": "a+b*(T+h)+g",
+      "ans": 110.5,
+      "num": "\\hat{Y}_{T+h} = {{a}} + {{b}} × ({{T}} + {{h}}) + {{g}} = {{out}}",
+      "out": {
+       "name": {
+        "en": "Forecast",
+        "pt": "Previsão"
+       },
+       "d": 2
+      },
+      "x": "h",
+      "vars": [
+       {
+        "id": "a",
+        "sym": "\\hat{β}_0",
+        "name": {
+         "en": "intercept",
+         "pt": "intercepto"
+        },
+        "val": 50,
+        "min": 20,
+        "max": 100,
+        "step": 5,
+        "d": 0,
+        "shock": 5
+       },
+       {
+        "id": "b",
+        "sym": "\\hat{β}_1",
+        "name": {
+         "en": "trend per quarter",
+         "pt": "tendência por trimestre"
+        },
+        "val": 1.5,
+        "min": -1,
+        "max": 4,
+        "step": 0.1,
+        "d": 1,
+        "shock": 0.5
+       },
+       {
+        "id": "T",
+        "sym": "T",
+        "name": {
+         "en": "last period",
+         "pt": "último período"
+        },
+        "val": 40,
+        "min": 4,
+        "max": 80,
+        "step": 4,
+        "d": 0
+       },
+       {
+        "id": "h",
+        "sym": "h",
+        "name": {
+         "en": "horizon",
+         "pt": "horizonte"
+        },
+        "val": 3,
+        "min": 1,
+        "max": 12,
+        "step": 1,
+        "d": 0,
+        "shock": 1
+       },
+       {
+        "id": "g",
+        "sym": "\\hat{γ}_j",
+        "name": {
+         "en": "seasonal shift",
+         "pt": "efeito sazonal"
+        },
+        "val": -4,
+        "min": -6,
+        "max": 9,
+        "step": 0.5,
+        "d": 1,
+        "shock": 1
+       }
+      ],
+      "read": {
+       "en": "Holding γ fixed, the line rises by the slope each quarter. In a real forecast γ changes with the target quarter, which turns the line into a sawtooth around the trend.",
+       "pt": "Com γ fixo, a reta sobe o valor da inclinação a cada trimestre. Em uma previsão real, γ muda com o trimestre de destino, e a reta vira um serrote em torno da tendência."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "95% interval forecast",
+      "pt": "Previsão por intervalo de 95%"
+     },
+     "tex": "@i{U} = @f{\\hat{Y}_{T+h}} + @z{1.96} @s{\\hat{σ}}",
+     "steps": [
+      {
+       "on": [
+        "f"
+       ],
+       "tex": "\\hat{Y}_{T+h}",
+       "h": {
+        "en": "Centre",
+        "pt": "Centro"
+       },
+       "t": {
+        "en": "Begin at the point forecast. The interval is symmetric around it when errors are normal.",
+        "pt": "Comece pela previsão pontual. O intervalo é simétrico em torno dela quando os erros são normais."
+       }
+      },
+      {
+       "on": [
+        "s"
+       ],
+       "tex": "\\hat{σ}",
+       "h": {
+        "en": "Size of a typical miss",
+        "pt": "Tamanho de um erro típico"
+       },
+       "t": {
+        "en": "The standard error of the regression measures how far observations usually fall from the fitted line.",
+        "pt": "O erro-padrão da regressão mede a que distância da linha ajustada as observações costumam cair."
+       }
+      },
+      {
+       "on": [
+        "z"
+       ],
+       "tex": "1.96",
+       "h": {
+        "en": "Set the coverage",
+        "pt": "Fixe a cobertura"
+       },
+       "t": {
+        "en": "**Multiplying** by 1.96 leaves 2.5% of the normal distribution in each of the two tails.",
+        "pt": "**Multiplicar** por 1,96 deixa 2,5% da distribuição normal em cada uma das duas caudas."
+       }
+      },
+      {
+       "on": [
+        "i"
+       ],
+       "tex": "U",
+       "h": {
+        "en": "Both ends",
+        "pt": "As duas pontas"
+       },
+       "t": {
+        "en": "Adding gives the upper limit $U$; subtracting the same amount gives the lower one.",
+        "pt": "A soma dá o limite superior $U$; subtrair a mesma quantia dá o inferior."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Point forecast 110.5 and regression standard error 3.",
+       "pt": "Previsão pontual 110,5 e erro-padrão da regressão 3."
+      },
+      "expr": "f+z*s",
+      "ans": 116.38,
+      "num": "U = {{f}} + {{z}} × {{s}} = {{out}}",
+      "out": {
+       "name": {
+        "en": "Upper limit",
+        "pt": "Limite superior"
+       },
+       "d": 2
+      },
+      "x": "s",
+      "vars": [
+       {
+        "id": "f",
+        "sym": "\\hat{Y}",
+        "name": {
+         "en": "point forecast",
+         "pt": "previsão pontual"
+        },
+        "val": 110.5,
+        "min": 80,
+        "max": 150,
+        "step": 0.5,
+        "d": 1
+       },
+       {
+        "id": "s",
+        "sym": "\\hat{σ}",
+        "name": {
+         "en": "standard error",
+         "pt": "erro-padrão"
+        },
+        "val": 3,
+        "min": 1,
+        "max": 12,
+        "step": 0.5,
+        "d": 1,
+        "shock": 1
+       },
+       {
+        "id": "z",
+        "sym": "z",
+        "name": {
+         "en": "critical value",
+         "pt": "valor crítico"
+        },
+        "val": 1.96,
+        "min": 1,
+        "max": 2.58,
+        "step": 0.005,
+        "d": 3,
+        "shock": 0.3
+       }
+      ],
+      "read": {
+       "en": "The lower limit is 104.62, so the 95% interval is [104.62; 116.38]. Each extra unit of σ moves both ends by 1.96.",
+       "pt": "O limite inferior é 104,62, logo o intervalo de 95% é [104,62; 116,38]. Cada unidade a mais de σ move as duas pontas em 1,96."
+      },
+      "compare": [
+       {
+        "name": {
+         "en": "Lower limit",
+         "pt": "Limite inferior"
+        },
+        "expr": "f-z*s"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Random walk and unit root",
+    "pt": "Passeio aleatório e raiz unitária"
+   },
+   "los": [
+    3
+   ],
+   "body": {
+    "en": "Take an AR(1) and set the coefficient to one: $Y_t = Y_{t−1} + ε_t$. This is the **random walk**. Substituting backwards gives $Y_t = Y_0 + ε_1 + ε_2 + … + ε_t$. Every past shock is still there with full weight. A shock is **permanent**: it moves the level and nothing pulls it back.\n\nThe variance follows from that sum. Independent shocks add their variances, so $Var(Y_t) = t σ^2$. It grows without limit and depends on the date, which violates covariance stationarity. With a **drift**, $Y_t = δ + Y_{t−1} + ε_t$, the solution is $Y_0 + δ t + Σ ε_i$: a straight-line trend in the mean plus the same wandering noise.\n\nThe name **unit root** comes from the lag polynomial. Here $Φ(z) = 1 − z$, whose root is exactly $z = 1$, on the unit circle instead of outside it. Longer processes can hide one. The AR(2) with $φ_1 = 1.4$ and $φ_2 = −0.4$ factors as $(1 − L)(1 − 0.4 L)$: a unit root plus a stationary part. Its coefficients add to 1, which is the telltale sign.\n\nThe cure is **differencing**. $ΔY_t = Y_t − Y_{t−1}$ of a random walk is $ε_t$, which is stationary. A series that needs one difference is called integrated of order one, I(1). In the AR(2) above, $ΔY_t$ is an AR(1) with coefficient 0.4. Differencing is for stochastic trends. A series with a deterministic trend needs the trend removed by regression; differencing it introduces an artificial moving-average term.",
+    "pt": "Pegue um AR(1) e faça o coeficiente igual a um: $Y_t = Y_{t−1} + ε_t$. Este é o **passeio aleatório**. Substituindo para trás, $Y_t = Y_0 + ε_1 + ε_2 + … + ε_t$. Todo choque passado continua lá, com peso integral. O choque é **permanente**: ele desloca o nível e nada o puxa de volta.\n\nA variância sai dessa soma. Choques independentes somam suas variâncias, então $Var(Y_t) = t σ^2$. Ela cresce sem limite e depende da data, o que viola a estacionariedade em covariância. Com **deriva**, $Y_t = δ + Y_{t−1} + ε_t$, a solução é $Y_0 + δ t + Σ ε_i$: uma tendência em linha reta na média mais o mesmo ruído errante.\n\nO nome **raiz unitária** vem do polinômio de defasagem. Aqui $Φ(z) = 1 − z$, cuja raiz é exatamente $z = 1$, em cima do círculo unitário e não fora dele. Processos mais longos podem esconder uma. O AR(2) com $φ_1 = 1,4$ e $φ_2 = −0,4$ se fatora em $(1 − L)(1 − 0,4 L)$: uma raiz unitária mais uma parte estacionária. Seus coeficientes somam 1, e esse é o sinal revelador.\n\nO remédio é a **diferenciação**. $ΔY_t = Y_t − Y_{t−1}$ de um passeio aleatório é $ε_t$, que é estacionário. Uma série que precisa de uma diferença é chamada integrada de ordem um, I(1). No AR(2) acima, $ΔY_t$ é um AR(1) com coeficiente 0,4. A diferenciação é para tendências estocásticas. Uma série com tendência determinística pede que a tendência seja removida por regressão; diferenciá-la introduz um termo de média móvel artificial."
+   },
+   "exam": {
+    "en": "Identify the unit root from an equation, often an AR(2) whose coefficients sum to one. Calling every trending series a random walk is the usual confusion.",
+    "pt": "Identifique a raiz unitária a partir de uma equação, muitas vezes um AR(2) cujos coeficientes somam um. A confusão usual é chamar de passeio aleatório toda série com tendência."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Forecast uncertainty of a random walk",
+      "pt": "Incerteza da previsão de um passeio aleatório"
+     },
+     "tex": "@s{sd_h} = @v{σ} \\sqrt{@h{h}}",
+     "steps": [
+      {
+       "on": [
+        "v"
+       ],
+       "tex": "σ",
+       "h": {
+        "en": "One shock",
+        "pt": "Um choque"
+       },
+       "t": {
+        "en": "The standard deviation of a single period's surprise sets the scale of all forecast errors.",
+        "pt": "O desvio-padrão da surpresa de um único período define a escala de todos os erros de previsão."
+       }
+      },
+      {
+       "on": [
+        "h"
+       ],
+       "tex": "h",
+       "h": {
+        "en": "Accumulate variances",
+        "pt": "Acumule variâncias"
+       },
+       "t": {
+        "en": "The error after $h$ steps is the **sum** of $h$ independent shocks, so its variance is $h σ^2$.",
+        "pt": "O erro após $h$ passos é a **soma** de $h$ choques independentes, então sua variância é $h σ^2$."
+       }
+      },
+      {
+       "on": [
+        "s"
+       ],
+       "tex": "sd_h",
+       "h": {
+        "en": "Take the root",
+        "pt": "Tire a raiz"
+       },
+       "t": {
+        "en": "The square root returns to the units of the series. The best point forecast stays at $Y_T$ (plus $h δ$ with drift) while this band keeps widening.",
+        "pt": "A raiz volta às unidades da série. A melhor previsão pontual fica em $Y_T$ (mais $h δ$ com deriva), enquanto esta banda não para de se abrir."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "σ = 2, sixteen periods ahead.",
+       "pt": "σ = 2, dezesseis períodos à frente."
+      },
+      "expr": "s*sqrt(h)",
+      "ans": 8.0,
+      "num": "sd_h = {{s}} × \\sqrt{ {{h}} } = {{out}}",
+      "out": {
+       "name": {
+        "en": "Forecast standard deviation",
+        "pt": "Desvio-padrão da previsão"
+       },
+       "d": 2
+      },
+      "x": "h",
+      "vars": [
+       {
+        "id": "s",
+        "sym": "σ",
+        "name": {
+         "en": "shock standard deviation",
+         "pt": "desvio-padrão do choque"
+        },
+        "val": 2,
+        "min": 0.5,
+        "max": 5,
+        "step": 0.1,
+        "d": 1,
+        "shock": 0.5
+       },
+       {
+        "id": "h",
+        "sym": "h",
+        "name": {
+         "en": "periods ahead",
+         "pt": "períodos à frente"
+        },
+        "val": 16,
+        "min": 1,
+        "max": 60,
+        "step": 1,
+        "d": 0,
+        "shock": 4
+       }
+      ],
+      "read": {
+       "en": "The random walk keeps growing like the square root of h. The dashed AR(1) with φ = 0.8 levels off near 1.67 σ. That difference in long-run risk is what the unit-root test is about.",
+       "pt": "O passeio aleatório continua crescendo com a raiz de h. O AR(1) tracejado, com φ = 0,8, estabiliza perto de 1,67 σ. Essa diferença de risco no longo prazo é o que o teste de raiz unitária tenta decidir."
+      },
+      "compare": [
+       {
+        "name": {
+         "en": "AR(1), φ = 0.8",
+         "pt": "AR(1), φ = 0,8"
+        },
+        "expr": "s*sqrt((1-exp(h*ln(0.64)))/0.36)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Why unit roots are hard to model",
+    "pt": "Por que raízes unitárias são difíceis de modelar"
+   },
+   "los": [
+    4
+   ],
+   "body": {
+    "en": "Ordinary regression assumes that means and variances settle down as the sample grows. A unit root breaks that assumption, and three problems follow.\n\nFirst, **the estimate of φ is biased downward** and its t statistic does not follow the usual distributions. In finite samples a true random walk tends to look mean-reverting. Someone trading on that apparent reversion is trading on a statistical artefact.\n\nSecond, **spurious regression**. Regress one random walk on another, generated independently, and the usual output often reports a large t statistic and a sizeable $R^2$. Both series wander, and over any stretch two wandering lines tend to share a direction. More data makes it worse, not better, because the t statistic grows with the sample. Residuals that are strongly autocorrelated are the warning sign.\n\nThird, **forecasting**. There is no mean to revert to, the forecast keeps the last value plus any drift, and the interval widens without bound. A model that wrongly imposes stationarity gives intervals that are too narrow at long horizons.\n\nThe standard response is to model changes: returns instead of prices, changes in rates instead of rate levels. That restores valid inference but discards information about levels. There is one important exception. If two I(1) series have a linear combination that is stationary, they are **cointegrated**: they wander together and cannot drift apart. Regressing levels is then meaningful, and the gap between them helps predict the next changes. An error-correction model keeps both the differences and that gap.",
+    "pt": "A regressão comum supõe que médias e variâncias se acomodam conforme a amostra cresce. Uma raiz unitária quebra essa hipótese, e daí saem três problemas.\n\nPrimeiro, **a estimativa de φ é viesada para baixo** e sua estatística t não segue as distribuições usuais. Em amostras finitas, um passeio aleatório verdadeiro tende a parecer reversível à média. Quem opera em cima dessa aparente reversão está operando um artefato estatístico.\n\nSegundo, a **regressão espúria**. Faça a regressão de um passeio aleatório contra outro, gerado de forma independente, e a saída usual frequentemente informa uma estatística t grande e um $R^2$ considerável. As duas séries vagueiam, e em qualquer trecho duas linhas errantes tendem a partilhar uma direção. Mais dados pioram a situação, porque a estatística t cresce com a amostra. Resíduos fortemente autocorrelacionados são o sinal de alerta.\n\nTerceiro, a **previsão**. Não existe média para onde voltar, a previsão mantém o último valor mais a eventual deriva, e o intervalo se alarga sem limite. Um modelo que impõe estacionariedade por engano dá intervalos estreitos demais nos horizontes longos.\n\nA resposta padrão é modelar variações: retornos em vez de preços, mudanças de juros em vez de níveis. Isso restaura a inferência válida, mas descarta a informação sobre os níveis. Há uma exceção importante. Se duas séries I(1) têm uma combinação linear estacionária, elas são **cointegradas**: vagueiam juntas e não podem se afastar indefinidamente. A regressão em níveis passa a fazer sentido, e a distância entre elas ajuda a prever as próximas variações. Um modelo de correção de erros guarda as diferenças e também essa distância."
+   },
+   "exam": {
+    "en": "*Explain*: link each symptom to the unit root. A high R² between two price levels is a reason for suspicion, not evidence of a relationship.",
+    "pt": "*Explicar*: ligue cada sintoma à raiz unitária. Um R² alto entre dois níveis de preço é motivo de suspeita, não evidência de relação."
+   },
+   "figs": [
+    {
+     "type": "bars",
+     "title": {
+      "en": "How often two unrelated series look related (|t| > 1.96)",
+      "pt": "Com que frequência duas séries sem relação parecem relacionadas (|t| > 1,96)"
+     },
+     "cats": [
+      {
+       "en": "T = 50",
+       "pt": "T = 50"
+      },
+      {
+       "en": "T = 100",
+       "pt": "T = 100"
+      },
+      {
+       "en": "T = 250",
+       "pt": "T = 250"
+      },
+      {
+       "en": "T = 500",
+       "pt": "T = 500"
+      }
+     ],
+     "f": "pct",
+     "d": 0,
+     "series": [
+      {
+       "name": {
+        "en": "Two independent random walks",
+        "pt": "Dois passeios aleatórios independentes"
+       },
+       "vals": [
+        0.673,
+        0.762,
+        0.851,
+        0.894
+       ]
+      },
+      {
+       "name": {
+        "en": "Two independent white noises",
+        "pt": "Dois ruídos brancos independentes"
+       },
+       "vals": [
+        0.055,
+        0.053,
+        0.048,
+        0.049
+       ]
+      }
+     ],
+     "read": {
+      "en": "Our own simulation, 20,000 pairs per sample size, seeded and with normal shocks. A valid 5% test should reject about 5% of the time. With random walks it rejects most of the time, and more often as T grows.",
+      "pt": "Simulação própria, 20 000 pares por tamanho de amostra, com semente fixa e choques normais. Um teste válido de 5% deveria rejeitar cerca de 5% das vezes. Com passeios aleatórios ele rejeita na maioria dos casos, e cada vez mais quando T cresce."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Testing for a unit root: Dickey-Fuller",
+    "pt": "Testando a raiz unitária: Dickey-Fuller"
+   },
+   "los": [
+    5
+   ],
+   "body": {
+    "en": "We want to know whether $φ = 1$. Subtract $Y_{t−1}$ from both sides of the AR(1): $ΔY_t = (φ − 1) Y_{t−1} + ε_t$. Call $γ = φ − 1$. The question becomes whether the **level** helps to predict the **change**. A stationary series has $γ < 0$: when it is high it tends to fall.\n\nThe **Dickey-Fuller test** takes $H_0: γ = 0$, a unit root, against $H_1: γ < 0$. We compute the ordinary t statistic $\\hat{γ}/SE(\\hat{γ})$, but it does **not** follow the t or normal distribution under the null. Its distribution is shifted to the left, so the critical values are more negative. At 5%, in large samples, they are about −1.94 with no deterministic terms, −2.86 with a constant and −3.41 with a constant and trend.\n\nThe deterministic terms matter. Include a constant when the series has a non-zero level, and a trend when it grows, so that the alternative can describe the data. Omitting a needed term makes the test unable to reject; adding useless ones costs power.\n\nThe **augmented** version (ADF) adds lagged changes, $ΔY_{t−1}, …, ΔY_{t−p}$, to absorb short-run autocorrelation so that the error is white noise. The number of lags is usually chosen with AIC or BIC. The hypotheses still concern $γ$ alone.\n\nRead the result carefully. Rejection is evidence of stationarity. Failure to reject does not prove a unit root: with $φ = 0.95$ and 100 observations, a simulation of the constant-only test rejects only about 12% of the time. The test has **low power** against persistent but stationary series.",
+    "pt": "Queremos saber se $φ = 1$. Subtraia $Y_{t−1}$ dos dois lados do AR(1): $ΔY_t = (φ − 1) Y_{t−1} + ε_t$. Chame $γ = φ − 1$. A pergunta passa a ser se o **nível** ajuda a prever a **variação**. Uma série estacionária tem $γ < 0$: quando está alta, tende a cair.\n\nO **teste de Dickey-Fuller** toma $H_0: γ = 0$, raiz unitária, contra $H_1: γ < 0$. Calculamos a estatística t comum, $\\hat{γ}/SE(\\hat{γ})$, mas sob a nula ela **não** segue a distribuição t nem a normal. Sua distribuição é deslocada para a esquerda, e por isso os valores críticos são mais negativos. A 5%, em amostras grandes, são cerca de −1,94 sem termos determinísticos, −2,86 com constante e −3,41 com constante e tendência.\n\nOs termos determinísticos importam. Inclua constante quando a série tem nível diferente de zero, e tendência quando ela cresce, para que a alternativa consiga descrever os dados. Omitir um termo necessário deixa o teste incapaz de rejeitar; incluir termos inúteis custa poder.\n\nA versão **aumentada** (ADF) acrescenta variações defasadas, $ΔY_{t−1}, …, ΔY_{t−p}$, para absorver a autocorrelação de curto prazo e deixar o erro como ruído branco. O número de defasagens costuma ser escolhido por AIC ou BIC. As hipóteses continuam sendo apenas sobre $γ$.\n\nLeia o resultado com cuidado. Rejeitar é evidência de estacionariedade. Não rejeitar não prova raiz unitária: com $φ = 0,95$ e 100 observações, uma simulação do teste só com constante rejeita apenas cerca de 12% das vezes. O teste tem **pouco poder** contra séries persistentes, mas estacionárias."
+   },
+   "exam": {
+    "en": "State the hypotheses and compare the statistic with the Dickey-Fuller critical value. A t of −2.0 looks significant against normal tables and is not.",
+    "pt": "Enuncie as hipóteses e compare a estatística com o valor crítico de Dickey-Fuller. Um t de −2,0 parece significativo pela tabela normal e não é."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "Dickey-Fuller statistic",
+      "pt": "Estatística de Dickey-Fuller"
+     },
+     "tex": "@t{DF} = \\frac{ @g{\\hat{γ}} }{ @s{SE(\\hat{γ})} }",
+     "steps": [
+      {
+       "on": [
+        "g"
+       ],
+       "tex": "\\hat{γ}",
+       "h": {
+        "en": "Estimated pull",
+        "pt": "Força estimada"
+       },
+       "t": {
+        "en": "The coefficient of $Y_{t−1}$ in the regression of the change. It equals $\\hat{φ} − 1$, so −0.04 means $\\hat{φ} = 0.96$.",
+        "pt": "O coeficiente de $Y_{t−1}$ na regressão da variação. Ele é igual a $\\hat{φ} − 1$, então −0,04 significa $\\hat{φ} = 0,96$."
+       }
+      },
+      {
+       "on": [
+        "s"
+       ],
+       "tex": "SE(\\hat{γ})",
+       "h": {
+        "en": "Its standard error",
+        "pt": "Seu erro-padrão"
+       },
+       "t": {
+        "en": "It measures how precisely the pull is estimated and is taken from the same regression output as the coefficient.",
+        "pt": "Mede com que precisão essa força é estimada, e vem da mesma saída da regressão."
+       }
+      },
+      {
+       "on": [
+        "t"
+       ],
+       "tex": "DF",
+       "h": {
+        "en": "Divide, then use the right table",
+        "pt": "Divida e use a tabela certa"
+       },
+       "t": {
+        "en": "The **ratio** counts standard errors away from zero. Reject only if it is below the Dickey-Fuller critical value.",
+        "pt": "A **razão** conta quantos erros-padrão a estimativa está longe de zero. Só rejeite se ficar abaixo do valor crítico de Dickey-Fuller."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "Estimated γ of −0.04 with standard error 0.02, regression with a constant.",
+       "pt": "γ estimado de −0,04 com erro-padrão 0,02, regressão com constante."
+      },
+      "expr": "g/s",
+      "ans": -2.0,
+      "num": "DF = \\frac{ {{g}} }{ {{s}} } = {{out}}",
+      "out": {
+       "name": {
+        "en": "DF statistic",
+        "pt": "Estatística DF"
+       },
+       "d": 2
+      },
+      "x": "g",
+      "vars": [
+       {
+        "id": "g",
+        "sym": "\\hat{γ}",
+        "name": {
+         "en": "estimated γ",
+         "pt": "γ estimado"
+        },
+        "val": -0.04,
+        "min": -0.15,
+        "max": 0.01,
+        "step": 0.005,
+        "d": 3,
+        "shock": 0.01
+       },
+       {
+        "id": "s",
+        "sym": "SE",
+        "name": {
+         "en": "standard error",
+         "pt": "erro-padrão"
+        },
+        "val": 0.02,
+        "min": 0.01,
+        "max": 0.05,
+        "step": 0.001,
+        "d": 3,
+        "shock": 0.005
+       }
+      ],
+      "read": {
+       "en": "−2.0 is above −2.86, so the unit root is not rejected, although a normal table would reject it at 5% one-sided. To reject with this standard error, γ would have to be below −0.057.",
+       "pt": "−2,0 está acima de −2,86, logo não se rejeita a raiz unitária, embora uma tabela normal a rejeitasse a 5% unicaudal. Para rejeitar com este erro-padrão, γ teria de ficar abaixo de −0,057."
+      },
+      "compare": [
+       {
+        "name": {
+         "en": "5% DF critical value (constant)",
+         "pt": "Valor crítico DF 5% (constante)"
+        },
+        "expr": "-2.86"
+       },
+       {
+        "name": {
+         "en": "Normal one-sided 5%",
+         "pt": "Normal unicaudal 5%"
+        },
+        "expr": "-1.645"
+       }
+      ]
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "table",
+     "title": {
+      "en": "Large-sample 5% critical values",
+      "pt": "Valores críticos de 5% em amostras grandes"
+     },
+     "head": [
+      {
+       "en": "Regression includes",
+       "pt": "A regressão inclui"
+      },
+      {
+       "en": "Critical value",
+       "pt": "Valor crítico"
+      },
+      {
+       "en": "Typical use",
+       "pt": "Uso típico"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "No constant, no trend",
+        "pt": "Sem constante nem tendência"
+       },
+       {
+        "en": "−1.94",
+        "pt": "−1,94"
+       },
+       {
+        "en": "Series that fluctuates around zero",
+        "pt": "Série que flutua em torno de zero"
+       }
+      ],
+      [
+       {
+        "en": "Constant",
+        "pt": "Constante"
+       },
+       {
+        "en": "−2.86",
+        "pt": "−2,86"
+       },
+       {
+        "en": "Rates and spreads with a non-zero level",
+        "pt": "Juros e spreads com nível diferente de zero"
+       }
+      ],
+      [
+       {
+        "en": "Constant and trend",
+        "pt": "Constante e tendência"
+       },
+       {
+        "en": "−3.41",
+        "pt": "−3,41"
+       },
+       {
+        "en": "Series that grows over time",
+        "pt": "Série que cresce no tempo"
+       }
+      ],
+      [
+       {
+        "en": "For comparison: normal, one-sided",
+        "pt": "Para comparar: normal, unicaudal"
+       },
+       {
+        "en": "−1.64",
+        "pt": "−1,64"
+       },
+       {
+        "en": "Not valid for this test",
+        "pt": "Não vale para este teste"
+       }
+      ]
+     ],
+     "read": {
+      "en": "The more deterministic terms the regression has, the further left the threshold moves. Exact values depend on the sample size.",
+      "pt": "Quanto mais termos determinísticos a regressão tem, mais para a esquerda vai o limite. Os valores exatos dependem do tamanho da amostra."
+     }
+    }
+   ]
+  },
+  {
+   "h": {
+    "en": "Vector autoregressions: VAR is not VaR",
+    "pt": "Vetores autorregressivos: VAR não é VaR"
+   },
+   "optional": true,
+   "body": {
+    "en": "Two acronyms collide. **VAR**, with a capital R, is a **vector autoregression**, a time-series model. **VaR** is **Value-at-Risk**, a loss quantile. They share three letters and nothing else.\n\nA VAR lets several series explain one another. Each variable is regressed on its own lags and on the lags of all the others. With two variables and one lag there are two equations: $y_{1,t} = c_1 + a_{11} y_{1,t−1} + a_{12} y_{2,t−1} + ε_{1t}$ and $y_{2,t} = c_2 + a_{21} y_{1,t−1} + a_{22} y_{2,t−1} + ε_{2t}$. In matrix form, $y_t = c + A y_{t−1} + ε_t$, an AR(1) with a matrix in place of $φ$. Each equation can be estimated by least squares, and the two shocks may be correlated.\n\nStationarity requires every eigenvalue of $A$ to have modulus below 1. Testing whether the lags of $y_2$ can be dropped from the $y_1$ equation is the **Granger causality** test. It measures predictive content, not cause in the everyday sense.\n\nThe **impulse response** traces what one shock does to each variable over time. In our example, $A$ has rows (0.5, 0.2) and (0.1, 0.4), with eigenvalues 0.6 and 0.3. A unit shock to $y_2$ reaches $y_1$ only one period later. When shocks are correlated, an extra assumption, such as an ordering of the variables, is needed to say which shock is which.\n\nGranger (1969) formalized predictive causality, Sims (1980) proposed VARs as an alternative to heavily restricted macroeconomic models, and Engle and Granger (1987) showed what to do when the variables are cointegrated: a VAR in differences alone omits the error-correction term.",
+    "pt": "Duas siglas se chocam. **VAR**, com R maiúsculo, é o **vetor autorregressivo**, um modelo de séries temporais. **VaR** é o **Value-at-Risk**, um quantil de perdas. Têm três letras em comum e mais nada.\n\nUm VAR deixa várias séries explicarem umas às outras. Cada variável é regredida nas próprias defasagens e nas defasagens de todas as demais. Com duas variáveis e uma defasagem há duas equações: $y_{1,t} = c_1 + a_{11} y_{1,t−1} + a_{12} y_{2,t−1} + ε_{1t}$ e $y_{2,t} = c_2 + a_{21} y_{1,t−1} + a_{22} y_{2,t−1} + ε_{2t}$. Em forma matricial, $y_t = c + A y_{t−1} + ε_t$, um AR(1) com uma matriz no lugar de $φ$. Cada equação pode ser estimada por mínimos quadrados, e os dois choques podem ser correlacionados.\n\nA estacionariedade exige que todos os autovalores de $A$ tenham módulo menor que 1. Testar se as defasagens de $y_2$ podem sair da equação de $y_1$ é o teste de **causalidade de Granger**. Ele mede conteúdo preditivo, não causa no sentido cotidiano.\n\nA **função impulso-resposta** acompanha o que um choque faz com cada variável ao longo do tempo. No nosso exemplo, $A$ tem linhas (0,5; 0,2) e (0,1; 0,4), com autovalores 0,6 e 0,3. Um choque unitário em $y_2$ só chega a $y_1$ um período depois. Quando os choques são correlacionados, é preciso uma hipótese extra, como uma ordem das variáveis, para dizer qual choque é qual.\n\nGranger (1969) formalizou a causalidade preditiva, Sims (1980) propôs os VARs como alternativa a modelos macroeconômicos cheios de restrições, e Engle e Granger (1987) mostraram o que fazer quando as variáveis são cointegradas: um VAR só em diferenças omite o termo de correção de erros."
+   },
+   "formulas": [
+    {
+     "name": {
+      "en": "First equation of a bivariate VAR(1)",
+      "pt": "Primeira equação de um VAR(1) bivariado"
+     },
+     "tex": "@y{y_{1,t}} = @c{c_1} + @a{a_{11} y_{1,t−1}} + @b{a_{12} y_{2,t−1}} + @e{ε_{1t}}",
+     "steps": [
+      {
+       "on": [
+        "c"
+       ],
+       "tex": "c_1",
+       "h": {
+        "en": "Constant",
+        "pt": "Constante"
+       },
+       "t": {
+        "en": "A fixed contribution to the first variable each period, as $δ$ in an AR(1).",
+        "pt": "Uma contribuição fixa para a primeira variável a cada período, como o $δ$ em um AR(1)."
+       }
+      },
+      {
+       "on": [
+        "a"
+       ],
+       "tex": "a_{11} y_{1,t−1}",
+       "h": {
+        "en": "Own memory",
+        "pt": "Memória própria"
+       },
+       "t": {
+        "en": "The first index says which equation, the second which variable. $a_{11}$ is how much of the variable's own past survives.",
+        "pt": "O primeiro índice diz qual equação, o segundo, qual variável. $a_{11}$ é quanto do próprio passado sobrevive."
+       }
+      },
+      {
+       "on": [
+        "b"
+       ],
+       "tex": "a_{12} y_{2,t−1}",
+       "h": {
+        "en": "Spillover from the other series",
+        "pt": "Contágio da outra série"
+       },
+       "t": {
+        "en": "**Adding** this term is what makes it a system. If $a_{12} = 0$, $y_2$ does not Granger-cause $y_1$.",
+        "pt": "**Somar** este termo é o que faz disso um sistema. Se $a_{12} = 0$, $y_2$ não causa $y_1$ no sentido de Granger."
+       }
+      },
+      {
+       "on": [
+        "e"
+       ],
+       "tex": "ε_{1t}",
+       "h": {
+        "en": "Surprise",
+        "pt": "Surpresa"
+       },
+       "t": {
+        "en": "White noise in its own equation, possibly correlated with the other equation's shock on the same date.",
+        "pt": "Ruído branco na própria equação, possivelmente correlacionado com o choque da outra equação na mesma data."
+       }
+      },
+      {
+       "on": [
+        "y"
+       ],
+       "tex": "y_{1,t}",
+       "h": {
+        "en": "One row of the system",
+        "pt": "Uma linha do sistema"
+       },
+       "t": {
+        "en": "The second equation has the same shape with the second row of $A$. Iterating both gives forecasts.",
+        "pt": "A segunda equação tem a mesma forma, com a segunda linha de $A$. Iterar as duas gera as previsões."
+       }
+      }
+     ],
+     "calc": {
+      "context": {
+       "en": "c₁ = 1, a₁₁ = 0.5, a₁₂ = 0.2, previous values 4 and 5, no shock.",
+       "pt": "c₁ = 1, a₁₁ = 0,5, a₁₂ = 0,2, valores anteriores 4 e 5, sem choque."
+      },
+      "expr": "c+a*u+b*v",
+      "ans": 4.0,
+      "num": "y_{1,t} = {{c}} + {{a}} × {{u}} + {{b}} × {{v}} = {{out}}",
+      "out": {
+       "name": {
+        "en": "First variable",
+        "pt": "Primeira variável"
+       },
+       "d": 2
+      },
+      "x": "v",
+      "vars": [
+       {
+        "id": "c",
+        "sym": "c_1",
+        "name": {
+         "en": "constant",
+         "pt": "constante"
+        },
+        "val": 1,
+        "min": 0,
+        "max": 3,
+        "step": 0.1,
+        "d": 1,
+        "shock": 0.5
+       },
+       {
+        "id": "a",
+        "sym": "a_{11}",
+        "name": {
+         "en": "own coefficient",
+         "pt": "coeficiente próprio"
+        },
+        "val": 0.5,
+        "min": 0,
+        "max": 0.9,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.1
+       },
+       {
+        "id": "b",
+        "sym": "a_{12}",
+        "name": {
+         "en": "cross coefficient",
+         "pt": "coeficiente cruzado"
+        },
+        "val": 0.2,
+        "min": -0.3,
+        "max": 0.4,
+        "step": 0.05,
+        "d": 2,
+        "shock": 0.1
+       },
+       {
+        "id": "u",
+        "sym": "y_{1,t−1}",
+        "name": {
+         "en": "first variable before",
+         "pt": "primeira variável antes"
+        },
+        "val": 4,
+        "min": 0,
+        "max": 10,
+        "step": 0.5,
+        "d": 1,
+        "shock": 1
+       },
+       {
+        "id": "v",
+        "sym": "y_{2,t−1}",
+        "name": {
+         "en": "second variable before",
+         "pt": "segunda variável antes"
+        },
+        "val": 5,
+        "min": 0,
+        "max": 10,
+        "step": 0.5,
+        "d": 1,
+        "shock": 1
+       }
+      ],
+      "read": {
+       "en": "The slope against the second variable is the cross coefficient. At zero the line is flat and the equation collapses into an ordinary AR(1).",
+       "pt": "A inclinação em relação à segunda variável é o coeficiente cruzado. Em zero a reta fica plana e a equação vira um AR(1) comum."
+      }
+     }
+    }
+   ],
+   "figs": [
+    {
+     "type": "xy",
+     "title": {
+      "en": "Impulse responses to a unit shock in y₂",
+      "pt": "Respostas a um choque unitário em y₂"
+     },
+     "x": {
+      "label": {
+       "en": "Periods after the shock",
+       "pt": "Períodos após o choque"
+      },
+      "min": 0,
+      "max": 10
+     },
+     "y": {
+      "label": {
+       "en": "Response",
+       "pt": "Resposta"
+      },
+      "min": 0,
+      "max": 1.05
+     },
+     "params": [
+      {
+       "id": "q",
+       "name": {
+        "en": "Spillover a₁₂",
+        "pt": "Contágio a₁₂"
+       },
+       "val": 0.2,
+       "min": 0,
+       "max": 0.4,
+       "step": 0.02,
+       "d": 2
+      }
+     ],
+     "curves": [
+      {
+       "name": {
+        "en": "y₁",
+        "pt": "y₁"
+       },
+       "expr": "q*(((0.9+sqrt(0.01+0.4*q))/2)**x-((0.9-sqrt(0.01+0.4*q))/2)**x)/sqrt(0.01+0.4*q)"
+      },
+      {
+       "name": {
+        "en": "y₂",
+        "pt": "y₂"
+       },
+       "expr": "(((0.9+sqrt(0.01+0.4*q))/2-0.5)*((0.9+sqrt(0.01+0.4*q))/2)**x-((0.9-sqrt(0.01+0.4*q))/2-0.5)*((0.9-sqrt(0.01+0.4*q))/2)**x)/sqrt(0.01+0.4*q)",
+       "dash": true
+      }
+     ],
+     "read": {
+      "en": "Read at whole periods. The shocked variable starts at 1 and fades. The other starts at 0, rises to 0.2 after one period and then fades. Set a₁₂ to zero and y₁ never reacts.",
+      "pt": "Leia nos períodos inteiros. A variável que recebe o choque começa em 1 e se apaga. A outra começa em 0, sobe a 0,2 após um período e depois se apaga. Zere a₁₂ e y₁ nunca reage."
+     }
+    }
+   ]
+  }
+ ],
+ "refs": [
+  {
+   "cite": "Dickey, D. A., Fuller, W. A. (1979). Distribution of the Estimators for Autoregressive Time Series with a Unit Root. Journal of the American Statistical Association.",
+   "why": {
+    "en": "Derives the non-standard distributions behind the unit-root test.",
+    "pt": "Deduz as distribuições não usuais que sustentam o teste de raiz unitária."
+   }
+  },
+  {
+   "cite": "Granger, C. W. J., Newbold, P. (1974). Spurious Regressions in Econometrics. Journal of Econometrics.",
+   "why": {
+    "en": "Simulations showing apparently significant relations between independent random walks.",
+    "pt": "Simulações que mostram relações aparentemente significativas entre passeios aleatórios independentes."
+   }
+  },
+  {
+   "cite": "Nelson, C. R., Plosser, C. I. (1982). Trends and Random Walks in Macroeconomic Time Series. Journal of Monetary Economics.",
+   "why": {
+    "en": "Asks whether macroeconomic series have deterministic or stochastic trends, and why the difference matters.",
+    "pt": "Pergunta se as séries macroeconômicas têm tendência determinística ou estocástica, e por que a diferença importa."
+   }
+  },
+  {
+   "cite": "Granger, C. W. J. (1969). Investigating Causal Relations by Econometric Models and Cross-spectral Methods. Econometrica.",
+   "why": {
+    "en": "Defines causality as predictive content, the test used in VARs.",
+    "pt": "Define causalidade como conteúdo preditivo, o teste usado em VARs."
+   }
+  },
+  {
+   "cite": "Sims, C. A. (1980). Macroeconomics and Reality. Econometrica.",
+   "why": {
+    "en": "The case for vector autoregressions against large models with implausible restrictions.",
+    "pt": "A defesa dos vetores autorregressivos contra grandes modelos com restrições pouco plausíveis."
+   }
+  },
+  {
+   "cite": "Engle, R. F., Granger, C. W. J. (1987). Co-Integration and Error Correction: Representation, Estimation, and Testing. Econometrica.",
+   "why": {
+    "en": "The formal theory of cointegration and error-correction models.",
+    "pt": "A teoria formal da cointegração e dos modelos de correção de erros."
+   }
+  }
+ ]
+}

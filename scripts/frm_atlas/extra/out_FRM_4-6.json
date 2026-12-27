@@ -1,0 +1,1577 @@
+[
+ {
+  "id": "FRM27-FRM-4-LO1-Q3",
+  "set": "train",
+  "stem_en": "Harbor Lane Bank, a fictional lender, wants protection on a USD 30 million loan from investors who pay in the cash up front, so that it does not depend on their ability to pay after a default. Which instrument fits best?",
+  "stem_pt": "O Harbor Lane Bank, banco fictício, quer proteção para um empréstimo de USD 30 milhões com investidores que entreguem o dinheiro antecipadamente, sem depender da capacidade deles de pagar após uma inadimplência. Qual instrumento é o mais adequado?",
+  "options": [
+   {
+    "en": "A single-name CDS, under which the investors pay the loss only after a credit event has occurred",
+    "pt": "Um CDS de nome único, em que os investidores só pagam a perda depois que ocorre um evento de crédito do devedor"
+   },
+   {
+    "en": "A total return swap, under which the investors pay price falls as they arise over the contract life",
+    "pt": "Um total return swap, em que os investidores pagam as quedas de preço à medida que surgem na vigência"
+   },
+   {
+    "en": "A credit-linked note, whose principal is repaid net of losses if the borrower has a credit event",
+    "pt": "Uma credit-linked note, cujo principal é devolvido líquido de perdas se o devedor tiver um evento de crédito"
+   },
+   {
+    "en": "A credit spread option, which pays the bank when the borrower's spread rises above the strike",
+    "pt": "Uma opção de spread de crédito, que paga ao banco quando o spread do devedor supera o preço de exercício"
+   }
+  ],
+  "correct": 2,
+  "why": [
+   {
+    "en": "A CDS is unfunded: the buyer remains exposed to the seller's ability to pay.",
+    "pt": "O CDS não é financiado antecipadamente: o comprador continua exposto à capacidade de pagamento do vendedor."
+   },
+   {
+    "en": "A total return swap is also normally unfunded, so it keeps exposure to the counterparty.",
+    "pt": "O total return swap normalmente também não é financiado, o que mantém a exposição à contraparte."
+   },
+   {
+    "en": "The investors fund the note at issue, so the bank already holds the cash that absorbs the loss.",
+    "pt": "Os investidores aportam os recursos na emissão, de modo que o banco já detém o caixa que absorve a perda."
+   },
+   {
+    "en": "It protects against spread widening and relies on the option writer paying later.",
+    "pt": "Protege contra a abertura do spread e depende de o lançador da opção pagar depois."
+   }
+  ],
+  "steps_en": "The requirement is funded protection. Only the credit-linked note collects the investors' money at inception and reduces repayment after a credit event.",
+  "steps_pt": "A exigência é proteção financiada antecipadamente. Apenas a credit-linked note recebe o dinheiro dos investidores no início e reduz o reembolso após um evento de crédito.",
+  "kind": "concept",
+  "difficulty": 2,
+  "time_s": 110
+ },
+ {
+  "id": "FRM27-FRM-4-LO1-Q4",
+  "set": "train",
+  "stem_en": "A fund owns a corporate bond and does not expect a default, but fears that a wider credit spread will lower its price within six months. It wants to keep the gain if the spread tightens. Which position fits best?",
+  "stem_pt": "Um fundo possui um título corporativo e não espera inadimplência, mas teme que a abertura do spread de crédito reduza seu preço em seis meses. Ele quer manter o ganho caso o spread feche. Qual posição é a mais adequada?",
+  "options": [
+   {
+    "en": "Buy a credit spread option that pays off when the spread rises above a strike level",
+    "pt": "Comprar uma opção de spread de crédito que pague se o spread passar do exercício"
+   },
+   {
+    "en": "Enter a total return swap, paying the bond's total return and receiving a floating rate",
+    "pt": "Contratar um total return swap, pagando o retorno total do título e recebendo taxa flutuante"
+   },
+   {
+    "en": "Sell CDS protection on the issuer, collecting a premium that offsets later price falls",
+    "pt": "Vender proteção via CDS sobre o emissor, recebendo um prêmio que compense quedas de preço"
+   },
+   {
+    "en": "Buy a credit-linked note on the same issuer, so that its coupon absorbs any wider spread",
+    "pt": "Comprar uma credit-linked note do mesmo emissor, para que o cupom absorva o spread maior"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "The option pays on widening without any default, and costs only the premium if the spread tightens.",
+    "pt": "A opção paga na abertura do spread mesmo sem inadimplência, e custa só o prêmio se o spread fechar."
+   },
+   {
+    "en": "It removes losses from widening but also gives away the gains from tightening.",
+    "pt": "Elimina as perdas com a abertura, mas também entrega os ganhos com o fechamento."
+   },
+   {
+    "en": "Selling protection adds to the credit exposure the fund already has through the bond.",
+    "pt": "Vender proteção aumenta a exposição de crédito que o fundo já tem pelo título."
+   },
+   {
+    "en": "Buying the note means taking on more of the issuer's credit risk, not protecting against it.",
+    "pt": "Comprar a nota é assumir mais risco de crédito do emissor, e não se proteger dele."
+   }
+  ],
+  "steps_en": "The exposure is to spread widening without default, and upside must be kept: that calls for an option on the spread, not an exchange of returns or more credit exposure.",
+  "steps_pt": "A exposição é à abertura do spread sem inadimplência, preservando o ganho: isso pede uma opção sobre o spread, e não uma troca de retornos nem mais exposição de crédito.",
+  "kind": "concept",
+  "difficulty": 2,
+  "time_s": 120
+ },
+ {
+  "id": "FRM27-FRM-4-LO2-Q3",
+  "set": "train",
+  "stem_en": "A bank has four derivatives with one counterparty, with values to the bank of USD +14, −9, +5 and −2 million. A legally enforceable netting agreement covers all four, and the bank holds USD 3 million of collateral from the counterparty. What is its current exposure?",
+  "stem_pt": "Um banco tem quatro derivativos com a mesma contraparte, com valores para o banco de USD +14, −9, +5 e −2 milhões. Um acordo de netting juridicamente exequível cobre os quatro, e o banco detém USD 3 milhões em garantias da contraparte. Qual é a exposição atual?",
+  "options": [
+   {
+    "en": "USD 8 million",
+    "pt": "USD 8 milhões"
+   },
+   {
+    "en": "USD 16 million",
+    "pt": "USD 16 milhões"
+   },
+   {
+    "en": "USD 5 million",
+    "pt": "USD 5 milhões"
+   },
+   {
+    "en": "USD 19 million",
+    "pt": "USD 19 milhões"
+   }
+  ],
+  "correct": 2,
+  "why": [
+   {
+    "en": "Applies netting but ignores the collateral held.",
+    "pt": "Aplica o netting, mas ignora a garantia detida."
+   },
+   {
+    "en": "Deducts collateral from the sum of positive values, ignoring the netting agreement.",
+    "pt": "Deduz a garantia da soma dos valores positivos, ignorando o acordo de netting."
+   },
+   {
+    "en": "Net value is 14 − 9 + 5 − 2 = 8, and the collateral lowers it to 5.",
+    "pt": "O valor líquido é 14 − 9 + 5 − 2 = 8, e a garantia o reduz para 5."
+   },
+   {
+    "en": "Adds only the positive values, with neither netting nor collateral.",
+    "pt": "Soma apenas os valores positivos, sem netting nem garantia."
+   }
+  ],
+  "steps_en": "Net value = 14 − 9 + 5 − 2 = USD 8 million. Exposure = max(8 − 3, 0) = USD 5 million.",
+  "steps_pt": "Valor líquido = 14 − 9 + 5 − 2 = USD 8 milhões. Exposição = máx(8 − 3, 0) = USD 5 milhões.",
+  "kind": "calc",
+  "difficulty": 2,
+  "time_s": 100,
+  "check": "max(14-9+5-2-3,0)",
+  "ans": 5.0,
+  "tol": 0.005
+ },
+ {
+  "id": "FRM27-FRM-4-LO2-Q4",
+  "set": "train",
+  "stem_en": "A bank lends to a distribution subsidiary and obtains a guarantee from its parent. The parent earns almost all of its income from that subsidiary. What is the main weakness of this mitigant?",
+  "stem_pt": "Um banco empresta a uma subsidiária de distribuição e obtém garantia da controladora. A controladora obtém quase toda a sua receita dessa subsidiária. Qual é a principal fraqueza desse mitigador?",
+  "options": [
+   {
+    "en": "The guarantor is likely to be weak just when the borrower defaults",
+    "pt": "O garantidor tende a estar fragilizado justamente quando o devedor fica inadimplente"
+   },
+   {
+    "en": "A parent guarantee lowers the loan's value if the borrower never defaults",
+    "pt": "Uma garantia da controladora reduz o valor do empréstimo se nunca houver inadimplência"
+   },
+   {
+    "en": "The guarantee moves the loan into market risk, since the parent's shares vary",
+    "pt": "A garantia leva o empréstimo ao risco de mercado, pois as ações da controladora variam"
+   },
+   {
+    "en": "Guarantees only cut exposure at default and can never change the loss rate",
+    "pt": "Garantias só reduzem a exposição na inadimplência e nunca alteram a taxa de perda"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "Borrower and guarantor depend on the same cash flow, so their defaults are highly correlated.",
+    "pt": "Devedor e garantidor dependem do mesmo fluxo de caixa, logo suas inadimplências são muito correlacionadas."
+   },
+   {
+    "en": "An unused guarantee does not reduce the loan's value.",
+    "pt": "Uma garantia não acionada não reduz o valor do empréstimo."
+   },
+   {
+    "en": "The loan remains a credit exposure; share price moves do not reclassify it.",
+    "pt": "O empréstimo continua sendo exposição de crédito; a variação das ações não o reclassifica."
+   },
+   {
+    "en": "A guarantee gives a second source of repayment, which mainly affects loss and default risk, not the amount owed.",
+    "pt": "A garantia cria uma segunda fonte de pagamento, que afeta sobretudo a perda e o risco de inadimplência, não o valor devido."
+   }
+  ],
+  "steps_en": "A guarantee helps when the two parties are unlikely to fail together. Here both rely on one business, so protection is small when it is needed.",
+  "steps_pt": "A garantia ajuda quando é improvável que as duas partes quebrem juntas. Aqui ambas dependem do mesmo negócio, e a proteção é pequena quando mais se precisa dela.",
+  "kind": "judgment",
+  "difficulty": 1,
+  "time_s": 80
+ },
+ {
+  "id": "FRM27-FRM-4-LO3-Q3",
+  "set": "train",
+  "stem_en": "Around 2007-2008 a bank hedged mortgage-linked CDOs by buying protection from a bond insurer whose business was concentrated in similar assets. As the CDOs fell, the insurer was downgraded. Which lesson applies?",
+  "stem_pt": "Por volta de 2007-2008, um banco protegeu CDOs lastreados em hipotecas comprando proteção de uma seguradora de títulos concentrada em ativos semelhantes. Quando os CDOs caíram, a seguradora foi rebaixada. Qual lição se aplica?",
+  "options": [
+   {
+    "en": "The hedge worked fully, since a downgrade of the seller leaves its duty to pay unchanged",
+    "pt": "A proteção funcionou por inteiro, pois o rebaixamento do vendedor não altera o dever de pagar"
+   },
+   {
+    "en": "The hedge lost reliability just as it gained value: wrong-way counterparty risk",
+    "pt": "A proteção ficou menos confiável ao ganhar valor: risco de contraparte wrong-way"
+   },
+   {
+    "en": "The loss came from basis risk alone, as insurers could not write protection on CDOs",
+    "pt": "A perda veio apenas do risco de base, pois seguradoras não podiam vender proteção sobre CDOs"
+   },
+   {
+    "en": "Buying protection removed the credit exposure, leaving only the interest rate risk",
+    "pt": "A compra de proteção eliminou a exposição de crédito, restando só o risco de taxa de juros"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "A legal duty to pay is not the same as the capacity to pay.",
+    "pt": "A obrigação legal de pagar não equivale à capacidade de pagar."
+   },
+   {
+    "en": "The bank's claim on the insurer grew while the insurer's ability to pay fell.",
+    "pt": "O crédito do banco contra a seguradora crescia enquanto a capacidade de pagamento dela caía."
+   },
+   {
+    "en": "Monoline insurers did provide protection on CDO tranches before the crisis.",
+    "pt": "Seguradoras monoline de fato venderam proteção sobre tranches de CDO antes da crise."
+   },
+   {
+    "en": "The exposure was partly replaced by exposure to the protection seller.",
+    "pt": "A exposição foi em parte substituída pela exposição ao vendedor da proteção."
+   }
+  ],
+  "steps_en": "Link the value of the protection to the health of its seller: both are driven by the same mortgage assets, so they move against the buyer together.",
+  "steps_pt": "Relacione o valor da proteção à saúde de quem a vendeu: ambos dependem dos mesmos ativos hipotecários e se movem juntos contra o comprador.",
+  "kind": "judgment",
+  "difficulty": 2,
+  "time_s": 120
+ },
+ {
+  "id": "FRM27-FRM-4-LO3-Q4",
+  "set": "train",
+  "stem_en": "After the post-crisis reforms, a dealer moves standardized index CDS to a central counterparty (CCP) and concludes that counterparty risk on them is gone. Which assessment is most accurate?",
+  "stem_pt": "Após as reformas pós-crise, um dealer passa a liquidar CDS de índice padronizados em uma contraparte central (CCP) e conclui que o risco de contraparte neles acabou. Qual avaliação é a mais precisa?",
+  "options": [
+   {
+    "en": "The conclusion holds, since a CCP is legally unable to fail and so needs no margin",
+    "pt": "A conclusão procede, pois uma CCP não pode quebrar por lei e, por isso, não exige margem"
+   },
+   {
+    "en": "It is now exposure to the CCP, reduced by netting and margins and concentrated there",
+    "pt": "Agora é exposição à CCP, reduzida por netting e margens e concentrada nessa entidade"
+   },
+   {
+    "en": "Nothing changed, because clearing only reports trades and leaves bilateral claims",
+    "pt": "Nada mudou, pois a liquidação em CCP apenas registra as operações e mantém os créditos bilaterais"
+   },
+   {
+    "en": "The dealer's risk rose, because clearing forbids netting of offsetting positions",
+    "pt": "O risco do dealer aumentou, pois a compensação central proíbe o netting de posições opostas"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "A CCP can fail, which is why it collects initial and variation margin.",
+    "pt": "Uma CCP pode quebrar, e por isso cobra margem inicial e de variação."
+   },
+   {
+    "en": "The CCP becomes buyer to every seller and seller to every buyer; margins and a default fund mitigate, but do not erase, the risk.",
+    "pt": "A CCP passa a ser compradora de todo vendedor e vendedora de todo comprador; margens e fundo de garantia mitigam, mas não zeram o risco."
+   },
+   {
+    "en": "That describes trade reporting; clearing replaces the bilateral contract through novation.",
+    "pt": "Isso descreve o registro em trade repository; a compensação central substitui o contrato bilateral por novação."
+   },
+   {
+    "en": "A CCP allows multilateral netting of offsetting positions.",
+    "pt": "A CCP permite o netting multilateral de posições opostas."
+   }
+  ],
+  "steps_en": "Central clearing changes who the counterparty is and how the exposure is protected. It reduces and mutualizes the risk while concentrating it in the CCP.",
+  "steps_pt": "A compensação central muda quem é a contraparte e como a exposição é protegida. Ela reduz e mutualiza o risco, mas o concentra na CCP.",
+  "kind": "judgment",
+  "difficulty": 3,
+  "time_s": 150
+ },
+ {
+  "id": "FRM27-FRM-4-LO4-Q3",
+  "set": "train",
+  "stem_en": "A retailer sells its card receivables to a bankruptcy-remote SPV in a true sale, and the SPV issues notes. A year later the retailer files for bankruptcy. What should noteholders expect?",
+  "stem_pt": "Uma varejista vende seus recebíveis de cartão a um SPV isolado do risco de falência, em venda definitiva, e o SPV emite títulos. Um ano depois, a varejista pede falência. O que os detentores dos títulos devem esperar?",
+  "options": [
+   {
+    "en": "The receivables return to the retailer and noteholders rank with its creditors",
+    "pt": "Os recebíveis voltam à varejista e os detentores entram na fila com os credores"
+   },
+   {
+    "en": "The receivables stay with the SPV, so repayment depends mainly on the pool",
+    "pt": "Os recebíveis permanecem no SPV, e o pagamento depende sobretudo da carteira"
+   },
+   {
+    "en": "The SPV is wound up together with the retailer because the retailer created it",
+    "pt": "O SPV é liquidado junto com a varejista, porque foi ela que o constituiu"
+   },
+   {
+    "en": "The notes become risk-free, as the SPV is shielded from any loss on the pool",
+    "pt": "Os títulos ficam livres de risco, pois o SPV está protegido de perdas na carteira"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "That would describe assets still owned by the originator, not a true sale.",
+    "pt": "Isso valeria para ativos ainda pertencentes à originadora, não para uma venda definitiva."
+   },
+   {
+    "en": "After a true sale the assets are outside the originator's bankruptcy estate.",
+    "pt": "Após a venda definitiva, os ativos ficam fora da massa falida da originadora."
+   },
+   {
+    "en": "Bankruptcy remoteness exists to separate the SPV from the sponsor's failure.",
+    "pt": "O isolamento existe justamente para separar o SPV da quebra de quem o constituiu."
+   },
+   {
+    "en": "The SPV is shielded from the originator's creditors, not from defaults in the pool.",
+    "pt": "O SPV está protegido dos credores da originadora, não das inadimplências da carteira."
+   }
+  ],
+  "steps_en": "Separate the originator's credit risk from the pool's credit risk. The true sale removes the first; noteholders still bear the second.",
+  "steps_pt": "Separe o risco de crédito da originadora do risco da carteira. A venda definitiva afasta o primeiro; os investidores continuam com o segundo.",
+  "kind": "concept",
+  "difficulty": 1,
+  "time_s": 90
+ },
+ {
+  "id": "FRM27-FRM-4-LO4-Q4",
+  "set": "train",
+  "stem_en": "A bank securitizes USD 500 million of loans with expected losses of USD 10 million, sells the senior and mezzanine tranches and keeps the USD 25 million equity (first-loss) tranche. Which assessment is most accurate?",
+  "stem_pt": "Um banco securitiza USD 500 milhões em empréstimos com perda esperada de USD 10 milhões, vende as tranches sênior e mezanino e retém a tranche equity (primeiras perdas), de USD 25 milhões. Qual avaliação é a mais precisa?",
+  "options": [
+   {
+    "en": "It bears 5% of each loss, since it kept 5% of the pool and shares losses pro rata with investors",
+    "pt": "Ele suporta 5% de cada perda, pois reteve 5% da carteira e divide as perdas proporcionalmente"
+   },
+   {
+    "en": "It still bears the expected losses, while losses beyond USD 25 million fall on investors",
+    "pt": "Ele ainda suporta a perda esperada; o que passar de USD 25 milhões vai aos investidores"
+   },
+   {
+    "en": "It has moved the credit risk away, because the loans were sold to a separate legal entity",
+    "pt": "Ele se livrou do risco de crédito, porque os empréstimos foram vendidos a uma entidade separada"
+   },
+   {
+    "en": "It bears only extreme losses, since the sold senior tranche is paid ahead of the equity",
+    "pt": "Ele suporta só perdas extremas, pois a tranche sênior vendida é paga antes da equity"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "Subordination is not pro rata: the equity tranche absorbs losses first.",
+    "pt": "A subordinação não é proporcional: a tranche equity absorve as perdas primeiro."
+   },
+   {
+    "en": "The first USD 25 million of losses hits the retained tranche, which exceeds the USD 10 million expected.",
+    "pt": "Os primeiros USD 25 milhões de perdas atingem a tranche retida, acima dos USD 10 milhões esperados."
+   },
+   {
+    "en": "Selling to the SPV does not remove the risk the bank buys back through the retained tranche.",
+    "pt": "A venda ao SPV não elimina o risco que o banco recompra ao reter a tranche."
+   },
+   {
+    "en": "Being paid after the senior tranche is exactly what makes the equity take the first losses.",
+    "pt": "Ser paga depois da sênior é justamente o que faz a equity absorver as primeiras perdas."
+   }
+  ],
+  "steps_en": "Expected loss of 10 is inside the 25 first-loss layer. Investors are touched only after losses exceed USD 25 million, so the bank keeps the more likely losses.",
+  "steps_pt": "A perda esperada de 10 cabe na camada de primeiras perdas de 25. Os investidores só são atingidos acima de USD 25 milhões; o banco fica com as perdas mais prováveis.",
+  "kind": "judgment",
+  "difficulty": 2,
+  "time_s": 130
+ },
+ {
+  "id": "FRM27-FRM-5-LO1-Q3",
+  "set": "train",
+  "stem_en": "An adviser compares four risky portfolios by (expected return, standard deviation): K (6%, 9%), L (5.5%, 11%), M (9%, 15%) and N (11%, 22%). Which one is certainly not on the efficient frontier?",
+  "stem_pt": "Um consultor compara quatro carteiras de risco por (retorno esperado; desvio-padrão): K (6%; 9%), L (5,5%; 11%), M (9%; 15%) e N (11%; 22%). Qual delas certamente não está na fronteira eficiente?",
+  "options": [
+   {
+    "en": "Portfolio K",
+    "pt": "Carteira K"
+   },
+   {
+    "en": "Portfolio L",
+    "pt": "Carteira L"
+   },
+   {
+    "en": "Portfolio M",
+    "pt": "Carteira M"
+   },
+   {
+    "en": "Portfolio N",
+    "pt": "Carteira N"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "A low return is not inefficiency; no listed portfolio gives at least 6% with less risk.",
+    "pt": "Retorno baixo não é ineficiência; nenhuma carteira listada dá ao menos 6% com menos risco."
+   },
+   {
+    "en": "K offers a higher return with lower risk, so L is dominated.",
+    "pt": "K oferece retorno maior com risco menor, portanto L é dominada."
+   },
+   {
+    "en": "Nothing listed gives at least 9% with a standard deviation of 15% or less.",
+    "pt": "Nenhuma carteira listada dá ao menos 9% com desvio-padrão de até 15%."
+   },
+   {
+    "en": "The highest risk comes with the highest return, so it is not dominated.",
+    "pt": "O maior risco vem com o maior retorno, portanto não é dominada."
+   }
+  ],
+  "steps_en": "Look for a portfolio with another one offering more return and less risk. K has 6% at 9%, better than L's 5.5% at 11%.",
+  "steps_pt": "Procure uma carteira para a qual outra ofereça mais retorno e menos risco. K tem 6% com 9%, melhor que os 5,5% com 11% de L.",
+  "kind": "concept",
+  "difficulty": 2,
+  "time_s": 80
+ },
+ {
+  "id": "FRM27-FRM-5-LO1-Q4",
+  "set": "train",
+  "stem_en": "Asset A has expected return 6% and volatility 10%; asset B has 10% and 20%; their correlation is zero. Only these two exist, with no short sales. Is holding 100% of asset A efficient?",
+  "stem_pt": "O ativo A tem retorno esperado de 6% e volatilidade de 10%; o ativo B, 10% e 20%; a correlação é zero. Só existem esses dois, sem venda a descoberto. Manter 100% no ativo A é eficiente?",
+  "options": [
+   {
+    "en": "Yes: A is the less volatile asset, so no mix can have a lower risk",
+    "pt": "Sim: A é o ativo menos volátil, logo nenhuma combinação pode ter risco menor"
+   },
+   {
+    "en": "Yes: an 80/20 mix raises return only by raising volatility to 12%",
+    "pt": "Sim: a combinação 80/20 só eleva o retorno ao subir a volatilidade para 12%"
+   },
+   {
+    "en": "No: an 80/20 mix has about 8.9% volatility and a 6.8% return",
+    "pt": "Não: a mistura 80/20 tem volatilidade perto de 8,9% e retorno de 6,8%"
+   },
+   {
+    "en": "No: only 100% in B is efficient, since it has the highest return",
+    "pt": "Não: apenas 100% em B é eficiente, pois tem o maior retorno esperado"
+   }
+  ],
+  "correct": 2,
+  "why": [
+   {
+    "en": "With correlation below 1, a mix can be less volatile than the safer asset.",
+    "pt": "Com correlação abaixo de 1, a combinação pode ser menos volátil que o ativo mais seguro."
+   },
+   {
+    "en": "12% is the weighted average of volatilities, which holds only with correlation of 1.",
+    "pt": "12% é a média ponderada das volatilidades, válida somente com correlação igual a 1."
+   },
+   {
+    "en": "Variance is 0.64×0.01 + 0.04×0.04 = 0.008, so the mix has less risk and more return than A alone.",
+    "pt": "A variância é 0,64×0,01 + 0,04×0,04 = 0,008; a combinação tem menos risco e mais retorno que A sozinho."
+   },
+   {
+    "en": "Efficiency is return for each level of risk; lower-risk mixes can also be efficient.",
+    "pt": "Eficiência é o retorno para cada nível de risco; combinações de menor risco também podem ser eficientes."
+   }
+  ],
+  "steps_en": "Minimum-variance weight in A = 0.04/(0.01 + 0.04) = 80%. Volatility = √0.008 ≈ 8.94% and return = 0.8×6 + 0.2×10 = 6.8%, which dominates 100% A.",
+  "steps_pt": "Peso de variância mínima em A = 0,04/(0,01 + 0,04) = 80%. Volatilidade = √0,008 ≈ 8,94% e retorno = 0,8×6 + 0,2×10 = 6,8%, o que domina 100% em A.",
+  "kind": "judgment",
+  "difficulty": 2,
+  "time_s": 130
+ },
+ {
+  "id": "FRM27-FRM-5-LO2-Q3",
+  "set": "train",
+  "stem_en": "In a proposed market portfolio, asset X has an expected excess return of 6% and a covariance with the portfolio of 0.030; asset Y has 4% and 0.010. If the CAPM derivation is to hold, what does this indicate?",
+  "stem_pt": "Em uma suposta carteira de mercado, o ativo X tem retorno excedente esperado de 6% e covariância de 0,030 com a carteira; o ativo Y, 4% e 0,010. Para valer a derivação do CAPM, o que isso indica?",
+  "options": [
+   {
+    "en": "Not yet optimal: shifting weight from X to Y would raise the Sharpe ratio",
+    "pt": "Ainda não é ótima: transferir peso de X para Y aumentaria o índice de Sharpe"
+   },
+   {
+    "en": "Not yet optimal: shifting weight from Y to X would raise the Sharpe ratio",
+    "pt": "Ainda não é ótima: transferir peso de Y para X aumentaria o índice de Sharpe"
+   },
+   {
+    "en": "It is optimal, as the asset with more covariance earns a higher excess return",
+    "pt": "É ótima, pois o ativo com mais covariância tem retorno excedente maior"
+   },
+   {
+    "en": "It is optimal, as each asset's own variance can be diversified away anyway",
+    "pt": "É ótima, pois a variância própria de cada ativo pode ser diversificada"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "Excess return per unit of covariance is 2 for X and 4 for Y; optimality requires equal ratios.",
+    "pt": "O retorno excedente por unidade de covariância é 2 em X e 4 em Y; a otimalidade exige razões iguais."
+   },
+   {
+    "en": "Picks the higher raw excess return and ignores how much risk each asset adds.",
+    "pt": "Escolhe o maior retorno excedente bruto e ignora quanto risco cada ativo acrescenta."
+   },
+   {
+    "en": "The ordering is not enough: the excess return must be proportional to covariance.",
+    "pt": "Não basta a ordem: o retorno excedente precisa ser proporcional à covariância."
+   },
+   {
+    "en": "Covariance with the portfolio is the risk that is not diversified, and it is priced unevenly here.",
+    "pt": "A covariância com a carteira é o risco que não se diversifica, e aqui é remunerada de forma desigual."
+   }
+  ],
+  "steps_en": "Compare excess return to marginal risk: 0.06/0.030 = 2 and 0.04/0.010 = 4. At the tangency portfolio all assets share one ratio, which gives E(Rᵢ) − R_f = βᵢ·[E(R_m) − R_f]. Move weight toward Y.",
+  "steps_pt": "Compare retorno excedente com risco marginal: 0,06/0,030 = 2 e 0,04/0,010 = 4. Na carteira tangente todos têm a mesma razão, o que gera E(Rᵢ) − R_f = βᵢ·[E(R_m) − R_f]. Aumente o peso em Y.",
+  "kind": "judgment",
+  "difficulty": 3,
+  "time_s": 170
+ },
+ {
+  "id": "FRM27-FRM-5-LO2-Q4",
+  "set": "train",
+  "stem_en": "Under the CAPM, the risk-free rate is 4% and the market risk premium 6%. A commodity fund has volatility of 25% and a beta of −0.3. How should its expected return of 2.2% be read?",
+  "stem_pt": "Pelo CAPM, a taxa livre de risco é 4% e o prêmio de risco de mercado, 6%. Um fundo de commodities tem volatilidade de 25% e beta de −0,3. Como interpretar seu retorno esperado de 2,2%?",
+  "options": [
+   {
+    "en": "It is too low, because a 25% volatility must earn above the risk-free rate",
+    "pt": "É baixo demais, pois volatilidade de 25% exige retorno acima da taxa livre de risco"
+   },
+   {
+    "en": "It is too low, because beta enters in absolute value, which gives 5.8%",
+    "pt": "É baixo demais, pois o beta entra em valor absoluto, o que resulta em 5,8%"
+   },
+   {
+    "en": "It is fair, because the fund lowers the risk of a market portfolio",
+    "pt": "É justo, porque o fundo reduz o risco de uma carteira de mercado"
+   },
+   {
+    "en": "It shows mispricing, because no asset can be expected to earn below cash",
+    "pt": "Indica erro de preço, pois nenhum ativo pode ter retorno esperado abaixo do caixa"
+   }
+  ],
+  "correct": 2,
+  "why": [
+   {
+    "en": "Total volatility is not what the CAPM prices.",
+    "pt": "A volatilidade total não é o que o CAPM remunera."
+   },
+   {
+    "en": "The sign of beta matters; it is not taken in absolute value.",
+    "pt": "O sinal do beta importa; não se usa o valor absoluto."
+   },
+   {
+    "en": "A negative beta hedges the market, so investors accept less than the risk-free rate.",
+    "pt": "Um beta negativo protege contra o mercado, e o investidor aceita menos que a taxa livre de risco."
+   },
+   {
+    "en": "The CAPM allows it whenever beta is negative.",
+    "pt": "O CAPM admite isso sempre que o beta é negativo."
+   }
+  ],
+  "steps_en": "E(R) = 4% + (−0.3)×6% = 2.2%. The shortfall below 4% is the price of the hedge the fund provides.",
+  "steps_pt": "E(R) = 4% + (−0,3)×6% = 2,2%. A diferença abaixo de 4% é o preço da proteção que o fundo oferece.",
+  "kind": "judgment",
+  "difficulty": 2,
+  "time_s": 130
+ },
+ {
+  "id": "FRM27-FRM-5-LO3-Q3",
+  "set": "train",
+  "stem_en": "In an economy that meets the other CAPM assumptions, investors can lend at 4% but must pay 9% to borrow. What follows?",
+  "stem_pt": "Em uma economia que atende às demais hipóteses do CAPM, os investidores aplicam a 4%, mas pagam 9% para tomar empréstimo. O que decorre disso?",
+  "options": [
+   {
+    "en": "All investors still hold one tangency portfolio, found using the average rate of 6.5%",
+    "pt": "Todos continuam com a mesma carteira tangente, obtida com a taxa média de 6,5%"
+   },
+   {
+    "en": "Diversification stops lowering risk, since borrowed money is now more expensive",
+    "pt": "A diversificação deixa de reduzir o risco, pois o dinheiro emprestado ficou mais caro"
+   },
+   {
+    "en": "The efficient frontier of risky assets disappears, leaving only the lending line",
+    "pt": "A fronteira eficiente dos ativos de risco desaparece, restando só a reta de aplicação"
+   },
+   {
+    "en": "Investors need not share one risky portfolio, and the single straight CML breaks",
+    "pt": "Cada um pode ter sua carteira de risco, e a CML deixa de ser uma só reta"
+   }
+  ],
+  "correct": 3,
+  "why": [
+   {
+    "en": "No investor faces the average rate, so it defines no one's tangency.",
+    "pt": "Ninguém se depara com a taxa média, logo ela não define a tangência de ninguém."
+   },
+   {
+    "en": "Diversification depends on correlations, not on the borrowing rate.",
+    "pt": "A diversificação depende das correlações, não da taxa de captação."
+   },
+   {
+    "en": "The risky frontier still exists and forms part of the efficient set.",
+    "pt": "A fronteira de ativos de risco continua existindo e integra o conjunto eficiente."
+   },
+   {
+    "en": "Lenders and borrowers touch the frontier at different tangency points.",
+    "pt": "Quem aplica e quem toma emprestado tangenciam a fronteira em pontos diferentes."
+   }
+  ],
+  "steps_en": "With two rates there are two tangency portfolios, joined by a stretch of the risky frontier. The result that everyone holds the market portfolio no longer follows automatically.",
+  "steps_pt": "Com duas taxas há duas carteiras tangentes, unidas por um trecho da fronteira de risco. Deixa de decorrer automaticamente que todos detêm a carteira de mercado.",
+  "kind": "concept",
+  "difficulty": 2,
+  "time_s": 110
+ },
+ {
+  "id": "FRM27-FRM-5-LO3-Q4",
+  "set": "train",
+  "stem_en": "Which of the following is NOT an assumption of the standard CAPM?",
+  "stem_pt": "Qual das alternativas NÃO é uma hipótese do CAPM padrão?",
+  "options": [
+   {
+    "en": "All investors share the same forecasts of returns and risks",
+    "pt": "Todos os investidores têm as mesmas previsões de retorno e risco"
+   },
+   {
+    "en": "All investors have the same degree of risk aversion",
+    "pt": "Todos os investidores têm o mesmo grau de aversão ao risco"
+   },
+   {
+    "en": "No single investor's trades can move market prices",
+    "pt": "Nenhum investidor, sozinho, consegue mover os preços de mercado"
+   },
+   {
+    "en": "There are no taxes or transaction costs on any trade",
+    "pt": "Não há impostos nem custos de transação em nenhuma operação"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "Homogeneous expectations are assumed.",
+    "pt": "Expectativas homogêneas são uma hipótese do modelo."
+   },
+   {
+    "en": "Risk aversion may differ; it only changes the split between cash and the market portfolio.",
+    "pt": "A aversão ao risco pode diferir; ela apenas altera a divisão entre caixa e carteira de mercado."
+   },
+   {
+    "en": "Price taking is assumed.",
+    "pt": "A hipótese de investidores tomadores de preço faz parte do modelo."
+   },
+   {
+    "en": "Frictionless markets are assumed.",
+    "pt": "Mercados sem fricções são uma hipótese do modelo."
+   }
+  ],
+  "steps_en": "The CAPM requires common forecasts and frictionless, competitive markets, but lets each investor choose how much risk to take.",
+  "steps_pt": "O CAPM exige previsões comuns e mercados competitivos sem fricções, mas permite que cada investidor escolha quanto risco assumir.",
+  "kind": "concept",
+  "difficulty": 1,
+  "time_s": 70
+ },
+ {
+  "id": "FRM27-FRM-5-LO4-Q3",
+  "set": "train",
+  "stem_en": "The risk-free rate is 3%, the market return 11% and market volatility 16%. A stock has beta 0.9, volatility 30% and expected return 10.2%. Where does it plot?",
+  "stem_pt": "A taxa livre de risco é 3%, o retorno do mercado 11% e a volatilidade do mercado 16%. Uma ação tem beta 0,9, volatilidade 30% e retorno esperado de 10,2%. Onde ela se posiciona?",
+  "options": [
+   {
+    "en": "Below both the SML and the CML",
+    "pt": "Abaixo da SML e também da CML"
+   },
+   {
+    "en": "On both the SML and the CML",
+    "pt": "Sobre a SML e também sobre a CML"
+   },
+   {
+    "en": "On the SML and below the CML",
+    "pt": "Sobre a SML e abaixo da CML"
+   },
+   {
+    "en": "Above the SML and below the CML",
+    "pt": "Acima da SML e abaixo da CML"
+   }
+  ],
+  "correct": 2,
+  "why": [
+   {
+    "en": "Judging the SML with total risk leads to calling the stock overpriced.",
+    "pt": "Avaliar a SML com o risco total leva a chamar a ação de sobreavaliada."
+   },
+   {
+    "en": "Only efficient portfolios lie on the CML; this stock carries diversifiable risk.",
+    "pt": "Só carteiras eficientes ficam sobre a CML; esta ação carrega risco diversificável."
+   },
+   {
+    "en": "The SML gives 10.2%, so it is fairly priced; the CML at 30% volatility gives 18%.",
+    "pt": "A SML dá 10,2%, logo o preço é justo; a CML com volatilidade de 30% dá 18%."
+   },
+   {
+    "en": "Using 0.9 × 11% as the SML return (9.9%) instead of the premium creates a false positive alpha.",
+    "pt": "Usar 0,9 × 11% como retorno da SML (9,9%), em vez do prêmio, cria um alfa positivo falso."
+   }
+  ],
+  "steps_en": "SML: 3 + 0.9×(11 − 3) = 10.2%. CML at σ = 30%: 3 + (8/16)×30 = 18%. Equal to the first, below the second.",
+  "steps_pt": "SML: 3 + 0,9×(11 − 3) = 10,2%. CML com σ = 30%: 3 + (8/16)×30 = 18%. Igual à primeira e abaixo da segunda.",
+  "kind": "judgment",
+  "difficulty": 3,
+  "time_s": 170
+ },
+ {
+  "id": "FRM27-FRM-5-LO4-Q4",
+  "set": "train",
+  "stem_en": "The risk-free rate is 4%, the expected market return 10% and market volatility 15%. An investor wants an efficient portfolio with volatility of 12%. What expected return does the capital market line give?",
+  "stem_pt": "A taxa livre de risco é 4%, o retorno esperado do mercado 10% e a volatilidade do mercado 15%. Um investidor quer uma carteira eficiente com volatilidade de 12%. Que retorno esperado a CML indica?",
+  "options": [
+   {
+    "en": "7.84%",
+    "pt": "7,84%"
+   },
+   {
+    "en": "8.80%",
+    "pt": "8,80%"
+   },
+   {
+    "en": "8.00%",
+    "pt": "8,00%"
+   },
+   {
+    "en": "12.00%",
+    "pt": "12,00%"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "Weights the market by the ratio of variances (0.64) instead of volatilities (0.80).",
+    "pt": "Pondera o mercado pela razão das variâncias (0,64) em vez das volatilidades (0,80)."
+   },
+   {
+    "en": "4 + (10 − 4)/15 × 12 = 8.8%.",
+    "pt": "4 + (10 − 4)/15 × 12 = 8,8%."
+   },
+   {
+    "en": "Puts 80% in the market and forgets the return on the 20% held risk-free.",
+    "pt": "Aplica 80% no mercado e esquece o retorno dos 20% na taxa livre de risco."
+   },
+   {
+    "en": "Adds the risk-free rate to 80% of the full market return instead of the excess return.",
+    "pt": "Soma a taxa livre de risco a 80% do retorno total do mercado, em vez do excedente."
+   }
+  ],
+  "steps_en": "CML: E(R) = 4% + [(10% − 4%)/15%]×12% = 4% + 0.4×12% = 8.8%.",
+  "steps_pt": "CML: E(R) = 4% + [(10% − 4%)/15%]×12% = 4% + 0,4×12% = 8,8%.",
+  "kind": "calc",
+  "difficulty": 2,
+  "time_s": 100,
+  "check": "4+(10-4)/15*12",
+  "ans": 8.8,
+  "tol": 0.005
+ },
+ {
+  "id": "FRM27-FRM-5-LO5-Q3",
+  "set": "train",
+  "stem_en": "A share trades at USD 40. An analyst expects a price of USD 43 and a dividend of USD 1.20 in one year. Its beta is 1.4, the risk-free rate 3% and the expected market return 9%. What is the analyst's expected return minus the CAPM expected return?",
+  "stem_pt": "Uma ação é negociada a USD 40. Um analista espera preço de USD 43 e dividendo de USD 1,20 em um ano. O beta é 1,4, a taxa livre de risco 3% e o retorno esperado do mercado 9%. Quanto é o retorno previsto pelo analista menos o retorno esperado pelo CAPM?",
+  "options": [
+   {
+    "en": "−0.90%",
+    "pt": "−0,90%"
+   },
+   {
+    "en": "−3.90%",
+    "pt": "−3,90%"
+   },
+   {
+    "en": "−5.10%",
+    "pt": "−5,10%"
+   },
+   {
+    "en": "+1.50%",
+    "pt": "+1,50%"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "Forecast is 10.5% and CAPM requires 11.4%.",
+    "pt": "A previsão é 10,5% e o CAPM exige 11,4%."
+   },
+   {
+    "en": "Leaves the dividend out of the forecast return.",
+    "pt": "Deixa o dividendo fora do retorno previsto."
+   },
+   {
+    "en": "Multiplies beta by the market return instead of the market excess return.",
+    "pt": "Multiplica o beta pelo retorno do mercado em vez do retorno excedente."
+   },
+   {
+    "en": "Compares with the market return, ignoring the stock's beta.",
+    "pt": "Compara com o retorno do mercado, ignorando o beta da ação."
+   }
+  ],
+  "steps_en": "Forecast = (43 + 1.20 − 40)/40 = 10.5%. CAPM = 3 + 1.4×(9 − 3) = 11.4%. Difference = −0.90%: the share looks overvalued.",
+  "steps_pt": "Previsão = (43 + 1,20 − 40)/40 = 10,5%. CAPM = 3 + 1,4×(9 − 3) = 11,4%. Diferença = −0,90%: a ação parece sobreavaliada.",
+  "kind": "calc",
+  "difficulty": 2,
+  "time_s": 140,
+  "check": "(43+1.2-40)/40*100-(3+1.4*(9-3))",
+  "ans": -0.9,
+  "tol": 0.005
+ },
+ {
+  "id": "FRM27-FRM-5-LO5-Q4",
+  "set": "train",
+  "stem_en": "A family office puts USD 2,000,000 into an asset with beta 1.5. The risk-free rate is 4% and the market risk premium is 5%. Under the CAPM, what is the expected one-year gain?",
+  "stem_pt": "Um family office aplica USD 2.000.000 em um ativo com beta 1,5. A taxa livre de risco é 4% e o prêmio de risco de mercado é 5%. Pelo CAPM, qual é o ganho esperado em um ano?",
+  "options": [
+   {
+    "en": "USD 110,000",
+    "pt": "USD 110.000"
+   },
+   {
+    "en": "USD 150,000",
+    "pt": "USD 150.000"
+   },
+   {
+    "en": "USD 270,000",
+    "pt": "USD 270.000"
+   },
+   {
+    "en": "USD 230,000",
+    "pt": "USD 230.000"
+   }
+  ],
+  "correct": 3,
+  "why": [
+   {
+    "en": "Treats 5% as the market return and subtracts the risk-free rate again.",
+    "pt": "Trata 5% como retorno do mercado e subtrai de novo a taxa livre de risco."
+   },
+   {
+    "en": "Forgets to add the risk-free rate.",
+    "pt": "Esquece de somar a taxa livre de risco."
+   },
+   {
+    "en": "Applies beta to the whole market return of 9%.",
+    "pt": "Aplica o beta a todo o retorno de mercado de 9%."
+   },
+   {
+    "en": "4% + 1.5×5% = 11.5% of 2,000,000.",
+    "pt": "4% + 1,5×5% = 11,5% de 2.000.000."
+   }
+  ],
+  "steps_en": "E(R) = 4% + 1.5×5% = 11.5%. Gain = 11.5% × USD 2,000,000 = USD 230,000.",
+  "steps_pt": "E(R) = 4% + 1,5×5% = 11,5%. Ganho = 11,5% × USD 2.000.000 = USD 230.000.",
+  "kind": "calc",
+  "difficulty": 1,
+  "time_s": 70,
+  "check": "2000000*(0.04+1.5*0.05)",
+  "ans": 230000,
+  "tol": 0.005
+ },
+ {
+  "id": "FRM27-FRM-5-LO6-Q3",
+  "set": "train",
+  "stem_en": "Stock R has volatility of 45% and beta 0.5. Stock S has volatility of 20% and beta 1.2. Which statement is correct under the CAPM, with a positive market risk premium?",
+  "stem_pt": "A ação R tem volatilidade de 45% e beta 0,5. A ação S tem volatilidade de 20% e beta 1,2. Qual afirmação está correta pelo CAPM, com prêmio de mercado positivo?",
+  "options": [
+   {
+    "en": "R has more systematic risk and the higher expected return",
+    "pt": "R tem mais risco sistemático e maior retorno esperado"
+   },
+   {
+    "en": "S has more systematic risk but the lower expected return",
+    "pt": "S tem mais risco sistemático, mas menor retorno esperado"
+   },
+   {
+    "en": "R has less systematic risk but the higher expected return",
+    "pt": "R tem menos risco sistemático, mas maior retorno esperado"
+   },
+   {
+    "en": "S has more systematic risk and the higher expected return",
+    "pt": "S tem mais risco sistemático e maior retorno esperado"
+   }
+  ],
+  "correct": 3,
+  "why": [
+   {
+    "en": "Confuses total volatility with beta.",
+    "pt": "Confunde volatilidade total com beta."
+   },
+   {
+    "en": "With a positive market premium, a higher beta means a higher expected return.",
+    "pt": "Com prêmio de mercado positivo, beta maior significa retorno esperado maior."
+   },
+   {
+    "en": "Adds a reward for diversifiable risk, which the CAPM does not give.",
+    "pt": "Acrescenta remuneração ao risco diversificável, que o CAPM não paga."
+   },
+   {
+    "en": "Beta, not total volatility, measures systematic risk.",
+    "pt": "O beta, e não a volatilidade total, mede o risco sistemático."
+   }
+  ],
+  "steps_en": "Rank by beta: 1.2 is above 0.5. R's large volatility is mostly firm-specific and is not priced under the CAPM.",
+  "steps_pt": "Ordene pelo beta: 1,2 supera 0,5. A alta volatilidade de R é em grande parte específica e não é remunerada no CAPM.",
+  "kind": "concept",
+  "difficulty": 1,
+  "time_s": 70
+ },
+ {
+  "id": "FRM27-FRM-5-LO6-Q4",
+  "set": "train",
+  "stem_en": "An account with USD 5 million of capital is long USD 8 million of stock G and short USD 3 million of stock H. G has volatility 24% and correlation 0.75 with the market; H has a covariance of 0.018 with the market; market volatility is 15%. What is the beta of the account's return on capital?",
+  "stem_pt": "Uma conta com capital de USD 5 milhões está comprada em USD 8 milhões da ação G e vendida em USD 3 milhões da ação H. G tem volatilidade de 24% e correlação de 0,75 com o mercado; H tem covariância de 0,018 com o mercado; a volatilidade do mercado é 15%. Qual é o beta do retorno sobre o capital da conta?",
+  "options": [
+   {
+    "en": "1.44",
+    "pt": "1,44"
+   },
+   {
+    "en": "2.40",
+    "pt": "2,40"
+   },
+   {
+    "en": "0.65",
+    "pt": "0,65"
+   },
+   {
+    "en": "2.08",
+    "pt": "2,08"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "Betas are 1.2 and 0.8; (8×1.2 − 3×0.8)/5 = 1.44.",
+    "pt": "Os betas são 1,2 e 0,8; (8×1,2 − 3×0,8)/5 = 1,44."
+   },
+   {
+    "en": "Counts the short position with a positive sign.",
+    "pt": "Conta a posição vendida com sinal positivo."
+   },
+   {
+    "en": "Divides by the gross position of USD 11 million instead of the capital.",
+    "pt": "Divide pela posição bruta de USD 11 milhões em vez do capital."
+   },
+   {
+    "en": "Uses G's volatility ratio of 1.6 as its beta, ignoring correlation.",
+    "pt": "Usa a razão de volatilidades de G (1,6) como beta, ignorando a correlação."
+   }
+  ],
+  "steps_en": "β_G = 0.75×24/15 = 1.2. β_H = 0.018/0.15² = 0.8. β = (8×1.2 − 3×0.8)/5 = 7.2/5 = 1.44.",
+  "steps_pt": "β_G = 0,75×24/15 = 1,2. β_H = 0,018/0,15² = 0,8. β = (8×1,2 − 3×0,8)/5 = 7,2/5 = 1,44.",
+  "kind": "calc",
+  "difficulty": 3,
+  "time_s": 180,
+  "check": "(8*(0.75*0.24/0.15)-3*(0.018/0.15**2))/5",
+  "ans": 1.44,
+  "tol": 0.005
+ },
+ {
+  "id": "FRM27-FRM-5-LO7-Q3",
+  "set": "train",
+  "stem_en": "Over four years a fund's annual returns minus its benchmark's were +3%, −1%, +2% and 0%. Using the sample standard deviation (divisor n − 1) as tracking error, what is the information ratio?",
+  "stem_pt": "Em quatro anos, o retorno anual de um fundo menos o do benchmark foi de +3%, −1%, +2% e 0%. Usando o desvio-padrão amostral (divisor n − 1) como tracking error, qual é o information ratio?",
+  "options": [
+   {
+    "en": "0.63",
+    "pt": "0,63"
+   },
+   {
+    "en": "0.30",
+    "pt": "0,30"
+   },
+   {
+    "en": "2.19",
+    "pt": "2,19"
+   },
+   {
+    "en": "0.55",
+    "pt": "0,55"
+   }
+  ],
+  "correct": 3,
+  "why": [
+   {
+    "en": "Uses divisor n for the standard deviation.",
+    "pt": "Usa o divisor n no desvio-padrão."
+   },
+   {
+    "en": "Divides by the variance instead of the standard deviation.",
+    "pt": "Divide pela variância em vez do desvio-padrão."
+   },
+   {
+    "en": "Uses the four-year sum of active returns instead of the annual mean.",
+    "pt": "Usa a soma dos quatro anos em vez da média anual do retorno ativo."
+   },
+   {
+    "en": "Mean active return 1% over a tracking error of 1.83%.",
+    "pt": "Retorno ativo médio de 1% sobre tracking error de 1,83%."
+   }
+  ],
+  "steps_en": "Mean = (3 − 1 + 2 + 0)/4 = 1%. Squared deviations: 4 + 4 + 1 + 1 = 10. TE = √(10/3) = 1.826%. IR = 1/1.826 = 0.55.",
+  "steps_pt": "Média = (3 − 1 + 2 + 0)/4 = 1%. Desvios ao quadrado: 4 + 4 + 1 + 1 = 10. TE = √(10/3) = 1,826%. IR = 1/1,826 = 0,55.",
+  "kind": "calc",
+  "difficulty": 2,
+  "time_s": 140,
+  "check": "1/math.sqrt((4+4+1+1)/3)",
+  "ans": 0.55,
+  "tol": 0.01
+ },
+ {
+  "id": "FRM27-FRM-5-LO7-Q4",
+  "set": "train",
+  "stem_en": "A strategy returned 11% with total volatility of 12%. The investor's minimum acceptable return is 5%, the risk-free rate is 3% and the downside deviation below 5% is 8%. What is the Sortino ratio?",
+  "stem_pt": "Uma estratégia rendeu 11%, com volatilidade total de 12%. O retorno mínimo aceitável do investidor é 5%, a taxa livre de risco é 3% e o desvio de downside abaixo de 5% é 8%. Qual é o índice de Sortino?",
+  "options": [
+   {
+    "en": "0.50",
+    "pt": "0,50"
+   },
+   {
+    "en": "1.00",
+    "pt": "1,00"
+   },
+   {
+    "en": "0.75",
+    "pt": "0,75"
+   },
+   {
+    "en": "0.67",
+    "pt": "0,67"
+   }
+  ],
+  "correct": 2,
+  "why": [
+   {
+    "en": "Divides by total volatility instead of downside deviation.",
+    "pt": "Divide pela volatilidade total em vez do desvio de downside."
+   },
+   {
+    "en": "Subtracts the risk-free rate instead of the minimum acceptable return.",
+    "pt": "Subtrai a taxa livre de risco em vez do retorno mínimo aceitável."
+   },
+   {
+    "en": "(11 − 5)/8 = 0.75.",
+    "pt": "(11 − 5)/8 = 0,75."
+   },
+   {
+    "en": "This is the Sharpe ratio: risk-free rate over total volatility.",
+    "pt": "Este é o índice de Sharpe: taxa livre de risco e volatilidade total."
+   }
+  ],
+  "steps_en": "Sortino = (R_p − MAR)/downside deviation = (11% − 5%)/8% = 0.75.",
+  "steps_pt": "Sortino = (R_p − MAR)/desvio de downside = (11% − 5%)/8% = 0,75.",
+  "kind": "calc",
+  "difficulty": 1,
+  "time_s": 70,
+  "check": "(11-5)/8",
+  "ans": 0.75,
+  "tol": 0.005
+ },
+ {
+  "id": "FRM27-FRM-6-LO1-Q3",
+  "set": "train",
+  "stem_en": "Three well-diversified portfolios follow a one-factor model. Their (beta, expected return) are U (0.5, 6%), V (1.5, 12%) and W (1.0, 10%). Ignoring frictions, which zero-investment trade is an arbitrage?",
+  "stem_pt": "Três carteiras bem diversificadas seguem um modelo de um fator. Seus pares (beta; retorno esperado) são U (0,5; 6%), V (1,5; 12%) e W (1,0; 10%). Sem fricções, qual operação de investimento líquido zero é uma arbitragem?",
+  "options": [
+   {
+    "en": "Short 100 of W and buy 50 each of U and V",
+    "pt": "Vender a descoberto 100 de W e comprar 50 de U e 50 de V"
+   },
+   {
+    "en": "Buy 100 of V and short 100 of U",
+    "pt": "Comprar 100 de V e vender a descoberto 100 de U"
+   },
+   {
+    "en": "Buy 100 of W and short 100 of U",
+    "pt": "Comprar 100 de W e vender a descoberto 100 de U"
+   },
+   {
+    "en": "Buy 100 of W and short 50 each of U and V",
+    "pt": "Comprar 100 de W e vender a descoberto 50 de U e 50 de V"
+   }
+  ],
+  "correct": 3,
+  "why": [
+   {
+    "en": "This is the reverse trade and locks in a loss of 1 per 100.",
+    "pt": "É a operação invertida e trava uma perda de 1 por 100."
+   },
+   {
+    "en": "It earns 6 per 100 but keeps a beta of 1, so it is a risky bet.",
+    "pt": "Rende 6 por 100, mas mantém beta 1; é uma aposta com risco."
+   },
+   {
+    "en": "It keeps a net beta of 0.5, so the gain is not riskless.",
+    "pt": "Mantém beta líquido de 0,5, e o ganho não é livre de risco."
+   },
+   {
+    "en": "The equal mix of U and V has beta 1 and 9%, so W earns 1 more per 100 with no factor exposure.",
+    "pt": "A mistura igual de U e V tem beta 1 e 9%; W rende 1 a mais por 100, sem exposição ao fator."
+   }
+  ],
+  "steps_en": "Replicate beta 1 with 50% U and 50% V: expected return 9%. W has the same beta and 10%. Buy W, short the replica: zero cost, zero beta, +1%.",
+  "steps_pt": "Replique o beta 1 com 50% U e 50% V: retorno esperado de 9%. W tem o mesmo beta e 10%. Compre W e venda a réplica: custo zero, beta zero, +1%.",
+  "kind": "judgment",
+  "difficulty": 3,
+  "time_s": 180
+ },
+ {
+  "id": "FRM27-FRM-6-LO1-Q4",
+  "set": "train",
+  "stem_en": "A researcher raises four objections to using the APT in a certain market. If true, which one would undermine its derivation?",
+  "stem_pt": "Uma pessoa que pesquisa o tema levanta quatro objeções ao uso da APT em certo mercado. Se verdadeira, qual delas comprometeria a derivação do modelo?",
+  "options": [
+   {
+    "en": "Many investors do not choose portfolios by looking only at mean and variance",
+    "pt": "Muitos investidores não escolhem carteiras olhando apenas a média e a variância"
+   },
+   {
+    "en": "The true market portfolio of all assets cannot be observed or measured",
+    "pt": "A verdadeira carteira de mercado, com todos os ativos, não pode ser observada"
+   },
+   {
+    "en": "The theory does not say which economic factors should enter the model",
+    "pt": "A teoria não diz quais fatores econômicos devem entrar no modelo estimado"
+   },
+   {
+    "en": "Residual shocks are strongly correlated, so diversification cannot remove them",
+    "pt": "Choques residuais muito correlacionados, que a diversificação não elimina"
+   }
+  ],
+  "correct": 3,
+  "why": [
+   {
+    "en": "Mean-variance preferences are a CAPM requirement, not an APT one.",
+    "pt": "Preferências de média-variância são exigência do CAPM, não da APT."
+   },
+   {
+    "en": "The APT does not use the market portfolio in its derivation.",
+    "pt": "A derivação da APT não usa a carteira de mercado."
+   },
+   {
+    "en": "This is a practical limitation, but the arbitrage argument holds for any valid factor set.",
+    "pt": "É uma limitação prática, mas o argumento de arbitragem vale para qualquer conjunto válido de fatores."
+   },
+   {
+    "en": "The APT needs the factors to capture the common risk so that residual risk vanishes in large portfolios.",
+    "pt": "A APT requer que os fatores capturem o risco comum, para que o residual desapareça em carteiras grandes."
+   }
+  ],
+  "steps_en": "List what the arbitrage argument uses: a factor structure, diversifiable residuals and no arbitrage. Only the failure of diversification attacks one of them.",
+  "steps_pt": "Liste o que o argumento de arbitragem usa: estrutura de fatores, resíduos diversificáveis e ausência de arbitragem. Só a falha da diversificação ataca um desses pontos.",
+  "kind": "judgment",
+  "difficulty": 2,
+  "time_s": 120
+ },
+ {
+  "id": "FRM27-FRM-6-LO2-Q3",
+  "set": "train",
+  "stem_en": "A desk holds USD 40 million of stocks with an estimated equity-factor beta of 1.1 and shorts USD 44 million of index futures (beta 1.0). In a sell-off the stocks' beta turns out to be 1.4 and the index falls 5%. Ignoring other factors and residual returns, what is the net result?",
+  "stem_pt": "Uma mesa detém USD 40 milhões em ações com beta estimado de 1,1 ao fator de ações e vende USD 44 milhões em futuros de índice (beta 1,0). Em uma queda forte, o beta efetivo das ações é 1,4 e o índice cai 5%. Ignorando outros fatores e resíduos, qual é o resultado líquido?",
+  "options": [
+   {
+    "en": "A loss of USD 0.6 million",
+    "pt": "Perda de USD 0,6 milhão"
+   },
+   {
+    "en": "No gain or loss",
+    "pt": "Sem ganho nem perda"
+   },
+   {
+    "en": "A gain of USD 0.6 million",
+    "pt": "Ganho de USD 0,6 milhão"
+   },
+   {
+    "en": "A loss of USD 2.8 million",
+    "pt": "Perda de USD 2,8 milhões"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "Stocks lose 2.8 and the short futures gain 2.2.",
+    "pt": "As ações perdem 2,8 e a posição vendida em futuros ganha 2,2."
+   },
+   {
+    "en": "Assumes the estimated beta still holds.",
+    "pt": "Supõe que o beta estimado continua válido."
+   },
+   {
+    "en": "Gets the direction of the mismatch backwards.",
+    "pt": "Inverte o sentido do descasamento."
+   },
+   {
+    "en": "Counts only the stock loss and leaves out the hedge gain.",
+    "pt": "Considera só a perda das ações e ignora o ganho da proteção."
+   }
+  ],
+  "steps_en": "Stocks: 40×1.4×(−5%) = −2.8. Futures: −44×(−5%) = +2.2. Net = −USD 0.6 million, caused by unstable beta.",
+  "steps_pt": "Ações: 40×1,4×(−5%) = −2,8. Futuros: −44×(−5%) = +2,2. Líquido = −USD 0,6 milhão, causado pela instabilidade do beta.",
+  "kind": "calc",
+  "difficulty": 2,
+  "time_s": 130,
+  "check": "-40*1.4*0.05+44*0.05",
+  "ans": -0.6,
+  "tol": 0.005
+ },
+ {
+  "id": "FRM27-FRM-6-LO2-Q4",
+  "set": "train",
+  "stem_en": "A two-factor regression uses two credit-spread series with correlation 0.97. The fit is good, but the two betas are large, of opposite sign and change sharply between samples. What is the main implication for hedging with them?",
+  "stem_pt": "Uma regressão de dois fatores usa duas séries de spread de crédito com correlação de 0,97. O ajuste é bom, mas os dois betas são grandes, de sinais opostos e mudam muito entre amostras. Qual é a principal implicação para o hedge?",
+  "options": [
+   {
+    "en": "The hedge is precise, because a good fit means each beta is estimated with little error",
+    "pt": "O hedge é preciso, pois um bom ajuste significa que cada beta é estimado com pouco erro"
+   },
+   {
+    "en": "The model omits a factor, so adding a third spread series with similar behaviour will help",
+    "pt": "O modelo omite um fator, e acrescentar uma terceira série de spread parecida resolverá"
+   },
+   {
+    "en": "Individual hedge ratios are unreliable and may call for large offsetting positions",
+    "pt": "Cada índice de hedge é pouco confiável e pode pedir grandes posições opostas"
+   },
+   {
+    "en": "The opposite signs cancel the two exposures, so no position in either spread is needed",
+    "pt": "Os sinais opostos anulam as duas exposições, e nenhuma posição em spread é necessária"
+   }
+  ],
+  "correct": 2,
+  "why": [
+   {
+    "en": "A high fit can coexist with very large standard errors on individual coefficients.",
+    "pt": "Um bom ajuste pode coexistir com erros-padrão muito grandes em cada coeficiente."
+   },
+   {
+    "en": "Another highly correlated series makes the problem worse.",
+    "pt": "Outra série muito correlacionada agrava o problema."
+   },
+   {
+    "en": "Multicollinearity leaves the combined exposure better measured than each beta.",
+    "pt": "A multicolinearidade mede melhor a exposição conjunta do que cada beta isoladamente."
+   },
+   {
+    "en": "The betas apply to different series, which do not always move together.",
+    "pt": "Os betas se aplicam a séries diferentes, que nem sempre se movem juntas."
+   }
+  ],
+  "steps_en": "Highly correlated regressors make the separate effects hard to identify. Consider merging the factors or using one spread and one spread difference.",
+  "steps_pt": "Regressores muito correlacionados dificultam separar os efeitos. Considere unir os fatores ou usar um spread e a diferença entre os dois.",
+  "kind": "judgment",
+  "difficulty": 3,
+  "time_s": 170
+ },
+ {
+  "id": "FRM27-FRM-6-LO3-Q3",
+  "set": "train",
+  "stem_en": "In a two-factor model with a 3% risk-free rate, fairly priced asset A (betas 1.0 and 0.5) has an expected return of 10%, and asset B (betas 0.5 and 1.0) has 9.5%. What is the expected return of asset C, with betas 1.2 and −0.3?",
+  "stem_pt": "Em um modelo de dois fatores com taxa livre de risco de 3%, o ativo A, corretamente precificado (betas 1,0 e 0,5), tem retorno esperado de 10%, e o ativo B (betas 0,5 e 1,0), 9,5%. Qual é o retorno esperado do ativo C, com betas 1,2 e −0,3?",
+  "options": [
+   {
+    "en": "7.8%",
+    "pt": "7,8%"
+   },
+   {
+    "en": "9.6%",
+    "pt": "9,6%"
+   },
+   {
+    "en": "4.8%",
+    "pt": "4,8%"
+   },
+   {
+    "en": "10.2%",
+    "pt": "10,2%"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "Premiums are 5% and 4%, so 3 + 6 − 1.2 = 7.8.",
+    "pt": "Os prêmios são 5% e 4%, logo 3 + 6 − 1,2 = 7,8."
+   },
+   {
+    "en": "Solves for premiums with total returns, without removing the risk-free rate.",
+    "pt": "Calcula os prêmios com retornos totais, sem descontar a taxa livre de risco."
+   },
+   {
+    "en": "Leaves out the risk-free rate in the final step.",
+    "pt": "Omite a taxa livre de risco no último passo."
+   },
+   {
+    "en": "Treats the negative beta as positive.",
+    "pt": "Trata o beta negativo como positivo."
+   }
+  ],
+  "steps_en": "7 = λ₁ + 0.5λ₂ and 6.5 = 0.5λ₁ + λ₂ give λ₁ = 5%, λ₂ = 4%. C: 3% + 1.2×5% − 0.3×4% = 7.8%.",
+  "steps_pt": "7 = λ₁ + 0,5λ₂ e 6,5 = 0,5λ₁ + λ₂ dão λ₁ = 5% e λ₂ = 4%. C: 3% + 1,2×5% − 0,3×4% = 7,8%.",
+  "kind": "calc",
+  "difficulty": 3,
+  "time_s": 200,
+  "check": "3+1.2*((7-0.5*((6.5-0.5*7)/0.75)))-0.3*((6.5-0.5*7)/0.75)",
+  "ans": 7.8,
+  "tol": 0.005
+ },
+ {
+  "id": "FRM27-FRM-6-LO3-Q4",
+  "set": "train",
+  "stem_en": "The risk-free rate is 3%. A one-factor model gives a utility stock a market beta of 1.2 with a 5% premium. A two-factor model gives it a market beta of 0.9 (same premium) and an interest-rate-factor beta of 0.8 with a 2.5% premium. By how much does the two-factor expected return exceed the one-factor one (percentage points)?",
+  "stem_pt": "A taxa livre de risco é 3%. Um modelo de um fator dá a uma ação de utilidade pública beta de mercado 1,2, com prêmio de 5%. Um modelo de dois fatores dá beta de mercado 0,9 (mesmo prêmio) e beta 0,8 a um fator de juros com prêmio de 2,5%. Em quantos pontos percentuais o retorno esperado de dois fatores supera o de um fator?",
+  "options": [
+   {
+    "en": "+0.5",
+    "pt": "+0,5"
+   },
+   {
+    "en": "−1.5",
+    "pt": "−1,5"
+   },
+   {
+    "en": "+3.5",
+    "pt": "+3,5"
+   },
+   {
+    "en": "−0.5",
+    "pt": "−0,5"
+   }
+  ],
+  "correct": 0,
+  "why": [
+   {
+    "en": "9.5% minus 9.0%.",
+    "pt": "9,5% menos 9,0%."
+   },
+   {
+    "en": "Leaves the interest-rate factor out of the two-factor model.",
+    "pt": "Deixa o fator de juros fora do modelo de dois fatores."
+   },
+   {
+    "en": "Adds the risk-free rate only in the two-factor model.",
+    "pt": "Soma a taxa livre de risco apenas no modelo de dois fatores."
+   },
+   {
+    "en": "Subtracts in the reverse order.",
+    "pt": "Subtrai na ordem inversa."
+   }
+  ],
+  "steps_en": "One factor: 3 + 1.2×5 = 9.0%. Two factors: 3 + 0.9×5 + 0.8×2.5 = 9.5%. Difference = +0.5 point.",
+  "steps_pt": "Um fator: 3 + 1,2×5 = 9,0%. Dois fatores: 3 + 0,9×5 + 0,8×2,5 = 9,5%. Diferença = +0,5 ponto.",
+  "kind": "calc",
+  "difficulty": 2,
+  "time_s": 120,
+  "check": "(3+0.9*5+0.8*2.5)-(3+1.2*5)",
+  "ans": 0.5,
+  "tol": 0.005
+ },
+ {
+  "id": "FRM27-FRM-6-LO4-Q3",
+  "set": "train",
+  "stem_en": "A USD 30 million portfolio has betas of 1.0 to factor 1 and 0.4 to factor 2. Hedge instrument H1 has betas of 1.0 and 0; instrument H2 has betas of 0.5 and 1.0. Betas are per dollar of notional and positive positions are long. What H1 position (USD million) is needed to neutralize both factors?",
+  "stem_pt": "Uma carteira de USD 30 milhões tem beta 1,0 ao fator 1 e 0,4 ao fator 2. O instrumento de hedge H1 tem betas 1,0 e 0; o H2, betas 0,5 e 1,0. Os betas são por dólar de nocional e posições positivas são compradas. Qual posição em H1 (USD milhões) neutraliza os dois fatores?",
+  "options": [
+   {
+    "en": "−30",
+    "pt": "−30"
+   },
+   {
+    "en": "−36",
+    "pt": "−36"
+   },
+   {
+    "en": "+24",
+    "pt": "+24"
+   },
+   {
+    "en": "−24",
+    "pt": "−24"
+   }
+  ],
+  "correct": 3,
+  "why": [
+   {
+    "en": "Ignores the factor 1 exposure carried by H2.",
+    "pt": "Ignora a exposição ao fator 1 trazida por H2."
+   },
+   {
+    "en": "Gets the sign of H2's factor 1 contribution wrong.",
+    "pt": "Erra o sinal da contribuição de H2 ao fator 1."
+   },
+   {
+    "en": "Buys instead of shorting, which adds to the exposure.",
+    "pt": "Compra em vez de vender, o que aumenta a exposição."
+   },
+   {
+    "en": "H2 must be −12, which already offsets 6 of the factor 1 exposure.",
+    "pt": "H2 deve ser −12, o que já compensa 6 da exposição ao fator 1."
+   }
+  ],
+  "steps_en": "Factor 2: 12 + n₂ = 0, so n₂ = −12. Factor 1: 30 + n₁ + 0.5×(−12) = 0, so n₁ = −24.",
+  "steps_pt": "Fator 2: 12 + n₂ = 0, logo n₂ = −12. Fator 1: 30 + n₁ + 0,5×(−12) = 0, logo n₁ = −24.",
+  "kind": "calc",
+  "difficulty": 2,
+  "time_s": 150,
+  "check": "-30*1.0-0.5*(-30*0.4)",
+  "ans": -24,
+  "tol": 0.005
+ },
+ {
+  "id": "FRM27-FRM-6-LO4-Q4",
+  "set": "train",
+  "stem_en": "A fairly priced, well-diversified portfolio has exposure to three priced factors. A manager shorts costless factor futures so that all three betas become zero. If the APT holds and costs are ignored, what should the hedged position earn in expectation?",
+  "stem_pt": "Uma carteira bem diversificada e corretamente precificada está exposta a três fatores com prêmio. O gestor vende futuros de fatores, sem custo inicial, até zerar os três betas. Se a APT vale e não há custos, qual o retorno esperado da posição protegida?",
+  "options": [
+   {
+    "en": "The same as before hedging",
+    "pt": "O mesmo de antes do hedge"
+   },
+   {
+    "en": "About the risk-free rate",
+    "pt": "A taxa livre de risco"
+   },
+   {
+    "en": "Zero, since no risk remains",
+    "pt": "Zero, pois não resta risco"
+   },
+   {
+    "en": "Its largest single factor premium",
+    "pt": "O maior dos prêmios de fator"
+   }
+  ],
+  "correct": 1,
+  "why": [
+   {
+    "en": "A hedge gives up the premiums earned for bearing the factors.",
+    "pt": "O hedge abre mão dos prêmios pagos por carregar os fatores."
+   },
+   {
+    "en": "Removing all factor exposure removes all the factor premiums.",
+    "pt": "Eliminar toda a exposição aos fatores elimina todos os prêmios."
+   },
+   {
+    "en": "The invested capital still earns the time value of money.",
+    "pt": "O capital investido ainda é remunerado pelo valor do dinheiro no tempo."
+   },
+   {
+    "en": "No factor premium remains once every beta is zero.",
+    "pt": "Nenhum prêmio de fator sobra quando todos os betas são zero."
+   }
+  ],
+  "steps_en": "E(R) = R_f + Σ βₖλₖ. With every βₖ set to zero by the futures, only R_f remains.",
+  "steps_pt": "E(R) = R_f + Σ βₖλₖ. Com todos os βₖ zerados pelos futuros, resta apenas R_f.",
+  "kind": "judgment",
+  "difficulty": 2,
+  "time_s": 110
+ },
+ {
+  "id": "FRM27-FRM-6-LO5-Q3",
+  "set": "train",
+  "stem_en": "In a year the risk-free rate was 3%, the market returned 10%, SMB was 2% and HML 4%. A fund returned 13% and has loadings of 0.9 (market), 0.4 (SMB) and 0.3 (HML). What is its Fama-French three-factor alpha?",
+  "stem_pt": "Em um ano, a taxa livre de risco foi 3%, o mercado rendeu 10%, o SMB foi 2% e o HML, 4%. Um fundo rendeu 13% e tem cargas de 0,9 (mercado), 0,4 (SMB) e 0,3 (HML). Qual é o alfa pelo modelo de três fatores de Fama-French?",
+  "options": [
+   {
+    "en": "3.7%",
+    "pt": "3,7%"
+   },
+   {
+    "en": "4.7%",
+    "pt": "4,7%"
+   },
+   {
+    "en": "1.7%",
+    "pt": "1,7%"
+   },
+   {
+    "en": "−1.0%",
+    "pt": "−1,0%"
+   }
+  ],
+  "correct": 2,
+  "why": [
+   {
+    "en": "Uses only the market factor, as in the CAPM.",
+    "pt": "Usa apenas o fator de mercado, como no CAPM."
+   },
+   {
+    "en": "Leaves the risk-free rate out of the model return.",
+    "pt": "Deixa a taxa livre de risco fora do retorno do modelo."
+   },
+   {
+    "en": "Model return is 11.3%, so alpha is 13 − 11.3.",
+    "pt": "O retorno do modelo é 11,3%, logo o alfa é 13 − 11,3."
+   },
+   {
+    "en": "Applies the market loading to the full market return.",
+    "pt": "Aplica a carga de mercado ao retorno total do mercado."
+   }
+  ],
+  "steps_en": "Model: 3 + 0.9×(10 − 3) + 0.4×2 + 0.3×4 = 11.3%. Alpha = 13 − 11.3 = 1.7%.",
+  "steps_pt": "Modelo: 3 + 0,9×(10 − 3) + 0,4×2 + 0,3×4 = 11,3%. Alfa = 13 − 11,3 = 1,7%.",
+  "kind": "calc",
+  "difficulty": 2,
+  "time_s": 130,
+  "check": "13-(3+0.9*(10-3)+0.4*2+0.3*4)",
+  "ans": 1.7,
+  "tol": 0.005
+ },
+ {
+  "id": "FRM27-FRM-6-LO5-Q4",
+  "set": "train",
+  "stem_en": "In one period the risk-free return was 1% and the market return 0%. Small-firm portfolios returned 1% and big-firm ones 4%; high book-to-market portfolios returned 5% and low ones 3%. A fund has loadings of 1.0 (market), 0.8 (SMB) and −0.5 (HML). Ignoring alpha and residual, what total return does the Fama-French model imply?",
+  "stem_pt": "Em um período, o retorno livre de risco foi 1% e o do mercado, 0%. Carteiras de empresas pequenas renderam 1% e de grandes, 4%; carteiras de alto book-to-market renderam 5% e de baixo, 3%. Um fundo tem cargas de 1,0 (mercado), 0,8 (SMB) e −0,5 (HML). Sem alfa e resíduo, que retorno total o modelo de Fama-French implica?",
+  "options": [
+   {
+    "en": "−4.4%",
+    "pt": "−4,4%"
+   },
+   {
+    "en": "−1.4%",
+    "pt": "−1,4%"
+   },
+   {
+    "en": "+1.4%",
+    "pt": "+1,4%"
+   },
+   {
+    "en": "−3.4%",
+    "pt": "−3,4%"
+   }
+  ],
+  "correct": 3,
+  "why": [
+   {
+    "en": "Stops at the excess return and does not add the risk-free return.",
+    "pt": "Para no retorno excedente e não soma o retorno livre de risco."
+   },
+   {
+    "en": "Ignores the negative sign of the HML loading.",
+    "pt": "Ignora o sinal negativo da carga em HML."
+   },
+   {
+    "en": "Computes SMB as big minus small.",
+    "pt": "Calcula o SMB como grandes menos pequenas."
+   },
+   {
+    "en": "SMB is −3%, HML +2%, market excess −1%, plus the 1% risk-free return.",
+    "pt": "SMB é −3%, HML +2%, excesso de mercado −1%, mais 1% livre de risco."
+   }
+  ],
+  "steps_en": "SMB = 1 − 4 = −3%; HML = 5 − 3 = 2%; market excess = 0 − 1 = −1%. Total = 1 + 1.0×(−1) + 0.8×(−3) − 0.5×2 = −3.4%.",
+  "steps_pt": "SMB = 1 − 4 = −3%; HML = 5 − 3 = 2%; excesso de mercado = 0 − 1 = −1%. Total = 1 + 1,0×(−1) + 0,8×(−3) − 0,5×2 = −3,4%.",
+  "kind": "calc",
+  "difficulty": 3,
+  "time_s": 180,
+  "check": "1+1.0*(0-1)+0.8*(1-4)+(-0.5)*(5-3)",
+  "ans": -3.4,
+  "tol": 0.005
+ }
+]

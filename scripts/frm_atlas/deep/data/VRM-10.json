@@ -1,0 +1,1467 @@
+{
+"code": "VRM-10",
+"intro": {
+"en": "A discount factor is exact but hard to talk about. Nobody says that money for seven years trades at 0.74. People say the seven-year rate is a certain percentage, and the trouble starts there, because there are several kinds of rate. Each one summarizes the same set of prices from a different angle.\n\nThis reading builds them in order. Compounding says how a rate is quoted. The **spot rate** covers from today to a date, the **forward rate** covers one future slice, and the **par rate** is a coupon. Once you can move between them, you can read the shape of the curve, see what happens to a bond as time passes, and understand trades and swaps that depend on that shape.",
+"pt": "Um fator de desconto é exato, mas ruim de conversar. Ninguém diz que dinheiro de sete anos é negociado a 0,74. Diz-se que a taxa de sete anos é um certo percentual, e a confusão começa aí, porque há vários tipos de taxa. Cada um resume o mesmo conjunto de preços por um ângulo diferente.\n\nEsta leitura os constrói em ordem. A capitalização diz como a taxa é cotada. A **taxa spot** vai de hoje até uma data, a **taxa forward** cobre um trecho futuro e a **taxa par** é um cupom. Quem consegue passar de uma à outra lê o formato da curva, vê o que acontece com um título conforme o tempo passa e entende operações e swaps que dependem desse formato."
+},
+"sections": [
+{
+"h": {
+"en": "Compounding frequency",
+"pt": "Frequência de capitalização"
+},
+"los": [
+1
+],
+"body": {
+"en": "A rate quoted as 6% a year is incomplete until you know **how often interest is credited**. With annual compounding, 100 becomes 106. With semiannual compounding, 3% is credited at six months and the next 3% applies to 103, giving 106.09. The quoted rate is the same, the money is not.\n\nWith m periods a year the rate per period is y/m and the number of periods in T years is mT. The equivalent **effective annual rate** is $(1 + y/m)^m − 1$. It rises with m but at a falling pace, towards the limit of **continuous compounding**, $e^y − 1$. For 6% the values are 6.000% annual, 6.090% semiannual, 6.136% quarterly, 6.168% monthly and 6.184% continuous.\n\nThe effect on a bond follows. For fixed cash flows and the same quoted rate, more frequent compounding means a larger growth factor, so a **lower present value**. A five-year zero with face 100 at 6% is worth 74.73 with annual, 74.41 with semiannual and 74.08 with continuous compounding.\n\nThis is a matter of units, not of economics. If the rate is converted so that the effective annual rate is unchanged, the price is unchanged too. The conversion from a rate compounded $m_1$ times to one compounded $m_2$ times keeps $(1 + y_1/m_1)^{m_1}$ equal to $(1 + y_2/m_2)^{m_2}$.",
+"pt": "Uma taxa de 6% ao ano está incompleta até se saber **de quanto em quanto tempo os juros são creditados**. Com capitalização anual, 100 viram 106. Com capitalização semestral, 3% são creditados em seis meses e os 3% seguintes incidem sobre 103, dando 106,09. A taxa cotada é a mesma, o dinheiro não.\n\nCom m períodos por ano, a taxa por período é y/m e o número de períodos em T anos é mT. A **taxa efetiva anual** equivalente é $(1 + y/m)^m − 1$. Ela cresce com m, mas cada vez mais devagar, rumo ao limite da **capitalização contínua**, $e^y − 1$. Para 6%, os valores são 6,000% anual, 6,090% semestral, 6,136% trimestral, 6,168% mensal e 6,184% contínua.\n\nO efeito sobre um título vem em seguida. Para fluxos fixos e a mesma taxa cotada, capitalizar com mais frequência significa um fator de crescimento maior, logo um **valor presente menor**. Um zero de cinco anos com face 100 a 6% vale 74,73 com capitalização anual, 74,41 com semestral e 74,08 com contínua.\n\nIsso é questão de unidade, não de economia. Se a taxa for convertida de modo que a taxa efetiva anual não mude, o preço também não muda. A conversão de uma taxa capitalizada $m_1$ vezes para outra capitalizada $m_2$ vezes mantém $(1 + y_1/m_1)^{m_1}$ igual a $(1 + y_2/m_2)^{m_2}$."
+},
+"exam": {
+"en": "The verbs are *calculate* and *interpret*. Divide the rate by m and multiply the years by m, both. Read whether the question keeps the quoted rate fixed or the effective rate fixed.",
+"pt": "Os verbos são *calcular* e *interpretar*. Divida a taxa por m e multiplique os anos por m, as duas coisas. Leia se a questão mantém fixa a taxa cotada ou a taxa efetiva."
+},
+"formulas": [
+{
+"name": {
+"en": "Present value with m compounding periods",
+"pt": "Valor presente com m capitalizações ao ano"
+},
+"tex": "@v{V} = \\frac{@f{F}}{( 1 + @p{\\frac{y}{m}} )^{@n{m T}}}",
+"steps": [
+{
+"on": [
+"p"
+],
+"tex": "\\frac{y}{m}",
+"h": {
+"en": "Rate earned in one period",
+"pt": "Taxa de um período"
+},
+"t": {
+"en": "The annual quote is **divided** by the number of periods. A 6% semiannual rate means 3% every six months.",
+"pt": "A cotação anual é **dividida** pelo número de períodos. Uma taxa semestral de 6% significa 3% a cada seis meses."
+}
+},
+{
+"on": [
+"n"
+],
+"tex": "m T",
+"h": {
+"en": "Count the periods",
+"pt": "Conte os períodos"
+},
+"t": {
+"en": "Periods per year **times** years. The exponent compounds the period rate, so interest earns interest.",
+"pt": "Períodos por ano **vezes** anos. O expoente capitaliza a taxa do período, e os juros passam a render juros."
+}
+},
+{
+"on": [
+"f",
+"v"
+],
+"tex": "F / growth",
+"h": {
+"en": "Divide the future amount",
+"pt": "Divida o valor futuro"
+},
+"t": {
+"en": "One unit today grows to the factor in the denominator, so **dividing** F by it gives the amount needed today.",
+"pt": "Uma unidade hoje cresce até o fator do denominador, então **dividir** F por ele dá o valor necessário hoje."
+}
+}
+],
+"calc": {
+"context": {
+"en": "A five-year zero-coupon bond with face 100 and a quoted rate of 6%.",
+"pt": "Um título sem cupom de cinco anos, face 100 e taxa cotada de 6%."
+},
+"expr": "100/(1+y/m)**(m*t)",
+"ans": 74.409,
+"num": "V = \\frac{100}{ (1 + {{y}} / {{m}})^{ {{m}} × {{t}} } } = {{out}}",
+"out": {
+"name": {
+"en": "Present value",
+"pt": "Valor presente"
+},
+"d": 3
+},
+"x": "m",
+"vars": [
+{
+"id": "y",
+"sym": "y",
+"name": {
+"en": "quoted annual rate",
+"pt": "taxa anual cotada"
+},
+"val": 0.06,
+"min": 0.01,
+"max": 0.15,
+"step": 0.0025,
+"f": "pct",
+"d": 2,
+"shock": 0.01
+},
+{
+"id": "m",
+"sym": "m",
+"name": {
+"en": "periods per year",
+"pt": "períodos por ano"
+},
+"val": 2,
+"min": 1,
+"max": 12,
+"step": 1,
+"d": 0,
+"shock": 1
+},
+{
+"id": "t",
+"sym": "T",
+"name": {
+"en": "years",
+"pt": "anos"
+},
+"val": 5,
+"min": 1,
+"max": 30,
+"step": 1,
+"d": 0,
+"shock": 1
+}
+],
+"compare": [
+{
+"name": {
+"en": "Continuous compounding",
+"pt": "Capitalização contínua"
+},
+"expr": "100*exp(-y*t)"
+}
+],
+"read": {
+"en": "Most of the effect happens between annual and quarterly. After that the curve is almost flat on the continuous value. The rate and the maturity move the price far more than the frequency does.",
+"pt": "Quase todo o efeito acontece entre anual e trimestral. Depois a curva fica praticamente colada no valor contínuo. A taxa e o prazo mexem no preço muito mais que a frequência."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Spot rates and discount factors",
+"pt": "Taxas spot e fatores de desconto"
+},
+"los": [
+2
+],
+"body": {
+"en": "The **spot rate** $z(t)$ is the rate earned on money invested today and returned in a single payment at time t, with nothing in between. It is the yield of a zero-coupon bond of that maturity. Each maturity has its own spot rate, and together they form the **spot curve**, or zero curve.\n\nA spot rate and a discount factor carry the same information. If an investment at rate z compounds semiannually, one unit grows to $(1 + z/2)^{2t}$ by time t. The discount factor is what must be invested today to receive one unit, so it is the **reciprocal** of that growth. With continuous compounding it is $e^{−z t}$. The inversion also works: $z(t) = 2 (d(t)^{−1/(2t)} − 1)$.\n\nSuppose the semiannual spot rates for 0.5, 1, 1.5 and 2 years are 3.0%, 3.5%, 3.8% and 4.0%. The factors are 0.9852, 0.9659, 0.9451 and 0.9238. A bond is then valued by multiplying each flow by the factor of its date. Using one rate for all flows would misprice it, because the early coupons should be discounted at lower rates than the principal.\n\nSpot rates are rarely observed for every date. They are bootstrapped from coupon bonds or swaps and interpolated in between, so the curve depends partly on the method chosen.",
+"pt": "A **taxa spot** $z(t)$ é a taxa de um dinheiro aplicado hoje e devolvido em um único pagamento na data t, sem nada no meio. É o rendimento de um título sem cupom daquele prazo. Cada prazo tem sua taxa spot, e o conjunto delas forma a **curva spot**, ou curva zero.\n\nTaxa spot e fator de desconto carregam a mesma informação. Se a aplicação à taxa z capitaliza semestralmente, uma unidade cresce até $(1 + z/2)^{2t}$ na data t. O fator de desconto é o que se precisa aplicar hoje para receber uma unidade, portanto é o **inverso** desse crescimento. Com capitalização contínua, é $e^{−z t}$. A inversão também funciona: $z(t) = 2 (d(t)^{−1/(2t)} − 1)$.\n\nSuponha que as taxas spot semestrais de 0,5, 1, 1,5 e 2 anos sejam 3,0%, 3,5%, 3,8% e 4,0%. Os fatores são 0,9852, 0,9659, 0,9451 e 0,9238. O título é então avaliado multiplicando cada fluxo pelo fator da sua data. Usar uma só taxa para todos os fluxos erraria o preço, porque os primeiros cupons devem ser descontados a taxas menores que o principal.\n\nRaramente há taxa spot observada para cada data. Elas são extraídas por bootstrapping de títulos com cupom ou de swaps e interpoladas no intervalo, então a curva depende em parte do método escolhido."
+},
+"exam": {
+"en": "The verbs are *define* and *calculate*. Match the exponent to the compounding: 2t for semiannual, t for annual, and an exponential for continuous.",
+"pt": "Os verbos são *definir* e *calcular*. Case o expoente com a capitalização: 2t na semestral, t na anual e uma exponencial na contínua."
+},
+"formulas": [
+{
+"name": {
+"en": "Discount factor from a semiannual spot rate",
+"pt": "Fator de desconto a partir da taxa spot semestral"
+},
+"tex": "@d{d(t)} = \\frac{@u{1}}{( 1 + @p{\\frac{z}{2}} )^{@n{2 t}}}",
+"steps": [
+{
+"on": [
+"p"
+],
+"tex": "1 + z/2",
+"h": {
+"en": "Growth in one half-year",
+"pt": "Crescimento em um semestre"
+},
+"t": {
+"en": "Each half-year the money is multiplied by one plus half of the annual spot rate.",
+"pt": "A cada semestre o dinheiro é multiplicado por um mais metade da taxa spot anual."
+}
+},
+{
+"on": [
+"n"
+],
+"tex": "2 t",
+"h": {
+"en": "Repeat for every half-year",
+"pt": "Repita por todos os semestres"
+},
+"t": {
+"en": "There are 2t half-years up to time t, and the **same** spot rate applies to all of them for this maturity.",
+"pt": "Há 2t semestres até a data t, e a **mesma** taxa spot vale para todos eles neste prazo."
+}
+},
+{
+"on": [
+"u",
+"d"
+],
+"tex": "1 / growth",
+"h": {
+"en": "Turn growth around",
+"pt": "Inverta o crescimento"
+},
+"t": {
+"en": "**Dividing** one by the growth factor gives today's price of one unit at time t.",
+"pt": "**Dividir** um pelo fator de crescimento dá o preço hoje de uma unidade na data t."
+}
+}
+],
+"calc": {
+"context": {
+"en": "The two-year semiannual spot rate is 4%.",
+"pt": "A taxa spot semestral de dois anos é 4%."
+},
+"expr": "1/(1+z/2)**(2*t)",
+"ans": 0.923845,
+"num": "d = \\frac{1}{ (1 + {{z}} / 2)^{ 2 × {{t}} } } = {{out}}",
+"out": {
+"name": {
+"en": "Discount factor",
+"pt": "Fator de desconto"
+},
+"d": 4
+},
+"x": "t",
+"vars": [
+{
+"id": "z",
+"sym": "z",
+"name": {
+"en": "spot rate",
+"pt": "taxa spot"
+},
+"val": 0.04,
+"min": 0,
+"max": 0.12,
+"step": 0.0025,
+"f": "pct",
+"d": 2,
+"shock": 0.01
+},
+{
+"id": "t",
+"sym": "t",
+"name": {
+"en": "years",
+"pt": "anos"
+},
+"val": 2,
+"min": 0.5,
+"max": 30,
+"step": 0.5,
+"d": 1,
+"shock": 1
+}
+],
+"read": {
+"en": "With the rate held fixed, the factor decays as the date moves away. A one-point change in the rate matters little at short maturities and a great deal at long ones, because the exponent multiplies it.",
+"pt": "Com a taxa fixa, o fator cai à medida que a data se afasta. Um ponto percentual na taxa pesa pouco em prazos curtos e muito nos longos, porque o expoente o multiplica."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Forward rates",
+"pt": "Taxas forward"
+},
+"los": [
+3
+],
+"body": {
+"en": "The **forward rate** is the rate implied today for a period that starts in the future. It follows from comparing two ways of investing until the same date. One way is to buy the two-year zero. The other is to buy the one-year zero and agree now on the rate for the second year. Both are riskless if the second rate is locked, so they must produce the same final amount.\n\nWith annual spot rates of 3.0% for one year and 3.5% for two, the two-year route turns 1 into $1.035^2 = 1.0712$. The one-year route turns it into 1.03 after a year. The second year must supply $1.0712 / 1.03 = 1.0400$, so the forward rate is 4.00%.\n\nThe result is higher than both spots, and that is arithmetic. The two-year spot is roughly the average of the first year and the second. For the average to rise from 3.0% to 3.5%, the second piece must be near 4.0%.\n\nRead the forward as a **breakeven** rate. If the one-year rate one year from now turns out below 4%, buying the two-year bond did better than rolling one-year bonds. If it turns out above, rolling did better. A forward is not by itself a forecast: it also carries compensation for risk and the effect of convexity, so it can sit systematically above or below what rates later turn out to be.",
+"pt": "A **taxa forward** é a taxa implícita hoje para um período que começa no futuro. Ela sai da comparação entre duas formas de aplicar até a mesma data. Uma é comprar o zero de dois anos. A outra é comprar o zero de um ano e combinar agora a taxa do segundo ano. As duas são sem risco se a segunda taxa estiver travada, então precisam produzir o mesmo valor final.\n\nCom taxas spot anuais de 3,0% para um ano e 3,5% para dois, o caminho de dois anos transforma 1 em $1,035^2 = 1,0712$. O de um ano o transforma em 1,03 depois de um ano. O segundo ano precisa entregar $1,0712 / 1,03 = 1,0400$, logo a forward é 4,00%.\n\nO resultado é maior que as duas spots, e isso é aritmética. A spot de dois anos é aproximadamente a média do primeiro e do segundo ano. Para a média subir de 3,0% para 3,5%, o segundo pedaço precisa estar perto de 4,0%.\n\nLeia a forward como uma taxa de **equilíbrio**. Se a taxa de um ano daqui a um ano ficar abaixo de 4%, comprar o título de dois anos terá rendido mais que rolar títulos de um ano. Se ficar acima, a rolagem terá rendido mais. Uma forward não é, por si, uma previsão: ela também carrega compensação por risco e o efeito da convexidade, então pode ficar sistematicamente acima ou abaixo do que as taxas depois se mostram."
+},
+"exam": {
+"en": "The verbs are *interpret* and *calculate*. Keep the compounding of the question and remember that the exponent of the forward is the length of the gap, not its end date.",
+"pt": "Os verbos são *interpretar* e *calcular*. Mantenha a capitalização do enunciado e lembre que o expoente da forward é o comprimento do intervalo, não a data final."
+},
+"formulas": [
+{
+"name": {
+"en": "Forward rate between two dates, annual compounding",
+"pt": "Taxa forward entre duas datas, capitalização anual"
+},
+"tex": "@f{f} = ( \\frac{@b{(1 + z_2)^{t_2}}}{@a{(1 + z_1)^{t_1}}} )^{@n{\\frac{1}{t_2 − t_1}}} @o{− 1}",
+"steps": [
+{
+"on": [
+"b"
+],
+"tex": "(1 + z_2)^{t_2}",
+"h": {
+"en": "Growth over the long route",
+"pt": "Crescimento pelo caminho longo"
+},
+"t": {
+"en": "This is what one unit becomes if invested at the longer spot rate until the later date.",
+"pt": "É no que uma unidade se transforma se aplicada à spot longa até a data mais distante."
+}
+},
+{
+"on": [
+"a"
+],
+"tex": "(1 + z_1)^{t_1}",
+"h": {
+"en": "Take out the first stretch",
+"pt": "Retire o primeiro trecho"
+},
+"t": {
+"en": "**Dividing** by the growth of the shorter investment leaves only what the gap between the dates has to provide.",
+"pt": "**Dividir** pelo crescimento da aplicação curta deixa só o que o intervalo entre as datas precisa entregar."
+}
+},
+{
+"on": [
+"n"
+],
+"tex": "1 / (t_2 − t_1)",
+"h": {
+"en": "Spread it per year",
+"pt": "Distribua por ano"
+},
+"t": {
+"en": "The ratio covers the whole gap. The root of order equal to its length gives a yearly growth factor.",
+"pt": "A razão cobre o intervalo inteiro. A raiz de ordem igual ao comprimento dele dá um fator de crescimento anual."
+}
+},
+{
+"on": [
+"o",
+"f"
+],
+"tex": "− 1",
+"h": {
+"en": "Keep only the interest",
+"pt": "Fique só com os juros"
+},
+"t": {
+"en": "**Subtracting** one removes the unit of principal from the growth factor and leaves only the forward rate.",
+"pt": "**Subtrair** um remove do fator de crescimento a unidade de principal e deixa apenas a taxa forward."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Annual spot rates: 3.0% to year 1 and 3.5% to year 2.",
+"pt": "Taxas spot anuais: 3,0% até o ano 1 e 3,5% até o ano 2."
+},
+"expr": "((1+w)**t/(1+z)**s)**(1/(t-s))-1",
+"ans": 0.040024,
+"num": "f = ( \\frac{ (1 + {{w}})^{ {{t}} } }{ (1 + {{z}})^{ {{s}} } } )^{1 / ( {{t}} − {{s}} )} − 1 = {{out}}",
+"out": {
+"name": {
+"en": "Forward rate",
+"pt": "Taxa forward"
+},
+"f": "pct",
+"d": 3
+},
+"x": "w",
+"vars": [
+{
+"id": "z",
+"sym": "z_1",
+"name": {
+"en": "shorter spot rate",
+"pt": "taxa spot curta"
+},
+"val": 0.03,
+"min": 0,
+"max": 0.08,
+"step": 0.0025,
+"f": "pct",
+"d": 2,
+"shock": 0.0025
+},
+{
+"id": "w",
+"sym": "z_2",
+"name": {
+"en": "longer spot rate",
+"pt": "taxa spot longa"
+},
+"val": 0.035,
+"min": 0,
+"max": 0.08,
+"step": 0.0025,
+"f": "pct",
+"d": 2,
+"shock": 0.0025
+},
+{
+"id": "s",
+"sym": "t_1",
+"name": {
+"en": "start of the gap",
+"pt": "início do intervalo"
+},
+"val": 1,
+"min": 0.5,
+"max": 1.5,
+"step": 0.5,
+"d": 1,
+"shock": 0
+},
+{
+"id": "t",
+"sym": "t_2",
+"name": {
+"en": "end of the gap",
+"pt": "fim do intervalo"
+},
+"val": 2,
+"min": 2,
+"max": 10,
+"step": 0.5,
+"d": 1,
+"shock": 0
+}
+],
+"read": {
+"en": "The forward moves about twice as much as the longer spot, and against the shorter one. A narrow gap between far dates magnifies this leverage, so small errors in the spot curve produce jagged forwards.",
+"pt": "A forward se move cerca do dobro da spot longa e em sentido contrário à curta. Um intervalo estreito entre datas distantes amplia essa alavancagem, e por isso pequenos erros na curva spot geram forwards serrilhadas."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Par rates",
+"pt": "Taxas par"
+},
+"los": [
+4
+],
+"body": {
+"en": "The **par rate** for a maturity is the coupon rate at which a bond of that maturity is worth exactly its face value. It is not a rate for discounting a single flow. It is a property of the whole set of discount factors up to that date.\n\nStart from the pricing equation with face 100 and semiannual coupon c/2 per unit of face: $100 = 100 (c/2) A + 100 d(T)$, where A is the sum of the discount factors on the coupon dates, the **annuity factor**. Solving for c gives $c = 2 (1 − d(T)) / A$.\n\nThe formula has a plain reading. An investor pays 1 today and gets 1 back at T. That returned unit is worth only $d(T)$ today, so the shortfall $1 − d(T)$ must be made up by the coupons. Each unit of coupon per period is worth A, and the ratio is the coupon needed per period.\n\nUsing the factors of the previous sections, $d(2) = 0.9238$ and $A = 3.8200$. The semiannual coupon is $0.0762 / 3.8200 = 1.99\\text{%}$, so the two-year par rate is about 3.99%. It is slightly below the 4.0% spot rate, because the coupons that arrive earlier are discounted at lower rates.",
+"pt": "A **taxa par** de um prazo é o cupom com o qual um título daquele prazo vale exatamente a face. Ela não serve para descontar um fluxo isolado. É uma propriedade do conjunto de fatores de desconto até aquela data.\n\nParta da equação de preço com face 100 e cupom semestral c/2 por unidade de face: $100 = 100 (c/2) A + 100 d(T)$, em que A é a soma dos fatores nas datas de cupom, o **fator de anuidade**. Resolvendo para c, $c = 2 (1 − d(T)) / A$.\n\nA fórmula tem leitura direta. O investidor paga 1 hoje e recebe 1 de volta em T. Essa unidade devolvida vale hoje só $d(T)$, então a falta $1 − d(T)$ precisa ser coberta pelos cupons. Cada unidade de cupom por período vale A, e a razão é o cupom necessário por período.\n\nCom os fatores das seções anteriores, $d(2) = 0,9238$ e $A = 3,8200$. O cupom semestral é $0,0762 / 3,8200 = 1,99\\text{%}$, então a taxa par de dois anos é de cerca de 3,99%. Ela fica um pouco abaixo da spot de 4,0%, porque os cupons que chegam antes são descontados a taxas menores."
+},
+"exam": {
+"en": "The verb is *define* and *describe how to determine*. Sum all discount factors, including the last one, and double the result for a semiannual bond.",
+"pt": "O verbo é *definir* e *descrever como determinar*. Some todos os fatores de desconto, inclusive o último, e dobre o resultado em um título semestral."
+},
+"formulas": [
+{
+"name": {
+"en": "Two-year semiannual par rate",
+"pt": "Taxa par semestral de dois anos"
+},
+"tex": "@c{c} = @k{2} × \\frac{@g{1 − d_4}}{@a{d_1 + d_2 + d_3 + d_4}}",
+"steps": [
+{
+"on": [
+"g"
+],
+"tex": "1 − d_4",
+"h": {
+"en": "The value the principal does not cover",
+"pt": "O valor que o principal não cobre"
+},
+"t": {
+"en": "One unit returned at two years is worth $d_4$ today. **Subtracting** it from the unit invested gives what coupons must be worth.",
+"pt": "Uma unidade devolvida em dois anos vale $d_4$ hoje. **Subtraí-la** da unidade investida dá quanto os cupons precisam valer."
+}
+},
+{
+"on": [
+"a"
+],
+"tex": "d_1 + d_2 + d_3 + d_4",
+"h": {
+"en": "Value of one unit per period",
+"pt": "Valor de uma unidade por período"
+},
+"t": {
+"en": "The **annuity factor**, the sum of the four factors, prices a stream of 1 paid on each coupon date.",
+"pt": "O **fator de anuidade** dá o preço de um fluxo de 1 pago em cada data de cupom."
+}
+},
+{
+"on": [
+"k",
+"c"
+],
+"tex": "2 × ratio",
+"h": {
+"en": "Annualize",
+"pt": "Anualize"
+},
+"t": {
+"en": "The ratio is the coupon per half-year. **Multiplying** by two expresses it as an annual rate.",
+"pt": "A razão é o cupom por semestre. **Multiplicar** por dois o expressa como taxa anual."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Discount factors of 0.9852, 0.9659, 0.9451 and 0.9238.",
+"pt": "Fatores de desconto de 0,9852, 0,9659, 0,9451 e 0,9238."
+},
+"expr": "2*(1-s)/(p+q+r+s)",
+"ans": 0.039895,
+"num": "c = 2 × \\frac{ 1 − {{s}} }{ {{p}} + {{q}} + {{r}} + {{s}} } = {{out}}",
+"out": {
+"name": {
+"en": "Par rate",
+"pt": "Taxa par"
+},
+"f": "pct",
+"d": 3
+},
+"x": "s",
+"vars": [
+{
+"id": "p",
+"sym": "d_1",
+"name": {
+"en": "factor at 0.5 year",
+"pt": "fator em 0,5 ano"
+},
+"val": 0.9852,
+"min": 0.95,
+"max": 1,
+"step": 0.0001,
+"d": 4,
+"shock": 0.005
+},
+{
+"id": "q",
+"sym": "d_2",
+"name": {
+"en": "factor at 1 year",
+"pt": "fator em 1 ano"
+},
+"val": 0.9659,
+"min": 0.92,
+"max": 1,
+"step": 0.0001,
+"d": 4,
+"shock": 0.005
+},
+{
+"id": "r",
+"sym": "d_3",
+"name": {
+"en": "factor at 1.5 years",
+"pt": "fator em 1,5 ano"
+},
+"val": 0.9451,
+"min": 0.9,
+"max": 0.99,
+"step": 0.0001,
+"d": 4,
+"shock": 0.005
+},
+{
+"id": "s",
+"sym": "d_4",
+"name": {
+"en": "factor at 2 years",
+"pt": "fator em 2 anos"
+},
+"val": 0.9238,
+"min": 0.86,
+"max": 0.98,
+"step": 0.0001,
+"d": 4,
+"shock": 0.005
+}
+],
+"read": {
+"en": "The last factor dominates: lowering it by 0.005 raises the par rate by about a quarter of a point, far more than a change in any earlier factor.",
+"pt": "O último fator domina: reduzi-lo em 0,005 eleva a taxa par em cerca de um quarto de ponto, muito mais que a mudança em qualquer fator anterior."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "How spot, forward and par rates relate",
+"pt": "Como spot, forward e par se relacionam"
+},
+"los": [
+5
+],
+"body": {
+"en": "The three rates are one curve seen three ways. A **forward** is the price of one slice of time. The **spot** to T is a kind of average of all the slices up to T; with continuous compounding it is exactly their simple average. The **par rate** is a weighted average of the slices too, but it puts more weight on early periods, since coupons are paid along the way.\n\nAverages explain the ordering. A new slice above the current average pulls the average up. So while the spot curve **rises**, forwards lie above spots, and par rates lie below spots. While it **falls**, the order reverses. When it is **flat**, the three coincide.\n\nThe table uses annual spot rates from 3.00% to 4.25%. By year five the forward is 4.85%, the spot 4.25% and the par rate 4.21%. Note also that the forward stops rising between years four and five even though the spot keeps climbing. The forward reacts to the **slope** of the spot curve, not only to its level: when the spot curve flattens, the forward turns down towards it, and it can fall while spots still rise.\n\nTwo bonds with the same maturity and different coupons weight the spots differently, so their yields differ when the curve is not flat. This is the coupon effect, and it is why yields to maturity are a poor way to compare them.",
+"pt": "As três taxas são uma mesma curva vista de três formas. A **forward** é o preço de uma fatia de tempo. A **spot** até T é uma espécie de média de todas as fatias até T; com capitalização contínua, é exatamente a média simples delas. A **taxa par** também é uma média ponderada das fatias, mas dá mais peso aos períodos iniciais, porque há cupons no caminho.\n\nA lógica das médias explica a ordem. Uma fatia nova acima da média atual puxa a média para cima. Então, enquanto a curva spot **sobe**, as forwards ficam acima das spots, e as taxas par, abaixo delas. Enquanto **cai**, a ordem se inverte. Quando é **plana**, as três coincidem.\n\nO quadro usa taxas spot anuais de 3,00% a 4,25%. No quinto ano a forward é 4,85%, a spot 4,25% e a par 4,21%. Repare que a forward para de subir entre o quarto e o quinto ano, embora a spot continue subindo. A forward reage à **inclinação** da curva spot, não só ao seu nível: quando a spot se achata, a forward vira em direção a ela e pode cair enquanto as spots ainda sobem.\n\nDois títulos de mesmo prazo e cupons diferentes ponderam as spots de formas diferentes, então seus yields diferem quando a curva não é plana. É o efeito cupom, e por isso o yield até o vencimento é um jeito ruim de compará-los."
+},
+"exam": {
+"en": "The verb is *interpret*. A frequent item gives a rising curve and asks to rank the three rates: forward highest, then spot, then par.",
+"pt": "O verbo é *interpretar*. Um item frequente no estilo da prova dá uma curva ascendente e pede a ordem das três: forward a maior, depois spot, depois par."
+},
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "Three rates from the same discount factors",
+"pt": "Três taxas a partir dos mesmos fatores de desconto"
+},
+"head": [
+{
+"en": "Year",
+"pt": "Ano"
+},
+{
+"en": "Spot",
+"pt": "Spot"
+},
+{
+"en": "Discount factor",
+"pt": "Fator de desconto"
+},
+{
+"en": "One-year forward ending here",
+"pt": "Forward de um ano que termina aqui"
+},
+{
+"en": "Par",
+"pt": "Par"
+}
+],
+"rows": [
+[
+"1",
+{
+"en": "3.00%",
+"pt": "3,00%"
+},
+{
+"en": "0.9709",
+"pt": "0,9709"
+},
+{
+"en": "3.00%",
+"pt": "3,00%"
+},
+{
+"en": "3.00%",
+"pt": "3,00%"
+}
+],
+[
+"2",
+{
+"en": "3.50%",
+"pt": "3,50%"
+},
+{
+"en": "0.9335",
+"pt": "0,9335"
+},
+{
+"en": "4.00%",
+"pt": "4,00%"
+},
+{
+"en": "3.49%",
+"pt": "3,49%"
+}
+],
+[
+"3",
+{
+"en": "3.85%",
+"pt": "3,85%"
+},
+{
+"en": "0.8929",
+"pt": "0,8929"
+},
+{
+"en": "4.55%",
+"pt": "4,55%"
+},
+{
+"en": "3.83%",
+"pt": "3,83%"
+}
+],
+[
+"4",
+{
+"en": "4.10%",
+"pt": "4,10%"
+},
+{
+"en": "0.8515",
+"pt": "0,8515"
+},
+{
+"en": "4.85%",
+"pt": "4,85%"
+},
+{
+"en": "4.07%",
+"pt": "4,07%"
+}
+],
+[
+"5",
+{
+"en": "4.25%",
+"pt": "4,25%"
+},
+{
+"en": "0.8121",
+"pt": "0,8121"
+},
+{
+"en": "4.85%",
+"pt": "4,85%"
+},
+{
+"en": "4.21%",
+"pt": "4,21%"
+}
+]
+],
+"read": {
+"en": "Annual compounding and annual coupons. From year two on the order is forward, spot, par.",
+"pt": "Capitalização e cupons anuais. Do segundo ano em diante, a ordem é forward, spot, par."
+}
+},
+{
+"type": "xy",
+"title": {
+"en": "Spot and instantaneous forward curves",
+"pt": "Curvas spot e forward instantânea"
+},
+"x": {
+"label": {
+"en": "Years",
+"pt": "Anos"
+},
+"min": 0,
+"max": 20
+},
+"y": {
+"label": {
+"en": "Rate",
+"pt": "Taxa"
+},
+"pct": true
+},
+"params": [
+{
+"id": "s",
+"name": {
+"en": "Slope (long minus short)",
+"pt": "Inclinação (longa menos curta)"
+},
+"val": 0.02,
+"min": -0.02,
+"max": 0.02,
+"step": 0.0025,
+"f": "pct",
+"d": 2
+}
+],
+"curves": [
+{
+"name": {
+"en": "Spot",
+"pt": "Spot"
+},
+"expr": "0.03+s*(1-exp(-x/3))"
+},
+{
+"name": {
+"en": "Forward",
+"pt": "Forward"
+},
+"expr": "0.03+s*(1-exp(-x/3))+x*s*exp(-x/3)/3",
+"dash": true
+}
+],
+"read": {
+"en": "An illustrative smooth curve with continuous compounding. The forward equals the spot plus maturity times the slope of the spot curve. Make the slope negative and the two lines swap places.",
+"pt": "Uma curva suave ilustrativa, com capitalização contínua. A forward é igual à spot mais o prazo vezes a inclinação da curva spot. Torne a inclinação negativa e as duas linhas trocam de lugar."
+}
+}
+]
+},
+{
+"h": {
+"en": "Time to maturity and the price of a bond",
+"pt": "Prazo até o vencimento e o preço do título"
+},
+"los": [
+6
+],
+"body": {
+"en": "Take two bonds with the same coupon whose maturities differ by one period. When is the longer one worth more? Extending a bond replaces the principal at T with one more coupon and the principal one period later. That adds value only if the coupon rate beats the **forward rate** for the extra period. If the coupon is above the forward, the longer bond is worth more; if below, it is worth less.\n\nWith a flat curve the forward equals the yield, which gives the familiar **pull to par**. A **premium** bond (coupon above yield) loses value as maturity approaches, a **discount** bond gains, and a par bond stays at par. The premium bondholder receives high coupons and gives some of that back through the falling price, so the total return is still the yield.\n\nWith a sloped curve, separate two effects. If the curve keeps its shape, a bond that ages is discounted at the rates of shorter maturities. On an upward curve those are lower, so its price gets an extra push: the **roll-down**. Together with the coupon, the carry, it makes up what is earned if nothing moves. If rates instead follow the forwards, every bond earns the same short rate over the period.",
+"pt": "Tome dois títulos com o mesmo cupom e vencimentos separados por um período. Quando o mais longo vale mais? Alongar um título troca o principal em T por mais um cupom e o principal um período depois. Isso só acrescenta valor se o cupom superar a **taxa forward** do período extra. Se o cupom está acima da forward, o título longo vale mais; se está abaixo, vale menos.\n\nCom curva plana, a forward é igual ao yield, e daí vem a conhecida **convergência ao par**. Um título **com prêmio** (cupom acima do yield) perde valor conforme o vencimento se aproxima, um título **com desconto** ganha, e um título ao par continua ao par. Quem tem o título com prêmio recebe cupons altos e devolve parte disso com a queda do preço, de modo que o retorno total continua igual ao yield.\n\nCom curva inclinada, separe dois efeitos. Se a curva mantém o formato, um título que envelhece passa a ser descontado às taxas de prazos menores. Em curva ascendente elas são mais baixas, e o preço ganha um empurrão extra: o **roll-down**. Somado ao cupom, o carrego, ele forma o que se ganha se nada se mover. Se, em vez disso, as taxas seguirem as forwards, todo título rende a mesma taxa curta no período."
+},
+"exam": {
+"en": "The verb is *assess*. State the assumption first: yield unchanged, curve unchanged or forwards realized. The answer changes with it.",
+"pt": "O verbo é *avaliar*. Declare primeiro a hipótese: yield constante, curva constante ou forwards realizadas. A resposta muda com ela."
+},
+"formulas": [
+{
+"name": {
+"en": "Price effect of one extra period",
+"pt": "Efeito no preço de um período a mais"
+},
+"tex": "@v{P(T + h) − P(T)} = @k{100} × @d{d(T + h)} × @h{h} × @s{(c − f)}",
+"steps": [
+{
+"on": [
+"s"
+],
+"tex": "c − f",
+"h": {
+"en": "Compare coupon with forward",
+"pt": "Compare cupom e forward"
+},
+"t": {
+"en": "The extension earns the coupon c while money for that period costs the forward f. The **difference** sets the sign.",
+"pt": "A extensão rende o cupom c enquanto o dinheiro daquele período custa a forward f. A **diferença** define o sinal."
+}
+},
+{
+"on": [
+"h",
+"k"
+],
+"tex": "100 h",
+"h": {
+"en": "Turn rates into money",
+"pt": "Transforme taxas em dinheiro"
+},
+"t": {
+"en": "Annual rates **times** the length h of the period, on 100 of face, give the excess interest paid at the new maturity.",
+"pt": "Taxas anuais **vezes** a duração h do período, sobre 100 de face, dão os juros excedentes pagos no novo vencimento."
+}
+},
+{
+"on": [
+"d",
+"v"
+],
+"tex": "d(T + h)",
+"h": {
+"en": "Bring it to today",
+"pt": "Traga a hoje"
+},
+"t": {
+"en": "The excess arrives at T + h, so **multiply** by that date's discount factor. The result is the price difference.",
+"pt": "O excedente chega em T + h, então **multiplique** pelo fator de desconto dessa data. O resultado é a diferença de preço."
+}
+}
+],
+"calc": {
+"context": {
+"en": "A 5% coupon, a forward of 4% for the extra half-year and a discount factor of 0.92 at the new maturity.",
+"pt": "Cupom de 5%, forward de 4% no semestre extra e fator de desconto de 0,92 no novo vencimento."
+},
+"expr": "100*d*h*(c-f)",
+"ans": 0.46,
+"num": "ΔP = 100 × {{d}} × {{h}} × ({{c}} − {{f}}) = {{out}}",
+"out": {
+"name": {
+"en": "Price of longer minus price of shorter",
+"pt": "Preço do longo menos preço do curto"
+},
+"d": 3
+},
+"x": "f",
+"vars": [
+{
+"id": "c",
+"sym": "c",
+"name": {
+"en": "coupon rate",
+"pt": "taxa de cupom"
+},
+"val": 0.05,
+"min": 0,
+"max": 0.1,
+"step": 0.0025,
+"f": "pct",
+"d": 2,
+"shock": 0.0025
+},
+{
+"id": "f",
+"sym": "f",
+"name": {
+"en": "forward for the extra period",
+"pt": "forward do período extra"
+},
+"val": 0.04,
+"min": 0,
+"max": 0.1,
+"step": 0.0025,
+"f": "pct",
+"d": 2,
+"shock": 0.0025
+},
+{
+"id": "d",
+"sym": "d",
+"name": {
+"en": "discount factor at T + h",
+"pt": "fator de desconto em T + h"
+},
+"val": 0.92,
+"min": 0.5,
+"max": 1,
+"step": 0.01,
+"d": 2,
+"shock": 0.02
+},
+{
+"id": "h",
+"sym": "h",
+"name": {
+"en": "length of the extra period",
+"pt": "duração do período extra"
+},
+"val": 0.5,
+"min": 0.25,
+"max": 1,
+"step": 0.25,
+"d": 2,
+"shock": 0
+}
+],
+"read": {
+"en": "The line crosses zero where the forward equals the coupon. To its left, a longer bond is worth more; to its right, less.",
+"pt": "A reta cruza o zero onde a forward é igual ao cupom. À esquerda, o título mais longo vale mais; à direita, menos."
+}
+}
+}
+],
+"figs": [
+{
+"type": "xy",
+"title": {
+"en": "Pull to par at a flat 5% yield",
+"pt": "Convergência ao par com yield plano de 5%"
+},
+"x": {
+"label": {
+"en": "Years remaining to maturity",
+"pt": "Anos restantes até o vencimento"
+},
+"min": 0,
+"max": 30
+},
+"y": {
+"label": {
+"en": "Price per 100",
+"pt": "Preço por 100"
+}
+},
+"curves": [
+{
+"name": {
+"en": "7% coupon",
+"pt": "Cupom de 7%"
+},
+"expr": "140-40*1.025**(-2*x)"
+},
+{
+"name": {
+"en": "5% coupon",
+"pt": "Cupom de 5%"
+},
+"expr": "100",
+"flat": true,
+"dash": true
+},
+{
+"name": {
+"en": "3% coupon",
+"pt": "Cupom de 3%"
+},
+"expr": "60+40*1.025**(-2*x)"
+}
+],
+"read": {
+"en": "Read from right to left, the direction of time. Both the premium and the discount bond end at 100.",
+"pt": "Leia da direita para a esquerda, que é o sentido do tempo. O título com prêmio e o com desconto terminam em 100."
+}
+}
+]
+},
+{
+"h": {
+"en": "Flattening and steepening",
+"pt": "Achatamento e inclinação da curva"
+},
+"los": [
+7
+],
+"body": {
+"en": "The **slope** of a curve is usually measured as a long rate minus a short rate, for example ten years minus two. The curve **steepens** when that spread widens and **flattens** when it narrows. The words say nothing about the level: each can happen with rates rising (a bear move) or falling (a bull move).\n\nA trader who expects **flattening** expects the long rate to fall relative to the short one. The trade is to **buy the long bond and sell the short bond**. For **steepening**, buy the short and sell the long.\n\nSizing decides whether this is a view on slope or on direction. Equal face amounts leave far more sensitivity in the long leg. The usual solution is to match **DV01**, the change in value for one basis point. Suppose the ten-year note has a DV01 of 0.080 per 100 and the two-year 0.019. Against USD 10 million of the ten-year, the short position is about USD 42.1 million of the two-year. A parallel shift then produces offsetting results on the two legs.\n\nThe neutrality is local. It drifts as rates move and time passes, so it must be rebalanced. The position also has carry, financing costs and curvature risk: a move concentrated at five years can pass unnoticed by a two-ten trade and matter a lot elsewhere.",
+"pt": "A **inclinação** da curva costuma ser medida por uma taxa longa menos uma curta, por exemplo dez anos menos dois. A curva **empina** quando essa diferença aumenta e **achata** quando diminui. As palavras nada dizem sobre o nível: cada uma pode ocorrer com juros subindo (movimento bear) ou caindo (movimento bull).\n\nQuem espera **achatamento** espera que a taxa longa caia em relação à curta. A operação é **comprar o título longo e vender o curto**. Para **inclinação**, compra-se o curto e vende-se o longo.\n\nO tamanho das pernas decide se a aposta é na inclinação ou na direção. Valores de face iguais deixam muito mais sensibilidade na perna longa. A solução usual é igualar o **DV01**, a variação de valor para um ponto-base. Suponha que a note de dez anos tenha DV01 de 0,080 por 100 e a de dois anos 0,019. Contra USD 10 milhões da de dez, a posição vendida é de cerca de USD 42,1 milhões da de dois. Um deslocamento paralelo passa a gerar resultados que se compensam nas duas pernas.\n\nA neutralidade é local. Ela se desfaz conforme os juros se movem e o tempo passa, e precisa ser rebalanceada. A posição também tem carrego, custo de financiamento e risco de curvatura: um movimento concentrado em cinco anos pode passar despercebido em uma operação dois-dez e pesar muito em outra."
+},
+"exam": {
+"en": "The verbs are *define* and *describe a trade*. Remember that prices move opposite to yields: you buy the maturity whose yield should fall the most, relatively.",
+"pt": "Os verbos são *definir* e *descrever uma operação*. Lembre que preço anda ao contrário do yield: compre o prazo cujo yield deve cair mais, em termos relativos."
+},
+"formulas": [
+{
+"name": {
+"en": "P&L of a DV01-neutral flattener",
+"pt": "Resultado de um flattener neutro em DV01"
+},
+"tex": "@r{Π} = @v{V} × ( @s{Δy_s} − @l{Δy_l} )",
+"steps": [
+{
+"on": [
+"l"
+],
+"tex": "− V Δy_l",
+"h": {
+"en": "The long bond",
+"pt": "O título longo"
+},
+"t": {
+"en": "V is the DV01 of each leg in money. The bought long bond **loses** V for every basis point its yield rises.",
+"pt": "V é o DV01 de cada perna em dinheiro. O título longo comprado **perde** V a cada ponto-base de alta no seu yield."
+}
+},
+{
+"on": [
+"s"
+],
+"tex": "+ V Δy_s",
+"h": {
+"en": "The short position",
+"pt": "A posição vendida"
+},
+"t": {
+"en": "The sold short bond **gains** V for every basis point its yield rises, since its price falls.",
+"pt": "O título curto vendido **ganha** V a cada ponto-base de alta no seu yield, pois seu preço cai."
+}
+},
+{
+"on": [
+"v",
+"r"
+],
+"tex": "V (Δy_s − Δy_l)",
+"h": {
+"en": "Only the spread remains",
+"pt": "Sobra só o spread"
+},
+"t": {
+"en": "Since both legs have the same V, it factors out. What is left is minus the change in the slope.",
+"pt": "Como as duas pernas têm o mesmo V, ele fica em evidência. O que sobra é o negativo da variação da inclinação."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Each leg has a DV01 of USD 8,000. The short yield rises 20 bp and the long yield 5 bp.",
+"pt": "Cada perna tem DV01 de USD 8.000. O yield curto sobe 20 pontos-base e o longo 5."
+},
+"expr": "v*(s-l)",
+"ans": 120000,
+"num": "Π = {{v}} × ({{s}} − {{l}}) = {{out}}",
+"out": {
+"name": {
+"en": "Profit (USD)",
+"pt": "Resultado (USD)"
+},
+"d": 0
+},
+"x": "s",
+"vars": [
+{
+"id": "v",
+"sym": "V",
+"name": {
+"en": "DV01 of each leg",
+"pt": "DV01 de cada perna"
+},
+"val": 8000,
+"min": 1000,
+"max": 20000,
+"step": 500,
+"d": 0,
+"shock": 1000
+},
+{
+"id": "s",
+"sym": "Δy_s",
+"name": {
+"en": "short yield change, bp",
+"pt": "variação do yield curto, pb"
+},
+"val": 20,
+"min": -50,
+"max": 50,
+"step": 1,
+"d": 0,
+"shock": 5
+},
+{
+"id": "l",
+"sym": "Δy_l",
+"name": {
+"en": "long yield change, bp",
+"pt": "variação do yield longo, pb"
+},
+"val": 5,
+"min": -50,
+"max": 50,
+"step": 1,
+"d": 0,
+"shock": 5
+}
+],
+"read": {
+"en": "Rates rose at both ends and the trade still made money, because the short end rose more. Set the two changes equal and the result is zero, whatever their size.",
+"pt": "Os juros subiram nas duas pontas e a operação ainda ganhou, porque a ponta curta subiu mais. Iguale as duas variações e o resultado é zero, qualquer que seja o tamanho delas."
+}
+}
+}
+],
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "Four ways the slope can change",
+"pt": "Quatro formas de a inclinação mudar"
+},
+"head": [
+{
+"en": "Move",
+"pt": "Movimento"
+},
+{
+"en": "Typical yield changes",
+"pt": "Variações típicas dos yields"
+},
+{
+"en": "Trade that gains",
+"pt": "Operação que ganha"
+}
+],
+"rows": [
+[
+{
+"en": "Bear flattener",
+"pt": "Bear flattener"
+},
+{
+"en": "Short up more than long",
+"pt": "Curto sobe mais que o longo"
+},
+{
+"en": "Buy long, sell short",
+"pt": "Compra longo, vende curto"
+}
+],
+[
+{
+"en": "Bull flattener",
+"pt": "Bull flattener"
+},
+{
+"en": "Long down more than short",
+"pt": "Longo cai mais que o curto"
+},
+{
+"en": "Buy long, sell short",
+"pt": "Compra longo, vende curto"
+}
+],
+[
+{
+"en": "Bear steepener",
+"pt": "Bear steepener"
+},
+{
+"en": "Long up more than short",
+"pt": "Longo sobe mais que o curto"
+},
+{
+"en": "Buy short, sell long",
+"pt": "Compra curto, vende longo"
+}
+],
+[
+{
+"en": "Bull steepener",
+"pt": "Bull steepener"
+},
+{
+"en": "Short down more than long",
+"pt": "Curto cai mais que o longo"
+},
+{
+"en": "Buy short, sell long",
+"pt": "Compra curto, vende longo"
+}
+]
+],
+"read": {
+"en": "The trade depends only on flattening or steepening. Bull or bear tells which end led.",
+"pt": "A operação depende só de achatar ou inclinar. Bull ou bear diz qual ponta liderou."
+}
+}
+]
+},
+{
+"h": {
+"en": "Swaps and the par swap curve",
+"pt": "Swaps e a curva de taxas par"
+},
+"los": [
+8
+],
+"body": {
+"en": "In a plain **interest rate swap** one party pays a fixed rate and receives a floating rate on the same **notional**, for a set term. The notional is never exchanged; only interest is, usually netted. The floating rate is reset each period from a reference rate, today typically a compounded overnight rate such as SOFR.\n\nAt inception the fixed rate is chosen so that the swap is worth **zero**: the present value of the fixed leg equals that of the floating leg. That fixed rate is the **par swap rate**. Quotes for many maturities form the swap curve.\n\nWhy is it a par rate? Add a notional exchange at the end of both legs, which cancels out. The fixed leg becomes a coupon bond and the floating leg a floating rate note. If the same curve projects and discounts the floating rate, the note is worth par on a reset date. A swap worth zero therefore requires the fixed bond to be worth par, so the swap rate is that bond's coupon.\n\nThis lets the market's quotes define discount factors. The one-year swap gives $d(1)$; the two-year swap, knowing $d(1)$, gives $d(2)$, and so on by bootstrapping. In current practice collateralized swaps are discounted on an overnight index curve, and when the floating index differs from it, projection and discounting use separate curves and the simple identity no longer holds exactly.",
+"pt": "Em um **swap de juros** simples, uma parte paga taxa fixa e recebe taxa flutuante sobre o mesmo **nocional**, por um prazo definido. O nocional nunca é trocado; só os juros, em geral pela diferença. A taxa flutuante é redefinida a cada período a partir de uma taxa de referência, hoje tipicamente uma taxa overnight composta, como a SOFR.\n\nNa contratação, a taxa fixa é escolhida para que o swap valha **zero**: o valor presente da perna fixa iguala o da flutuante. Essa taxa fixa é a **taxa par de swap**. As cotações de vários prazos formam a curva de swaps.\n\nPor que é uma taxa par? Acrescente uma troca de nocional no fim das duas pernas, que se cancela. A perna fixa vira um título com cupom e a flutuante um título flutuante. Se a mesma curva projeta e desconta a taxa flutuante, o título flutuante vale o par em uma data de repactuação. Um swap que vale zero exige, portanto, que o título fixo valha o par, e a taxa do swap é o cupom desse título.\n\nAssim, as cotações do mercado definem fatores de desconto. O swap de um ano dá $d(1)$; o de dois anos, conhecido $d(1)$, dá $d(2)$, e assim por diante por bootstrapping. Na prática atual, swaps com garantia são descontados pela curva de índice overnight e, quando o índice flutuante é outro, projeção e desconto usam curvas separadas e a identidade simples deixa de valer exatamente."
+},
+"exam": {
+"en": "The verb is *describe*. Know who pays what, that notional is not exchanged, that value starts at zero and that the fixed rate is a par rate.",
+"pt": "O verbo é *descrever*. Saiba quem paga o quê, que o nocional não é trocado, que o valor começa em zero e que a taxa fixa é uma taxa par."
+},
+"formulas": [
+{
+"name": {
+"en": "Par swap rate, annual payments, single curve",
+"pt": "Taxa par de swap, pagamentos anuais, curva única"
+},
+"tex": "@k{K} = \\frac{@g{1 − d_3}}{@a{d_1 + d_2 + d_3}}",
+"steps": [
+{
+"on": [
+"a"
+],
+"tex": "K (d_1 + d_2 + d_3)",
+"h": {
+"en": "Value of the fixed leg",
+"pt": "Valor da perna fixa"
+},
+"t": {
+"en": "Per unit of notional, the fixed leg pays K at each date, so its value is K **times** the sum of the factors.",
+"pt": "Por unidade de nocional, a perna fixa paga K em cada data, então vale K **vezes** a soma dos fatores."
+}
+},
+{
+"on": [
+"g"
+],
+"tex": "1 − d_3",
+"h": {
+"en": "Value of the floating leg",
+"pt": "Valor da perna flutuante"
+},
+"t": {
+"en": "A floating note is worth 1; its principal at year three is worth $d_3$. The **difference** is the value of the floating interest alone.",
+"pt": "Um título flutuante vale 1; seu principal no ano três vale $d_3$. A **diferença** é o valor só dos juros flutuantes."
+}
+},
+{
+"on": [
+"k"
+],
+"tex": "K",
+"h": {
+"en": "Set the legs equal",
+"pt": "Iguale as pernas"
+},
+"t": {
+"en": "Zero initial value means $K A = 1 − d_3$. **Dividing** by the annuity A gives the par rate.",
+"pt": "Valor inicial zero significa $K A = 1 − d_3$. **Dividir** pela anuidade A dá a taxa par."
+}
+}
+],
+"calc": {
+"context": {
+"en": "Discount factors of 0.9709, 0.9335 and 0.8929 for years one to three.",
+"pt": "Fatores de desconto de 0,9709, 0,9335 e 0,8929 para os anos um a três."
+},
+"expr": "(1-r)/(p+q+r)",
+"ans": 0.038287,
+"num": "K = \\frac{ 1 − {{r}} }{ {{p}} + {{q}} + {{r}} } = {{out}}",
+"out": {
+"name": {
+"en": "Par swap rate",
+"pt": "Taxa par de swap"
+},
+"f": "pct",
+"d": 3
+},
+"x": "r",
+"vars": [
+{
+"id": "p",
+"sym": "d_1",
+"name": {
+"en": "factor at 1 year",
+"pt": "fator em 1 ano"
+},
+"val": 0.9709,
+"min": 0.93,
+"max": 1,
+"step": 0.0001,
+"d": 4,
+"shock": 0.005
+},
+{
+"id": "q",
+"sym": "d_2",
+"name": {
+"en": "factor at 2 years",
+"pt": "fator em 2 anos"
+},
+"val": 0.9335,
+"min": 0.88,
+"max": 0.99,
+"step": 0.0001,
+"d": 4,
+"shock": 0.005
+},
+{
+"id": "r",
+"sym": "d_3",
+"name": {
+"en": "factor at 3 years",
+"pt": "fator em 3 anos"
+},
+"val": 0.8929,
+"min": 0.82,
+"max": 0.98,
+"step": 0.0001,
+"d": 4,
+"shock": 0.005
+}
+],
+"read": {
+"en": "The result matches the three-year par rate in the table, 3.83%. A lower final factor means higher long rates and a higher swap rate.",
+"pt": "O resultado coincide com a taxa par de três anos do quadro, 3,83%. Um fator final menor significa juros longos mais altos e taxa de swap maior."
+}
+}
+}
+],
+"figs": [
+{
+"type": "flow",
+"title": {
+"en": "Life of a plain swap",
+"pt": "A vida de um swap simples"
+},
+"nodes": [
+{
+"h": {
+"en": "Trade",
+"pt": "Contratação"
+},
+"t": {
+"en": "Fixed rate set at par, value zero",
+"pt": "Taxa fixa no par, valor zero"
+}
+},
+{
+"h": {
+"en": "Reset",
+"pt": "Repactuação"
+},
+"t": {
+"en": "Floating rate observed for the period",
+"pt": "Taxa flutuante apurada no período"
+}
+},
+{
+"h": {
+"en": "Payment",
+"pt": "Pagamento"
+},
+"t": {
+"en": "Net difference of fixed and floating",
+"pt": "Diferença líquida entre fixa e flutuante"
+}
+},
+{
+"h": {
+"en": "Revaluation",
+"pt": "Reavaliação"
+},
+"t": {
+"en": "Rates move, value turns positive or negative",
+"pt": "Os juros mudam, o valor fica positivo ou negativo"
+}
+},
+{
+"h": {
+"en": "Maturity",
+"pt": "Vencimento"
+},
+"t": {
+"en": "Last interest, no principal",
+"pt": "Últimos juros, sem principal"
+}
+}
+],
+"read": {
+"en": "After trade date the fixed payer gains when market rates rise, because the contracted rate is now below the market.",
+"pt": "Depois da contratação, quem paga fixo ganha quando os juros de mercado sobem, pois a taxa contratada fica abaixo do mercado."
+}
+}
+]
+}
+],
+"refs": [
+{
+"cite": "Cox, J. C., Ingersoll, J. E., Ross, S. A. (1981). A Re-Examination of Traditional Hypotheses about the Term Structure of Interest Rates. The Journal of Finance.",
+"why": {
+"en": "Shows why forward rates need not equal expected future rates.",
+"pt": "Mostra por que as forwards não precisam ser iguais às taxas futuras esperadas."
+}
+},
+{
+"cite": "Nelson, C. R., Siegel, A. F. (1987). Parsimonious Modeling of Yield Curves. The Journal of Business.",
+"why": {
+"en": "A small functional form that describes level, slope and curvature of the curve.",
+"pt": "Uma forma funcional enxuta que descreve nível, inclinação e curvatura da curva."
+}
+},
+{
+"cite": "Litterman, R., Scheinkman, J. (1991). Common Factors Affecting Bond Returns. The Journal of Fixed Income.",
+"why": {
+"en": "Finds that level, steepness and curvature explain most movements of the Treasury curve.",
+"pt": "Encontra que nível, inclinação e curvatura explicam a maior parte dos movimentos da curva do Tesouro."
+}
+},
+{
+"cite": "Campbell, J. Y., Shiller, R. J. (1991). Yield Spreads and Interest Rate Movements: A Bird's Eye View. The Review of Economic Studies.",
+"why": {
+"en": "Tests whether the slope of the curve predicts later movements in rates.",
+"pt": "Testa se a inclinação da curva antecipa os movimentos posteriores dos juros."
+}
+},
+{
+"cite": "Bicksler, J., Chen, A. H. (1986). An Economic Analysis of Interest Rate Swaps. The Journal of Finance.",
+"why": {
+"en": "An early economic account of why firms use swaps.",
+"pt": "Uma das primeiras análises econômicas de por que as empresas usam swaps."
+}
+}
+]
+}

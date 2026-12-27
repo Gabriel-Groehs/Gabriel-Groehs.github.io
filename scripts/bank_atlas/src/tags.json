@@ -1,0 +1,580 @@
+{
+"regressao_logistica": [
+"PD12",
+"Score"
+],
+"regressao_probit": [
+"PD12",
+"Score"
+],
+"complementary_log_log": [
+"PD12",
+"PDLT"
+],
+"scorecard_woe_logit": [
+"PD12",
+"Score"
+],
+"gam_logistico": [
+"PD12"
+],
+"regressao_logistica_bayesian": [
+"PD12",
+"PDLT"
+],
+"lda": [
+"PD12"
+],
+"qda": [
+"PD12"
+],
+"arvore_de_decisao_cart": [
+"PD12",
+"LGD",
+"EAD",
+"CCF"
+],
+"random_forest": [
+"PD12",
+"LGD",
+"EAD",
+"CCF"
+],
+"extra_trees": [
+"PD12",
+"LGD",
+"EAD"
+],
+"gradient_boosting_machine": [
+"PD12",
+"LGD",
+"EAD",
+"CCF"
+],
+"xgboost": [
+"PD12",
+"LGD",
+"EAD",
+"CCF"
+],
+"lightgbm": [
+"PD12",
+"LGD",
+"EAD",
+"CCF"
+],
+"catboost": [
+"PD12",
+"LGD",
+"EAD",
+"CCF"
+],
+"svm": [
+"PD12"
+],
+"k_nn": [
+"PD12"
+],
+"mlp_tabular": [
+"PD12",
+"LGD",
+"EAD"
+],
+"tabnet": [
+"PD12",
+"LGD",
+"EAD"
+],
+"ft_transformer": [
+"PD12",
+"LGD",
+"EAD"
+],
+"kaplanmeier": [
+"PDLT"
+],
+"cox_proportional_hazards": [
+"PDLT"
+],
+"weibull_aft": [
+"PDLT"
+],
+"log_logistic_aft": [
+"PDLT"
+],
+"gompertz_survival": [
+"PDLT"
+],
+"discrete_time_hazard_logit": [
+"PDLT"
+],
+"random_survival_forest": [
+"PDLT"
+],
+"gradient_boosted_survival": [
+"PDLT"
+],
+"deepsurv": [
+"PDLT"
+],
+"deephit": [
+"PDLT"
+],
+"finegray": [
+"PDLT"
+],
+"markov_multi_state": [
+"PDLT"
+],
+"creditmetrics_migration": [
+"PDLT"
+],
+"vasicek_one_factor_credit": [
+"PD",
+"Capital"
+],
+"merton_structural_default": [
+"PD",
+"Crédito corporativo"
+],
+"regressao_beta_lgd": [
+"LGD"
+],
+"fractional_logit_lgd": [
+"LGD"
+],
+"tobit_lgd": [
+"LGD"
+],
+"two_part_hurdle_lgd": [
+"LGD"
+],
+"zero_one_inflated_beta_lgd": [
+"LGD"
+],
+"quantile_regression_lgd": [
+"LGD"
+],
+"survival_recovery_model": [
+"LGD"
+],
+"regressao_linear_ead": [
+"EAD",
+"CCF"
+],
+"fractional_logit_ccf": [
+"CCF",
+"EAD"
+],
+"beta_regression_ccf": [
+"CCF",
+"EAD"
+],
+"two_stage_drawdown_severity": [
+"CCF",
+"EAD"
+],
+"var_variancecovariance": [
+"VaR"
+],
+"historical_simulation_var": [
+"VaR"
+],
+"monte_carlo_var": [
+"VaR"
+],
+"expected_shortfall": [
+"ES"
+],
+"ewma_volatility": [
+"VaR"
+],
+"arch": [
+"Volatilidade"
+],
+"garch": [
+"Volatilidade"
+],
+"egarch": [
+"Volatilidade"
+],
+"gjr_garch": [
+"Volatilidade"
+],
+"dcc_garch": [
+"Correlação"
+],
+"stochastic_volatility": [
+"Volatilidade"
+],
+"filtered_historical_simulati": [
+"VaR",
+"ES"
+],
+"evt_peaks_over_threshold": [
+"VaR",
+"ES"
+],
+"gaussian_copula": [
+"Correlação",
+"Cauda"
+],
+"student_t_copula": [
+"Correlação",
+"Cauda"
+],
+"pca_de_fatores_de_mercado": [
+"Fatores"
+],
+"blackscholesmerton": [
+"Opções"
+],
+"heston": [
+"Opções"
+],
+"sabr": [
+"Opções",
+"Juros"
+],
+"cornishfisher_var": [
+"VaR"
+],
+"liquidity_gap_ladder": [
+"ALM",
+"Liquidez"
+],
+"cash_flow_at_risk": [
+"Liquidez"
+],
+"liquidity_at_risk": [
+"Liquidez"
+],
+"survival_analysis_de_deposit": [
+"NMD",
+"Depósitos"
+],
+"cox_attrition_de_depositos": [
+"NMD",
+"Depósitos"
+],
+"weibull_decay_de_depositos": [
+"NMD",
+"Depósitos"
+],
+"deposit_beta_regression": [
+"NMD",
+"IRRBB"
+],
+"nmd_replicating_portfolio": [
+"NMD",
+"IRRBB"
+],
+"monte_carlo_de_fluxos": [
+"Liquidez"
+],
+"regressao_de_runoff": [
+"Liquidez"
+],
+"markov_de_migracao_de_fundin": [
+"Liquidez"
+],
+"network_liquidity_contagion": [
+"Liquidez sistêmica"
+],
+"fluxo_de_caixa_descontado": [
+"Valor Econômico"
+],
+"valor_presente_liquido": [
+"Investimento"
+],
+"taxa_interna_de_retorno": [
+"Investimento"
+],
+"duration_de_macaulay": [
+"IRRBB"
+],
+"modified_duration": [
+"IRRBB"
+],
+"convexity": [
+"IRRBB"
+],
+"dv01_pv01": [
+"IRRBB"
+],
+"nii_simulation": [
+"IRRBB"
+],
+"eve_simulation": [
+"IRRBB"
+],
+"repricing_gap": [
+"IRRBB"
+],
+"raroc": [
+"Rentabilidade"
+],
+"economic_value_added": [
+"Rentabilidade"
+],
+"markowitz_meanvariance": [
+"Alocação"
+],
+"blacklitterman": [
+"Alocação"
+],
+"ols": [
+"Inferência"
+],
+"wls": [
+"Inferência"
+],
+"gls": [
+"Inferência"
+],
+"ridge": [
+"Predição"
+],
+"lasso": [
+"Seleção"
+],
+"elastic_net": [
+"Seleção"
+],
+"2sls_instrumental_variables": [
+"Inferência"
+],
+"gmm": [
+"Inferência"
+],
+"panel_fixed_effects": [
+"Inferência"
+],
+"panel_random_effects": [
+"Inferência"
+],
+"arellanobond": [
+"Inferência"
+],
+"difference_in_differences": [
+"Política",
+"Experimento natural"
+],
+"regression_discontinuity": [
+"Política",
+"Cutoff"
+],
+"propensity_score_matching": [
+"Tratamento"
+],
+"synthetic_control": [
+"Política",
+"Macro"
+],
+"quantile_regression": [
+"Distribuição"
+],
+"robust_regression_huber": [
+"Outliers"
+],
+"bayesian_linear_regression": [
+"Inferência"
+],
+"hierarchical_bayesian_model": [
+"Pooling"
+],
+"local_projections": [
+"Macro",
+"Stress"
+],
+"heckman_selection": [
+"Correção de viés"
+],
+"poisson_regression": [
+"Contagens"
+],
+"negative_binomial": [
+"Contagens"
+],
+"zero_inflated_count_model": [
+"Contagens"
+],
+"ar": [
+"Forecast"
+],
+"ma": [
+"Forecast"
+],
+"arma": [
+"Forecast"
+],
+"arima": [
+"Forecast"
+],
+"sarima": [
+"Forecast"
+],
+"arimax_dynamic_regression": [
+"Forecast"
+],
+"sarimax": [
+"Forecast"
+],
+"simple_exponential_smoothing": [
+"Forecast"
+],
+"holt_trend": [
+"Forecast"
+],
+"holtwinters": [
+"Forecast"
+],
+"ets_state_space": [
+"Forecast"
+],
+"var": [
+"Forecast",
+"IRF"
+],
+"svar": [
+"Choques"
+],
+"vecm": [
+"Forecast",
+"Longo prazo"
+],
+"englegranger_ecm": [
+"Longo prazo"
+],
+"state_space_model": [
+"Forecast"
+],
+"kalman_filter": [
+"Nowcast"
+],
+"bayesian_structural_time_ser": [
+"Forecast",
+"Causal"
+],
+"markov_switching": [
+"Forecast"
+],
+"hidden_markov_model": [
+"Regimes"
+],
+"midas_regression": [
+"Nowcast"
+],
+"tbats": [
+"Forecast"
+],
+"perceptron_multicamadas": [
+"Predição"
+],
+"1d_cnn": [
+"Séries",
+"Sinais"
+],
+"rnn_elman": [
+"Séries",
+"Sequências"
+],
+"lstm": [
+"Séries",
+"Sequências"
+],
+"gru": [
+"Séries",
+"Sequências"
+],
+"temporal_convolutional_netwo": [
+"Forecast"
+],
+"seq2seq_encoderdecoder": [
+"Multi-horizon"
+],
+"attention_rnn": [
+"Sequências"
+],
+"deepar": [
+"Forecast"
+],
+"n_beats": [
+"Forecast"
+],
+"n_hits": [
+"Forecast"
+],
+"wavenet": [
+"Sequências"
+],
+"autoencoder": [
+"Anomalia"
+],
+"variational_autoencoder": [
+"Cenários"
+],
+"gan": [
+"Cenários"
+],
+"graph_neural_network": [
+"Rede",
+"Fraude"
+],
+"transformer": [
+"Sequências"
+],
+"bert": [
+"NLP Financeiro"
+],
+"finbert": [
+"NLP Financeiro"
+],
+"gpt_autoregressivo": [
+"NLP",
+"Geração"
+],
+"t5": [
+"NLP",
+"Geração"
+],
+"rag": [
+"LLM + Conhecimento"
+],
+"lora": [
+"LLM Adaptation"
+],
+"mixture_of_experts": [
+"Escala"
+],
+"temporal_fusion_transformer": [
+"Forecast"
+],
+"informer": [
+"Long-horizon"
+],
+"autoformer": [
+"Long-horizon"
+],
+"fedformer": [
+"Long-horizon"
+],
+"patchtst": [
+"Forecast"
+],
+"itransformer": [
+"Forecast"
+],
+"timesfm": [
+"Zero-shot Forecast"
+],
+"chronos": [
+"Probabilistic Forecast"
+],
+"lag_llama": [
+"Probabilistic Forecast"
+],
+"time_llm": [
+"Forecast"
+]
+}

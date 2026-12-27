@@ -1,0 +1,958 @@
+[
+ {
+  "id": "FRM27-FRM-4-LO1-Q3",
+  "lo_id": "FRM27-FRM-4-LO1",
+  "reading": "Chapter 4. Credit Risk Transfer Mechanisms",
+  "objective": "Compare different types of credit derivatives, explain their applications, and describe their advantages.",
+  "study_note": {
+   "pt": "Principais derivativos de crédito: credit default swap (CDS, proteção contra default em troca de prêmio), total return swap (transfere retorno total e risco de crédito e de mercado), credit-linked note (título com risco de crédito embutido), credit spread options e CDS de índice. Servem para hedge de exposições, diversificação, acesso sintético a crédito e especulação. Vantagens: transferem risco sem vender o ativo nem notificar o cliente, e são flexíveis e líquidos.",
+   "en": "Main credit derivatives: credit default swap (CDS, protection against default for a premium), total return swap (transfers total return and both credit and market risk), credit-linked note (bond with embedded credit risk), credit spread options and index CDS. Uses: hedging exposures, diversification, synthetic access to credit and speculation. Advantages: they transfer risk without selling the asset or notifying the borrower, and are flexible and liquid.",
+   "f": "Spread CDS ≈ λ·(1 − R) (CDS spread ≈ hazard rate × LGD)"
+  },
+  "existing_questions": [
+   {
+    "stem": "A bank wants protection only against the default of a borrower, without transferring the price changes of the loan that are unrelated to credit events. Which instrument fits best, and how does it differ from a total return swap?",
+    "options": [
+     "A total return swap, which pays only on default, whereas a credit default swap transfers all price changes of the reference asset to the seller",
+     "A credit default swap, which transfers both the credit and the market risk of the asset, exactly like a total return swap does",
+     "An interest rate swap, because it neutralizes default risk through fixed payments",
+     "A CDS, which pays on a defined credit event, whereas a TRS transfers the entire economic performance (income and price changes) of the asset"
+    ],
+    "correct": 3,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-4-LO1-Q4",
+  "lo_id": "FRM27-FRM-4-LO1",
+  "reading": "Chapter 4. Credit Risk Transfer Mechanisms",
+  "objective": "Compare different types of credit derivatives, explain their applications, and describe their advantages.",
+  "study_note": {
+   "pt": "Principais derivativos de crédito: credit default swap (CDS, proteção contra default em troca de prêmio), total return swap (transfere retorno total e risco de crédito e de mercado), credit-linked note (título com risco de crédito embutido), credit spread options e CDS de índice. Servem para hedge de exposições, diversificação, acesso sintético a crédito e especulação. Vantagens: transferem risco sem vender o ativo nem notificar o cliente, e são flexíveis e líquidos.",
+   "en": "Main credit derivatives: credit default swap (CDS, protection against default for a premium), total return swap (transfers total return and both credit and market risk), credit-linked note (bond with embedded credit risk), credit spread options and index CDS. Uses: hedging exposures, diversification, synthetic access to credit and speculation. Advantages: they transfer risk without selling the asset or notifying the borrower, and are flexible and liquid.",
+   "f": "Spread CDS ≈ λ·(1 − R) (CDS spread ≈ hazard rate × LGD)"
+  },
+  "existing_questions": [
+   {
+    "stem": "A bank wants protection only against the default of a borrower, without transferring the price changes of the loan that are unrelated to credit events. Which instrument fits best, and how does it differ from a total return swap?",
+    "options": [
+     "A total return swap, which pays only on default, whereas a credit default swap transfers all price changes of the reference asset to the seller",
+     "A credit default swap, which transfers both the credit and the market risk of the asset, exactly like a total return swap does",
+     "An interest rate swap, because it neutralizes default risk through fixed payments",
+     "A CDS, which pays on a defined credit event, whereas a TRS transfers the entire economic performance (income and price changes) of the asset"
+    ],
+    "correct": 3,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-4-LO2-Q3",
+  "lo_id": "FRM27-FRM-4-LO2",
+  "reading": "Chapter 4. Credit Risk Transfer Mechanisms",
+  "objective": "Explain different traditional approaches or mechanisms that firms can use to help mitigate credit risk.",
+  "study_note": {
+   "pt": "Mecanismos tradicionais: garantias reais (collateral), avais e garantias de terceiros, seguro de crédito, netting e acordos de compensação (ISDA master agreement), covenants, limites de exposição e diversificação, venda ou syndication de empréstimos, e monolines. Cada um reduz PD, LGD ou EAD, mas introduz riscos residuais (valor do colateral, risco da contraparte garantidora). Ex.: netting reduz a exposição bilateral a derivativos ao valor líquido.",
+   "en": "Traditional mechanisms: collateral, guarantees and third-party sureties, credit insurance, netting and close-out agreements (ISDA master agreement), covenants, exposure limits and diversification, loan sales or syndication, and monolines. Each reduces PD, LGD or EAD but introduces residual risks (collateral value, guarantor counterparty risk). Example: netting reduces bilateral derivative exposure to the net value."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is a traditional mechanism for mitigating credit risk that does not rely on credit derivatives?",
+    "options": [
+     "Taking collateral, obtaining third-party guarantees, and using netting agreements and covenants",
+     "Buying protection through a CDS index tranche that references a basket of corporate names",
+     "Entering a total return swap on the reference loan, paying away its income and price changes",
+     "Issuing a credit-linked note referenced to the borrower so that investors absorb the default loss"
+    ],
+    "correct": 0,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-4-LO2-Q4",
+  "lo_id": "FRM27-FRM-4-LO2",
+  "reading": "Chapter 4. Credit Risk Transfer Mechanisms",
+  "objective": "Explain different traditional approaches or mechanisms that firms can use to help mitigate credit risk.",
+  "study_note": {
+   "pt": "Mecanismos tradicionais: garantias reais (collateral), avais e garantias de terceiros, seguro de crédito, netting e acordos de compensação (ISDA master agreement), covenants, limites de exposição e diversificação, venda ou syndication de empréstimos, e monolines. Cada um reduz PD, LGD ou EAD, mas introduz riscos residuais (valor do colateral, risco da contraparte garantidora). Ex.: netting reduz a exposição bilateral a derivativos ao valor líquido.",
+   "en": "Traditional mechanisms: collateral, guarantees and third-party sureties, credit insurance, netting and close-out agreements (ISDA master agreement), covenants, exposure limits and diversification, loan sales or syndication, and monolines. Each reduces PD, LGD or EAD but introduces residual risks (collateral value, guarantor counterparty risk). Example: netting reduces bilateral derivative exposure to the net value."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is a traditional mechanism for mitigating credit risk that does not rely on credit derivatives?",
+    "options": [
+     "Taking collateral, obtaining third-party guarantees, and using netting agreements and covenants",
+     "Buying protection through a CDS index tranche that references a basket of corporate names",
+     "Entering a total return swap on the reference loan, paying away its income and price changes",
+     "Issuing a credit-linked note referenced to the borrower so that investors absorb the default loss"
+    ],
+    "correct": 0,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-4-LO3-Q3",
+  "lo_id": "FRM27-FRM-4-LO3",
+  "reading": "Chapter 4. Credit Risk Transfer Mechanisms",
+  "objective": "Evaluate the role of credit derivatives in the 2007-2009 financial crisis and explain changes in the credit derivative market that occurred as a result of the crisis.",
+  "study_note": {
+   "pt": "Antes da crise, CDS cresceram rapidamente em mercado OTC opaco, usado para proteção e especulação, e com concentração em vendedores de proteção como a AIG, cujas obrigações e colateral geraram risco sistêmico e socorro público. Falhas: risco de contraparte não compensado, baixa transparência, seguradoras sem capital suficiente. Reformas: clearing central dos contratos padronizados, reporte a trade repositories, margens e padronização dos contratos, e maior capital sobre exposições de contraparte (CVA).",
+   "en": "Before the crisis, CDS grew rapidly in an opaque OTC market, used for protection and speculation, with concentration in protection sellers such as AIG, whose obligations and collateral calls created systemic risk and a public bailout. Failures: uncollateralized counterparty risk, low transparency, insufficiently capitalized insurers. Reforms: central clearing of standardized contracts, reporting to trade repositories, margining and contract standardization, and higher capital for counterparty exposures (CVA)."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which assessment of credit derivatives in the 2007-2009 crisis, and of subsequent market changes, is most accurate?",
+    "options": [
+     "Credit derivatives were exchange-traded and fully collateralized, so they played no role in the crisis and needed no later reform",
+     "After the crisis, regulators banned credit default swaps for all market participants",
+     "Opaque bilateral positions, thin collateral and concentrated protection sellers amplified counterparty risk; reforms added standardization, clearing, reporting and margins",
+     "The crisis showed that credit derivatives eliminate systemic risk because risk is spread widely among many holders, and that recourse to the protection sellers had no cost for the buyers of protection"
+    ],
+    "correct": 2,
+    "kind": "judgment"
+   },
+   {
+    "stem": "Before 2007 a protection seller wrote large amounts of CDS on senior mortgage-linked tranches, with collateral due mainly if its own rating fell or the tranches lost value. What did this reveal when the market turned?",
+    "options": [
+     "Collateral calls can exhaust a seller's liquidity before any default is paid",
+     "CDS buyers carry no counterparty risk once the reference asset is protected",
+     "Senior tranches could not lose market value while no default had yet occurred",
+     "Central clearing had already removed the exposure between the two dealers"
+    ],
+    "correct": 0,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-4-LO3-Q4",
+  "lo_id": "FRM27-FRM-4-LO3",
+  "reading": "Chapter 4. Credit Risk Transfer Mechanisms",
+  "objective": "Evaluate the role of credit derivatives in the 2007-2009 financial crisis and explain changes in the credit derivative market that occurred as a result of the crisis.",
+  "study_note": {
+   "pt": "Antes da crise, CDS cresceram rapidamente em mercado OTC opaco, usado para proteção e especulação, e com concentração em vendedores de proteção como a AIG, cujas obrigações e colateral geraram risco sistêmico e socorro público. Falhas: risco de contraparte não compensado, baixa transparência, seguradoras sem capital suficiente. Reformas: clearing central dos contratos padronizados, reporte a trade repositories, margens e padronização dos contratos, e maior capital sobre exposições de contraparte (CVA).",
+   "en": "Before the crisis, CDS grew rapidly in an opaque OTC market, used for protection and speculation, with concentration in protection sellers such as AIG, whose obligations and collateral calls created systemic risk and a public bailout. Failures: uncollateralized counterparty risk, low transparency, insufficiently capitalized insurers. Reforms: central clearing of standardized contracts, reporting to trade repositories, margining and contract standardization, and higher capital for counterparty exposures (CVA)."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which assessment of credit derivatives in the 2007-2009 crisis, and of subsequent market changes, is most accurate?",
+    "options": [
+     "Credit derivatives were exchange-traded and fully collateralized, so they played no role in the crisis and needed no later reform",
+     "After the crisis, regulators banned credit default swaps for all market participants",
+     "Opaque bilateral positions, thin collateral and concentrated protection sellers amplified counterparty risk; reforms added standardization, clearing, reporting and margins",
+     "The crisis showed that credit derivatives eliminate systemic risk because risk is spread widely among many holders, and that recourse to the protection sellers had no cost for the buyers of protection"
+    ],
+    "correct": 2,
+    "kind": "judgment"
+   },
+   {
+    "stem": "Before 2007 a protection seller wrote large amounts of CDS on senior mortgage-linked tranches, with collateral due mainly if its own rating fell or the tranches lost value. What did this reveal when the market turned?",
+    "options": [
+     "Collateral calls can exhaust a seller's liquidity before any default is paid",
+     "CDS buyers carry no counterparty risk once the reference asset is protected",
+     "Senior tranches could not lose market value while no default had yet occurred",
+     "Central clearing had already removed the exposure between the two dealers"
+    ],
+    "correct": 0,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-4-LO4-Q3",
+  "lo_id": "FRM27-FRM-4-LO4",
+  "reading": "Chapter 4. Credit Risk Transfer Mechanisms",
+  "objective": "Explain the process of securitization, describe a special purpose vehicle (SPV), and assess the risk of different business models that banks can use for securitized products.",
+  "study_note": {
+   "pt": "Securitização agrupa ativos (hipotecas, recebíveis) em um pool vendido a um SPV, entidade juridicamente separada que emite títulos em tranches (senior, mezzanine, equity) com subordinação, transferindo o risco aos investidores e removendo ativos do balanço. Modelos: originate-to-hold (retém risco, mais incentivo a bom crédito) versus originate-to-distribute (transfere, risco de seleção adversa e baixa diligência, mas com risco de reputação e de warehouse).",
+   "en": "Securitization pools assets (mortgages, receivables) and sells them to an SPV, a legally separate entity that issues securities in tranches (senior, mezzanine, equity) with subordination, transferring risk to investors and removing assets from the balance sheet. Models: originate-to-hold (risk retained, stronger incentive for sound underwriting) versus originate-to-distribute (risk passed on, with adverse selection, weak diligence, plus warehouse and reputational risk)."
+  },
+  "existing_questions": [
+   {
+    "stem": "A bank sells a pool of loans to a special purpose vehicle (SPV) that funds the purchase by issuing tranched securities. Which statement is most accurate regarding the SPV and the originate-to-distribute model?",
+    "options": [
+     "The SPV remains fully consolidated in the originator's credit risk, so the model carries no incentive problems for underwriting",
+     "Originate-to-distribute increases the originator's retention of credit risk, which strengthens its screening of borrowers, because the originator has more to lose than before",
+     "The SPV is built to be bankruptcy remote, but originate-to-distribute can weaken underwriting because the originator no longer bears the full loss",
+     "Tranching increases total expected loss of the pool by creating new credit risk"
+    ],
+    "correct": 2,
+    "kind": "judgment"
+   },
+   {
+    "stem": "A bank originates mortgages, sells them to an SPV and keeps none of the tranches. It earns fees on volume, warehouses loans for several months before each sale, and sponsored the SPV under its own brand. Which risk assessment is most accurate?",
+    "options": [
+     "It has no remaining exposure, because the SPV is a legally separate entity",
+     "It still has pipeline risk, reputational risk from the SPV it sponsored, and weak incentives to screen",
+     "It keeps the first-loss risk of the pool, since the originator must absorb it",
+     "Its incentive to screen borrowers is stronger than under originate-to-hold"
+    ],
+    "correct": 1,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-4-LO4-Q4",
+  "lo_id": "FRM27-FRM-4-LO4",
+  "reading": "Chapter 4. Credit Risk Transfer Mechanisms",
+  "objective": "Explain the process of securitization, describe a special purpose vehicle (SPV), and assess the risk of different business models that banks can use for securitized products.",
+  "study_note": {
+   "pt": "Securitização agrupa ativos (hipotecas, recebíveis) em um pool vendido a um SPV, entidade juridicamente separada que emite títulos em tranches (senior, mezzanine, equity) com subordinação, transferindo o risco aos investidores e removendo ativos do balanço. Modelos: originate-to-hold (retém risco, mais incentivo a bom crédito) versus originate-to-distribute (transfere, risco de seleção adversa e baixa diligência, mas com risco de reputação e de warehouse).",
+   "en": "Securitization pools assets (mortgages, receivables) and sells them to an SPV, a legally separate entity that issues securities in tranches (senior, mezzanine, equity) with subordination, transferring risk to investors and removing assets from the balance sheet. Models: originate-to-hold (risk retained, stronger incentive for sound underwriting) versus originate-to-distribute (risk passed on, with adverse selection, weak diligence, plus warehouse and reputational risk)."
+  },
+  "existing_questions": [
+   {
+    "stem": "A bank sells a pool of loans to a special purpose vehicle (SPV) that funds the purchase by issuing tranched securities. Which statement is most accurate regarding the SPV and the originate-to-distribute model?",
+    "options": [
+     "The SPV remains fully consolidated in the originator's credit risk, so the model carries no incentive problems for underwriting",
+     "Originate-to-distribute increases the originator's retention of credit risk, which strengthens its screening of borrowers, because the originator has more to lose than before",
+     "The SPV is built to be bankruptcy remote, but originate-to-distribute can weaken underwriting because the originator no longer bears the full loss",
+     "Tranching increases total expected loss of the pool by creating new credit risk"
+    ],
+    "correct": 2,
+    "kind": "judgment"
+   },
+   {
+    "stem": "A bank originates mortgages, sells them to an SPV and keeps none of the tranches. It earns fees on volume, warehouses loans for several months before each sale, and sponsored the SPV under its own brand. Which risk assessment is most accurate?",
+    "options": [
+     "It has no remaining exposure, because the SPV is a legally separate entity",
+     "It still has pipeline risk, reputational risk from the SPV it sponsored, and weak incentives to screen",
+     "It keeps the first-loss risk of the pool, since the originator must absorb it",
+     "Its incentive to screen borrowers is stronger than under originate-to-hold"
+    ],
+    "correct": 1,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-5-LO1-Q3",
+  "lo_id": "FRM27-FRM-5-LO1",
+  "reading": "Chapter 5. Modern Portfolio Theory (MPT) and the Capital Asset Pricing Model (CAPM)",
+  "objective": "Explain Modern Portfolio Theory and interpret the Markowitz efficient frontier.",
+  "study_note": {
+   "pt": "A MPT (Markowitz) mostra que investidores avessos ao risco escolhem carteiras pela média e variância, e que a diversificação reduz o risco pela correlação imperfeita entre ativos. A fronteira eficiente é o conjunto de carteiras de maior retorno esperado para cada nível de risco (desvio-padrão), formando curva côncava; carteiras abaixo dela são ineficientes. A escolha ótima é o ponto de tangência com a curva de utilidade do investidor.",
+   "en": "Modern Portfolio Theory (Markowitz) shows that risk-averse investors choose portfolios by mean and variance, and that diversification reduces risk because asset correlations are imperfect. The efficient frontier is the set of portfolios with the highest expected return for each level of risk (standard deviation), forming a concave curve; portfolios below it are inefficient. The optimal choice is the tangency with the investor's utility curve.",
+   "f": "σ_p² = w₁²σ₁² + w₂²σ₂² + 2w₁w₂ρσ₁σ₂; E(R_p) = Σ wᵢE(Rᵢ)"
+  },
+  "existing_questions": [
+   {
+    "stem": "Which statement about the Markowitz efficient frontier is correct?",
+    "options": [
+     "It holds the risky portfolios with the highest expected return for each level of risk, and diversification lowers risk when correlation is below 1",
+     "It contains the portfolios with the highest expected return regardless of their risk, since investors prefer more return to less",
+     "It is a straight line connecting the risk-free asset and the market portfolio in expected return and volatility space",
+     "Any portfolio below the frontier is efficient because it has lower risk than portfolios on the frontier, so the frontier is a set of dominated portfolios"
+    ],
+    "correct": 0,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-5-LO1-Q4",
+  "lo_id": "FRM27-FRM-5-LO1",
+  "reading": "Chapter 5. Modern Portfolio Theory (MPT) and the Capital Asset Pricing Model (CAPM)",
+  "objective": "Explain Modern Portfolio Theory and interpret the Markowitz efficient frontier.",
+  "study_note": {
+   "pt": "A MPT (Markowitz) mostra que investidores avessos ao risco escolhem carteiras pela média e variância, e que a diversificação reduz o risco pela correlação imperfeita entre ativos. A fronteira eficiente é o conjunto de carteiras de maior retorno esperado para cada nível de risco (desvio-padrão), formando curva côncava; carteiras abaixo dela são ineficientes. A escolha ótima é o ponto de tangência com a curva de utilidade do investidor.",
+   "en": "Modern Portfolio Theory (Markowitz) shows that risk-averse investors choose portfolios by mean and variance, and that diversification reduces risk because asset correlations are imperfect. The efficient frontier is the set of portfolios with the highest expected return for each level of risk (standard deviation), forming a concave curve; portfolios below it are inefficient. The optimal choice is the tangency with the investor's utility curve.",
+   "f": "σ_p² = w₁²σ₁² + w₂²σ₂² + 2w₁w₂ρσ₁σ₂; E(R_p) = Σ wᵢE(Rᵢ)"
+  },
+  "existing_questions": [
+   {
+    "stem": "Which statement about the Markowitz efficient frontier is correct?",
+    "options": [
+     "It holds the risky portfolios with the highest expected return for each level of risk, and diversification lowers risk when correlation is below 1",
+     "It contains the portfolios with the highest expected return regardless of their risk, since investors prefer more return to less",
+     "It is a straight line connecting the risk-free asset and the market portfolio in expected return and volatility space",
+     "Any portfolio below the frontier is efficient because it has lower risk than portfolios on the frontier, so the frontier is a set of dominated portfolios"
+    ],
+    "correct": 0,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-5-LO2-Q3",
+  "lo_id": "FRM27-FRM-5-LO2",
+  "reading": "Chapter 5. Modern Portfolio Theory (MPT) and the Capital Asset Pricing Model (CAPM)",
+  "objective": "Interpret the derivation and components of the CAPM.",
+  "study_note": {
+   "pt": "O CAPM deriva da MPT: com um ativo livre de risco, todos os investidores mantêm a carteira tangente (a carteira de mercado) combinada com o ativo livre de risco. Como o risco idiossincrático é diversificável, só o risco sistemático (beta) é remunerado. Componentes: taxa livre de risco, beta e prêmio de risco de mercado. O retorno esperado é linear no beta.",
+   "en": "The CAPM derives from MPT: with a risk-free asset, all investors hold the tangency portfolio (the market portfolio) combined with the risk-free asset. Since idiosyncratic risk is diversifiable, only systematic risk (beta) is rewarded. Components: the risk-free rate, beta and the market risk premium. Expected return is linear in beta.",
+   "f": "E(Rᵢ) = R_f + βᵢ[E(R_m) − R_f]"
+  },
+  "existing_questions": [
+   {
+    "stem": "In the derivation of the CAPM, which result is established once investors hold mean-variance efficient portfolios and a risk-free asset exists?",
+    "options": [
+     "Each investor holds a different risky portfolio chosen according to personal risk aversion and views on returns",
+     "Total risk, including idiosyncratic risk, is rewarded with a premium because it cannot be removed by any investor",
+     "Expected return depends on the asset's own standard deviation rather than its covariance with the market portfolio",
+     "All investors hold the risk-free asset plus the same market portfolio, and only systematic risk is rewarded"
+    ],
+    "correct": 3,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-5-LO2-Q4",
+  "lo_id": "FRM27-FRM-5-LO2",
+  "reading": "Chapter 5. Modern Portfolio Theory (MPT) and the Capital Asset Pricing Model (CAPM)",
+  "objective": "Interpret the derivation and components of the CAPM.",
+  "study_note": {
+   "pt": "O CAPM deriva da MPT: com um ativo livre de risco, todos os investidores mantêm a carteira tangente (a carteira de mercado) combinada com o ativo livre de risco. Como o risco idiossincrático é diversificável, só o risco sistemático (beta) é remunerado. Componentes: taxa livre de risco, beta e prêmio de risco de mercado. O retorno esperado é linear no beta.",
+   "en": "The CAPM derives from MPT: with a risk-free asset, all investors hold the tangency portfolio (the market portfolio) combined with the risk-free asset. Since idiosyncratic risk is diversifiable, only systematic risk (beta) is rewarded. Components: the risk-free rate, beta and the market risk premium. Expected return is linear in beta.",
+   "f": "E(Rᵢ) = R_f + βᵢ[E(R_m) − R_f]"
+  },
+  "existing_questions": [
+   {
+    "stem": "In the derivation of the CAPM, which result is established once investors hold mean-variance efficient portfolios and a risk-free asset exists?",
+    "options": [
+     "Each investor holds a different risky portfolio chosen according to personal risk aversion and views on returns",
+     "Total risk, including idiosyncratic risk, is rewarded with a premium because it cannot be removed by any investor",
+     "Expected return depends on the asset's own standard deviation rather than its covariance with the market portfolio",
+     "All investors hold the risk-free asset plus the same market portfolio, and only systematic risk is rewarded"
+    ],
+    "correct": 3,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-5-LO3-Q3",
+  "lo_id": "FRM27-FRM-5-LO3",
+  "reading": "Chapter 5. Modern Portfolio Theory (MPT) and the Capital Asset Pricing Model (CAPM)",
+  "objective": "Describe the assumptions underlying the CAPM.",
+  "study_note": {
+   "pt": "Pressupostos: investidores avessos ao risco, maximizadores de utilidade esperada sobre um período, escolhem por média-variância; expectativas homogêneas; podem tomar e emprestar à taxa livre de risco ilimitadamente; mercados sem fricções (sem impostos nem custos de transação), ativos infinitamente divisíveis; investidores são tomadores de preço; carteira de mercado contém todos os ativos. Na prática, violações dessas hipóteses (custos, impostos, restrições a vender a descoberto) limitam a fidelidade empírica do modelo.",
+   "en": "Assumptions: risk-averse, single-period expected-utility maximizers choosing by mean-variance; homogeneous expectations; unlimited borrowing and lending at the risk-free rate; frictionless markets (no taxes or transaction costs); infinitely divisible assets; price-taking investors; a market portfolio containing all assets. In practice, violations of these assumptions (costs, taxes, short-sale limits) limit the model's empirical fit."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is an assumption underlying the CAPM?",
+    "options": [
+     "Investors have different views on returns and covariances, which leads to different market portfolios across investors",
+     "Investors have homogeneous expectations, can borrow and lend at the risk-free rate, and markets have no taxes or transaction costs",
+     "Investors are price makers whose large trades move asset prices, so equilibrium prices depend on who trades, which the CAPM treats as realistic",
+     "Borrowing rates exceed lending rates because of credit spreads"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-5-LO3-Q4",
+  "lo_id": "FRM27-FRM-5-LO3",
+  "reading": "Chapter 5. Modern Portfolio Theory (MPT) and the Capital Asset Pricing Model (CAPM)",
+  "objective": "Describe the assumptions underlying the CAPM.",
+  "study_note": {
+   "pt": "Pressupostos: investidores avessos ao risco, maximizadores de utilidade esperada sobre um período, escolhem por média-variância; expectativas homogêneas; podem tomar e emprestar à taxa livre de risco ilimitadamente; mercados sem fricções (sem impostos nem custos de transação), ativos infinitamente divisíveis; investidores são tomadores de preço; carteira de mercado contém todos os ativos. Na prática, violações dessas hipóteses (custos, impostos, restrições a vender a descoberto) limitam a fidelidade empírica do modelo.",
+   "en": "Assumptions: risk-averse, single-period expected-utility maximizers choosing by mean-variance; homogeneous expectations; unlimited borrowing and lending at the risk-free rate; frictionless markets (no taxes or transaction costs); infinitely divisible assets; price-taking investors; a market portfolio containing all assets. In practice, violations of these assumptions (costs, taxes, short-sale limits) limit the model's empirical fit."
+  },
+  "existing_questions": [
+   {
+    "stem": "Which of the following is an assumption underlying the CAPM?",
+    "options": [
+     "Investors have different views on returns and covariances, which leads to different market portfolios across investors",
+     "Investors have homogeneous expectations, can borrow and lend at the risk-free rate, and markets have no taxes or transaction costs",
+     "Investors are price makers whose large trades move asset prices, so equilibrium prices depend on who trades, which the CAPM treats as realistic",
+     "Borrowing rates exceed lending rates because of credit spreads"
+    ],
+    "correct": 1,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-5-LO4-Q3",
+  "lo_id": "FRM27-FRM-5-LO4",
+  "reading": "Chapter 5. Modern Portfolio Theory (MPT) and the Capital Asset Pricing Model (CAPM)",
+  "objective": "Interpret and compare the capital market line and the security market line.",
+  "study_note": {
+   "pt": "A CML mostra retorno esperado versus risco total (σ) das carteiras eficientes, combinações do ativo livre de risco e da carteira de mercado; sua inclinação é o Sharpe do mercado. A SML mostra retorno esperado versus beta (risco sistemático) para qualquer ativo ou carteira. Ativos corretamente precificados estão sobre a SML; acima dela têm alfa positivo (subavaliados), abaixo, alfa negativo. Só carteiras eficientes ficam sobre a CML.",
+   "en": "The CML plots expected return against total risk (σ) for efficient portfolios, combinations of the risk-free asset and the market portfolio; its slope is the market Sharpe ratio. The SML plots expected return against beta (systematic risk) for any asset or portfolio. Fairly priced assets lie on the SML; above it they have positive alpha (undervalued), below it negative alpha. Only efficient portfolios lie on the CML.",
+   "f": "CML: E(R_p) = R_f + [E(R_m) − R_f]/σ_m · σ_p; SML: E(Rᵢ) = R_f + βᵢ[E(R_m) − R_f]"
+  },
+  "existing_questions": [
+   {
+    "stem": "Which statement correctly compares the capital market line (CML) and the security market line (SML)?",
+    "options": [
+     "The CML plots return against beta, and the SML plots return against standard deviation, for efficient portfolios only",
+     "Both lines apply to every individual asset, including inefficient ones, which all plot exactly on them in equilibrium, so no asset is ever mispriced",
+     "The slope of the SML is the Sharpe ratio of the market portfolio, and the CML slope is the market risk premium",
+     "The CML plots return against total risk (standard deviation) for efficient portfolios; the SML plots return against beta for any asset"
+    ],
+    "correct": 3,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-5-LO4-Q4",
+  "lo_id": "FRM27-FRM-5-LO4",
+  "reading": "Chapter 5. Modern Portfolio Theory (MPT) and the Capital Asset Pricing Model (CAPM)",
+  "objective": "Interpret and compare the capital market line and the security market line.",
+  "study_note": {
+   "pt": "A CML mostra retorno esperado versus risco total (σ) das carteiras eficientes, combinações do ativo livre de risco e da carteira de mercado; sua inclinação é o Sharpe do mercado. A SML mostra retorno esperado versus beta (risco sistemático) para qualquer ativo ou carteira. Ativos corretamente precificados estão sobre a SML; acima dela têm alfa positivo (subavaliados), abaixo, alfa negativo. Só carteiras eficientes ficam sobre a CML.",
+   "en": "The CML plots expected return against total risk (σ) for efficient portfolios, combinations of the risk-free asset and the market portfolio; its slope is the market Sharpe ratio. The SML plots expected return against beta (systematic risk) for any asset or portfolio. Fairly priced assets lie on the SML; above it they have positive alpha (undervalued), below it negative alpha. Only efficient portfolios lie on the CML.",
+   "f": "CML: E(R_p) = R_f + [E(R_m) − R_f]/σ_m · σ_p; SML: E(Rᵢ) = R_f + βᵢ[E(R_m) − R_f]"
+  },
+  "existing_questions": [
+   {
+    "stem": "Which statement correctly compares the capital market line (CML) and the security market line (SML)?",
+    "options": [
+     "The CML plots return against beta, and the SML plots return against standard deviation, for efficient portfolios only",
+     "Both lines apply to every individual asset, including inefficient ones, which all plot exactly on them in equilibrium, so no asset is ever mispriced",
+     "The slope of the SML is the Sharpe ratio of the market portfolio, and the CML slope is the market risk premium",
+     "The CML plots return against total risk (standard deviation) for efficient portfolios; the SML plots return against beta for any asset"
+    ],
+    "correct": 3,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-5-LO5-Q3",
+  "lo_id": "FRM27-FRM-5-LO5",
+  "reading": "Chapter 5. Modern Portfolio Theory (MPT) and the Capital Asset Pricing Model (CAPM)",
+  "objective": "Apply the CAPM in calculating the expected return on an asset.",
+  "study_note": {
+   "pt": "Usa-se a SML: retorno esperado = taxa livre de risco + beta × prêmio de risco de mercado. Ex.: com R_f de 4%, prêmio de mercado de 6% e beta de 1,2, o retorno esperado é 4% + 1,2 × 6% = 11,2%. Esse valor serve como retorno exigido (custo do capital próprio) e como referência para avaliar se o retorno prometido de um ativo é adequado ao seu risco sistemático.",
+   "en": "Use the SML: expected return = risk-free rate + beta × market risk premium. Example: with R_f of 4%, a market premium of 6% and beta of 1.2, expected return is 4% + 1.2 × 6% = 11.2%. This serves as the required return (cost of equity) and as a benchmark for judging whether an asset's promised return is adequate for its systematic risk.",
+   "f": "E(R) = R_f + β·(E(R_m) − R_f)"
+  },
+  "existing_questions": [
+   {
+    "stem": "The risk-free rate is 3%, the expected market return is 9% and a stock has a beta of 1.3. Using the CAPM, what is the stock's expected return?",
+    "options": [
+     "11.7%",
+     "10.8%",
+     "14.7%",
+     "7.6%"
+    ],
+    "correct": 1,
+    "kind": "calc"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-5-LO5-Q4",
+  "lo_id": "FRM27-FRM-5-LO5",
+  "reading": "Chapter 5. Modern Portfolio Theory (MPT) and the Capital Asset Pricing Model (CAPM)",
+  "objective": "Apply the CAPM in calculating the expected return on an asset.",
+  "study_note": {
+   "pt": "Usa-se a SML: retorno esperado = taxa livre de risco + beta × prêmio de risco de mercado. Ex.: com R_f de 4%, prêmio de mercado de 6% e beta de 1,2, o retorno esperado é 4% + 1,2 × 6% = 11,2%. Esse valor serve como retorno exigido (custo do capital próprio) e como referência para avaliar se o retorno prometido de um ativo é adequado ao seu risco sistemático.",
+   "en": "Use the SML: expected return = risk-free rate + beta × market risk premium. Example: with R_f of 4%, a market premium of 6% and beta of 1.2, expected return is 4% + 1.2 × 6% = 11.2%. This serves as the required return (cost of equity) and as a benchmark for judging whether an asset's promised return is adequate for its systematic risk.",
+   "f": "E(R) = R_f + β·(E(R_m) − R_f)"
+  },
+  "existing_questions": [
+   {
+    "stem": "The risk-free rate is 3%, the expected market return is 9% and a stock has a beta of 1.3. Using the CAPM, what is the stock's expected return?",
+    "options": [
+     "11.7%",
+     "10.8%",
+     "14.7%",
+     "7.6%"
+    ],
+    "correct": 1,
+    "kind": "calc"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-5-LO6-Q3",
+  "lo_id": "FRM27-FRM-5-LO6",
+  "reading": "Chapter 5. Modern Portfolio Theory (MPT) and the Capital Asset Pricing Model (CAPM)",
+  "objective": "Interpret beta and calculate the beta of a single asset or portfolio.",
+  "study_note": {
+   "pt": "Beta mede a sensibilidade do retorno do ativo ao retorno do mercado, ou seja, o risco sistemático: beta 1 move-se com o mercado, acima de 1 amplifica, abaixo de 1 amortece, zero não tem relação. Estima-se pela covariância com o mercado dividida pela variância do mercado, ou pela inclinação da regressão. O beta de uma carteira é a média ponderada dos betas dos ativos. Ex.: 60% com beta 1,2 e 40% com beta 0,8 dá 1,04.",
+   "en": "Beta measures the sensitivity of an asset's return to the market return, that is, systematic risk: beta 1 moves with the market, above 1 amplifies, below 1 dampens, zero has no relationship. It is estimated as covariance with the market divided by market variance, or as the regression slope. A portfolio's beta is the weighted average of asset betas. Example: 60% at beta 1.2 and 40% at 0.8 gives 1.04.",
+   "f": "β = Cov(Rᵢ,R_m)/σ_m² = ρᵢm·σᵢ/σ_m; β_p = Σ wᵢβᵢ"
+  },
+  "existing_questions": [
+   {
+    "stem": "A stock has a volatility of 30%, the market has a volatility of 20%, and their correlation is 0.60. What is the stock's beta?",
+    "options": [
+     "0.40",
+     "1.50",
+     "0.90",
+     "0.54"
+    ],
+    "correct": 2,
+    "kind": "calc"
+   },
+   {
+    "stem": "A portfolio holds 50% in stock A, 30% in stock B and 20% in risk-free bills. The market volatility is 20%. Stock A has volatility 32% and correlation 0.75 with the market. Stock B has a covariance with the market of 0.018. What is the portfolio's beta?",
+    "options": [
+     "0.735",
+     "0.935",
+     "0.627",
+     "0.510"
+    ],
+    "correct": 0,
+    "kind": "calc"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-5-LO6-Q4",
+  "lo_id": "FRM27-FRM-5-LO6",
+  "reading": "Chapter 5. Modern Portfolio Theory (MPT) and the Capital Asset Pricing Model (CAPM)",
+  "objective": "Interpret beta and calculate the beta of a single asset or portfolio.",
+  "study_note": {
+   "pt": "Beta mede a sensibilidade do retorno do ativo ao retorno do mercado, ou seja, o risco sistemático: beta 1 move-se com o mercado, acima de 1 amplifica, abaixo de 1 amortece, zero não tem relação. Estima-se pela covariância com o mercado dividida pela variância do mercado, ou pela inclinação da regressão. O beta de uma carteira é a média ponderada dos betas dos ativos. Ex.: 60% com beta 1,2 e 40% com beta 0,8 dá 1,04.",
+   "en": "Beta measures the sensitivity of an asset's return to the market return, that is, systematic risk: beta 1 moves with the market, above 1 amplifies, below 1 dampens, zero has no relationship. It is estimated as covariance with the market divided by market variance, or as the regression slope. A portfolio's beta is the weighted average of asset betas. Example: 60% at beta 1.2 and 40% at 0.8 gives 1.04.",
+   "f": "β = Cov(Rᵢ,R_m)/σ_m² = ρᵢm·σᵢ/σ_m; β_p = Σ wᵢβᵢ"
+  },
+  "existing_questions": [
+   {
+    "stem": "A stock has a volatility of 30%, the market has a volatility of 20%, and their correlation is 0.60. What is the stock's beta?",
+    "options": [
+     "0.40",
+     "1.50",
+     "0.90",
+     "0.54"
+    ],
+    "correct": 2,
+    "kind": "calc"
+   },
+   {
+    "stem": "A portfolio holds 50% in stock A, 30% in stock B and 20% in risk-free bills. The market volatility is 20%. Stock A has volatility 32% and correlation 0.75 with the market. Stock B has a covariance with the market of 0.018. What is the portfolio's beta?",
+    "options": [
+     "0.735",
+     "0.935",
+     "0.627",
+     "0.510"
+    ],
+    "correct": 0,
+    "kind": "calc"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-5-LO7-Q3",
+  "lo_id": "FRM27-FRM-5-LO7",
+  "reading": "Chapter 5. Modern Portfolio Theory (MPT) and the Capital Asset Pricing Model (CAPM)",
+  "objective": "Calculate, compare, and interpret the following performance measures: the Sharpe performance index, the Treynor performance index, the Jensen performance index, the tracking error, information ratio, and Sortino ratio.",
+  "study_note": {
+   "pt": "Sharpe: excesso de retorno por unidade de risco total. Treynor: excesso de retorno por beta. Jensen (alfa): retorno realizado menos o previsto pelo CAPM. Tracking error: desvio-padrão do retorno ativo versus benchmark. Information ratio: retorno ativo médio dividido pelo tracking error. Sortino: excesso sobre retorno mínimo aceitável dividido pelo desvio de downside. Sharpe serve a carteiras totais; Treynor e Jensen, a parte de uma carteira diversificada.",
+   "en": "Sharpe: excess return per unit of total risk. Treynor: excess return per unit of beta. Jensen (alpha): realized return minus the CAPM-predicted return. Tracking error: standard deviation of active return versus a benchmark. Information ratio: mean active return divided by tracking error. Sortino: excess over a minimum acceptable return divided by downside deviation. Sharpe suits whole portfolios; Treynor and Jensen suit a component of a diversified portfolio.",
+   "f": "Sharpe = (R_p − R_f)/σ_p; Treynor = (R_p − R_f)/β_p; α = R_p − [R_f + β_p(R_m − R_f)]; TE = σ(R_p − R_b); IR = (R_p − R_b)/TE; Sortino = (R_p − MAR)/DD"
+  },
+  "existing_questions": [
+   {
+    "stem": "A portfolio returned 12% with a standard deviation of 18% and a beta of 1.2. The risk-free rate is 3% and the market return was 10%. What is the portfolio's Treynor index?",
+    "options": [
+     "7.5%",
+     "0.50",
+     "10.0%",
+     "0.6%"
+    ],
+    "correct": 0,
+    "kind": "calc"
+   },
+   {
+    "stem": "A portfolio has a Sharpe ratio of 0.50, a return standard deviation of 16% and a beta of 0.90. The risk-free rate is 3% and the market return is 9%, all annual figures for the same period. What is the portfolio's Jensen alpha?",
+    "options": [
+     "−0.40%",
+     "2.00%",
+     "−0.10%",
+     "2.60%"
+    ],
+    "correct": 3,
+    "kind": "calc"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-5-LO7-Q4",
+  "lo_id": "FRM27-FRM-5-LO7",
+  "reading": "Chapter 5. Modern Portfolio Theory (MPT) and the Capital Asset Pricing Model (CAPM)",
+  "objective": "Calculate, compare, and interpret the following performance measures: the Sharpe performance index, the Treynor performance index, the Jensen performance index, the tracking error, information ratio, and Sortino ratio.",
+  "study_note": {
+   "pt": "Sharpe: excesso de retorno por unidade de risco total. Treynor: excesso de retorno por beta. Jensen (alfa): retorno realizado menos o previsto pelo CAPM. Tracking error: desvio-padrão do retorno ativo versus benchmark. Information ratio: retorno ativo médio dividido pelo tracking error. Sortino: excesso sobre retorno mínimo aceitável dividido pelo desvio de downside. Sharpe serve a carteiras totais; Treynor e Jensen, a parte de uma carteira diversificada.",
+   "en": "Sharpe: excess return per unit of total risk. Treynor: excess return per unit of beta. Jensen (alpha): realized return minus the CAPM-predicted return. Tracking error: standard deviation of active return versus a benchmark. Information ratio: mean active return divided by tracking error. Sortino: excess over a minimum acceptable return divided by downside deviation. Sharpe suits whole portfolios; Treynor and Jensen suit a component of a diversified portfolio.",
+   "f": "Sharpe = (R_p − R_f)/σ_p; Treynor = (R_p − R_f)/β_p; α = R_p − [R_f + β_p(R_m − R_f)]; TE = σ(R_p − R_b); IR = (R_p − R_b)/TE; Sortino = (R_p − MAR)/DD"
+  },
+  "existing_questions": [
+   {
+    "stem": "A portfolio returned 12% with a standard deviation of 18% and a beta of 1.2. The risk-free rate is 3% and the market return was 10%. What is the portfolio's Treynor index?",
+    "options": [
+     "7.5%",
+     "0.50",
+     "10.0%",
+     "0.6%"
+    ],
+    "correct": 0,
+    "kind": "calc"
+   },
+   {
+    "stem": "A portfolio has a Sharpe ratio of 0.50, a return standard deviation of 16% and a beta of 0.90. The risk-free rate is 3% and the market return is 9%, all annual figures for the same period. What is the portfolio's Jensen alpha?",
+    "options": [
+     "−0.40%",
+     "2.00%",
+     "−0.10%",
+     "2.60%"
+    ],
+    "correct": 3,
+    "kind": "calc"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 1
+ },
+ {
+  "id": "FRM27-FRM-6-LO1-Q3",
+  "lo_id": "FRM27-FRM-6-LO1",
+  "reading": "Chapter 6. The Arbitrage Pricing Theory and Multifactor Models of Risk and Return",
+  "objective": "Explain the Arbitrage Pricing Theory (APT), describe its assumptions, and compare the APT to the CAPM.",
+  "study_note": {
+   "pt": "A APT afirma que o retorno esperado de um ativo é função linear de sua exposição a vários fatores de risco sistemático; se violado, surgem oportunidades de arbitragem. Pressupostos: retornos seguem um modelo de fatores, carteiras bem diversificadas eliminam risco idiossincrático, mercados sem fricções e sem arbitragem. Diferente do CAPM, não exige carteira de mercado nem preferências média-variância, admite vários fatores, mas não especifica quais.",
+   "en": "APT states that an asset's expected return is a linear function of its exposures to several systematic risk factors; if violated, arbitrage opportunities arise. Assumptions: returns follow a factor model, well-diversified portfolios eliminate idiosyncratic risk, and markets are frictionless and arbitrage-free. Unlike the CAPM, it requires neither a market portfolio nor mean-variance preferences and allows several factors, but does not specify which ones.",
+   "f": "E(Rᵢ) = R_f + Σ βᵢₖ·λₖ"
+  },
+  "existing_questions": [
+   {
+    "stem": "Which statement correctly compares the Arbitrage Pricing Theory (APT) with the CAPM?",
+    "options": [
+     "The APT specifies the identity and number of factors in advance, while the CAPM leaves them open to the analyst",
+     "The APT relies on no-arbitrage and allows several systematic factors without requiring an efficient market portfolio; the CAPM has one market factor",
+     "The APT requires all investors to hold the market portfolio, as in the CAPM, but adds an extra size factor",
+     "Under the APT idiosyncratic risk is priced with its own risk premium, because it cannot be hedged, which is why the APT needs no assumption about the market portfolio"
+    ],
+    "correct": 1,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-6-LO1-Q4",
+  "lo_id": "FRM27-FRM-6-LO1",
+  "reading": "Chapter 6. The Arbitrage Pricing Theory and Multifactor Models of Risk and Return",
+  "objective": "Explain the Arbitrage Pricing Theory (APT), describe its assumptions, and compare the APT to the CAPM.",
+  "study_note": {
+   "pt": "A APT afirma que o retorno esperado de um ativo é função linear de sua exposição a vários fatores de risco sistemático; se violado, surgem oportunidades de arbitragem. Pressupostos: retornos seguem um modelo de fatores, carteiras bem diversificadas eliminam risco idiossincrático, mercados sem fricções e sem arbitragem. Diferente do CAPM, não exige carteira de mercado nem preferências média-variância, admite vários fatores, mas não especifica quais.",
+   "en": "APT states that an asset's expected return is a linear function of its exposures to several systematic risk factors; if violated, arbitrage opportunities arise. Assumptions: returns follow a factor model, well-diversified portfolios eliminate idiosyncratic risk, and markets are frictionless and arbitrage-free. Unlike the CAPM, it requires neither a market portfolio nor mean-variance preferences and allows several factors, but does not specify which ones.",
+   "f": "E(Rᵢ) = R_f + Σ βᵢₖ·λₖ"
+  },
+  "existing_questions": [
+   {
+    "stem": "Which statement correctly compares the Arbitrage Pricing Theory (APT) with the CAPM?",
+    "options": [
+     "The APT specifies the identity and number of factors in advance, while the CAPM leaves them open to the analyst",
+     "The APT relies on no-arbitrage and allows several systematic factors without requiring an efficient market portfolio; the CAPM has one market factor",
+     "The APT requires all investors to hold the market portfolio, as in the CAPM, but adds an extra size factor",
+     "Under the APT idiosyncratic risk is priced with its own risk premium, because it cannot be hedged, which is why the APT needs no assumption about the market portfolio"
+    ],
+    "correct": 1,
+    "kind": "judgment"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-6-LO2-Q3",
+  "lo_id": "FRM27-FRM-6-LO2",
+  "reading": "Chapter 6. The Arbitrage Pricing Theory and Multifactor Models of Risk and Return",
+  "objective": "Describe the inputs, including factor betas, to a multifactor model and explain the challenges of using multifactor models in hedging.",
+  "study_note": {
+   "pt": "Insumos: lista de fatores (macro, como inflação e PIB, ou de estilo), betas de cada ativo a cada fator, prêmios de risco dos fatores e retorno livre de risco. Betas costumam ser estimados por regressão. Desafios em hedge: instabilidade dos betas, escolha e omissão de fatores, erros de estimação, multicolinearidade, risco de modelo, custos de rebalanceamento e risco residual (idiossincrático) que não é eliminado.",
+   "en": "Inputs: a set of factors (macroeconomic such as inflation and GDP, or style factors), each asset's beta to each factor, factor risk premiums and the risk-free rate. Betas are typically estimated by regression. Hedging challenges: unstable betas, choice and omission of factors, estimation error, multicollinearity, model risk, rebalancing costs and residual idiosyncratic risk that is not eliminated.",
+   "f": "Rᵢ = αᵢ + Σ βᵢₖ·Fₖ + εᵢ"
+  },
+  "existing_questions": [
+   {
+    "stem": "Which statement about the inputs to a multifactor model, and the challenge of using it for hedging, is most accurate?",
+    "options": [
+     "Inputs are only the asset's historical mean return, and hedging is trivial because every factor is observable and tradable",
+     "Factor betas are constants fixed by theory, so hedge ratios never need updating once they are first estimated, which is why practitioners estimate them once and ignore their instability",
+     "Inputs are rf, factor betas and factor risk premiums; hedging is hard as betas are estimated with error, unstable, and factors may be correlated or untradable",
+     "Factor risk premiums are unnecessary because the betas alone give the expected return of the asset"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-6-LO2-Q4",
+  "lo_id": "FRM27-FRM-6-LO2",
+  "reading": "Chapter 6. The Arbitrage Pricing Theory and Multifactor Models of Risk and Return",
+  "objective": "Describe the inputs, including factor betas, to a multifactor model and explain the challenges of using multifactor models in hedging.",
+  "study_note": {
+   "pt": "Insumos: lista de fatores (macro, como inflação e PIB, ou de estilo), betas de cada ativo a cada fator, prêmios de risco dos fatores e retorno livre de risco. Betas costumam ser estimados por regressão. Desafios em hedge: instabilidade dos betas, escolha e omissão de fatores, erros de estimação, multicolinearidade, risco de modelo, custos de rebalanceamento e risco residual (idiossincrático) que não é eliminado.",
+   "en": "Inputs: a set of factors (macroeconomic such as inflation and GDP, or style factors), each asset's beta to each factor, factor risk premiums and the risk-free rate. Betas are typically estimated by regression. Hedging challenges: unstable betas, choice and omission of factors, estimation error, multicollinearity, model risk, rebalancing costs and residual idiosyncratic risk that is not eliminated.",
+   "f": "Rᵢ = αᵢ + Σ βᵢₖ·Fₖ + εᵢ"
+  },
+  "existing_questions": [
+   {
+    "stem": "Which statement about the inputs to a multifactor model, and the challenge of using it for hedging, is most accurate?",
+    "options": [
+     "Inputs are only the asset's historical mean return, and hedging is trivial because every factor is observable and tradable",
+     "Factor betas are constants fixed by theory, so hedge ratios never need updating once they are first estimated, which is why practitioners estimate them once and ignore their instability",
+     "Inputs are rf, factor betas and factor risk premiums; hedging is hard as betas are estimated with error, unstable, and factors may be correlated or untradable",
+     "Factor risk premiums are unnecessary because the betas alone give the expected return of the asset"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-6-LO3-Q3",
+  "lo_id": "FRM27-FRM-6-LO3",
+  "reading": "Chapter 6. The Arbitrage Pricing Theory and Multifactor Models of Risk and Return",
+  "objective": "Calculate the expected return of an asset using a single-factor and a multifactor model.",
+  "study_note": {
+   "pt": "Modelo de um fator: E(R) = R_f + β·λ (prêmio do fator). Multifatorial: soma-se a contribuição de cada fator, beta × prêmio. Ex.: R_f = 3%, beta 1,5 ao fator 1 com prêmio de 2% e beta 0,5 ao fator 2 com prêmio de 4%: E(R) = 3% + 1,5×2% + 0,5×4% = 8%. Em termos de realização, soma-se também os choques dos fatores mais o resíduo.",
+   "en": "One-factor model: E(R) = R_f + β·λ (factor premium). Multifactor: add each factor's contribution, beta times premium. Example: R_f = 3%, beta 1.5 to factor 1 with a 2% premium and beta 0.5 to factor 2 with a 4% premium: E(R) = 3% + 1.5×2% + 0.5×4% = 8%. For realized returns, add the factor shocks plus the residual.",
+   "f": "E(R) = R_f + β₁λ₁ + β₂λ₂ + …"
+  },
+  "existing_questions": [
+   {
+    "stem": "A two-factor model has a risk-free rate of 3%. An asset has a beta of 1.2 to factor 1 (risk premium 4%) and a beta of 0.5 to factor 2 (risk premium 2%). What is the asset's expected return?",
+    "options": [
+     "8.8%",
+     "5.8%",
+     "7.8%",
+     "7.4%"
+    ],
+    "correct": 0,
+    "kind": "calc"
+   },
+   {
+    "stem": "A two-factor model gives a stock an expected return of 9%. Its betas are 1.4 to GDP growth and −0.8 to inflation. GDP growth was expected at 2% and came in at 3%; inflation was expected at 3% and came in at 4%. The firm-specific surprise was +0.5%. What is the stock's realized return under the model?",
+    "options": [
+     "10.5%",
+     "9.6%",
+     "11.7%",
+     "10.1%"
+    ],
+    "correct": 3,
+    "kind": "calc"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 3
+ },
+ {
+  "id": "FRM27-FRM-6-LO3-Q4",
+  "lo_id": "FRM27-FRM-6-LO3",
+  "reading": "Chapter 6. The Arbitrage Pricing Theory and Multifactor Models of Risk and Return",
+  "objective": "Calculate the expected return of an asset using a single-factor and a multifactor model.",
+  "study_note": {
+   "pt": "Modelo de um fator: E(R) = R_f + β·λ (prêmio do fator). Multifatorial: soma-se a contribuição de cada fator, beta × prêmio. Ex.: R_f = 3%, beta 1,5 ao fator 1 com prêmio de 2% e beta 0,5 ao fator 2 com prêmio de 4%: E(R) = 3% + 1,5×2% + 0,5×4% = 8%. Em termos de realização, soma-se também os choques dos fatores mais o resíduo.",
+   "en": "One-factor model: E(R) = R_f + β·λ (factor premium). Multifactor: add each factor's contribution, beta times premium. Example: R_f = 3%, beta 1.5 to factor 1 with a 2% premium and beta 0.5 to factor 2 with a 4% premium: E(R) = 3% + 1.5×2% + 0.5×4% = 8%. For realized returns, add the factor shocks plus the residual.",
+   "f": "E(R) = R_f + β₁λ₁ + β₂λ₂ + …"
+  },
+  "existing_questions": [
+   {
+    "stem": "A two-factor model has a risk-free rate of 3%. An asset has a beta of 1.2 to factor 1 (risk premium 4%) and a beta of 0.5 to factor 2 (risk premium 2%). What is the asset's expected return?",
+    "options": [
+     "8.8%",
+     "5.8%",
+     "7.8%",
+     "7.4%"
+    ],
+    "correct": 0,
+    "kind": "calc"
+   },
+   {
+    "stem": "A two-factor model gives a stock an expected return of 9%. Its betas are 1.4 to GDP growth and −0.8 to inflation. GDP growth was expected at 2% and came in at 3%; inflation was expected at 3% and came in at 4%. The firm-specific surprise was +0.5%. What is the stock's realized return under the model?",
+    "options": [
+     "10.5%",
+     "9.6%",
+     "11.7%",
+     "10.1%"
+    ],
+    "correct": 3,
+    "kind": "calc"
+   }
+  ],
+  "correct_position": 0,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-6-LO4-Q3",
+  "lo_id": "FRM27-FRM-6-LO4",
+  "reading": "Chapter 6. The Arbitrage Pricing Theory and Multifactor Models of Risk and Return",
+  "objective": "Explain how to construct a portfolio to hedge exposure to multiple factors.",
+  "study_note": {
+   "pt": "Para neutralizar exposições, escolhe-se posições em instrumentos (futuros, ETFs, carteiras de fatores) cuja soma de betas a cada fator cancele o beta da carteira àquele fator: resolve-se um sistema com tantas equações quanto fatores. Ex.: para zerar exposição a juros e a ações, usam-se um futuro de taxa e um futuro de índice nas quantidades que anulam cada beta. O hedge deixa o risco residual e exige rebalanceamento.",
+   "en": "To neutralize exposures, choose positions in instruments (futures, ETFs, factor portfolios) whose betas to each factor sum to cancel the portfolio's beta to that factor: solve a system with as many equations as factors. Example: to zero out rate and equity exposure, use a rate future and an index future in quantities that offset each beta. The hedge leaves residual risk and requires rebalancing.",
+   "f": "Σⱼ nⱼβⱼₖ + β_p,ₖ = 0 para cada fator k (for each factor k)"
+  },
+  "existing_questions": [
+   {
+    "stem": "A USD 50 million equity portfolio has factor betas of 1.2 to factor 1 and -0.4 to factor 2. Two pure factor portfolios exist, each with a beta of 1 to its own factor and 0 to the other. To neutralize both exposures, what position in the factor 2 pure portfolio is required (USD million; positive = long)?",
+    "options": [
+     "-20",
+     "+60",
+     "-60",
+     "+20"
+    ],
+    "correct": 3,
+    "kind": "calc"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-6-LO4-Q4",
+  "lo_id": "FRM27-FRM-6-LO4",
+  "reading": "Chapter 6. The Arbitrage Pricing Theory and Multifactor Models of Risk and Return",
+  "objective": "Explain how to construct a portfolio to hedge exposure to multiple factors.",
+  "study_note": {
+   "pt": "Para neutralizar exposições, escolhe-se posições em instrumentos (futuros, ETFs, carteiras de fatores) cuja soma de betas a cada fator cancele o beta da carteira àquele fator: resolve-se um sistema com tantas equações quanto fatores. Ex.: para zerar exposição a juros e a ações, usam-se um futuro de taxa e um futuro de índice nas quantidades que anulam cada beta. O hedge deixa o risco residual e exige rebalanceamento.",
+   "en": "To neutralize exposures, choose positions in instruments (futures, ETFs, factor portfolios) whose betas to each factor sum to cancel the portfolio's beta to that factor: solve a system with as many equations as factors. Example: to zero out rate and equity exposure, use a rate future and an index future in quantities that offset each beta. The hedge leaves residual risk and requires rebalancing.",
+   "f": "Σⱼ nⱼβⱼₖ + β_p,ₖ = 0 para cada fator k (for each factor k)"
+  },
+  "existing_questions": [
+   {
+    "stem": "A USD 50 million equity portfolio has factor betas of 1.2 to factor 1 and -0.4 to factor 2. Two pure factor portfolios exist, each with a beta of 1 to its own factor and 0 to the other. To neutralize both exposures, what position in the factor 2 pure portfolio is required (USD million; positive = long)?",
+    "options": [
+     "-20",
+     "+60",
+     "-60",
+     "+20"
+    ],
+    "correct": 3,
+    "kind": "calc"
+   }
+  ],
+  "correct_position": 1,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-6-LO5-Q3",
+  "lo_id": "FRM27-FRM-6-LO5",
+  "reading": "Chapter 6. The Arbitrage Pricing Theory and Multifactor Models of Risk and Return",
+  "objective": "Describe and apply the Fama-French three-factor model in estimating asset returns.",
+  "study_note": {
+   "pt": "O modelo de Fama-French estende o CAPM com dois fatores além do mercado: SMB (small minus big, prêmio de empresas pequenas) e HML (high minus low book-to-market, prêmio de valor). O retorno esperado excedente é beta de mercado × prêmio de mercado + beta SMB × prêmio SMB + beta HML × prêmio HML. Explica melhor retornos de seção cruzada que o CAPM; os betas vêm de regressão em séries temporais.",
+   "en": "The Fama-French model extends the CAPM with two factors beyond the market: SMB (small minus big, the size premium) and HML (high minus low book-to-market, the value premium). Expected excess return is market beta × market premium + SMB beta × SMB premium + HML beta × HML premium. It explains cross-sectional returns better than the CAPM; betas come from time-series regressions.",
+   "f": "Rᵢ − R_f = α + β_m(R_m − R_f) + s·SMB + h·HML + ε"
+  },
+  "existing_questions": [
+   {
+    "stem": "A stock has a market beta of 1.1, an SMB beta of 0.5 and an HML beta of -0.2. The risk-free rate is 2%, the market premium 6%, the SMB premium 2% and the HML premium 3%. What is its expected return under the Fama-French three-factor model?",
+    "options": [
+     "8.6%",
+     "9.0%",
+     "10.2%",
+     "7.0%"
+    ],
+    "correct": 1,
+    "kind": "calc"
+   },
+   {
+    "stem": "A Fama-French three-factor regression of a fund's excess returns gives a market beta of 1.0, an SMB loading of 0.6, an HML loading of −0.4 and an alpha statistically indistinguishable from zero. Which reading is most appropriate?",
+    "options": [
+     "It behaves like a large-cap value tilt, with no clear evidence of alpha",
+     "It behaves like a small-cap value tilt, so the manager clearly adds alpha",
+     "It behaves like a small-cap growth tilt, with no clear evidence of alpha",
+     "It has 60% of assets in small firms and is short 40% of its assets in value firms"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 2,
+  "difficulty": 2
+ },
+ {
+  "id": "FRM27-FRM-6-LO5-Q4",
+  "lo_id": "FRM27-FRM-6-LO5",
+  "reading": "Chapter 6. The Arbitrage Pricing Theory and Multifactor Models of Risk and Return",
+  "objective": "Describe and apply the Fama-French three-factor model in estimating asset returns.",
+  "study_note": {
+   "pt": "O modelo de Fama-French estende o CAPM com dois fatores além do mercado: SMB (small minus big, prêmio de empresas pequenas) e HML (high minus low book-to-market, prêmio de valor). O retorno esperado excedente é beta de mercado × prêmio de mercado + beta SMB × prêmio SMB + beta HML × prêmio HML. Explica melhor retornos de seção cruzada que o CAPM; os betas vêm de regressão em séries temporais.",
+   "en": "The Fama-French model extends the CAPM with two factors beyond the market: SMB (small minus big, the size premium) and HML (high minus low book-to-market, the value premium). Expected excess return is market beta × market premium + SMB beta × SMB premium + HML beta × HML premium. It explains cross-sectional returns better than the CAPM; betas come from time-series regressions.",
+   "f": "Rᵢ − R_f = α + β_m(R_m − R_f) + s·SMB + h·HML + ε"
+  },
+  "existing_questions": [
+   {
+    "stem": "A stock has a market beta of 1.1, an SMB beta of 0.5 and an HML beta of -0.2. The risk-free rate is 2%, the market premium 6%, the SMB premium 2% and the HML premium 3%. What is its expected return under the Fama-French three-factor model?",
+    "options": [
+     "8.6%",
+     "9.0%",
+     "10.2%",
+     "7.0%"
+    ],
+    "correct": 1,
+    "kind": "calc"
+   },
+   {
+    "stem": "A Fama-French three-factor regression of a fund's excess returns gives a market beta of 1.0, an SMB loading of 0.6, an HML loading of −0.4 and an alpha statistically indistinguishable from zero. Which reading is most appropriate?",
+    "options": [
+     "It behaves like a large-cap value tilt, with no clear evidence of alpha",
+     "It behaves like a small-cap value tilt, so the manager clearly adds alpha",
+     "It behaves like a small-cap growth tilt, with no clear evidence of alpha",
+     "It has 60% of assets in small firms and is short 40% of its assets in value firms"
+    ],
+    "correct": 2,
+    "kind": "concept"
+   }
+  ],
+  "correct_position": 3,
+  "difficulty": 3
+ }
+]

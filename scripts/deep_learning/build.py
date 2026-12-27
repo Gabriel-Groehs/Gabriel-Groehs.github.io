@@ -45,6 +45,9 @@ def main():
 <style>
 {css}
 </style>
+<script id="page-inspection-shortcuts">
+{(ROOT / 'assets/page-inspection-shortcuts.js').read_text(encoding='utf-8').rstrip()}
+</script>
 </head>
 <body>
 '''

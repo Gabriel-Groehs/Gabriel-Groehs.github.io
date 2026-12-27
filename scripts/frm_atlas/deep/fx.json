@@ -1,0 +1,778 @@
+{
+"FRM-1.2": {
+"pt": "VaR_c = z_c·σ − μ (μ, σ do retorno; VaR expresso como perda positiva); ES = (1/(1−c))·∫_c^1 VaR_u du, L = −R",
+"en": "VaR_c = z_c·σ − μ (return μ, σ; VaR as a positive loss); ES = (1/(1−c))·∫_c^1 VaR_u du, L = −R"
+},
+"FRM-1.3": {
+"pt": "EL = PD × LGD × EAD; UL = σ(L); capital econômico = quantil(L, c) − EL",
+"en": "EL = PD × LGD × EAD; UL = σ(L); economic capital = quantile(L, c) − EL"
+},
+"FRM-1.4": {
+"pt": "RAROC = retorno ajustado ao risco / capital econômico",
+"en": "RAROC = risk-adjusted return / economic capital"
+},
+"FRM-1.6": {
+"pt": "VaR_total = √(VaR₁² + VaR₂² + 2ρ·VaR₁·VaR₂) (média zero, distribuição elíptica); ρ = 1 → soma simples",
+"en": "VaR_total = √(VaR₁² + VaR₂² + 2ρ·VaR₁·VaR₂) (zero mean, elliptical distribution); ρ = 1 → simple sum"
+},
+"FRM-2.3": {
+"pt": "Hedge ratio de mínima variância h* = ρ·σ_S/σ_F",
+"en": "Minimum-variance hedge ratio h* = ρ·σ_S/σ_F"
+},
+"FRM-2.4": {
+"pt": "N_futuros = h*·(Q_A/Q_F); ΔP ≈ −D_mod·P·Δy",
+"en": "N_futures = h*·(Q_A/Q_F); ΔP ≈ −D_mod·P·Δy"
+},
+"FRM-4.1": {
+"pt": "Spread CDS ≈ λ·(1 − R) (taxa de risco × LGD)",
+"en": "CDS spread ≈ λ·(1 − R) (hazard rate × LGD)"
+},
+"FRM-6.4": {
+"pt": "Σⱼ nⱼβⱼₖ + β_p,ₖ = 0 para cada fator k",
+"en": "Σⱼ nⱼβⱼₖ + β_p,ₖ = 0 for each factor k"
+},
+"QA-1.2": {
+"pt": "Exclusivos: P(A∩B) = 0; Independentes: P(A∩B) = P(A)·P(B)",
+"en": "Mutually exclusive: P(A∩B) = 0; Independent: P(A∩B) = P(A)·P(B)"
+},
+"QA-2.5": {
+"pt": "Q(α) = F⁻¹(α); IQR = Q(0,75) − Q(0,25)",
+"en": "Q(α) = F⁻¹(α); IQR = Q(0.75) − Q(0.25)"
+},
+"QA-3.1": {
+"pt": "Binomial: P(k) = C(n,k)pᵏ(1−p)ⁿ⁻ᵏ; Poisson: P(k) = e^(−λ)λᵏ/k!; Exponencial: f(x) = λe^(−λx); Lognormal: E[X] = exp(μ + σ²/2)",
+"en": "Binomial: P(k) = C(n,k)pᵏ(1−p)ⁿ⁻ᵏ; Poisson: P(k) = e^(−λ)λᵏ/k!; Exponential: f(x) = λe^(−λx); Lognormal: E[X] = exp(μ + σ²/2)"
+},
+"QA-4.5": {
+"pt": "ρ = Cov(X,Y)/(σₓ·σᵧ); independência ⇒ ρ = 0, mas ρ = 0 ⇏ independência",
+"en": "ρ = Cov(X,Y)/(σₓ·σᵧ); independence ⇒ ρ = 0, but ρ = 0 ⇏ independence"
+},
+"QA-4.6": {
+"pt": "Cov(aX+b, cY+d) = ac·Cov(X,Y); Corr = sinal(ac)·Corr(X,Y)",
+"en": "Cov(aX+b, cY+d) = ac·Cov(X,Y); Corr = sign(ac)·Corr(X,Y)"
+},
+"QA-4.9": {
+"pt": "Cov(Xᵢ, Xⱼ) = 0 para i ≠ j; E[Xᵢ] = μ, Var(Xᵢ) = σ²",
+"en": "Cov(Xᵢ, Xⱼ) = 0 for i ≠ j; E[Xᵢ] = μ, Var(Xᵢ) = σ²"
+},
+"QA-5.4": {
+"pt": "Viés = E[θ̂] − θ; EQM = Var(θ̂) + Viés²",
+"en": "Bias = E[θ̂] − θ; MSE = Var(θ̂) + Bias²"
+},
+"QA-6.3": {
+"pt": "Poder = 1 − β; tamanho = α = P(rejeitar H₀ | H₀ verdadeira)",
+"en": "Power = 1 − β; size = α = P(reject H₀ | H₀ true)"
+},
+"QA-6.4": {
+"pt": "IC = θ̂ ± c·EP(θ̂); rejeita H₀ ⇔ θ₀ ∉ IC",
+"en": "CI = θ̂ ± c·SE(θ̂); reject H₀ ⇔ θ₀ ∉ CI"
+},
+"QA-6.5": {
+"pt": "p bilateral = 2·[1 − Φ(|z|)]; rejeitar se p < α",
+"en": "two-sided p = 2·[1 − Φ(|z|)]; reject if p < α"
+},
+"QA-6.6": {
+"pt": "θ̂ ± z_{α/2}·EP(θ̂); unilateral: θ̂ − z_α·EP",
+"en": "θ̂ ± z_{α/2}·SE(θ̂); one-sided: θ̂ − z_α·SE"
+},
+"QA-6.8": {
+"pt": "P(≥1 erro tipo I) = 1 − (1 − α)ᵐ; Bonferroni: α* = α/m",
+"en": "P(≥1 Type I error) = 1 − (1 − α)ᵐ; Bonferroni: α* = α/m"
+},
+"QA-7.7": {
+"pt": "p = 2·P(T > |t|); IC exclui 0 ⇔ |t| > t_c",
+"en": "p = 2·P(T > |t|); CI excludes 0 ⇔ |t| > t_c"
+},
+"QA-7.8": {
+"pt": "ρ = sinal(β̂₁)·√R²",
+"en": "ρ = sign(β̂₁)·√R²"
+},
+"QA-8.3": {
+"pt": "R² = 1 − RSS/TSS; R²aj = 1 − (1 − R²)(n−1)/(n−k−1)",
+"en": "R² = 1 − RSS/TSS; R²adj = 1 − (1 − R²)(n−1)/(n−k−1)"
+},
+"QA-9.1": {
+"pt": "BP/White: n·R²(resíduos²) ~ χ²(q)",
+"en": "BP/White: n·R²(residuals²) ~ χ²(q)"
+},
+"QA-9.7": {
+"pt": "Dᵢ = (resíduo padronizado)²·hᵢᵢ/[k(1−hᵢᵢ)] (Cook, forma usual)",
+"en": "Dᵢ = (standardized residual)²·hᵢᵢ/[k(1−hᵢᵢ)] (Cook, usual form)"
+},
+"QA-10.3": {
+"pt": "εₜ ~ WN(0, σ²); γ(h) = 0 para h ≠ 0",
+"en": "εₜ ~ WN(0, σ²); γ(h) = 0 for h ≠ 0"
+},
+"QA-10.6": {
+"pt": "Φ(L) = 1 − φ₁L − … − φₚLᵖ; estacionário se raízes de Φ(z) = 0 têm |z| > 1",
+"en": "Φ(L) = 1 − φ₁L − … − φₚLᵖ; stationary if roots of Φ(z) = 0 have |z| > 1"
+},
+"QA-10.7": {
+"pt": "μ = δ/(1 − φ); meia-vida = ln(0,5)/ln(φ)",
+"en": "μ = δ/(1 − φ); half-life = ln(0.5)/ln(φ)"
+},
+"QA-12.2": {
+"pt": "σ_anual = σ_dia·√252; Var(h dias) = h·σ²",
+"en": "σ_annual = σ_day·√252; Var(h days) = h·σ²"
+},
+"QA-12.7": {
+"pt": "ρᵢⱼ = βᵢ·βⱼ; com β comum, ρ = β²",
+"en": "ρᵢⱼ = βᵢ·βⱼ; with common β, ρ = β²"
+},
+"QA-14.5": {
+"pt": "Variância explicada do componente j = λⱼ/Σλ",
+"en": "Explained variance of component j = λⱼ/Σλ"
+},
+"QA-14.6": {
+"pt": "Inércia = Σₖ Σ_{x∈Cₖ} ‖x − μₖ‖²",
+"en": "Inertia = Σₖ Σ_{x∈Cₖ} ‖x − μₖ‖²"
+},
+"QA-15.2": {
+"pt": "Precisão = VP/(VP+FP); Recall = VP/(VP+FN); F1 = 2PR/(P+R)",
+"en": "Precision = TP/(TP+FP); Recall = TP/(TP+FN); F1 = 2PR/(P+R)"
+},
+"QA-15.5": {
+"pt": "Gini = 1 − Σ pₖ²; Entropia = −Σ pₖ·ln pₖ",
+"en": "Gini = 1 − Σ pₖ²; Entropy = −Σ pₖ·ln pₖ"
+},
+"FMP-1.3": {
+"pt": "Capital ≥ 8% × RWA (Basileia I)",
+"en": "Capital ≥ 8% × RWA (Basel I)"
+},
+"FMP-2.2": {
+"pt": "Prêmio puro = Σ q_t · B · v^t ; prêmios periódicos: P · ä = VP(benefícios)",
+"en": "Net premium = Σ q_t · B · v^t ; periodic premiums: P · ä = PV(benefits)"
+},
+"FMP-2.6": {
+"pt": "Combined = Sinistros/Prêmios + Despesas/Prêmios ; Operating = Combined − Receita de investimento/Prêmios",
+"en": "Combined = Losses/Premiums + Expenses/Premiums ; Operating = Combined − Investment income/Premiums"
+},
+"FMP-3.3": {
+"pt": "NAV = (Ativos − Passivos) / Nº de cotas",
+"en": "NAV = (Assets − Liabilities) / No. of shares"
+},
+"FMP-3.5": {
+"pt": "Líquido = Bruto − Adm − Perf ; Perf = 20% × max(0, Bruto − Adm − hurdle)",
+"en": "Net = Gross − Mgmt − Perf ; Perf = 20% × max(0, Gross − Mgmt − hurdle)"
+},
+"FMP-4.4": {
+"pt": "Forward comprado = S_T − K ; Call = max(S_T − K, 0) ; Put = max(K − S_T, 0)",
+"en": "Long forward = S_T − K ; Call = max(S_T − K, 0) ; Put = max(K − S_T, 0)"
+},
+"FMP-4.8": {
+"pt": "Lucro = F − S₀·e^{rT}",
+"en": "Profit = F − S₀·e^{rT}"
+},
+"FMP-5.3": {
+"pt": "Exposição líquida = max(Σ valores, 0)",
+"en": "Net exposure = max(Σ values, 0)"
+},
+"FMP-5.5": {
+"pt": "Equity/valor = (N·P − Empréstimo)/(N·P) ; chamada se < manutenção",
+"en": "Equity/value = (N·P − Loan)/(N·P) ; margin call if < maintenance"
+},
+"FMP-7.2": {
+"pt": "F_T = S_T ; base = S − F → 0",
+"en": "F_T = S_T ; basis = S − F → 0"
+},
+"FMP-8.3": {
+"pt": "b = S − F ; Preço efetivo = S₂ + F₁ − F₂ = F₁ + b₂",
+"en": "b = S − F ; Effective price = S₂ + F₁ − F₂ = F₁ + b₂"
+},
+"FMP-8.4": {
+"pt": "h* = ρ·σ_S/σ_F ; Efetividade = ρ²",
+"en": "h* = ρ·σ_S/σ_F ; Effectiveness = ρ²"
+},
+"FMP-8.5": {
+"pt": "Hedge vendido: S₂ + (F₁ − F₂) ; Hedge comprado: S₂ − (F₂ − F₁)",
+"en": "Short hedge: S₂ + (F₁ − F₂) ; Long hedge: S₂ − (F₂ − F₁)"
+},
+"FMP-8.6": {
+"pt": "N* = h*·Q_A/Q_F ; com tailing: N* = h*·V_A/V_F",
+"en": "N* = h*·Q_A/Q_F ; with tailing: N* = h*·V_A/V_F"
+},
+"FMP-9.2": {
+"pt": "Spread = Ask − Bid ; relativo = (Ask − Bid)/((Ask + Bid)/2)",
+"en": "Spread = Ask − Bid ; relative = (Ask − Bid)/((Ask + Bid)/2)"
+},
+"FMP-9.8": {
+"pt": "Δ moeda base = S₁/S₀ − 1 ; Δ moeda cotada = S₀/S₁ − 1",
+"en": "Δ base currency = S₁/S₀ − 1 ; Δ quote currency = S₀/S₁ − 1"
+},
+"FMP-10.2": {
+"pt": "Lucro = S₀ − S₁ − Dividendos",
+"en": "Profit = S₀ − S₁ − Dividends"
+},
+"FMP-11.2": {
+"pt": "F = S·e^((r+u−y)T); F = S·e^((r−l)T) com lease rate l",
+"en": "F = S·e^((r+u−y)T); F = S·e^((r−l)T) with lease rate l"
+},
+"FMP-11.5": {
+"pt": "Lucro = F − S·e^((r+u)T) (cash-and-carry)",
+"en": "Profit = F − S·e^((r+u)T) (cash-and-carry)"
+},
+"FMP-11.8": {
+"pt": "F = (S + VP(custos))·e^(rT); F = S·e^((r+u)T)",
+"en": "F = (S + PV(costs))·e^(rT); F = S·e^((r+u)T)"
+},
+"FMP-15.6": {
+"pt": "Variância: N_var(σ²−K_var); volatilidade: N_vol(σ−K_vol)",
+"en": "Variance: N_var(σ²−K_var); volatility: N_vol(σ−K_vol)"
+},
+"FMP-17.9": {
+"pt": "Retorno esperado ≈ yield − PD·(1 − recuperação)",
+"en": "Expected return ≈ yield − PD·(1 − recovery)"
+},
+"FMP-19.1": {
+"pt": "Juros = principal·taxa·(dias/base)",
+"en": "Interest = principal·rate·(days/basis)"
+},
+"FMP-19.3": {
+"pt": "Sujo = limpo + 3·60/182",
+"en": "Dirty = clean + 3·60/182"
+},
+"FMP-19.4": {
+"pt": "CF = preço do bond a 6% por 1 de face",
+"en": "CF = bond price at 6% per 1 of face"
+},
+"FMP-19.5": {
+"pt": "Custo = cotação − F·CF",
+"en": "Cost = quote − F·CF"
+},
+"FMP-19.7": {
+"pt": "F = (S−I)e^(rT); F cotado = (F−AI)/CF",
+"en": "F = (S−I)e^(rT); quoted F = (F−AI)/CF"
+},
+"FMP-20.1": {
+"pt": "Líquido = N·(R_fixa − R_flut)·τ",
+"en": "Net = N·(R_fixed − R_float)·τ"
+},
+"FMP-20.7": {
+"pt": "V(pagador fixo) = B_flut − B_fixo",
+"en": "V(fixed payer) = B_float − B_fixed"
+},
+"VRM-1.2": {
+"pt": "Normal: assimetria = 0, curtose = 3",
+"en": "Normal: skewness = 0, kurtosis = 3"
+},
+"VRM-1.6": {
+"pt": "VaR(X+Y) > VaR(X) + VaR(Y) é possível",
+"en": "VaR(X+Y) > VaR(X) + VaR(Y) is possible"
+},
+"VRM-2.1": {
+"pt": "Linear: ΔV ≈ δ·ΔS; não linear: ΔV ≈ δ·ΔS + ½·Γ·ΔS²",
+"en": "Linear: ΔV ≈ δ·ΔS; non-linear: ΔV ≈ δ·ΔS + ½·Γ·ΔS²"
+},
+"VRM-2.2": {
+"pt": "L = −P&L; VaR_c = quantil_c(L) = −quantil_(1−c)(P&L); ES_c = média do pior (1−c) de L",
+"en": "L = −P&L; VaR_c = quantile_c(L) = −quantile_(1−c)(P&L); ES_c = mean of the worst (1−c) of L"
+},
+"VRM-2.6": {
+"pt": "Erro amostral ∝ 1/√N",
+"en": "Sampling error ∝ 1/√N"
+},
+"VRM-4.2": {
+"pt": "PD incond.(t) = PD cond.(t) × S(t−1)",
+"en": "PD uncond.(t) = PD cond.(t) × S(t−1)"
+},
+"VRM-4.8": {
+"pt": "P(n anos) = Pⁿ; Σj pij = 1",
+"en": "P(n years) = Pⁿ; Σj pij = 1"
+},
+"VRM-5.6": {
+"pt": "Spread ≈ λ × (1 − RR) + prêmio de risco",
+"en": "Spread ≈ λ × (1 − RR) + risk premium"
+},
+"VRM-6.1": {
+"pt": "Capital econômico = quantil(perdas, c) − EL",
+"en": "Economic capital = loss quantile(c) − EL"
+},
+"VRM-6.6": {
+"pt": "Zi = √ρ·M + √(1−ρ)·εi; default se Zi < N⁻¹(PD)",
+"en": "Zi = √ρ·M + √(1−ρ)·εi; default if Zi < N⁻¹(PD)"
+},
+"VRM-7.2": {
+"pt": "BIA: K = 15% × média(RB>0); TSA: K = Σ βi × RBi",
+"en": "BIA: K = 15% × avg(GI>0); TSA: K = Σ βi × GIi"
+},
+"VRM-7.4": {
+"pt": "L = Σi=1..N Xi, N ~ frequência, Xi ~ severidade",
+"en": "L = Σi=1..N Xi, N ~ frequency, Xi ~ severity"
+},
+"VRM-9.6": {
+"pt": "Dirty = Clean + AI; AI = cupom × (dias desde o último cupom / dias no período)",
+"en": "Dirty = Clean + AI; AI = coupon × (days since last coupon / days in period)"
+},
+"VRM-10.1": {
+"pt": "EAR = (1 + y/m)^m − 1; contínua: e^y − 1",
+"en": "EAR = (1 + y/m)^m − 1; continuous: e^y − 1"
+},
+"VRM-11.1": {
+"pt": "R_bruto = (P_fim + cupons + reinvest. − P_ini) / P_ini",
+"en": "R_gross = (P_end + coupons + reinvest. − P_beg) / P_beg"
+},
+"VRM-11.5": {
+"pt": "PV_anuidade = C·[1 − (1+r)^(−n)]/r; PV_perp = C/r",
+"en": "PV_annuity = C·[1 − (1+r)^(−n)]/r; PV_perp = C/r"
+},
+"VRM-11.9": {
+"pt": "Roll-down = P(t+Δ; curva atual) − P(t)",
+"en": "Roll-down = P(t+Δ; current curve) − P(t)"
+},
+"VRM-12.5": {
+"pt": "DV01 = D × P × 0,0001",
+"en": "DV01 = D × P × 0.0001"
+},
+"VRM-12.9": {
+"pt": "w_c + w_l = 1; w_c·D_c + w_l·D_l = D_bullet",
+"en": "w_s + w_l = 1; w_s·D_s + w_l·D_l = D_bullet"
+},
+"VRM-13.2": {
+"pt": "KR01ₖ = −ΔP / (1 bp da taxa-chave k); Σ KR01ₖ ≈ DV01",
+"en": "KR01ₖ = −ΔP / (1 bp of key rate k); Σ KR01ₖ ≈ DV01"
+},
+"VRM-13.4": {
+"pt": "Σⱼ nⱼ · KR01_j,k = −KR01_p,k  (para todo k)",
+"en": "Σⱼ nⱼ · KR01_j,k = −KR01_p,k  (for all k)"
+},
+"VRM-13.7": {
+"pt": "D_k = KR01_k / (P × 0,0001)",
+"en": "D_k = KR01_k / (P × 0.0001)"
+},
+"VRM-15.2": {
+"pt": "σ_anual = s × √(períodos por ano)",
+"en": "σ_annual = s × √(periods per year)"
+},
+"VRM-15.8": {
+"pt": "Valor do warrant = N/(N+M) × call (preço da ação antes do anúncio)",
+"en": "Warrant value = N/(N+M) × call (share price before the announcement)"
+},
+"VRM-16.6": {
+"pt": "n_T = −Γ_P/Γ_T; depois Δ_ações = −(Δ_P + n_T·Δ_T)",
+"en": "n_T = −Γ_P/Γ_T; then Δ_stock = −(Δ_P + n_T·Δ_T)"
+},
+"MR-1.1": {
+"pt": "VaR(α) = −quantil₁₋α do P&L; n=1000, α=95% → ≈ 50ª pior perda",
+"en": "VaR(α) = −quantile₁₋α of P&L; n=1000, α=95% → ≈ 50th worst loss"
+},
+"MR-1.3": {
+"pt": "ES = (1/(1−α))·∫_α^1 VaR_u du; normal: ES = −μ + σ·φ(zα)/(1−α)",
+"en": "ES = (1/(1−α))·∫_α^1 VaR_u du; normal: ES = −μ + σ·φ(zα)/(1−α)"
+},
+"MR-1.4": {
+"pt": "q̂p = X₍np₎ (estatística de ordem), interpolada se np não inteiro",
+"en": "q̂p = X₍np₎ (order statistic), interpolated if np not an integer"
+},
+"MR-4.6": {
+"pt": "Capital = max(VaR₋₁, mₜ · média₆₀(VaR)), mₜ = 3 + add-on",
+"en": "Capital = max(VaR₋₁, mₜ · avg₆₀(VaR)), mₜ = 3 + add-on"
+},
+"MR-5.2": {
+"pt": "σ²ᵢ = βᵢ²σ²ₘ + σ²ε ; VaR_total = √(VaR_geral² + VaR_específico²)",
+"en": "σ²ᵢ = βᵢ²σ²ₘ + σ²ε ; VaR_total = √(VaR_general² + VaR_specific²)"
+},
+"MR-5.7": {
+"pt": "Forward = S·e^(−qT) − K·e^(−rT) ; opção ≈ Δ·S",
+"en": "Forward = S·e^(−qT) − K·e^(−rT) ; option ≈ Δ·S"
+},
+"MR-7.2": {
+"pt": "uₜ = F̂ₜ(xₜ) ; simulação: uₜ = #{P&L_sim < xₜ}/N",
+"en": "uₜ = F̂ₜ(xₜ) ; simulation: uₜ = #{P&L_sim < xₜ}/N"
+},
+"MR-8.4": {
+"pt": "Payoff = N·(ρ_real − ρ_fixa) ; ρ_real = 2/(n²−n)·Σᵢ<ⱼ ρᵢⱼ",
+"en": "Payoff = N·(ρ_real − ρ_fixed) ; ρ_real = 2/(n²−n)·Σᵢ<ⱼ ρᵢⱼ"
+},
+"MR-12.4": {
+"pt": "deriva_Q = deriva_P − λ·σ",
+"en": "drift_Q = drift_P − λ·σ"
+},
+"MR-12.6": {
+"pt": "Preço_mercado = Preço_modelo(r + OAS)",
+"en": "Price_market = Price_model(r + OAS)"
+},
+"MR-12.7": {
+"pt": "nós = n+1 versus 2ⁿ",
+"en": "nodes = n+1 versus 2ⁿ"
+},
+"MR-13.3": {
+"pt": "E[1/(1+r)] > 1/(1+E[r]) ; efeito ≈ σ²T²/6",
+"en": "E[1/(1+r)] > 1/(1+E[r]) ; effect ≈ σ²T²/6"
+},
+"MR-13.4": {
+"pt": "Retorno esperado ≈ r + λ·(sensibilidade × σ)",
+"en": "Expected return ≈ r + λ·(sensitivity × σ)"
+},
+"MR-14.2": {
+"pt": "dr ~ N(0, σ²·dt) ; desvio = σ√dt",
+"en": "dr ~ N(0, σ²·dt) ; std. dev. = σ√dt"
+},
+"MR-14.7": {
+"pt": "E[r_T] = θ + (r₀−θ)·e^(−kT) ; meia-vida = ln2/k",
+"en": "E[r_T] = θ + (r₀−θ)·e^(−kT) ; half-life = ln2/k"
+},
+"MR-16.3": {
+"pt": "Δxᵢ = kᵢ·(alvoᵢ − xᵢ)·dt + σᵢ·√dt·Zᵢ",
+"en": "Δxᵢ = kᵢ·(targetᵢ − xᵢ)·dt + σᵢ·√dt·Zᵢ"
+},
+"CR-3.5": {
+"pt": "Reserva final = reserva inicial + provisão − baixas + recuperações",
+"en": "Ending reserve = beginning reserve + provision − charge-offs + recoveries"
+},
+"CR-3.6": {
+"pt": "EL = PD × LGD × EAD; UL = desvio-padrão da perda",
+"en": "EL = PD × LGD × EAD; UL = standard deviation of loss"
+},
+"CR-3.7": {
+"pt": "ECL = Σ PD_t × LGD_t × EAD_t × fator de desconto_t",
+"en": "ECL = Σ PD_t × LGD_t × EAD_t × discount factor_t"
+},
+"CR-4.2": {
+"pt": "LGD = 1 − taxa de recuperação",
+"en": "LGD = 1 − recovery rate"
+},
+"CR-4.4": {
+"pt": "UL = EAD × LGD × √(PD(1−PD)); com LGD estocástica: EAD × √(PD σ²_LGD + LGD² PD(1−PD))",
+"en": "UL = EAD × LGD × √(PD(1−PD)); with stochastic LGD: EAD × √(PD σ²_LGD + LGD² PD(1−PD))"
+},
+"CR-4.7": {
+"pt": "EC = perda no quantil α − EL ≈ k × σ_P",
+"en": "EC = loss at quantile α − EL ≈ k × σ_P"
+},
+"CR-5.3": {
+"pt": "RWA = Σ exposição_i × peso_i; CAR = capital / RWA ≥ 8%",
+"en": "RWA = Σ exposure_i × weight_i; CAR = capital / RWA ≥ 8%"
+},
+"CR-5.7": {
+"pt": "RAROC = (receita − custos − EL) / capital econômico",
+"en": "RAROC = (revenue − costs − EL) / economic capital"
+},
+"CR-7.5": {
+"pt": "taxa de perda = taxa de default × LGD",
+"en": "loss rate = default rate × LGD"
+},
+"CR-7.6": {
+"pt": "AR = área(modelo − aleatório) / área(perfeito − aleatório) = 2·AUC − 1",
+"en": "AR = area(model − random) / area(perfect − random) = 2·AUC − 1"
+},
+"CR-8.2": {
+"pt": "CRP = spread de default × (σ_ações / σ_títulos)",
+"en": "CRP = default spread × (σ_equity / σ_bonds)"
+},
+"CR-9.2": {
+"pt": "Z = 1,2·X1 + 1,4·X2 + 3,3·X3 + 0,6·X4 + 0,999·X5",
+"en": "Z = 1.2·X1 + 1.4·X2 + 3.3·X3 + 0.6·X4 + 0.999·X5"
+},
+"CR-9.4": {
+"pt": "P(n anos) = P^n; PD marginal(t) = PDcum(t) − PDcum(t−1)",
+"en": "P(n years) = P^n; marginal PD(t) = PDcum(t) − PDcum(t−1)"
+},
+"CR-9.9": {
+"pt": "base = spread CDS − spread do título",
+"en": "basis = CDS spread − bond spread"
+},
+"CR-10.2": {
+"pt": "Credit VaR = perda no quantil α − EL",
+"en": "Credit VaR = loss at quantile α − EL"
+},
+"CR-10.3": {
+"pt": "VaR = valor médio − valor no percentil α",
+"en": "VaR = mean value − value at percentile α"
+},
+"CR-10.4": {
+"pt": "WCDR = N[(N⁻¹(PD) + √ρ·N⁻¹(0,999))/√(1−ρ)]; K = LGD·(WCDR − PD)·MA",
+"en": "WCDR = N[(N⁻¹(PD) + √ρ·N⁻¹(0.999))/√(1−ρ)]; K = LGD·(WCDR − PD)·MA"
+},
+"CR-12.2": {
+"pt": "CVA = (1−R) Σ q_i · v_i; valor = f_nd − CVA + DVA",
+"en": "CVA = (1−R) Σ q_i · v_i; value = f_nd − CVA + DVA"
+},
+"CR-13.4": {
+"pt": "upfront ≈ (spread − cupom) × annuity de risco",
+"en": "upfront ≈ (spread − coupon) × risky annuity"
+},
+"CR-13.6": {
+"pt": "VP(spread × nocional remanescente) = VP(perdas da tranche)",
+"en": "PV(spread × remaining notional) = PV(tranche losses)"
+},
+"CR-15.1": {
+"pt": "Exposição = max(MtM, 0); perda = EAD × PD × LGD",
+"en": "Exposure = max(MtM, 0); loss = EAD × PD × LGD"
+},
+"CR-15.4": {
+"pt": "Exposição = max(V, 0); LGD = 1 − R; perda esperada = PD × LGD × EAD",
+"en": "Exposure = max(V, 0); LGD = 1 − R; expected loss = PD × LGD × EAD"
+},
+"CR-15.7": {
+"pt": "Preço ≈ V₀ + CVA − DVA + FVA + MVA + KVA + ColVA",
+"en": "Price ≈ V₀ + CVA − DVA + FVA + MVA + KVA + ColVA"
+},
+"CR-16.2": {
+"pt": "Exposição líquida = max(Σ Vi, 0); bruta = Σ max(Vi, 0)",
+"en": "Net exposure = max(Σ Vi, 0); gross = Σ max(Vi, 0)"
+},
+"CR-16.3": {
+"pt": "Líquido/Bruto ≈ √[(1 + (N − 1)ρ)/N]",
+"en": "Net/Gross ≈ √[(1 + (N − 1)ρ)/N]"
+},
+"CR-16.5": {
+"pt": "Nocional líquido = 100 − 60 = 40",
+"en": "Net notional = 100 − 60 = 40"
+},
+"CR-17.2": {
+"pt": "Credit support amount = max(V − Threshold, 0) + IM; transferir se abs(Δ) ≥ MTA",
+"en": "Credit support amount = max(V − Threshold, 0) + IM; transfer if abs(Δ) ≥ MTA"
+},
+"CR-17.3": {
+"pt": "Requerido = max(V − Th, 0) + IM; Chamada = Requerido − colateral mantido",
+"en": "Required = max(V − Th, 0) + IM; Call = Required − collateral held"
+},
+"CR-17.11": {
+"pt": "EAD (IMM) = α × EEPE, com α = 1,4",
+"en": "EAD (IMM) = α × EEPE, with α = 1.4"
+},
+"CR-18.4": {
+"pt": "IM = quantil alto da variação de valor da carteira no período de risco de margem",
+"en": "IM = high quantile of the portfolio value change over the margin period of risk"
+},
+"CR-19.1": {
+"pt": "EE = E[max(V,0)]; EPE = (1/T)∫EE dt; EEE(t) = max(EEE(t−1), EE(t)); EEPE = média da EEE em 1 ano",
+"en": "EE = E[max(V,0)]; EPE = (1/T)∫EE dt; EEE(t) = max(EEE(t−1), EE(t)); EEPE = average EEE over 1 year"
+},
+"CR-19.8": {
+"pt": "Exposição ≈ max(V(t) − C(t − δ), 0), C = max(V − Threshold, 0) + IM",
+"en": "Exposure ≈ max(V(t) − C(t − δ), 0), C = max(V − Threshold, 0) + IM"
+},
+"CR-20.5": {
+"pt": "DVA = LGD_próprio Σ DF ENE PD_próprio; BCVA = CVA − DVA",
+"en": "DVA = LGD_own Σ DF ENE PD_own; BCVA = CVA − DVA"
+},
+"CR-20.9": {
+"pt": "ΔCVA = CVA(P + T) − CVA(P); spread corrente = CVA / risky annuity",
+"en": "ΔCVA = CVA(P + T) − CVA(P); running spread = CVA / risky annuity"
+},
+"CR-21.1": {
+"pt": "CE = max(V0, 0); EE(t) = E[max(V(t), 0)]; EPE = média temporal de EE",
+"en": "CE = max(V0, 0); EE(t) = E[max(V(t), 0)]; EPE = time average of EE"
+},
+"CR-21.4": {
+"pt": "EL_estr = PD_e × LGD_e × EAD_e; perda = Σ (EAD_e − colateral) × LGD_e",
+"en": "EL_stress = PD_s × LGD_s × EAD_s; loss = Σ (EAD_s − collateral) × LGD_s"
+},
+"CR-21.6": {
+"pt": "Perda CVA = CVA_estr − CVA_base − ganho dos hedges",
+"en": "CVA loss = CVA_stress − CVA_base − hedge gain"
+},
+"CR-21.7": {
+"pt": "DVA = LGD_próprio Σ DF ENE PD_próprio",
+"en": "DVA = LGD_own Σ DF ENE PD_own"
+},
+"CR-22.2": {
+"pt": "Perda da tranche = min[max(L − A, 0), D − A] / (D − A)",
+"en": "Tranche loss = min[max(L − A, 0), D − A] / (D − A)"
+},
+"CR-22.5": {
+"pt": "Residual do equity = juros do colateral − despesas − juros senior − juros mezzanine",
+"en": "Equity residual = collateral interest − expenses − senior interest − mezzanine interest"
+},
+"CR-22.6": {
+"pt": "Saldo OC(t) = Saldo OC(t−1) + excess spread retido − perdas absorvidas",
+"en": "OC balance(t) = OC balance(t−1) + retained excess spread − absorbed losses"
+},
+"CR-22.7": {
+"pt": "OC = valor do colateral / principal das notas ≥ gatilho; IC = juros recebidos / juros devidos ≥ gatilho",
+"en": "OC = collateral value / note principal ≥ trigger; IC = interest received / interest due ≥ trigger"
+},
+"CR-22.10": {
+"pt": "CS01 ≈ [V(s + 1bp) − V(s)]; hedge ratio = sensib. tranche / sensib. índice",
+"en": "CS01 ≈ [V(s + 1bp) − V(s)]; hedge ratio = tranche sens. / index sens."
+},
+"CR-22.12": {
+"pt": "Resolver: Preço_modelo(ρ) = Preço_mercado",
+"en": "Solve: Price_model(ρ) = Price_market"
+},
+"CR-23.2": {
+"pt": "OC = valor dos ativos / valor das notas − 1",
+"en": "OC = asset value / note value − 1"
+},
+"CR-23.7": {
+"pt": "WAC = Σ cupom_i × saldo_i / Σ saldo_i; WAL = Σ t × P_t / Σ P_t; DSCR = NOI / serviço da dívida",
+"en": "WAC = Σ coupon_i × balance_i / Σ balance_i; WAL = Σ t × P_t / Σ P_t; DSCR = NOI / debt service"
+},
+"ORR-4.5": {
+"pt": "AND (independentes): P = ∏ pᵢ ; OR: P = 1 − ∏ (1 − pᵢ)",
+"en": "AND (independent): P = ∏ pᵢ ; OR: P = 1 − ∏ (1 − pᵢ)"
+},
+"ORR-4.6": {
+"pt": "EC = quantil(perda agregada, α) − perda esperada ; perda agregada = Σᵢ₌₁ᴺ Xᵢ , N ~ frequência, X ~ severidade",
+"en": "EC = quantile(aggregate loss, α) − expected loss ; aggregate loss = Σᵢ₌₁ᴺ Xᵢ , N ~ frequency, X ~ severity"
+},
+"ORR-18.2": {
+"pt": "RAROC = (Receitas − Custos − Perda esperada + Retorno s/ capital − Impostos) / Capital econômico",
+"en": "RAROC = (Revenues − Costs − Expected loss + Return on capital − Taxes) / Economic capital"
+},
+"ORR-18.3": {
+"pt": "RAROC = (Receita − Custo − PE + retorno s/ capital) × (1 − t) / CE ; aceitar se RAROC > hurdle",
+"en": "RAROC = (Revenue − Cost − EL + return on capital) × (1 − t) / EC ; accept if RAROC > hurdle"
+},
+"ORR-18.5": {
+"pt": "Hurdle = ke = rf + β (rm − rf) ; criar valor se RAROC > ke",
+"en": "Hurdle = ke = rf + β (rm − rf) ; value created if RAROC > ke"
+},
+"ORR-18.6": {
+"pt": "RAROC ajustado = (RAROC − rf) / β ; viável se > (rm − rf)",
+"en": "Adjusted RAROC = (RAROC − rf) / β ; viable if > (rm − rf)"
+},
+"ORR-21.2": {
+"pt": "RWA = Σ (exposição × peso de risco) ; capital total ≥ 8% × RWA ; Tier 1 ≥ 4% × RWA",
+"en": "RWA = Σ (exposure × risk weight) ; total capital ≥ 8% × RWA ; Tier 1 ≥ 4% × RWA"
+},
+"ORR-21.6": {
+"pt": "K = LGD × [N((N⁻¹(PD) + √ρ·N⁻¹(0,999))/√(1−ρ)) − PD] ; RWA = 12,5 × K × EAD",
+"en": "K = LGD × [N((N⁻¹(PD) + √ρ·N⁻¹(0.999))/√(1−ρ)) − PD] ; RWA = 12.5 × K × EAD"
+},
+"ORR-21.7": {
+"pt": "BIA: K = 15% × média₃ᵃ(RB>0) ; TSA: K = Σ βᵢ × RBᵢ , βᵢ ∈ [12%, 18%]",
+"en": "BIA: K = 15% × avg₃ʸ(GI>0) ; TSA: K = Σ βᵢ × GIᵢ , βᵢ ∈ [12%, 18%]"
+},
+"ORR-22.1": {
+"pt": "Capital = max(VaRₜ₋₁ , mc·VaR₆₀) + max(sVaRₜ₋₁ , ms·sVaR₆₀) + IRC + CR + risco específico ; m ≥ 3",
+"en": "Capital = max(VaRₜ₋₁ , mc·VaR₆₀) + max(sVaRₜ₋₁ , ms·sVaR₆₀) + IRC + CR + specific risk ; m ≥ 3"
+},
+"ORR-22.4": {
+"pt": "CET1 ≥ 4,5% ; Tier 1 = CET1 + AT1 ≥ 6% ; Capital total = Tier 1 + Tier 2 ≥ 8% (do RWA)",
+"en": "CET1 ≥ 4.5% ; Tier 1 = CET1 + AT1 ≥ 6% ; Total capital = Tier 1 + Tier 2 ≥ 8% (of RWA)"
+},
+"ORR-22.5": {
+"pt": "CET1 mínimo com colchão = 4,5% + 2,5% + CCyB (0–2,5%) + sobretaxa G-SIB",
+"en": "Minimum CET1 with buffer = 4.5% + 2.5% + CCyB (0–2.5%) + G-SIB surcharge"
+},
+"ORR-22.6": {
+"pt": "Alavancagem = Tier 1 / Exposição ≥ 3% ; LCR = HQLA / Saídas líquidas 30d ≥ 100% ; NSFR = ASF / RSF ≥ 100%",
+"en": "Leverage = Tier 1 / Exposure ≥ 3% ; LCR = HQLA / Net outflows 30d ≥ 100% ; NSFR = ASF / RSF ≥ 100%"
+},
+"ORR-23.3": {
+"pt": "RWA total = max( RWA modelos ; 72,5% × RWA padronizado )",
+"en": "Total RWA = max( model RWA ; 72.5% × standardized RWA )"
+},
+"ORR-24.1": {
+"pt": "BI = ILDC + SC + FC ; BIC = 12%·min(BI,1bi) + 15%·[min(BI,30bi)−1bi]⁺ + 18%·[BI−30bi]⁺ ; ILM = ln(e − 1 + (LC/BIC)^0,8) ; K = BIC × ILM ; LC = 15 × média anual de perdas (10 anos)",
+"en": "BI = ILDC + SC + FC ; BIC = 12%·min(BI,1bn) + 15%·[min(BI,30bn)−1bn]⁺ + 18%·[BI−30bn]⁺ ; ILM = ln(e − 1 + (LC/BIC)^0.8) ; K = BIC × ILM ; LC = 15 × average annual losses (10 years)"
+},
+"LTR-1.1": {
+"pt": "Custo = ½ Σ Sᵢ·|qᵢ| ; LVaR = VaR + Custo ; Custo(estresse) = ½ Σ (S̄ᵢ + kσᵢ)·|qᵢ|",
+"en": "Cost = ½ Σ Sᵢ·|qᵢ| ; LVaR = VaR + Cost ; Cost(stress) = ½ Σ (S̄ᵢ + kσᵢ)·|qᵢ|"
+},
+"LTR-1.3": {
+"pt": "LCR = HQLA ÷ saídas líquidas 30d ≥ 100% ; NSFR = ASF ÷ RSF ≥ 100%",
+"en": "LCR = HQLA ÷ net outflows 30d ≥ 100% ; NSFR = ASF ÷ RSF ≥ 100%"
+},
+"LTR-2.4": {
+"pt": "Alavancagem = A ÷ E ; ROE = ROA + (D÷E)·(ROA − i)",
+"en": "Leverage = A ÷ E ; ROE = ROA + (D÷E)·(ROA − i)"
+},
+"LTR-2.6": {
+"pt": "Custo = ½·S̄·V ; Custo estresse = ½·(S̄ + zσ_S)·V ; LVaR = VaR + custo",
+"en": "Cost = ½·S̄·V ; Stress cost = ½·(S̄ + zσ_S)·V ; LVaR = VaR + cost"
+},
+"LTR-5.1": {
+"pt": "Posição líquida = Oferta − Demanda",
+"en": "Net position = Supply − Demand"
+},
+"LTR-7.3": {
+"pt": "CFaR = E[fluxo acumulado] − quantil_α do fluxo acumulado",
+"en": "CFaR = E[cumulative flow] − quantile_α of cumulative flow"
+},
+"LTR-7.4": {
+"pt": "Acumulado(t) = Σ_{s≤t} (entradas_s − saídas_s)",
+"en": "Cumulative(t) = Σ_{s≤t} (inflows_s − outflows_s)"
+},
+"LTR-7.5": {
+"pt": "Caixa do repo = V·(1−h) ; Recompra = Caixa·(1 + r·t/360)",
+"en": "Repo cash = V·(1−h) ; Repurchase = Cash·(1 + r·t/360)"
+},
+"LTR-9.2": {
+"pt": "Buffer = Σ Vᵢ·(1 − hᵢ), apenas ativos não onerados",
+"en": "Buffer = Σ Vᵢ·(1 − hᵢ), unencumbered assets only"
+},
+"LTR-12.2": {
+"pt": "Gap = Empréstimos projetados − Depósitos core",
+"en": "Gap = Projected loans − Core deposits"
+},
+"LTR-12.4": {
+"pt": "Custo médio = Σ(Fundoᵢ·custoᵢ) ÷ Σ Fundoᵢ",
+"en": "Average cost = Σ(Fundᵢ·costᵢ) ÷ Σ Fundᵢ"
+},
+"LTR-13.1": {
+"pt": "Recompra = Caixa × (1 + r × dias/360)",
+"en": "Repurchase = Cash × (1 + r × days/360)"
+},
+"LTR-13.5": {
+"pt": "Special spread = taxa GC − taxa repo special",
+"en": "Special spread = GC rate − special repo rate"
+},
+"LTR-13.7": {
+"pt": "Vantagem = (r_GC − r_special) × V × dias/360",
+"en": "Advantage = (r_GC − r_special) × V × days/360"
+},
+"LTR-14.4": {
+"pt": "Custo = Não sacado × % saque estresse × (custo funding − rendimento HQLA)",
+"en": "Cost = Undrawn × stress drawdown % × (funding cost − HQLA yield)"
+},
+"LTR-16.2": {
+"pt": "Basis = diferença entre a taxa implícita do swap e a taxa de mercado (negativa = prêmio pelo dólar)",
+"en": "Basis = swap-implied rate minus market rate (negative = premium for dollars)"
+},
+"LTR-16.3": {
+"pt": "F/S = (1 + i_USD)/(1 + i_EUR) ; basis = desvio da CIP",
+"en": "F/S = (1 + i_USD)/(1 + i_EUR) ; basis = CIP deviation"
+},
+"LTR-17.3": {
+"pt": "DGAP = D_A − (L/A)·D_L ; ΔPL ≈ −DGAP·A·Δi/(1+i)",
+"en": "DGAP = D_A − (L/A)·D_L ; ΔE ≈ −DGAP·A·Δi/(1+i)"
+},
+"CI-6.3": {
+"pt": "d_t = d_{t−1}·(1 + r)/(1 + g) − pb_t  (pb = saldo primário/PIB)",
+"en": "d_t = d_{t−1}·(1 + r)/(1 + g) − pb_t  (pb = primary balance/GDP)"
+},
+"IM-3.4": {
+"pt": "IR = IC × √BR; com restrições: IR = TC × IC × √BR",
+"en": "IR = IC × √BR; with constraints: IR = TC × IC × √BR"
+},
+"IM-4.2": {
+"pt": "alpha ≈ volatilidade × IC × score",
+"en": "alpha ≈ volatility × IC × score"
+},
+"IM-4.7": {
+"pt": "Comprar se MCVA > PC; vender se MCVA < −SC; senão manter",
+"en": "Buy if MCVA > PC; sell if MCVA < −SC; else hold"
+},
+"IM-5.3": {
+"pt": "(μ_i − r_f)/β_i igual entre os ativos no ótimo",
+"en": "(μ_i − r_f)/β_i equal across assets at optimum"
+},
+"IM-5.4": {
+"pt": "x* = (σ_2² − σ_12)/(σ_1² + σ_2² − 2σ_12); max Sharpe: (μ_i − r_f)/β_i = constante",
+"en": "x* = (σ_2² − σ_12)/(σ_1² + σ_2² − 2σ_12); max Sharpe: (μ_i − r_f)/β_i = constant"
+},
+"IM-7.1": {
+"pt": "TWR = Π(1 + r_t) − 1; DWR: TIR dos fluxos de caixa",
+"en": "TWR = Π(1 + r_t) − 1; DWR: IRR of cash flows"
+},
+"IM-7.4": {
+"pt": "t = α̂/SE(α̂); SE = σ(e)/√T; t = IR·√anos",
+"en": "t = α̂/SE(α̂); SE = σ(e)/√T; t = IR·√years"
+},
+"IM-7.9": {
+"pt": "Alocação = Σ(w_P − w_B)·r_B; Seleção = Σ w_P·(r_P − r_B)",
+"en": "Allocation = Σ(w_P − w_B)·r_B; Selection = Σ w_P·(r_P − r_B)"
+},
+"IM-11.3": {
+"pt": "TVPI = (distribuições + NAV)/capital integralizado; DPI = distribuições/capital integralizado; PME = FV(distribuições)/FV(aportes)",
+"en": "TVPI = (distributions + NAV)/paid-in; DPI = distributions/paid-in; PME = FV(distributions)/FV(contributions)"
+},
+"IM-15.2": {
+"pt": "MD² = (x − μ)'Σ⁻¹(x − μ) ~ χ²(n) sob normalidade",
+"en": "MD² = (x − μ)'Σ⁻¹(x − μ) ~ χ²(n) under normality"
+}
+}

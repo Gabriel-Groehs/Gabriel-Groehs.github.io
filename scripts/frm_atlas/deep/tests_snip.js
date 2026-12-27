@@ -1,0 +1,6 @@
+ /*deep-tests*/{ const DP = FRM2.deep || {}, f = []; let nf2 = 0, ok = 0, ns = 0;
+   for (const [c, d] of Object.entries(DP)){ const rd = C.readings.find(r=>r.c === c), cov = new Set(); if (!rd){ f.push(c + '?'); continue; }
+     d.sections.forEach((s, i)=>{ ns++; (s.los || []).forEach(n=>cov.add(n)); (s.formulas || []).forEach(q=>{ const x = document.createElement('div'); x.innerHTML = FRM2.mx(q.tex, true); const ids = new Set([...x.querySelectorAll('.tm')].map(e=>e.dataset.t)); if (q.steps.some(z=>(z.on || []).some(t=>!ids.has(t)))) f.push(c + ' §' + (i + 1) + ': ' + tr('termo da fórmula','formula term'));
+       if (q.calc){ nf2++; const v = Object.fromEntries(q.calc.vars.map(z=>[z.id, z.val])), y = FRM2.deepEval(q.calc.expr, v); if (Math.abs(y - q.calc.ans) <= .002 * Math.max(Math.abs(q.calc.ans), 1e-9)) ok++; else f.push(c + ' §' + (i + 1) + ': ' + y + ' ≠ ' + q.calc.ans); } }); });
+     rd.o.forEach((_, i)=>{ if (!cov.has(i + 1)) f.push(c + ' LO' + (i + 1) + ': ' + tr('sem seção','no section')); }); }
+   R.push({n:tr('Lições: fórmulas e cobertura dos LOs','Lessons: formulas and LO coverage'), ok, total:nf2, fails:f, note:Object.keys(DP).length + tr(' lições · ',' lessons · ') + ns + tr(' seções · cálculos refeitos no navegador',' sections · calculations redone in the browser')}); }/*/deep-tests*/

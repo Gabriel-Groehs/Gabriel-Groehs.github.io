@@ -1,0 +1,484 @@
+{
+"code": "FRM-8",
+"intro": {
+"en": "A bank can have a good credit department, a good trading desk and a good operational risk team, and still not know how much it could lose if one event struck all three. **Enterprise risk management (ERM)** is the attempt to look at the firm as a single portfolio of risks and to use that view when choosing strategy, capital and limits.\n\nThis reading compares ERM with management by silos, asks why a firm would pay for it and how to put it in place, then turns to what no chart can supply: **risk culture**. It ends with scenario analysis, stress testing and capital planning. The one calculation to master is how separate capital figures combine into a total.",
+"pt": "Um banco pode ter uma boa área de crédito, uma boa mesa de operações e uma boa equipe de risco operacional e, ainda assim, não saber quanto perderia se um único evento atingisse as três. A **gestão integrada de riscos (ERM)** é a tentativa de olhar a firma como uma só carteira de riscos e usar essa visão para escolher estratégia, capital e limites.\n\nEsta leitura compara o ERM com a gestão em silos, pergunta por que uma firma pagaria por ele e como implantá-lo, e depois trata do que nenhum organograma fornece: a **cultura de risco**. Termina com análise de cenários, teste de estresse e planejamento de capital. O cálculo a dominar é como parcelas separadas de capital se combinam num total."
+},
+"sections": [
+{
+"h": {
+"en": "Silos and the enterprise view",
+"pt": "Silos e a visão da firma inteira"
+},
+"los": [1],
+"body": {
+"en": "In a **silo** programme each risk type, and often each business, has its own people, measures, limits and reports. Credit counts expected default losses over a year, the trading desk quotes a one-day value-at-risk, operations keeps a list of incidents.\n\nThree problems follow. **Gaps**: a risk that belongs to no department, or to two, is watched by neither. **Duplication and waste**: one unit pays to insure or hedge an exposure that another unit holds with the opposite sign. **No total**: figures with different horizons and confidence levels cannot be added, so the board cannot compare the total with its capital or appetite.\n\nERM is a firm-wide, consistent way to identify, assess, aggregate and manage all material risks, linked to **strategy and risk appetite**. It uses a common language and taxonomy, a portfolio view, a senior risk leader and a governance structure that can act across units. It looks at how risks interact: a market fall can weaken counterparties, drain liquidity and expose an operational weakness in the same week.\n\nERM keeps the specialists. A credit analyst still analyses credit. What changes is that the results are expressed so they can be combined, and that some decisions, such as buying protection or allocating capital, are taken **at the level of the whole**.",
+"pt": "Num programa em **silos**, cada tipo de risco, e muitas vezes cada negócio, tem sua equipe, suas medidas, seus limites e seus relatórios. O crédito conta perdas esperadas por default em um ano, a mesa cita um VaR de um dia, operações mantém uma lista de incidentes.\n\nDaí saem três problemas. **Lacunas**: um risco que não é de área nenhuma, ou é de duas, não é vigiado por nenhuma. **Duplicação e desperdício**: uma área paga para segurar ou proteger uma exposição que outra carrega com o sinal contrário. **Não há total**: números com horizontes e níveis de confiança diferentes não se somam, e o conselho não consegue comparar o conjunto com o capital ou o apetite.\n\nO ERM é um modo consistente, para a firma toda, de identificar, avaliar, agregar e gerir todos os riscos relevantes, ligado à **estratégia e ao apetite ao risco**. Usa linguagem e taxonomia comuns, visão de carteira, um líder de risco sênior e uma governança capaz de agir entre áreas. Olha como os riscos interagem: uma queda de mercado pode enfraquecer contrapartes, secar a liquidez e expor uma falha operacional na mesma semana.\n\nO ERM mantém os especialistas. O analista de crédito continua analisando crédito. Muda que os resultados são expressos de forma que se possa combiná-los, e que algumas decisões, como comprar proteção ou alocar capital, são tomadas **no nível do todo**."
+},
+"exam": {
+"en": "*Compare* asks for differences on the same dimension. The usual error is to say that ERM means one central team that manages every risk, or that it simply adds the silo figures.",
+"pt": "*Comparar* pede diferenças na mesma dimensão. O erro comum é dizer que ERM é uma equipe central que gere todos os riscos, ou que ele apenas soma os números dos silos."
+},
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "Silo programme against ERM",
+"pt": "Programa em silos contra ERM"
+},
+"head": [
+{"en": "Dimension", "pt": "Dimensão"},
+{"en": "Silo", "pt": "Silo"},
+{"en": "ERM", "pt": "ERM"}
+],
+"rows": [
+[{"en": "Scope", "pt": "Alcance"}, {"en": "One risk or unit at a time", "pt": "Um risco ou área por vez"}, {"en": "All material risks together", "pt": "Todos os riscos relevantes juntos"}],
+[{"en": "Measures", "pt": "Medidas"}, {"en": "Local, often incompatible", "pt": "Locais, muitas vezes incompatíveis"}, {"en": "Comparable and aggregated", "pt": "Comparáveis e agregadas"}],
+[{"en": "Interactions", "pt": "Interações"}, {"en": "Ignored or informal", "pt": "Ignoradas ou informais"}, {"en": "Analysed explicitly", "pt": "Analisadas de forma explícita"}],
+[{"en": "Hedging", "pt": "Proteção"}, {"en": "Unit by unit", "pt": "Área por área"}, {"en": "On the net exposure of the firm", "pt": "Sobre a exposição líquida da firma"}],
+[{"en": "Link to strategy", "pt": "Ligação com a estratégia"}, {"en": "Weak, control after the decision", "pt": "Fraca, controle depois da decisão"}, {"en": "Input to the decision", "pt": "Insumo da decisão"}]
+],
+"read": {
+"en": "Read across each row. The last one separates a real programme from a redrawn organisation chart, because it asks whether risk changes decisions.",
+"pt": "Leia cada linha na horizontal. A última separa um programa de verdade de um organograma redesenhado, porque pergunta se o risco muda decisões."
+}
+}
+]
+},
+{
+"h": {
+"en": "Adding risks: aggregated capital and diversification",
+"pt": "Somar riscos: capital agregado e diversificação"
+},
+"los": [1, 2],
+"body": {
+"en": "Suppose each silo reports the **stand-alone capital** it would need if it were the whole firm: credit 400, market 200, operational 100, in USD million. Adding gives 700. That sum is right only if the three extreme losses always arrive together and in full proportion.\n\nUsually they do not. A very bad credit year need not be the year of the worst operational loss. If losses are imperfectly correlated, the total needed is below the sum, and the difference is the **diversification benefit**. Only a firm-wide view can see it, because no silo knows how its losses move with the others.\n\nA common shortcut treats capital figures like standard deviations and combines them with a correlation matrix. It is exact when capital is a fixed multiple of standard deviation for every part and for the total, as with jointly normal losses. It is an approximation otherwise. It can badly **understate** the total when extreme losses cluster more than the everyday correlation suggests.\n\nTwo warnings matter for judgement. The benefit is **not money**: it is an estimate that depends on correlations which are hard to measure and tend to rise in crises. And risks can also reinforce each other, as when the value of a derivative owed to the bank grows exactly when the counterparty weakens (wrong-way risk). Splitting such a position into a market number and a credit number and then applying a low correlation would miss it.\n\nThe benefit must still be shared out when capital is charged back to units.",
+"pt": "Suponha que cada silo informe o **capital isolado** de que precisaria se fosse a firma inteira: crédito 400, mercado 200, operacional 100, em USD million. Somando, dá 700. Essa soma só está certa se as três perdas extremas chegarem sempre juntas e na mesma proporção.\n\nEm geral não chegam. Um ano muito ruim de crédito não precisa ser o ano da pior perda operacional. Se as perdas são imperfeitamente correlacionadas, o total necessário fica abaixo da soma, e a diferença é o **benefício de diversificação**. Só a visão da firma inteira o enxerga, porque nenhum silo sabe como suas perdas andam com as dos outros.\n\nUm atalho comum trata as parcelas de capital como desvios-padrão e as combina com uma matriz de correlação. Ele é exato quando o capital é um múltiplo fixo do desvio-padrão em cada parte e no total, como em perdas conjuntamente normais. Fora disso é aproximação. Pode **subestimar** bastante o total quando as perdas extremas se agrupam mais do que a correlação do dia a dia sugere.\n\nDois avisos importam para o julgamento. O benefício **não é dinheiro**: é uma estimativa que depende de correlações difíceis de medir, que tendem a subir nas crises. E riscos também podem se reforçar, como quando o valor de um derivativo a receber cresce justamente quando a contraparte enfraquece (wrong-way risk). Separar uma posição assim em um número de mercado e um de crédito e depois aplicar correlação baixa deixaria isso escapar.\n\nO benefício ainda precisa ser repartido quando o capital é cobrado das áreas."
+},
+"exam": {
+"en": "You may be given stand-alone figures and correlations. Square each figure, add the cross terms twice, then take the root. Forgetting the factor two or the root are the usual slips.",
+"pt": "Podem ser dadas parcelas isoladas e correlações. Eleve cada parcela ao quadrado, some os termos cruzados em dobro e só então tire a raiz. Esquecer o fator dois ou a raiz são os deslizes comuns."
+},
+"formulas": [
+{
+"name": {
+"en": "Aggregated capital with a correlation matrix",
+"pt": "Capital agregado com matriz de correlação"
+},
+"tex": "@k{K} = \\sqrt{ @s{K_1^2 + K_2^2 + K_3^2} + @x{2 ρ_{12} K_1 K_2} + @y{2 ρ_{13} K_1 K_3} + @z{2 ρ_{23} K_2 K_3} }",
+"steps": [
+{
+"on": ["s"],
+"tex": "K_1^2 + K_2^2 + K_3^2",
+"h": {"en": "Square the stand-alone figures", "pt": "Eleve as parcelas isoladas ao quadrado"},
+"t": {"en": "Capital behaves here like a multiple of standard deviation, and it is **variances** that add. These three squares are the whole story if the risks are uncorrelated.", "pt": "Aqui o capital se comporta como um múltiplo do desvio-padrão, e quem soma são as **variâncias**. Esses três quadrados são tudo se os riscos forem não correlacionados."}
+},
+{
+"on": ["x"],
+"tex": "2 ρ_{12} K_1 K_2",
+"h": {"en": "Add the pair credit and market", "pt": "Some o par crédito e mercado"},
+"t": {"en": "$ρ_{12}$ says how strongly the two move together. The term is **doubled** because the pair appears in both orders when a sum is squared.", "pt": "$ρ_{12}$ diz com que força os dois andam juntos. O termo entra **em dobro** porque o par aparece nas duas ordens quando se eleva uma soma ao quadrado."}
+},
+{
+"on": ["y", "z"],
+"tex": "2 ρ_{13} K_1 K_3 + 2 ρ_{23} K_2 K_3",
+"h": {"en": "Add the other two pairs", "pt": "Some os outros dois pares"},
+"t": {"en": "Three risks give three pairs. Each has its own correlation. With all correlations equal to 1 the expression becomes a perfect square and the total is the simple sum.", "pt": "Três riscos formam três pares. Cada um tem sua correlação. Com todas as correlações iguais a 1, a expressão vira um quadrado perfeito, e o total é a soma simples."}
+},
+{
+"on": ["k"],
+"tex": "\\sqrt{\\text{sum of terms}}",
+"h": {"en": "Return to money", "pt": "Volte a dinheiro"},
+"t": {"en": "The sum is in squared money. The **square root** restores the unit of capital, so $K$ can be compared with the capital the firm holds.", "pt": "A soma está em dinheiro ao quadrado. A **raiz** devolve a unidade de capital, e $K$ pode ser comparado ao capital que a firma tem."}
+}
+],
+"calc": {
+"context": {
+"en": "Fictional bank, USD million. Credit 400, market 200, operational 100. Correlations: credit and market 0.5, the other two pairs 0.2.",
+"pt": "Banco fictício, em USD million. Crédito 400, mercado 200, operacional 100. Correlações: 0,5 entre crédito e mercado, 0,2 nos outros dois pares."
+},
+"expr": "sqrt(a**2+b**2+c**2+2*p*a*b+2*q*a*c+2*r*b*c)",
+"ans": 560.357,
+"num": "K = \\sqrt{ {{a}}^2 + {{b}}^2 + {{c}}^2 + 2 ({{p}}) ({{a}}) ({{b}}) + 2 ({{q}}) ({{a}}) ({{c}}) + 2 ({{r}}) ({{b}}) ({{c}}) } = {{out}}",
+"out": {"name": {"en": "Aggregated capital (USD million)", "pt": "Capital agregado (USD million)"}, "d": 1},
+"x": "p",
+"vars": [
+{"id": "p", "sym": "ρ_{12}", "name": {"en": "credit and market correlation", "pt": "correlação crédito e mercado"}, "val": 0.5, "min": 0, "max": 0.8, "step": 0.05, "d": 2, "shock": 0.3},
+{"id": "q", "sym": "ρ_{13}", "name": {"en": "credit and operational correlation", "pt": "correlação crédito e operacional"}, "val": 0.2, "min": 0, "max": 0.5, "step": 0.05, "d": 2, "shock": 0.2},
+{"id": "r", "sym": "ρ_{23}", "name": {"en": "market and operational correlation", "pt": "correlação mercado e operacional"}, "val": 0.2, "min": 0, "max": 0.5, "step": 0.05, "d": 2, "shock": 0.2},
+{"id": "a", "sym": "K_1", "name": {"en": "credit capital", "pt": "capital de crédito"}, "val": 400, "min": 0, "max": 700, "step": 10, "d": 0, "shock": 50},
+{"id": "b", "sym": "K_2", "name": {"en": "market capital", "pt": "capital de mercado"}, "val": 200, "min": 0, "max": 500, "step": 10, "d": 0, "shock": 50},
+{"id": "c", "sym": "K_3", "name": {"en": "operational capital", "pt": "capital operacional"}, "val": 100, "min": 0, "max": 300, "step": 10, "d": 0, "shock": 25}
+],
+"compare": [
+{"name": {"en": "Simple sum", "pt": "Soma simples"}, "expr": "a+b+c"},
+{"name": {"en": "Zero correlation", "pt": "Correlação zero"}, "expr": "sqrt(a**2+b**2+c**2)"}
+],
+"read": {
+"en": "The total is 560.4, against a simple sum of 700 and 458.3 with no correlation. Raising the credit and market correlation from 0.5 to 0.8 lifts the total to about 601.7 and cuts the benefit from 139.6 to 98.3. The largest figure dominates: a change in credit moves the total far more than the same change in operational capital.",
+"pt": "O total é 560,4, contra uma soma simples de 700 e 458,3 sem correlação. Elevar a correlação entre crédito e mercado de 0,5 para 0,8 leva o total a cerca de 601,7 e reduz o benefício de 139,6 para 98,3. A maior parcela domina: uma mudança no crédito move o total muito mais que a mesma mudança no capital operacional."
+}
+}
+},
+{
+"name": {
+"en": "Diversification benefit",
+"pt": "Benefício de diversificação"
+},
+"tex": "@d{D} = @s{K_1 + K_2 + K_3} − @k{K}",
+"steps": [
+{
+"on": ["s"],
+"tex": "K_1 + K_2 + K_3",
+"h": {"en": "What silos would hold", "pt": "O que os silos manteriam"},
+"t": {"en": "The simple sum is the capital needed if every extreme loss happened together. It is what you get by **adding** independent reports without a view of their relationship.", "pt": "A soma simples é o capital necessário se todas as perdas extremas ocorressem juntas. É o que se obtém **somando** relatórios separados sem olhar a relação entre eles."}
+},
+{
+"on": ["k"],
+"tex": "K",
+"h": {"en": "What the portfolio view estimates", "pt": "O que a visão de carteira estima"},
+"t": {"en": "$K$ is the aggregated figure from the previous formula. It already contains the assumed correlations, so it inherits all their uncertainty.", "pt": "$K$ é o número agregado da fórmula anterior. Ele já contém as correlações supostas e herda toda a incerteza delas."}
+},
+{
+"on": ["d"],
+"tex": "(K_1 + K_2 + K_3) − K",
+"h": {"en": "Take the difference", "pt": "Tire a diferença"},
+"t": {"en": "**Subtracting** isolates what imperfect correlation saves. It is zero when every correlation is 1 and grows as the parts move more independently.", "pt": "**Subtrair** isola o que a correlação imperfeita economiza. É zero quando todas as correlações valem 1 e cresce à medida que as partes andam mais soltas."}
+}
+],
+"calc": {
+"context": {
+"en": "The same fictional bank. Aggregated capital of 560.357 comes from the formula above.",
+"pt": "O mesmo banco fictício. O capital agregado de 560,357 vem da fórmula anterior."
+},
+"expr": "a+b+c-K",
+"ans": 139.643,
+"num": "D = ( {{a}} + {{b}} + {{c}} ) − {{K}} = {{out}}",
+"out": {"name": {"en": "Diversification benefit (USD million)", "pt": "Benefício de diversificação (USD million)"}, "d": 1},
+"x": "K",
+"vars": [
+{"id": "K", "sym": "K", "name": {"en": "aggregated capital", "pt": "capital agregado"}, "val": 560.357, "min": 400, "max": 700, "step": 1, "d": 1, "shock": 40},
+{"id": "a", "sym": "K_1", "name": {"en": "credit capital", "pt": "capital de crédito"}, "val": 400, "min": 300, "max": 500, "step": 10, "d": 0, "shock": 20},
+{"id": "b", "sym": "K_2", "name": {"en": "market capital", "pt": "capital de mercado"}, "val": 200, "min": 150, "max": 250, "step": 10, "d": 0, "shock": 20},
+{"id": "c", "sym": "K_3", "name": {"en": "operational capital", "pt": "capital operacional"}, "val": 100, "min": 50, "max": 150, "step": 10, "d": 0, "shock": 10}
+],
+"read": {
+"en": "The benefit of 139.6 is 19.9% of the simple sum. Every unit of extra aggregated capital removes one unit of benefit, hence the straight line. A plan that spends this benefit on new business depends on correlations holding in the bad year.",
+"pt": "O benefício de 139,6 equivale a 19,9% da soma simples. Cada unidade a mais de capital agregado retira uma unidade de benefício, daí a reta. Um plano que gasta esse benefício em negócio novo depende de as correlações se manterem no ano ruim."
+}
+}
+}
+],
+"figs": [
+{
+"type": "bars",
+"title": {
+"en": "Three silos and the firm",
+"pt": "Três silos e a firma"
+},
+"cats": [
+{"en": "Simple sum", "pt": "Soma simples"},
+{"en": "With correlations", "pt": "Com correlações"},
+{"en": "Zero correlation", "pt": "Correlação zero"}
+],
+"series": [
+{"name": {"en": "Capital (USD million)", "pt": "Capital (USD million)"}, "vals": [700, 560.4, 458.3]}
+],
+"d": 1,
+"read": {
+"en": "Same three risks, three totals. Only the assumption about how they move together changes. Illustrative figures.",
+"pt": "Os mesmos três riscos, três totais. Muda apenas a hipótese sobre como andam juntos. Valores ilustrativos."
+}
+}
+]
+},
+{
+"h": {
+"en": "Why firms adopt ERM",
+"pt": "Por que as firmas adotam o ERM"
+},
+"los": [2],
+"body": {
+"en": "In a frictionless world shareholders could diversify risk themselves and integrating it would add little. ERM earns its cost because real firms face **frictions**: financial distress is expensive, external capital is costly or unavailable exactly when losses occur, and regulators restrict what a weakened bank may do.\n\nThe first motivation is **seeing the whole**: concentrations that build across units, and interactions that no single unit reports. The second is **better allocation of capital**. When each activity is charged for its contribution to total risk, management can compare returns on a like basis and grow what pays for its risk.\n\nThe third is **efficiency**. Offsetting exposures can be netted internally before anyone buys a hedge. Suppose one unit is long EUR 80 million and another short EUR 60 million. Hedged separately, the firm trades EUR 140 million. Seen together, the net exposure is EUR 20 million.\n\nThe fourth is **protection of the strategy**. Fewer large surprises means less earnings volatility and a lower chance of having to cut good investments or raise capital on bad terms.\n\nThere is also **outside pressure**: supervisors expect firm-wide risk assessment, especially after 2007 to 2009, rating agencies assess risk management, and shareholders ask boards how much risk is being taken.\n\nThe weak motivation is compliance alone. A firm that builds ERM to satisfy a checklist tends to get reports and no changed decisions. Research on insurers has found higher firm value associated with ERM, but adopting firms differ from others, so an association does not prove that the programme caused it.",
+"pt": "Num mundo sem atritos, o acionista diversificaria o risco por conta própria, e integrá-lo pouco acrescentaria. O ERM paga seu custo porque firmas reais enfrentam **atritos**: a dificuldade financeira é cara, o capital externo fica caro ou some justamente quando há perdas, e o regulador restringe o que um banco enfraquecido pode fazer.\n\nA primeira motivação é **ver o todo**: concentrações que se formam entre áreas e interações que nenhuma área reporta. A segunda é **alocar melhor o capital**. Quando cada atividade é cobrada pela contribuição ao risco total, a administração compara retornos na mesma base e faz crescer o que paga pelo próprio risco.\n\nA terceira é a **eficiência**. Exposições opostas podem ser compensadas internamente antes de alguém comprar proteção. Suponha que uma área esteja comprada em EUR 80 million e outra vendida em EUR 60 million. Protegidas em separado, a firma negocia EUR 140 million. Vistas juntas, a exposição líquida é de EUR 20 million.\n\nA quarta é **proteger a estratégia**. Menos grandes surpresas significam lucro menos volátil e menor chance de cortar bons investimentos ou captar capital em más condições.\n\nHá também a **pressão externa**: supervisores esperam avaliação de risco da firma toda, sobretudo depois de 2007 a 2009, agências de rating avaliam a gestão de risco, e acionistas perguntam ao conselho quanto risco está sendo tomado.\n\nA motivação fraca é só cumprir a norma. Quem monta ERM para preencher uma lista costuma ganhar relatórios e nenhuma decisão diferente. Pesquisa com seguradoras achou maior valor de mercado associado ao ERM, mas quem adota difere de quem não adota, e uma associação não prova que o programa tenha causado o resultado."
+},
+"exam": {
+"en": "Choose motivations tied to value or decisions. Be wary of options claiming that ERM removes risk or guarantees lower losses.",
+"pt": "Escolha motivações ligadas a valor ou a decisões. Desconfie de alternativas que dizem que o ERM elimina risco ou garante perdas menores."
+}
+},
+{
+"h": {
+"en": "Governance and implementation",
+"pt": "Governança e implantação"
+},
+"los": [3],
+"body": {
+"en": "ERM changes who may say what to whom, so it fails without **authority from the top**. The board approves the risk appetite and oversees the programme, usually through a risk committee. The chief executive backs it when it blocks a profitable proposal. A **chief risk officer** leads it, with independence from the businesses, direct access to the board and enough staff and data.\n\nRoles stay distributed. Business lines own their risks, the risk and compliance functions set the framework and challenge, and internal audit gives independent assurance. A central team that owns every risk would let the businesses stop caring.\n\nImplementation is a sequence more than a system purchase. Start by agreeing on the **objectives and appetite**. Build a common **taxonomy** of risks, so that the same word means the same thing everywhere. Inventory and assess the material risks, including those with no clear owner. Put data and measures on a comparable basis and aggregate them. Translate appetite into limits, with escalation rules. Then connect the results to **planning, capital allocation, pricing and pay**, and review the whole cycle.\n\nPhasing is good practice: begin with the largest risks and a few decisions where the integrated view clearly helps, then widen. Trying to model everything first tends to delay any use for years.\n\nThe test of success is behaviour. Ask which decision in the past year was different because of the programme. The COSO frameworks of 2004 and 2017 are common references.",
+"pt": "O ERM muda quem pode dizer o quê a quem, e por isso fracassa sem **autoridade vinda do topo**. O conselho aprova o apetite ao risco e supervisiona o programa, em geral por um comitê de risco. O presidente executivo o sustenta quando ele barra uma proposta lucrativa. Um **diretor de riscos (CRO)** o conduz, com independência das áreas de negócio, acesso direto ao conselho e equipe e dados suficientes.\n\nOs papéis continuam distribuídos. As linhas de negócio são donas dos riscos, as funções de risco e compliance definem o arcabouço e contestam, e a auditoria interna dá avaliação independente. Uma equipe central dona de todos os riscos faria o negócio parar de se preocupar.\n\nImplantar é uma sequência, mais do que a compra de um sistema. Comece por acordar **objetivos e apetite**. Construa uma **taxonomia** comum de riscos, para que a mesma palavra signifique o mesmo em todo lugar. Levante e avalie os riscos relevantes, inclusive os sem dono claro. Ponha dados e medidas em base comparável e agregue. Traduza o apetite em limites, com regras de escalonamento. Depois ligue os resultados ao **planejamento, à alocação de capital, à precificação e à remuneração**, e revise o ciclo inteiro.\n\nÉ boa prática avançar por fases: comece pelos maiores riscos e por poucas decisões em que a visão integrada claramente ajuda, e depois amplie. Tentar modelar tudo antes costuma adiar qualquer uso por anos.\n\nO teste do sucesso é o comportamento. Pergunte qual decisão do último ano foi diferente por causa do programa. Os arcabouços do COSO, de 2004 e 2017, são referências comuns."
+},
+"exam": {
+"en": "Best practice items reward tone from the top, an empowered CRO, a shared language and links to strategy. A tempting wrong answer is to start by buying a model or to move ownership of risk to the risk function.",
+"pt": "Itens de boa prática premiam o exemplo do topo, um CRO com poder, linguagem comum e ligação com a estratégia. Uma alternativa errada e tentadora é começar comprando um modelo ou passar a posse do risco para a área de risco."
+},
+"figs": [
+{
+"type": "flow",
+"title": {
+"en": "A phased path to ERM",
+"pt": "Um caminho em fases até o ERM"
+},
+"nodes": [
+{"h": {"en": "Mandate", "pt": "Mandato"}, "t": {"en": "Board support, a CRO and agreed objectives.", "pt": "Apoio do conselho, um CRO e objetivos acordados."}},
+{"h": {"en": "Language", "pt": "Linguagem"}, "t": {"en": "Common taxonomy, scales and definitions.", "pt": "Taxonomia, escalas e definições comuns."}},
+{"h": {"en": "Inventory", "pt": "Inventário"}, "t": {"en": "Material risks, owners and interactions.", "pt": "Riscos relevantes, donos e interações."}},
+{"h": {"en": "Aggregate", "pt": "Agregar"}, "t": {"en": "Comparable measures and scenarios across units.", "pt": "Medidas comparáveis e cenários entre áreas."}},
+{"h": {"en": "Embed", "pt": "Incorporar"}, "t": {"en": "Limits, capital, pricing, planning and pay.", "pt": "Limites, capital, preço, planejamento e remuneração."}},
+{"h": {"en": "Review", "pt": "Revisar"}, "t": {"en": "Test what changed and improve.", "pt": "Verificar o que mudou e melhorar."}}
+],
+"read": {
+"en": "The fifth box is where programmes usually stall: measuring is easier than changing a budget or a bonus.",
+"pt": "A quinta etapa é onde os programas costumam travar: medir é mais fácil que mudar um orçamento ou um bônus."
+}
+}
+]
+},
+{
+"h": {
+"en": "Risk culture",
+"pt": "Cultura de risco"
+},
+"los": [4],
+"body": {
+"en": "**Risk culture** is the set of norms, attitudes and behaviours that shape how people take, notice and control risk, especially when no rule covers the case and nobody is watching. A limit says what is forbidden. Culture decides whether people search for a way around it.\n\nThe Financial Stability Board's 2014 guidance to supervisors names four indicators of a sound culture, to be read together. **Tone from the top**: the board and senior managers state expectations and behave accordingly. **Accountability**: people at all levels understand their part, know they will answer for their actions and escalate problems. **Effective communication and challenge**: a range of views is heard and dissent is safe. **Incentives**: pay, promotion and other rewards support the desired behaviour.\n\nBad news travels upward quickly. A risk officer can say no and keep the job. The high earner who breaks a limit faces a consequence. Mistakes are reported and studied.\n\nBuilding this is hard for several reasons. Revenue targets reward today, while the loss comes later. Fear of blame hides problems. Subgroups form their own cultures, so a trading floor, a branch network and a foreign subsidiary may behave very differently. Mergers and long calm periods add to it. And culture is **hard to measure**: surveys capture what people say, so supervisors and boards combine them with evidence such as breaches, audit findings left open, staff turnover, complaints and how past warnings were treated.\n\nOne visible exception for a profitable person can undo years of statements and training.",
+"pt": "**Cultura de risco** é o conjunto de normas, atitudes e comportamentos que molda como as pessoas assumem, percebem e controlam risco, sobretudo quando nenhuma regra cobre o caso e ninguém está olhando. O limite diz o que é proibido. A cultura decide se as pessoas vão procurar um jeito de contorná-lo.\n\nA orientação de 2014 do Financial Stability Board aos supervisores nomeia quatro indicadores de uma cultura sólida, para ler em conjunto. **Exemplo vindo do topo**: conselho e alta administração declaram o que esperam e agem de acordo. **Responsabilização**: pessoas de todos os níveis entendem seu papel, sabem que responderão por seus atos e escalam problemas. **Comunicação e contestação efetivas**: visões diferentes são ouvidas e discordar é seguro. **Incentivos**: remuneração, promoção e outras recompensas apoiam o comportamento desejado.\n\nMá notícia sobe depressa. O responsável por risco consegue dizer não e continuar no cargo. Quem gera muita receita e estoura um limite sofre consequência. Erros são relatados e estudados.\n\nConstruir isso é difícil por várias razões. Metas de receita premiam o hoje, e a perda vem depois. O medo de culpa esconde problemas. Subgrupos criam culturas próprias, e uma mesa de operações, uma rede de agências e uma subsidiária no exterior podem agir de modos muito diferentes. Fusões e longos períodos de calmaria agravam isso. E cultura é **difícil de medir**: pesquisas captam o que as pessoas dizem, e por isso supervisores e conselhos as combinam com evidências como estouros de limite, achados de auditoria em aberto, rotatividade, reclamações e o destino dado a alertas passados.\n\nUma exceção visível para alguém lucrativo pode desfazer anos de declarações e treinamento."
+},
+"exam": {
+"en": "Expect a short story and the question of what it reveals about culture. Look at what was rewarded and what happened to the person who objected, more than at written policy.",
+"pt": "Espere uma historinha e a pergunta sobre o que ela revela da cultura. Olhe mais para o que foi premiado e para o que aconteceu com quem objetou do que para a política escrita."
+},
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "Strong and weak signals",
+"pt": "Sinais fortes e fracos"
+},
+"head": [
+{"en": "Indicator", "pt": "Indicador"},
+{"en": "Strong", "pt": "Forte"},
+{"en": "Weak", "pt": "Fraco"}
+],
+"rows": [
+[{"en": "Tone from the top", "pt": "Exemplo do topo"}, {"en": "Leaders accept a lost deal to stay within appetite", "pt": "A liderança aceita perder negócio para ficar no apetite"}, {"en": "Leaders praise results and do not ask how", "pt": "A liderança elogia o resultado e não pergunta como"}],
+[{"en": "Accountability", "pt": "Responsabilização"}, {"en": "Each risk has a named owner", "pt": "Cada risco tem um dono nomeado"}, {"en": "Problems are someone else's", "pt": "O problema é sempre de outro"}],
+[{"en": "Communication and challenge", "pt": "Comunicação e contestação"}, {"en": "Dissent is recorded and answered", "pt": "A discordância é registrada e respondida"}, {"en": "The objector is sidelined", "pt": "Quem objeta é encostado"}],
+[{"en": "Incentives", "pt": "Incentivos"}, {"en": "Deferral and conduct affect pay", "pt": "Diferimento e conduta afetam o pagamento"}, {"en": "Bonus follows revenue alone", "pt": "O bônus segue só a receita"}]
+],
+"read": {
+"en": "Illustrative behaviours. One item from the weak column is a warning; several of them together suggest a pattern that written policy will not fix.",
+"pt": "Comportamentos ilustrativos. Um item da coluna fraca é um alerta; vários juntos indicam um padrão que a política escrita não resolve."
+}
+}
+]
+},
+{
+"h": {
+"en": "Scenario analysis inside ERM",
+"pt": "Análise de cenários dentro do ERM"
+},
+"los": [5],
+"body": {
+"en": "Statistical measures summarise what the data window has seen. **Scenario analysis** asks a different question: if a specified set of events happened, what would it do to the whole firm? The scenario can replay a historical episode or be hypothetical, such as a sharp rate rise together with a fall in property prices and the failure of a key supplier.\n\nIts place in ERM is natural, because one story runs through every silo at once. The same recession raises defaults, moves prices, drains funding and tests operations. Building it forces units to use the **same assumptions**, shows interactions and second-round effects, and gives the board something it can argue about. The result feeds appetite, limits, contingency plans and early-warning indicators.\n\nThe **advantages**: it can include events that never appeared in the data, it needs no assumed probability distribution, it is easy to explain, it links losses to causes, and it shows which management actions would help.\n\nThe **disadvantages**: the choice of scenarios is subjective; they usually have no reliable probability; the important one may be missing; designers lean towards the last crisis; effects across risks are hard to model; and serious work takes time. Senior people may reject a severe case as implausible, which removes the one that mattered.\n\nIt therefore **complements** value-at-risk and does not replace it.\n\n**Reverse stress testing** works backwards: fix an outcome that would break the business, then search for the events that produce it. It helps to find weaknesses the designers were not looking for.",
+"pt": "Medidas estatísticas resumem o que a janela de dados já viu. A **análise de cenários** faz outra pergunta: se um conjunto definido de eventos ocorresse, o que aconteceria com a firma inteira? O cenário pode repetir um episódio histórico ou ser hipotético, como uma alta forte de juros junto com queda de imóveis e a quebra de um fornecedor essencial.\n\nSeu lugar no ERM é natural, porque uma mesma história atravessa todos os silos de uma vez. A mesma recessão aumenta defaults, move preços, seca o funding e testa as operações. Construí-la obriga as áreas a usar as **mesmas premissas**, mostra interações e efeitos de segunda ordem e dá ao conselho algo sobre o qual discutir. O resultado alimenta apetite, limites, planos de contingência e indicadores de alerta.\n\nAs **vantagens**: inclui eventos que nunca apareceram nos dados, não exige supor uma distribuição de probabilidade, é fácil de explicar, liga perdas a causas e mostra que ações ajudariam.\n\nAs **desvantagens**: a escolha dos cenários é subjetiva; em geral não há probabilidade confiável; o cenário importante pode faltar; quem desenha tende a repetir a última crise; os efeitos entre riscos são difíceis de modelar; e o trabalho sério demora. Gente sênior pode recusar um caso severo como implausível e retirar justamente o que importava.\n\nPor isso ela **complementa** o VaR e medidas parecidas, sem substituí-los.\n\nO **teste de estresse reverso** anda ao contrário: fixa um resultado que quebraria o negócio e procura os eventos capazes de produzi-lo. Ajuda a achar fraquezas que ninguém estava procurando."
+},
+"exam": {
+"en": "Know both sides. The typical wrong statement is that a scenario gives the probability of a loss, or that it removes the need for statistical measures.",
+"pt": "Saiba os dois lados. A afirmação errada típica é que o cenário dá a probabilidade de uma perda ou que dispensa as medidas estatísticas."
+},
+"figs": [
+{
+"type": "flow",
+"title": {
+"en": "One scenario through the silos",
+"pt": "Um cenário atravessando os silos"
+},
+"nodes": [
+{"h": {"en": "Trigger", "pt": "Gatilho"}, "t": {"en": "Rates jump and property prices fall.", "pt": "Os juros saltam e os imóveis caem."}},
+{"h": {"en": "Credit", "pt": "Crédito"}, "t": {"en": "Defaults rise and collateral is worth less.", "pt": "Os defaults sobem e as garantias valem menos."}},
+{"h": {"en": "Market", "pt": "Mercado"}, "t": {"en": "Bond holdings lose value.", "pt": "A carteira de títulos perde valor."}},
+{"h": {"en": "Liquidity", "pt": "Liquidez"}, "t": {"en": "Depositors and lenders pull back.", "pt": "Depositantes e financiadores recuam."}},
+{"h": {"en": "Firm", "pt": "Firma"}, "t": {"en": "Earnings and capital fall together; actions are chosen.", "pt": "Lucro e capital caem juntos; escolhem-se as ações."}}
+],
+"read": {
+"en": "Hypothetical chain. A silo test would shock one box and leave the others as they were.",
+"pt": "Cadeia hipotética. Um teste por silo daria o choque numa etapa e deixaria as outras como estavam."
+}
+}
+]
+},
+{
+"h": {
+"en": "Stress testing and capital planning",
+"pt": "Teste de estresse e planejamento de capital"
+},
+"los": [6],
+"body": {
+"en": "A **stress test** turns a severe but plausible scenario into numbers: losses, income, risk-weighted assets, capital and liquidity, usually period by period over several years. **Capital planning** asks whether capital would stay above the required minimum and the firm's own appetite along that path, and what it will do if not.\n\nThe chain has four links. Choose the scenario and its variables, such as output, unemployment, rates and property prices. Translate them into risk drivers, for example default probabilities. Project income before provisions, losses, distributions and balance sheet size. Compute the ratio and compare it with the floor.\n\nThe answer drives decisions: dividends and buybacks, capital issuance, growth plans, concentrations to reduce and contingency actions, each with a trigger. **Management actions** counted in the projection should be realistic.\n\nIn the United States, supervisory stress tests and the capital review of large banks use scenarios published by the Federal Reserve. Under Basel Pillar 2, banks run an internal capital adequacy assessment (**ICAAP**) that is expected to be forward-looking. The Basel Committee's 2018 stress testing principles ask for clear objectives, governance, suitable data and models and the use of results in decisions.\n\nA stress result is conditional: it says what happens **if** the scenario occurs, under the model. It inherits every weakness of scenario choice and estimation. Passing shows resilience to the cases tested, and only to them.",
+"pt": "Um **teste de estresse** transforma um cenário severo, porém plausível, em números: perdas, receitas, ativos ponderados pelo risco, capital e liquidez, em geral período a período por vários anos. O **planejamento de capital** pergunta se o capital ficaria acima do mínimo exigido e do apetite da própria firma nessa trajetória, e o que ela fará se não ficar.\n\nA cadeia tem quatro elos. Escolha o cenário e suas variáveis, como produto, desemprego, juros e preços de imóveis. Traduza-as em fatores de risco, como probabilidades de default. Projete o resultado antes de provisões, as perdas, as distribuições e o tamanho do balanço. Calcule o índice e compare com o piso.\n\nA resposta move decisões: dividendos e recompras, emissão de capital, planos de crescimento, concentrações a reduzir e ações de contingência, cada uma com seu gatilho. As **ações da administração** contadas na projeção precisam ser realistas.\n\nNos Estados Unidos, os testes supervisórios e a revisão de capital dos grandes bancos usam cenários publicados pelo Federal Reserve. No Pilar 2 de Basileia, o banco faz uma avaliação interna da adequação de capital (**ICAAP**) que se espera prospectiva. Os princípios de teste de estresse do Comitê de Basileia, de 2018, pedem objetivos claros, governança, dados e modelos adequados e uso dos resultados nas decisões.\n\nO resultado do estresse é condicional: diz o que acontece **se** o cenário ocorrer, segundo o modelo. Herda todas as fraquezas da escolha do cenário e da estimação. Passar mostra resistência aos casos testados, e só a eles."
+},
+"exam": {
+"en": "Expect to compute a post-stress ratio and judge the plan. Remember that losses and dividends reduce capital and that growth in risk-weighted assets lowers the ratio even with capital unchanged.",
+"pt": "Espere calcular o índice depois do estresse e julgar o plano. Lembre que perdas e dividendos reduzem o capital e que o crescimento dos ativos ponderados derruba o índice mesmo com o capital parado."
+},
+"formulas": [
+{
+"name": {
+"en": "Capital ratio after stress",
+"pt": "Índice de capital depois do estresse"
+},
+"tex": "@r{R} = \\frac{@e{E} + @p{P} − @l{L} − @d{D}}{@w{W} @g{(1 + g)}}",
+"steps": [
+{
+"on": ["e", "p"],
+"tex": "E + P",
+"h": {"en": "Start with capital and what earns it", "pt": "Comece pelo capital e pelo que o repõe"},
+"t": {"en": "$E$ is common equity tier 1 today and $P$ the stressed income before provisions. Income is **added** because it absorbs losses as they arrive.", "pt": "$E$ é o capital principal hoje e $P$ o resultado antes de provisões sob estresse. O resultado **soma** porque absorve as perdas à medida que chegam."}
+},
+{
+"on": ["l", "d"],
+"tex": "E + P − L − D",
+"h": {"en": "Subtract what leaves", "pt": "Subtraia o que sai"},
+"t": {"en": "$L$ is the stressed loss and $D$ the planned distributions. Both **reduce** equity, but only distributions are a choice.", "pt": "$L$ é a perda sob estresse e $D$ as distribuições planejadas. As duas **reduzem** o capital, mas só a distribuição é uma escolha."}
+},
+{
+"on": ["w", "g"],
+"tex": "W (1 + g)",
+"h": {"en": "Update the risk-weighted assets", "pt": "Atualize os ativos ponderados"},
+"t": {"en": "$W$ is the starting figure and $g$ its change under the scenario. **Multiplying** by $1 + g$ matters because downgrades raise risk weights even with no new lending.", "pt": "$W$ é o valor inicial e $g$ sua variação no cenário. **Multiplicar** por $1 + g$ importa porque rebaixamentos aumentam as ponderações mesmo sem crédito novo."}
+},
+{
+"on": ["r"],
+"tex": "\\frac{E + P − L − D}{W (1 + g)}",
+"h": {"en": "Divide capital by risk", "pt": "Divida capital por risco"},
+"t": {"en": "The **ratio** compares what can absorb losses with the risk that remains, so it can be set against a minimum.", "pt": "A **razão** compara o que pode absorver perdas com o risco que resta, e assim pode ser confrontada com um mínimo."}
+}
+],
+"calc": {
+"context": {
+"en": "Fictional bank, USD million. Capital 1200, income before provisions 300, stressed losses 550, dividends 100, risk-weighted assets 10000 rising 8%. Taxes and regulatory deductions are ignored.",
+"pt": "Banco fictício, em USD million. Capital 1.200, resultado antes de provisões 300, perdas sob estresse 550, dividendos 100, ativos ponderados de 10.000 com alta de 8%. Impostos e deduções regulatórias ficam de fora."
+},
+"expr": "(E+P-L-D)/(W*(1+g))",
+"ans": 0.0787,
+"num": "R = \\frac{ {{E}} + {{P}} − {{L}} − {{D}} }{ {{W}} × (1 + {{g}}) } = {{out}}",
+"out": {"name": {"en": "Stressed capital ratio", "pt": "Índice de capital sob estresse"}, "f": "pct", "d": 2},
+"x": "L",
+"vars": [
+{"id": "L", "sym": "L", "name": {"en": "stressed losses", "pt": "perdas sob estresse"}, "val": 550, "min": 0, "max": 1200, "step": 10, "d": 0, "shock": 150},
+{"id": "P", "sym": "P", "name": {"en": "income before provisions", "pt": "resultado antes de provisões"}, "val": 300, "min": 0, "max": 600, "step": 10, "d": 0, "shock": 100},
+{"id": "D", "sym": "D", "name": {"en": "dividends", "pt": "dividendos"}, "val": 100, "min": 0, "max": 300, "step": 10, "d": 0, "shock": 50},
+{"id": "g", "sym": "g", "name": {"en": "growth of risk-weighted assets", "pt": "variação dos ativos ponderados"}, "val": 0.08, "min": -0.1, "max": 0.3, "step": 0.01, "f": "pct", "d": 0, "shock": 0.05},
+{"id": "E", "sym": "E", "name": {"en": "starting capital", "pt": "capital inicial"}, "val": 1200, "min": 800, "max": 1600, "step": 50, "d": 0, "shock": 100},
+{"id": "W", "sym": "W", "name": {"en": "starting risk-weighted assets", "pt": "ativos ponderados iniciais"}, "val": 10000, "min": 8000, "max": 12000, "step": 100, "d": 0, "shock": 500}
+],
+"compare": [
+{"name": {"en": "Without dividends", "pt": "Sem dividendos"}, "expr": "(E+P-L)/(W*(1+g))"}
+],
+"read": {
+"en": "The ratio falls from 12% to 7.87%. The Basel III minimum of 4.5% plus the 2.5% conservation buffer makes 7%, so little room is left. With losses of 700 the ratio is 6.48% and the buffer is breached, which restricts distributions. Cutting the dividend shifts the line up.",
+"pt": "O índice cai de 12% para 7,87%. O mínimo de Basileia III de 4,5% mais o colchão de conservação de 2,5% somam 7%, e sobra pouca margem. Com perdas de 700, o índice é 6,48%, e o colchão é rompido, o que restringe distribuições. Cortar o dividendo desloca a linha para cima."
+}
+}
+},
+{
+"name": {
+"en": "Loss that reaches the floor (reverse stress)",
+"pt": "Perda que leva ao piso (estresse reverso)"
+},
+"tex": "@m{M} = @e{E + P − D} − @f{f} @a{W (1 + g)}",
+"steps": [
+{
+"on": ["e"],
+"tex": "E + P − D",
+"h": {"en": "Collect what is available", "pt": "Reúna o que está disponível"},
+"t": {"en": "Capital plus stressed income less planned dividends is everything that can be consumed before the ratio is measured.", "pt": "Capital mais resultado sob estresse menos dividendos planejados é tudo o que pode ser consumido antes de medir o índice."}
+},
+{
+"on": ["f", "a"],
+"tex": "f W (1 + g)",
+"h": {"en": "Set aside what the floor requires", "pt": "Separe o que o piso exige"},
+"t": {"en": "$f$ is the ratio that must survive. **Multiplying** by stressed risk-weighted assets turns that percentage into money that cannot be lost.", "pt": "$f$ é o índice que precisa sobrar. **Multiplicar** pelos ativos ponderados sob estresse transforma o percentual em dinheiro que não pode ser perdido."}
+},
+{
+"on": ["m"],
+"tex": "(E + P − D) − f W (1 + g)",
+"h": {"en": "The remainder is the breaking loss", "pt": "O resto é a perda que rompe"},
+"t": {"en": "$M$ solves the previous formula for the loss. **Subtracting** leaves the largest loss the bank can take. The next task is to find which events would cause it.", "pt": "$M$ resolve a fórmula anterior para a perda. **Subtrair** deixa a maior perda que o banco suporta. A tarefa seguinte é achar quais eventos a causariam."}
+}
+],
+"calc": {
+"context": {
+"en": "The same bank, with a floor of 7%. Keeping risk-weighted assets and income fixed while losses vary is a simplification.",
+"pt": "O mesmo banco, com piso de 7%. Manter fixos os ativos ponderados e o resultado enquanto as perdas variam é uma simplificação."
+},
+"expr": "E+P-D-f*W*(1+g)",
+"ans": 644,
+"num": "M = ( {{E}} + {{P}} − {{D}} ) − {{f}} × {{W}} × (1 + {{g}}) = {{out}}",
+"out": {"name": {"en": "Largest loss before the floor (USD million)", "pt": "Maior perda até o piso (USD million)"}, "d": 0},
+"x": "f",
+"vars": [
+{"id": "f", "sym": "f", "name": {"en": "capital ratio floor", "pt": "piso do índice de capital"}, "val": 0.07, "min": 0.045, "max": 0.12, "step": 0.005, "f": "pct", "d": 1, "shock": 0.01},
+{"id": "D", "sym": "D", "name": {"en": "dividends", "pt": "dividendos"}, "val": 100, "min": 0, "max": 300, "step": 10, "d": 0, "shock": 50},
+{"id": "g", "sym": "g", "name": {"en": "growth of risk-weighted assets", "pt": "variação dos ativos ponderados"}, "val": 0.08, "min": -0.1, "max": 0.3, "step": 0.01, "f": "pct", "d": 0, "shock": 0.05},
+{"id": "E", "sym": "E", "name": {"en": "starting capital", "pt": "capital inicial"}, "val": 1200, "min": 800, "max": 1600, "step": 50, "d": 0, "shock": 100},
+{"id": "P", "sym": "P", "name": {"en": "income before provisions", "pt": "resultado antes de provisões"}, "val": 300, "min": 0, "max": 600, "step": 10, "d": 0, "shock": 100},
+{"id": "W", "sym": "W", "name": {"en": "starting risk-weighted assets", "pt": "ativos ponderados iniciais"}, "val": 10000, "min": 8000, "max": 12000, "step": 100, "d": 0, "shock": 500}
+],
+"read": {
+"en": "The bank can lose 644 before touching 7%, only 94 more than the scenario loss of 550. Each extra point of required ratio removes 108 of loss capacity. An appetite set above the regulatory floor therefore has a direct price in the losses the plan can absorb.",
+"pt": "O banco pode perder 644 antes de tocar os 7%, só 94 além da perda de 550 do cenário. Cada ponto a mais de índice exigido retira 108 de capacidade de perda. Um apetite acima do piso regulatório tem, portanto, um preço direto nas perdas que o plano absorve."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Where ERM is heading",
+"pt": "Para onde o ERM caminha"
+},
+"optional": true,
+"body": {
+"en": "This section goes beyond the listed objectives and describes directions already visible.\n\n**Non-financial risks** take more space: cyber incidents, dependence on third parties, conduct and operational resilience. They resist a single capital number, so scenarios and tolerances for disruption carry more of the weight.\n\n**Climate and environmental risks** are treated as drivers of the familiar categories. A flood can raise credit losses on collateral; a change in policy can reprice assets. Their long horizons do not fit a one-year measure, which makes scenario analysis the natural tool.\n\n**Data and technology** change what can be done. Better aggregation shortens the time between an event and a firm-wide answer. Machine learning can find patterns and flag early warnings. It also creates **model risk**: results that are hard to explain, data that drift, biased outcomes and shared suppliers whose failure hits many firms together.\n\nFinally, there is a shift from periodic reporting towards **forward-looking and more frequent** views, with stress tests used in ordinary planning. Any new item still needs an owner, a link to appetite and a decision it could change.",
+"pt": "Esta seção vai além dos objetivos listados e descreve direções já visíveis.\n\nOs **riscos não financeiros** ocupam mais espaço: incidentes cibernéticos, dependência de terceiros, conduta e resiliência operacional. Eles resistem a um número único de capital, e cenários e tolerâncias à interrupção carregam mais peso.\n\nOs **riscos climáticos e ambientais** são tratados como fatores que alimentam as categorias conhecidas. Uma enchente pode aumentar perdas de crédito sobre garantias; uma mudança de política pode reprecificar ativos. Os horizontes longos não cabem numa medida de um ano, o que torna a análise de cenários a ferramenta natural.\n\n**Dados e tecnologia** mudam o que é possível. Agregação melhor encurta o tempo entre o evento e uma resposta para a firma toda. O aprendizado de máquina acha padrões e dispara alertas antecipados. Também cria **risco de modelo**: resultados difíceis de explicar, dados que mudam de comportamento, decisões enviesadas e fornecedores comuns cuja falha atinge muitas firmas juntas.\n\nPor fim, há uma passagem do reporte periódico para visões **prospectivas e mais frequentes**, com o teste de estresse usado no planejamento comum. Todo item novo ainda precisa de um dono, de ligação com o apetite e de uma decisão que possa mudar."
+}
+}
+],
+"refs": [
+{
+"cite": "Nocco, B., Stulz, R. M. (2006). Enterprise Risk Management: Theory and Practice. Journal of Applied Corporate Finance.",
+"why": {"en": "The clearest argument for why managing risk as a whole can add value, and what it asks of each unit.", "pt": "O argumento mais claro de por que gerir o risco como um todo pode agregar valor, e o que isso exige de cada área."}
+},
+{
+"cite": "Hoyt, R., Liebenberg, A. (2011). The Value of Enterprise Risk Management. Journal of Risk and Insurance.",
+"why": {"en": "Evidence on insurers linking ERM to firm value, with the care needed to read an association.", "pt": "Evidência em seguradoras ligando ERM a valor da firma, a ler com o cuidado que uma associação pede."}
+},
+{
+"cite": "Rosenberg, J., Schuermann, T. (2006). A general approach to integrated risk management with skewed, fat-tailed risks. Journal of Financial Economics.",
+"why": {"en": "Aggregates market, credit and operational risk and compares the result with simpler shortcuts.", "pt": "Agrega risco de mercado, crédito e operacional e compara o resultado com atalhos mais simples."}
+},
+{
+"cite": "Aebi, V., Sabato, G., Schmid, M. (2012). Risk management, corporate governance, and bank performance in the financial crisis. Journal of Banking & Finance.",
+"why": {"en": "Looks at where the CRO reports and how banks performed in the crisis.", "pt": "Examina a quem o CRO se reporta e como os bancos se saíram na crise."}
+},
+{
+"cite": "Financial Stability Board (2014). Guidance on Supervisory Interaction with Financial Institutions on Risk Culture: A Framework for Assessing Risk Culture.",
+"why": {"en": "The four indicators of culture and what supervisors look for under each.", "pt": "Os quatro indicadores de cultura e o que o supervisor procura em cada um."}
+},
+{
+"cite": "Basel Committee on Banking Supervision (2018). Stress testing principles.",
+"why": {"en": "A short statement of objectives, governance, methods and use of results.", "pt": "Um texto curto sobre objetivos, governança, métodos e uso dos resultados."}
+}
+]
+}

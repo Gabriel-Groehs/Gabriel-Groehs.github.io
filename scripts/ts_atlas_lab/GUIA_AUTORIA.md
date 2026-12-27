@@ -139,3 +139,19 @@ python scripts/ts_atlas_lab/qa.py <pasta_no_scratchpad> id1 id2 … --steps --co
 - Caixas/operadores aceitam coordenadas em string (são convertidas com `+`); `K.links({r:0})` é válido.
 - `K.box`: a linha do título agora tem 17 px (21 px com sub/sobrescrito); não é mais preciso o truque `$_{}$` nem helpers locais.
 - Texto SVG (`tx`) agora entende um subconjunto de TeX: `\,` `\;` `\quad`, funções retas (`\log`, `\exp`, `\max`…), gregas (`\alpha`…), `\sqrt{}`, `\mathbf{}`, `\text{}`, e símbolos (`\cdot`, `\odot`, `\le`, `\to`…). Acentos (`\hat`, `\bar`) são ignorados: prefira Unicode (ŷ, x̄) só em HTML/KaTeX.
+
+## Duas vistas por capítulo (topo.js e topo.css)
+
+- Cada capítulo abre com o modelo animado; rolando, vem o fluxograma. `LAB.MODELOS` em `topo.js` define quais modelos
+  aparecem em cada capítulo e em que ordem (o primeiro abre a página). Modelo novo: incluir o id nessa lista.
+- O selo ▶ e o realce verde nos blocos saem dos `topics` do modelo: o bloco precisa apontar para um desses tópicos.
+- Endereços: `#garch/modelo/egarch` abre um modelo, `#garch/fluxo` vai ao fluxograma, `#garch/ga_arch` abre o painel do bloco.
+- Os rótulos das setas do fluxograma são posicionados por `placeLabels()` em `time_series_atlas.html`.
+
+## Dados reais (dados-macro.js)
+
+- `window.LAB_MACRO`: Selic, IPCA, IPCA 12 meses, dólar, inadimplência PF, juros do crédito, taxa prefixada de 2 anos (mensais, índice 0 = jan/2012)
+  e `fxSem` (dólar semanal: mês, retorno, volatilidade). Usado por `sarimax`, `arimax`, `dynreg` e `gam`.
+- Atualizar: `python scripts/ts_atlas_lab/fetch_macro.py`. Depois, reler os textos: defasagens, betas e conclusões citados nas legendas
+  e nos painéis (`time_series_atlas.html`) foram escritos com os dados até nov/2026 e podem mudar.
+- A linha "ao vivo" corta grupos `{…}` largos: separe-os com `\\quad\\allowbreak`.

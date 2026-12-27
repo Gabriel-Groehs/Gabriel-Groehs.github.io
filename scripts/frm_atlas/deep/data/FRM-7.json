@@ -1,0 +1,434 @@
+{
+"code": "FRM-7",
+"intro": {
+"en": "A risk committee asks a simple question: how much do we have at risk with this one group, today? A large bank may book that group in several companies, countries and systems, under slightly different names. Answering means **finding every piece, recognising that they belong together and adding them**, fast enough for someone to act.\n\nThis reading is about that ability. Its source is the Basel Committee's *Principles for effective risk data aggregation and risk reporting* of January 2013, known as **BCBS 239**. It starts with why the ability is worth paying for and what blocks it, then moves through governance, data architecture and the reports that reach the board. The principle numbers give the reading its skeleton.",
+"pt": "Um comitê de risco faz uma pergunta simples: quanto temos em risco com este grupo econômico, hoje? Um banco grande pode registrar esse grupo em várias empresas, países e sistemas, com nomes um pouco diferentes. Responder exige **achar cada pedaço, reconhecer que eles pertencem ao mesmo dono e somá-los**, a tempo de alguém agir.\n\nEsta leitura trata dessa capacidade. A fonte são os *Princípios para agregação eficaz de dados de risco e reporte de risco* do Comitê de Basileia, de janeiro de 2013, conhecidos como **BCBS 239**. Começamos por que vale a pena pagar por ela e o que a trava, depois passamos pela governança, pela arquitetura de dados e pelos relatórios que chegam ao conselho. A numeração dos princípios dá o esqueleto da leitura."
+},
+"sections": [
+{
+"h": {
+"en": "What aggregation is and where the principles come from",
+"pt": "O que é agregação e de onde vêm os princípios"
+},
+"los": [1],
+"body": {
+"en": "BCBS 239 defines **risk data aggregation** as defining, gathering and processing risk data according to the bank's reporting requirements, so that it can measure performance against its risk appetite. In plain terms this includes sorting, merging and breaking down sets of data. The last part matters. A total that cannot be split again by country, industry or legal entity answers only one question.\n\nThe motivation was the crisis that began in 2007. The Committee observed that many banks could not add up exposures and identify concentrations quickly and accurately, at group level, across business lines and between legal entities. Some could not manage their risks properly as a result, with consequences for them and for the financial system.\n\nThe document has **14 principles** in four blocks. Principles 1 and 2 are the foundation: governance and infrastructure. Principles 3 to 6 describe what the aggregation must achieve. Principles 7 to 11 describe what the reports must look like. Principles 12 to 14 are addressed to supervisors.\n\nThe scope is specific. The principles were aimed first at **systemically important banks**, at group and solo level. Banks designated as global systemically important (G-SIBs) in 2011 or 2012 were expected to meet them by January 2016, and later designations had three years. The Committee strongly suggested that national supervisors apply them to domestic systemically important banks too, and allowed wider, proportionate use. They cover risk management data, including data feeding key internal models, and they apply to outsourced processes.\n\nBCBS 239 is a set of supervisory expectations. It bites through national supervision, which can require remediation and, under Pillar 2, add capital.",
+"pt": "O BCBS 239 define **agregação de dados de risco** como definir, coletar e processar dados de risco conforme as exigências de reporte do banco, para que ele meça o desempenho frente ao apetite ao risco. Na prática, isso inclui ordenar, juntar e decompor conjuntos de dados. A última parte importa. Um total que não pode ser aberto de novo por país, setor ou entidade legal responde a uma única pergunta.\n\nA motivação foi a crise iniciada em 2007. O Comitê observou que muitos bancos não conseguiam somar exposições e identificar concentrações de forma rápida e precisa, no nível do grupo, entre linhas de negócio e entre entidades legais. Alguns, por isso, não conseguiam gerir seus riscos adequadamente, com consequências para eles e para o sistema financeiro.\n\nO documento tem **14 princípios** em quatro blocos. Os princípios 1 e 2 são a base: governança e infraestrutura. Os de 3 a 6 dizem o que a agregação precisa alcançar. Os de 7 a 11 dizem como devem ser os relatórios. Os de 12 a 14 se dirigem aos supervisores.\n\nO alcance é específico. Os princípios miraram primeiro os **bancos sistemicamente importantes**, no nível do grupo e individual. Bancos designados como sistêmicos globais (G-SIBs) em 2011 ou 2012 deveriam cumpri-los até janeiro de 2016, e os designados depois tinham três anos. O Comitê sugeriu com ênfase que os supervisores nacionais os aplicassem também aos bancos sistêmicos domésticos e permitiu uso mais amplo, proporcional. Eles cobrem dados de gestão de risco, inclusive os que alimentam os principais modelos internos, e valem para processos terceirizados.\n\nO BCBS 239 é um conjunto de expectativas de supervisão. Ele ganha força pela supervisão nacional, que pode exigir correção e, no Pilar 2, acrescentar capital."
+},
+"exam": {
+"en": "Expect to match a situation with the right block. A frequent slip is to treat the principles as a capital formula or as binding law by themselves.",
+"pt": "Espere associar uma situação ao bloco certo. Um deslize comum é tratar os princípios como fórmula de capital ou como lei obrigatória por si sós."
+},
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "The 14 principles of BCBS 239",
+"pt": "Os 14 princípios do BCBS 239"
+},
+"head": [
+{"en": "Block", "pt": "Bloco"},
+{"en": "Principles", "pt": "Princípios"},
+{"en": "Question it answers", "pt": "Pergunta que responde"}
+],
+"rows": [
+[
+{"en": "Governance and infrastructure", "pt": "Governança e infraestrutura"},
+{"en": "1 Governance; 2 Data architecture and IT infrastructure", "pt": "1 Governança; 2 Arquitetura de dados e infraestrutura de TI"},
+{"en": "Who is accountable and on what systems?", "pt": "Quem responde e sobre quais sistemas?"}
+],
+[
+{"en": "Aggregation capabilities", "pt": "Capacidades de agregação"},
+{"en": "3 Accuracy and integrity; 4 Completeness; 5 Timeliness; 6 Adaptability", "pt": "3 Precisão e integridade; 4 Completude; 5 Tempestividade; 6 Adaptabilidade"},
+{"en": "Can we produce the right number?", "pt": "Conseguimos produzir o número certo?"}
+],
+[
+{"en": "Reporting practices", "pt": "Práticas de reporte"},
+{"en": "7 Accuracy; 8 Comprehensiveness; 9 Clarity and usefulness; 10 Frequency; 11 Distribution", "pt": "7 Precisão; 8 Abrangência; 9 Clareza e utilidade; 10 Frequência; 11 Distribuição"},
+{"en": "Does it reach the right person in usable form?", "pt": "Ele chega à pessoa certa em forma utilizável?"}
+],
+[
+{"en": "Supervision", "pt": "Supervisão"},
+{"en": "12 Review; 13 Remedial actions and supervisory measures; 14 Home/host cooperation", "pt": "12 Revisão; 13 Ações corretivas e medidas de supervisão; 14 Cooperação entre supervisores de origem e de destino"},
+{"en": "How is compliance checked and enforced?", "pt": "Como o cumprimento é verificado e cobrado?"}
+]
+],
+"read": {
+"en": "Note that accuracy appears twice: principle 3 is about the data, principle 7 about the report. A correct database can still feed a wrong report.",
+"pt": "Repare que a precisão aparece duas vezes: o princípio 3 trata do dado e o 7 trata do relatório. Uma base correta ainda pode alimentar um relatório errado."
+}
+}
+]
+},
+{
+"h": {
+"en": "What a bank gains",
+"pt": "O que o banco ganha"
+},
+"los": [1],
+"body": {
+"en": "The benefits follow from one change: a reliable answer arrives **while a decision is still open**.\n\nFirst, **risk management and decisions** improve. Concentrations become visible before they breach a limit. A new product or acquisition can be judged against exposures the firm already holds. Forward-looking reports can give early warning that a limit is about to be crossed, and stress tests can be run without weeks of manual preparation.\n\nSecond, **losses** tend to be less likely and less severe, because fewer weaknesses in risk management go unnoticed. The Committee also lists faster information, better strategic planning and more efficient handling of information across legal entities. It argues that a strong risk capability is part of a bank's franchise value and that long-run benefits should outweigh the investment.\n\nThird, **supervision, recovery and resolution** become easier. In trouble, a bank with good data can anticipate problems and may find options sooner, for example a merger partner. If it fails, resolution authorities need aggregate data to separate, transfer or wind down parts of the group. A smoother resolution reduces the potential recourse to taxpayers.\n\nThese are expected benefits, and they are hard to measure, because a loss avoided leaves no record. That is why the business case tends to lose against projects with visible revenue. The Committee warned of exactly this: as memories of the crisis fade, the work risks moving to a slower track.\n\nA useful test in a question is to ask who receives the number and what they can now do. If the answer is nothing, the benefit is only technical.",
+"pt": "Os benefícios nascem de uma mudança: uma resposta confiável chega **enquanto a decisão ainda está aberta**.\n\nPrimeiro, melhoram a **gestão de risco e as decisões**. As concentrações aparecem antes de estourar um limite. Um produto novo ou uma aquisição pode ser julgado contra as exposições que a firma já tem. Relatórios prospectivos conseguem avisar cedo que um limite está para ser cruzado, e testes de estresse rodam sem semanas de preparação manual.\n\nSegundo, as **perdas** tendem a ficar menos prováveis e menos severas, porque menos fraquezas de gestão de risco passam despercebidas. O Comitê cita ainda informação mais rápida, melhor planejamento estratégico e tratamento mais eficiente da informação entre entidades legais. Sustenta que uma boa capacidade de risco faz parte do valor de franquia do banco e que os benefícios de longo prazo devem superar o investimento.\n\nTerceiro, ficam mais fáceis a **supervisão, a recuperação e a resolução**. Em dificuldade, um banco com bons dados antecipa problemas e pode achar saídas mais cedo, por exemplo um parceiro para fusão. Se quebrar, a autoridade de resolução precisa de dados agregados para separar, transferir ou liquidar partes do grupo. Uma resolução mais suave reduz o possível recurso ao contribuinte.\n\nSão benefícios esperados e difíceis de medir, porque uma perda evitada não deixa registro. Por isso o investimento costuma perder para projetos com receita visível. O Comitê avisou exatamente sobre isso: à medida que a memória da crise se apaga, o trabalho corre o risco de ir para a fila lenta.\n\nUm teste útil numa questão é perguntar quem recebe o número e o que essa pessoa passa a poder fazer. Se a resposta for nada, o benefício é só técnico."
+},
+"exam": {
+"en": "*Explain* asks for benefit plus mechanism. Resolvability is the item candidates most often leave out; a lower regulatory capital requirement is not one of the stated benefits.",
+"pt": "*Explicar* pede o benefício e o mecanismo. A facilidade de resolução é o item mais esquecido; reduzir a exigência de capital regulatório não está entre os benefícios declarados."
+},
+"figs": [
+{
+"type": "flow",
+"title": {
+"en": "From a booking to a decision",
+"pt": "Do registro à decisão"
+},
+"nodes": [
+{"h": {"en": "Capture", "pt": "Captura"}, "t": {"en": "Each unit records the trade or loan with agreed definitions.", "pt": "Cada área registra a operação ou o crédito com definições acordadas."}},
+{"h": {"en": "Identify", "pt": "Identificação"}, "t": {"en": "A common identifier ties every client name to one group.", "pt": "Um identificador comum liga cada nome de cliente a um grupo."}},
+{"h": {"en": "Aggregate", "pt": "Agregação"}, "t": {"en": "Amounts are summed by group, sector, country and entity.", "pt": "Os valores são somados por grupo, setor, país e entidade."}},
+{"h": {"en": "Reconcile", "pt": "Conciliação"}, "t": {"en": "Totals are compared with sources and differences explained.", "pt": "Os totais são comparados às fontes e as diferenças explicadas."}},
+{"h": {"en": "Report", "pt": "Reporte"}, "t": {"en": "The figure appears next to its limit, with its caveats.", "pt": "O número aparece ao lado do limite, com suas ressalvas."}},
+{"h": {"en": "Decide", "pt": "Decisão"}, "t": {"en": "Someone with authority reduces, hedges or accepts.", "pt": "Alguém com alçada reduz, protege ou aceita."}}
+],
+"read": {
+"en": "A failure in any box contaminates everything after it. Data lineage is the ability to walk this chain backwards from the reported figure.",
+"pt": "Uma falha em qualquer etapa contamina tudo o que vem depois. Linhagem de dados é a capacidade de percorrer essa cadeia de trás para a frente a partir do número reportado."
+}
+}
+]
+},
+{
+"h": {
+"en": "Obstacles, and what poor data does",
+"pt": "Obstáculos e o que dados ruins provocam"
+},
+"los": [2],
+"body": {
+"en": "Why is adding up so hard? Banks grow by product and by acquisition, and each brings its own systems. The same client becomes three records with three spellings. **Data silos** keep definitions local: one system reports the committed amount of a credit line, another only the drawn amount. Manual spreadsheets bridge the gaps and depend on a few people. Nobody owns a field, so nobody corrects it.\n\nThere are organisational obstacles too. The investment is large and slow to pay back. Legal rules may restrict data sharing across jurisdictions. Outsourced processes add a party the bank does not control directly. A recent acquisition may take years to integrate.\n\nPoor data has a chain of effects. The risk measure is wrong, so limits are tested against the wrong number. Decisions then look prudent and are not. Reports arrive late, or with adjustments nobody can trace. Models inherit the error: a value-at-risk or a capital model is only as good as the positions fed into it. Supervisors may respond with remediation demands, extra capital or limits on growth.\n\nThe example below shows the most treacherous kind of error. The loans are all booked correctly. Only the **link** between a subsidiary's client record and the parent group is missing. Each system passes its own checks, and the group total is still too low. Missing data usually makes exposure look **smaller**, so the error points towards comfort.\n\nLegal Entity Identifiers were among the international initiatives the Committee noted: a common code that identifies parties to financial transactions.",
+"pt": "Por que somar é tão difícil? Os bancos crescem por produtos e por aquisições, e cada um traz seus sistemas. O mesmo cliente vira três cadastros com três grafias. **Silos de dados** mantêm definições locais: um sistema reporta o valor comprometido de uma linha de crédito, outro só o valor sacado. Planilhas manuais tapam os buracos e dependem de poucas pessoas. Ninguém é dono de um campo, então ninguém o corrige.\n\nHá também obstáculos organizacionais. O investimento é grande e demora a se pagar. Normas legais podem restringir o compartilhamento de dados entre jurisdições. Processos terceirizados acrescentam uma parte que o banco não controla diretamente. Uma aquisição recente pode levar anos para ser integrada.\n\nDados ruins produzem uma cadeia de efeitos. A medida de risco sai errada, e os limites são testados contra o número errado. As decisões parecem prudentes e não são. Os relatórios atrasam ou chegam com ajustes que ninguém consegue rastrear. Os modelos herdam o erro: um VaR ou um modelo de capital só vale o que valem as posições que entram nele. O supervisor pode responder exigindo correção, capital adicional ou limites ao crescimento.\n\nO exemplo abaixo mostra o tipo mais traiçoeiro de erro. Todos os créditos estão registrados corretamente. Falta apenas o **vínculo** entre o cadastro de cliente de uma subsidiária e o grupo controlador. Cada sistema passa nas próprias conferências, e o total do grupo continua baixo demais. Dado faltante costuma fazer a exposição parecer **menor**, e o erro aponta para o conforto.\n\nOs identificadores de entidade legal (LEI) estavam entre as iniciativas internacionais citadas pelo Comitê: um código comum que identifica as partes de transações financeiras."
+},
+"exam": {
+"en": "A typical case gives a bank that discovers an exposure late and asks for the root cause. Look for definitions, identifiers and ownership before blaming the risk model.",
+"pt": "Um caso típico traz um banco que descobre uma exposição tarde e pede a causa de fundo. Procure definições, identificadores e responsabilidade antes de culpar o modelo de risco."
+},
+"formulas": [
+{
+"name": {
+"en": "Group limit usage across legal entities",
+"pt": "Uso do limite do grupo entre entidades legais"
+},
+"tex": "@u{u} = \\frac{@a{A} + @b{B} + @m{m} @c{C}}{@l{L}}",
+"steps": [
+{
+"on": ["a"],
+"tex": "A",
+"h": {"en": "Start with one book", "pt": "Comece por um livro"},
+"t": {"en": "$A$ is what the parent bank has lent to companies of the group. On its own it says nothing about the other entities.", "pt": "$A$ é o que o banco controlador emprestou a empresas do grupo. Sozinho, não diz nada sobre as outras entidades."}
+},
+{
+"on": ["b"],
+"tex": "A + B",
+"h": {"en": "Add what is already linked", "pt": "Some o que já está vinculado"},
+"t": {"en": "$B$ is the derivatives exposure in the broker-dealer. We **add** because a default of the group would hit both at once, so the amounts accumulate.", "pt": "$B$ é a exposição em derivativos na corretora. **Somamos** porque um default do grupo atingiria as duas ao mesmo tempo, e os valores se acumulam."}
+},
+{
+"on": ["c", "m"],
+"tex": "m C",
+"h": {"en": "Count only what the system can recognise", "pt": "Conte só o que o sistema reconhece"},
+"t": {"en": "$C$ sits in a foreign subsidiary and $m$ is the fraction of it mapped to the group identifier. **Multiplying** by $m$ keeps the mapped part. At $m=0$ the loan exists and is missing from the total.", "pt": "$C$ está numa subsidiária no exterior, e $m$ é a fração vinculada ao identificador do grupo. **Multiplicar** por $m$ mantém a parte vinculada. Com $m=0$, o crédito existe e não entra no total."}
+},
+{
+"on": ["l", "u"],
+"tex": "\\frac{A + B + m C}{L}",
+"h": {"en": "Compare with the limit", "pt": "Compare com o limite"},
+"t": {"en": "**Dividing** by the group limit $L$ turns money into usage. Above 100% is a breach. The bank acts on the measured usage, which equals the true one only when $m=1$.", "pt": "**Dividir** pelo limite do grupo $L$ transforma dinheiro em uso. Acima de 100% há estouro. O banco age sobre o uso medido, que só é igual ao verdadeiro quando $m=1$."}
+}
+],
+"calc": {
+"context": {
+"en": "Fictional bank, USD million. Parent loans 180, broker-dealer exposure 90, subsidiary loans 130, group limit 350. The subsidiary's client has no group identifier. Netting and collateral are ignored.",
+"pt": "Banco fictício, em USD million. Créditos do controlador de 180, exposição na corretora de 90, créditos na subsidiária de 130, limite do grupo de 350. O cliente da subsidiária não tem identificador de grupo. Netting e garantias ficam de fora."
+},
+"expr": "(A+B+m*C)/L",
+"ans": 0.7714,
+"num": "u = \\frac{ {{A}} + {{B}} + {{m}} × {{C}} }{ {{L}} } = {{out}}",
+"out": {"name": {"en": "Measured limit usage", "pt": "Uso medido do limite"}, "f": "pct", "d": 1},
+"x": "m",
+"vars": [
+{"id": "m", "sym": "m", "name": {"en": "mapped fraction of subsidiary", "pt": "fração vinculada da subsidiária"}, "val": 0, "min": 0, "max": 1, "step": 0.05, "f": "pct", "d": 0, "shock": 0.5},
+{"id": "C", "sym": "C", "name": {"en": "subsidiary loans", "pt": "créditos na subsidiária"}, "val": 130, "min": 0, "max": 250, "step": 5, "d": 0, "shock": 30},
+{"id": "A", "sym": "A", "name": {"en": "parent loans", "pt": "créditos do controlador"}, "val": 180, "min": 0, "max": 300, "step": 5, "d": 0, "shock": 20},
+{"id": "B", "sym": "B", "name": {"en": "broker-dealer exposure", "pt": "exposição na corretora"}, "val": 90, "min": 0, "max": 200, "step": 5, "d": 0, "shock": 20},
+{"id": "L", "sym": "L", "name": {"en": "group limit", "pt": "limite do grupo"}, "val": 350, "min": 200, "max": 600, "step": 10, "d": 0, "shock": 50}
+],
+"compare": [
+{"name": {"en": "True usage", "pt": "Uso verdadeiro"}, "expr": "(A+B+C)/L"}
+],
+"read": {
+"en": "With nothing mapped the bank sees 77.1% usage and 80 of spare room. The truth is 114.3%, a breach of 50. The line reaches the dashed true value only at full mapping. Raising subsidiary loans moves only the dashed line while nothing is mapped: new risk can be added without the report changing at all.",
+"pt": "Sem nada vinculado, o banco vê 77,1% de uso e 80 de folga. A verdade é 114,3%, um estouro de 50. A linha só alcança o valor verdadeiro, tracejado, com vínculo completo. Aumentar os créditos da subsidiária move só a tracejada enquanto nada está vinculado: dá para acrescentar risco sem o relatório mudar."
+}
+}
+}
+],
+"figs": [
+{
+"type": "bars",
+"title": {
+"en": "The same group, seen with and without the identifier",
+"pt": "O mesmo grupo, visto com e sem o identificador"
+},
+"cats": [
+{"en": "Identifier missing", "pt": "Sem identificador"},
+{"en": "Identifier present", "pt": "Com identificador"}
+],
+"series": [
+{"name": {"en": "Measured exposure (USD million)", "pt": "Exposição medida (USD million)"}, "vals": [270, 400]},
+{"name": {"en": "Group limit (USD million)", "pt": "Limite do grupo (USD million)"}, "vals": [350, 350]}
+],
+"d": 0,
+"read": {
+"en": "Same loans, same limit. One missing code turns a breach of 50 into an apparent cushion of 80. Illustrative figures.",
+"pt": "Os mesmos créditos, o mesmo limite. Um código ausente transforma um estouro de 50 numa folga aparente de 80. Valores ilustrativos."
+}
+}
+]
+},
+{
+"h": {
+"en": "Governance: who owns the number",
+"pt": "Governança: quem é dono do número"
+},
+"los": [3],
+"body": {
+"en": "**Principle 1** asks for strong governance over aggregation and reporting, consistent with other Basel guidance. The logic is that data quality crosses every unit, so no single unit will fix it alone.\n\nThe **board and senior management** promote the identification, assessment and management of data quality risk within the overall risk framework. They review and approve the group's aggregation and reporting framework and make sure resources are sufficient. The framework includes agreed service levels for in-house and outsourced data processes, and policies on confidentiality, integrity and availability.\n\nCapabilities and reporting must be **documented and independently validated**. The validation checks that the processes work as intended and suit the bank's risk profile. It needs people with data, IT and reporting skills. The Committee keeps it separate from audit work, preserving the difference between the second and third lines.\n\nData must be considered in **new initiatives**. In a material acquisition, due diligence assesses the target's aggregation capabilities and the effect on the bank's own, the board weighs that effect explicitly, and there is a timeframe for integration. The **group structure** should not get in the way: legal organisation and geography are choices, and aggregation should work despite them.\n\nHonesty about **limitations** is central. Senior management must understand what prevents full aggregation: risks or subsidiaries left out, reliance on manual processes, legal barriers. It puts remedies into the IT strategy. The board sets its own reporting requirements, knows the limitations of what it receives and follows the bank's compliance with the principles.",
+"pt": "O **Princípio 1** pede governança forte sobre a agregação e o reporte, coerente com as demais orientações de Basileia. A lógica é que a qualidade dos dados atravessa todas as áreas, e nenhuma área a resolve sozinha.\n\nO **conselho e a alta administração** promovem a identificação, avaliação e gestão do risco de qualidade de dados dentro do arcabouço geral de risco. Revisam e aprovam o arcabouço de agregação e reporte do grupo e garantem recursos suficientes. O arcabouço inclui níveis de serviço acordados para processos de dados internos e terceirizados, além de políticas de confidencialidade, integridade e disponibilidade.\n\nAs capacidades e o reporte precisam ser **documentados e validados de forma independente**. A validação confere se os processos funcionam como previsto e se são adequados ao perfil de risco. Exige gente com conhecimento de dados, TI e reporte. O Comitê a mantém separada do trabalho de auditoria, preservando a diferença entre a segunda e a terceira linha.\n\nOs dados precisam ser considerados em **iniciativas novas**. Numa aquisição relevante, a diligência avalia a capacidade de agregação da empresa comprada e o efeito sobre a do banco, o conselho pondera esse efeito explicitamente e há um prazo de integração. A **estrutura do grupo** não pode atrapalhar: organização legal e geografia são escolhas, e a agregação deve funcionar apesar delas.\n\nA franqueza sobre as **limitações** é central. A alta administração precisa entender o que impede a agregação completa: riscos ou subsidiárias de fora, dependência de processos manuais, barreiras legais. Ela inclui as correções na estratégia de TI. O conselho define as próprias exigências de reporte, conhece as limitações do que recebe e acompanha o cumprimento dos princípios pelo banco."
+},
+"exam": {
+"en": "Distractors usually hand the whole matter to the IT department or give independent validation to internal audit. Accountability stays with the board and senior management.",
+"pt": "As alternativas erradas costumam entregar o assunto inteiro à TI ou dar a validação independente à auditoria interna. A responsabilidade fica com o conselho e a alta administração."
+},
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "Who does what under principle 1",
+"pt": "Quem faz o quê no princípio 1"
+},
+"head": [
+{"en": "Actor", "pt": "Ator"},
+{"en": "Main duty", "pt": "Dever principal"}
+],
+"rows": [
+[{"en": "Board", "pt": "Conselho"}, {"en": "Approves the framework, sets its reporting requirements, knows the limitations", "pt": "Aprova o arcabouço, define o reporte que quer, conhece as limitações"}],
+[{"en": "Senior management", "pt": "Alta administração"}, {"en": "Owns implementation, funds it, closes gaps through the IT strategy", "pt": "Responde pela implantação, financia e fecha lacunas pela estratégia de TI"}],
+[{"en": "Business and IT owners (principle 2)", "pt": "Donos no negócio e na TI (princípio 2)"}, {"en": "Keep data correct, current and aligned with definitions, with controls", "pt": "Mantêm o dado correto, atual e alinhado às definições, com controles"}],
+[{"en": "Independent validation", "pt": "Validação independente"}, {"en": "Tests whether the processes work and comply", "pt": "Testa se os processos funcionam e cumprem os princípios"}],
+[{"en": "Supervisor (principles 12 to 14)", "pt": "Supervisor (princípios 12 a 14)"}, {"en": "Reviews, demands remediation, cooperates across borders", "pt": "Revisa, exige correção, coopera entre países"}]
+],
+"read": {
+"en": "Ownership of a data item and accountability for the whole capability sit at different levels. Both are needed.",
+"pt": "A posse de um dado e a responsabilidade pela capacidade inteira ficam em níveis diferentes. As duas são necessárias."
+}
+}
+]
+},
+{
+"h": {
+"en": "Architecture, infrastructure and aggregation quality",
+"pt": "Arquitetura, infraestrutura e qualidade da agregação"
+},
+"los": [4],
+"body": {
+"en": "**Principle 2** asks for data architecture and IT infrastructure that work in normal times and under stress or crisis. Its features are integrated data taxonomies across the group, information about the data itself (**metadata**), single identifiers or unified naming for legal entities, counterparties, customers and accounts, clear ownership in both business and IT, and inclusion in business continuity planning. One single data model is not required. Where several coexist, there must be robust automated reconciliation.\n\nOn that base, four capabilities are expected. **Accuracy and integrity** (principle 3): controls as strong as those for accounting data, a dictionary of concepts, reconciliation with sources, a single authoritative source per type of risk as a goal, and largely automated aggregation. Manual work is allowed when it is documented, controlled and justified.\n\n**Completeness** (principle 4): all material exposures, including off-balance sheet ones, available by business line, legal entity, asset type, industry and region. A common metric for all risks is not required, but each method of aggregation must be explained.\n\n**Timeliness** (principle 5): speed suited to how fast the risk moves and how critical it is, faster in a crisis. **Adaptability** (principle 6): on-demand requests, drill-down, new business structures, regulatory changes. A supervisor may ask for all credit exposure to a list of countries at a given date.\n\nReconciliation is the everyday test of accuracy. The document describes it as comparing items and explaining the differences. A difference with a known cause is acceptable; the unexplained remainder is the signal.",
+"pt": "O **Princípio 2** pede arquitetura de dados e infraestrutura de TI que funcionem em tempos normais e sob estresse ou crise. Seus traços são taxonomias de dados integradas no grupo, informação sobre o próprio dado (**metadados**), identificadores únicos ou nomenclatura unificada para entidades legais, contrapartes, clientes e contas, responsabilidade clara no negócio e na TI e inclusão no plano de continuidade. Não se exige um único modelo de dados. Onde convivem vários, é preciso conciliação automatizada robusta.\n\nSobre essa base esperam-se quatro capacidades. **Precisão e integridade** (princípio 3): controles tão fortes quanto os do dado contábil, um dicionário de conceitos, conciliação com as fontes, uma fonte autoritativa por tipo de risco como meta e agregação em grande parte automatizada. O trabalho manual é admitido quando documentado, controlado e justificado.\n\n**Completude** (princípio 4): todas as exposições relevantes, inclusive fora do balanço, disponíveis por linha de negócio, entidade legal, tipo de ativo, setor e região. Não se exige uma métrica comum para todos os riscos, mas cada método de agregação precisa ser explicado.\n\n**Tempestividade** (princípio 5): velocidade adequada à rapidez com que o risco muda e à sua importância, maior na crise. **Adaptabilidade** (princípio 6): pedidos sob demanda, detalhamento, novas estruturas de negócio, mudanças regulatórias. Um supervisor pode pedir toda a exposição de crédito a uma lista de países numa data.\n\nA conciliação é o teste diário da precisão. O documento a descreve como comparar itens e explicar as diferenças. Uma diferença de causa conhecida é aceitável; o resto sem explicação é o sinal."
+},
+"exam": {
+"en": "Keep apart completeness (nothing material missing), accuracy (values right), timeliness (soon enough) and adaptability (can answer a new question). Items usually swap these names.",
+"pt": "Separe completude (nada relevante de fora), precisão (valores certos), tempestividade (a tempo) e adaptabilidade (responde a uma pergunta nova). As questões costumam trocar esses nomes."
+},
+"formulas": [
+{
+"name": {
+"en": "Unexplained reconciliation gap",
+"pt": "Diferença de conciliação não explicada"
+},
+"tex": "@g{g} = \\frac{@r{R} − @f{F} − @k{K}}{@f{F}}",
+"steps": [
+{
+"on": ["r", "f"],
+"tex": "R − F",
+"h": {"en": "Take the raw difference", "pt": "Tire a diferença bruta"},
+"t": {"en": "$R$ is the total in the risk system and $F$ the total in the accounting ledger for the same perimeter and date. **Subtracting** shows what one has and the other lacks.", "pt": "$R$ é o total no sistema de risco e $F$ o total no razão contábil para o mesmo perímetro e data. **Subtrair** mostra o que um tem e o outro não."}
+},
+{
+"on": ["k"],
+"tex": "R − F − K",
+"h": {"en": "Remove the known causes", "pt": "Retire as causas conhecidas"},
+"t": {"en": "$K$ collects differences that are documented, such as accrued interest or a different treatment of provisions, with their sign. What remains has no owner and no explanation yet.", "pt": "$K$ reúne as diferenças documentadas, como juros apropriados ou tratamento distinto de provisões, com o respectivo sinal. O que sobra ainda não tem dono nem explicação."}
+},
+{
+"on": ["g"],
+"tex": "\\frac{R − F − K}{F}",
+"h": {"en": "Scale by the ledger", "pt": "Escale pelo razão"},
+"t": {"en": "**Dividing** by $F$ makes gaps comparable across books of different size, so a tolerance can be set. The sign says which side is larger. A small net gap can still hide large errors that offset.", "pt": "**Dividir** por $F$ torna comparáveis livros de tamanhos diferentes e permite fixar uma tolerância. O sinal diz qual lado é maior. Uma diferença líquida pequena ainda pode esconder erros grandes que se compensam."}
+}
+],
+"calc": {
+"context": {
+"en": "Fictional book, USD million. Risk system 10,250, ledger 10,000, documented differences 180. The tolerance of 0.5% is an invented internal rule, not a Basel number.",
+"pt": "Carteira fictícia, em USD million. Sistema de risco 10.250, razão 10.000, diferenças documentadas 180. A tolerância de 0,5% é uma regra interna inventada, não um número de Basileia."
+},
+"expr": "(R-F-K)/F",
+"ans": 0.007,
+"num": "g = \\frac{ {{R}} − {{F}} − {{K}} }{ {{F}} } = {{out}}",
+"out": {"name": {"en": "Unexplained gap", "pt": "Diferença não explicada"}, "f": "pct", "d": 2},
+"x": "R",
+"vars": [
+{"id": "R", "sym": "R", "name": {"en": "risk system total", "pt": "total no sistema de risco"}, "val": 10250, "min": 9500, "max": 11000, "step": 10, "d": 0, "shock": 50},
+{"id": "F", "sym": "F", "name": {"en": "ledger total", "pt": "total no razão"}, "val": 10000, "min": 9500, "max": 10500, "step": 10, "d": 0, "shock": 100},
+{"id": "K", "sym": "K", "name": {"en": "explained differences", "pt": "diferenças explicadas"}, "val": 180, "min": -300, "max": 300, "step": 10, "d": 0, "shock": 50}
+],
+"compare": [
+{"name": {"en": "Raw gap, nothing explained", "pt": "Diferença bruta, sem explicações"}, "expr": "(R-F)/F"}
+],
+"read": {
+"en": "The raw gap is 2.5% and the unexplained part 0.7%, still above the invented tolerance of 0.5%. The line crosses zero at a risk total of 10,180. A gap of zero shows agreement between two systems, which can both miss the same exposure, so reconciliation does not prove completeness.",
+"pt": "A diferença bruta é de 2,5% e a parte não explicada, de 0,7%, ainda acima da tolerância inventada de 0,5%. A linha cruza zero com total de risco de 10.180. Diferença zero mostra acordo entre dois sistemas, e ambos podem omitir a mesma exposição: conciliar não prova completude."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Timeliness against accuracy",
+"pt": "Tempestividade contra precisão"
+},
+"los": [4],
+"body": {
+"en": "Banks should meet all principles **at the same time**. The Committee accepts trade-offs only in exceptional cases, such as an urgent request about a new or unknown area of risk, and never where they would materially affect risk decisions. Decision-makers should know about the trade-off and its limitations, and the bank needs a policy for it and should be able to explain its impact.\n\nThe tension is real. A figure released at once may contain duplicates and unmapped names. A figure polished for several days describes a book that has since changed. The model below is a **teaching device**, not part of BCBS 239. It treats the two errors as independent, so their variances add. The data error shrinks as people clean the data. The staleness error grows with the square root of time, as the standard deviation of a random walk does.\n\nThe result is that total error is high at both ends and lowest in between. When exposures move faster, as in a crisis, the best moment comes **earlier**: waiting costs more. A bank shifts that curve down by cleaning data before the request arrives, which is what automation and common identifiers do.\n\nTwo related ideas are easy to confuse with this. **Materiality** lets information be left out only if it would not change the decision. **Expert judgement** may fill incomplete data only by exception, documented and open to independent review. Neither is a licence to send a fast wrong number without saying so.\n\nAn honest early report states its basis: coverage, cut-off time, what was estimated, and when the revised figure will follow.",
+"pt": "Os bancos devem cumprir todos os princípios **ao mesmo tempo**. O Comitê aceita trocas apenas em casos excepcionais, como um pedido urgente sobre uma área de risco nova ou desconhecida, e nunca quando afetariam de forma relevante as decisões de risco. Quem decide precisa saber da troca e das limitações, e o banco precisa de uma política para isso e deve saber explicar o impacto.\n\nA tensão é real. Um número liberado na hora pode trazer duplicidades e nomes sem vínculo. Um número polido por vários dias descreve uma carteira que já mudou. O modelo abaixo é um **recurso didático**, não faz parte do BCBS 239. Ele trata os dois erros como independentes, e por isso somam-se as variâncias. O erro do dado encolhe à medida que se limpa a base. O erro de defasagem cresce com a raiz do tempo, como o desvio-padrão de um passeio aleatório.\n\nO resultado é um erro total alto nas duas pontas e mínimo no meio. Quando as exposições mudam mais depressa, como numa crise, o melhor momento chega **mais cedo**: esperar custa mais. O banco empurra essa curva para baixo limpando o dado antes de o pedido chegar, que é o papel da automação e dos identificadores comuns.\n\nDuas ideias vizinhas se confundem com esta. A **materialidade** permite omitir informação apenas se ela não mudaria a decisão. O **julgamento especializado** pode completar dados incompletos só por exceção, documentado e aberto a revisão independente. Nenhum dos dois autoriza mandar um número rápido e errado sem avisar.\n\nUm relatório preliminar honesto declara sua base: cobertura, horário de corte, o que foi estimado e quando sai a versão revista."
+},
+"exam": {
+"en": "Do not answer that speed always wins in a crisis or that accuracy is never traded. The acceptable answer names the exception, its materiality and who is told.",
+"pt": "Não responda que a velocidade sempre vence na crise nem que a precisão nunca cede. A resposta aceitável nomeia a exceção, a materialidade e quem é avisado."
+},
+"formulas": [
+{
+"name": {
+"en": "Total error of an exposure figure (illustrative)",
+"pt": "Erro total de um número de exposição (ilustrativo)"
+},
+"tex": "@e{E} = \\sqrt{ @s{s^2 t} + @d{(\\frac{a}{1 + c t})^2} }",
+"steps": [
+{
+"on": ["s"],
+"tex": "s^2 t",
+"h": {"en": "Let the book move while you wait", "pt": "Deixe a carteira andar enquanto se espera"},
+"t": {"en": "$s$ is the daily standard deviation of the change in exposure and $t$ the delay in days. With independent daily changes, **variances add**, so $t$ days give $s^2 t$.", "pt": "$s$ é o desvio-padrão diário da variação da exposição e $t$ o atraso em dias. Com variações diárias independentes, **as variâncias somam**, e $t$ dias dão $s^2 t$."}
+},
+{
+"on": ["d"],
+"tex": "(\\frac{a}{1 + c t})^2",
+"h": {"en": "Let cleaning reduce the data error", "pt": "Deixe a limpeza reduzir o erro do dado"},
+"t": {"en": "$a$ is the data error at once and $c$ the speed of cleaning. **Dividing** by $1 + c t$ makes the error fall quickly first and slowly later. This shape is an assumption.", "pt": "$a$ é o erro do dado na hora e $c$ a velocidade de limpeza. **Dividir** por $1 + c t$ faz o erro cair rápido no início e devagar depois. Esse formato é uma hipótese."}
+},
+{
+"on": ["e"],
+"tex": "\\sqrt{ s^2 t + (\\frac{a}{1 + c t})^2 }",
+"h": {"en": "Combine and return to money", "pt": "Combine e volte a dinheiro"},
+"t": {"en": "Independent errors combine by summing their squares. The **square root** brings the result back to money, so it can be compared with the limit headroom.", "pt": "Erros independentes se combinam somando os quadrados. A **raiz** devolve o resultado a dinheiro, para comparar com a folga do limite."}
+}
+],
+"calc": {
+"context": {
+"en": "Illustrative, USD million. Initial data error 40, cleaning speed 2 per day, exposure changes with a daily standard deviation of 8. Report after one day.",
+"pt": "Ilustrativo, em USD million. Erro inicial do dado de 40, velocidade de limpeza 2 por dia, exposição varia com desvio-padrão diário de 8. Relatório depois de um dia."
+},
+"expr": "sqrt(s**2*t+(a/(1+c*t))**2)",
+"ans": 15.549,
+"num": "E = \\sqrt{ {{s}}^2 × {{t}} + (\\frac{ {{a}} }{ 1 + {{c}} × {{t}} })^2 } = {{out}}",
+"out": {"name": {"en": "Total error (USD million)", "pt": "Erro total (USD million)"}, "d": 1},
+"x": "t",
+"vars": [
+{"id": "t", "sym": "t", "name": {"en": "delay in days", "pt": "atraso em dias"}, "val": 1, "min": 0, "max": 10, "step": 0.25, "d": 2, "shock": 1},
+{"id": "s", "sym": "s", "name": {"en": "daily exposure volatility", "pt": "volatilidade diária da exposição"}, "val": 8, "min": 2, "max": 30, "step": 1, "d": 0, "shock": 8},
+{"id": "a", "sym": "a", "name": {"en": "initial data error", "pt": "erro inicial do dado"}, "val": 40, "min": 5, "max": 80, "step": 5, "d": 0, "shock": 10},
+{"id": "c", "sym": "c", "name": {"en": "cleaning speed", "pt": "velocidade de limpeza"}, "val": 2, "min": 0.5, "max": 6, "step": 0.5, "d": 1, "shock": 1}
+],
+"compare": [
+{"name": {"en": "Data error only", "pt": "Só o erro do dado"}, "expr": "a/(1+c*t)"},
+{"name": {"en": "Staleness error only", "pt": "Só o erro de defasagem"}, "expr": "s*sqrt(t)"}
+],
+"read": {
+"en": "At release time the error is 40, after one day 15.5, and the minimum is about 13.8 near 1.8 days. Raise the daily volatility to 24 and the minimum moves to about 0.6 day, at roughly 26. Faster cleaning and a smaller initial error both lower the whole curve, which is better than choosing a point on it.",
+"pt": "Na hora, o erro é 40; depois de um dia, 15,5; o mínimo fica perto de 13,8 por volta de 1,8 dia. Com volatilidade diária de 24, o mínimo passa para cerca de 0,6 dia, perto de 26. Limpeza mais rápida e erro inicial menor baixam a curva inteira, o que é melhor do que escolher um ponto nela."
+}
+}
+}
+]
+},
+{
+"h": {
+"en": "Reports that can be used",
+"pt": "Relatórios que dão para usar"
+},
+"los": [4],
+"body": {
+"en": "Good data does not guarantee a good report. The right information has to reach the right person in time to act.\n\n**Accuracy** (principle 7): reports are reconciled with the risk data, pass automated and manual reasonableness checks against an inventory of validation rules, and use exception reports to flag errors. Senior management sets accuracy requirements, with a logic similar to accounting materiality. Approximations such as model or stress results need stated reliability.\n\n**Comprehensiveness** (principle 8): all material risk areas and their significant components, emerging concentrations, figures shown against limits and appetite, recommended actions, the status of actions already agreed and a **forward-looking** view. Capital and liquidity projections belong here.\n\n**Clarity and usefulness** (principle 9): content tailored to the recipient, with data, analysis and qualitative explanation in balance. The higher the reader, the more aggregation and therefore the more interpretation. The board should say when reports do not meet its needs.\n\n**Frequency** (principle 10): set by the board and senior management or other recipients, according to the risk and how fast it changes, and **increased in stress**. Some positions may be needed intraday, and the bank should routinely test that it can meet its deadlines. Distribution (principle 11): to the relevant people, quickly, while keeping confidentiality.\n\nSupervisors close the loop. They review compliance with principles 1 to 11, test capabilities in calm and stress, may set short-deadline requests, and can require remediation, add capital under Pillar 2 or limit growth. Home and host supervisors cooperate. Progress has been slow: a Committee report of November 2023 found only two of 31 G-SIBs assessed fully compliant with all the principles.",
+"pt": "Dado bom não garante relatório bom. A informação certa precisa chegar à pessoa certa a tempo de agir.\n\n**Precisão** (princípio 7): os relatórios são conciliados com os dados de risco, passam por conferências automáticas e manuais de razoabilidade segundo um inventário de regras de validação e usam relatórios de exceção para apontar erros. A alta administração define as exigências de precisão, com lógica parecida com a da materialidade contábil. Aproximações, como resultados de modelo ou de estresse, precisam ter a confiabilidade declarada.\n\n**Abrangência** (princípio 8): todas as áreas de risco relevantes e seus componentes, concentrações emergentes, números comparados a limites e apetite, ações recomendadas, situação das ações já decididas e uma visão **prospectiva**. Projeções de capital e liquidez entram aqui.\n\n**Clareza e utilidade** (princípio 9): conteúdo ajustado a quem recebe, com equilíbrio entre dado, análise e explicação qualitativa. Quanto mais alto o leitor, mais agregação e, portanto, mais interpretação. O conselho deve dizer quando os relatórios não atendem.\n\n**Frequência** (princípio 10): definida pelo conselho e pela alta administração ou outros destinatários, conforme o risco e a velocidade com que muda, e **aumentada em estresse**. Algumas posições podem ser necessárias no próprio dia, e o banco deve testar com rotina se cumpre os prazos. Distribuição (princípio 11): às pessoas pertinentes, com rapidez e preservando a confidencialidade.\n\nOs supervisores fecham o ciclo. Revisam o cumprimento dos princípios 1 a 11, testam a capacidade em calmaria e em estresse, podem pedir dados com prazo curto e podem exigir correção, acrescentar capital no Pilar 2 ou limitar o crescimento. Supervisores de origem e de destino cooperam. O avanço tem sido lento: um relatório do Comitê de novembro de 2023 encontrou apenas dois de 31 G-SIBs avaliados em plena conformidade com todos os princípios."
+},
+"exam": {
+"en": "Watch for the difference between frequency (how often) and distribution (to whom), and between comprehensiveness of reports and completeness of data.",
+"pt": "Atenção à diferença entre frequência (de quanto em quanto) e distribuição (para quem), e entre abrangência do relatório e completude do dado."
+},
+"figs": [
+{
+"type": "table",
+"title": {
+"en": "One weak report, five diagnoses",
+"pt": "Um relatório fraco, cinco diagnósticos"
+},
+"head": [
+{"en": "Symptom", "pt": "Sintoma"},
+{"en": "Principle", "pt": "Princípio"},
+{"en": "First remedy", "pt": "Primeiro remédio"}
+],
+"rows": [
+[{"en": "Totals differ from the risk database", "pt": "Totais diferem da base de risco"}, {"en": "7 Accuracy", "pt": "7 Precisão"}, {"en": "Reconciliation and validation rules", "pt": "Conciliação e regras de validação"}],
+[{"en": "Liquidity risk is absent", "pt": "Falta o risco de liquidez"}, {"en": "8 Comprehensiveness", "pt": "8 Abrangência"}, {"en": "Cover every material risk area", "pt": "Cobrir toda área de risco relevante"}],
+[{"en": "Eighty pages of tables, no conclusion", "pt": "Oitenta páginas de tabelas, sem conclusão"}, {"en": "9 Clarity and usefulness", "pt": "9 Clareza e utilidade"}, {"en": "Interpretation and recommended action", "pt": "Interpretação e ação recomendada"}],
+[{"en": "Monthly pack during a market crash", "pt": "Relatório mensal durante um colapso de mercado"}, {"en": "10 Frequency", "pt": "10 Frequência"}, {"en": "Shorter cycle in stress", "pt": "Ciclo mais curto em estresse"}],
+[{"en": "The desk head never receives it", "pt": "O chefe da mesa nunca o recebe"}, {"en": "11 Distribution", "pt": "11 Distribuição"}, {"en": "Recipient list, checked periodically", "pt": "Lista de destinatários, conferida periodicamente"}]
+],
+"read": {
+"en": "Fictional symptoms. Each points to a different fix, so naming the principle is the first half of the answer.",
+"pt": "Sintomas fictícios. Cada um aponta para um conserto diferente, e por isso nomear o princípio é metade da resposta."
+}
+}
+]
+}
+],
+"refs": [
+{
+"cite": "Basel Committee on Banking Supervision (2013). Principles for effective risk data aggregation and risk reporting.",
+"why": {"en": "The source text, short enough to read whole. Paragraphs 22 to 25 treat trade-offs, materiality and expert judgement.", "pt": "O texto de origem, curto o bastante para ler inteiro. Os parágrafos 22 a 25 tratam de trocas, materialidade e julgamento especializado."}
+},
+{
+"cite": "Basel Committee on Banking Supervision (2023). Progress in adopting the Principles for effective risk data aggregation and risk reporting.",
+"why": {"en": "Where large banks stood about a decade later, and which obstacles persisted.", "pt": "Onde os grandes bancos estavam cerca de uma década depois e quais obstáculos persistiam."}
+},
+{
+"cite": "Senior Supervisors Group (2009). Risk Management Lessons from the Global Banking Crisis of 2008.",
+"why": {"en": "Supervisors' account of the weaknesses in information systems and firm-wide risk identification seen in the crisis.", "pt": "O relato dos supervisores sobre as fraquezas de sistemas de informação e de identificação de riscos no grupo vistas na crise."}
+},
+{
+"cite": "Senior Supervisors Group (2010). Observations on Developments in Risk Appetite Frameworks and IT Infrastructure.",
+"why": {"en": "Connects data infrastructure to risk appetite; BCBS 239 takes its appetite definition from it.", "pt": "Liga a infraestrutura de dados ao apetite ao risco; o BCBS 239 tira dele a definição de apetite."}
+},
+{
+"cite": "Basel Committee on Banking Supervision (2009). Enhancements to the Basel II framework.",
+"why": {"en": "The Pillar 2 guidance on bank-wide risk management that preceded the principles.", "pt": "A orientação de Pilar 2 sobre gestão de risco no banco todo que antecedeu os princípios."}
+}
+]
+}
