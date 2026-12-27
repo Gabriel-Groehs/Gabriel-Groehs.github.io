@@ -21,9 +21,20 @@ window.MTAIlha = (() => {
   const est = { baixados: 0, montados: 0, soltos: 0, msMax: 0, workerMs: 0, falhas: 0 };
 
   // ---------------------------------------------------------------- relevo
-  const [gx, gz, gp, gh] = D.grosso;
+  // cada região (Centro, Norte, Sul…) tem sua altura geral; fora delas ainda é mar
+  let regiao = D.regioes[0];
+  function regiaoDe(x, z) {
+    const r = regiao;
+    if (x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1) return r;
+    const nova = D.regioes.find(q => x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1);
+    if (nova) regiao = nova;
+    return nova;
+  }
   function grossa(x, z) {
-    let u = (x - D.x0) / gp, v = (z - D.z0) / gp;
+    const r = regiaoDe(x, z);
+    if (!r) return -10;
+    const [gx, gz, gp, gh] = r.grosso;
+    let u = (x - r.x0) / gp, v = (z - r.z0) / gp;
     if (u < 0 || v < 0 || u > gx - 1 || v > gz - 1) return -10;
     const i = Math.min(gx - 2, u | 0), j = Math.min(gz - 2, v | 0);
     u -= i; v -= j;
@@ -42,7 +53,10 @@ window.MTAIlha = (() => {
     const k = b * N + a, h0 = h[k], h1 = h[k + 1], h2 = h[k + N], h3 = h[k + N + 1];
     return (u + v <= 1 ? h0 + (h1 - h0) * u + (h2 - h0) * v : h3 + (h2 - h3) * (1 - u) + (h1 - h3) * (1 - v)) * D.unid + SOLO;
   }
-  const inside = (X, z, m = 60) => X - OX > D.x0 + m && X - OX < D.x1 - m && z > D.z0 + m && z < D.z1 - m;
+  function inside(X, z, m = 60) {
+    const r = regiaoDe(X - OX, z);
+    return Boolean(r) && X - OX > r.x0 + m && X - OX < r.x1 - m && z > r.z0 + m && z < r.z1 - m;
+  }
 
   // ---------------------------------------------------------------- grafo de ruas
   // tipo: 0 via principal, 1 coletora, 2 rua de bairro, 3 acesso
@@ -82,12 +96,16 @@ window.MTAIlha = (() => {
     return lista;
   }
 
-  const marcos = D.marcos.map(([n, x, z]) => [n, x + OX, z]);
+  const marcos = D.marcos.map(([n, x, z, bairro]) => [n, x + OX, z, bairro]);
   function zone(X, z) {
     if (X < LIMITE) return null;
-    let nome = null, melhor = 130;
-    for (const [n, x, y] of marcos) { const d = Math.hypot(X - x, z - y); if (d < melhor) { melhor = d; nome = n; } }
-    return nome ?? "Florianópolis · ilha real";
+    let nome = null, melhor = 130, vila = null, perto = 1100;
+    for (const [n, x, y, bairro] of marcos) {
+      const d = Math.hypot(X - x, z - y);
+      if (d < melhor) { melhor = d; nome = n; }
+      if (bairro && d < perto) { perto = d; vila = n; }
+    }
+    return nome ?? vila ?? regiaoDe(X - OX, z)?.nome ?? "Florianópolis";
   }
 
   // radar em metros ao redor do jogador (contexto já centrado e girado)
@@ -310,6 +328,7 @@ window.MTAIlha = (() => {
     prepararIndices();
     prepararArvore();
     prepararPontes();
+    prepararPainel();
     return true;
   }
 
@@ -442,7 +461,12 @@ window.MTAIlha = (() => {
   }
 
   // ---------------------------------------------------------------- quem carregar
-  const foco = { x: OX - 119, z: 3 };     // Praça XV, até o jogador entrar na ilha
+  // destinos do menu de pausa; ?ilha=canasvieiras (parte do nome, sem acento) escolhe onde começar
+  const plano = v => v.normalize("NFD").replace(/[^a-zA-Z]/g, "").toLowerCase();
+  const destinos = D.regioes.flatMap(r => r.destinos.map(([nome, x, z]) => ({ nome, x: x + OX, z })));
+  const pedido = plano(params.get("ilha") ?? "");
+  const partida = pedido && destinos.find(q => plano(q.nome).includes(pedido)) || destinos[0];
+  const foco = { x: partida.x, z: partida.z };   // ponto de partida, até o jogador entrar na ilha
   const dist = t => Math.hypot(Math.max(t.x - foco.x, 0, foco.x - t.x - LADO), Math.max(t.z - foco.z, 0, foco.z - t.z - LADO));
   let baixando = 0;
   function pedir(chave, i, j) {
@@ -479,40 +503,101 @@ window.MTAIlha = (() => {
   }
 
   // ---------------------------------------------------------------- água: leva o plano do mar junto
-  let agua = null, aguaNaIlha = false, aguaIlha = null;
+  let agua = null, aguaAtual = null;
+  const aguas = new Map();                // região → textura de profundidade
   function mar(naIlha) {
     if (!agua) dbg.scene.traverse(o => { if (!agua && o.isMesh && o.material?.uniforms?.uBounds) agua = { m: o, tex: o.material.uniforms.uHeight.value, b: o.material.uniforms.uBounds.value.clone(), v: o.material.uniforms.uBounds.value }; });
     if (!agua) return;
     // agua.js já faz o mar seguir a câmera (uSwell); só o plano original precisa ser levado
     if (naIlha && !agua.m.material.uniforms.uSwell) { agua.m.position.x = Math.round(foco.x / 50) * 50; agua.m.position.z = Math.round(foco.z / 50) * 50; }
-    if (naIlha === aguaNaIlha) return;
-    aguaNaIlha = naIlha;
-    if (naIlha && !aguaIlha) {
+    const r = naIlha ? regiaoDe(foco.x - OX, foco.z) ?? regiao : null;
+    if (r === aguaAtual) return;
+    aguaAtual = r;
+    if (r && !aguas.has(r)) {
       const n = 512, px = new Uint8Array(n * n * 4);
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-        const v = Math.max(0, Math.min(255, (grossa(D.x0 + (i + .5) / n * (D.x1 - D.x0), D.z0 + (j + .5) / n * (D.z1 - D.z0)) + 16) / 24 * 255));
+        const v = Math.max(0, Math.min(255, (grossa(r.x0 + (i + .5) / n * (r.x1 - r.x0), r.z0 + (j + .5) / n * (r.z1 - r.z0)) + 16) / 24 * 255));
         px.set([v, v, v, 255], (j * n + i) * 4);
       }
-      aguaIlha = agua.tex.clone();
-      aguaIlha.source = new agua.tex.source.constructor({ data: px, width: n, height: n });
-      aguaIlha.needsUpdate = true;
+      const tex = agua.tex.clone();
+      tex.source = new agua.tex.source.constructor({ data: px, width: n, height: n });
+      tex.needsUpdate = true;
+      aguas.set(r, tex);
     }
-    agua.m.material.uniforms.uHeight.value = naIlha ? aguaIlha : agua.tex;
-    if (naIlha) agua.v.set(OX + D.x0, D.z0, 1 / (D.x1 - D.x0), 1 / (D.z1 - D.z0));
+    agua.m.material.uniforms.uHeight.value = r ? aguas.get(r) : agua.tex;
+    if (r) agua.v.set(OX + r.x0, r.z0, 1 / (r.x1 - r.x0), 1 / (r.z1 - r.z0));
     else { agua.v.copy(agua.b); agua.m.position.x = agua.m.position.z = 0; }
+  }
+
+  // ---------------------------------------------------------------- viagens entre as regiões (menu de pausa)
+  let viagem = null, painel = null;
+  function chegadaEm(q, carro) {
+    let m = null, md = 1e9;
+    for (const e of ruas) {
+      const x = (e.a.x + e.b.x) / 2, z = (e.a.z + e.b.z) / 2, d = Math.hypot(x - q.x, z - q.z), lado = carro ? e.w / 4 : e.w / 2 + 1;
+      if (e.tipo < 3 && !e.bridge && d < md) { md = d; m = [x - e.dz * lado, z + e.dx * lado, Math.atan2(e.dx, e.dz)]; }
+    }
+    return m;
+  }
+  /** Carrega o destino com o jogo em pausa e só então leva o jogador (e o carro) para lá. */
+  function viajar(q) {
+    if (viagem || !["foot", "car"].includes(dbg.player.mode)) return false;
+    const c = dbg.player.mode === "car" ? dbg.player.car : null, carro = c && !c.isBoat && !c.isHeli && !c.isPlane ? c : null;
+    viagem = { nome: q.nome, carro, p: chegadaEm(q, carro), t0: performance.now() };
+    if (painel) painel.titulo.textContent = `Carregando ${q.nome}…`;
+    return true;
+  }
+  function seguirViagem(agora) {
+    const v = viagem, i = Math.floor((v.p[0] - OX) / LADO), j = Math.floor(v.p[1] / LADO);
+    foco.x = v.p[0]; foco.z = v.p[1];
+    let pronta = !fila.length && agora - v.t0 > 600;
+    for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) {
+      const k = a + "_" + b, t = tiles.get(k);
+      if (existe.has(k) && !t?.erro && !(t?.montado && t.col)) pronta = false;
+    }
+    if (!pronta && agora - v.t0 < 12000) return;
+    viagem = null;
+    chegada = true;
+    if (dbg.state === "pause") document.getElementById("m-resume").click();
+    const [x, z, yaw] = v.p, c = v.carro;
+    if (c && dbg.player.car === c) {
+      c.pos.set(x, height(x, z) + .15, z);
+      c.yaw = yaw;
+      for (const n of ["vx", "vy", "vz", "speed", "yawRate"]) if (typeof c[n] === "number") try { c[n] = 0; } catch { /* só leitura */ }
+      dbg.player.pos.copy(c.pos);
+      dbg.look(yaw, -.12);
+    } else dbg.teleport(x, z, yaw);
+    if (painel) painel.titulo.textContent = "Ilha real";
+  }
+  function prepararPainel() {
+    const topo = document.querySelector("#pause h2");
+    if (!topo) return;
+    const linha = document.createElement("div"), titulo = document.createElement("span");
+    linha.className = "row opts";
+    linha.id = "ilha-viagens";
+    titulo.className = "lbl";
+    titulo.textContent = "Ilha real";
+    linha.append(titulo);
+    for (const q of destinos) {
+      const b = document.createElement("button");
+      b.className = "chip";
+      b.type = "button";
+      b.textContent = q.nome;
+      b.onclick = () => viajar(q);
+      linha.append(b);
+    }
+    topo.after(linha);
+    painel = { linha, titulo };
   }
 
   // ---------------------------------------------------------------- quadro a quadro (chamado antes de desenhar)
   let morto = false, pronto = false, varre = 0, inicio = 0, tentativas = 0, chegada = params.has("ilhafica");
-  function spawn() {
-    let m = null, md = 1e9;
-    for (const e of ruas) { const x = (e.a.x + e.b.x) / 2, z = (e.a.z + e.b.z) / 2, d = Math.hypot(x - (OX - 119), z - 3); if (e.tipo < 3 && d < md) { md = d; m = [x - e.dz * (e.w / 2 + 1), z + e.dx * (e.w / 2 + 1), Math.atan2(e.dx, e.dz)]; } }
-    return m;
-  }
+  const spawn = () => chegadaEm(partida, false);
   function frame() {
     if (!pronto && !(pronto = preparar())) return;
     const agora = performance.now(), p = dbg.player?.pos, jogando = dbg.state !== "title" && dbg.state !== "loading", naIlha = p && p.x > LIMITE;
-    if (naIlha) { foco.x = p.x; foco.z = p.z; }
+    if (viagem) seguirViagem(agora);
+    else if (naIlha) { foco.x = p.x; foco.z = p.z; }
     // o hospital ainda fica no mapa antigo: quem morre na ilha volta para a Praça XV
     if (dbg.player?.mode === "dead") morto = morto || naIlha;
     else if (morto) { morto = false; chegada = false; inicio = 0; tentativas = 0; }
@@ -527,7 +612,7 @@ window.MTAIlha = (() => {
       varre = agora + 250;
       M.parede.emissiveIntensity = dbg.hours > 18.2 || dbg.hours < 5.8 ? .55 : 0;
       for (const t of [...tiles.values()]) dist(t) > SOLTA ? soltar(t) : detalhe(t);
-      if (naIlha || !jogando) {
+      if (naIlha || viagem || !jogando) {
         const falta = [], ri = Math.ceil(RAIO / LADO), ci = Math.floor((foco.x - OX) / LADO), cj = Math.floor(foco.z / LADO);
         for (let i = ci - ri; i <= ci + ri; i++) for (let j = cj - ri; j <= cj + ri; j++) {
           const k = i + "_" + j;
@@ -548,6 +633,6 @@ window.MTAIlha = (() => {
     }
   }
 
-  return Object.freeze({ OX, height, inside, near, zone, radar, chegou, frame, est, tiles, ruas, nos, marcos, spawn, get fila() { return fila.length; }, get baixando() { return baixando; },
+  return Object.freeze({ OX, height, inside, near, zone, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
     road: (X, z) => { let m = 0; for (const e of near(X, z)) { const s = Math.max(0, Math.min(e.len, (X - e.a.x) * e.dx + (z - e.a.z) * e.dz)), d = Math.hypot(X - e.a.x - e.dx * s, z - e.a.z - e.dz * s); if (d < e.w / 2 + 1) m = 1; } return m; } });
 })();

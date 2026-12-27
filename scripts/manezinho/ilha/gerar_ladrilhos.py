@@ -1,11 +1,13 @@
 """Gera os ladrilhos da ilha real do Manezinho GTA (?ilha).
 
-Uso: python scripts/manezinho/ilha/gerar_ladrilhos.py [centro]
+Uso: python scripts/manezinho/ilha/gerar_ladrilhos.py [centro norte sul]
 
-Lê o recorte já processado do Floripa 3D (assets/floripa-3d/<regiao>.js) e o MDT de 2 m
-que o gerador dele deixou em cache, e escreve em assets/manezinho/ilha/:
-  grafo.js            ruas da região (nós e trechos), pontes e altura geral de baixa resolução
+Sempre regrava tudo: as regiões pedidas (padrão: todas) viram um conjunto só.
+Lê os recortes já processados do Floripa 3D (assets/floripa-3d/<regiao>.js e -fotos.js) e o
+MDT de 2 m que o gerador dele baixou (cópia em ~/mgta-fontes), e escreve em assets/manezinho/ilha/:
+  grafo.js            ruas (nós e trechos), pontes, destinos e altura geral de cada região
   t/<i>_<j>.js        um ladrilho de 500 m: relevo de 5 m, ruas, prédios, árvores e foto
+e o relatório de qualidade dos dados em scripts/manezinho/ilha/RELATORIO_DADOS.md.
 
 Referencial: x = E - E0, z = N0 - N (UTM 22S), origem junto à Praça XV.
 Cada ladrilho é binário com gzip em base64 dentro de um .js: funciona pelo site e também
@@ -13,11 +15,13 @@ abrindo o jogo direto do disco (file://), onde fetch() é bloqueado.
 """
 
 import base64
+from concurrent.futures import ProcessPoolExecutor
 import gzip
 import io
 import json
 import math
 from pathlib import Path
+import re
 import sys
 import tempfile
 import time
@@ -34,7 +38,7 @@ from shapely.geometry import LineString, Polygon
 
 ROOT = Path(__file__).resolve().parents[3]
 FONTE = ROOT / 'assets/floripa-3d'
-CACHE = Path(tempfile.gettempdir()) / 'floripa-3d-fontes'
+CACHE = next(p for p in (Path.home() / 'mgta-fontes', Path(tempfile.gettempdir()) / 'floripa-3d-fontes') if p.exists())
 OUT = ROOT / 'assets/manezinho/ilha'
 
 E0, N0 = 742000.0, 6945000.0
@@ -45,6 +49,12 @@ UNID = 0.02         # unidade vertical dos inteiros (m): alcança ±655 m
 FOTO = 512
 CALCADA = 2.0
 T0 = time.time()
+# nome da região e pontos de chegada (nome, x, z no referencial da ilha; o jogo usa a rua mais próxima)
+REGIOES = {
+    'centro': ('Centro', [['Praça XV', -119, 3], ['Beira-Mar Norte', -212, -1230]]),
+    'norte': ('Norte da Ilha', [['Jurerê Internacional', 4838, -17320], ['Jurerê Tradicional', 6840, -17184], ['Canasvieiras', 9066, -18420]]),
+    'sul': ('Sul da Ilha', [['Açores', 1622, 21000], ['Pântano do Sul', 3636, 20310], ['Costa de Dentro', 855, 20511]]),
+}
 
 
 def log(*args):
@@ -345,7 +355,7 @@ def predios(d, dx, dz, vias, R):
                 c = parte.representative_point()
                 solo = R.em(*np.array(parte.exterior.coords).T)
                 saida.setdefault((math.floor(c.x / LADO), math.floor(c.y / LADO)), []).append(
-                    (parte, float(solo.min()) - .4, float(np.median(solo)) + max(2.6, alt)))
+                    (parte, float(solo.min()) - .4, float(np.median(solo)) + max(2.6, alt), bool(reg[1])))
     log(f'prédios: {sum(map(len, saida.values()))}, {cortados} recortados por ruas')
     return saida
 
@@ -382,7 +392,7 @@ def ladrilho(chave, R, ruas, casas, arvores, foto):
         partes |= {'vi': np.array(vi, np.uint16), 'vs': np.vstack(vs), 'vy': np.vstack(vy)}
     # prédios: anéis em 5 cm, telhado triangulado, caixas de colisão
     bi, bp, bt, bc = [], [], [], []
-    for pol, base, topo in casas:
+    for pol, base, topo, _ in casas:
         aneis = [pol.exterior, *pol.interiors]
         pts = [np.array(r.coords)[:-1] for r in aneis]
         todos = np.vstack(pts)
@@ -425,31 +435,47 @@ def ladrilho(chave, R, ruas, casas, arvores, foto):
     return empacotar(partes, {'i': i, 'j': j, 'b': len(casas)})
 
 
-def main():
-    regiao = (sys.argv[1:] or ['centro'])[0]
+def ler_foto(regiao):
+    txt = (FONTE / f'{regiao}-fotos.js').read_text(encoding='utf-8')
+    return Image.open(io.BytesIO(base64.b64decode(re.search(r'"local":"data:image/jpeg;base64,([^"]+)"', txt)[1]))).convert('RGB')
+
+
+def qualidade(chave, vias, arv_ruas, ruas, casas, nomes):
+    """Números do relatório: extensão sem nome, prédios sem altura medida e prédios longe de rua."""
+    km = sem = 0.
+    for via, sec, _, s in ruas:
+        if via['tipo'] <= 2:
+            km += s[-1] - s[0]
+            sem += 0 if nomes[via['nome']] else s[-1] - s[0]
+    longe = 0
+    if casas:
+        longe = len(casas) - len(np.unique(arv_ruas.query([c[0] for c in casas], predicate='dwithin', distance=60)[0]))
+    return [*chave, round(km), round(sem), len(casas), sum(not c[3] for c in casas), longe]
+
+
+def gerar(regiao):
     d, dx, dz = carregar(regiao)
+    fala = lambda *a: log(f'{regiao}:', *a)
     vias = ler_vias(d, dx, dz)
     R, terra = relevo(d, dx, dz, regiao)
-    log(f'relevo {R.nx}×{R.nz}, {len(vias)} vias')
+    fala(f'relevo {R.nx}×{R.nz}, {len(vias)} vias')
     nivelar_ruas(R, vias)
     ypontes = perfil_pontes(R, vias)
     nos, trechos = grafo(R, vias, d['names'], ypontes)
     comp = [math.dist(nos[a][:2], nos[b][:2]) for a, b, *_ in trechos]
-    log(f'grafo: {len(nos)} nós, {len(trechos)} trechos, {sum(comp) / 1000:.0f} km, menor {min(comp):.0f} m')
+    fala(f'grafo: {len(nos)} nós, {len(trechos)} trechos, {sum(comp) / 1000:.0f} km, menor {min(comp):.0f} m')
     ruas = secoes_de_rua(R, vias, ypontes)
     casas = predios(d, dx, dz, vias, R)
     arv = {}
     for x, z, h, r, *_ in d['trees']:
         x, z = x + dx, z + dz
         arv.setdefault((math.floor(x / LADO), math.floor(z / LADO)), []).append((x, z, h, r))
-    img = Image.open(next(p for p in (CACHE / regiao / f'pmf-2016-6144{s}.jpg' for s in ('-q86-fade', '-q86', '')) if p.exists())).convert('RGB')
+    img = ler_foto(regiao)
     bx0, bz0, bx1, bz1 = d['bounds']
     ex, ez = img.width / (bx1 - bx0), img.height / (bz1 - bz0)
+    arv_ruas = shapely.STRtree([LineString(v['p']) for v in vias if v['tipo'] <= 3])
 
-    (OUT / 't').mkdir(parents=True, exist_ok=True)
-    for velho in (OUT / 't').glob('*.js'):
-        velho.unlink()
-    lista, bruto, gz, b64 = [], 0, 0, 0
+    lista, relato, bruto, gz, b64 = [], [], 0, 0, 0
     for j in range(R.z0 // LADO, (R.z0 + (R.nz - 1) * PASSO) // LADO):
         for i in range(R.x0 // LADO, (R.x0 + (R.nx - 1) * PASSO) // LADO):
             ch = (i, j)
@@ -465,21 +491,56 @@ def main():
             txt = base64.b64encode(z).decode()
             (OUT / 't' / f'{i}_{j}.js').write_text(f'MTAIlha.chegou("{i}_{j}","{txt}");\n', encoding='ascii')
             lista.append([i, j])
+            relato.append(qualidade(ch, vias, arv_ruas, ruas.get(ch, []), casas.get(ch, []), d['names']))
             bruto, gz, b64 = bruto + len(dado), gz + len(z), b64 + len(gzip.compress(txt.encode(), 6))
+    fala(f'{len(lista)} ladrilhos: bruto {bruto / 1e6:.1f} MB, gzip {gz / 1e6:.2f} MB, base64+gzip do servidor {b64 / 1e6:.2f} MB; '
+         f'pontes y {min(ypontes.values()):.1f} a {max(ypontes.values()):.1f}')
     # altura geral a cada 20 m: vale antes de o ladrilho chegar
     grosso = R.h[::4, ::4]
-    geral = {'versao': 1, 'lado': LADO, 'passo': PASSO, 'unid': UNID, 'x0': R.x0, 'z0': R.z0,
-             'x1': R.x0 + (R.nx - 1) * PASSO, 'z1': R.z0 + (R.nz - 1) * PASSO, 'ladrilhos': lista,
-             'nomes': d['names'], 'nos': nos, 'trechos': trechos,
-             'grosso': [grosso.shape[1], grosso.shape[0], 20, np.rint(grosso * 5).astype(int).ravel().tolist()],
-             'marcos': [[m[0], round(m[1] + dx, 1), round(m[2] + dz, 1)] for m in d['markers']]}
+    nome, destinos = REGIOES[regiao]
+    return {'nomes': d['names'], 'nos': nos, 'trechos': trechos, 'ladrilhos': lista, 'relato': relato, 'gz': gz, 'km': sum(comp) / 1000,
+            'marcos': [[m[0], round(m[1] + dx, 1), round(m[2] + dz, 1), int(m[3] == 'neighborhood')] for m in d['markers']],
+            'regiao': {'nome': nome, 'x0': R.x0, 'z0': R.z0, 'x1': R.x0 + (R.nx - 1) * PASSO, 'z1': R.z0 + (R.nz - 1) * PASSO, 'destinos': destinos,
+                       'grosso': [grosso.shape[1], grosso.shape[0], 20, np.rint(grosso * 5).astype(int).ravel().tolist()]}}
+
+
+def relatorio(partes):
+    linhas = ['# Qualidade dos dados da ilha real', '', 'Gerado por `gerar_ladrilhos.py`. Ruas contam só as de carro (principal, coletora e de bairro).', '',
+              '| Região | Ladrilhos | Ruas | Sem nome | Prédios | Altura estimada | A mais de 60 m de uma rua |', '|---|---|---|---|---|---|---|']
+    pct = lambda a, b: f'{100 * a / b:.0f}%' if b else '–'
+    for p in partes:
+        km, sem, casas, est, longe = np.array(p['relato'])[:, 2:].sum(0)
+        linhas.append(f"| {p['regiao']['nome']} | {len(p['relato'])} | {km / 1000:.0f} km | {sem / 1000:.1f} km ({pct(sem, km)}) | {casas} | {est} ({pct(est, casas)}) | {longe} ({pct(longe, casas)}) |")
+    for titulo, coluna, base, minimo in (('Ladrilhos com mais rua sem nome (m)', 3, 2, 150), ('Ladrilhos com mais prédios longe de rua (falta rua no OSM ou acesso particular)', 6, 4, 5)):
+        pior = sorted((r for p in partes for r in p['relato'] if r[coluna] >= minimo), key=lambda r: -r[coluna])[:15]
+        linhas += ['', f'## {titulo}', '', '| Ladrilho | Valor | De um total de |', '|---|---|---|', *(f'| {r[0]}_{r[1]} | {r[coluna]} | {r[base]} |' for r in pior)]
+    (Path(__file__).parent / 'RELATORIO_DADOS.md').write_text('\n'.join(linhas) + '\n', encoding='utf-8')
+    print('\n'.join(linhas[4:9]))
+
+
+def main():
+    regioes = sys.argv[1:] or list(REGIOES)
+    (OUT / 't').mkdir(parents=True, exist_ok=True)
+    for velho in (OUT / 't').glob('*.js'):
+        velho.unlink()
+    with ProcessPoolExecutor(len(regioes)) as grupo:
+        partes = list(grupo.map(gerar, regioes))
+    nomes, nos, trechos = {}, [], []
+    for p in partes:
+        n0 = len(nos)
+        troca = [nomes.setdefault(n, len(nomes)) for n in p['nomes']]
+        nos += p['nos']
+        trechos += [[a + n0, b + n0, w, tipo, mao, troca[nome], *resto] for a, b, w, tipo, mao, nome, *resto in p['trechos']]
+    geral = {'versao': 2, 'lado': LADO, 'passo': PASSO, 'unid': UNID, 'regioes': [p['regiao'] for p in partes],
+             'ladrilhos': [q for p in partes for q in p['ladrilhos']], 'nomes': list(nomes), 'nos': nos, 'trechos': trechos,
+             'marcos': [m for p in partes for m in p['marcos']]}
+    assert len({tuple(q) for q in geral['ladrilhos']}) == len(geral['ladrilhos']), 'regiões com ladrilhos em comum'
     txt = json.dumps(geral, ensure_ascii=False, separators=(',', ':'))
     (OUT / 'grafo.js').write_text('/* © OpenStreetMap contributors (ODbL), Prefeitura de Florianópolis, SIGSC, Copernicus. */\n'
                                   f'window.MTAIlhaDados={txt};\n', encoding='utf-8')
-    log(f'{len(lista)} ladrilhos: bruto {bruto / 1e6:.1f} MB, gzip {gz / 1e6:.2f} MB, base64+gzip do servidor {b64 / 1e6:.2f} MB; '
+    log(f"total: {len(geral['ladrilhos'])} ladrilhos, {sum(p['gz'] for p in partes) / 1e6:.1f} MB gzip, {sum(p['km'] for p in partes):.0f} km de ruas; "
         f'grafo {len(gzip.compress(txt.encode())) / 1e3:.0f} KB com gzip')
-    marco = [m for m in geral['marcos'] if 'XV' in m[0] or 'Herc' in m[0]]
-    log('marcos', marco, '| pontes y', round(min(ypontes.values()), 1), round(max(ypontes.values()), 1))
+    relatorio(partes)
 
 
 if __name__ == '__main__':
