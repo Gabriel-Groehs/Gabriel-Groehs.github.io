@@ -536,7 +536,7 @@ window.MTAPerf = (() => {
   async function precompile() {
     if (!on("precompilar") || !d.renderer.compileAsync) return;
     const t0 = performance.now();
-    try { await d.renderer.compileAsync(d.scene, d.camera); } catch (error) { console.warn("Pré-compilação:", error.message); }
+    try { await (window.MTAPrecompile ? window.MTAPrecompile(d.scene, d.camera) : d.renderer.compileAsync(d.scene, d.camera)); } catch (error) { console.warn("Pré-compilação:", error.message); }
     stats.precompilar.ms = Math.round(performance.now() - t0);
     stats.precompilar.programs = d.renderer.info.programs?.length ?? null;
   }

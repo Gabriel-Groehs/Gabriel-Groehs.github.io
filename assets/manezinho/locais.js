@@ -66,7 +66,9 @@ window.MTALocations = (() => {
     const marker = new Material({ color: 0x8fcce9, emissive: 0x226e96, emissiveIntensity: .55, roughness: .55 });
     const title = (parent, text, x, y, z, width, height, yaw = 0) => {
       const map = sign([text], { bg: "#152a39", fg: "#e8f3ff", w: 800, h: 130 });
-      const label = new Mesh(new Plane(width, height), new Basic({ map, side: 2 }));
+      const label = new Mesh(new Plane(width, height), new Basic({ map }));
+      // verso legível: cópia girada 180° (antes side:2 mostrava o texto espelhado por trás)
+      const back = new Mesh(label.geometry, label.material); back.rotation.y = Math.PI; label.add(back);
       label.position.set(x, y, z); label.rotation.y = yaw; parent.add(label);
       return label;
     };
