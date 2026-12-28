@@ -187,7 +187,7 @@ window.MTAIlhaPostos = (() => {
   }
   /** Rampas de concreto da rua até as pistas, coladas no terreno. */
   function acessos(p) {
-    const o = obra(), LARGO = 2.3; p.rampas = [];
+    const o = obra(), LARGO = 2.3, pista = (x, z) => I.near(x, z).some(e => !e.calcadao && I.projetar(e, x, z).d < e.w / 2 + .05); p.rampas = [];
     const meio = p.vagas.filter(w => w.ent || w.sai), porB = (a, b) => a.b - b.b, usa = [];
     for (const [q, f] of [["ent", "ini"], ["sai", "fim"]]) { const l = meio.filter(w => w[q]).sort(porB); if (l.length) for (const w of new Set([l[0], l[l.length - 1]])) usa.push([w[q], w[f]]); }
     const P = [], N = [], C = [];
@@ -199,7 +199,7 @@ window.MTAIlhaPostos = (() => {
         const x = r.x + dx * k / n, z = r.z + dz * k / n, q = I.projetar(r.e, x, z);
         if (q.d < r.e.w / 2 - .1) { ant = null; continue; }
         const linha = [-1, -.33, .33, 1].map(s => { const X = x - uz * LARGO * s, Z = z + ux * LARGO * s; return [X - p.x, I.height(X, Z) + .045 - p.y0, Z - p.z]; });
-        if (ant) for (let i = 0; i < 3; i++) for (const v of [ant[i], linha[i + 1], linha[i], ant[i], ant[i + 1], linha[i + 1]]) { P.push(...v); N.push(0, 1, 0); const t = .36 + (k * 7 % 5) * .006; C.push(t, t * .98, t * .92); }
+        if (ant) for (let i = 0; i < 3; i++) if (!pista((ant[i][0] + linha[i + 1][0]) / 2 + p.x, (ant[i][2] + linha[i + 1][2]) / 2 + p.z)) for (const v of [ant[i], linha[i + 1], linha[i], ant[i], ant[i + 1], linha[i + 1]]) { P.push(...v); N.push(0, 1, 0); const t = .36 + (k * 7 % 5) * .006; C.push(t, t * .98, t * .92); }
         ant = linha;
       }
     }

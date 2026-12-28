@@ -303,7 +303,8 @@ window.MTAIlhaVisual = (() => {
         float g = mtaN(vChao * .23) * .6 + mtaN(vChao * 1.3) * .4, fino = mix(.5, mtaN(vChao * 70.), perto);
         vec3 laje = texture2D(map, vMapUv).rgb / .375; vec3 c; float j = 0., h = .5; mtaAlt = 0.;
         float lote = floor(q.x / 11.5), s = A.x < 1.5 ? .30 : mtaH(vec2(lote, A.z + 3.));
-        if (A.y > 2.5 && A.y < 3.5 && A.x > 38.) {   // calçadão de orla: paver em espinha de peixe, com tarja clara nas bordas (como na Beira-Mar Norte)
+        if (A.y > 5.5) c = vec3(.72);          // banco, floreira, lixeira e poste baixo: a cor vem do vértice
+        else if (A.y > 2.5 && A.y < 3.5 && A.x > 38.) {   // calçadão de orla: paver em espinha de peixe, com tarja clara nas bordas (como na Beira-Mar Norte)
           vec2 r = mat2(.7071, -.7071, .7071, .7071) * q / .105, i = floor(r); float m = mod(i.x - i.y, 4.);
           vec2 o = m < .5 ? vec2(0.) : m < 1.5 ? vec2(1., 0.) : m < 2.5 ? vec2(0., 0.) : vec2(0., 1.), b = (m < 1.5) ? vec2(2., 1.) : vec2(1., 2.);
           vec2 u = m < 1.5 ? vec2(fract(r.x) + o.x, fract(r.y)) : vec2(fract(r.x), fract(r.y) + 1. - o.y);

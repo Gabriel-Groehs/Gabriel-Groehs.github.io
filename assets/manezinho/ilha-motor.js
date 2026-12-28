@@ -250,19 +250,19 @@ window.MTAIlha = (() => {
           const tx = NZ(k), tz = -NX(k), nx = NX(k), nz = NZ(k);
           return (c, d, h, lt, a, ln, cor) => { // c: ponto no eixo; d: afastamento; lt, a, ln: tamanho ao longo, altura e através
             const x = c[0] + nx * d, z = c[2] + nz * d, y = c[1] + h, p = (i, j, q) => [x + tx * i * lt / 2 + nx * j * ln / 2, y + q, z + tz * i * lt / 2 + nz * j * ln / 2];
-            for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const e = i ? p(i, -1, 0) : p(-1, j, 0), f = i ? p(i, 1, 0) : p(1, j, 0); chao.quad(e, f, [f[0], f[1] + a, f[2]], [e[0], e[1] + a, e[2]], [tx * i + nx * j, 0, tz * i + nz * j], cor, uvB, BASE); }
-            chao.quad(p(-1, -1, a), p(1, -1, a), p(1, 1, a), p(-1, 1, a), [0, 1, 0], cor, uvB, BASE);
+            for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const e = i ? p(i, -1, 0) : p(-1, j, 0), f = i ? p(i, 1, 0) : p(1, j, 0); chao.quad(e, f, [f[0], f[1] + a, f[2]], [e[0], e[1] + a, e[2]], [tx * i + nx * j, 0, tz * i + nz * j], cor, uvB, [0, 6, 0, 0]); }
+            chao.quad(p(-1, -1, a), p(1, -1, a), p(1, 1, a), p(-1, 1, a), [0, 1, 0], cor, uvB, [0, 6, 0, 0]);
             };
         };
         // calçadão de pedestre do Centro: petit-pavé, postes de ferro com dois globos, floreiras e bancos ao longo do eixo
         const centro = (k, L, s) => {
           faixa(chao, k, w, -w, .075, TINTA, [[s, w * 2], [s + L, w * 2], [s + L, 0], [s, 0]], [Math.min(255, Math.round(w * 20)), 5, qual, 0]);
           if (w < 2.4 || F(k) & 1) return;
-          const bloco = blocoEm(k), FER = [.012, .03, .022], tx = NZ(k), tz = -NX(k);
+          const bloco = blocoEm(k), FER = [.05, .10, .08], tx = NZ(k), tz = -NX(k);
           for (let m = Math.ceil(s / 9); m * 9 < s + L; m++) {
             const c = entre(k, (m * 9 - s) / L, 0, .075), l = m % 4 < 2 ? 1 : -1, d = l * (w - 1.5);
             if (m % 2) { bloco(c, d, 0, .3, .5, .3, FER); bloco(c, d, .5, .13, 3.1, .13, FER); bloco(c, d, 3.35, 1.1, .07, .07, FER); for (const g of [-.5, .5]) { const e = [c[0] + tx * g, c[1], c[2] + tz * g]; bloco(e, d, 3.42, .3, .34, .3, [.86, .84, .74]); } }
-            else { bloco(c, d, 0, 2.2, .5, .8, [.34, .32, .28]); bloco(c, d, .5, 2, .28, .6, [.05, .13, .035]); for (const g of [-.6, .1, .7]) { const e = [c[0] + tx * g, c[1], c[2] + tz * g]; bloco(e, d, .74, .28, .16, .28, [[.5, .06, .06], [.6, .42, .05], [.45, .1, .3]][(m + g * 3 | 0) % 3 < 0 ? 0 : Math.abs(m + (g * 3 | 0)) % 3]); } bloco(c, d - l * .85, .38, 1.9, .06, .42, [.20, .10, .045]); for (const g of [-.75, .75]) { const e = [c[0] + tx * g, c[1], c[2] + tz * g]; bloco(e, d - l * .85, 0, .08, .38, .36, FER); } }
+            else { bloco(c, d, 0, 2.2, .5, .8, [.52, .50, .45]); bloco(c, d, .5, 2, .28, .6, [.13, .29, .07]); for (const g of [-.6, .1, .7]) { const e = [c[0] + tx * g, c[1], c[2] + tz * g]; bloco(e, d, .74, .28, .16, .28, [[.75, .10, .09], [.85, .6, .08], [.7, .2, .5]][(m + g * 3 | 0) % 3 < 0 ? 0 : Math.abs(m + (g * 3 | 0)) % 3]); } bloco(c, d - l * .85, .38, 1.9, .06, .42, [.40, .22, .10]); for (const g of [-.75, .75]) { const e = [c[0] + tx * g, c[1], c[2] + tz * g]; bloco(e, d - l * .85, 0, .08, .38, .36, FER); } }
           }
         };
         // calçadão de orla: paver, meio-fio dos dois lados, bancos virados para o mar, lixeiras e postes baixos (lado + é o mar)
@@ -277,10 +277,10 @@ window.MTAIlha = (() => {
           const bloco = blocoEm(k);
           const tx = NZ(k), tz = -NX(k);
           for (let m = Math.ceil(s / 13); m * 13 < s + L; m++) {   // mobiliário
-            const c = entre(k, (m * 13 - s) / L, 0, .09), d = -w + .6, MAD = [.20, .10, .045], FER = [.03, .035, .04];
+            const c = entre(k, (m * 13 - s) / L, 0, .09), d = -w + .6, MAD = [.40, .22, .10], FER = [.09, .10, .11];
             if (m % 2) { for (const l of [-.65, .65]) { const e = [c[0] + tx * l, c[1], c[2] + tz * l]; bloco(e, d, 0, .08, .42, .45, CONC); bloco(e, d - .22, .42, .06, .42, .06, FER); } for (const q of [-.16, 0, .16]) bloco(c, d + q, .42, 1.8, .05, .13, MAD); for (const q of [.56, .72]) bloco(c, d - .22, q, 1.8, .11, .04, MAD); }
             else if (m % 4) { bloco(c, d - .1, 0, .12, 5.2, .12, FER); bloco(c, d + .35, 5.1, .1, .07, 1, FER); bloco(c, d + .75, 5.02, .26, .1, .62, [.82, .80, .70]); }
-            else bloco(c, d, 0, .42, .85, .42, [.05, .13, .10]);
+            else bloco(c, d, 0, .42, .85, .42, [.12, .30, .22]);
           }
         };
         for (let k = 0; k < n - 1; k++) {

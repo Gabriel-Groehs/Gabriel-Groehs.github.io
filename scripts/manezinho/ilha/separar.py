@@ -13,7 +13,7 @@ LIGA = ('<script>document.documentElement.dataset.jogo="floripa";'
         'try{history.replaceState(null,"",u)}catch{}if(!new URLSearchParams(location.search).has("ilha"))location.replace(u)}}</script>')
 
 # módulos só da Floripa: entram antes do arquivo indicado, sem tocar na página da Ilha das Missões
-NOVOS = {'ilha-lugares.js': ['ilha-predios.js'], 'ilha-motor.js': ['ilha/postos.js', 'ilha/passagens.js', 'ilha-obras.js', 'ilha-batidas.js', 'ilha/casas.js', 'ilha-casas.js', 'ilha-terreos.js', 'ilha-gente.js', 'ilha-postos.js', 'ilha-fachadas.js'], 'ilha-mar.js': ['ilha-banhistas.js']}
+NOVOS = {'ilha-lugares.js': ['ilha-predios.js'], 'ilha-motor.js': ['ilha/postos.js', 'ilha/passagens.js', 'ilha-obras.js', 'ilha-batidas.js', 'ilha/casas.js', 'ilha-casas.js', 'ilha-terreos.js', 'ilha-gente.js', 'ilha-postos.js', 'ilha-fachadas.js', 'ilha/moveis.js', 'ilha-moveis.js'], 'ilha-mar.js': ['ilha-banhistas.js']}
 
 
 def troca(s, padrao, novo):
