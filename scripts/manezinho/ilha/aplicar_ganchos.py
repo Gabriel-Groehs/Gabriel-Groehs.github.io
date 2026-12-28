@@ -86,6 +86,8 @@ TROCAS = [
     ('if(w>700&&!this.visible(o.pos.x,0', 'if(w>(window.MTAIlhaMundo?950:700)&&!this.visible(o.pos.x,0'),
     ('.length<this.opt.cars&&', '.length<this.opt.cars*(window.MTAIlhaMundo?1.25:1)&&'),
     ('updateMilitaryPatrol(dt,player,camera){', 'updateMilitaryPatrol(dt,player,camera){if(window.MTAIlhaMundo)return;'),
+    # os prédios antigos (~1,5 s) nem são montados na ilha: sairiam de cena antes do primeiro quadro
+    ('XM=HI(Se,Pt,ai,{locals:Pi})', 'XM=window.MTAIlhaMundo?{placed:[],parking:[],palms:[],officeLots:[],nightMats:[],envMats:[]}:HI(Se,Pt,ai,{locals:Pi})'),
     (',KM=25;window.MTAIlhaMundo', ',KM=25;window.MTAParadas={lista:zh,beira:gP,estacionar:v=>spawnParked(v,!0)};window.MTAIlhaMundo'),
     ('i.pos.y>260&&(i.pos.y=260,', 'i.pos.y>(i.pos.x>1e4?750:260)&&(i.pos.y=i.pos.x>1e4?750:260,'),
 ]

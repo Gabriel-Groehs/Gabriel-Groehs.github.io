@@ -57,7 +57,7 @@ body.saindo #cortina{opacity:1}
   <article data-id="reduzido">
     <video src="assets/manezinho/entrada-missoes.webm" poster="assets/manezinho/entrada-missoes.jpg" aria-label="Cenas do jogo: a mansão, a corrida, a praia e a baía" muted loop playsinline autoplay></video>
     <form>
-      <h2>Ilha das Missões<small>Mapa reduzido</small></h2>
+      <h2>Manezinho TA<small>Ilha das Missões · mapa reduzido</small></h2>
       <p>A Ilha encurtada e cheia do que fazer: missões, corridas, pesca, casas, garagem e 31 tainhas douradas para achar.</p>
       <div class="vai">
         <label>Nascer em<select name="nascer"><option value="">Onde eu parei</option><option value="centro">Centro</option><option value="lagoa">Lagoa</option><option value="joaquina">Joaquina</option><option value="jurere">Jurerê</option><option value="canasvieiras">Canasvieiras</option><option value="campeche">Campeche</option><option value="ribeirao">Ribeirão</option><option value="pantanodosul">Pântano do Sul</option><option value="estreito">Estreito</option><option value="capoeiras">Capoeiras</option><option value="campinas">Campinas</option><option value="kobrasol">Kobrasol</option><option value="centrohistoricodesaojose">Centro Histórico de São José</option></select></label>
@@ -68,7 +68,7 @@ body.saindo #cortina{opacity:1}
   <article data-id="completo">
     <video src="assets/manezinho/entrada-floripa.webm" poster="assets/manezinho/entrada-floripa.jpg" aria-label="Cenas do jogo: a Ponte Hercílio Luz, o calçadão, a igreja da Lagoa e Canasvieiras" muted loop playsinline autoplay></video>
     <form>
-      <h2>Floripa Completa<small>Mapa em tamanho real</small></h2>
+      <h2>Floripa TA<small>Floripa Completa · mapa em tamanho real</small></h2>
       <p>Toda a cidade para passear, dirigir, navegar e voar. Tem um helicóptero em cada bairro. Ainda sem missões.</p>
       <div class="vai">
         <label>Nascer em<select name="nascer"><option value="beiramarnorte">Beira-Mar Norte</option><option value="pracaxv">Praça XV</option><option value="ufsctrindade">UFSC / Trindade</option><option value="lagoadaconceicao">Lagoa da Conceição</option><option value="barradalagoa">Barra da Lagoa</option><option value="joaquina">Joaquina</option><option value="campeche">Campeche</option><option value="ribeiraodailha">Ribeirão da Ilha</option><option value="armacao">Armação</option><option value="acores">Açores</option><option value="pantanodosul">Pântano do Sul</option><option value="santoantoniodelisboa">Santo Antônio de Lisboa</option><option value="jurereinternacional">Jurerê Internacional</option><option value="canasvieiras">Canasvieiras</option><option value="ingleses">Ingleses</option><option value="santinho">Santinho</option><option value="riovermelho">Rio Vermelho</option><option value="jureretradicional">Jurerê Tradicional</option><option value="daniela">Daniela</option><option value="praiabrava">Praia Brava</option><option value="pontadascanas">Ponta das Canas</option><option value="sambaqui">Sambaqui</option><option value="cacupe">Cacupé</option><option value="itacorubi">Itacorubi</option><option value="agronomica">Agronômica</option><option value="praiamole">Praia Mole</option><option value="riotavares">Rio Tavares</option><option value="morrodaspedras">Morro das Pedras</option><option value="tapera">Tapera</option><option value="vargemgrande">Vargem Grande</option><option value="estreito">Estreito</option><option value="coqueiros">Coqueiros</option></select></label>
@@ -113,7 +113,7 @@ body.saindo #cortina{opacity:1}
       const onde = f.nascer.value;
       try { localStorage.setItem(chave, onde); } catch { /* navegação privada */ }
       document.body.classList.add("saindo");
-      setTimeout(() => { location.href = id === "completo" ? "manezinhogta.html?ilha=" + onde : "manezinhogta.html?mapa=reduzido" + (onde ? "&nascer=" + onde : ""); }, calmo ? 0 : 330);
+      setTimeout(() => { location.href = id === "completo" ? "floripa_gta.html?ilha=" + onde : "manezinhogta.html?mapa=reduzido" + (onde ? "&nascer=" + onde : ""); }, calmo ? 0 : 330);
     });
   }
   // ao voltar pelo navegador, a cortina abre de novo

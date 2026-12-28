@@ -1003,8 +1003,8 @@ window.MTAIlha = (() => {
     const volta = document.createElement("button");
     volta.className = "chip";
     volta.type = "button";
-    volta.textContent = "↩ Mapa antigo";
-    volta.onclick = () => { const u = new URL(location.href); u.searchParams.delete("ilha"); location.href = u.href; };
+    volta.textContent = "↩ Ilha das Missões";
+    volta.onclick = () => { location.href = "manezinhogta.html?mapa=reduzido"; };
     linha.append(volta);
     topo.after(linha);
     painel = { linha, titulo };
