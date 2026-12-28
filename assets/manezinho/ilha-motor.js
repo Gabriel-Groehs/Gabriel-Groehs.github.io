@@ -598,7 +598,7 @@ window.MTAIlha = (() => {
         if (copa) {
           const q = atob(copa), u = new Uint8Array(q.length); for (let k = 0; k < u.length; k++) u[k] = q.charCodeAt(k);
           const d = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer()), c = res.copa = new Uint8Array(2601);
-          for (let k = 0; k < 2601; k++) c[k] = k & 1 ? d[k >> 1] >> 4 : d[k >> 1] & 15;
+          for (let k = 0; k < 2601; k++) c[k] = obras.length && noLote(k % 51 * 10, (k / 51 | 0) * 10) ? 0 : k & 1 ? d[k >> 1] >> 4 : d[k >> 1] & 15;
           const id = new Int32Array(2601).fill(-1), P = [], NN = [], I = [], J = [], alto = (i, j) => { const x = Math.max(0, Math.min(50, i)), z = Math.max(0, Math.min(50, j)), v = c[z * 51 + x], o = Math.sin(x * 3.1 + z * 7.7) * .9; return altura(Math.min(499.9, x * 10), Math.min(499.9, z * 10)) + (v ? (v * 1.5 + 1) * .9 + o : -.6); };
           const vert = (i, j) => { const k = j * 51 + i; if (id[k] < 0) { id[k] = P.length / 3; P.push(i * 10, alto(i, j), j * 10); const gx = (alto(i - 1, j) - alto(i + 1, j)) / 20, gz = (alto(i, j - 1) - alto(i, j + 1)) / 20, L = Math.hypot(gx, 1, gz); NN.push(gx / L * 127, 127 / L, gz / L * 127); } return id[k]; };
           for (const [passo, l] of [[1, I], [2, J]]) for (let j = 0; j < 50; j += passo) for (let i = 0; i < 50; i += passo) { const n = [[0, 0], [passo, 0], [0, passo], [passo, passo]].reduce((s, [a, b]) => s + (c[(j + b) * 51 + i + a] > 0), 0); if (n < 2) continue; const a = vert(i, j), b = vert(i + passo, j), e = vert(i, j + passo), f = vert(i + passo, j + passo); l.push(a, e, b, b, e, f); }
@@ -768,7 +768,7 @@ window.MTAIlha = (() => {
       const h = Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1, h2 = h * 97 % 1, x = (a + h - .5) * VAO, y = (b + h2 - .5) * VAO, d = Math.hypot(x - X, y - z);
       if (d > RAIO_CAPIM || k >= CAPIM) continue;
       const t = tiles.get(Math.floor((x - OX) / LADO) + "_" + Math.floor(y / LADO)), c = t?.classe?.[((y - t.z) / CLASSE | 0) * (LADO / CLASSE) + ((x - t.x) / CLASSE | 0)];
-      if (c !== 2 && c !== 5 || c === 2 && h2 > .72 || height(x, y) < .75 || terreos?.abertos.length && terreos.piso(x, y) !== null || window.MTAIlhaPostos?.calcado(x, y) || t.calcada?.[(y - t.z | 0) * LADO + (x - t.x | 0)]) continue;
+      if (c !== 2 && c !== 5 || c === 2 && h2 > .72 || height(x, y) < .75 || terreos?.abertos.length && terreos.piso(x, y) !== null || window.MTAIlhaPostos?.calcado(x, y) || window.MTAIlhaObras?.dentro(x - OX, y) || t.calcada?.[(y - t.z | 0) * LADO + (x - t.x | 0)]) continue;
       const some = Math.min(1, (RAIO_CAPIM - d) / 9), alt = (c === 2 ? .09 + .10 * h : .24 + .42 * h) * some, l = (c === 2 ? .5 : .8) * (.7 + .6 * h2) * (.5 + .5 * some), g = h * 6.28, co = Math.cos(g) * l, si = Math.sin(g) * l;
       e.set([co, 0, -si, 0, 0, alt, 0, 0, si, 0, co, 0, x, height(x, y) - SOLO - .01, y, 1], k++ * 16);
     }

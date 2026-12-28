@@ -58,11 +58,22 @@ window.MTAIlhaPredios = (() => {
     return c.map((p, i) => { const a = c[(i + c.length - 1) % c.length], b = c[(i + 1) % c.length], u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]], lu = Math.hypot(...u), lv = Math.hypot(...v), n = [u[1] / lu + v[1] / lv, -u[0] / lu - v[0] / lv], l = Math.hypot(...n) || 1, q = Math.max(.5, (n[0] * u[1] / lu - n[1] * u[0] / lu) / l); return [p[0] + n[0] / l * d / q, p[1] + n[1] / l * d / q]; });
   }
   let M = null;
-  function materiais(T) {
+  /** Massa com luz rebatida do chão (forro não fica preto) e iluminação própria à noite; vidro com céu, nuvem e chapas levemente desalinhadas. */
+  function materiais(k) {
     if (M) return M;
-    const cor = (o, nome) => Object.assign(new T.StandardMaterial({ vertexColors: true, ...o }), { nomeParte: nome });
-    M = { massa: cor({ roughness: .78, metalness: 0 }, "massa"), vidro: cor({ roughness: .12, metalness: .35, emissive: 0x0b2a30, emissiveIntensity: .55 }, "vidro"), chapa: cor({ roughness: .4, metalness: .25 }, "chapa"), luz: Object.assign(new T.BasicMaterial({ color: 0xffd9a0 }), { nomeParte: "luz" }), vitrine: Object.assign(new T.BasicMaterial({ color: 0x8a6236 }), { nomeParte: "luz" }) };
-    M.massa.emissive.setHex(0xc8743a); M.massa.emissiveIntensity = 0; noturnos.push(h => { M.massa.emissiveIntensity = h * .16; });
+    const { T, V } = k, cor = (o, nome) => Object.assign(new T.StandardMaterial({ vertexColors: true, ...o }), { nomeParte: nome });
+    const luzPropria = (m, tom) => { m.onBeforeCompile = p => { p.uniforms.uRebate = V.rebate; p.uniforms.uNoite = V.noite; p.fragmentShader = "uniform float uRebate, uNoite;\n" + p.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n{ float baixo = max(0., -inverseTransformDirection(normal, viewMatrix).y); totalEmissiveRadiance += diffuseColor.rgb * (uRebate * (1. + 2.2 * baixo) + uNoite * vec3(${tom})); }`); }; m.customProgramCacheKey = () => "massa" + tom; return m; };
+    const vidro = cor({ roughness: .12, metalness: .35 }, "vidro");
+    vidro.onBeforeCompile = p => {
+      p.uniforms.uNoite = V.noite; p.vertexShader = "varying vec3 vMundo;\n" + p.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvMundo = (modelMatrix * vec4(position, 1.)).xyz;");
+      p.fragmentShader = "uniform float uNoite; varying vec3 vMundo;\nfloat mvH(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\nfloat mvN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(mvH(i),mvH(i+vec2(1,0)),f.x),mix(mvH(i+vec2(0,1)),mvH(i+vec2(1,1)),f.x),f.y); }\n" + p.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+        { vec3 v = normalize(vViewPosition), w = inverseTransformDirection(normal, viewMatrix), r = inverseTransformDirection(reflect(-v, normal), viewMatrix); vec2 m = mod(vMundo.xz, 2048.);
+          float lado = m.x * -w.z + m.y * w.x, chapa = mvH(floor(vec2(lado / 1.5, vMundo.y / 1.55)) + 7.); r = normalize(r + (chapa - .5) * vec3(.05, .09, .05));
+          float fr = .16 + .74 * pow(1. - clamp(abs(dot(v, normal)), 0., 1.), 3.), ceu = smoothstep(-.06, .55, r.y), nuvem = mvN(r.xz / (abs(r.y) + .25) * 2.3 + m * .01);
+          vec3 sky = mix(vec3(.60,.64,.66), vec3(.24,.42,.68), ceu) + .24 * nuvem * ceu; sky = mix(vec3(.15,.16,.15) + .10 * mvN(vec2(lado * .22, vMundo.y * .5)), sky, smoothstep(-.10, .03, r.y));
+          float dentro = mvN(vec2(lado * .33, floor(vMundo.y / 3.1) * 7.)) * (.4 + .6 * fract(vMundo.y / 3.1));
+          totalEmissiveRadiance += (sky * fr + diffuseColor.rgb * dentro * .5) * (1. - uNoite) * .85 + vec3(.05,.075,.10) * fr * uNoite; }`); };
+    M = { massa: luzPropria(cor({ roughness: .78, metalness: 0 }, "massa"), ".20,.145,.085"), clara: luzPropria(cor({ roughness: .82, metalness: 0 }, "massa"), ".62,.64,.66"), vidro, chapa: cor({ roughness: .4, metalness: .25 }, "chapa"), luz: Object.assign(new T.BasicMaterial({ color: 0xffd9a0 }), { nomeParte: "luz" }), vitrine: Object.assign(new T.BasicMaterial({ color: 0x8a6236 }), { nomeParte: "luz" }) };
     return M;
   }
   function texto(k, linhas, fundo, tinta, w = 1024, h = 256, fonte = "Georgia,serif") {
@@ -77,7 +88,7 @@ window.MTAIlhaPredios = (() => {
   // ---------------------------------------------------------------- Hotel Majestic Palace
   const HA = [426.9, -1534.6], HT = [-.6281, -.7773], HN = [-.7773, .6281];
   function majestic(k) {
-    const { massa, vidro, chapa, luz, vitrine } = materiais(k.T), o = obra(k, HA, HT, HN), g = k.solo(402, -1544) + .05;
+    const { massa, vidro, chapa, luz, vitrine } = materiais(k), o = obra(k, HA, HT, HN), g = k.solo(402, -1544) + .05;
     const OCRE = 0xdcb067, OCREC = 0xe6c07c, VID = 0x2c7580, VIDE = 0x1d5561, ESC = 0x2b2a2e, PRETO = 0x17181b, PEDRA = 0xb7ab97;
     const base = contorno(0, 45, 0, 27.6, [.6, 2.5, 8, 2.5]), Y = q => g + q;
     const naRua = (i, a, b) => (a[0] + b[0]) / 2 > .3, curva = (i, a, b) => { const s = (a[0] + b[0]) / 2, f = (a[1] + b[1]) / 2; return s > 37.1 && f > 19.7; };

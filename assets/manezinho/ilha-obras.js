@@ -8,6 +8,12 @@ window.MTAIlhaObras = (() => {
     { nome: "Mansão dos Açores", x: 1640, z: 20925, hl: 25, hw: 18, ang: 0, y: 6.55, borda: 13 },
     // postos de gasolina (ilha/postos.js): y null = terreno já plano, só tira o que havia
     ...(window.MTAIlhaPostosDados ?? []).map(([nome, , x, z, hl, hw, ang, folga, y, borda]) => ({ nome, x, z, hl: hl + folga, hw: hw + folga, ang, y, borda })),
+    // lugares de referência (ilha/referencias.js): nos morros o relevo fica como é, só sai o prédio genérico
+    ...(window.MTAIlhaReferenciasDados ?? []).filter(q => q[0] !== "forte").map(([nome, x, z, hl, hw, ang, y]) => ({ nome, x, z, hl, hw, ang, y: /^(caridade|forte|ticen|scarpelli|ressacada)/.test(nome) ? null : y, borda: 9 })),
+    // estádios: só o campo é plano; a arquibancada encosta no terreno que existe
+    ...(window.MTAIlhaReferenciasDados ?? []).filter(q => /^(scarpelli|ressacada)/.test(q[0])).map(([nome, x, z, hl, hw, ang, y]) => ({ nome: nome + " campo", x, z, hl: hl - 17, hw: hw - 13, ang, y, borda: 9 })),
+    // pátio dos aviões, atrás do terminal
+    ...(window.MTAIlhaReferenciasDados ?? []).filter(q => q[0] === "aeroporto").map(([nome, x, z, hl, hw, ang, y]) => ({ nome: nome + " pátio", x: x + Math.sin(ang) * (hw + 14), z: z - Math.cos(ang) * (hw + 14), hl, hw: 48, ang, y, borda: 14 })),
   ];
   // onde se chega num bairro, em vez da rua mais próxima: [x, z, rumo]
   const chegadas = { "Açores": [1613.5, 20903, .35] };
