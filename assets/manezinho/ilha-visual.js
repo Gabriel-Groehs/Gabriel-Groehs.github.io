@@ -356,6 +356,8 @@ window.MTAIlhaVisual = (() => {
         vec3 grama = pow(mix(g, g2, .35) / vec3(.075,.115,.031), vec3(1.35)) * mix(vec3(.052,.092,.020), vec3(.120,.125,.042), seca * .75) * (.62 + .72 * n) * (.75 + .5 * n3);
         float onda = sin((vChao.x * .8 + vChao.y * .6 + 1.7 * mtaN(vChao * .5)) * 14.) * .5 + .5, molhada = 1. - smoothstep(.10, .42, vAlto.x + (n - .5) * .16);
         vec3 duna = vec3(.56,.475,.335) * (.80 + .22 * n + .12 * mix(.5, n3, colado)) * (1. - .07 * onda * colado); duna = mix(duna, vec3(.225,.175,.115), molhada * .85);
+        // planície do litoral: chão nu claro na foto é areia, não barro
+        float arenosa = smoothstep(.09, .26, lum + (n - .5) * .08) * smoothstep(1.0, 1.18, borrada.r / max(borrada.b, .01)) * (1. - smoothstep(16., 34., vAlto.x)); terra = mix(terra, duna * vec3(.86,.85,.82) * (.72 + .28 * smoothstep(.12, .4, lum)), arenosa * .88);
         float j = mtaJunta(vChao * mat2(.8,.6,-.6,.8), vec2(2.4), .009); vec3 cim = mix(vec3(.205,.20,.188), vec3(lum) * .8 + .055, .45) * dot(texture2D(uLaje, vChao * .5).rgb / .375, vec3(.333)) * (.62 + .66 * n) * (.88 + .24 * n3) * (1. - .5 * j);
         vec3 det = mix(mix(mix(terra, cim, piso), grama, verde), duna, areia);
         det = mix(det, vec3(.082,.081,.079) * pow(t, vec3(1.4)) * (.72 + .55 * n) * (.8 + .4 * n3), vaga); verde *= 1. - vaga;
