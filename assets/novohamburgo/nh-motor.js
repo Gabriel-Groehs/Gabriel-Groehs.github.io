@@ -907,19 +907,21 @@ window.MTAIlha = (() => {
     }
     return { nome: e.name, sub: (cruza ? "Próxima esquina: " + cruza + " · " : "") + local };
   }
+  let alcance = 1;                        // perfil e adaptação automática (vs-graficos.js) encurtam ou alongam os detalhes
+  const definirAlcance = v => { alcance = v; };
   function detalhe(t) {
     if (!t.montado) return;
-    const d = dist(t), perto = d < PERTO;
+    const real = dist(t), d = real / alcance, perto = d < PERTO;
     t.solo[0].visible = perto;
     t.solo[1].visible = !perto;
     for (const k of ["arvores", "palmeiras"]) if (t[k]) t[k].visible = d < ARVORES;
     for (const k of ["pintura", "passeio", "postes"]) if (t[k]) t[k].visible = d < PINTURA;
     if (t.detalhe) t.detalhe.visible = d < DETALHE;
     if (t.fios) t.fios.visible = d < DETALHE * .6;
-    if (d < PLACAS && t.placas === undefined) fazerPlacas(t);
-    else if (d > PLACAS + 250 && t.placas) { t.grupo.remove(t.placas); V.soltarPlacas(t.placas); t.placas = undefined; }
-    if (d < COLISAO && !t.col) colidir(t);
-    else if (d > COLISAO + 200 && t.col) descolidir(t);
+    if (real < PLACAS && t.placas === undefined) fazerPlacas(t);
+    else if (real > PLACAS + 250 && t.placas) { t.grupo.remove(t.placas); V.soltarPlacas(t.placas); t.placas = undefined; }
+    if (real < COLISAO && !t.col) colidir(t);
+    else if (real > COLISAO + 200 && t.col) descolidir(t);
   }
 
   // ---------------------------------------------------------------- água: leva o plano do mar junto
@@ -1090,6 +1092,6 @@ window.MTAIlha = (() => {
     if (fila.length) bombear(MS_QUADRO);
   }
 
-  return Object.freeze({ OX, LIMITE, LADO, foco, partida, preparar, bombear, cercado, chegadaEm, noEixo, faixa, projetar, height, definirSala, inside, near, zone, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
+  return Object.freeze({ OX, LIMITE, LADO, foco, partida, preparar, bombear, cercado, chegadaEm, noEixo, faixa, projetar, height, definirSala, definirAlcance, inside, near, zone, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
     road: (X, z) => { let m = 0; for (const e of near(X, z)) if (projetar(e, X, z).d < e.w / 2 + 1) return 1; return m; } });
 })();

@@ -14,7 +14,7 @@ NOSSOS = RAIZ / 'assets/novohamburgo'
 # módulos de Floripa que não têm papel aqui
 FORA = ['entrada', 'mansao-acores', 'ilha-banhistas', 'ilha-mar', 'ilha/mar', 'ilha-obras']
 TROCAS = {'ilha/grafo': 'dados/grafo', 'ilha/marcos': 'dados/marcos', 'ilha-visual': 'nh-visual', 'ilha-marcos': 'nh-marcos', 'ilha-lugares': 'nh-lugares', 'ilha-motor': 'nh-motor', 'ilha-mundo': 'nh-mundo', 'helicopteros': 'nh-helicopteros', 'cidade-visitavel': 'nh-visitavel'}
-DEPOIS = {'nh-marcos': ['vs-modelos', 'nh-cidade'], 'nh-mundo': ['vs-missoes', 'vs-fluidez', 'vs-portas'], 'expansao': ['nh-personagens', 'nh-falas']}
+DEPOIS = {'dados/grafo': ['vs-graficos'], 'nh-marcos': ['vs-modelos', 'nh-cidade'], 'nh-mundo': ['vs-missoes', 'vs-fluidez', 'vs-oclusao', 'vs-portas'], 'expansao': ['nh-personagens', 'nh-falas']}
 
 TEXTOS = [
     ('Ó-lhó-lhó, que malandro!', 'Bah, que malandro!'), ('Paraquedas aberto, manezinho!', 'Paraquedas aberto, tchê!'), ('Pôr do sol na Ilha!', 'Pôr do sol no Vale!'),
@@ -117,6 +117,10 @@ def main():
             s = s.replace(q, w)
     # ---- entrar andando: a câmera encurta aos poucos ao passar a porta, sem salto
     s = troca(s, 't=(bs?3.7:D?6.6:5.4)*HA.zoom', 't=(HA.tS=(HA.tS??5.4)+((bs?3.7:D?6.6:5.4)-(HA.tS??5.4))*Math.min(1,i*3))*HA.zoom')
+    # ---- perfis de gráficos (vs-graficos.js)
+    s = troca(s, 'Nt=ah[_t];', 'Nt=window.VSGraficos?.aplicar(ah[_t],_t)??ah[_t];')
+    # ---- os shaders das sombras e dos interiores ficam prontos ainda na tela de carregamento
+    s = troca(s, 'await MTAPrecompile(Se,xe);', 'await MTAPrecompile(Se,xe);await window.VSFluidez?.aquecer?.();await window.VSPortas?.aquecer?.();')
     # ---- progresso próprio: não mistura com o de Floripa
     s = regex(s, r'\boh=window\.MTACentroIntegrado\?[^,;]*', 'oh="novo-hamburgo-ta-v1"')
     (RAIZ / 'vale_dos_sinos_gta.html').write_bytes(s.encode('utf-8'))

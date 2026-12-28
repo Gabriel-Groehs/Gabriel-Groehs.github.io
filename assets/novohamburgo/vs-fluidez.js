@@ -49,6 +49,21 @@ window.VSFluidez = (() => {
       est.maxMs = Math.max(est.maxMs, Math.round(performance.now() - t0));
     }
   }
-  const espera = setInterval(() => { const d = window.__mtaDebug; if (!d?.renderer?.renderBufferDirect || !d.scene) return; clearInterval(espera); instalar(d); }, 50);
-  return Object.freeze({ est, ligado: true });
+  let pronto = false;
+  const tentar = () => { const d = window.__mtaDebug; if (pronto || !d?.renderer?.renderBufferDirect || !d.scene) return; pronto = true; clearInterval(espera); instalar(d); };
+  const espera = setInterval(tentar, 50);
+  /** Ainda na tela de carregamento: desenha uma sombra de verdade para o motor pedir os shaders dela, espera e desenha de novo. */
+  async function aquecer() {
+    tentar(); const d = window.__mtaDebug, R = d.renderer, t0 = performance.now();
+    try {
+      for (let k = 0; k < 2; k++) {
+        R.shadowMap.needsUpdate = true; R.render(d.scene, d.camera);
+        await new Promise(r => setTimeout(r, 30));
+        while (est.prontos < est.adiados && performance.now() - t0 < 9000) await new Promise(r => setTimeout(r, 40));
+      }
+      R.shadowMap.needsUpdate = true; R.render(d.scene, d.camera);
+    } catch (e) { est.erro = String(e.message ?? e); }
+    est.aquecerMs = Math.round(performance.now() - t0);
+  }
+  return Object.freeze({ est, ligado: true, aquecer });
 })();

@@ -154,23 +154,25 @@ window.MTAIlhaLugares = (() => {
   function montarRua(q) {
     const K = kit(), igreja = q.cat === "igreja", rec = igreja ? .7 : .3, y = ctx.altura(q.x + q.nx * .9, q.z + q.nz * .9) + .03, tam = {};
     const vao = q.semPlaca ? 3 : Math.min(4.25, Math.max(3, q.alt - .3)) - altPlaca(q) - .08;
-    const rua = { q, y, rec, igreja, presente: false, OW: igreja ? 1.35 : Math.max(1.5, Math.min(q.cat === "shopping" ? 12 : 7, q.w / 2 - .25)), OH: Math.max(2.3, Math.min(2.95, vao)), dw: 1.15, fila: [] };
+    const rua = { q, y, rec, igreja, presente: false, OW: igreja ? 1.35 : Math.max(1.5, Math.min(q.cat === "shopping" ? 12 : 7, q.w / 2 - .25)), OH: Math.max(2.3, Math.min(2.95, vao)), dw: 1.15, fila: [], etapas: [] };
     const base = { id: "vs-rua-" + q.k, name: q.nome, street: "", yaw: Math.atan2(q.nx, q.nz), interno: true, rua: true, fora: () => !rua.presente, y };
     const em = (w, d) => (tam.w = w, tam.d = d, { ...base, x: q.x - q.nx * (d / 2 + rec), z: q.z - q.nz * (d / 2 + rec), w, d });
     const col = K.world.colliders, c0 = col.all.length, r0 = K.world.rooms.length;
     const s = colher(K, q, () => {
-      if (q.cat === "shopping") { rua.dw = 3.25; K.mall({ ...em(q.grande ? 62 : 48, q.grande ? 42 : 32), andares: q.grande ? 4 : 2 }); enfeitar(q, K, em, "shopping", q.grande ? 4 : 2); }
-      else if (q.cat === "hospital") { rua.dw = 2.4; K.hospital(em(38, 25)); enfeitar(q, K, em, "hospital", 1); }
+      if (q.cat === "shopping") { rua.dw = 3.25; K.mall({ ...em(q.grande ? 62 : 48, q.grande ? 42 : 32), andares: q.grande ? 4 : 2 }); for (let a = 0; a < (q.grande ? 4 : 2); a++) rua.etapas.push(() => enfeitar(q, K, em, "shopping", a)); }
+      else if (q.cat === "hospital") { rua.dw = 2.4; K.hospital(em(38, 25)); rua.etapas.push(() => enfeitar(q, K, em, "hospital", 0)); }
       else sala(q, K, em, rua);
     });
     rua.OW = Math.max(rua.OW, rua.dw + .1); rua.OW = Math.min(rua.OW, tam.w / 2 - .5);
     s.colisores = col.all.slice(c0); s.salas = K.world.rooms.splice(r0); for (const r of s.salas) r.lightPower = 2.6;
     s.pontos = s.pontos.filter(p => !/^Sair/.test(p.label));
+    // a mobília pesada vem depois, uma etapa por vez (um andar do shopping, por exemplo)
+    s.etapas = rua.etapas.map(f => () => { const n = col.all.length, e = colher(K, q, f); e.colisores = col.all.slice(n); return e; }); delete rua.etapas;
     return Object.assign(s, rua, { rua, W: tam.w / 2, prof: tam.d + rec, H: Math.max(...s.salas.map(r => r.y1)) - y });
   }
   /** Shopping e hospital vêm prontos do jogo; aqui entram luminárias, forro, pilares, vitrines e mobília. */
-  function enfeitar(q, K, em, tipo, andares) {
-    const loja = tipo === "shopping", [w, d] = loja ? (q.grande ? [62, 42] : [48, 32]) : [38, 25], b = K.place({ ...em(w, d), id: "vs-enfeite-" + q.k }), { box, shape, W, D } = b, LUZ = 0xfffbe8, MET = 0x4b5660;
+  function enfeitar(q, K, em, tipo, a) {
+    const loja = tipo === "shopping", [w, d] = loja ? (q.grande ? [62, 42] : [48, 32]) : [38, 25], b = K.place({ ...em(w, d), id: "vs-enfeite-" + q.k + "-" + a }), { box, shape, W, D } = b, LUZ = 0xfffbe8, MET = 0x4b5660;
     const verde = (x, y, z) => { for (let k = 0; k < 9; k++) { const g = k * 2.4, r = .12 + (k % 4) * .08; shape("cone", x + Math.cos(g) * r, y + .3 + (k * .37 % 1) * .6, z + Math.sin(g) * r * .8, .24, .8, .24, [0x3f6b39, 0x4d7f42, 0x35592f][k % 3], g, Math.cos(g) * .5, Math.sin(g) * .5); } };
     if (!loja) {
       box(0, 5.2, 0, W * 2 - .4, .06, D * 2 - .4, 0xeef1ef);
@@ -179,7 +181,7 @@ window.MTAIlhaLugares = (() => {
       return b.finish();
     }
     const passo = (2 * D - 7) / 4, fundo = Math.min(7.1, W * .33), TONS = [0xb5483a, 0x35506e, 0xd9a441, 0x4f8a8b, 0x2a2d33, 0xe6dfcc, 0x8a4a6b];
-    for (let a = 0; a < andares; a++) {
+    {
       const y = a * 4.35, teto = y + 4.35 - .24;
       for (let x = -W + 9.5; x < W - 9; x += 4.2) for (let z = -D + 2.4; z < D - 1; z += 4) if (Math.abs(x) > 2.6 || z > 10 || z < -11) box(x, teto, z, 1.7, .05, .42, LUZ);
       for (const l of [-1, 1]) {

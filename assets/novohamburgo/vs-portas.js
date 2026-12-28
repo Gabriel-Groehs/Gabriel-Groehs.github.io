@@ -100,6 +100,12 @@ window.VSPortas = (() => {
     g.name = "porta automática";
     return g;
   }
+  /** Prepara um grupo da sala: materiais com o corte do vão, pessoas à parte, posições congeladas. */
+  function vestir(s, g) {
+    g.visible = false;
+    for (const o of g.children) { let pele = false; o.traverse(c => { pele ||= c.isSkinnedMesh; }); if (pele) s.pessoas.push(o); else o.traverse(c => { if (c.isMesh) c.material = Array.isArray(c.material) ? c.material.map(m => adaptado(m)) : adaptado(c.material); }); }
+    g.traverse(o => { o.updateMatrix(); }); g.updateMatrixWorld(true);
+  }
   const respiro = () => new Promise(r => setTimeout(r, 0));
   async function abrir(q) {
     montando = true;
@@ -113,13 +119,14 @@ window.VSPortas = (() => {
         for (const b of s.colisores) b.vsSala = s;
         tirarColisores(s);
         s.portas = folhas(s); s.grupos[0].add(s.portas); s.pessoas = [];
-        for (const g of s.grupos) {
-          g.visible = false;
-          for (const o of g.children) { let pele = false; o.traverse(c => { pele ||= c.isSkinnedMesh; }); if (pele) s.pessoas.push(o); else o.traverse(c => { if (c.isMesh) c.material = Array.isArray(c.material) ? c.material.map(m => adaptado(m)) : adaptado(c.material); }); }
-          g.traverse(o => { o.updateMatrix(); }); g.updateMatrixWorld(true);
-        }
+        for (const g of s.grupos) vestir(s, g);
         salas.set(q.k, s); est.montadas++; est.montarMs = Math.max(est.montarMs, Math.round(performance.now() - t0));
         while (d.INTERIORS.length > geral) d.INTERIORS.pop();
+        for (const f of s.etapas.splice(0)) {
+          await new Promise(r => setTimeout(r, 50));
+          const t2 = performance.now(), e = f(); for (const b of e.colisores) b.vsSala = s; tirarColisores(e); s.colisores.push(...e.colisores);
+          for (const g of e.grupos) { vestir(s, g); s.grupos.push(g); } est.montarMs = Math.max(est.montarMs, Math.round(performance.now() - t2));
+        }
         await respiro();
       }
       const t1 = performance.now(), novos = [];
@@ -252,13 +259,18 @@ window.VSPortas = (() => {
       o.visible = visivel && Math.hypot(cl, cf) < 22 && Math.abs(a) < s.OW - .25 && y < s.OH - .3 && y > .1;
     }
   }
-  /** Logo depois do início, com calma: os dois tipos de shader do portal, para a primeira porta não esperar. */
+  /** Ainda na tela de carregamento: os dois tipos de shader do portal, com um desenho de ensaio, para a primeira porta não esperar. */
   async function aquecer() {
+    tentar(); if (!d) return; const t0 = performance.now();
     const raiz = d.scene.getObjectByName("ilha-real"), vistos = new Set(), l = [];
     raiz?.traverse(o => { if (!o.isMesh || o.name === "letreiros" || ![o.material].flat()[0]?.isMeshStandardMaterial) return; for (const m of [o.material].flat()) { const k = (m.customProgramCacheKey?.() ?? "") + !!m.map + !!m.normalMap + m.side + !!o.isInstancedMesh; if (!vistos.has(k)) { vistos.add(k); l.push([o, recortado(m)]); } } });
     const sala = window.MTACidadeKit.places[0]?.group; sala?.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && !vistos.has(o.material)) { vistos.add(o.material); l.push([o, adaptado(o.material)]); } });
     if (l.length) await compilar(l);
-    est.aquecidos = l.length;
+    // o driver só termina o shader no primeiro desenho: troca, desenha escondido e desfaz
+    const era = l.map(([o]) => [o, o.material]); for (const [o, m] of l) o.material = m;
+    try { R.render(d.scene, d.camera); } finally { for (const [o, m] of era) o.material = m; }
+    for (const [, m] of l) prontos.add(m);
+    est.aquecidos = l.length; est.aquecerMs = Math.round(performance.now() - t0);
   }
   function instalar(dbg) {
     d = dbg; T = d.T3; R = d.renderer; const vet = () => ({ value: new T.Vector3() });
@@ -271,9 +283,9 @@ window.VSPortas = (() => {
       quadroVisto = R.info.render.frame; alvoCena = alvo ?? null;
       try { quadro(cam); } catch (e) { est.falhas++; est.erro = String(e.stack ?? e).slice(0, 300); }
     };
-    const inicio = setInterval(() => { if (d.state !== "play" || I.fila) return; clearInterval(inicio); aquecer().catch(e => { est.erro = String(e); }); }, 700);
     setInterval(() => { try { escolher(); } catch (e) { est.falhas++; est.erro = String(e.stack ?? e).slice(0, 300); } }, 250);
   }
-  const espera = setInterval(() => { const dbg = window.__mtaDebug; if (!dbg?.renderer || !dbg.scene || !dbg.camera || !window.MTACidadeKit || dbg.state === "loading") return; clearInterval(espera); instalar(dbg); }, 100);
-  return Object.freeze({ est, ligado: true, aberta: q => ativa?.q === q, get ativa() { return ativa; }, get dentro() { return dentro; }, local });
+  const tentar = () => { const dbg = window.__mtaDebug; if (d || !dbg?.renderer || !dbg.scene || !dbg.camera || !window.MTACidadeKit) return; clearInterval(espera); instalar(dbg); };
+  const espera = setInterval(() => { if (window.__mtaDebug?.state !== "loading") tentar(); }, 100);
+  return Object.freeze({ est, ligado: true, aquecer, aberta: q => ativa?.q === q, get ativa() { return ativa; }, get dentro() { return dentro; }, local });
 })();
