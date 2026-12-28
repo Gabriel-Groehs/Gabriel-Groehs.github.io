@@ -61,7 +61,7 @@ DESTINOS = [('Centro · Praça do Imigrante', 417, -53), ('Bourbon Shopping', 25
             ('São Leopoldo · Centro', -1288, 8217), ('São Leopoldo · Rua Grande', -1130, 8700), ('Unisinos', -1900, 11950), ('Santuário Padre Reus', -993, 10813), ('Feitoria', 'Feitoria')]
 CENTROS = [(250, -150, 950), (-1150, 8700, 800), (-3700, -3900, 500), (2200, -1250, 350), (7380, -850, 550), (-2600, -10350, 550), (4550, -10950, 450)]      # comércio no térreo
 if MAR:
-    DESTINOS = [('Tramandaí · Centro', 4210, 19350), ('Tramandaí · Beira-mar', 5000, 20130), ('Plataforma de Pesca', 4790, 21650), ('Imbé · Centro', 5020, 18330), ('Barra do Rio Tramandaí', 5000, 19000), ('Saída do túnel', -3300, 15350)]
+    DESTINOS = [('Tramandaí · Centro', 4210, 19350), ('Tramandaí · Beira-mar', 5000, 20130), ('Plataforma de Pesca', 4790, 21650), ('Imbé · Centro', 5020, 18330), ('Barra do Rio Tramandaí', 5420, 18520), ('Saída do túnel', -3300, 15350)]
     CENTROS = [(4200, 19400, 900), (4950, 18300, 500)]
 espec = importlib.util.spec_from_file_location('piloto', ROOT / 'scripts/manezinho/gerar_piloto_geografico.py')
 piloto = importlib.util.module_from_spec(espec)
@@ -1069,6 +1069,19 @@ def arvores(b, alto, pols, perto, mata, foto, osm):
     return saida
 
 
+_mar = None
+
+
+def faixa_de_praia(b):
+    global _mar
+    if _mar is None:
+        _mar = oceano({})
+        shapely.prepare(_mar)
+    quadro = box(b[0] * BLOCO, b[1] * BLOCO, (b[0] + 1) * BLOCO, (b[1] + 1) * BLOCO)
+    p = _mar.intersection(quadro.buffer(80))
+    return [] if p.is_empty else [g for g in shapely.get_parts(p.buffer(62)) if g.area > 0]
+
+
 def tipo_de_chao(b, pols, perto, d, alto, foto):
     """Grade de 2 m: 0 terra, 1 areia, 2 gramado, 3 piso de lote, praça ou calçadão, 4 pedra, 5 mato, 6 sob a rua, 7 estacionamento."""
     n, x0, z0 = BLOCO // CLASSE, b[0] * BLOCO, b[1] * BLOCO
@@ -1090,6 +1103,8 @@ def tipo_de_chao(b, pols, perto, d, alto, foto):
     c[pinta(d['pedra']) & ~verde] = 4
     c[(vao | lote) & ~verde] = 3
     c[pinta(d['areia']) & ~(verde & (g > r + 6))] = 1
+    if MAR:        # beira da praia: a foto mistura água rasa e areia molhada, que parecem verdes
+        c[pinta(faixa_de_praia(b))] = 1
     c[pinta([q.buffer(1) for q in d['vaga']]) & ~pinta(pols)] = 7
     c[ruas & (c != 3) & (c != 7)] = 6      # sob a rua: verde na borda, sem capim em pé
     return c

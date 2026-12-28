@@ -45,6 +45,13 @@ window.VSCentro = (() => {
   const naParede = (k, L, mat, u, v, h, w, a, s = 1) => quadro(k, [L.P(u - s * w / 2, v, h), L.P(u + s * w / 2, v, h), L.P(u + s * w / 2, v, h + a), L.P(u - s * w / 2, v, h + a)], [L.n[0] * s, 0, L.n[1] * s], mat);
   const doLado = (k, L, mat, l, u, v, h, w, a) => quadro(k, [L.P(u, v + l * w / 2, h), L.P(u, v - l * w / 2, h), L.P(u, v - l * w / 2, h + a), L.P(u, v + l * w / 2, h + a)], [L.t[0] * l, 0, L.t[1] * l], mat);
 
+  /** Muitas placas numa malha só: cada linha é { txt, fundo, tinta, pts, n }, numa folha de 4 × 12 células. */
+  function estampar(k, chave, linhas) {
+    const NC = 4, NL = 12, mat = painel(k, "folha" + chave, 2048, 1536, (g, W, H) => linhas.forEach((q, i) => { const a = W / NC, b = H / NL, x = i % NC * a, y = (i / NC | 0) * b; g.save(); g.beginPath(); g.rect(x, y, a, b); g.clip(); g.fillStyle = q.fundo; g.fillRect(x, y, a, b); g.fillStyle = q.tinta; g.textAlign = "center"; g.textBaseline = "middle"; fonte(g, 84, q.peso ?? 700); const s = Math.min(1, a * .9 / g.measureText(q.txt).width); g.translate(x + a / 2, y + b * .54); g.scale(s, Math.min(1, s * 1.25)); g.fillText(q.txt, 0, 0); g.restore(); }));
+    const P = [], N = [], U = [], I = []; linhas.forEach((q, i) => { const o = P.length / 3, x = i % NC / NC, y = 1 - (i / NC | 0) / NL, e = .002; q.pts.forEach(p => { P.push(p[0] - k.ox, p[1], p[2] - k.oz); N.push(...q.n); }); U.push(x + e, y - 1 / NL + e, x + 1 / NC - e, y - 1 / NL + e, x + 1 / NC - e, y - e, x + e, y - e); I.push(o, o + 1, o + 2, o, o + 2, o + 3); });
+    const g = new k.T.BufferGeometry(), at = (q, a, d) => g.setAttribute(q, new k.T.BufferAttribute(new Float32Array(a), d)); at("position", P, 3); at("normal", N, 3); at("uv", U, 2); g.setIndex(I); g.computeBoundingSphere(); const m = new k.T.Mesh(g, mat); m.matrixAutoUpdate = false; k.grupo.add(m);
+  }
+
   // ---------------------------------------------------------------- mascote
   function cachorro(g, x, y, e, letras) {
     const VM = "#d8141f", AM = "#ffe000", P = "#141414"; g.save(); g.translate(x, y); g.scale(e, e); g.lineWidth = 5; g.lineJoin = g.lineCap = "round"; g.strokeStyle = P;
@@ -264,7 +271,7 @@ window.VSCentro = (() => {
   {
     const q = { c: [-124, -110], n: [-.94, .342], w: 69.6, d: 12.2, troca: [[-123.7, -109.8]] }, W = q.w / 2, F = q.d / 2, H = 4.5, s0 = -9, s1 = 9;
     const r = { nome: "Rodoviária antiga", q, y: 0, piso: [-W, W, -F, F + 4.6], rampas: [], gente: [], pontos: [], sala: [s0, s1, -F, F, H], tol: .6, solto: true };
-    for (let i = 0; i < 6; i++) r.gente.push([s0 + 2.6 + i * 2.7, [1.1, -.9][i % 2], 0, i % 2 ? -1 : 1, "sit"]); r.gente.push([-3.4, -F + 1, 0, 1, "idle", 0x23508f], [3.4, -F + 1, 0, 1, "idle", 0x23508f], [-24, F + 2.6, 0, 1, "idle"], [-14, F + 1.2, 0, 1, "idle"], [16, F + 2.8, 1, 0, "idle"], [23, F + 1.4, 0, 1, "idle"]);
+    for (let i = 0; i < 6; i++) r.gente.push([s0 + 2.6 + i * 2.7, [1.1, -.9][i % 2], 0, i % 2 ? -1 : 1, "sit"]); r.gente.push([-26, F + 1.7, 1, 0, "walk", 0, [26, F + 1.7, 1.2]], [-3.4, -F + 1, 0, 1, "idle", 0x23508f], [3.4, -F + 1, 0, 1, "idle", 0x23508f], [-24, F + 2.6, 0, 1, "idle"], [-14, F + 1.2, 0, 1, "idle"], [16, F + 2.8, 1, 0, "idle"], [23, F + 1.4, 0, 1, "idle"]);
     [["São Leopoldo", -1312, 8286], ["Campo Bom", 7380, -850], ["Estância Velha", -3664, -3764], ["Ivoti", -2540, -10449]].forEach((t, i) => r.pontos.push({ u: -20 + i * 14, v: F + 3.6, bus: t, p: 9 })); r.pontos.push({ u: 0, v: -F + 2.9, t: "Café com pastel no guichê", p: 14, vida: 25 });
     const nomes = ["BOX 1 · REVISTARIA", "BOX 2 · LANCHES", "BOX 3 · CHAVEIRO", "BOX 4 · CELULARES", "BOX 5 · CALÇADOS", "", "", "", "BOX 6 · BARBEARIA", "BOX 7 · PASTELARIA", "BOX 8 · ENCOMENDAS", "BOX 9 · FERRAGENS", "BOX 10 · BRECHÓ"];
     const erguer = k => {
@@ -321,7 +328,13 @@ window.VSCentro = (() => {
       if (!g) { if (gente.length >= 12) break; const n = gente.length, c = window.MTACidadeKit?.world?.makePerson?.(8300 + n * 41, { prop: true, female: n % 2 === 1, shirt: [0x8c2f2a, 0x34618c, 0xe4ddcf, 0x4f6a47, 0x2c2c33, 0xc99a3a][n % 6] }); if (!c) break; d.scene.add(c.root); g = { g: c }; gente.push(g); prox = performance.now() + 220; }
       g.f = f; g.r = r; const m = mundo(r.q, f[0], f[1]), n = [r.q.n[1] * f[2] + r.q.n[0] * f[3], -r.q.n[0] * f[2] + r.q.n[1] * f[3]]; g.g.root.position.set(m[0] + OX, r.y + (f[4] === "sit" ? .02 : 0), m[1]); g.g.root.rotation.y = Math.atan2(n[0], n[1]); g.g.root.visible = true; break;
     }
-    est.gente = 0; for (const g of gente) if (g.f) { est.gente++; g.g.pose(dt, { mode: g.f[4], speed: 0 }); }
+    est.gente = 0; const agora = performance.now() / 1000;
+    for (const g of gente) if (g.f) {
+      est.gente++; const f = g.f, a = f[6]; if (!a) { g.g.pose(dt, { mode: f[4], speed: 0 }); continue; }
+      const l = Math.hypot(a[0] - f[0], a[1] - f[1]), s = (agora * a[2] + f[0] * 7 + f[1] * 3) % (2 * l), ida = s < l, k = (ida ? s : 2 * l - s) / l, U = f[0] + (a[0] - f[0]) * k, V = f[1] + (a[1] - f[1]) * k, m = mundo(g.r.q, U, V), e = ida ? 1 : -1, du = (a[0] - f[0]) * e, dv = (a[1] - f[1]) * e, n = g.r.q.n;
+      const para = Math.hypot(m[0] + OX - p.x, m[1] - p.z) < .9; if (para) { g.g.pose(dt, { mode: "idle", speed: 0 }); continue; }
+      g.g.root.position.set(m[0] + OX, g.r.y, m[1]); g.g.root.rotation.y = Math.atan2(n[1] * du + n[0] * dv, -n[0] * du + n[1] * dv); g.g.pose(dt, { mode: "walk", speed: a[2] });
+    }
   }
   function quadroJogo() {
     const t = performance.now(); dt = Math.min(.05, (t - tAnt) / 1000); tAnt = t; while (pend.length) assentar(pend.pop()); if (d.state === "play") pessoas(d.player.pos);
@@ -335,5 +348,5 @@ window.VSCentro = (() => {
     return s.sort((a, b) => a.e - b.e).slice(0, 1);
   }
   const espera = setInterval(() => { const g = window.__mtaDebug; if (!g?.scene || !g.camera || !g.T3 || !window.MTACidadeKit) return; clearInterval(espera); d = g; OX = window.MTAIlha.OX; const antes = g.scene.onBeforeRender; let visto = -1; g.scene.onBeforeRender = function (r, s, cam) { antes?.apply(this, arguments); if (cam !== d.camera || visto === r.info.render.frame) return; visto = r.info.render.frame; try { quadroJogo(); } catch (e) { est.erro = String(e.stack ?? e).slice(0, 500); } }; }, 300);
-  return Object.freeze({ est, lugares, mundo, para, pontos });
+  return Object.freeze({ est, lugares, mundo, para, pontos, kit: { claro, painel, quadro, naParede, doLado, piso, envidraca, registrar, cx, sorte, fonte, painelCores, estampar } });
 })();

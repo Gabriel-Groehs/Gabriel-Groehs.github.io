@@ -14,7 +14,7 @@ NOSSOS = RAIZ / 'assets/novohamburgo'
 # módulos de Floripa que não têm papel aqui
 FORA = ['entrada', 'mansao-acores', 'ilha-banhistas', 'ilha-mar', 'ilha/mar', 'ilha-obras']
 TROCAS = {'ilha/grafo': 'dados/grafo', 'ilha/marcos': 'dados/marcos', 'ilha-visual': 'nh-visual', 'ilha-marcos': 'nh-marcos', 'ilha-lugares': 'nh-lugares', 'ilha-motor': 'nh-motor', 'ilha-mundo': 'nh-mundo', 'helicopteros': 'nh-helicopteros', 'cidade-visitavel': 'nh-visitavel'}
-DEPOIS = {'dados/grafo': ['vs-graficos'], 'nh-marcos': ['vs-modelos', 'vs-abril', 'vs-centro', 'dados/bourbon', 'vs-bourbon', 'nh-cidade'], 'nh-mundo': ['vs-missoes', 'vs-fluidez', 'vs-oclusao', 'vs-portas', 'vs-dudu'], 'expansao': ['nh-personagens', 'nh-falas']}
+DEPOIS = {'dados/grafo': ['vs-graficos'], 'nh-marcos': ['vs-modelos', 'vs-abril', 'vs-centro', 'vs-outlet', 'vs-tunel', 'vs-litoral', 'dados/bourbon', 'vs-bourbon', 'nh-cidade'], 'nh-mundo': ['vs-missoes', 'vs-fluidez', 'vs-oclusao', 'vs-portas', 'vs-dudu'], 'expansao': ['nh-personagens', 'nh-falas']}
 
 TEXTOS = [
     ('Ó-lhó-lhó, que malandro!', 'Bah, que malandro!'), ('Paraquedas aberto, manezinho!', 'Paraquedas aberto, tchê!'), ('Pôr do sol na Ilha!', 'Pôr do sol no Vale!'),
@@ -130,6 +130,12 @@ def main():
     s = troca(s, 'acceptsFiles(id){return id==="rock80-local"||id==="daza-local"||id==="custom"}', 'acceptsFiles(id){return false}')
     s = troca(s, 'WA.radio(_A.nextStation());UA.station=_A.stationId', '0')
     s = troca(s, 'UA.station!==void 0&&_A.stationList', '!1&&_A.stationList')
+    s = troca(s, r'[tt("BIBI \xB7 R\xC1DIO"),"buzina e esta\xE7\xE3o"]', '[tt("BIBI"),"buzina"]')
+    s = troca(s, r'"buzina \xB7 "+Ie("R")+" r\xE1dio"', '"buzina"')
+    s = troca(s, r'[Ie("R"),"r\xE1dio \xB7 "+Ie("E")+" sair"]', '[Ie("E"),"sair"]')
+    s = troca(s, r',[Ie("R"),"r\xE1dio"],[Ie("E"),"pular', ',[Ie("E"),"pular')
+    s = troca(s, r'<kbd>R</kbd> r\xE1dio \xB7 <kbd>G</kbd> guia', '<kbd>G</kbd> guia')
+    s = troca(s, r'"Liga o r\xE1dio a\xED, \xF3!"', '"Deixa a janela aberta, tch\xEA!"')
     s = troca(s, '</style>', '.music,#b-radio,.row:has(#m-radio),.row:has(#m-foot){display:none!important}\n</style>')
     s = troca(s, 'Nt=ah[_t];', 'Nt=window.VSGraficos?.aplicar(ah[_t],_t)??ah[_t];')
     # ---- os shaders das sombras e dos interiores ficam prontos ainda na tela de carregamento

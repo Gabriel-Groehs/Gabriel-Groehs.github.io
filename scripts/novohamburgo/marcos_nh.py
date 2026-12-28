@@ -67,6 +67,11 @@ IGREJA_CURTA = ('catedral', 'ascensao', 'reis', 'reus', 'piedade', 'matrizsl', '
 SOLTOS = {'mirante': (7403, -902), 'largo': (7323, -859), 'curtidor': (-3675, -3775), 'imigrante1924': (-1288, 8217), 'sapateiro': (28, -283), 'belvedere': (-2504, -10645)}
 PONTES = {'julho25': (107499002, 0), 'imperador': (184141207, 56)}      # via do OSM e quantos metros de muro seguem além de cada cabeceira
 PRACAS = r'Praça|Parc[ãa]o|Parque Henrique'
+if fontes_nh.MAR:          # Tramandaí e Imbé: os marcos da orla têm modelo próprio em vs-litoral.js
+    IGREJAS, HISTORICOS, TEMPLOS, PORTAS, NOVAS, LANCHES, ESPECIAIS, CONTORNOS, PONTES = {372592340: (2, 1, 0x4C86B8, 0x5A3A22, 0, 0)}, {}, {}, {}, {}, {}, {}, {}, {}
+    FOTOS = {'ceclimar': 270761055, 'osorio': 386700882}
+    SOLTOS = {'plataforma': (4938, 21615), 'farol': (4145, 21931), 'iemanja': (4328, 21976), 'peixe': (4300, 19239), 'portico': (-907, 20176), 'letreiro': (5026, 20219), 'janela': (4977, 20341), 'amar': (4858, 20673),
+              'letreiroimbe': (5794, 18164), 'castelinho': (5638, 17154), 'abrilina': (4368, 19140), 'obelisco': (5075, 19957)}
 SEM_NOME = {'fuel': 'Posto de combustíveis', 'bank': 'Banco'}
 
 
@@ -151,6 +156,8 @@ def lidos():
     if guarda.exists() and guarda.stat().st_mtime > (OUT / 'grafo.js').stat().st_mtime:
         return pickle.loads(guarda.read_bytes())
     r = base.predios()
+    dentro = [k for k, q in enumerate(r[0]) if (q.exterior.coords[0][1] > fontes_nh.DIVISA) == fontes_nh.MAR]
+    r = [r[0][k] for k in dentro], r[1][dentro]
     guarda.write_bytes(pickle.dumps(r))
     return r
 
@@ -426,6 +433,45 @@ class Leitor(pickle.Unpickler):
         return getattr(gerar_cidade, nome) if modulo == '__main__' else super().find_class(modulo, nome)
 
 
+def litoral():
+    """Linha da costa a cada 20 m [x, z, nx, nz] (n para o mar), píeres e os aerogeradores dos parques eólicos a oeste."""
+    mar = gerar_cidade.oceano({})
+    x0, z0, x1, z1 = fontes_nh.LIMITES_MAR
+    c = max((shapely.get_parts(shapely.line_merge(mar.boundary.intersection(shapely.box(x0 - 100, gerar_cidade.SERRA[1], x1 + 100, z1 - 40))))), key=lambda g: g.length if g.centroid.x < x1 - 1500 else 0)
+    p = shapely.get_coordinates(shapely.line_interpolate_point(c, np.arange(0, c.length, 20.)))
+    tg = np.gradient(p, axis=0)
+    tg /= np.hypot(*tg.T)[:, None]
+    n = np.c_[tg[:, 1], -tg[:, 0]]
+    if not mar.contains(Point(p[len(p) // 2] + n[len(p) // 2] * 8)):
+        n = -n
+    pontos = json.loads((fontes_nh.RAIZ / 'sonda_marcos.json').read_text(encoding='utf-8'))['elements']
+    pieres = [xz(e['geometry']).round(1).ravel().tolist() for e in pontos if e.get('tags', {}).get('man_made') == 'pier' and 'geometry' in e]
+    eolicas = [xz([e])[0].round().tolist() for e in pontos if e.get('tags', {}).get('generator:source') == 'wind' and 'lon' in e]
+    eolicas = [q for q in eolicas if q[0] > -13000 and 15500 < q[1] < 27500]
+    print(f'  costa de {c.length / 1000:.1f} km, {len(pieres)} trechos de píer, {len(eolicas)} aerogeradores')
+    return {'costa': np.c_[p.round(1), n.round(3)].ravel().tolist(), 'pieres': pieres, 'eolicas': eolicas}
+
+
+def juntar():
+    """Uma lista só com as duas regiões: listas em sequência, dicionários reunidos."""
+    total = None
+    for pasta in ('nh', 'mar'):
+        arq = Path.home() / 'mgta-fontes' / pasta / 'proc/marcos.json'
+        if not arq.exists():
+            print('  marcos ainda não gerados:', pasta)
+            continue
+        q = json.loads(arq.read_text(encoding='utf-8'))
+        if total is None:
+            total = q
+            continue
+        for k, v in q.items():
+            if k == 'categorias' or not v:
+                continue
+            total[k] = v if k not in total else {**total[k], **v} if isinstance(v, dict) else total[k] + v
+    (OUT / 'marcos.js').write_text('/* Gerado por scripts/novohamburgo/marcos_nh.py. © OpenStreetMap contributors (ODbL). */\nwindow.MTAIlhaMarcosDados='
+                                   + json.dumps(total, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
+
+
 def main():
     pols, alt = lidos()
     arvore = shapely.STRtree(pols)
@@ -472,10 +518,16 @@ def main():
             _, a, u, n, L = f
             altos.append([*(round(float(v), 1) for v in a + u * L / 2), *(round(float(v), 3) for v in n), round(float(alt[k]), 1)])
     print(len(altos), 'portarias de prédios altos;', len(donos), 'marcos com modelo')
-    saida.update(predios=altos, calcadoes=base.calcadoes(), categorias=base.CATEGORIAS, lugares=lugares, postos=postos(pols, arvore, vias), trem=trem(R, pols, arvore, vias),
+    saida.update(predios=altos, calcadoes=base.calcadoes(), categorias=base.CATEGORIAS, lugares=lugares, postos=postos(pols, arvore, vias), trem={} if fontes_nh.MAR else trem(R, pols, arvore, vias),
                  arroios=agua_dos_arroios(R), pracas=pracas(pols, arvore, vias), paineis=paineis(vias), pontes=pontes(), soltos=soltos(ruas))
-    (OUT / 'marcos.js').write_text('/* Gerado por scripts/novohamburgo/marcos_nh.py. © OpenStreetMap contributors (ODbL). */\nwindow.MTAIlhaMarcosDados='
-                                   + json.dumps(saida, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
+    if fontes_nh.MAR:
+        saida['litoral'] = litoral()
+        # nada em cima do morro do túnel: ali não há rua
+        fim = gerar_cidade.SERRA[1] + 60
+        for k, z in (('lugares', 3), ('postos', 2), ('igrejas', 2), ('predios', 1), ('pracas', 2)):
+            saida[k] = [q for q in saida[k] if q[z] > fim]
+    (PROC / 'marcos.json').write_text(json.dumps(saida, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    juntar()
     print((OUT / 'marcos.js').stat().st_size // 1000, 'KB')
 
 

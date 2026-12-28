@@ -51,13 +51,14 @@ window.MTAIlhaMundo = (() => {
   // ---------------------------------------------------------------- mapa grande: janela com zoom
   const LM = 1500, AM = 820;               // tamanho do desenho
   const vista = { x: inicio.x, z: inicio.z, m: 6 };   // centro e metros por pixel
-  const [Rx0, Rz0, Rx1, Rz1] = (r => [r.x0 + OX, r.z0, r.x1 + OX, r.z1])(D.regioes[0]);
+  const [Rx0, Rz0, Rx1, Rz1] = [Math.min(...D.regioes.map(r => r.x0)) + OX, Math.min(...D.regioes.map(r => r.z0)), Math.max(...D.regioes.map(r => r.x1)) + OX, Math.max(...D.regioes.map(r => r.z1))];
   const M_MAX = (Rz1 - Rz0) / AM, M_MIN = .8;
   const noMapa = (x, z) => [(x - vista.x) / vista.m + LM / 2, (z - vista.z) / vista.m + AM / 2];
   const doMapa = (px, pz) => [(px - LM / 2) * vista.m + vista.x, (pz - AM / 2) * vista.m + vista.z];
   let relevo = null, hud = null, quadroMapa = null;
-  function pintarRelevo() {
-    const [gx, gz, , gh] = D.regioes[0].grosso, c = document.createElement("canvas");
+  function pintarRelevo() { relevo = D.regioes.map(r => ({ r, c: relevoDe(r) })); }
+  function relevoDe(reg) {
+    const [gx, gz, , gh] = reg.grosso, c = document.createElement("canvas");
     c.width = gx; c.height = gz;
     const g = c.getContext("2d"), im = g.createImageData(gx, gz), p = im.data;
     for (let j = 0; j < gz; j++) for (let i = 0; i < gx; i++) {
@@ -68,7 +69,7 @@ window.MTAIlhaMundo = (() => {
       p[o] = r; p[o + 1] = v; p[o + 2] = b; p[o + 3] = 255;
     }
     g.putImageData(im, 0, 0);
-    relevo = c;
+    return c;
   }
   /** Base do mapa para a vista atual; só refaz quando a vista muda. */
   function pintarMapa() {
@@ -79,8 +80,7 @@ window.MTAIlhaMundo = (() => {
     g.fillStyle = "#1c4461";
     g.fillRect(0, 0, LM, AM);
     g.imageSmoothingEnabled = true;
-    const [px, pz] = noMapa(Rx0, Rz0);
-    g.drawImage(relevo, px, pz, relevo.width * D.regioes[0].grosso[2] / m, relevo.height * D.regioes[0].grosso[2] / m);
+    for (const { r, c } of relevo) { const [px, pz] = noMapa(r.x0 + OX, r.z0); g.drawImage(c, px, pz, c.width * r.grosso[2] / m, c.height * r.grosso[2] / m); }
     // ruas por tipo: as principais por cima; de longe, só elas
     const [x0, z0] = doMapa(-20, -20), [x1, z1] = doMapa(LM + 20, AM + 20);
     g.lineCap = "round";
@@ -194,7 +194,7 @@ window.MTAIlhaMundo = (() => {
     window.MTAIlhaMapaAbriu = () => { irAte.textContent = "Ir ao ponto marcado"; irAte.hidden = !ultimo; };
     const linha = document.createElement("div");
     linha.style.cssText = "display:flex;gap:8px;justify-content:center;margin:-54px 0 8px;position:relative;z-index:1";   // por cima do rodapé do mapa
-    for (const [t, dica, f] of [["+", "Aproximar", () => zoom(1 / 1.6)], ["−", "Afastar", () => zoom(1.6)], ["Onde estou", "Centralizar no jogador", () => { const p = window.__mtaDebug.player.pos; vista.x = p.x; vista.z = p.z; vista.m = 3; mudarVista(); }], ["Cidade inteira", "Ver o mapa todo", () => { vista.m = M_MAX; vista.x = (Rx0 + Rx1) / 2; vista.z = (Rz0 + Rz1) / 2; mudarVista(); }]]) {
+    for (const [t, dica, f] of [["+", "Aproximar", () => zoom(1 / 1.6)], ["−", "Afastar", () => zoom(1.6)], ["Onde estou", "Centralizar no jogador", () => { const p = window.__mtaDebug.player.pos; vista.x = p.x; vista.z = p.z; vista.m = 3; mudarVista(); }], ["Mapa inteiro", "Ver do Vale até o mar", () => { vista.m = M_MAX; vista.x = (Rx0 + Rx1) / 2; vista.z = (Rz0 + Rz1) / 2; mudarVista(); }]]) {
       const b = document.createElement("button");
       b.type = "button"; b.className = "chip"; b.textContent = t; b.title = dica; b.onclick = f;
       linha.append(b);

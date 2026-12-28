@@ -77,6 +77,7 @@ window.MTACidadeNH = (() => {
   }
   /** Chão do elevado e das plataformas. Chamado uma vez pelo motor. */
   function pisos(OX, addSurface) {
+    window.VSTunel?.pisos(OX, addSurface);
     for (let k = 0; k < NE - 1; k += 3) {
       const a = eixo[k], b = eixo[Math.min(NE - 1, k + 3)], hl = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2;
       addSurface({ name: "ilha:trem", cx: (a[0] + b[0]) / 2 + OX, cz: (a[1] + b[1]) / 2, ang: Math.atan2(b[1] - a[1], b[0] - a[0]), hl: hl + .4, hw: MEIA, h: u => a[2] + (b[2] - a[2]) * (u + 1) / 2 + .12, deck: true });
@@ -302,15 +303,22 @@ window.MTACidadeNH = (() => {
   { const h = D.obras.havan; if (h) for (let u = -h.w / 2 - 16; u <= h.w / 2 + 16; u += 4) for (let v = -h.d / 2; v <= h.d / 2 + 20; v += 4) limpar(h.c[0] - h.n[1] * u + h.n[0] * v, h.c[1] + h.n[0] * u + h.n[1] * v, 2); }
   const semArvore = (x, z) => (R.limpos ?? []).some(q => (x - q[0]) ** 2 + (z - q[1]) ** 2 < q[2] ** 2) || LIMPO.has(Math.floor(x / CEL) * 100003 + Math.floor(z / CEL));
 
-  // ---------------------------------------------------------------- horizonte: morros em volta do mapa, com a serra ao norte
-  const REG = window.MTAIlhaDados.regioes[0], CELH = 250, FORA = 7000, HX = (REG.x1 - REG.x0 + 2 * FORA) / CELH + 1, HZ = (REG.z1 - REG.z0 + 2 * FORA) / CELH + 1, X0 = REG.x0 - FORA, Z0 = REG.z0 - FORA;
+  // ---------------------------------------------------------------- horizonte: morros em volta do Vale, com a serra ao norte; no litoral, planície e mar aberto a leste
+  const REGS = window.MTAIlhaDados.regioes, UNI = { x0: Math.min(...REGS.map(r => r.x0)), z0: Math.min(...REGS.map(r => r.z0)), x1: Math.max(...REGS.map(r => r.x1)), z1: Math.max(...REGS.map(r => r.z1)) };
+  const CELH = 250, FORA = 7000, HX = (UNI.x1 - UNI.x0 + 2 * FORA) / CELH + 1, HZ = (UNI.z1 - UNI.z0 + 2 * FORA) / CELH + 1, X0 = UNI.x0 - FORA, Z0 = UNI.z0 - FORA;
   const HOR = new Float32Array(HX * HZ);
-  { const [gx, gz, gp, gh] = REG.grosso, ruido = (x, z) => Math.sin(x * .0011 + 1.3) * Math.cos(z * .0013 - .4) + .5 * Math.sin(x * .0027 + z * .0019) + .28 * Math.sin(x * .0061 - z * .0053);
+  { const ruido = (x, z) => Math.sin(x * .0011 + 1.3) * Math.cos(z * .0013 - .4) + .5 * Math.sin(x * .0027 + z * .0019) + .28 * Math.sin(x * .0061 - z * .0053), lim = v => Math.max(0, Math.min(1, v));
+    const borda = REGS.map(REG => { const [gx, , gp, gh] = REG.grosso; return (x, z) => { const cx = Math.max(REG.x0, Math.min(REG.x1, x)), cz = Math.max(REG.z0, Math.min(REG.z1, z)); return [Math.hypot(x - cx, z - cz), gh[Math.round((cz - REG.z0) / gp) * gx + Math.round((cx - REG.x0) / gp)] / 5]; }; });
+    const VALE = REGS[0];
     for (let j = 0; j < HZ; j++) for (let i = 0; i < HX; i++) {
-      const x = X0 + i * CELH, z = Z0 + j * CELH, cx = Math.max(REG.x0, Math.min(REG.x1, x)), cz = Math.max(REG.z0, Math.min(REG.z1, z)), d = Math.hypot(x - cx, z - cz), e = gh[Math.round((cz - REG.z0) / gp) * gx + Math.round((cx - REG.x0) / gp)] / 5;
-      const serra = Math.max(0, Math.min(1, (REG.z0 + 6000 - z) / 9000)), leste = Math.max(0, Math.min(1, (x - REG.x1 + 2000) / 8000)), m = 16 + 210 * serra + 60 * leste + ruido(x, z) * (14 + 90 * serra + 26 * leste), f = 1 - Math.exp(-d / 1100);
-      HOR[j * HX + i] = Math.max(d ? 1.5 : e, e * (1 - f) + m * f);
+      const x = X0 + i * CELH, z = Z0 + j * CELH, q = borda.map(f => f(x, z)), k = q.length > 1 && q[1][0] < q[0][0] ? 1 : 0, [d, e] = q[k], f = 1 - Math.exp(-d / 1100);
+      const serra = lim((VALE.z0 + 6000 - z) / 9000), leste = lim((x - VALE.x1 + 2000) / 8000), vale = 16 + 210 * serra + 60 * leste + ruido(x, z) * (14 + 90 * serra + 26 * leste);
+      if (!k) { HOR[j * HX + i] = Math.max(d ? 1.5 : e, e * (1 - f) + vale * f); continue; }
+      // litoral: onde a borda já é mar, segue mar; o resto é campo baixo, com o morro da divisa continuando para os lados
+      const morro = 70 * lim((z - 14000) / 330) * (1 - lim((z - 14560) / 520));
+      HOR[j * HX + i] = e < .2 && z > 15000 ? -9 : Math.max(d ? 1.5 : e, e * (1 - f) + (5 + ruido(x, z) * 2.2 + morro) * f);
     } }
+  const dentro = (x, z) => REGS.some(r => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
   /** Altura do lado de fora do mapa, nos mesmos triângulos do desenho. */
   function fora(x, z) {
     const u = Math.max(0, Math.min(HX - 1.001, (x - X0) / CELH)), v = Math.max(0, Math.min(HZ - 1.001, (z - Z0) / CELH)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * HX + i;
@@ -320,7 +328,7 @@ window.MTACidadeNH = (() => {
   function montarHorizonte(dbg) {
     const T = dbg.T3, P = new Float32Array(HX * HZ * 3), K = new Float32Array(HX * HZ * 3), I = [];
     for (let k = 0; k < HX * HZ; k++) { const i = k % HX, j = k / HX | 0, h = HOR[k], r = Math.abs(Math.sin(i * 12.9 + j * 78.2) * 43758.5) % 1, m = Math.min(1, h / 260); P.set([X0 + i * CELH + OX, h - .25, Z0 + j * CELH], k * 3); K.set([.13 - .05 * m + r * .05, .20 - .04 * m + r * .05, .06 + r * .02], k * 3); }
-    for (let j = 0; j < HZ - 1; j++) for (let i = 0; i < HX - 1; i++) { const x = X0 + (i + .5) * CELH, z = Z0 + (j + .5) * CELH; if (x > REG.x0 && x < REG.x1 && z > REG.z0 && z < REG.z1) continue; const k = j * HX + i; I.push(k, k + HX, k + 1, k + 1, k + HX, k + HX + 1); }
+    for (let j = 0; j < HZ - 1; j++) for (let i = 0; i < HX - 1; i++) { const x = X0 + (i + .5) * CELH, z = Z0 + (j + .5) * CELH; if (dentro(x, z)) continue; const k = j * HX + i; I.push(k, k + HX, k + 1, k + 1, k + HX, k + HX + 1); }
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(P, 3)); g.setAttribute("color", new T.BufferAttribute(K, 3)); g.setIndex(I); g.computeVertexNormals();
     horizonte = new T.Mesh(g, new T.StandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }));
     horizonte.name = "horizonte"; horizonte.frustumCulled = false; horizonte.matrixAutoUpdate = false; horizonte.receiveShadow = false; dbg.scene.add(horizonte);

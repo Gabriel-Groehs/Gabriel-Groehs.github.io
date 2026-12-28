@@ -45,8 +45,17 @@ Os modelos feitos por foto ficam em `assets/novohamburgo/vs-modelos.js`. As foto
 - Para comparar: `?fluidez=0`, `?portas=0` e `?oclusao=0` desligam cada um.
 - A situação das 70 técnicas das diretrizes está em `TECNICAS_VALE_DOS_SINOS.md`.
 
+## Litoral, túnel e Platinum (28/12/2026)
+
+- A mesma base atende duas regiões. Para o litoral: `REGIAO=mar PROCESSOS=2 python -X utf8 scripts/novohamburgo/gerar_cidade.py`, depois `REGIAO=mar python -X utf8 scripts/novohamburgo/marcos_nh.py` e `montar_jogo.py`. Cada região grava a sua parte em `proc/` e as duas são reunidas em `dados/grafo.js` e `dados/marcos.js`.
+- `vs-tunel.js`: túnel de 810 m sob o morro na divisa. `vs-litoral.js`: orla, Plataforma Marítima, letreiros, monumentos, Pórtico, aerogeradores e botos. `vs-outlet.js`: Shopping Platinum / I Fashion Outlet.
+- Testado: BR-116 nos dois sentidos, trem até São Leopoldo com desembarque, sete linhas de ônibus, lanches, escada rolante do 2º ao 3º andar do Bourbon, travessia do túnel de carro.
+
 ## O que é aproximação
 
+- O túnel, o morro e a distância até o mar são invenção: na vida real são cerca de 100 km de estrada.
+- Farol, Iemanjá, Monumento ao Peixe, Janela para o Futuro e Pórtico de Tramandaí estão no lugar do mapa, mas a forma é interpretação, sem foto de referência. Quiosques e posição das guaritas são reconstrução.
+- Platinum: tratar o Shopping Platinum como o atual I Fashion Outlet é dedução; posição das lojas reconstruída e cerca de 19 nomes inventados.
 - O interior de lojas, igrejas, bancos, hospitais e shoppings é inventado de forma plausível; não é a planta real.
 - Os marcos seguem fotos na forma, nas cores e nas aberturas. As medidas vêm do contorno no mapa; as alturas foram estimadas.
 - Lado da torre da Piedade e frente do Santuário das Mães: estimados.

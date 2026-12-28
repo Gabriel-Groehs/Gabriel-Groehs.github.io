@@ -161,6 +161,13 @@ window.MTAIlha = (() => {
       ctx.fillStyle = "#6f8f5c";
       ctx.fillRect(t.x - px - .5, t.z - pz - .5, LADO + 1, LADO + 1);
     }
+    // o mar, no litoral: da linha da costa para fora
+    const costa = pz > 14600 && window.MTAIlhaMarcosDados?.litoral?.costa;
+    if (costa) {
+      ctx.fillStyle = "#4d86a8"; ctx.beginPath(); let n = 0, u = 0;
+      for (let k = 0; k < costa.length; k += 4) { const x = costa[k] + OX - px, z = costa[k + 1] - pz; if (Math.hypot(x, z) > 900) continue; if (!n++) ctx.moveTo(x + 1500, z); ctx.lineTo(x, z); u = z; }
+      if (n) { ctx.lineTo(1500, u); ctx.fill(); }
+    }
     const lista = near(px, pz);
     for (const [cor, extra] of [["rgba(40,40,40,.55)", 5], ["#f4f1e8", 1.5]]) {
       ctx.strokeStyle = cor;
@@ -654,11 +661,11 @@ window.MTAIlha = (() => {
   function plantarCapim(X, z) {
     if (Math.hypot(X - capimX, z - capimZ) < 3 && capimEm === est.montados) return;
     capimX = X; capimZ = z; capimEm = est.montados;
-    const e = capim.instanceMatrix.array, a0 = Math.round(X / VAO), b0 = Math.round(z / VAO), n = Math.ceil(RAIO_CAPIM / VAO);
+    const e = capim.instanceMatrix.array, a0 = Math.round(X / VAO), b0 = Math.round(z / VAO), n = Math.ceil(RAIO_CAPIM / VAO), tunel = z > 14070 && z < 14950 ? window.VSTunel : null;
     let k = 0;
     for (let b = b0 - n; b <= b0 + n; b++) for (let a = a0 - n; a <= a0 + n; a++) {
       const h = Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1, h2 = h * 97 % 1, x = (a + h - .5) * VAO, y = (b + h2 - .5) * VAO, d = Math.hypot(x - X, y - z);
-      if (d > RAIO_CAPIM || k >= CAPIM) continue;
+      if (d > RAIO_CAPIM || k >= CAPIM || tunel?.dentro(x - OX, y)) continue;
       const t = tiles.get(Math.floor((x - OX) / LADO) + "_" + Math.floor(y / LADO)), c = t?.classe?.[((y - t.z) / CLASSE | 0) * (LADO / CLASSE) + ((x - t.x) / CLASSE | 0)];
       if (c !== 2 && c !== 5 || c === 2 && h2 > .72 || height(x, y) < .75 || t.calcada?.[(y - t.z | 0) * LADO + (x - t.x | 0)]) continue;
       const some = Math.min(1, (RAIO_CAPIM - d) / 9), alt = (c === 2 ? .09 + .10 * h : .24 + .42 * h) * some, l = (c === 2 ? .5 : .8) * (.7 + .6 * h2) * (.5 + .5 * some), g = h * 6.28, co = Math.cos(g) * l, si = Math.sin(g) * l;
@@ -903,7 +910,7 @@ window.MTAIlha = (() => {
     const local = zone(X, z, true), pe = passeioEm(X - OX, z, 4);
     if (pe && pe[1] < md) { ruaAtual = pe[0]; return { nome: pe[0], sub: "Calçadão · " + local }; }
     ruaAtual = e?.name ?? null;
-    if (!e) return { nome: local, sub: "Vale do Sinos" };
+    if (!e) return { nome: local, sub: z > 14950 ? "Litoral Norte" : "Vale do Sinos" };
     // próxima esquina no sentido em que o jogador olha
     const yaw = dbg.player.mode === "car" ? dbg.player.car?.yaw : dbg.player.yaw, fx = Math.sin(yaw ?? 0), fz = Math.cos(yaw ?? 0);
     let no = e.dx * fx + e.dz * fz > 0 ? e.b : e.a, veio = e, cruza = null;
@@ -956,18 +963,18 @@ window.MTAIlha = (() => {
       if (dona.velha) { dona.velha.dispose(); dona.velha = null; }
     } });
   }
-  /** Rio dos Sinos: água barrenta e quase parada no lugar do mar de Floripa. */
+  /** Rio dos Sinos: água barrenta e quase parada; passado o túnel, o mar aberto de Tramandaí, verde-acinzentado e com ondas (uBarro 1 → 0). */
   function barrento(m) {
     let f = m.fragmentShader; const n0 = f;
     for (const [a, b] of [
-      ["uDeep * vec3(.82, .92, 1.0), uShallow * vec3(.9, 1.08, 1.02), exp(-depth * 0.2)", "vec3(.105, .083, .046), vec3(.215, .17, .095), exp(-depth * 0.45)"],
-      ["base += vec3(.04, .30, .26) * back * crest", "base += vec3(.05, .04, .02) * back * crest"],
-      ["vec3 bottom = vec3(.80, .74, .58)", "vec3 bottom = vec3(.36, .29, .18)"],
+      ["uDeep * vec3(.82, .92, 1.0), uShallow * vec3(.9, 1.08, 1.02), exp(-depth * 0.2)", "mix(vec3(.045, .105, .115), vec3(.105, .083, .046), uBarro), mix(vec3(.235, .275, .205), vec3(.215, .17, .095), uBarro), exp(-depth * mix(.3, .45, uBarro))"],
+      ["base += vec3(.04, .30, .26) * back * crest", "base += mix(vec3(.05, .16, .13), vec3(.05, .04, .02), uBarro) * back * crest"],
+      ["vec3 bottom = vec3(.80, .74, .58)", "vec3 bottom = mix(vec3(.60, .53, .38), vec3(.36, .29, .18), uBarro)"],
       ["mix(vec3(1.0), uShallow * 1.9, .42)", "vec3(1.0)"],
-      ["foam * .5 + caps * .55", "foam * .08"],
+      ["foam * .5 + caps * .55", "mix(foam * .5 + caps * .55, foam * .08, uBarro)"],
     ]) f = f.replace(a, b);
     if (f === n0) return;
-    m.fragmentShader = f; m.uniforms.uSwell.value = .22; m.needsUpdate = true;
+    m.fragmentShader = "uniform float uBarro;\n" + f; m.uniforms.uBarro = { value: 1 }; agua.onda = m.uniforms.uSwell.value; m.uniforms.uSwell.value = .22; m.needsUpdate = true;
   }
   function mar(naIlha) {
     if (!agua) dbg.scene.traverse(o => { if (!agua && o.isMesh && o.material?.uniforms?.uBounds) agua = { m: o, tex: o.material.uniforms.uHeight.value, b: o.material.uniforms.uBounds.value.clone(), v: o.material.uniforms.uBounds.value }; });
@@ -977,6 +984,7 @@ window.MTAIlha = (() => {
       return;
     }
     if (!agua.rio && agua.m.material.uniforms.uSwell) { agua.rio = true; barrento(agua.m.material); }
+    if (agua.m.material.uniforms.uBarro) { const b = foco.z > 14500 ? 0 : 1, u = agua.m.material.uniforms; if (u.uBarro.value !== b) { u.uBarro.value = b; u.uSwell.value = b ? .22 : agua.onda; } }
     // agua.js já faz o mar seguir a câmera (uSwell); só o plano original precisa ser levado
     if (!agua.m.material.uniforms.uSwell) { agua.m.position.x = Math.round(foco.x / 50) * 50; agua.m.position.z = Math.round(foco.z / 50) * 50; }
     const x0 = Math.round(foco.x / 1024) * 1024 - JANELA / 2, z0 = Math.round(foco.z / 1024) * 1024 - JANELA / 2;

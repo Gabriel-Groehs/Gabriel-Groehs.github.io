@@ -433,8 +433,11 @@
   // ---------------------------------------------------------------- registro
   const novo = (nome, q, erguer, topo, caixas = []) => {
     // o modelo antigo com o mesmo contorno sai da lista
-    const x = q.troca?.[0]?.[0] ?? q.c[0], z = q.troca?.[0]?.[1] ?? q.c[1], item = { nome, x, z, erguer, pontos: (q.troca ?? []).map(p => [p[0], p[1], topo]), caixas }, c = Math.floor(x / LADO) + "_" + Math.floor(z / LADO);
-    M.lista.push(item); if (!M.porLadrilho.has(c)) M.porLadrilho.set(c, []); M.porLadrilho.get(c).push(item);
+    const x = q.troca?.[0]?.[0] ?? q.c[0], z = q.troca?.[0]?.[1] ?? q.c[1], item = { nome, x, z, erguer, pontos: [], caixas }, onde = (px, pz) => Math.floor(px / LADO) + "_" + Math.floor(pz / LADO), c = onde(x, z);
+    const poe = (l, it) => { M.lista.push(it); if (!M.porLadrilho.has(l)) M.porLadrilho.set(l, []); M.porLadrilho.get(l).push(it); };
+    // prédio do mapa que cai no ladrilho vizinho sai por um item próprio de lá
+    for (const p of q.troca ?? []) if (onde(p[0], p[1]) === c) item.pontos.push([p[0], p[1], topo]); else poe(onde(p[0], p[1]), { nome: "", x: p[0], z: p[1], erguer() { }, pontos: [[p[0], p[1], 0]], caixas: [] });
+    poe(c, item);
   };
   const tira = nome => { for (const l of [M.lista, ...M.porLadrilho.values()]) for (let i = l.length; i--;) if (l[i].nome === nome) l.splice(i, 1); };
   const caixa = (q, w, d, topo = 900) => [q.c[0], q.c[1], w / 2, d / 2, Math.atan2(-q.n[0], q.n[1]), -5, topo];

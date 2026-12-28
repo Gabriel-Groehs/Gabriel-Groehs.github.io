@@ -11,7 +11,7 @@ window.VSMissoes = (() => {
   const meio = ch => { const p = D.pontes?.[ch]; if (!p) return null; const e = p.eixo, k = Math.floor(e.length / 4) * 2; return [e[k], e[k + 1]]; };
 
   // ---------------------------------------------------------------- álbum: um cartão-postal por ponto turístico
-  const NH = "Novo Hamburgo", SL = "São Leopoldo", CB = "Campo Bom", IV = "Ivoti", EV = "Estância Velha";
+  const NH = "Novo Hamburgo", SL = "São Leopoldo", CB = "Campo Bom", IV = "Ivoti", EV = "Estância Velha", TR = "Tramandaí", IM = "Imbé";
   const CARTOES = [
     ["catedral", "Catedral São Luiz Gonzaga", NH], ["maes", "Santuário das Mães", NH], ["reis", "Igreja dos Três Reis Magos", NH], ["ascensao", "Igreja da Ascensão", NH], ["piedade", "Igreja Nossa Senhora da Piedade", NH], ["scheffel", "Fundação Scheffel", NH],
     ["schmitt", "Casa Schmitt-Presser", NH], ["casaartes", "Casa das Artes", NH], ["cultura", "Centro Municipal de Cultura", NH], ["swan", "Swan Tower", NH], ["sapateiro", "Monumento ao Sapateiro", NH], ["fenac", "Fenac", NH], ["fv_lilas", "Universidade Feevale", NH], ["teatro", "Teatro Feevale", NH],
@@ -19,6 +19,8 @@ window.VSMissoes = (() => {
     ["largo", "Largo Irmãos Vetter", CB], ["mirante", "Mirante João Arlindo Hilgert", CB], ["cinema", "Cinema Imperial", CB], ["villaella", "Villa Ella", CB],
     ["imperador", "Ponte do Imperador", IV], ["enx1", "Museu Cláudio Oscar Becker", IV], ["enx2", "Casa Amarela", IV], ["ivotisp", "Igreja São Pedro Apóstolo", IV], ["belvedere", "Belvedere de Ivoti", IV],
     ["curtidor", "Monumento ao Curtidor", EV],
+    ["portico", "Pórtico de Tramandaí", TR], ["letreiro", "Letreiro Eu ♥ Tramandaí", TR], ["plataforma", "Plataforma Marítima", TR], ["farol", "Farol de Tramandaí", TR], ["iemanja", "Monumento a Iemanjá", TR], ["peixe", "Monumento ao Peixe", TR], ["janela", "Uma Janela para o Futuro", TR],
+    ["letreiroimbe", "Letreiro de Imbé", IM], ["ceclimar", "Museu de Ciências Naturais", IM],
   ].map(([k, nome, cidade]) => { const p = meio(k) ?? frente(k, 0), q = O[k]; return p && { k, nome, cidade, x: p[0], z: p[1], r: q ? 26 + Math.min(18, q.w / 3) : 34 }; }).filter(Boolean);
   const album = () => { const s = dbg().save; return Array.isArray(s.vsAlbum) ? s.vsAlbum : s.vsAlbum = []; };
   const paga = n => { dbg().world?.addMoney?.(n); dbg().world?.persist?.(); };
@@ -53,6 +55,10 @@ window.VSMissoes = (() => {
       passos: [{ voo: frente("maes", 0), t: "Voe por cima do <b>Santuário das Mães</b>" }, { voo: frente("mirante", 0), t: "Voe por cima do <b>Mirante de Campo Bom</b>" }, { voo: meio("julho25"), t: "Voe por cima da <b>Ponte 25 de Julho</b>, em São Leopoldo" }] },
     { k: "imigracao", nome: "Caminho da imigração", p: frente("casaimigrante", 8), paga: 700, folga: 1.4, fala: "Refaz o caminho de 1824, da Feitoria até o Centro. Hoje tem asfalto, não reclama.", fim: "Duzentos anos em poucos minutos!",
       passos: [ir("imigrante1924", "Vá ao <b>Monumento do Centenário da Imigração</b>, na beira do rio"), ir("visconde", "Siga para o <b>Museu Visconde de São Leopoldo</b>"), ir("matrizsl", "Termine na <b>Igreja Matriz</b>")] },
+    { k: "praia", nome: "Férias em Tramandaí", p: frente("antigasede", 9), paga: 1500, folga: 1.45, fala: "Enche o isopor e pega a estrada! Passando São Leopoldo tem um túnel, e do outro lado é praia.", fim: "Pé na areia, picolé na mão!",
+      passos: [ir("portico", "Atravesse o <b>Túnel do Litoral</b> e passe pelo <b>Pórtico de Tramandaí</b>"), ir("letreiro", "Tire a foto no letreiro <b>Eu ♥ Tramandaí</b>"), ir("letreiroimbe", "Cruze a ponte e dê um alô em <b>Imbé</b>")] },
+    { k: "tainha", nome: "O boto avisou", p: frente("peixe", 9), paga: 900, folga: 1.6, fala: "O boto mostrou a tainha e eu quero isso no jornal antes do almoço!", fim: "Tainha na brasa e manchete na capa!",
+      passos: [ir("iemanja", "Peça a bênção de <b>Iemanjá</b>"), ir("plataforma", "Ande até a ponta da <b>Plataforma Marítima</b> e fale com os pescadores", 6), ir("janela", "Feche a reportagem na <b>Janela para o Futuro</b>")] },
     { k: "cinco", nome: "Volta das cinco cidades", p: [2352, -300], paga: 5000, folga: 1, fala: "Cinco cidades, um tanque só. De carro ou de helicóptero, quem faz no tempo vira lenda.", fim: "Lenda do Vale!",
       passos: [ir("mirante", "<b>Campo Bom</b>: passe pelo mirante"), ir("ivotisp", "<b>Ivoti</b>: passe pela Igreja São Pedro"), ir("curtidor", "<b>Estância Velha</b>: passe pelo Monumento ao Curtidor"), ir("matrizsl", "<b>São Leopoldo</b>: passe pela Igreja Matriz"), ir("catedral", "<b>Novo Hamburgo</b>: chegue à Catedral")] },
   ];
