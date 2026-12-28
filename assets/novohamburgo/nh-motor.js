@@ -369,10 +369,10 @@ window.MTAIlha = (() => {
 
     const dentro = (x, z, bp, v, n) => { let d = false; for (let k = 0, q = n - 1; k < n; q = k++) { const zk = bp[(v + k) * 2 + 1] * .05, zq = bp[(v + q) * 2 + 1] * .05; if (zk > z !== zq > z && x < (bp[(v + q) * 2] - bp[(v + k) * 2]) * .05 * (z - zk) / (zq - zk) + bp[(v + k) * 2] * .05) d = !d; } return d; };
     /** marcos: [x, z, topo] dos prédios que têm modelo próprio (ilha-marcos.js); aqui só a colisão fica. */
-    function casas(bi, bp, bt, bc, det, marcos, topos, calcadao, noLote) {
+    function casas(bi, bp, bt, bc, det, marcos, topos, calcadao, noLote, altura) {
       const PAREDE = [0xf4eee0, 0xeadfc6, 0xf1efe9, 0xe3cfa8, 0xdcd9d0, 0xecc9a0, 0xc6d4d2, 0xf7f5ef, 0xe0b48e, 0xc9d6bd, 0xe9d38f, 0xd99f86, 0xb9cad8, 0xf0e3d0, 0xf6f4ee, 0xefece4, 0xf8f6f0].map(lin);
       const TORRE = [0xeeebe4, 0xd8d2c6, 0xc3c6c8, 0xe2d5bf, 0xb5bec4, 0xefe4d2, 0xcdb99f, 0xf5f3ee, 0xa9a49a, 0xd9c6b2].map(lin);
-      const TELHA = [0xb0603f, 0xa2512f, 0xc0764f, 0x8f5a45, 0xb56a4a].map(lin), LAJE = [0xa7a49c, 0x94948f, 0xb8b4aa].map(lin), FIBRO = lin(0x9d9d98), VIDRO = [1, 1, 1];
+      const TELHA = [0xb0603f, 0xa2512f, 0xc0764f, 0x8f5a45, 0xb56a4a].map(lin), LAJE = [0xa7a49c, 0x94948f, 0xb8b4aa].map(lin), FIBRO = lin(0x9d9d98), VIDRO = [1, 1, 1], PASSEIO = .12;
       const TOLDO = [0x2d6a8a, 0xb3392f, 0x3e7a4d, 0xd99a2b, 0x5b5f66].map(lin);
       const g = conta();
       let r = 0, v = 0, t = 0, cb = 0;
@@ -406,21 +406,29 @@ window.MTAIlha = (() => {
         const cor = est === 0 ? PAREDE[s1 % 17] : est === 5 ? LAJE[s1 % 3].map(q => q * 1.5) : TORRE[s1 % 10];
         const telhado = caixa && alt < 9.6 && area < 420 && est !== 5 && (est === 0 ? s2 % 8 !== 0 : s2 % 2 === 0);
         const curto = caixa ? Math.min(caixa.a, caixa.b) : 0, longo = caixa ? Math.max(caixa.a, caixa.b) : 0, cai = telhado ? Math.min(2.4, curto * .5) : 0;
-        const parede = telhado ? Math.max(y0 + 2.7, y1 - cai * .5) : y1, plati = telhado || est === 5 ? 0 : alt > 8 ? .95 : .45;
-        const andares = Math.max(1, Math.round((parede - y0 - .3) / 3.05)), porAndar = (parede - y0) / andares, vt = andares + plati / porAndar;
-        const aux = [est, sem % 251, loja, andares], inicio = g.v, corTeto = est === 5 ? FIBRO : LAJE[sem % 3], auxTeto = [7, 0, est === 5 ? 2 : 1, 0], plano = [est, sem % 251, 0, 0];
+        let solo = y0; for (let k = 0; k < bi[r]; k++) solo = Math.max(solo, altura(bp[(v + k) * 2] * .05, bp[(v + k) * 2 + 1] * .05));
+        const parede = Math.max(solo + 2.7, telhado ? y1 - cai * .5 : y1), plati = telhado || est === 5 ? 0 : alt > 8 ? .95 : .45;
+        const inicio = g.v, corTeto = est === 5 ? FIBRO : LAJE[sem % 3], auxTeto = [7, 0, est === 5 ? 2 : 1, 0], plano = [est, sem % 251, 0, 0];
         for (let a = 0; a < aneis; a++, r += 6) {
           const n = bi[r];
           for (let k = 0; k < n; k++) {
             const q = (k + 1) % n, x0 = bp[(v + k) * 2] * .05, z0 = bp[(v + k) * 2 + 1] * .05, x1 = bp[(v + q) * 2] * .05, z1 = bp[(v + q) * 2 + 1] * .05, L = Math.hypot(x1 - x0, z1 - z0);
             if (L < .05) continue;
             const nx = (z1 - z0) / L, nz = -(x1 - x0) / L, m = L < 2 ? 0 : Math.max(1, Math.round(L / 3.2)), u1 = m || L / 3.2, topo = parede + plati;
-            g.quad([x0, y0, z0], [x0, topo, z0], [x1, topo, z1], [x1, y0, z1], [nx, 0, nz], cor, [[0, 0], [0, vt], [u1, vt], [u1, 0]], m ? aux : plano);
+            // o térreo nasce na calçada, não no ponto mais baixo do lote: em ladeira ele sobe em degraus e o resto vira embasamento (v < 0)
+            const tx = (x1 - x0) / L, tz = (z1 - z0) / L, nb = m || 1, pes = []; for (let b = 0; b <= nb; b++) pes.push(altura(x0 + tx * L * b / nb + nx * .5, z0 + tz * L * b / nb + nz * .5) + PASSEIO);
+            const pe = Math.max(y0, Math.min(Math.max(...pes), parede - 2.4)), andares = Math.max(1, Math.round((parede - pe - .3) / 3.05)), porAndar = (parede - pe) / andares, vt = andares + plati / porAndar, aux = m ? [est, sem % 251, loja, andares] : plano;
+            const lance = (b0, b1, ya, va, yb, vb) => { const e = b0 / nb, f = b1 / nb, X = q => x0 + (x1 - x0) * q, Z = q => z0 + (z1 - z0) * q; g.quad([X(e), ya, Z(e)], [X(e), yb, Z(e)], [X(f), yb, Z(f)], [X(f), ya, Z(f)], [nx, 0, nz], cor, [[e * u1, va], [e * u1, vb], [f * u1, vb], [f * u1, va]], aux); };
+            if (pe - Math.min(...pes) < .45 || !m) lance(0, nb, y0, (y0 - pe) / porAndar, topo, vt);
+            else {
+              const y2 = pe + porAndar; lance(0, nb, y2, 1, topo, vt);
+              for (let b = 0; b < nb;) { let c = b + 1, a0 = Math.min(pes[b], pes[c]), a1 = Math.max(pes[b], pes[c]); while (c < nb && Math.max(a1, pes[c + 1]) - Math.min(a0, pes[c + 1]) < .5) { c++; a0 = Math.min(a0, pes[c]); a1 = Math.max(a1, pes[c]); } const yb = Math.max(y0, Math.min(pe, Math.max(a1, y2 - porAndar * 1.45))), h = y2 - yb; lance(b, c, y0, (y0 - yb) / h, y2, 1); b = c; }
+            }
             // de perto: sacadas nos prédios residenciais e toldos nas lojas
             if (a || !m) continue;
-            const tx = (x1 - x0) / L, tz = (z1 - z0) / L, pt = (d, f, y) => [x0 + tx * d + nx * f, y, z0 + tz * d + nz * f], vao = L / m;
+            const pt = (d, f, y) => [x0 + tx * d + nx * f, y, z0 + tz * d + nz * f], vao = L / m;
             if (est === 1 && m > 1) for (let b = sem & 1; b < m; b += 2) for (let f = 1; f < andares; f++) {
-              const d0 = b * vao + .15, d1 = (b + 1) * vao - .15, y = y0 + f * porAndar, F = 1.25, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], fora = [nx, 0, nz], gv = [7, 0, 3, 0], pl = [1, 0, 0, 0];
+              const d0 = b * vao + .15, d1 = (b + 1) * vao - .15, y = pe + f * porAndar, F = 1.25, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], fora = [nx, 0, nz], gv = [7, 0, 3, 0], pl = [1, 0, 0, 0];
               det.face([pt(d0, F, y - .12), pt(d1, F, y - .12), pt(d1, F, y + .06), pt(d0, F, y + .06)], fora, cor, uv, pl);
               det.face([pt(d0, 0, y - .12), pt(d1, 0, y - .12), pt(d1, F, y - .12), pt(d0, F, y - .12)], [0, -1, 0], cor, uv, pl);
               det.face([pt(d0, 0, y + .06), pt(d1, 0, y + .06), pt(d1, F, y + .06), pt(d0, F, y + .06)], [0, 1, 0], cor, uv, pl);
@@ -428,7 +436,7 @@ window.MTAIlha = (() => {
               det.face([pt(d0, 0, y - .12), pt(d0, F, y - .12), pt(d0, F, y + 1.05), pt(d0, 0, y + 1.05)], [-tx, 0, -tz], cor, uv, pl);
               det.face([pt(d1, 0, y - .12), pt(d1, F, y - .12), pt(d1, F, y + 1.05), pt(d1, 0, y + 1.05)], [tx, 0, tz], cor, uv, pl);
             }
-            if (loja && L > 5 && (sem + k) % 3 === 0) det.face([pt(.3, 0, y0 + 3), pt(L - .3, 0, y0 + 3), pt(L - .3, 1.3, y0 + 2.55), pt(.3, 1.3, y0 + 2.55)], [0, 1, 0], TOLDO[s1 % 5], [[0, 1], [m, 1], [m, 0], [0, 0]], [7, 0, 4, 0]);
+            if (loja && L > 5 && (sem + k) % 3 === 0) det.face([pt(.3, 0, pe + porAndar - .05), pt(L - .3, 0, pe + porAndar - .05), pt(L - .3, 1.3, pe + porAndar - .5), pt(.3, 1.3, pe + porAndar - .5)], [0, 1, 0], TOLDO[s1 % 5], [[0, 1], [m, 1], [m, 0], [0, 0]], [7, 0, 4, 0]);
           }
           v += n;
         }
@@ -516,7 +524,7 @@ window.MTAIlha = (() => {
         if (s("vi") || s("e")) Object.assign(res, vias(s("vi") ?? [], s("vs"), s("vy"), s("vf"), (N - 1) * passo, altura, livres, s("e")));
         const det = conta(), out = [], topos = [];
         if (s("bi")) {
-          res.predio = casas(s("bi"), s("bp"), s("bt"), s("bc"), det, marcos, topos, calcadao, obras.length ? noLote : null);
+          res.predio = casas(s("bi"), s("bp"), s("bt"), s("bc"), det, marcos, topos, calcadao, obras.length ? noLote : null, altura);
           // caixas de colisão: x, z, meia-largura, meia-profundidade, cos, sen, tipo, base, topo
           const bi = s("bi"), bc = s("bc");
           for (let r = 0, c = 0, e = 0; r < bi.length; e++) {

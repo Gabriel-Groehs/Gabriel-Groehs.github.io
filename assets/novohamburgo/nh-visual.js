@@ -161,6 +161,10 @@ window.MTAIlhaVisual = (() => {
       "12,1": () => { R(0, 0, CEL, CEL, "#2a3a4c"); Q(0, 0, CEL, CEL, "#ff0"); const cs = ["#3f6d8e", "#5d8aa0", "#8c5a3c", "#9d8a4a", "#4a6a55", "#30506e"]; for (let y = 0; y < CEL; y += 32) for (let x = 0; x < CEL; x += 32) R(x + 2, y + 2, 28, 28, cs[rnd() * 6 | 0]); for (const x of [0, 122, 246]) solido(x, 0, 12, CEL, "#efece2"); for (const x of [62, 186]) solido(x, 0, 5, CEL, "#dcd8cc"); for (const y of [80, 150, 220]) solido(0, y, CEL, 6, "#dcd8cc"); },
       ...Object.fromEntries([["12,2", "#1f5a43", "#17462f"], ["12,3", "#8d5a2e", "#6d4320"]].map(([ch, f, e]) => [ch, () => { solido(0, 0, CEL, CEL, e); for (const x of [10, 132]) { R(x, 10, 114, CEL - 20, f); for (let y = 24; y < CEL - 26; y += 13) { R(x + 12, y, 90, 9, "rgba(255,255,255,.10)"); R(x + 12, y + 8, 90, 4, "rgba(0,0,0,.38)"); } } R(124, 0, 8, CEL, "rgba(0,0,0,.55)"); }])),
       "12,4": () => { R(0, 0, CEL, CEL, "#f0f0ee"); Q(0, 0, CEL, CEL, "#00f"); for (let x = 0; x < CEL; x += 32) { R(x, 0, 4, CEL, "rgba(0,0,0,.30)"); R(x + 4, 0, 4, CEL, "rgba(255,255,255,.85)"); } for (let k = 0; k < 160; k++) R(rnd() * CEL, rnd() * CEL, 2 + rnd() * 6, 10 + rnd() * 50, `rgba(70,60,50,${rnd() * .08})`); },
+      // laje de grés irregular, com rejunte claro (corredor e calçada da 5 de Abril, 200); emenda nas bordas
+      "12,5": () => { const n = 13, g = 256 / 4, pts = []; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) pts.push([(i + .15 + rnd() * .7) * g, (j + .15 + rnd() * .7) * g, ["#c9b196", "#b79f88", "#a98f7c", "#d3bfa6", "#b8a48f", "#9f8a7b", "#c6a98a"][rnd() * 7 | 0]]); Q(0, 0, CEL, CEL, "#00f"); void n; for (let y = 0; y < CEL; y += 2) for (let x = 0; x < CEL; x += 2) { let a = 1e9, b = 1e9, q = null; for (const p of pts) { const dx = Math.abs(x - p[0]), dy = Math.abs(y - p[1]), d = Math.hypot(Math.min(dx, 256 - dx), Math.min(dy, 256 - dy)); if (d < a) { b = a; a = d; q = p; } else if (d < b) b = d; } R(x, y, 2, 2, b - a < 3.2 ? "#ddd2bf" : q[2]); if (b - a > 3.2 && rnd() < .3) R(x, y, 2, 2, `rgba(60,40,25,${rnd() * .16})`); } },
+      // folha de veneziana, na cor da peça
+      "12,7": () => { R(0, 0, CEL, CEL, "#f4f2ee"); Q(0, 0, CEL, CEL, "#00f"); R(0, 0, 8, CEL, "rgba(0,0,0,.42)"); R(CEL - 8, 0, 8, CEL, "rgba(0,0,0,.30)"); for (const [y0, y1] of [[22, 118], [138, 236]]) for (let y = y0; y < y1; y += 12) { R(30, y, 196, 7, "rgba(255,255,255,.9)"); R(30, y + 7, 196, 5, "rgba(30,24,18,.55)"); } },
       "12,6": () => { R(0, 0, CEL, CEL, "#f6f3ea"); Q(0, 0, CEL, CEL, "#00f"); for (let x = 0; x < CEL; x += 32) { R(x, 0, 32, CEL, `rgba(90,76,50,${rnd() * .07})`); R(x, 0, 3, CEL, "rgba(40,32,20,.42)"); R(x + 3, 0, 2, CEL, "rgba(255,255,255,.8)"); } },
       "7,4": () => { for (let x = 0; x < 8; x++) { R(x * 32, 0, 32, CEL, x & 1 ? "#f3efe5" : "#fff"); Q(x * 32, 0, 32, CEL, x & 1 ? "#000" : "#00f"); } },
     };
@@ -206,6 +210,7 @@ window.MTAIlhaVisual = (() => {
           else if (b.y > a.w - .5) cel = vec2(6. + step(.7, h), a.x);
           else if (b.y < .5) cel = a.z > .5 ? vec2(floor(mtaH(vec2(floor(b.x / 3.), a.y * 1.9)) * 7.99), 6.) : a.x < .5 ? vec2(h < .22 ? 0. : h < .34 ? 1. : 2. + floor(h2 * 3.99), 0.) : vec2(floor(h * 1.99), a.x);
           else cel = vec2(2. + floor((a.x > .5 && a.x < 1.5 ? mtaH(vec2(b.x, a.y)) : h) * 3.99), a.x);
+          if (a.x < 6.5 && vBaia.y < -.012) cel = vec2(6., 11.);   // embasamento liso abaixo do piso do térreo
           if (a.x > 7.5) { cel = vec2(a.z, a.y); mtaSorte = .8; }
           vec2 o = vec2(cel.x, 12. - cel.y), esc = vec2(.125, 1. / 13.), dx = dFdx(vBaia) * esc, dy = dFdy(vBaia) * esc, q = (o + f) * esc;
           vec3 t = textureGrad(uCor, q, dx, dy).rgb; mtaMasc = textureGrad(uMasc, q, dx, dy).rgb;

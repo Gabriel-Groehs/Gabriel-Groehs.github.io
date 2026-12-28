@@ -438,6 +438,8 @@
   };
   const tira = nome => { for (const l of [M.lista, ...M.porLadrilho.values()]) for (let i = l.length; i--;) if (l[i].nome === nome) l.splice(i, 1); };
   const caixa = (q, w, d, topo = 900) => [q.c[0], q.c[1], w / 2, d / 2, Math.atan2(-q.n[0], q.n[1]), -5, topo];
+  // para os módulos seguintes (vs-abril.js)
+  M.pecas.vs = { vao, jan, serie, aguasU, aguasV, aguas4, ergue, dizer, novo, tira, caixa };
   const PREDIOS = {
     catedral: ["Catedral São Luiz Gonzaga", catedral, 14], reis: ["Igreja dos Três Reis Magos", reis, 9], ascensao: ["Igreja da Ascensão", ascensao, 14], piedade: ["Igreja Nossa Senhora da Piedade", piedade, 11], scheffel: ["Fundação Ernesto Frederico Scheffel", scheffel, 13], casaartes: ["Casa das Artes", casaArtes, 8], cultura: ["Centro Municipal de Cultura", cultura, 15], swan: ["Swan Tower", swan, 50],
     schmitt: ["Casa Schmitt-Presser", enxaimelU({ vaos: 4 }), 6], matrizsl: ["Igreja Matriz Nossa Senhora da Conceição", matriz, 15], museutrem: ["Museu do Trem", estacao, 5], visconde: ["Museu Histórico Visconde de São Leopoldo", visconde, 9], casaimigrante: ["Casa do Imigrante", casaImigrante, 3], unisinos: ["Unisinos · Centro Comunitário", unisinos, 11], cinema: ["Cinema Imperial", cinema, 9], villaella: ["Villa Ella", villaElla, 8, { w: 13, d: 13 }], ivotisp: ["Igreja São Pedro Apóstolo", saoPedro, 10],

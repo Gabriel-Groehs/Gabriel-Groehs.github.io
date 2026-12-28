@@ -5,7 +5,7 @@
   "use strict";
   const E = window.MTAExpansion;
   if (!E) return;
-  const BASE = "realistic-young-man", ESTILO = { mane: null, dudunews: { camisa: "#d3202a", faixa: "#ffffff", texto: "DUDUNEWS" } };
+  const BASE = "realistic-young-man", ESTILO = { mane: null, dudunews: { camisa: "#d3202a", faixa: "#ffffff", texto: "DUDU NEWS" } };
   let tela = null;
   function desenharCamisa(c) {
     if (tela) return tela;

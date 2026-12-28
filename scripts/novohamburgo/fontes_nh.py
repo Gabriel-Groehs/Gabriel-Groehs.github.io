@@ -17,6 +17,7 @@ import io
 from itertools import product
 import json
 import math
+import os
 from pathlib import Path
 import pickle
 import sys
@@ -30,19 +31,27 @@ from pyproj import Transformer
 import shapely
 from shapely.geometry import box, shape as forma
 
-RAIZ = Path.home() / 'mgta-fontes/nh'
-BBOX = (-29.795, -51.205, -29.565, -51.010)            # sul, oeste, norte, leste
+# REGIAO=mar no ambiente troca o Vale do Sinos pelo litoral (Tramandaí e Imbé), que fica ao sul do Vale, do outro lado do túnel
+REGIAO = os.environ.get('REGIAO', 'vale')
+MAR = REGIAO == 'mar'
+RAIZ = Path.home() / ('mgta-fontes/mar' if MAR else 'mgta-fontes/nh')
+BBOX = (-30.036, -50.228, -29.943, -50.078) if MAR else (-29.8135, -51.205, -29.565, -51.010)            # sul, oeste, norte, leste
 # Pedaços baixados do OSM: o miolo (Novo Hamburgo, São Leopoldo, Estância Velha), o norte (Ivoti) e o leste (Campo Bom).
-PARTES = {'': (-29.795, -51.205, -29.620, -51.055), 'n': (-29.620, -51.205, -29.565, -51.010), 'l': (-29.795, -51.055, -29.620, -51.010)}
+PARTES = {'': BBOX} if MAR else {'': (-29.795, -51.205, -29.620, -51.055), 'n': (-29.620, -51.205, -29.565, -51.010), 'l': (-29.795, -51.055, -29.620, -51.010), 's': (-29.8135, -51.205, -29.795, -51.010)}
 UTM = Transformer.from_crs(4326, 32722, always_xy=True)
+DIVISA = 14000                                         # z onde o Vale acaba e o litoral começa
 E0, N0 = 487000.0, 6716000.0                            # origem do jogo, no Centro de Novo Hamburgo
 BLOCO = 2500
 OVERPASS = ('https://overpass-api.de/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass.private.coffee/api/interpreter')
 AGENTE = {'User-Agent': 'mapa-3d-geodata/1.0'}
 T0 = time.time()
 trava = threading.Lock()
+if MAR:       # o litoral é levado para baixo do Vale: a RS-030 entra no mapa a sul da ponta da BR-116
+    E0, N0 = 579200.0, 6701900.0
+LIMITES_VALE_X0 = -6500
+LIMITES_MAR = (-4500, DIVISA, 8500, 25000)
 
-AREAS = ('natural~"^(sand|wood|scrub|grassland|water|wetland|bare_rock)$"',
+AREAS = ('natural~"^(sand|beach|dune|wood|scrub|grassland|water|wetland|bare_rock)$"',
          'landuse~"^(grass|forest|meadow|recreation_ground|reservoir|basin|industrial|commercial|retail|cemetery|village_green|farmland)$"',
          'leisure~"^(park|garden|pitch|nature_reserve|stadium|sports_centre)$"', 'place=square')
 CAMADAS = {  # nome: (faixas de latitude, seletores)
@@ -50,7 +59,7 @@ CAMADAS = {  # nome: (faixas de latitude, seletores)
     'edificios': (3, ['way[building]', 'relation[building]', 'way["building:part"]']),
     'areas': (2, [f'{t}[{a}]' for a in AREAS for t in ('way', 'relation')]),
     'trilhos': (1, ['way[railway]', 'nwr[railway=station]', 'nwr[public_transport=station]']),
-    'agua': (1, ['way[waterway]', 'relation[waterway]']),
+    'agua': (1, ['way[waterway]', 'relation[waterway]', *(['way[natural=coastline]'] if MAR else [])]),
     'pontos': (1, ['nwr[place~"^(suburb|neighbourhood|quarter|village|hamlet|locality|square|town|city)$"][name]', 'nwr[tourism~"^(attraction|museum|viewpoint|artwork)$"][name]',
                    'nwr[historic][name]', 'nwr[amenity~"^(place_of_worship|marketplace|theatre|hospital|university)$"][name]', 'nwr[leisure~"^(park|stadium)$"][name]']),
     'comercio': (2, ['nwr[amenity~"^(bank|restaurant|bar|pub|cafe|fast_food|ice_cream|nightclub|fuel|pharmacy|police|fire_station|hospital|clinic|doctors|dentist|school|college|university|cinema|theatre|library|post_office|townhall|courthouse|marketplace|bus_station|veterinary)$"]',
@@ -134,6 +143,8 @@ def xz(geometria):
 
 def limites():
     """Retângulo do mapa em metros do jogo (x0, z0, x1, z1), múltiplo de 500."""
+    if MAR:
+        return LIMITES_MAR
     s, o, n, l = BBOX
     c = np.array([UTM.transform(x, y) for x in (o, l) for y in (s, n)])
     q = [c[:, 0].min() - E0 + 250, N0 - c[:, 1].max() + 250, c[:, 0].max() - E0 - 250, N0 - c[:, 1].min() - 250]
@@ -150,11 +161,12 @@ def relevo():
     import rasterio
     from rasterio.windows import from_bounds
     s, o, n, l = BBOX
-    url = '/vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S30_00_W052_00_DEM/Copernicus_DSM_COG_10_S30_00_W052_00_DEM.tif'
-    with rasterio.open(url) as src:
-        w = from_bounds(o - .01, s - .01, l + .01, n + .01, src.transform)
-        q = src.read(1, window=w)
-        perfil = dict(driver='GTiff', height=q.shape[0], width=q.shape[1], count=1, dtype='float32', crs=src.crs, transform=src.window_transform(w), compress='deflate')
+    from rasterio.merge import merge
+    quadros = [f'Copernicus_DSM_COG_10_S{-a:02d}_00_W{-b:03d}_00_DEM' for a in range(math.floor(s - .01), math.floor(n + .01) + 1) for b in range(math.floor(o - .01), math.floor(l + .01) + 1)]
+    abertos = [rasterio.open(f'/vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/{q}/{q}.tif') for q in quadros]
+    q, aff = merge(abertos, bounds=(o - .01, s - .01, l + .01, n + .01))
+    q = q[0]
+    perfil = dict(driver='GTiff', height=q.shape[0], width=q.shape[1], count=1, dtype='float32', crs=abertos[0].crs, transform=aff, compress='deflate')
     with rasterio.open(RAIZ / 'relevo.tif', 'w', **perfil) as d:
         d.write(q.astype('float32'), 1)
     log(f'relevo {q.shape}, de {q.min():.0f} a {q.max():.0f} m')

@@ -14,7 +14,7 @@ NOSSOS = RAIZ / 'assets/novohamburgo'
 # módulos de Floripa que não têm papel aqui
 FORA = ['entrada', 'mansao-acores', 'ilha-banhistas', 'ilha-mar', 'ilha/mar', 'ilha-obras']
 TROCAS = {'ilha/grafo': 'dados/grafo', 'ilha/marcos': 'dados/marcos', 'ilha-visual': 'nh-visual', 'ilha-marcos': 'nh-marcos', 'ilha-lugares': 'nh-lugares', 'ilha-motor': 'nh-motor', 'ilha-mundo': 'nh-mundo', 'helicopteros': 'nh-helicopteros', 'cidade-visitavel': 'nh-visitavel'}
-DEPOIS = {'dados/grafo': ['vs-graficos'], 'nh-marcos': ['vs-modelos', 'nh-cidade'], 'nh-mundo': ['vs-missoes', 'vs-fluidez', 'vs-oclusao', 'vs-portas'], 'expansao': ['nh-personagens', 'nh-falas']}
+DEPOIS = {'dados/grafo': ['vs-graficos'], 'nh-marcos': ['vs-modelos', 'vs-abril', 'dados/bourbon', 'vs-bourbon', 'nh-cidade'], 'nh-mundo': ['vs-missoes', 'vs-fluidez', 'vs-oclusao', 'vs-portas', 'vs-dudu'], 'expansao': ['nh-personagens', 'nh-falas']}
 
 TEXTOS = [
     ('Ó-lhó-lhó, que malandro!', 'Bah, que malandro!'), ('Paraquedas aberto, manezinho!', 'Paraquedas aberto, tchê!'), ('Pôr do sol na Ilha!', 'Pôr do sol no Vale!'),
@@ -118,6 +118,19 @@ def main():
     # ---- entrar andando: a câmera encurta aos poucos ao passar a porta, sem salto
     s = troca(s, 't=(bs?3.7:D?6.6:5.4)*HA.zoom', 't=(HA.tS=(HA.tS??5.4)+((bs?3.7:D?6.6:5.4)-(HA.tS??5.4))*Math.min(1,i*3))*HA.zoom')
     # ---- perfis de gráficos (vs-graficos.js)
+    # ---- o Dudu News é o protagonista e o jogo não tem música de rádio
+    s = troca(s, 'muted:!1,char:"mane"', 'muted:!1,char:"dudunews"')
+    s = troca(s, 'i&&Object.assign(UA,i)}catch{}', 'i&&Object.assign(UA,i)}catch{}UA.dudu||(UA.dudu=1,UA.char="dudunews");')
+    s = troca(s, 'var Rl=["mane","dudunews"];', 'var Rl=["dudunews","mane"];')
+    s = troca(s, 'dudunews:{name:"Dudunews"', 'dudunews:{name:"Dudu News"')
+    par = re.compile(r'(<button class="chip char" data-c="mane"[^>]*>.*?</button>)(<button class="chip char" data-c="dudunews"[^>]*>.*?</button>)')
+    assert len(par.findall(s)) == 2
+    s = par.sub(lambda m: m.group(2).replace('Dudunews', 'Dudu News') + m.group(1), s)
+    s = troca(s, 'this.stationId="rancho"', 'this.stationId=null')
+    s = troca(s, 'acceptsFiles(id){return id==="rock80-local"||id==="daza-local"||id==="custom"}', 'acceptsFiles(id){return false}')
+    s = troca(s, 'WA.radio(_A.nextStation());UA.station=_A.stationId', '0')
+    s = troca(s, 'UA.station!==void 0&&_A.stationList', '!1&&_A.stationList')
+    s = troca(s, '</style>', '.music,#b-radio,.row:has(#m-radio),.row:has(#m-foot){display:none!important}\n</style>')
     s = troca(s, 'Nt=ah[_t];', 'Nt=window.VSGraficos?.aplicar(ah[_t],_t)??ah[_t];')
     # ---- os shaders das sombras e dos interiores ficam prontos ainda na tela de carregamento
     s = troca(s, 'await MTAPrecompile(Se,xe);', 'MTAPrecompile.alvo=()=>ys&&(ys.readBuffer||ys.renderTarget1)||null;await MTAPrecompile(Se,xe);await window.VSFluidez?.aquecer?.();await window.VSPortas?.aquecer?.();')

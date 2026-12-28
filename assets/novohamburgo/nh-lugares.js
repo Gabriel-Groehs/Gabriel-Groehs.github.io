@@ -19,8 +19,12 @@ window.MTAIlhaLugares = (() => {
     .concat((D.predios ?? []).map(([x, z, nx, nz, alt], k) => ({ k: 1e5 + k, nome: "Edifício", cat: "predio", x: x + OX, z, nx, nz, w: 4, alt })));
   // igrejas: a porta é a do modelo, sem letreiro; as históricas formam o roteiro
   for (const [k, q] of (D.igrejas ?? []).entries()) lista.push({ k: 2e5 + k, nome: q[0].replace(/^Paróquia (de )?/, "Igreja "), cat: "igreja", x: q[1] + q[5] * (q[4] / 2 + .4) + OX, z: q[2] + q[6] * (q[4] / 2 + .4), nx: q[5], nz: q[6], w: 4, alt: 8, semPlaca: true, historica: !!q[12], friso: q[9] });
+  // lojas que o mapa põe dentro do Bourbon não ganham porta na rua: elas estão lá dentro (vs-bourbon.js)
+  if (window.VSBourbon) for (let i = lista.length; i--;) if (lista[i].nome !== "Bourbon Shopping" && window.VSBourbon.contem(lista[i].x - OX, lista[i].z)) lista.splice(i, 1);
   const referencias = lista.filter(q => q.historica);
   for (const q of lista) if (q.cat === "shopping") q.grande = /bourbon/i.test(q.nome);
+  // o Bourbon de Novo Hamburgo tem o interior de verdade no lugar (vs-bourbon.js): entra-se andando
+  const noLugar = q => q.nome === "Bourbon Shopping" && !!window.VSBourbon;
   const CEL = 120, grade = new Map(), chave = (x, z) => Math.floor(x / CEL) + "_" + Math.floor(z / CEL);
   for (const q of lista) { const c = chave(q.x, q.z); (grade.get(c) ?? grade.set(c, []).get(c)).push(q); }
   function perto(x, z, r) {
@@ -150,7 +154,7 @@ window.MTAIlhaLugares = (() => {
     return colher(K, q, () => sala(q, K, em));
   }
   /** O mesmo interior, na altura da calçada e atrás da fachada real: entra-se andando (vs-portas.js cuida do vão, da colisão e do carregamento). */
-  const continuo = q => q.cat !== "predio";
+  const continuo = q => q.cat !== "predio" && !noLugar(q);
   function montarRua(q) {
     const K = kit(), igreja = q.cat === "igreja", rec = igreja ? .7 : .3, y = ctx.altura(q.x + q.nx * .9, q.z + q.nz * .9) + .03, tam = {};
     const vao = q.semPlaca ? 3 : Math.min(4.25, Math.max(3, q.alt - .3)) - altPlaca(q) - .08;
@@ -383,9 +387,10 @@ window.MTAIlhaLugares = (() => {
     if (dentro) { pontos.push(...dentro.pontos); return; }
     if (porta?.dentro) { pontos.push(...porta.dentro.pontos); return; }
     const p = window.__mtaDebug.player.pos;
-    pontos.push(...window.MTACidadeNH?.pontos(p) ?? [], ...window.VSMissoes?.pontos(p) ?? []);
+    pontos.push(...window.MTACidadeNH?.pontos(p) ?? [], ...window.VSMissoes?.pontos(p) ?? [], ...window.VSBourbon?.pontos(p) ?? [], ...window.VSDudu?.pontos(p) ?? []);
     if (window.MTACidadeNH?.viagem) return;
     for (const q of perto(p.x, p.z, 45)) {
+      if (noLugar(q)) continue;
       if (porta?.aberta(q)) continue;       // esta porta já está aberta: é só entrar andando
       const f = frente(q, 1.3), l = Math.hypot(p.x - f.x, p.z - f.z);
       if (l < 30) pontos.push({ ...f, range: q.grande ? 5 : 2.4, rise: 3, label: "Entrar · " + (q.nome === "Edifício" ? "edifício" : q.nome), use: () => entrar(q) });

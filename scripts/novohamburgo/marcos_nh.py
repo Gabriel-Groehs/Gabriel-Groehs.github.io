@@ -59,7 +59,9 @@ FOTOS = {'schmitt': 313834619, 'scheffel': 313834618, 'piedade': 313827145, 'cas
          'ivotisp': 95469321, 'enx1': 480760095, 'enx2': 480760096, 'enx3': 480760097, 'enx4': 480760098, 'enx5': 480760099, 'enx6': 480760100,
          'fv_lilas': 823265211, 'fv_conv': 823265226, 'fv_rosa': 823265227, 'fv_bicolor': 823265228, 'fv_verde': 1040873971, 'fv_amarelo': 1040873972, 'fv_azul': 1040873973, 'fv_cinza': 1040876685,
          'fv_marrom': 1040876686, 'fv_arenito': 1040876687, 'fv_vermelho': 1040876688, 'fv_branco': 1040876689}
-FRENTES = {'reis': (0, -1), 'catedral': (.2, -1), 'cinema': (0, 1), 'colunata': (0, 1)}      # lado da fachada, conferido nas fotos (x para leste, z para sul)
+# prédios que o mapa junta com o vizinho: contorno medido na vista aérea (cantos da frente primeiro)
+CONTORNOS = {'abril200': [(-126.8, 155.6), (-102.0, 145.2), (-123.4, 94.2), (-148.2, 104.6)]}
+FRENTES = {'abril200': (.4, 1), 'reis': (0, -1), 'catedral': (.2, -1), 'cinema': (0, 1), 'colunata': (0, 1)}      # lado da fachada, conferido nas fotos (x para leste, z para sul)
 IGREJA_CURTA = ('catedral', 'ascensao', 'reis', 'reus', 'piedade', 'matrizsl', 'ivotisp')      # abrem no lado curto
 # monumentos e construções que o mapa registra só como ponto
 SOLTOS = {'mirante': (7403, -902), 'largo': (7323, -859), 'curtidor': (-3675, -3775), 'imigrante1924': (-1288, 8217), 'sapateiro': (28, -283), 'belvedere': (-2504, -10645)}
@@ -155,8 +157,8 @@ def lidos():
 
 def obras(pols, alt, arvore, ruas):
     s = {}
-    for k, id_ in {**ESPECIAIS, **{v: q for q, v in ENXAIMEL.items()}, **LANCHES, **FOTOS}.items():
-        pol = maior_em(id_, pols, arvore) if isinstance(id_, tuple) else elemento(id_)
+    for k, id_ in {**ESPECIAIS, **{v: q for q, v in ENXAIMEL.items()}, **LANCHES, **FOTOS, **{q: q for q in CONTORNOS}}.items():
+        pol = Polygon(CONTORNOS[k]) if k in CONTORNOS else maior_em(id_, pols, arvore) if isinstance(id_, tuple) else elemento(id_)
         if pol is None:
             print('  sem contorno:', k)
             continue
@@ -450,7 +452,7 @@ def main():
     for k, (nome, feitio, torres, friso, porta, voluta, hist, alto) in TEMPLOS.items():
         q = saida['obras'].pop(k)
         saida['igrejas'].append([nome, *q['c'], q['w'], q['d'], *q['n'], feitio, torres, friso, porta, voluta, hist, [t[:2] for t in q['troca']], alto])
-    lugares, usados = enderecos(pols, alt, arvore, ruas, {int(arvore.query(Point(t[:2]), predicate='intersects')[0]) for q in FOTOS for t in saida['obras'].get(q, {}).get('troca', [])})
+    lugares, usados = enderecos(pols, alt, arvore, ruas, {int(arvore.query(Point(t[:2]), predicate='intersects')[0]) for q in [*FOTOS, *CONTORNOS] for t in saida['obras'].get(q, {}).get('troca', [])})
     for k, (nome, cat) in PORTAS.items():
         q = saida['obras'].get(k)
         if not q:

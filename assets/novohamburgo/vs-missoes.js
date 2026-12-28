@@ -39,7 +39,7 @@ window.VSMissoes = (() => {
   // passo: { p: [x, z], r, t: texto } chegar · { trem } andar de trem · { estrelas } · { fuga } · { voo: [x, z] } passar por cima voando
   const ir = (ch, t, f) => ({ p: meio(ch) ?? frente(ch, f), t, r: 13 });
   const MISSOES = [
-    { k: "plantao", nome: "Plantão Dudunews", p: [404, -66], paga: 500, folga: 1.5, fala: "Três notícias, um repórter só. Corre que o jornal fecha daqui a pouco!", fim: "Manchete garantida!",
+    { k: "plantao", nome: "Plantão Dudu News", p: [404, -66], paga: 500, folga: 1.5, fala: "Três notícias, um repórter só. Corre que o jornal fecha daqui a pouco!", fim: "Manchete garantida!",
       passos: [ir("catedral", "Cubra a missa na <b>Catedral São Luiz</b>"), ir("ascensao", "Dizem que tem um gato na torre da <b>Ascensão</b>. Confira"), ir("scheffel", "Entreviste os visitantes da <b>Fundação Scheffel</b>")] },
     { k: "calcado", nome: "Sapato na chaminé", p: frente("sapateiro", 9), paga: 800, folga: 1.35, fala: "Encomenda de sapato para Campo Bom. Busca na Fenac e não amassa a caixa!", fim: "Entrega feita. Serviu direitinho!",
       passos: [ir("fenac", "Pegue as caixas de sapato na <b>Fenac</b>"), ir("mirante", "Entregue em <b>Campo Bom</b>, ao pé do mirante da antiga fábrica Vetter")] },
