@@ -61,16 +61,20 @@ window.MTAIlhaPraia = (() => {
       [cx(.7, .06, 2.6), [0, 1.2, 1.95, .98], madeira], [cx(.05, 1.6, .05), [1.2, 5.4, 1.2], branco], [cx(.03, .5, .8), [1.2, 5.9, .8], 0x2e9e57]]);
     matPano = new T.StandardMaterial({ roughness: .85, side: 2 });
     matBase = new T.StandardMaterial({ roughness: .85, side: 2, vertexColors: true });
+    window.MTAIlhaBanhistas?.preparar(T, Inst, d);
   }
+  const cheias = new Set();                    // praias com gente à vista
   function montar(t, sois) {
     const n = sois.length / 2, g = new T.Group(), a = new Inst(pano, matPano, n), b = new Inst(base, matBase, n);
     const M4 = new a.matrix.constructor(), cor = new matPano.color.constructor();
     let k = 0, torre = null;
+    const postos = [];
     for (let i = 0; i < n; i++) {
       const x = t.x + sois[i * 2], z = t.z + sois[i * 2 + 1], y = I.height(x, z);
       if (!torre && n >= 10 && i > n / 2) { torre = [x, y, z]; continue; }
       // de frente para o mar: na direção em que o chão desce
       const yaw = Math.atan2(I.height(x - 14, z) - I.height(x + 14, z), I.height(x, z - 14) - I.height(x, z + 14)) + Math.sin(x * 3.1) * .25;
+      postos.push([x, z, yaw]);
       M4.makeRotationY(yaw + Math.PI).setPosition(x - t.x, y - .04, z - t.z);
       a.setMatrixAt(k, M4); b.setMatrixAt(k, M4);
       a.setColorAt(k, cor.setHex(COR[Math.abs(Math.round(x * 7 + z * 13)) % COR.length]));
@@ -88,19 +92,27 @@ window.MTAIlhaPraia = (() => {
     for (const o of g.children) o.computeBoundingSphere?.();
     t.grupo.add(g);
     t.sois = g;
+    t.postosDeSol = postos;
     est.ladrilhos++; est.sois += k;
   }
   let varre = 0;
   function quadro(d) {
     const agora = performance.now();
+    for (const g of cheias) window.MTAIlhaBanhistas.animar(g, agora);
     if (agora < varre || I.fila > 6) return;
     varre = agora + 500;
+    const dia = d.hours > 6.5 && d.hours < 19;
+    cheias.clear();
     if (!T) preparar(d);
     for (const t of I.tiles.values()) {
       const s = D.sois[t.chave];
       if (!s || !t.montado || !t.grupo) continue;
       const longe = Math.hypot(Math.max(t.x - I.foco.x, 0, I.foco.x - t.x - I.LADO), Math.max(t.z - I.foco.z, 0, I.foco.z - t.z - I.LADO));
-      if (!t.sois) { if (longe < PERTO) { montar(t, s); return; } } else t.sois.visible = longe < PERTO + 80;
+      if (!t.sois) { if (longe < PERTO) { montar(t, s); return; } } else {
+        t.sois.visible = longe < PERTO + 80;
+        if (!t.banhistas && window.MTAIlhaBanhistas && dia && longe < 260) { t.sois.add(t.banhistas = window.MTAIlhaBanhistas.montar(t, t.postosDeSol, I.height)); return; }
+        if (t.banhistas && (t.banhistas.visible = dia && longe < 300)) cheias.add(t.banhistas);
+      }
     }
   }
   return Object.freeze({ quadro, rotas, est, sois: D.sois });

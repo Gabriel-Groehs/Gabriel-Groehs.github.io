@@ -43,14 +43,14 @@ window.MTAHelicopteros = (() => {
   }
   const ehHeli = v => /^beijaflor/.test(v.key);
   /** Garante um helicóptero a pé do ponto; devolve a vaga (nova ou a que já existia). */
-  function garantir(x, z, nome) {
+  function garantir(x, z, nome, key = "beijaflor") {
     const d = dbg(), ja = d.spots.find(v => ehHeli(v) && Math.hypot(v.x - x, v.z - z) < 150);
     if (ja) return ja;
     const p = pouso(x, z);
     if (!p) { est.semLugar.push(nome ?? [Math.round(x), Math.round(z)]); return null; }
-    const v = { key: "beijaflor", x: p[0], z: p[1], yaw: Math.atan2(x - p[0], z - p[1]) + Math.PI / 2, color: CORES[est.pousados % CORES.length], near: 480, v: null };
+    const v = { key, x: p[0], z: p[1], yaw: Math.atan2(x - p[0], z - p[1]) + Math.PI / 2, color: CORES[est.pousados % CORES.length], near: 480, v: null };
     d.spots.push(v);
-    d.world.placeBlips.push(v.blip = { id: "heli-" + (nome ?? est.pousados), label: "Helicóptero" + (nome ? " · " + nome : ""), icon: "🚁", x: v.x, z: v.z, color: "#e8c468", size: 5, edge: false, arrival: 12 });
+    d.world.placeBlips.push(v.blip = { id: "heli-" + (nome ?? est.pousados), label: (key === "beijaflor" ? "Helicóptero" : "Helicóptero militar") + (nome ? " · " + nome : ""), icon: "🚁", x: v.x, z: v.z, color: "#e8c468", size: 5, edge: false, arrival: 12 });
     est.pousados++;
     return v;
   }
