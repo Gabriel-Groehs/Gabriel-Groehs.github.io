@@ -556,7 +556,10 @@ window.MTAIlha = (() => {
         res.detalhe = fecha(det);
         if (out.length) res.caixas = new Float32Array(out);
         // tipo de chão: R areia, G verde, B piso
-        const cl = s("k"), lc = (N - 1) * passo / 2, px = new Uint8ClampedArray(lc * lc * 4);
+        const cl = s("k")?.slice(), lc = (N - 1) * passo / 2, [ti, tj] = chave.split("_").map(q => q * (N - 1) * passo);
+        // miolo do Centro de Novo Hamburgo: quintal entre prédios é piso, não areia
+        if (cl) for (let k = 0; k < cl.length; k++) if (cl[k] < 2) { const x = ti + k % lc * 2, z = tj + (k / lc | 0) * 2; if (x > 180 && x < 760 && z > -480 && z < 420 && !(x > 540 && x < 600 && z > 60 && z < 160)) cl[k] = 3; }
+        const px = new Uint8ClampedArray(lc * lc * 4);
         for (let k = 0; k < lc * lc; k++) { const c = cl ? cl[k] : 0; px[k * 4] = c === 1 || c === 7 ? 255 : 0; px[k * 4 + 1] = c === 2 || c === 5 || c === 6 ? 255 : 0; px[k * 4 + 2] = c === 3 || c === 7 ? 255 : 0; px[k * 4 + 3] = 255; }
         res.classe = cl ? cl.slice() : null;
         res.tipo = await createImageBitmap(new ImageData(px, lc, lc));
@@ -679,7 +682,7 @@ window.MTAIlha = (() => {
       const h = Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1, h2 = h * 97 % 1, x = (a + h - .5) * VAO, y = (b + h2 - .5) * VAO, d = Math.hypot(x - X, y - z);
       if (d > RAIO_CAPIM || k >= CAPIM || tunel?.dentro(x - OX, y)) continue;
       const t = tiles.get(Math.floor((x - OX) / LADO) + "_" + Math.floor(y / LADO)), c = t?.classe?.[((y - t.z) / CLASSE | 0) * (LADO / CLASSE) + ((x - t.x) / CLASSE | 0)];
-      if (c !== 2 && c !== 5 || c === 2 && h2 > .72 || height(x, y) < .75 || t.calcada?.[(y - t.z | 0) * LADO + (x - t.x | 0)]) continue;
+      if (c !== 2 && c !== 5 || c === 2 && h2 > .72 || height(x, y) < .75 || window.VSPraca?.limpo(x - OX, y) || t.calcada?.[(y - t.z | 0) * LADO + (x - t.x | 0)]) continue;
       const some = Math.min(1, (RAIO_CAPIM - d) / 9), alt = (c === 2 ? .09 + .10 * h : .24 + .42 * h) * some, l = (c === 2 ? .5 : .8) * (.7 + .6 * h2) * (.5 + .5 * some), g = h * 6.28, co = Math.cos(g) * l, si = Math.sin(g) * l;
       e.set([co, 0, -si, 0, 0, alt, 0, 0, si, 0, co, 0, x, height(x, y) - SOLO - .01, y, 1], k++ * 16);
     }
@@ -753,6 +756,7 @@ window.MTAIlha = (() => {
       t.grupo.add(m);
       t.postes = m;
     });
+    if (window.VSPraca) r.arvores = window.VSPraca.arvores(t, r.arvores, height, D.unid);
     if (r.arvores) {
       // na areia e em parte dos jardins, coqueiro; no resto, árvore de copa
       const a = r.arvores, sorte = [[], []], lc = LADO / CLASSE;
@@ -763,7 +767,7 @@ window.MTAIlha = (() => {
         const i = a[k] * .05 / CLASSE | 0, j = a[k + 1] * .05 / CLASSE | 0;
         for (let q = -8; q <= 8 && !praia; q += 4) for (let p = -8; p <= 8; p += 4) if (t.classe?.[Math.max(0, Math.min(lc - 1, j + q)) * lc + Math.max(0, Math.min(lc - 1, i + p))] === 1) praia = true;
         const c = t.classe?.[Math.min(lc - 1, j) * lc + Math.min(lc - 1, i)], h = (a[k] * 7 + a[k + 1] * 13 & 1023) / 1023;
-        sorte[+(praia ? h < .75 : (c === 2 || c === 3) && h < .16)].push(k);
+        sorte[+(praia && t.z >= 14000 ? h < .75 : (c === 2 || c === 3) && h < .05 && !window.VSPraca?.naPraca(t.x - OX + a[k] * .05, t.z + a[k + 1] * .05))].push(k);
       }
       sorte.forEach((lista, palma) => lista.length && passo(() => {
         const m = new Inst(palma ? geoPalmeira : geoArvore, M.planta, lista.length), e = m.instanceMatrix.array;
@@ -896,6 +900,7 @@ window.MTAIlha = (() => {
   function trechosDeCalcadao(x0, z0) {
     const r = [];
     for (const q of passeios) for (let k = 0; k < q.c.length - 2; k += 2) {
+      if (window.VSCalcadao?.semPiso.test(q.nome)) break; // esse tem piso e mobília próprios (vs-calcadao.js)
       const ax = q.c[k] - x0, az = q.c[k + 1] - z0, bx = q.c[k + 2] - x0, bz = q.c[k + 3] - z0;
       if (Math.max(ax, bx) > -20 && Math.min(ax, bx) < LADO + 20 && Math.max(az, bz) > -20 && Math.min(az, bz) < LADO + 20) r.push([ax, az, bx - ax, bz - az, q.w / 2 + 5]);
     }

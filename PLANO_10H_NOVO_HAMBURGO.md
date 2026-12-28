@@ -65,7 +65,7 @@ Os modelos feitos por foto ficam em `assets/novohamburgo/vs-modelos.js`. As foto
 - A Havan aparece no mapa só como um ponto; tamanho e posição são aproximados.
 - Só uma agência da Unicred consta no OpenStreetMap.
 - O Arroio Feitoria foi aprofundado cerca de 4 m perto da Ponte do Imperador, porque o relevo de satélite não mostra o vale sob os arcos.
-- Nenhuma fonte consultada identifica a "Praça das Pombas". Há pombas em oito praças até isso ser confirmado.
+- A "Praça das Pombas" é a Praça do Imigrante, confirmado pelo Gabriel em 28/12/2026. Ela tem o bando grande (320 pombas, `vs-praca.js`).
 
 ## Ficaram de fora por falta de posição ou foto confirmada
 
@@ -94,3 +94,14 @@ Clube Oriente, segunda chaminé da fábrica Vetter, Igreja Evangélica de Campo 
 - Desenhar os carros parados não mudou o tempo de quadro na comparação alternada (27 a 31 ms com e sem, máquina ocupada). Os poucos carros de verdade ao lado do jogador custam alguns milissegundos.
 
 Aproximações deste lote: divisão interna do apartamento deduzida das escadas, das janelas e de fotos de anúncio; fachadas e interiores do Faccentro, da West Coast e das casas geminadas sem foto de referência; posição das casas geminadas provisória, falta o número; aulas, professores e curso de cada prédio em parte inventados; nomes das lojas comuns inventados.
+
+## Lote de 28/12/2026 (tarde): Centro, Bancas da Praça do Imigrante e Escola Oswaldo Cruz
+
+- **Praça do Imigrante** (`vs-praca.js`): as oito Bancas com balcão, cardápio, cobertura azul, mesas e compra em cada uma; piso em ondas, caminhos, chafariz, chimarródromo, Café do Largo, carrinho de milho e 320 pombas que andam, bicam, fogem em bando e voltam atrás do milho.
+- **Calçadão Osvaldo Cruz** (`vs-calcadao.js`): Galeria Hamburguesa, sobrados amarelo e rosa, casarão com pórtico, torre de sacadas curvas, loja branca e vinho, paver cinza com faixa tátil, floreiras, bancos e postes como nas fotos.
+- **Escola Oswaldo Cruz**: sede de 1929 na esquina com a Bento Gonçalves (salão nobre e sala de aula da época) e a escola atual, IENH, na Bento Gonçalves, 2391 (portão amarelo, pátio, duas aulas com pergunta).
+- **Primeiro de Março e Pedro Adams**: Royal Park e Móveis Veneza, Aldo, lojas em frente à praça, galpões, Magazine Luiza, Benoit, Claro, Colombo. São 52 portas novas em que se entra andando.
+- Pessoas sentadas passaram a usar os modelos realistas, com as pernas dobradas nos ossos (`senta`, em `vs-plantas.js`); antes apareciam em pé ou como bonecos simples. Vale também para as salas da Feevale.
+- Quintais do Centro viraram piso (eram areia) e as palmeiras de praia saíram do Vale.
+
+Aproximações deste lote: preços e o que cada banca vende; fachadas do Royal Park, da Aldo, da Primeiro de Março e da Pedro Adams sem foto; nomes das lojas sem fonte; interiores; uso atual do casarão. Nenhuma fonte confirma a restauração da sede de 1929.

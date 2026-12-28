@@ -75,17 +75,28 @@ window.VSPlantas = (() => {
 
   // ================================================================ gente: alunos sentados "assados"
   // Um modelo pronto posa uma vez, a malha é congelada e repetida como instância: uma turma inteira custa poucos desenhos.
-  const TURMA = [[5, {}], [1, { female: true, jog: true }], [4, {}], [3, { female: true, dress: true }], [6, {}], [0, { female: true, old: true }]], assados = new Map();
+  const TURMA = [[1, { female: false }], [1, { female: true, jog: true }], [0, { female: false }], [2, { female: true }], [6, { female: false }], [0, { female: true, old: true }]], SENTADA = [0, { female: true }], assados = new Map();
   let Inst = null;
+  /** Dobra pernas e braços do corpo em pé até a posição sentada. O quadril fica a 53 cm do chão; quem coloca o corpo na cadeira desconta 33 cm. */
+  function senta(g) {
+    const T = d3(), r = g.actorVisual, X = new T.Vector3(1, 0, 0), Qt = r.quaternion.constructor, Q = new Qt(), P = new Qt(), W = new Qt(), acha = (n, l) => { let m = null; r.traverse(o => { if (!m && n.test(o.name) && (l === "R" ? /_r$|_R$|^Right/ : /_l$|_L$|^Left/).test(o.name)) m = o; }); return m; };
+    const gira = (o, a) => { if (!o) return; Q.setFromAxisAngle(X, a); o.getWorldQuaternion(W); o.parent.getWorldQuaternion(P).invert(); o.quaternion.copy(P.multiply(Q).multiply(W)); o.updateMatrixWorld(true); };
+    let quadril = null; for (const l of ["L", "R"]) {
+      const coxa = acha(/^(thigh_|Thigh_)|UpLeg$/, l), perna = acha(/^(calf_|Calf_|shin_)|^(Left|Right)Leg$/, l), pe = acha(/^(foot_|Foot_)|Foot$/, l), braco = acha(/^(upperarm_|UpperArm_)|^(Left|Right)Arm$/, l), ante = acha(/^(lowerarm_|forearm_|LowerArm_)(?!prox)|^(Left|Right)ForeArm$/, l);
+      if (pe && perna && pe.parent !== perna) perna.attach(pe); quadril ??= coxa?.getWorldPosition(new T.Vector3()); gira(coxa, -1.5); gira(perna, 1.45); gira(braco, -.5); gira(ante, -.75);
+    }
+    if (quadril) { g.root.position.y = .53 + .33 - quadril.y; g.root.updateMatrixWorld(true); }
+  }
+  const d3 = () => dbg().T3;
   function assar(k) {
     if (assados.has(k)) return assados.get(k);
-    const [modo, i] = k.split("|"), [seed, op] = TURMA[+i], p = (async () => {
-      const d = dbg(), W = window.MTACidadeKit.world, g = W.makePerson(9400 * 7 + seed, { ...op, hat: null }); g.root.position.set(0, -400, 0); d.scene.add(g.root);
+    const [modo, i, leve] = k.split("|"), [seed, op] = modo === "sit" && i === "5" ? SENTADA : TURMA[+i], p = (async () => {
+      const d = dbg(), W = window.MTACidadeKit.world, g = W.makePerson(9400 * 7 + seed, { ...op, hat: null }); const j = d.player.pos; g.root.position.set(j.x, j.y - 60, j.z); d.scene.add(g.root);
       for (let n = 0; n < 60 && !g.actorVisual; n++) await new Promise(r => setTimeout(r, 200));
       if (!g.actorVisual) { d.scene.remove(g.root); return null; }
-      for (let n = 0; n < 4; n++) g.pose(.1, { mode: modo, speed: 0 });
-      g.root.position.set(0, 0, 0); g.root.rotation.set(0, 0, 0); g.root.updateMatrixWorld(true);
-      const T = d.T3, partes = [], v = new T.Vector3(), n = new T.Vector3(), a = new T.Vector3(), ms = []; g.actorVisual.traverse(o => { if (o.isMesh && o.visible) ms.push(o); });
+      for (let n = 0; n < 4; n++) { g.root.position.set(d.player.pos.x, d.player.pos.y - 60, d.player.pos.z); g.setVisualDistance?.(leve ? 30 : 4); g.pose(.1, { mode: modo === "sit" ? "idle" : modo, speed: 0 }); }
+      g.root.position.set(0, 0, 0); g.root.rotation.set(0, 0, 0); g.root.updateMatrixWorld(true); if (modo === "sit") senta(g);
+      const T = d.T3, partes = [], v = new T.Vector3(), n = new T.Vector3(), a = new T.Vector3(), ms = []; g.root.traverseVisible(o => { if (o.isMesh) ms.push(o); });
       for (const o of ms) {
         await new Promise(r => setTimeout(r, 30));
         const G = o.geometry, P = G.attributes.position, N = G.attributes.normal, c = P.count, np = new Float32Array(c * 3), nn = new Float32Array(c * 3), geo = new T.BufferGeometry();
@@ -160,10 +171,14 @@ window.VSPlantas = (() => {
     fv_conv: ["Convivência", 0x2f7f5a, "Gastronomia", "Cozinha-escola", [
       { t: "Segredo da cuca", l: ["Cuca vem do alemão Kuchen, que é bolo.", "A massa leva fermento biológico: precisa descansar.", "A farofa é farinha, açúcar e manteiga gelada.", "Sem pressa: massa boa dobra de tamanho."], p: "Por que a massa da cuca descansa?", o: ["Para o fermento agir", "Para esfriar o forno", "Para tirar o açúcar"], c: 0 },
       { t: "Cozinha segura", l: ["Cru e cozido nunca na mesma tábua.", "Entre 5 e 60 graus as bactérias fazem festa.", "Sobrou comida? Geladeira logo.", "E mão lavada, sempre, tchê."], p: "Em que faixa de temperatura as bactérias crescem depressa?", o: ["Abaixo de zero", "Entre 5 e 60 °C", "Acima de 100 °C"], c: 1 }]],
+    oswaldo: ["Escola Oswaldo Cruz", 0xe9c23a, "Ensino Fundamental", "Laboratório de ciências", [
+      { t: "Frações na cuca", l: ["Uma cuca inteira cortada em 8 pedaços iguais.", "Cada pedaço é um oitavo da cuca.", "Comeu 2 pedaços? Foram 2/8, que é o mesmo que 1/4.", "Dividir em cima e embaixo por 2 não muda o valor."], p: "Se você come 4 dos 8 pedaços, comeu…", o: ["um quarto da cuca", "metade da cuca", "a cuca inteira"], c: 1 },
+      { t: "Quem foi Oswaldo Cruz", l: ["Médico e sanitarista brasileiro, viveu de 1872 a 1917.", "Combateu a febre amarela, a peste e a varíola no Rio.", "Mandou caçar o mosquito e os ratos, não o doente.", "Em 1904 a vacina obrigatória virou revolta na rua."], p: "Quem transmite a febre amarela na cidade?", o: ["O rato", "A água da chuva", "O mosquito"], c: 2 }]],
     faccentro: ["Faccentro", 0xf2a51f, "Curso técnico", "Laboratório de ciências", [
       { t: "Regra de três na vida real", l: ["Regra de três compara grandezas proporcionais.", "Se 3 pares levam 6 metros de cadarço…", "…5 pares levam 10 metros.", "Multiplica cruzado e divide pelo que sobrou."], p: "Se 2 cucas levam 6 ovos, 5 cucas levam…", o: ["10 ovos", "15 ovos", "30 ovos"], c: 1 },
       { t: "Currículo que abre porta", l: ["Uma página basta para começar.", "Primeiro o contato, depois o que você sabe fazer.", "Ponha resultado, não só tarefa.", "E confira o português duas vezes."], p: "O que valoriza um currículo?", o: ["Resultados do que você fez", "Dez páginas", "Foto de óculos escuros"], c: 0 }]]
   };
+  const PROPRIAS = ["faccentro", "oswaldo"];      // escolas fora do câmpus: não contam para o diploma da Feevale
   const chaves = Object.keys(CURSOS), feitas = () => (window.MTACidadeKit.world.save.vsAulas ??= {});
   const vivas = new Map();                 // endereço → salas de aula montadas
   function quadro(s) {
@@ -214,10 +229,10 @@ window.VSPlantas = (() => {
     if (!aluno || aluno.feito !== null || aluno.s.passo < aluno.s.aula.l.length || !(i >= 0 && i < 3)) return;
     const s = aluno.s, W = window.MTACidadeKit.world, certo = i === s.aula.c, f = feitas(), id = s.chave + s.n, nova = certo && !f[id]; aluno.feito = i; aluno.t = 0; est.aulas++;
     if (nova) { f[id] = 1; W.save.money += 120; W.saveProfile(); }
-    const fv = chaves.filter(k => k !== "faccentro"), total = fv.length * 2, n = fv.reduce((a, k) => a + (f[k + 0] ? 1 : 0) + (f[k + 1] ? 1 : 0), 0);
+    const fv = chaves.filter(k => !PROPRIAS.includes(k)), total = fv.length * 2, n = fv.reduce((a, k) => a + (f[k + 0] ? 1 : 0) + (f[k + 1] ? 1 : 0), 0);
     const dipl = nova && n === total && !f.diploma; if (dipl) { f.diploma = 1; W.save.money += 5000; W.saveProfile(); }
     dbg().hud()?.say(s.prof?.pos ?? dbg().player.pos, certo ? "Isso aí, Dudu! Nota dez!" : "Quase! Presta atenção no quadro.", 3);
-    mostrar(`<div style="font-size:26px;font-weight:800;color:${certo ? "#8fe0a0" : "#ff9d8a"}">${certo ? "Certo!" : "Não foi dessa vez"}</div><div>${certo ? "" : "Resposta: "}${s.aula.o[s.aula.c]}.${nova ? " Bolsa de estudos: <b>R$ 120</b>." : ""}</div>` + (s.chave === "faccentro" ? "" : `<div style="opacity:.8;margin-top:4px">Histórico na Feevale: ${n} de ${total} aulas.${dipl ? " <b>Diploma na mão! R$ 5.000</b>" : ""}</div>`) + `<div style="opacity:.75;margin-top:6px"><kbd>E</kbd> levantar · <kbd>1</kbd> ${certo ? "assistir de novo" : "tentar de novo"}</div>`);
+    mostrar(`<div style="font-size:26px;font-weight:800;color:${certo ? "#8fe0a0" : "#ff9d8a"}">${certo ? "Certo!" : "Não foi dessa vez"}</div><div>${certo ? "" : "Resposta: "}${s.aula.o[s.aula.c]}.${nova ? " Bolsa de estudos: <b>R$ 120</b>." : ""}</div>` + (PROPRIAS.includes(s.chave) ? "" : `<div style="opacity:.8;margin-top:4px">Histórico na Feevale: ${n} de ${total} aulas.${dipl ? " <b>Diploma na mão! R$ 5.000</b>" : ""}</div>`) + `<div style="opacity:.75;margin-top:6px"><kbd>E</kbd> levantar · <kbd>1</kbd> ${certo ? "assistir de novo" : "tentar de novo"}</div>`);
   }
   function tecla(e) {
     if (!aluno || e.repeat || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
@@ -270,7 +285,7 @@ window.VSPlantas = (() => {
       box(hx - 1.4, .52, D - 3.6, .8, 1.04, 2.6, cor, true); box(hx - 1.4, 1.07, D - 3.6, .95, .06, 2.76, BR); box(hx - 1.5, 1.28, D - 3.1, .04, .34, .5, PT); pessoa(c, 9100 * 7, hx - .65, D - 3.6, 3, { female: true });
       m.sofa(-hx + 1.2, 2.5, 1, 1.9, 0x3a4a5a); planta(-hx + .6, D - .8); planta(hx - .6, 2.1); for (const x of [-2.4, 2.4]) for (const z of [3.2, 6.6]) if (z < D - 1) m.luz(x, z, H - .1, 1.2, 1.2);
       turma(c, [[-1.8, 3.4, .4], [-.9, 3.1, 2.7], [2.2, 5.2, 3.2], [2.6, .2, 1.1], [-W * .55, .3, 1], [W * .5, -.5, 3]], "idle");
-      ponto(hx - 2.3, D - 3.6, "Secretaria · histórico escolar", () => { const f = feitas(), l = chaves.filter(k => k !== "faccentro"), n = l.reduce((q, k) => q + (f[k + 0] ? 1 : 0) + (f[k + 1] ? 1 : 0), 0); world.notify(chave === "faccentro" ? "Bem-vindo ao Faccentro! As aulas são nas salas do corredor." : `Histórico: ${n} de ${l.length * 2} aulas. ${n < l.length * 2 ? "Cada prédio do câmpus tem duas." : "Curso completo!"}`, 4); });
+      ponto(hx - 2.3, D - 3.6, "Secretaria · histórico escolar", () => { const f = feitas(), l = chaves.filter(k => !PROPRIAS.includes(k)), n = l.reduce((q, k) => q + (f[k + 0] ? 1 : 0) + (f[k + 1] ? 1 : 0), 0); world.notify(PROPRIAS.includes(chave) ? `Bem-vindo! ${nome}: as aulas são nas salas do corredor.` : `Histórico: ${n} de ${l.length * 2} aulas. ${n < l.length * 2 ? "Cada prédio do câmpus tem duas." : "Curso completo!"}`, 4); });
       laboratorio(c, m, chave, a, b, -D, cz[0]);
       // biblioteca
       for (let i = 0; i < 3; i++) m.estante(W - .35, -D + 1.6 + i * 2.1, 3, 1.9, 0, 2.2); m.estante((b + W) / 2, -D + .3, 0, Math.min(3, W - b - 2), 0, 2.2);
@@ -284,7 +299,7 @@ window.VSPlantas = (() => {
     }
   });
   function laboratorio(c, m, chave, x0, x1, z0, z1) {
-    const { box, shape, H, ponto, world, label } = c, L = z1 - z0, C = x1 - x0, xm = (x0 + x1) / 2, cor = CURSOS[chave][1], tipo = { fv_branco: "pc", fv_bicolor: "pc", fv_azul: "quim", fv_verde: "quim", faccentro: "quim", fv_vermelho: "corpo", fv_amarelo: "moda", fv_rosa: "tv", fv_lilas: "juri", fv_arenito: "maq", fv_cinza: "brinq", fv_marrom: "obs", fv_conv: "coz" }[chave];
+    const { box, shape, H, ponto, world, label } = c, L = z1 - z0, C = x1 - x0, xm = (x0 + x1) / 2, cor = CURSOS[chave][1], tipo = { fv_branco: "pc", fv_bicolor: "pc", fv_azul: "quim", fv_verde: "quim", faccentro: "quim", oswaldo: "quim", fv_vermelho: "corpo", fv_amarelo: "moda", fv_rosa: "tv", fv_lilas: "juri", fv_arenito: "maq", fv_cinza: "brinq", fv_marrom: "obs", fv_conv: "coz" }[chave];
     for (const z of [z0 + L * .3, z0 + L * .72]) for (const x of [xm - C * .25, xm + C * .25]) m.luz(x, z, H - .1, 1.4, .3);
     const n = Math.max(2, Math.floor(C / 2.1)), px = i => x0 + (i + .5) * C / n; let msg = "";
     if (tipo === "pc") { const al = []; for (let i = 0; i < n; i++) for (const z of [z0 + 1.6, z0 + 4.2, z0 + 6.8]) if (z < z1 - 1.8) { m.mesaEscritorio(px(i), z, 0, 0, 0xe7e2d6, 1); if ((i + z | 0) % 2) al.push([px(i), z + .72, 2]); } turma(c, al); msg = chave === "fv_bicolor" ? "Carteira simulada subiu 1,2%. Aula prática concluída." : "Programa compilou de primeira. Milagre!"; }
@@ -424,8 +439,9 @@ window.VSPlantas = (() => {
     for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, v = l + 12 * Math.max(0, ((x - q.c[0]) * q.n[0] + (z - q.c[1]) * q.n[1]) / 10); if (v > ml) { ml = v; const s = Math.sign(area); r = { x, z, nx: (b[1] - a[1]) / l * s, nz: -(b[0] - a[0]) / l * s, L: l }; } }
     return r;
   }
-  for (const k of chaves) { const q = OB[k]; if (!q || k === "faccentro") continue; const p = porta(q); lugares.push({ nome: "Feevale · " + CURSOS[k][0], cat: "escola", x: p.x + p.nx * .3, z: p.z + p.nz * .3, nx: p.nx, nz: p.nz, w: 6, alt: 12, planta: bloco(k, 34, 21), apaga: /^$/ }); }
+  for (const k of chaves) { const q = OB[k]; if (!q || PROPRIAS.includes(k)) continue; const p = porta(q); lugares.push({ nome: "Feevale · " + CURSOS[k][0], cat: "escola", x: p.x + p.nx * .3, z: p.z + p.nz * .3, nx: p.nx, nz: p.nz, w: 6, alt: 12, planta: bloco(k, 34, 21), apaga: /^$/ }); }
   if (OB.faccentro) { const q = OB.faccentro, p = naFrente(q, 0, .12); lugares.push({ nome: "Faccentro", cat: "escola", x: p[0], z: p[1], nx: q.n[0], nz: q.n[1], w: 6, alt: 11, planta: bloco("faccentro", 30, 19) }); }
+  for (const q of window.VSCalcadao?.portas ?? []) lugares.push({ ...q, planta: q.planta === "oswaldo" ? bloco("oswaldo", 30, 19) : q.planta });
   if (OB.westcoast) { const q = OB.westcoast, p = naFrente(q, 0, .12); lugares.push({ nome: "West Coast · Grupo Priority", cat: "escritorio", x: p[0], z: p[1], nx: q.n[0], nz: q.n[1], w: 10, alt: 9, planta: westcoast, apaga: /west coast/i }); }
   if (OB.rubem) for (let i = 0; i < 3; i++) { const q = OB.rubem, p = naFrente(q, (i - 1) * 5.2 + .0, .04 - 1.5); lugares.push({ nome: `Casa geminada ${i + 1} · Av. Rubem Berta`, cat: "predio", x: p[0], z: p[1], nx: q.n[0], nz: q.n[1], w: 1.2, alt: 3, planta: geminada(i) }); }
   if (OB.abril200) { // seis escadas: três portas para cada lado do corredor, nos pontos do modelo (vs-abril.js)
@@ -439,5 +455,5 @@ window.VSPlantas = (() => {
     const d = dbg(); if (!d?.scene || !d.camera || !window.MTACidadeKit) return; clearInterval(espera); window.addEventListener("keydown", tecla, true);
     const antes = d.scene.onBeforeRender; let visto = -1; d.scene.onBeforeRender = function (r, cena, cam) { antes?.apply(this, arguments); if (cam !== d.camera || visto === r.info.render.frame) return; visto = r.info.render.frame; try { quadroJogo(); } catch (e) { est.erro = String(e.stack ?? e).slice(0, 400); } };
   }, 200);
-  return Object.freeze({ est, lugares, portaria, CURSOS, turma, pessoa, moveis: pronto, tela, vivas, get aluno() { return aluno; }, levantar });
+  return Object.freeze({ est, assar, instancia, lugares, portaria, CURSOS, turma, pessoa, moveis: pronto, tela, vivas, get aluno() { return aluno; }, levantar });
 })();

@@ -194,8 +194,8 @@ window.MTACidadeNH = (() => {
     registrar(x, z, k => { const o = obra(k); totem(k, o, x, z, [Math.sin(a) || 0, Math.cos(a)], 5.4, 2.8, 3, nome, fundo, "#ffffff", C.branco); o.malha(k.material); }, [[x, z, .6, .6, 0, -5, 400]], [], "");
 
   // ---------------------------------------------------------------- praças: coreto, bancos e pombas
-  // "Praça das Pombas" é nome popular que o mapa não traz: as pombas ficam nas três praças antigas do Centro
-  const COM_POMBAS = [["Praça do Imigrante", 417, -53], ["Praça Vinte de Setembro", 587, -377], ["Calçadão Osvaldo Cruz", 546, -36], ["Praça da Matriz", 2117, -1068], ["Parcão", 2353, 273], ["Praça do Imigrante de São Leopoldo", -1288, 8217], ["Largo Irmãos Vetter", 7352, -836], ["Praça Emancipação de Ivoti", -2589, -10317]];
+  // a "Praça das Pombas" é a Praça do Imigrante: o bando grande dela está em vs-praca.js
+  const COM_POMBAS = [["Praça Vinte de Setembro", 587, -377], ["Calçadão Osvaldo Cruz", 546, -36], ["Praça da Matriz", 2117, -1068], ["Parcão", 2353, 273], ["Praça do Imigrante de São Leopoldo", -1288, 8217], ["Largo Irmãos Vetter", 7352, -836], ["Praça Emancipação de Ivoti", -2589, -10317]];
   function coreto(x, z) {
     return k => {
       const o = obra(k), y = k.solo(x, z), n = 8, r = 3.6, p = (a, R, h) => [x + Math.cos(a) * R, y + h, z + Math.sin(a) * R], VERDE = lin(0x2f5d4a);
