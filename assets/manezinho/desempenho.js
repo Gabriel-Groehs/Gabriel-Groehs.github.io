@@ -170,7 +170,7 @@ window.MTAPerf = (() => {
   }
 
   /* ---------- 3. estáticos: juntar peças por material ---------- */
-  const STATIC_SKIP = /^(perf:|vida-|Group$|Points$)/;
+  const STATIC_SKIP = /^(perf:|vida-|ilha-|Group$|Points$)/;   // ilha-: os ladrilhos entram e saem; juntá-los travava e duplicava memória
   const DYNAMIC_PART = /Deise|pessoa|Pessoa|pedestre|morador|visual|Árvore|cão|Cão|gato|sirene|siren|fogo|fumaça|bandeira|hélice|rotor|radar|onda|água|agua|porta|door/;
   const merged = [];
   function signature(geometry) {
@@ -536,7 +536,7 @@ window.MTAPerf = (() => {
   async function precompile() {
     if (!on("precompilar") || !d.renderer.compileAsync) return;
     const t0 = performance.now();
-    try { await d.renderer.compileAsync(d.scene, d.camera); } catch (error) { console.warn("Pré-compilação:", error.message); }
+    try { await (window.MTAPrecompile ? window.MTAPrecompile(d.scene, d.camera) : d.renderer.compileAsync(d.scene, d.camera)); } catch (error) { console.warn("Pré-compilação:", error.message); }
     stats.precompilar.ms = Math.round(performance.now() - t0);
     stats.precompilar.programs = d.renderer.info.programs?.length ?? null;
   }
@@ -627,7 +627,7 @@ window.MTAPerf = (() => {
     stats.install = {};
     // uma etapa por vez, espaçadas, para não concentrar o trabalho num quadro só
     const steps = [() => on("geometria") && timed("geometria", compactStamps), () => on("arvores") && timed("arvores", scanTrees),
-      () => on("estaticos") && timed("estaticos", scanStatics), () => timed("vidros", sweepGlass), () => timed("precompilarSincrono", precompile)];
+      () => on("estaticos") && timed("estaticos", scanStatics), () => timed("vidros", sweepGlass), () => window.MTAIlhaMundo || timed("precompilarSincrono", precompile)];   // na ilha tudo já foi compilado antes do título
     steps.forEach((step, i) => setTimeout(step, 400 + i * 450));
     return true;
   }

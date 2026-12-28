@@ -203,6 +203,8 @@ window.MTAFleet = (() => {
   const preferredTraffic = {
     grand_tourer: 60, muscle_coupe: 70, mint_muscle: 60, ferrari_458: 70,
     cruze_ltz_2014: 60, vinish_sport_sedan: 60, vinish_supercar: 60,
+    // na Ilha real há o dobro de Ferraris
+    ...(new URLSearchParams(location.search).has("ilha") ? { ferrari_458: 140 } : {}),
     // Os carros-vitrine da expansão ficam só no estacionamento (locais.js), fora do trânsito.
   };
   const featuredPaint = {
@@ -2493,6 +2495,6 @@ window.MTAFleet = (() => {
     panel(0, H + .078, cab.zFT - .24, Wd * .75, .070, .238, red);
   }
 
-  return Object.freeze({ register, traffic, choosePaint, buildRoadGeometry, addFireBody, loadModels, loadFormula, attachModel, cabinControls, attachRoadCabin, attachRoadAero, attachBike, attachSpecial, setEnvironment,
+  return Object.freeze({ register, traffic, preferredTraffic, choosePaint, buildRoadGeometry, addFireBody, loadModels, loadFormula, attachModel, cabinControls, attachRoadCabin, attachRoadAero, attachBike, attachSpecial, setEnvironment,
     buildPirate, buildScooter, buildCruiser, positionEspadartePlate, moorings, parked, formulaTeams, garageFormulas, garageGold });
 })();

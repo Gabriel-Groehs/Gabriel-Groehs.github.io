@@ -69,6 +69,8 @@ window.MTABuildingFinishes = (() => {
 })();
 
 (window.MTAVidaExtras ??= []).push(function Casario(V) {
+  // na ilha real as casas vêm do cadastro da cidade; aqui só se preenchem lotes do mapa antigo
+  if (window.MTAIlhaMundo) return { name: "casario", placed: 0, published: 0, chunks: new Map(), update() {} };
   "use strict";
   const { D, T, Merger, lin, rnd, scene } = V;
   const BUDGET = { baixa: 780, media: 1250, alta: 1800 }[D.quality] ?? 1250;

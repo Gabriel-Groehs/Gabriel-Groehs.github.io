@@ -1102,6 +1102,7 @@ window.MTAVida = (() => {
     }
     function spawnPoint() {
       const edges = D.EDGES.filter(e => e.walk && e.len > 15);
+      if (!edges.length) return null;
       for (let i = 0; i < 40; i++) {
         const e = pick(edges);
         const sd = Math.random() < .5 ? 1 : -1, off = sd * (e.w / 2 + 2.2 + rnd(1.5));

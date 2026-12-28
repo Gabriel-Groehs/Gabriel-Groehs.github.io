@@ -101,6 +101,17 @@ window.MTAExpansion = (() => {
     ["woman-with-shopping-bags",31,158,0],["teenage-girl-character",912,734,0],
     ["armored-fantasy-knight",121,55,0,"medieval-longsword"],
     ["samurai-warrior-character",127,55,0,"pirate-cutlass-sword"],
+    // Elenco extra: não jogáveis, vivem na ilha (só carregam perto do jogador).
+    ["carpenter-character",-541,158,.4],
+    ["cowboy-character",362,1084,-.6],
+    ["delivery-driver-character",-22,62,0],
+    ["lumberjack",158,146,.8],
+    ["martial-arts-monk-character",134,149,Math.PI],
+    ["office-worker-character",36,165,0],
+    ["realistic-young-man",-33,33,1.2],
+    ["ship-captain-character",-101,66,-Math.PI/2],
+    ["soldier-in-camouflage-uniform",-566,702,0],
+    ["surfer",907,741,2.4],
   ];
   const nature = [
     ["mangrove-tree",-119,-251,0,5.1],["mangrove-tree",-124,-259,1,5.6],

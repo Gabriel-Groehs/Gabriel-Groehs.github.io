@@ -9,9 +9,9 @@ window.MTACargueiro = (() => {
     const side=Math.sign(Math.cos(mooring.yaw))*mooring.shore;
     const aboard=()=>fleet.isAboard(id),release=()=>fleet.release(id);
     const station=cat?7.45:9.1;
-    const publicDock=!naval||moored;
+    const publicDock=options.cais!==null&&(!naval||moored);   // cais null: fundeado, embarque por barco ou helicóptero
     const berth=publicDock?buildPier(world,style,{z:mooring.z,start:mooring.x+mooring.shore*(station*scale+1.25),
-      label:moored?"Embarque permanente · "+name:"Cais · "+name,id:"cais-"+id,shore:mooring.shore}):null;
+      label:moored?"Embarque permanente · "+name:"Cais · "+name,id:"cais-"+id,shore:mooring.shore,cais:options.cais}):null;
     const {pad}=style;
     const {Group,Builder,Mesh,Material,box,cylinder,matrix,tint,scene,player,move,notify,mapPoints,makeColliders}=world;
     const {title,placeBox,draw}=style;
@@ -86,7 +86,7 @@ window.MTACargueiro = (() => {
       }
       action(-1.43,deck,-12.64,"Subir ao solário",()=>moveTo(0,bridge,-11.65));
       action(0,bridge,-13.2,"Descer ao salão",()=>moveTo(0,deck,-11.68));
-      action(0,deck,-12.71,"Consultar horários da travessia",()=>notify(moored?"Embarque permanente na Beira-Mar Norte.":name+" · Travessia em circuito pela baía.",3));
+      action(0,deck,-12.71,"Consultar horários da travessia",()=>notify(moored?"Embarque permanente "+(options.local??"na Beira-Mar Norte")+".":name+" · Travessia em circuito pela baía.",3));
     }else{
     const profile=[[-41,1.25],[-38,5.7],[-31,8.95],[17,9.32],[30,7.8],[38,4.64],[43,.15]];
     const bands=[[-3.92,.45],[-.63,.88],[.43,.96],[4.6,1]];
@@ -195,7 +195,7 @@ window.MTACargueiro = (() => {
     action(0,hold,24.70,"Voltar ao convés de carga",()=>moveTo(0,deck,23.10,Math.PI));
     action(-1.55,deck,-25.45,"Subir ao passadiço",()=>moveTo(0,bridge,-23.4,0));
     action(0,bridge,-25.5,"Descer ao alojamento da tripulação",()=>moveTo(0,deck,-24.1,0));
-    action(0,bridge,-20.53,"Consultar a rota · "+name,()=>notify(moored?"Embarque permanente na Beira-Mar Norte.":sailing?name+" · em navegação.":name+" · operações no cais.",3));
+    action(0,bridge,-20.53,"Consultar a rota · "+name,()=>notify(moored?"Embarque permanente "+(options.local??"na Beira-Mar Norte")+".":sailing?name+" · em navegação.":name+" · operações no cais.",3));
     }
     action(side*(cat?6.77:7.51),deck,0,"Desembarcar · "+name,()=>{
       release();
