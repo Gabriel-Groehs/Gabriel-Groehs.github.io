@@ -909,7 +909,7 @@ window.MTAIlha = (() => {
         t[palma ? "palmeiras" : "arvores"] = m;
       }));
     }
-    for (const q of marcosDe(t.chave)) passo(() => q.erguer({ T, V, textura, material: M.predio, recorte: M.detalhe, grupo: t.grupo, ox: t.x - OX, oz: t.z, solo: (x, z) => height(x + OX, z) - SOLO }));
+    for (const q of marcosDe(t.chave)) passo(() => q.erguer({ T, V, textura, geoArvore, planta: M.planta, Inst, material: M.predio, recorte: M.detalhe, grupo: t.grupo, ox: t.x - OX, oz: t.z, solo: (x, z) => height(x + OX, z) - SOLO }));
     passo(() => { t.montado = true; est.montados++; detalhe(t); });
   }
 

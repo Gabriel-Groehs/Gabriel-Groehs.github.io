@@ -39,7 +39,7 @@ VISITADOS = {
     'Palácio Cruz e Sousa': 'Palácio Cruz e Sousa', 'Mirante do Morro da Cruz': (1439, -955, 0, 0), 'Mirante da Lagoa da Conceição': (6596, 527, 8200, 900), 'Centrinho da Lagoa': (8200, 905, 8287, 915),
     'Dunas da Joaquina': (9230, 3330, 9500, 3800), 'Projeto Tamar': (11935, -2575, 11949, -2559), 'Fortaleza de São José da Ponta Grossa': 'Fortaleza de São José da Ponta Grossa', 'Mirante do Morro das Pedras': (3867, 14051, 4300, 13700),
     'Santo Antônio de Lisboa': (3044, -9925, 3027, -9905), 'Ribeirão da Ilha · Freguesia': (-1700, 13500, -1660, 13480), 'Trapiche da Beira-Mar': (-850, -1160, -864, -1206), 'Jardim Botânico': 'Jardim Botânico de Florianópolis',
-    'Parque do Córrego Grande': (3726, 27, 3800, 60), 'Lagoa do Peri': (3230, 15560, 2500, 15600), 'Centro Integrado de Cultura': 'Museu de Arte de Santa Catarina', 'UFSC': (2690, 500, 2753, 468),
+    'Parque do Córrego Grande': (3726, 27, 3800, 60), 'Lagoa do Peri': (3230, 15560, 2500, 15600), 'Centro Integrado de Cultura': (2170.6, -2196.3, 2184.3, -2199.4), 'UFSC · Reitoria': (2768.4, 507.6, 2782.3, 508.8), 'Teatro Álvaro de Carvalho': 'Teatro Álvaro de Carvalho', 'Casa da Alfândega': 'Casa da Alfândega',
     'Aeroporto': None, 'Rodoviária Rita Maria': None, 'Estádio da Ressacada': None, 'Estádio Orlando Scarpelli': None, 'Centro Histórico de São José': (-7893, 1901, -7938, 1873),
 }
 PLANTA = {'Aeroporto': 'aeroporto', 'Rodoviária Rita Maria': 'rodoviaria', 'Estádio da Ressacada': 'ressacada', 'Estádio Orlando Scarpelli': 'scarpelli'}

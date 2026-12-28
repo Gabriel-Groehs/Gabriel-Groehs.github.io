@@ -9,7 +9,7 @@ window.MTAIlhaReferencias = (() => {
   const { obra, contorno, afasta, por, no, materiais, texto, noturnos } = P, TAU = Math.PI * 2, UV = [[0, 0], [1, 0], [1, 1], [0, 1]];
   const BRANCO = 0xf1efe8, CONC = 0xa9a49a, CONCE = 0x7d7970, VID = 0x2c6476, VIDE = 0x1b4350, ESC = 0x2b2d31, TELHA = 0xa8512f, CHAO = 0xb4afa4;
   const eixo = q => { const t = [Math.cos(q.ang), Math.sin(q.ang)]; return [[q.x, q.z], t, [-t[1], t[0]]]; };
-  const lista = dados.map(([id, x, z, hl, hw, ang, y, desnivel, c]) => ({ id, x, z, hl, hw, ang, y, desnivel, c: c[0], furo: c[1] }));
+  const lista = dados.map(([id, x, z, hl, hw, ang, y, desnivel, c]) => ({ id, x, z, hl, hw, ang, y, desnivel, c: c[0], furo: c[1], furos: c.slice(1) }));
   const caixa = (q, s0, s1, f0, f1, y0, y1) => { const [O, t, n] = eixo(q); return [...no(O, t, n, (s0 + s1) / 2, (f0 + f1) / 2), Math.abs(s1 - s0) / 2, Math.abs(f1 - f0) / 2, q.ang, q.y + y0, q.y + y1]; };
   const arestas = (c, f) => c.forEach((a, i) => { const b = c[(i + 1) % c.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > .3) f(a, [(b[0] - a[0]) / L, (b[1] - a[1]) / L], [(b[1] - a[1]) / L, (a[0] - b[0]) / L], L, i); });
   /** Placa vertical sobre uma aresta: de d0 a d1 ao longo dela, afastada `e`. */
@@ -294,7 +294,7 @@ window.MTAIlhaReferencias = (() => {
       default: return q.id.startsWith("ticen") ? plataforma(q, q.id.slice(-1).toUpperCase()) : havan(q, q.id !== "havan-3");
     }
   };
-  for (const q of lista) { if (/^(sj|ic|sh)-/.test(q.id)) continue; const m = feito(q);     // esses ficam em ilha-sao-jose.js
+  for (const q of lista) { if (/^(sj|ic|sh|vi)-/.test(q.id)) continue; const m = feito(q);     // esses ficam em ilha-sao-jose.js
     por({ nome: NOMES[q.id] ?? (q.id.startsWith("havan") ? "Havan" : q.id), x: q.x, z: q.z, erguer: m.erguer, pontos: [], caixas: m.caixas }); }
   // estes endereços já têm fachada própria: a placa genérica de loja não entra por cima
   const TEM = /^(Havan|Terminal Rodoviário Rita Maria|Assembleia Legislativa de Santa Catarina|Estádio (Orlando|Aderbal)|Imperial Hospital de Caridade|Fortaleza de São José)/;

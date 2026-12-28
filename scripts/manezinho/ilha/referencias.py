@@ -27,6 +27,8 @@ ITENS = {
     'sj-unimed': ([325349338], None), 'sj-regional': ([(-8212.6, 1134), (-8196, 1125), (-8124, 1213), (-8140.3, 1222.5)], (.77, -.63)),
     # shoppings da Ilha com galeria aberta
     'sh-villa': ([72944851], (.899, -.439)), 'sh-floripa': ([78063512], (.754, .656)), 'sh-trindade': ([129453067], (-.961, .276)),
+    # os mais visitados com feitio próprio (ilha-visitados.js)
+    'vi-cic': ([2998122], None), 'vi-reitoria': ([43231321], (-1, -.1)),
     # Ilha do Campeche: os dois restaurantes e a casa de apoio, de frente para a praia
     'ic-restaurante-1': ([555573866], (-1, -.2)), 'ic-restaurante-2': ([555573867], (-1, 0)), 'ic-apoio': ([555573865], (-1, 0)),
 }

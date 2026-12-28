@@ -87,7 +87,7 @@ IGREJAS = {552374453: (0, -1, 0xD9A23C, 0x7F9AA6, 1, 1), 213868262: (0, -1, 0xC2
 NAVE = {257834073: (-7935, 1875, 18.5, 37, .85, .527)}
 FORA_IGREJA = ('Últimos Dias', 'Espírita', 'Gruta', 'Presbiteriana', 'Ortodoxa')
 # prédios históricos: parede, friso, andares, telhado de telha, platibanda com balaústres, porta e janelas em arco
-HISTORICOS = {150819853: ('Palácio Cruz e Sousa', 0xD9A09A, 0xF5F0E6, 2, 0, 1, 1), 156314044: ('Casa da Alfândega', 0xE9D7A6, 0xFBFAF4, 1, 1, 1, 1), 367730846: ('Museu da Escola Catarinense', 0xE8C98A, 0xFBFAF4, 2, 0, 1, 0),
+HISTORICOS = {161570165: ('Teatro Álvaro de Carvalho', 0xE6C9A8, 0xFBFAF4, 2, 0, 1, 1), 150819853: ('Palácio Cruz e Sousa', 0xD9A09A, 0xF5F0E6, 2, 0, 1, 1), 156314044: ('Casa da Alfândega', 0xE9D7A6, 0xFBFAF4, 1, 1, 1, 1), 367730846: ('Museu da Escola Catarinense', 0xE8C98A, 0xFBFAF4, 2, 0, 1, 0),
               975845465: ('Museu Victor Meirelles', 0xF3F0E8, 0x6E8FA8, 2, 1, 0, 0), 600833130: ('Instituto Histórico e Geográfico', 0xD8B7A0, 0xFBFAF4, 2, 0, 1, 0), 660805558: ('Casarão Aéropostale', 0xF3F0E8, 0x4C86B8, 1, 1, 0, 0),
               663542199: ('Casarão e Engenho dos Andrades', 0xF3F0E8, 0x4C86B8, 1, 1, 0, 0), 480850447: ('Ecomuseu do Ribeirão', 0xF3F0E8, 0xD9A23C, 1, 1, 0, 0), 268051786: ('Quartel da Polícia Militar', 0xE6D3A2, 0xFBFAF4, 2, 1, 0, 1),
               268051793: ('Quartel dos Bombeiros', 0xC9574A, 0xFBFAF4, 2, 1, 0, 1), 518432038: ('Patrimônio da União', 0xE3DCC8, 0xFBFAF4, 2, 0, 1, 0), 518089101: ('Antiga Hospedaria dos Imigrantes', 0xEADBB6, 0xFBFAF4, 1, 1, 0, 1),
