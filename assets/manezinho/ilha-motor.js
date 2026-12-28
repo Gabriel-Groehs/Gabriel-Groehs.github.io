@@ -961,7 +961,10 @@ window.MTAIlha = (() => {
   const plano = v => v.normalize("NFD").replace(/[^a-zA-Z]/g, "").toLowerCase();
   const destinos = D.regioes.flatMap(r => r.destinos.map(([nome, x, z]) => { const c = window.MTAIlhaObras?.chegadas[nome]; return { nome, x: (c?.[0] ?? x) + OX, z: c?.[1] ?? z }; }));
   // "Ir para": praias (na areia, de frente para o mar), shoppings (na porta) e lugares mais visitados (ilha/destinos.js)
-  const irPara = (window.MTAIlhaIrPara ?? []).map(([grupo, nome, x, z, yaw]) => ({ grupo, nome, x: x + OX, z, yaw }));
+  const minhas = window.MTAIlhaAtlantis ? [["Minha casa", "Atlantis Residence · 775", ...window.MTAIlhaAtlantis.mapa(-2.5, 4.6).map(v => +v.toFixed(1)), Math.atan2(.8804, .4743)], ["Minha casa", "Mansão dos Açores", 1613.5, 20903, .35]] : [];
+  // agências Unicred: de frente para a porta, na calçada
+  const agencias = (window.MTAIlhaLugares?.lista ?? []).filter(q => q.agencia).map(q => ["Unicred", q.agencia, q.x - OX + q.nx * 7, q.z + q.nz * 7, Math.atan2(-q.nx, -q.nz)]);
+  const irPara = [...minhas, ...window.MTAIlhaIrPara ?? [], ...agencias].map(([grupo, nome, x, z, yaw]) => ({ grupo, nome, x: x + OX, z, yaw }));
   const pedido = plano(params.get("ilha") ?? "");
   const partida = pedido && destinos.find(q => plano(q.nome).includes(pedido)) || destinos.find(q => q.nome === "Açores") || destinos[0];
   const foco = { x: partida.x, z: partida.z };   // ponto de partida, até o jogador entrar na ilha
@@ -1191,7 +1194,7 @@ window.MTAIlha = (() => {
     titulo.className = "lbl";
     titulo.textContent = "Ir para";
     abas.append(titulo);
-    const sj = q => q.nome.startsWith("São José · "), GRUPOS = [["Mais visitados"], ["Praias"], ["Shoppings"], ["Bairros", destinos.filter(q => !sj(q))], ["São José", destinos.filter(sj)]];
+    const sj = q => q.nome.startsWith("São José · "), GRUPOS = [["Mais visitados"], ["Minha casa"], ["Praias"], ["Shoppings"], ["Unicred"], ["Bairros", destinos.filter(q => !sj(q))], ["São José", destinos.filter(sj)]];
     const botoes = GRUPOS.map(([nome, itens = irPara.filter(q => q.grupo === nome)]) => {
       const aba = document.createElement("button");
       aba.className = "chip"; aba.type = "button"; aba.textContent = nome;

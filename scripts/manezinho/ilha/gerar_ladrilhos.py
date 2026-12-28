@@ -43,6 +43,7 @@ import shapely.affinity
 from shapely.geometry import LineString, Point, Polygon, box, shape as forma
 
 import baixar_fontes as fontes
+import quadras
 from baixar_fontes import BLOCO, CENTRO, E0, N0, ler_osm, xz
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -470,6 +471,10 @@ def virar_para_o_mar(v, segs):
     return v
 
 
+# Ponte Hercílio Luz: tabuleiro reto, dentro da treliça de ilha-marcos.js; arqueado, o asfalto subia 8 m acima da pista
+PLANA = LineString([(-1300, -509), (-2090, -340)]).buffer(14)
+
+
 def perfil_pontes(R, vias, cotas={}):
     """Altura dos tabuleiros: interpola entre as cabeceiras e arqueia os vãos longos. `cotas`: cabeceiras com altura já decidida."""
     viz, apoio = {}, set()
@@ -515,8 +520,12 @@ def perfil_pontes(R, vias, cotas={}):
     # dentro do morro a pista é reta entre as duas bocas; só vão sobre água ou vale arqueia
     tunel = {tuple(q) for v in vias if v.get('tunel') for q in v['p']}
     for p in nos:
-        if p not in tunel:
+        if p not in tunel and not PLANA.covers(Point(p)):
             y[p] += 9 * float(smooth(0, 380, dist.get(p, 0.)))
+        # pista, ciclovia e passarela da Hercílio Luz no mesmo nível, o das cabeceiras do modelo
+        s = (p[0] + 1330.8) * -.97794 + (p[1] + 502.5) * .20887
+        if 0 <= s <= 742 and PLANA.covers(Point(p)):
+            y[p] = 23.74 + .61 * s / 742
     return y
 
 
@@ -837,6 +846,14 @@ def grafo(R, vias, nomes, ypontes):
                 if math.dist(c, manter[-1]) > 22 and math.dist(c, q[-1]) > 22:
                     manter.append(c)
             manter.append(q[-1])
+            if v['ponte']:        # a pista em que se anda é reta entre nós: onde o tabuleiro curva, entra mais um nó
+                eixo = {q: linha.project(Point(q)) for q in pts[a:b + 1]}
+                while True:
+                    s, h = [eixo[q] for q in manter], [ypontes.get(q, 0) for q in manter]
+                    pior = max(((abs(ypontes[q] - np.interp(eixo[q], s, h)), q) for q in pts[a + 1:b] if q in ypontes and min(abs(eixo[q] - e) for e in s) > 18), default=(0, None))
+                    if pior[0] < .12:
+                        break
+                    manter = sorted([*manter, pior[1]], key=eixo.get)
             if comp < .5:
                 continue
             onde = [0]
@@ -1095,6 +1112,7 @@ def copas_e_telhados(b, em):
 def predios(b, osm, terra, vias, R, alto):
     x0, z0 = b[0] * BLOCO, b[1] * BLOCO
     casa = lambda g: (c := g.representative_point()).x // BLOCO == b[0] and c.y // BLOCO == b[1]
+    osm, refeita = quadras.trocar(osm, b, BLOCO)       # quarteirões retraçados à mão
     pols, dados, vistos = [], [], set()
     for g, h in osm:
         for r in shapely.get_parts((g if g.is_valid else g.buffer(0)).simplify(.23)):
@@ -1104,7 +1122,7 @@ def predios(b, osm, terra, vias, R, alto):
                 dados.append(h)
     base = shapely.STRtree(pols)
     fixos = list(pols)
-    for r in cadastro(b):
+    for r in cadastro(b) if refeita is None else (p for r in cadastro(b) for p in shapely.get_parts(r.difference(refeita)) if p.geom_type == 'Polygon'):
         if r.area < 20 or not casa(r) or not terra.intersects(r):
             continue
         perto = base.query(r, predicate='intersects')

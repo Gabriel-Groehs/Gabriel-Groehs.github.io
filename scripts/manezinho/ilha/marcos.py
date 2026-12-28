@@ -153,11 +153,14 @@ def main():
             continue
         vistos.add(ch)
         cand.append((nome, cat, x, z))
+    # agências Unicred que o OSM não tem, no ponto do endereço público (Estreito e Campeche: rua certa, número aproximado)
+    extras = {(x, z) for x, z in ((-476.6, -289.7), (-6325.9, -1323.1), (-3312.2, -322.4), (3913.7, -6914.9), (3493.5, 10856.4))}
+    cand += [('Unicred', 'banco', x, z) for x, z in sorted(extras)]
     faces = {}
     fora = 0
     for nome, cat, x, z in cand:
         p = Point(x, z)
-        k = arvore.query_nearest(p, max_distance=30, all_matches=False)
+        k = arvore.query_nearest(p, max_distance=150 if (x, z) in extras else 30, all_matches=False)
         if not len(k):
             fora += 1
             continue

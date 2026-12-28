@@ -554,5 +554,5 @@ window.MTAIlhaTerreos = (() => {
     for (const m of abertos) { const a = x - m.x, b = z - m.z; if (Math.abs(a * m.cos + b * m.sen) < m.w / 2 && Math.abs(a * m.s + b * m.c) < m.prof / 2) return m.y - .02; }
     return null;
   }
-  return Object.freeze({ altar, rever: q => { negado.delete(q.k); }, quadro, piso, abertos, est, medir, uniformes: { uAbN: N, uAbA: A, uAbB: B, uAbO: O }, aberto: q => salas.get(q.k)?.aberto === true, pontos: () => abertos.flatMap(m => m.pontos) });
+  return Object.freeze({ material: () => { T ??= window.__mtaDebug.T3; L ??= window.MTAIlhaLugares; materiais(); return matSala; }, altar, rever: q => { negado.delete(q.k); }, quadro, piso, abertos, est, medir, uniformes: { uAbN: N, uAbA: A, uAbB: B, uAbO: O }, aberto: q => salas.get(q.k)?.aberto === true, pontos: () => abertos.flatMap(m => m.pontos) });
 })();

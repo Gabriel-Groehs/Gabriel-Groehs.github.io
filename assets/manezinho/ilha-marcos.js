@@ -162,7 +162,7 @@ window.MTAIlhaMarcos = (() => {
 
   // ---------------------------------------------------------------- Ponte Hercílio Luz
   // eixo do tabuleiro (OSM): s em metros a partir da cabeceira insular
-  const H = { a: [-1330.8, -502.5, 23.69], b: [-2056.1, -347.6, 23.13] };
+  const H = { a: [-1330.8, -502.5, 23.74], b: [-2056.1, -347.6, 24.35] };
   H.L = Math.hypot(H.b[0] - H.a[0], H.b[1] - H.a[1]); H.t = [(H.b[0] - H.a[0]) / H.L, (H.b[1] - H.a[1]) / H.L]; H.n = [-H.t[1], H.t[0]];
   H.torre = [252, 591.5]; H.alto = 50;
   function hercilio(k) {

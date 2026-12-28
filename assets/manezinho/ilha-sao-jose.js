@@ -17,21 +17,27 @@ window.MTAIlhaSaoJose = (() => {
     return { O: M(m.a[0] + m.u[0] * m.L / 2, m.a[1] + m.u[1] * m.L / 2), t: D([-m.u[0], -m.u[1]]), n: D(m.n), L: m.L, a: m.a, u: m.u, nn: m.n };
   }
   /** Colisão do corpo em fatias, na direção da fachada, com o corredor da galeria livre. */
-  function fatias(q, F, H, vao, fundo, forro = 7.2) {
+  function fatias(q, F, H, vao, fundo, forro = 7.2, abertas = []) {
     const [O, t, n] = eixo(q), ang = Math.atan2(F.t[1], F.t[0]);
     const c = q.c.map(p => { const w = no(O, t, n, p[0], p[1]), x = w[0] - F.O[0], z = w[1] - F.O[1]; return [x * F.t[0] + z * F.t[1], x * F.n[0] + z * F.n[1]]; });
-    const s0 = Math.min(...c.map(p => p[0])), s1 = Math.max(...c.map(p => p[0])), cortes = new Set([s0, s1, -vao, vao]); for (let s = Math.ceil(s0 / 7) * 7; s < s1; s += 7) if (Math.abs(Math.abs(s) - vao) > 1.5) cortes.add(s);
+    const s0 = Math.min(...c.map(p => p[0])), s1 = Math.max(...c.map(p => p[0])), cortes = new Set([s0, s1, -vao, vao]), LD = vao + PROF; if (abertas.length) for (const s of [-LD, LD]) if (s > s0 && s < s1) cortes.add(s);
+    for (let s = Math.ceil(s0 / 7) * 7; s < s1; s += 7) if (Math.abs(Math.abs(s) - vao) > 1.5 && !(abertas.length && Math.abs(s) > vao && Math.abs(s) < LD + 1)) cortes.add(s);
     const S = [...cortes].sort((a, b) => a - b), l = [];
     for (let i = 1; i < S.length; i++) {
       const m = (S[i - 1] + S[i]) / 2, x = []; if (S[i] - S[i - 1] < .1) continue;
       c.forEach((p, k) => { const r = c[(k + 1) % c.length]; if (p[0] > m !== r[0] > m) x.push(p[1] + (r[1] - p[1]) * (m - p[0]) / (r[0] - p[0])); }); x.sort((a, b) => a - b);
       for (let k = 0; k + 1 < x.length; k += 2) {
         let [f0, f1] = [x[k], x[k + 1]]; if (Math.abs(m) < vao && f1 > -1) f1 = -fundo; if (f1 - f0 < .3) continue;
-        const u = l[l.length - 1]; if (u && Math.abs(u[1] - S[i - 1]) < .01 && Math.abs(u[2] - f0) < .6 && Math.abs(u[3] - f1) < .6) { u[1] = S[i]; continue; }
+        const u = l[l.length - 1]; if (u && !(abertas.length && (Math.abs(Math.abs(S[i - 1]) - LD) < .01 || Math.abs(Math.abs(S[i - 1]) - vao) < .01)) && Math.abs(u[1] - S[i - 1]) < .01 && Math.abs(u[2] - f0) < .6 && Math.abs(u[3] - f1) < .6) { u[1] = S[i]; continue; }
         l.push([S[i - 1], S[i], f0, f1]);
       }
     }
-    const caixas = l.map(([a, b, f0, f1]) => [...no(F.O, F.t, F.n, (a + b) / 2, (f0 + f1) / 2), (b - a) / 2, (f1 - f0) / 2, ang, q.y - 3, q.y + H]);
+    // a faixa das lojas: onde há loja aberta o corpo só existe acima do forro
+    const pec = []; for (const [a, b, f0, f1] of l) {
+      const m = (a + b) / 2, vaos = Math.abs(m) > vao && Math.abs(m) < LD ? abertas.filter(o => o.s === Math.sign(m)).map(o => [o.f - 8.4, o.f - .6]).sort((x, y) => x[0] - y[0]) : []; let f = f0;
+      for (const [x, y] of vaos) { if (x > f) pec.push([a, b, f, x, -3]); pec.push([a, b, x, y, forro]); f = y; } if (f1 > f) pec.push([a, b, f, f1, -3]);
+    }
+    const caixas = pec.map(([a, b, f0, f1, y]) => [...no(F.O, F.t, F.n, (a + b) / 2, (f0 + f1) / 2), (b - a) / 2, (f1 - f0) / 2, ang, q.y + y, q.y + H]);
     caixas.push([...no(F.O, F.t, F.n, 0, -fundo / 2), vao, fundo / 2, ang, q.y + forro, q.y + H]);       // laje sobre a galeria
     return caixas;
   }
@@ -40,6 +46,47 @@ window.MTAIlhaSaoJose = (() => {
   // segundo piso: altura entre pisos, forro e a escada rolante (sobe de f0 a f1, no eixo da galeria)
   const PE2 = 5.1, FORRO = 10.3, ESCADA = { f0: -20, f1: -29.5 };
   const LOJAS = [["MODA & CIA", "#7a2c4a"], ["CALÇADOS DO SUL", "#23314d"], ["LIVRARIA DA ILHA", "#5a3a22"], ["ÓTICA CENTRAL", "#1d5c6b"], ["CAFÉ DA MANHÃ", "#4a3223"], ["BRINQUEDOS", "#c2571a"], ["CELULARES", "#26282c"], ["PERFUMARIA", "#8a5a7c"], ["ESPORTES", "#1f5fa8"], ["JOIAS", "#3a3126"], ["CASA & DECORAÇÃO", "#5f6f4a"], ["SORVETES", "#c94f6d"]];
+  // ---- lojas em que se entra: uma sim, uma não, dos dois lados e nos dois pisos. d = da galeria para dentro, a = ao longo da vitrine
+  const PROF = 7, CORES = [0x9c4a55, 0x3f6e8c, 0xd9a23c, 0x5f7f5a, 0x4a4b52, 0xe3ddd0, 0xb5603a, 0x7d6a94], MADE = 0xa98a62, CLA = 0xf2efe6;
+  const VARIA = [4, 0, 2, 8, 5, 10, 11, 1, 6, 7, 3, 9], ramo = (q, i, s, nv) => (i + (s > 0)) % 2 ? (i * 2 + (s > 0) + q.id.length + nv * 5) % LOJAS.length : VARIA[(i + nv * 6 + q.id.length) % LOJAS.length];
+  function lojasDe(q, F, vao, fundo) {
+    const [O, t, n] = eixo(q), c = q.c.map(p => { const w = no(O, t, n, p[0], p[1]), x = w[0] - F.O[0], z = w[1] - F.O[1]; return [x * F.t[0] + z * F.t[1], x * F.n[0] + z * F.n[1]]; });
+    const dentro = (s, f) => { let k = false; c.forEach((p, i) => { const r = c[(i + 1) % c.length]; if (p[1] > f !== r[1] > f && s < p[0] + (r[0] - p[0]) * (f - p[1]) / (r[1] - p[1])) k = !k; }); return k; };
+    const l = []; for (let i = 0; i < Math.floor((fundo - 3) / 9); i++) for (const s of [-1, 1]) { const f = -2 - i * 9; if ((i + (s > 0)) % 2 === 0 && [[1, .2], [PROF + .6, .2], [PROF + .6, 8.8]].every(([d, a]) => dentro(s * (vao + d), f - a))) l.push({ i, s, f }); }
+    return l;
+  }
+  /** Móveis de uma loja: [d0, d1, a0, a1, y0, y1, cor, sólido]. */
+  function moveis(r, k) {
+    const L = [], b = (...x) => L.push(x), P = PROF, cor = j => CORES[Math.abs(j * 5 + k * 3) % CORES.length], comida = r === 4 || r === 11;
+    if (comida) {
+      b(P - 2.2, P - 1.55, 1, 8, 0, 1.02, r === 4 ? 0x6b4a30 : 0xf3d9df, 1); b(P - 2.3, P - 1.45, .95, 8.05, 1.02, 1.08, ESC); b(P - 2.15, P - 1.65, 2, 5, 1.08, 1.5, 0xcfe3e6); for (let j = 0; j < 9; j++) b(P - 2.05, P - 1.75, 2.1 + j * .32, 2.32 + j * .32, 1.1, 1.24, r === 4 ? [0xc98f4a, 0x8a5a34, 0xe9d2a0][j % 3] : [0xf2a8b8, 0xf6e7b0, 0x7a4a34, 0xa9d8a0][j % 4]);
+      for (let j = 0; j < 3; j++) { b(P - .1, P - .06, 1.4 + j * 2.2, 3.2 + j * 2.2, 2.1, 3, ESC); for (let w = 0; w < 4; w++) b(P - .12, P - .1, 1.6 + j * 2.2, 2.7 + j * 2.2, 2.24 + w * .18, 2.29 + w * .18, 0xf3e6c4); } b(P - .55, P - .1, 6.4, 7.8, 0, 1.5, 0x8f979b); b(P - .5, P - .15, 6.7, 7.5, 1.5, 1.95, 0xb23a2e);
+      for (const [d, a] of [[1.4, 2], [1.4, 6.9], [3.2, 4.5]]) { b(d - .38, d + .38, a - .38, a + .38, .71, .75, MADE, 1); b(d - .04, d + .04, a - .04, a + .04, 0, .71, ESC); for (const e of [-1, 1]) { b(d - .2, d + .2, a + e * .72 - .2, a + e * .72 + .2, .42, .47, r === 4 ? 0x7a4a2c : 0xe58aa0); b(d - .2, d + .2, a + e * .92 - .02, a + e * .92 + .02, .47, .9, r === 4 ? 0x7a4a2c : 0xe58aa0); b(d - .04, d + .04, a + e * .72 - .04, a + e * .72 + .04, 0, .42, ESC); } b(d - .06, d + .06, a - .05, a + .05, .75, .85, 0xffffff); }
+      return L;
+    }
+    b(P - 2, P - 1.4, 5.6, 7.9, 0, 1.02, MADE, 1); b(P - 2.08, P - 1.32, 5.55, 7.95, 1.02, 1.07, CLA); b(P - 1.85, P - 1.5, 6.4, 6.8, 1.07, 1.36, ESC); b(P - .1, P - .05, 5.4, 8, 1.6, 2.9, MADE);
+    const manequim = (d, a, j) => { b(d - .3, d + .3, a - .3, a + .3, 0, .14, CLA, 1); b(d - .1, d + .1, a - .17, a - .02, .14, .92, ESC); b(d - .1, d + .1, a + .02, a + .17, .14, .92, ESC); b(d - .13, d + .13, a - .22, a + .22, .92, 1.5, cor(j)); for (const e of [-.28, .28]) b(d - .06, d + .06, a + e - .05, a + e + .05, .95, 1.46, cor(j)); b(d - .05, d + .05, a - .05, a + .05, 1.5, 1.58, 0xcaa68a); b(d - .1, d + .1, a - .09, a + .09, 1.58, 1.82, 0xcaa68a); };
+    const parede = (y0, dy, n, item) => { for (const l of [0, 1]) { const A = (x, y) => l ? [9 - y, 9 - x] : [x, y]; b(.9, 5, ...A(.62, .66), 0, y0 + dy * n, MADE); for (let w = 0; w < n; w++) { b(.9, 5, ...A(.62, 1), y0 + w * dy, y0 + w * dy + .04, MADE); item(l, w, y0 + w * dy + .04, A); } b(.9, 5, ...A(.62, 1), 0, .1, MADE, 1); } };
+    if (r === 0 || r === 8) {          // roupa: araras com cabides, manequins, espelho
+      for (const [a, d0, d1] of [[1.15, 1.3, 5], [7.85, 1.3, 4.4], [4.5, 2, 4.2]]) { b(d0, d1, a - .02, a + .02, 1.62, 1.66, 0xb9bfc1); for (const d of [d0, d1 - .04]) b(d, d + .04, a - .02, a + .02, 0, 1.62, 0xb9bfc1); b(d0, d1, a - .24, a + .24, 0, .05, ESC, 1); for (let d = d0 + .12, j = 0; d < d1 - .1; d += .15, j++) b(d, d + .1, a - .24, a + .24, .62 + (j * 7 + k) % 3 * .12, 1.56, cor(j / 3 | 0)); }
+      manequim(.75, 2.4, 1); manequim(.75, 6.6, 4); b(P - .1, P - .06, 1.2, 2.4, .3, 2.2, 0xc6dade); b(P - .12, P - .1, 3, 4.8, .1, 2.3, 0x7a2c4a); if (r === 8) for (let j = 0; j < 6; j++) b(3 + j * .3, 3.2 + j * .3, 4.4, 4.6, 1.68, 1.88, [0xffffff, 0xd9772a, 0xf0e14a][j % 3]);
+    } else if (r === 1) { parede(.45, .42, 4, (l, w, y, A) => { for (let d = 1.05, j = 0; d < 4.8; d += .42, j++) for (const e of [0, .14]) b(d + e, d + e + .1, ...A(.68, .94), y, y + .1, cor(j + w * 3)); }); b(2.2, 4.2, 4.2, 4.8, .3, .46, 0x7a4a2c, 1); b(2.3, 4.1, 4.3, 4.7, 0, .3, ESC); }
+    else if (r === 2) { parede(.12, .4, 5, (l, w, y, A) => { for (let d = .95, j = 0; d < 4.9; d += .2, j++) b(d, d + .17, ...A(.68, .92), y, y + .2 + (j * 7 + w * 3) % 4 * .035, cor(j + w)); }); b(2, 4, 3.9, 5.1, .7, .76, MADE, 1); b(2.2, 3.8, 4.1, 4.9, 0, .7, MADE); for (let j = 0; j < 8; j++) b(2.1 + j % 4 * .46, 2.4 + j % 4 * .46, 4 + (j / 4 | 0) * .55, 4.42 + (j / 4 | 0) * .55, .76, .82 + j % 3 * .06, cor(j)); }
+    else if (r === 5) { parede(.2, .55, 4, (l, w, y, A) => { for (let d = .95, j = 0; d < 4.8; d += .45, j++) b(d, d + .36, ...A(.68, .96), y, y + .26 + (j + w) % 3 * .08, [0xd8322c, 0x2f7fd1, 0xf2c62e, 0x3f9a4a, 0xe8622c, 0xb04a9a][(j + w * 2 + l) % 6]); }); for (let j = 0; j < 5; j++) { b(2 + j % 3 * .8, 2.5 + j % 3 * .8, 4 + (j / 3 | 0) * .7, 4.5 + (j / 3 | 0) * .7, 0, .5, [0xd8322c, 0x2f7fd1, 0xf2c62e, 0x3f9a4a][j % 4], 1); } }
+    else if (r === 10) { b(1.2, 2.1, 2.4, 4.6, .12, .44, 0x6b7f8c, 1); b(1.2, 1.4, 2.4, 4.6, .44, .85, 0x5d707c); b(2.6, 3.2, 3, 4, .36, .41, MADE, 1); b(1, 4, 2, 5, 0, .012, 0xc9b49a); b(1.3, 1.5, 5.2, 5.4, 0, 1.4, ESC); b(1.2, 1.6, 5.1, 5.5, 1.4, 1.75, 0xffe9b8); b(3.6, 5, 1, 1.5, 0, .8, MADE, 1); for (let j = 0; j < 6; j++) b(3.7 + j * .21, 3.8 + j * .21, 1.15, 1.3, .8, 1 + j % 3 * .12, cor(j)); for (let j = 0; j < 4; j++) b(P - .1, P - .05, 1 + j, 1.7 + j, 1.4 + j % 2 * .3, 2 + j % 2 * .3, cor(j + 2)); }
+    else { for (const a of [.95, 8.05]) { b(1.2, 5.2, a - .3, a + .3, 0, .82, CLA, 1); b(1.2, 5.2, a - .3, a + .3, .84, 1.02, 0xbcd6da); b(1.2, 5.2, a < 4 ? .62 : 8.34, a < 4 ? .66 : 8.38, 1.35, 2.7, r === 9 ? ESC : 0xe6eef0); for (let j = 0; j < 11; j++) { b(1.35 + j * .35, 1.5 + j * .35, a - .1, a + .12, 1.02, r === 7 ? 1.2 : 1.06, r === 9 ? 0xd9b45a : r === 6 ? ESC : cor(j)); b(1.35 + j * .35, 1.55 + j * .35, a < 4 ? .66 : 8.24, a < 4 ? .76 : 8.34, 1.6 + j % 3 * .35, 1.7 + j % 3 * .35, r === 9 ? 0xd9b45a : cor(j + 2)); } } b(2.2, 4, 4, 5, 0, .9, r === 9 ? 0x3a3126 : MADE, 1); b(2.15, 4.05, 3.95, 5.05, .9, .95, CLA); for (let j = 0; j < 8; j++) b(2.3 + j % 4 * .42, 2.45 + j % 4 * .42, 4.2 + (j / 4 | 0) * .4, 4.4 + (j / 4 | 0) * .4, .95, 1.02 + (r === 7 ? .14 : 0), cor(j + 1)); }
+    return L;
+  }
+  const tom = (c, k) => (Math.min(255, (c >> 16) * k) << 16) | (Math.min(255, (c >> 8 & 255) * k) << 8) | Math.min(255, (c & 255) * k);
+  /** Sala e móveis da loja aberta, na mesma malha da galeria. */
+  function lojaAberta(e, sala, lamp, V, { s, f }, y, teto, r, k) {
+    const P = PROF, X = d => s * (V + d), T = Math.min(teto, y + 4.2), fc = (pts, n, c, m = sala) => e.face(m, pts.map(([d, h, a]) => [X(d), h, f - a]), [n[0] * s, n[1], n[2]], c), par = [0xe9e3d6, 0xe3e6e6, 0xeadfd2, 0xe0e4da][r % 4];
+    for (let j = 0; j < 4; j++) for (let w = 0; w < 4; w++) { const d = j * P / 4, a = .6 + w * 1.95; fc([[d, y, a], [d + P / 4, y, a], [d + P / 4, y, a + 1.95], [d, y, a + 1.95]], [0, 1, 0], r % 3 === 1 ? ((j + w) % 2 ? 0xa88560 : 0xb08d68) : (j + w) % 2 ? 0xd6d1c5 : 0xe0dbd0); }
+    fc([[0, T, .6], [P, T, .6], [P, T, 8.4], [0, T, 8.4]], [0, -1, 0], 0xf0ede4); fc([[P, y, .6], [P, y, 8.4], [P, T, 8.4], [P, T, .6]], [-1, 0, 0], tom(par, .96)); fc([[0, y, .6], [P, y, .6], [P, T, .6], [0, T, .6]], [0, 0, -1], tom(par, .88)); fc([[0, y, 8.4], [P, y, 8.4], [P, T, 8.4], [0, T, 8.4]], [0, 0, 1], tom(par, .92));
+    for (const [a, b, h0, h1] of [[0, .6, y, teto], [8.4, 9, y, teto], [.6, 8.4, y + 3.4, teto]]) fc([[0, h0, a], [0, h0, b], [0, h1, b], [0, h1, a]], [-1, 0, 0], k % 2 ? 0xc9c1af : 0xbdb4a1);
+    for (const d of [1.6, 4.4]) for (const a of [2.6, 6.4]) fc([[d - .7, T - .03, a - .2], [d + .7, T - .03, a - .2], [d + .7, T - .03, a + .2], [d - .7, T - .03, a + .2]], [0, -1, 0], 0xffffff, lamp);
+    for (const [d0, d1, a0, a1, h0, h1, c] of moveis(r, k)) { const u = y + h0, v = y + h1; fc([[d0, v, a0], [d1, v, a0], [d1, v, a1], [d0, v, a1]], [0, 1, 0], c); if (h0 > .5) fc([[d0, u, a0], [d1, u, a0], [d1, u, a1], [d0, u, a1]], [0, -1, 0], tom(c, .6)); fc([[d0, u, a0], [d0, u, a1], [d0, v, a1], [d0, v, a0]], [-1, 0, 0], tom(c, .86)); fc([[d1, u, a0], [d1, u, a1], [d1, v, a1], [d1, v, a0]], [1, 0, 0], tom(c, .7)); fc([[d0, u, a0], [d1, u, a0], [d1, v, a0], [d0, v, a0]], [0, 0, 1], tom(c, .78)); fc([[d0, u, a1], [d1, u, a1], [d1, v, a1], [d0, v, a1]], [0, 0, -1], tom(c, .78)); }
+  }
   /** Mezanino em volta do vão central, passarela no alto da escada, guarda-corpo de vidro e o corpo da escada rolante. */
   function segundoPiso(e, M, sala, lamp, { V, D, piso, cor }) {
     const y = piso + PE2, m = V / 2, { f0, f1 } = ESCADA, lajes = [[-V, -m, -D, 0], [m, V, -D, 0], [-m, m, f1 - 3.6, f1], [-m, m, -D, -D + 5]];
@@ -64,7 +111,8 @@ window.MTAIlhaSaoJose = (() => {
   }
   function shopping(q, { H, parede, painel, cor, nome, fundo, tinta, vao = 8, claraboias = 6, deposito = false, duplo = false, naPonta = false }) {
     const F = fachada(q, naPonta), ang = Math.atan2(F.t[1], F.t[0]), quiosques = []; for (let f = -14; f > -fundo + 14; f -= 13) if (!duplo || f > ESCADA.f0 + 3 || f < ESCADA.f1 - 5) quiosques.push(f);
-    const caixas = fatias(q, F, H, vao, fundo, duplo ? FORRO : 7.2); for (const f of quiosques) caixas.push([...no(F.O, F.t, F.n, 0, f), 1.5, 2.2, ang, q.y - 1, q.y + 2.3]);
+    const abertas = deposito ? [] : lojasDe(q, F, vao, fundo), caixas = fatias(q, F, H, vao, fundo, duplo ? FORRO : 7.2, abertas); for (const l of abertas) for (const nv of duplo ? [0, 1] : [0]) for (const [d0, d1, a0, a1, y0, y1, , sol] of moveis(ramo(q, l.i, l.s, nv), l.i + nv)) if (sol) caixas.push([...no(F.O, F.t, F.n, l.s * (vao + (d0 + d1) / 2), l.f - (a0 + a1) / 2), (d1 - d0) / 2, (a1 - a0) / 2, ang, q.y + .1 + nv * PE2 + y0, q.y + .1 + nv * PE2 + Math.max(y1, .7)]);
+    for (const f of quiosques) caixas.push([...no(F.O, F.t, F.n, 0, f), 1.5, 2.2, ang, q.y - 1, q.y + 2.3]);
     for (const s of [-vao - 3, vao + 3]) caixas.push([...no(F.O, F.t, F.n, s, 5.6), .5, .5, ang, q.y - 1, q.y + 8]);
     if (duplo) {        // guarda-corpos do vão e das escadas, fechamento embaixo delas e vidro da frente no piso de cima
       const cx = (s0, s1, f0, f1, y0, y1) => caixas.push([...no(F.O, F.t, F.n, (s0 + s1) / 2, (f0 + f1) / 2), (s1 - s0) / 2, (f1 - f0) / 2, ang, q.y + .1 + y0, q.y + .1 + y1]), { f0, f1 } = ESCADA, m = vao / 2, U = PE2;
@@ -73,7 +121,7 @@ window.MTAIlhaSaoJose = (() => {
       for (let i = 0; i < 6; i++) { const a = f0 + (f1 - f0) * i / 6, b = f0 + (f1 - f0) * (i + 1) / 6; for (const s of [-1.5, 0, 1.5]) cx(s - .06, s + .06, b, a, i ? U * i / 6 - .5 : 0, U * (i + 1) / 6 + .7); }
       cx(-1.5, 1.5, f1 - .1, f1 + .1, 0, U - .6); cx(-vao, vao, -.1, .1, U - .2, FORRO);
     }
-    galerias.push({ q, F, vao, fundo, duplo, deposito });
+    galerias.push({ q, F, vao, fundo, duplo, deposito, abertas });
     return { caixas, erguer(k) {
       const M = materiais(k), [O, t, n] = eixo(q), g = q.y, o = obra(k, O, t, n), daFrente = (a, b) => a === F.a;
       let ie = 0; q.c.forEach((a, i) => { if (a === F.a) ie = i; });
@@ -116,11 +164,11 @@ window.MTAIlhaSaoJose = (() => {
             for (let j = 0; j < 9; j++) { const v = (j * 7 + w * 5 + i * 3 + (s > 0)) % 11, a = f - .45 - j * .92, h = .5 + v % 4 * .2; if (v) e.caixa(sala, ...lado(.05, .6), y + .1, y + .1 + h, a - .8, a, [0xb98d5a, 0xd8d3c6, 0x4f8f3f, 0xc9b458, 0x8a6a48, 0x5d7f9c][v % 6]); } }
           continue;
         }
-        const f = -2 - i * 9, x = s * (V - .02), r = (i * 2 + (s > 0) + q.id.length + nv * 5) % LOJAS.length, par = (y0, y1, a, b, d = 0) => [[x - s * d, y0, a], [x - s * d, y0, b], [x - s * d, y1, b], [x - s * d, y1, a]];
-        e.face(sala, par(piso, teto, f - 9, f), [-s, 0, 0], i % 2 ? 0xc9c1af : 0xbdb4a1); e.face(dentro, par(piso + .3, piso + 3.4, f - 8.4, f - .6, .03), [-s, 0, 0], 0xffffff);
+        const f = -2 - i * 9, x = s * (V - .02), r = ramo(q, i, s, nv), ab = abertas.find(l => l.i === i && l.s === s), par = (y0, y1, a, b, d = 0) => [[x - s * d, y0, a], [x - s * d, y0, b], [x - s * d, y1, b], [x - s * d, y1, a]];
+        if (ab) lojaAberta(e, sala, lamp, V, ab, piso, teto, r, i + nv); else e.face(sala, par(piso, teto, f - 9, f), [-s, 0, 0], i % 2 ? 0xc9c1af : 0xbdb4a1); if (!ab) e.face(dentro, par(piso + .3, piso + 3.4, f - 8.4, f - .6, .03), [-s, 0, 0], 0xffffff);
         // manequins e prateleiras em silhueta, atrás do vidro
-        for (let j = 0; j < 5; j++) { const a = f - 1.4 - j * 1.55, cr = [0x9c4a55, 0x3f6e8c, 0xd9a23c, 0x5f7f5a, 0x4a4b52][(j + i + r) % 5]; if ((r + j) % 3) { e.face(sala, par(piso + .9, piso + 1.75, a - .27, a + .27, .05), [-s, 0, 0], cr); e.face(sala, par(piso + .3, piso + .9, a - .16, a + .16, .05), [-s, 0, 0], ESC); e.face(sala, par(piso + 1.8, piso + 2.05, a - .1, a + .1, .05), [-s, 0, 0], 0xcaa68a); } else for (let w = 0; w < 4; w++) e.face(sala, par(piso + .6 + w * .62, piso + .95 + w * .62, a - .6, a + .6, .05), [-s, 0, 0], [cr, 0xe8e2d2, 0x7a5a3c][w % 3]); }
-        e.face(M.chapa, par(piso + 3.4, piso + 3.52, f - 8.6, f - .4, .1), [-s, 0, 0], ESC); for (const a of [f - .5, f - 3.4, f - 5.6, f - 8.5]) e.caixa(M.chapa, Math.min(x, x - s * .12), Math.max(x, x - s * .12), piso, piso + 3.45, a - .05, a + .05, 0x5c6064);
+        if (!ab) for (let j = 0; j < 5; j++) { const a = f - 1.4 - j * 1.55, cr = [0x9c4a55, 0x3f6e8c, 0xd9a23c, 0x5f7f5a, 0x4a4b52][(j + i + r) % 5]; if ((r + j) % 3) { e.face(sala, par(piso + .9, piso + 1.75, a - .27, a + .27, .05), [-s, 0, 0], cr); e.face(sala, par(piso + .3, piso + .9, a - .16, a + .16, .05), [-s, 0, 0], ESC); e.face(sala, par(piso + 1.8, piso + 2.05, a - .1, a + .1, .05), [-s, 0, 0], 0xcaa68a); } else for (let w = 0; w < 4; w++) e.face(sala, par(piso + .6 + w * .62, piso + .95 + w * .62, a - .6, a + .6, .05), [-s, 0, 0], [cr, 0xe8e2d2, 0x7a5a3c][w % 3]); }
+        e.face(M.chapa, par(piso + 3.4, piso + 3.52, f - 8.6, f - .4, .1), [-s, 0, 0], ESC); for (const a of ab ? [f - .5, f - 8.5] : [f - .5, f - 3.4, f - 5.6, f - 8.5]) e.caixa(M.chapa, Math.min(x, x - s * .12), Math.max(x, x - s * .12), piso, piso + 3.45, a - .05, a + .05, 0x5c6064);
         const y0 = piso + 3.6, y1 = piso + 4.55, a = f - 7.4, b = f - 1.6; const [p0, p1] = s > 0 ? [a, b] : [b, a], xp = x - s * .08; e.face(placaDe(r), [[xp, y0, p0], [xp, y0, p1], [xp, y1, p1], [xp, y1, p0]], [-s, 0, 0], 0xffffff, UV);
       }
       }
@@ -237,12 +285,27 @@ window.MTAIlhaSaoJose = (() => {
       if (!u.a.root.parent) d.scene.add(u.a.root); u.a.root.visible = true;
     }
   }
+  // quem atende nas lojas mais próximas, e o que se compra no balcão
+  const VENDE = [["Comprar uma camisa · R$ 90", 90, "Camisa nova, nota no bolso."], ["Comprar um tênis · R$ 220", 220, "Tênis novo no pé."], ["Comprar um livro · R$ 45", 45, "Um livro sobre a história da Ilha."], ["Comprar óculos de sol · R$ 150", 150, "Óculos escuros para a praia."], ["Tomar um café com pão de queijo · R$ 18", 18, "Café passado e pão de queijo quentinho. Vida cheia.", 100], ["Levar um brinquedo para a Sol e a Luna · R$ 35", 35, "Uma bolinha que apita. Vai ter festa em casa."], ["Comprar um carregador · R$ 60", 60, "Celular salvo."], ["Comprar um perfume para a Deise · R$ 180", 180, "Embrulhado para presente."], ["Comprar uma bola de futevôlei · R$ 80", 80, "Pronta para a areia."], ["Comprar um anel para a Deise · R$ 900", 900, "Brilhou na caixinha."], ["Comprar uma luminária · R$ 120", 120, "Vai ficar bonita na sala."], ["Tomar um sorvete · R$ 14", 14, "Duas bolas na casquinha. Vida cheia.", 100]];
+  const balcoes = [], equipe = []; let relogio = 0;
+  function atender(d, agora) {
+    const { q, F, vao, duplo, abertas } = onde ?? {}, OX = window.MTAIlha.OX, p = d.player.pos, world = window.MTACidadeKit?.world; if (agora < relogio || !world) return; relogio = agora + 700; balcoes.length = 0; if (!onde) { for (const a of equipe) a.root.visible = false; return; }
+    const l = []; for (const o of abertas) for (const nv of duplo ? [0, 1] : [0]) { const [x, z] = no(F.O, F.t, F.n, o.s * (vao + PROF - .85), o.f - 6.7), y = q.y + .1 + nv * PE2; l.push({ o, nv, x: x + OX, z, y, d: Math.hypot(x + OX - p.x, z - p.z) + Math.abs(y - p.y) * 6 }); }
+    l.sort((a, b) => a.d - b.d).slice(0, 4).forEach((v, i) => {
+      if (!equipe[i]) { if (v.d > 40) return; equipe[i] = world.makePerson(92100 + i * 53, { prop: true, hat: null }); d.scene.add(equipe[i].root); }
+      const a = equipe[i], [bx, bz] = no(F.O, F.t, F.n, v.o.s * (vao + PROF - 2.75), v.o.f - 6.7), [t, custo, fala, vida] = VENDE[ramo(q, v.o.i, v.o.s, v.nv)];
+      a.root.visible = v.d < 45; a.root.position.set(v.x, v.y, v.z); a.root.rotation.y = Math.atan2(-F.t[0] * v.o.s, -F.t[1] * v.o.s); a.pose(.05, { mode: "idle", speed: 0 });
+      balcoes.push({ x: bx + OX, z: bz, y: v.y, range: 1.5, rise: 1, label: t, use() { const s = world.save; if (s.money < custo) { world.notify("Saldo insuficiente.", 2.2); return; } s.money -= custo; if (vida) world.player.health = 100; world.saveProfile(); world.notify(fala + " · R$ " + custo, 2.8); } });
+    });
+  }
   let degraus = null; const PASSOS = 23;
   /** Pisos em que se anda no andar de cima e as duas esteiras da escada; uma vez só, quando o jogo já existe. */
   function pisosDeCima(d) {
     const OX = window.MTAIlha.OX, { f0, f1 } = ESCADA;
-    for (const { q, F, vao: V, fundo: D, duplo } of galerias) if (duplo) {
+    for (const { q, F, vao: V, fundo: D, duplo, abertas } of galerias) if (duplo || abertas.length) {
       const base = q.y + .1, chao = (s0, s1, a, b, h, tol) => { const [x, z] = no(F.O, F.t, F.n, (s0 + s1) / 2, (a + b) / 2); d.addSurface({ name: "ilha:" + q.id, cx: x + OX, cz: z, ang: Math.atan2(F.n[1], F.n[0]), hl: (b - a) / 2, hw: (s1 - s0) / 2, h, tol, deck: true }); }, alto = () => base + PE2;
+      for (const l of abertas) for (const nv of duplo ? [0, 1] : [0]) chao(...(l.s > 0 ? [V - .05, V + PROF] : [-V - PROF, -V + .05]), l.f - 8.4, l.f - .6, () => base + nv * PE2, .9);
+      if (!duplo) continue;
       for (const [s0, s1, a, b] of [[-V, -V / 2, -D, 0], [V / 2, V, -D, 0], [-V / 2, V / 2, f1 - 3.6, f1], [-V / 2, V / 2, -D, -D + 5]]) chao(s0, s1, a, b, alto, .9);
       chao(-1.45, 1.45, f1, f0, u => base + PE2 * (1 - u) / 2, .9);
     }
@@ -266,7 +329,7 @@ window.MTAIlhaSaoJose = (() => {
     const d = window.__mtaDebug, dt = Math.min(.05, (agora - antes) / 1000); antes = agora;
     if (!d || d.state !== "play" || !window.MTAIlha) return;
     if (!pronto) { pronto = true; pisosDeCima(d); }
-    rolar(d, dt, agora);
+    rolar(d, dt, agora); atender(d, agora);
     const p = d.player.pos, OX = window.MTAIlha.OX, dist = G => Math.hypot(p.x - OX - G.F.O[0] + G.F.n[0] * G.fundo / 2, p.z - G.F.O[1] + G.F.n[1] * G.fundo / 2);
     if (onde && dist(onde) > 130) { for (const u of turma) u.a.root.visible = false; onde = null; }
     if (!onde) { const G = p.x > 1e4 && galerias.find(G => dist(G) < 100); if (G) chegarGente(G); if (!onde) return; }
@@ -280,5 +343,5 @@ window.MTAIlhaSaoJose = (() => {
     });
   }
   requestAnimationFrame(andar);
-  return Object.freeze({ lista, galerias, turma });
+  return Object.freeze({ lista, galerias, turma, pontos: () => balcoes });
 })();

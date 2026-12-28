@@ -40,14 +40,22 @@ window.MTAIlhaLugares = (() => {
     const p = D.shopping.base.p, n = p.length / 2, dentroDe = (x, z) => { let d = false; for (let k = 0, j = n - 1; k < n; j = k++) if (p[k * 2 + 1] > z !== p[j * 2 + 1] > z && x < (p[j * 2] - p[k * 2]) * (z - p[k * 2 + 1]) / (p[j * 2 + 1] - p[k * 2 + 1]) + p[k * 2]) d = !d; return d; };
     for (const q of lista) if (!q.beiramar && dentroDe(q.x - OX - q.nx, q.z - q.nz)) q.noShopping = true;
   }
+  { // agências Unicred de verdade: endereço público de cada uma (as que o OSM não tem entram por marcos.py)
+    const AG = [["Centro · Rua Tenente Silveira, 315", -476.6, -289.7], ["Centro · perto da Ponte", -1024.3, -361.5], ["Santa Mônica · Av. Madre Benvenuta, 1273", 3867.4, -794.8], ["Kobrasol · Av. Lédio João Martins, 125", -6619.7, 255.2], ["Campinas · Terra Firme", -6325.9, -1323.1], ["Estreito · Rua Santos Saraiva", -3312.2, -322.4], ["Saco Grande · SC-401, 5500", 3913.7, -6914.9], ["Campeche · Rod. Francisco Magno Vieira", 3493.5, 10856.4]];
+    for (const [agencia, x, z] of AG) {
+      let m = null;
+      for (const q of lista) { const l = Math.hypot(q.x - OX - x, q.z - z); if (/unicred/i.test(q.nome) && !q.agencia && l < 220 && (!m || l < m.l)) m = { q, l }; }
+      if (m) Object.assign(m.q, { nome: "Unicred", cat: "banco", w: Math.max(m.q.w, 7.6), agencia });
+    }
+  }
   { // agências Unicred, academias Pratique e lojas Koerich a mais, a pedido: ocupam só térreos de prédio sem nome no mapa
     const bairros = [["Centro", -119, 3], ["Beira-Mar", 100, -1150], ["Agronômica", 1150, -2050], ["Trindade", 2700, 100], ["Itacorubi", 4500, -900], ["Santa Mônica", 3600, -500], ["Coqueiros", -2900, 900], ["Estreito", -2800, -900], ["Capoeiras", -4400, -400], ["Jardim Atlântico", -4300, -2300], ["Ingleses", 15300, -17000], ["Canasvieiras", 9066, -18200], ["Jurerê", 5400, -17000], ["Campeche", 5500, 9300], ["Lagoa", 8000, 900], ["Saco dos Limões", 1600, 1300]];
     const vagos = lista.filter(q => q.cat === "predio");
-    bairros.forEach(([, x, z], i) => ["Unicred", "Pratique", "Koerich"].forEach((nome, r) => {
-      if (lista.some(q => q.nome.includes(nome) && Math.hypot(q.x - OX - x, q.z - z) < 900) && !(nome === "Unicred" && i < 2)) return;
+    bairros.forEach(([bairro, x, z], i) => ["Unicred", "Pratique", "Koerich"].forEach((nome, r) => {
+      if (lista.some(q => q.nome.includes(nome) && Math.hypot(q.x - OX - x, q.z - z) < 900)) return;
       let m = null;
       for (const q of vagos) { const l = Math.hypot(q.x - OX - x, q.z - z) + (i * 37 + r * 61) % 90; if (q.cat === "predio" && l < 1100 && (!m || l < m.l)) m = { q, l }; }
-      if (m) Object.assign(m.q, { nome, cat: ["banco", "academia", "loja"][r], w: 7.6 });
+      if (m) Object.assign(m.q, { nome, cat: ["banco", "academia", "loja"][r], w: 7.6, ...r ? {} : { agencia: bairro } });
     }));
   }
   const marcaDe = q => { if (["policia", "bombeiros", "igreja", "feira", "shopping", "posto", "publico"].includes(q.cat)) return null; const m = MARCAS.find(b => b[0].test(q.nome)); return m && q.w >= 3.4 && q.alt >= 3.9 ? [m[1], m[2]] : null; };
@@ -329,7 +337,7 @@ window.MTAIlhaLugares = (() => {
     pontos.length = 0;
     if (dentro) { pontos.push(...dentro.pontos); return; }
     const p = window.__mtaDebug.player.pos;
-    pontos.push(...terreo()?.pontos() ?? []);
+    pontos.push(...terreo()?.pontos() ?? [], ...window.MTAIlhaAtlantis?.pontos() ?? [], ...window.MTAIlhaSaoJose?.pontos() ?? []);
     for (const q of perto(p.x, p.z, 45)) {
       if (q.noShopping || terreo()?.aberto(q)) continue;
       const f = frente(q, 1.3), l = Math.hypot(p.x - f.x, p.z - f.z);
@@ -371,6 +379,6 @@ window.MTAIlhaLugares = (() => {
   setInterval(encostar, 60);
   /** Ícones no mapa grande: só de perto, e primeiro os de serviço. */
   const LETRA = { casa: ["c", "#b7d6a3"], banco: ["$", "#e8c468"], policia: ["P", "#8fb4ff"], bombeiros: ["B", "#ff9d7a"], hospital: ["H", "#ff8f86"], shopping: ["S", "#f3a6d0"], mercado: ["M", "#ffc78a"], bar: ["b", "#ffcf5a"], restaurante: ["r", "#ffb37c"], hotel: ["h", "#c7d3e6"], cultura: ["c", "#d8a8e8"], posto: ["g", "#8fe0a0"], igreja: ["✝", "#f6efd9"], feira: ["M", "#ffc78a"] };
-  const icones = m => [...lista, ...m < 1.2 ? window.MTAIlhaCasas?.lista ?? [] : []].filter(q => q.cat !== "predio" && LETRA[q.cat] && (m < 2 || m < 7 && ["banco", "policia", "bombeiros", "hospital", "shopping"].includes(q.cat) || q.cat === "shopping" || q.historica || q.k === 3e5)).map(q => ({ nome: q.nome, x: q.x, z: q.z, letra: LETRA[q.cat][0], cor: LETRA[q.cat][1] }));
+  const icones = m => [...lista, ...m < 1.2 ? window.MTAIlhaCasas?.lista ?? [] : []].filter(q => q.cat !== "predio" && LETRA[q.cat] && (q.agencia || m < 2 || m < 7 && ["banco", "policia", "bombeiros", "hospital", "shopping"].includes(q.cat) || q.cat === "shopping" || q.historica || q.k === 3e5)).map(q => ({ nome: q.nome, x: q.x, z: q.z, letra: q.agencia ? "U" : LETRA[q.cat][0], cor: q.agencia ? "#5fd0a4" : LETRA[q.cat][1] }));
   return Object.freeze({ corDe, marcaDe, textura: (...a) => ctx.textura(...a), redesenhar: () => { assinatura = ""; }, lista, incluir, referencias, carimbar, pontos, preparar, quadro, perto, entrar, sair, subir, icones, feitos, get dentro() { return dentro; } });
 })();
