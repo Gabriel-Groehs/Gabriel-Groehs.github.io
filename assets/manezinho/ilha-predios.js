@@ -10,6 +10,20 @@ window.MTAIlhaPredios = (() => {
 
   // ---------------------------------------------------------------- construtor: planos e volumes num eixo local (s, f) do lote
   /** k: o que o motor passa; O: origem [x, z]; t: direção de s; n: direção de f. */
+  /** Contorno em pedaços convexos: inteiro se já é convexo, senão triângulos por corte de orelhas. */
+  function orelhas(c) {
+    const vira = (a, b, d) => (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]);
+    let area = 0; c.forEach((p, i) => { const r = c[(i + 1) % c.length]; area += p[0] * r[1] - r[0] * p[1]; });
+    const g = Math.sign(area) || 1, n = c.length;
+    if (c.every((p, i) => vira(p, c[(i + 1) % n], c[(i + 2) % n]) * g > -1e-3)) return [c];
+    const l = [...c], out = [];
+    while (l.length > 3) {
+      let k = l.findIndex((p, i) => { const a = l[(i + l.length - 1) % l.length], d = l[(i + 1) % l.length]; return vira(a, p, d) * g > 1e-6 && !l.some(q => q !== a && q !== p && q !== d && vira(a, p, q) * g >= 0 && vira(p, d, q) * g >= 0 && vira(d, a, q) * g >= 0); });
+      if (k < 0) k = 0;
+      out.push([l[(k + l.length - 1) % l.length], l[k], l[(k + 1) % l.length]]); l.splice(k, 1);
+    }
+    out.push(l); return out;
+  }
   function obra(k, O, t, n) {
     const partes = new Map();
     const at = m => partes.get(m) ?? partes.set(m, { P: [], N: [], C: [], U: [] }).get(m);
@@ -34,7 +48,7 @@ window.MTAIlhaPredios = (() => {
       aba(m, c, y, d0, d1, sobe, cor, so) { const p = afasta(c, d0), q = afasta(c, d1); p.forEach((a, i) => { const j = (i + 1) % p.length; if (so && !so(i, c[i], c[j])) return; o.face(m, [[a[0], y, a[1]], [p[j][0], y, p[j][1]], [q[j][0], y, q[j][1]], [q[i][0], y, q[i][1]]], [0, sobe, 0], cor); }); },
       /** Faixa saliente com cara, cima e baixo. */
       friso(m, c, y0, y1, d, cor, so, de = 0) { o.faixa(m, c, y0, y1, d, cor, so); o.aba(m, c, y1, de, d, 1, cor, so); o.aba(m, c, y0, de, d, -1, cor, so); },
-      tampa(m, c, y, sobe, cor, d = 0) { o.face(m, afasta(c, d).map(p => [p[0], y, p[1]]), [0, sobe, 0], cor); },
+      tampa(m, c, y, sobe, cor, d = 0) { for (const t of orelhas(afasta(c, d))) o.face(m, t.map(p => [p[0], y, p[1]]), [0, sobe, 0], cor); },
       fim() {
         const T = k.T, G = new T.Group();
         for (const [m, r] of partes) {

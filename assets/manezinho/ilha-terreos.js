@@ -3,16 +3,17 @@
    montada com o kit do jogo e fica guardada. Onde o prédio não deixa recortar, ilha-lugares.js usa o interior antigo. */
 window.MTAIlhaTerreos = (() => {
   "use strict";
-  const MAX = 8, ABRE = 62, FECHA = 80, ALT = 2.95, VAO = 2.62;
+  const MAX = 8, CORTES = 12, ABRE = 62, FECHA = 80, ALT = 2.95, VAO = 2.62;
   const est = { abertos: 0, montadas: 0, trocas: 0, negados: {}, msMax: 0 };
   let I = null, V = null, L = null, col = null, T = null, d = null;
   const abertos = [], salas = new Map(), bases = new Map(), negado = new Map();
 
   // ---------------------------------------------------------------- medir: quanto cabe atrás da porta sem sair do prédio
-  const TAM = { banco: [11, 10], mercado: [18, 16], loja: [14, 12], hotel: [12, 9], policia: [11, 9], bombeiros: [11, 9], academia: [15, 13], escola: [11, 9], predio: [6.4, 6], farmacia: [10, 9], restaurante: [11, 11], bar: [9, 9], cafe: [9, 8], escritorio: [9, 8], publico: [11, 9], cultura: [11, 9], casa: [8.4, 9] };
-  const FORA = new Set(["shopping", "hospital", "igreja", "feira", "posto"]);
+  const TAM = { hospital: [17, 14], shopping: [18, 16], banco: [11, 10], mercado: [18, 16], loja: [14, 12], hotel: [12, 9], policia: [11, 9], bombeiros: [11, 9], academia: [15, 13], escola: [11, 9], predio: [6.4, 6], farmacia: [10, 9], restaurante: [11, 11], bar: [9, 9], cafe: [9, 8], escritorio: [9, 8], publico: [11, 9], cultura: [11, 9], casa: [8.4, 9] };
+  const FORA = new Set(["feira", "posto"]);
   function medir(q) {
     const nega = m => { est.negados[m] = (est.negados[m] ?? 0) + 1; return null; };
+    if (q.cat === "igreja") return medirNave(q) ?? nega("sem nave");
     if (FORA.has(q.cat) || q.semPlaca || q.noShopping || q.beiramar) return nega("tipo");
     const rx = q.nz, rz = -q.nx, y = I.height(q.x + q.nx * 1.3, q.z + q.nz * 1.3) + .03, em = (l, f) => [q.x + rx * l + q.nx * f, q.z + rz * l + q.nz * f];
     if (y < .4 || Math.abs(I.height(...em(-2, 1.3)) - I.height(...em(2, 1.3))) > .75) return nega("rua inclinada");
@@ -47,6 +48,20 @@ window.MTAIlhaTerreos = (() => {
     return { q, x: cx, z: cz, y, w, prof, c: q.nz, s: q.nx, cos: rx, sen: rz, tile: Math.floor((q.x - I.OX) / I.LADO) + "_" + Math.floor(q.z / I.LADO) };
   }
 
+  /** Igreja: a sala é a nave do modelo (ilha-marcos.js), com porta estreita na fachada e escadaria em que se sobe. */
+  function medirNave(q) {
+    const g = window.MTAIlhaMarcos?.naves.get(q.k >= 2e5 && q.k < 3e5 ? q.k - 2e5 : "cat");
+    if (!g || Math.hypot(g.x + I.OX - q.x, g.z - q.z) > 60) return null;
+    const [nx, nz] = g.n, W = Math.min(g.W, 10.5), tras = Math.max(g.tras, g.dentro - 38), prof = g.dentro - tras, y = g.y + .03, em = f => [g.x + I.OX + nx * f, g.z + nz * f];
+    if (W < 1.9 || prof < 6) return null;
+    const [cx, cz] = em((g.dentro + tras) / 2), tunel = g.fora - g.dentro, [px, pz] = em(g.dentro + tunel / 2 + .1);
+    if (g.degraus) {
+      const patio = g.patio ?? .9, comp = patio + g.degraus * (g.passo ?? .34) + .5, [sx, sz] = em(g.fora - .3 + comp / 2);
+      d.addSurface({ name: "ilha:escadaria", cx: sx, cz: sz, ang: Math.atan2(nz, nx), hl: comp / 2, hw: g.rampa / 2, h: u => y - Math.max(0, u + comp / 2 - patio) * (g.queda ?? .5), tol: 1.2, deck: true });
+    }
+    return { q, igreja: g, x: cx, z: cz, y, w: W * 2, prof, alt: Math.min(g.H - .3, 9.4), tunel, fora: tunel + .6, corte: [px - nx * .1, pz - nz * .1, g.pw / 2, tunel / 2 + .35, y - .02, y + g.ph], c: nz, s: nx, cos: nz, sen: -nx, tile: g.chave };
+  }
+
   // ---------------------------------------------------------------- colisão: tira a sala do volume do prédio
   function tirar(b) {
     const r = Math.hypot(b.hx, b.hz), k = col.cell;
@@ -60,9 +75,10 @@ window.MTAIlhaTerreos = (() => {
     if (!e.salas.size) { b.y0 = b._y0; delete b._y0; bases.delete(b); return; }
     let ret = [[-b.hx, b.hx, -b.hz, b.hz]], topo = -1e9;
     for (const m of e.salas) {
-      topo = Math.max(topo, m.y + ALT);
+      topo = Math.max(topo, m.y + (m.alt ?? ALT));
+      const fora = (m.fora ?? .7) / 2;
       // a sala avança 70 cm para fora, para abrir a porta e a vitrine
-      const a = m.x + m.s * .35 - b.x, c = m.z + m.c * .35 - b.z, u = a * b.c + c * b.s_, v = -a * b.s_ + c * b.c, reto = Math.abs(b.c * m.cos + b.s_ * m.sen) > .7, hu = reto ? m.w / 2 : m.prof / 2 + .35, hv = reto ? m.prof / 2 + .35 : m.w / 2;
+      const a = m.x + m.s * fora - b.x, c = m.z + m.c * fora - b.z, u = a * b.c + c * b.s_, v = -a * b.s_ + c * b.c, reto = Math.abs(b.c * m.cos + b.s_ * m.sen) > .7, hu = reto ? m.w / 2 : m.prof / 2 + fora, hv = reto ? m.prof / 2 + fora : m.w / 2;
       const [u0, u1, v0, v1] = [u - hu, u + hu, v - hv, v + hv], novo = [];
       for (const [a0, a1, c0, c1] of ret) {
         if (a1 <= u0 || a0 >= u1 || c1 <= v0 || c0 >= v1) { novo.push([a0, a1, c0, c1]); continue; }
@@ -82,12 +98,12 @@ window.MTAIlhaTerreos = (() => {
   }
   function furar(m) {
     m.bases = [];
-    const alvo = [];
-    col.query(m.x, m.z, Math.hypot(m.w, m.prof) / 2 + 1, b => { if (b.t === 0 && !b.recorte && (b.tag === "bld" || b.tag === "parede") && (b._y0 ?? b.y0) < m.y + 2.4 && b.y1 > m.y + .4) alvo.push(b); });
+    const alvo = [], fora = m.fora ?? .7;
+    col.query(m.x, m.z, Math.hypot(m.w, m.prof) / 2 + .3 + fora, b => { if (b.t === 0 && !b.recorte && (b.tag === "bld" || b.tag === "parede") && (b._y0 ?? b.y0) < m.y + 2.4 && b.y1 > m.y + .4) alvo.push(b); });
     for (const b of alvo) {
       // só o que de fato entra no retângulo da sala
-      const hw = m.w / 2 - .02, hp = m.prof / 2 + .3, dentro = [-1, -.5, 0, .5, 1].some(i => [-1, -.5, 0, .5, 1].some(j => { const l = i * hw, f = j * hp + .3, x = m.x + m.cos * l + m.s * f - b.x, z = m.z + m.sen * l + m.c * f - b.z; return Math.abs(x * b.c + z * b.s_) < b.hx + .05 && Math.abs(-x * b.s_ + z * b.c) < b.hz + .05; }))
-        || (() => { const x = b.x - m.x, z = b.z - m.z, l = x * m.cos + z * m.sen, f = x * m.s + z * m.c, n = Math.max(b.hx, b.hz), ax = b.hx > b.hz ? [b.c, b.s_] : [-b.s_, b.c]; for (let k = -n; k <= n; k += .4) { const a = l + (ax[0] * m.cos + ax[1] * m.sen) * k, c = f + (ax[0] * m.s + ax[1] * m.c) * k; if (Math.abs(a) < hw && c > -m.prof / 2 && c < m.prof / 2 + .6) return true; } return false; })();
+      const hw = m.w / 2 - .02, hp = m.prof / 2 + fora / 2 - .05, dentro = [-1, -.5, 0, .5, 1].some(i => [-1, -.5, 0, .5, 1].some(j => { const l = i * hw, f = j * hp + fora / 2 - .05, x = m.x + m.cos * l + m.s * f - b.x, z = m.z + m.sen * l + m.c * f - b.z; return Math.abs(x * b.c + z * b.s_) < b.hx + .05 && Math.abs(-x * b.s_ + z * b.c) < b.hz + .05; }))
+        || (() => { const x = b.x - m.x, z = b.z - m.z, l = x * m.cos + z * m.sen, f = x * m.s + z * m.c, n = Math.max(b.hx, b.hz), ax = b.hx > b.hz ? [b.c, b.s_] : [-b.s_, b.c]; for (let k = -n; k <= n; k += .4) { const a = l + (ax[0] * m.cos + ax[1] * m.sen) * k, c = f + (ax[0] * m.s + ax[1] * m.c) * k; if (Math.abs(a) < hw && c > -m.prof / 2 && c < m.prof / 2 + fora - .1) return true; } return false; })();
       if (!dentro) continue;
       if (!bases.has(b)) { b._y0 = b.y0; bases.set(b, { salas: new Set(), pecas: [] }); }
       bases.get(b).salas.add(m); m.bases.push(b); refazer(b);
@@ -124,7 +140,7 @@ window.MTAIlhaTerreos = (() => {
   function materiais() {
     if (matSala) return;
     // luz própria da sala: o prédio faz sombra lá dentro, então cada cor soma um pouco de brilho
-    const luz = (m, k, com) => { m.onBeforeCompile = p => { p.fragmentShader = p.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * ${k.toFixed(2)};`); }; m.customProgramCacheKey = () => "terreo" + com + k; return m; };
+    const luz = (m, k, com) => { m.onBeforeCompile = p => { p.fragmentShader = p.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * ${k.toFixed(2)};`).replace("vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;", "totalEmissiveRadiance *= 1. - smoothstep(.04, .4, dot(reflectedLight.directDiffuse, vec3(.333)) / max(.02, dot(diffuseColor.rgb, vec3(.333)))); vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;"); }; m.customProgramCacheKey = () => "terreo" + com + k; return m; };
     matSala = luz(new T.StandardMaterial({ vertexColors: true, roughness: .72, metalness: .02 }), .5, "a");
     const tex = L.textura(atlas(), { mapa: true });
     matProd = luz(new T.StandardMaterial({ map: tex, roughness: .7, metalness: 0 }), .6, "b");
@@ -147,7 +163,20 @@ window.MTAIlhaTerreos = (() => {
         PX.push(o, o + 1, o + 2, o, o + 2, o + 3);
       }
     };
-    const piso = { banco: 0xb9bab5, bar: 0x6e4c34, restaurante: 0x9d7551, casa: 0xa97c52, cafe: 0xab8660, academia: 0x33373b, predio: 0xb3a58c, hotel: 0xcbbb9e, farmacia: 0xe4e8e5, mercado: 0xd4d2ca, loja: 0xcfc8ba }[q.cat] ?? 0xc4bfb3, parede = { bar: 0x7a4a34, restaurante: 0xe8d3b0, cafe: 0xe6d6bd, academia: 0x4a4f55, predio: 0xe5dccb, casa: 0xf3ead8 }[q.cat] ?? CLARO, lar = q.cat === "casa";
+    const piso = { hospital: 0xdfe8e6, banco: 0xb9bab5, bar: 0x6e4c34, restaurante: 0x9d7551, casa: 0xa97c52, cafe: 0xab8660, academia: 0x33373b, predio: 0xb3a58c, hotel: 0xcbbb9e, farmacia: 0xe4e8e5, mercado: 0xd4d2ca, loja: 0xcfc8ba }[q.cat] ?? 0xc4bfb3, parede = { bar: 0x7a4a34, restaurante: 0xe8d3b0, cafe: 0xe6d6bd, academia: 0x4a4f55, predio: 0xe5dccb, casa: 0xf3ead8 }[q.cat] ?? CLARO, lar = q.cat === "casa";
+    const pontos = [], ponto = (lx, lz, texto, use) => pontos.push({ ...pos(lx, lz), range: 1.6, rise: 1.2, label: texto, use });
+    const gente = (k, lx, lz, giro = 0, o = {}) => { m.gente.push([q.k * 7 + k, lx, lz, giro, o]); };
+    const solidos = m.mesas = [];
+    if (m.igreja) {
+      const g = m.igreja, H = m.alt, CAL = 0xf6f1e6, P2 = g.pw / 2, TU = m.tunel, FC = g.face - g.dentro - .04, LB = g.bloco ? g.bloco / 2 : W;
+      slab(0, 0, W * 2, D * 2, 0, 0x9a6a46, .3); slab(0, D + TU / 2, g.pw, TU + .2, .005, 0xb9b0a0, .3);
+      for (let z = -D + .5; z < D; z += .5) box(0, .003, z, W * 2, .006, .014, MADE);
+      for (const l of [-1, 1]) { box(l * (W - .05), H / 2, 0, .1, H, D * 2, CAL, true); const a = LB - P2; if (a > .05) box(l * (P2 + a / 2), H / 2, D + FC / 2, a, H, FC, CAL, true); if (LB < W) box(l * (LB + W) / 2, H / 2, D - .05, W - LB, H, .1, CAL, true); box(l * (P2 + .1), g.ph / 2, D - .04, .22, g.ph, .1, g.friso); box(l * (P2 - .05), g.ph / 2, D - g.pw / 4, .07, g.ph - .1, g.pw / 2 - .1, MADE); }
+      box(0, (H + g.ph) / 2, D + FC / 2, g.pw, H - g.ph, FC, CAL); box(0, g.ph + .1, D - .04, g.pw + .5, .22, .1, g.friso);
+      box(0, H / 2, -D + .05, W * 2, H, .1, CAL, true); box(0, H - .04, 0, W * 2, .08, D * 2, MAD);
+      room(0, 0, W * 2, D * 2, 0, H);
+      altar({ box, slab, gente, ponto, world, W, D, H, friso: g.friso, coro: H > 5.6 && W > 2.6 });
+    } else {
     // casca: piso com juntas, paredes, forro com luminárias
     slab(0, 0, W * 2, D * 2, 0, piso, .3);
     const juntaCor = ["bar", "restaurante", "cafe", "casa"].includes(q.cat) ? [.32, MADE] : [1.2, 0xa9a69c];
@@ -171,12 +200,9 @@ window.MTAIlhaTerreos = (() => {
     room(0, 0, W * 2, D * 2, 0, ALT);
     if (q.nome !== "Edifício" && !lar) label(q.nome.toUpperCase().slice(0, 30), 0, ALT - .42, -D + .13, Math.min(W * 1.7, .8 + q.nome.length * .2), .36);
 
-    const pontos = [], ponto = (lx, lz, texto, use) => pontos.push({ ...pos(lx, lz), range: 1.6, rise: 1.2, label: texto, use });
-    const gente = (k, lx, lz, giro = 0, o = {}) => { m.gente.push([q.k * 7 + k, lx, lz, giro, o]); };
     const balcao = (lx, lz, larg, prof = .6, c = cor) => { box(lx, .5, lz, larg, 1, prof, c, true); box(lx, 1.02, lz, larg + .08, .05, prof + .1, 0xe9e6de); box(lx, .08, lz + prof / 2 + .01, larg, .12, .02, PRETO); };
     const caixa = (lx, lz) => { box(lx, 1.17, lz, .34, .24, .06, PRETO); box(lx, 1.06, lz + .02, .12, .1, .1, MET); box(lx + .34, 1.07, lz, .14, .06, .2, 0x3a7ca5); };
     const mesa = (lx, lz, c = MAD) => { box(lx, .72, lz, .72, .045, .72, c); box(lx, .36, lz, .07, .7, .07, MET); box(lx, .02, lz, .42, .03, .42, MET); box(lx, .77, lz, .09, .06, .09, 0xf4ecd4); for (const l of [-1, 1]) { box(lx + l * .68, .45, lz, .4, .05, .4, c); box(lx + l * .87, .72, lz, .04, .5, .4, c); for (const [a, e] of [[-.16, -.16], [.16, -.16], [-.16, .16], [.16, .16]]) box(lx + l * .68 + a, .22, lz + e, .035, .44, .035, MET); } world.colliders?.addBox; const p = pos(lx, lz); solidos.push([p.x, p.z]); };
-    const solidos = m.mesas = [];
     const vaso = (lx, lz) => { box(lx, .22, lz, .38, .44, .38, 0xd9d2c4, true); shape("sphere", lx, .85, lz, .62, .95, .62, VERDE); shape("sphere", lx + .1, 1.15, lz, .4, .6, .4, 0x557f45); };
     const paga = (preco, vida, msg) => () => { const s = world.save; if (s.money < preco) { world.notify("Saldo insuficiente.", 2.2); return; } s.money -= preco; world.player.health = Math.min(100, world.player.health + vida); world.saveProfile(); world.notify(`${msg} · R$ ${preco}`, 2.6); };
     /** Gôndola de dois lados, ao longo de z. */
@@ -211,7 +237,7 @@ window.MTAIlhaTerreos = (() => {
       gente(1, -W * .2, T0 - .1, 0, { shirt: cor });
       const c = { bar: [18, 14, "Porção de berbigão e chope"], cafe: [12, 12, "Café com pão de queijo"], restaurante: [38, 45, "Prato do dia servido"] }[q.cat];
       ponto(-W * .12, T0 + 1.35, `Pedir · ${c[2]} · R$ ${c[0]}`, paga(...c));
-    } else if (["mercado", "loja", "farmacia"].includes(q.cat)) {
+    } else if (["mercado", "loja", "farmacia", "shopping"].includes(q.cat)) {
       const merc = q.cat === "mercado", far = q.cat === "farmacia", par = merc ? "mercado" : far ? "farmacia" : eletro ? "tv" : roupa ? "roupa" : pes ? "calcado" : livro ? "livros" : pao ? "padaria" : ["mercado", "roupa", "calcado", "livros"][q.k % 4];
       const comp = D * 2 - 2.6;
       estante(-1, -.35, comp, par); if (merc) { box(W - .32, 1.05, -.35, .5, 2.1, comp, PRETO, true); foto("bebidas", W - .58, 1.05, -.35, comp - .06, 1.95, -1, Math.max(1, Math.round(comp / 2))); } else estante(1, -.6, comp - .5, eletro ? "tv" : par);
@@ -240,6 +266,22 @@ window.MTAIlhaTerreos = (() => {
       balcao(0, T0 + .7, W * 1.35, .6, 0x2b3a52); caixa(-W * .3, T0 + .65); foto("painel", 0, 1.85, -D + .12, Math.min(2.6, W), 1); gente(1, 0, T0 + .05, 0, { shirt: q.cat === "policia" ? 0x2f3c33 : 0x9c2b22 });
       for (let i = 0; i < Math.min(5, D * 1.4); i++) box(-W + .5, .42, D - 1.4 - i * .7, .5, .08, .58, 0x35506e, true); vaso(W - .5, D - .9);
       ponto(0, T0 + 1.5, "Falar com o plantão", () => { const p = d.police, n = p?.level ?? 0; if (!n) { world.notify("Tudo tranquilo por aqui, segue o baile.", 2.6); return; } const v = n * 120; if (world.save.money < v) { world.notify(`A fiança custa R$ ${v}.`, 2.6); return; } world.save.money -= v; p.clear?.(); world.saveProfile(); world.notify(`Fiança paga · R$ ${v}`, 2.8); });
+    } else if (q.cat === "hospital") {
+      // recepção, espera, triagem e leitos com cortina
+      const AG = 0x9ed0c8, bx = W * .3, larg = Math.min(4.6, W * .95);
+      balcao(bx, T0 + .55, larg, .65, 0x2f8f86); caixa(bx - .6, T0 + .5); caixa(bx + .9, T0 + .5); gente(1, bx - .4, T0 - .1, 0, { shirt: BRANCO }); if (W > 3.4) gente(2, bx + 1.1, T0 - .1, 0, { shirt: AG });
+      label("RECEPÇÃO", bx, 2.2, -D + .13, Math.min(2.6, larg), .3); box(bx - larg / 2 - .2, 1.9, -D + .13, .12, .5, .03, 0xc8322a); box(bx - larg / 2 - .2, 1.9, -D + .13, .5, .12, .03, 0xc8322a);
+      for (let f = 0; f < 2; f++) for (let i = 0; i < Math.min(5, Math.floor(W * .8 / .62)); i++) { const x = W - .7 - i * .62, z = D - 1.5 - f * 1.5; if (x < 1.5) break; box(x, .43, z, .54, .06, .5, 0x3f7fa6, true); box(x, .72, z + .24, .54, .5, .05, 0x3f7fa6); box(x, .2, z, .05, .4, .05, MET); if ((i + f) % 3 === 1) gente(20 + f * 5 + i, x, z, Math.PI, { sentado: true }); }
+      const n = Math.max(1, Math.min(4, Math.floor((D * 2 - 4.2) / 2.4)));
+      for (let i = 0; i < n; i++) {
+        const z = -D + 1.5 + i * 2.4, x = -W + 1.25;
+        box(x, .52, z, 2, .14, .9, BRANCO, true); box(x, .3, z, 1.9, .08, .8, MET); for (const a of [-.9, .9]) for (const e of [-.38, .38]) box(x + a, .15, z + e, .05, .3, .05, MET);
+        box(x - .75, .65, z, .42, .12, .6, 0xe3ecee); box(x + .3, .61, z, 1.3, .05, .92, AG); box(x - 1, .8, z, .05, .6, .9, 0xc9d2d4);
+        box(x - .85, 1.05, z + .75, .04, 2.1, .04, MET); box(x - .85, 1.95, z + .75, .16, .3, .1, 0xdff0f4); box(-W + .14, 1.65, z, .06, .4, .55, PRETO); box(-W + .175, 1.65, z, .01, .3, .45, 0x2aa86a);
+        box(x + .1, 1.45, z + 1.2, 2.3, 1.7, .04, AG); box(x + .1, 2.32, z + 1.2, 2.4, .04, .05, MET);
+      }
+      if (W > 3) gente(3, -W + 2.7, -D + 1.6, Math.PI / 2, { shirt: BRANCO });
+      vaso(W - .45, -D + .6); ponto(bx - .3, T0 + 1.5, "Ser atendido · R$ 40", paga(40, 100, "Atendimento feito. Vida cheia"));
     } else if (q.cat === "escola") {
       box(0, 1.75, -D + .13, W * 1.3, 1.15, .04, 0x24493a); box(0, 1.15, -D + .2, W * 1.3, .05, .12, MAD);
       for (let x = -W + 1.2; x < W - .8; x += 1.5) for (let z = T0 + 1.2; z < D - 1.2; z += 1.4) { box(x, .7, z, .7, .04, .5, 0xd8b98a, true); box(x, .35, z, .04, .7, .04, MET); box(x, .42, z + .5, .4, .04, .4, cor); box(x, .66, z + .68, .4, .4, .04, cor); }
@@ -255,6 +297,7 @@ window.MTAIlhaTerreos = (() => {
       vaso(W - .45, D - .75); box(0, .008, .3, Math.min(1.8, W), .012, D * 1.1, 0x7a2a2e);
       if (q.cat === "hotel") for (let i = 0; i < 4; i++) shape("cylinder", bx - .9 + i * .6, 2.15, -D + .18, .26, .04, .26, BRANCO, 0, Math.PI / 2);
     }
+    }
     b.finish();
     const casa = b.group.children.find(o => o.isMesh && o.name === b.site.name);
     if (casa) { casa.material = matSala; casa.castShadow = false; }
@@ -269,6 +312,37 @@ window.MTAIlhaTerreos = (() => {
     m.grupo = b.group; m.pontos = pontos; m.pos = pos;
     est.montadas++;
   }
+  /** Interior de igreja, para qualquer largura: bancos em blocos, passadeira, presbitério, retábulo, janelas altas e coro. */
+  function altar({ box, slab, gente, ponto, world, W, D, H, friso, coro }) {
+    const fr = friso ?? 0xd9a23c, AZ = 0x5fa8c4, k = Math.min(1.5, (W * 2 - .5) / 6, (H - .4) / 5.7), frente = -D + 5.4, blocos = W > 6.4 ? 2 : 1, livre = W - .65 - .55, larg = (livre - (blocos - 1) * .9) / blocos;
+    let fila = 0;
+    for (let z = D - 2.6; z > frente + .6; z -= 1.35, fila++) for (const l of [-1, 1]) for (let b = 0; b < blocos; b++) {
+      const x = l * (.65 + larg / 2 + b * (larg + .9));
+      box(x, .45, z, larg, .07, .42, MAD, true); box(x, .78, z + .24, larg, .6, .06, MAD); box(x, .2, z - .42, larg, .06, .18, MADE); for (const e of [-1, 1]) box(x + e * (larg / 2 - .03), .42, z + .06, .06, .84, .5, MADE);
+      if (fila > 1 && (fila * 7 + b * 3 + (l > 0 ? 2 : 0)) % 9 === 0) gente(fila * 4 + b, x + (fila % 3 - 1) * larg * .25, z, Math.PI, { sentado: true });
+    }
+    box(0, .012, (D + frente) / 2 - .4, 1.1, .012, D - frente - .8, 0x8c1f2a);
+    slab(0, -D + 2.3, W * 2 - .2, 4.4, .2, 0xb9a98c, .3); box(0, .1, -D + 4.52, W * 2 - .2, .2, .08, 0xd8ccb2);
+    box(0, .7, -D + 2.9, 2.2, 1, .8, 0xf4efe2, true); box(0, 1.22, -D + 2.9, 2.5, .06, .95, 0xffffff); for (const e of [-.95, .95]) { box(e, 1.4, -D + 2.9, .05, .3, .05, 0xfff3c9); box(e, 1.27, -D + 2.9, .12, .05, .12, fr); } box(0, .7, -D + 3.32, .5, .5, .03, fr);
+    { const x = -Math.min(W - .9, 2.6); box(x, .75, -D + 3.9, .55, 1.1, .4, MAD, true); box(x, 1.32, -D + 3.95, .7, .05, .5, MADE); }
+    // retábulo com nicho, colunas e crucifixo
+    const R = (x, y, z, a, b, c, cor) => box(x * k, .2 + y * k, -D + z, a * k, b * k, c, cor);
+    R(0, 2.6, .3, 5.4, 4.9, .3, 0xf4efe2);
+    for (const l of [-1, 1]) { for (const e of [1.5, 2.4]) { R(l * e, 2.5, .6, .24, 3.7, .24, fr); R(l * e, 4.4, .6, .42, .18, .4, fr); R(l * e, .7, .6, .42, .3, .4, fr); } R(l * 1.95, 2.3, .48, .6, 1.7, .08, AZ); R(l * 1.95, 2.1, .56, .22, .8, .16, 0xe8dccb); R(l * 1.95, 2.62, .56, .15, .2, .15, 0xd8b592); }
+    R(0, 4.7, .55, 5.8, .3, .5, fr); R(0, 5.05, .5, 3.2, .4, .3, fr); R(0, 2.9, .49, 1.8, 2.6, .1, AZ); R(0, 2.9, .6, .14, 1.9, .1, MADE); R(0, 3.35, .6, 1, .14, .1, MADE); R(0, 3, .67, .16, .8, .08, 0xd8b592); R(0, 3.36, .67, .84, .1, .07, 0xd8b592);
+    // janelas altas, via-sacra e rodapé
+    const hj = Math.min(2.4, H * .34), yj = Math.min(H - 1.9, H * .58);
+    let n = 0;
+    for (let z = -D + 6.4; z < D - 1.6; z += 3.6, n++) for (const l of [-1, 1]) {
+      box(l * (W - .13), yj, z, .05, hj, 1.1, 0xcfe6ef); box(l * (W - .15), yj, z, .05, hj, .05, 0xf6f4ee); box(l * (W - .15), yj, z, .05, .05, 1.1, 0xf6f4ee);
+      for (const e of [-.62, .62]) box(l * (W - .15), yj, z + e, .12, hj + .24, .14, fr); for (const h of [-1, 1]) box(l * (W - .15), yj + h * (hj / 2 + .07), z, .14, .16, 1.5, fr);
+      if (z + 1.8 < D - 1) { box(l * (W - .14), 1.9, z + 1.8, .06, .62, .46, MADE); box(l * (W - .175), 1.9, z + 1.8, .02, .5, .34, [0xb58a5a, 0x7d8f9a, 0xa46a52][n % 3]); }
+    }
+    for (const l of [-1, 1]) box(l * (W - .12), .5, 0, .06, 1, D * 2, 0xd9cdb4);
+    for (let z = -D + 3; z < D; z += 3.6) { box(0, H - .2, z, W * 2, .26, .24, MADE); if (z > frente) { box(0, H - .75, z, .03, .9, .03, MADE); box(0, H - 1.22, z, .9, .05, .9, fr); for (const [a, e] of [[-.38, -.38], [.38, -.38], [-.38, .38], [.38, .38]]) box(a, H - 1.12, z + e, .1, .16, .1, 0xfff6d8); } }
+    if (coro) { const yc = H * .56; box(0, yc, D - 1.3, W * 2, .16, 2.6, MAD); for (let x = -W + .3; x < W; x += .42) box(x, yc + .5, D - 2.55, .06, .86, .06, MAD); box(0, yc + .95, D - 2.55, W * 2, .08, .12, MADE); }
+    ponto(0, -D + 5, "Acender uma vela", () => { world.player.health = 100; world.notify("Vela acesa. Vida restaurada.", 2.5); });
+  }
   /** Os funcionários e clientes só entram em cena com o jogador perto. */
   function povoar(m) {
     const { world } = window.MTACidadeKit;
@@ -282,13 +356,19 @@ window.MTAIlhaTerreos = (() => {
   }
 
   // ---------------------------------------------------------------- abrir e fechar
-  const N = { value: 0 }, A = { value: new Float32Array(MAX * 4) }, B = { value: new Float32Array(MAX * 4) }, O = { value: new Float32Array(3) };
+  const N = { value: 0 }, A = { value: new Float32Array(CORTES * 4) }, B = { value: new Float32Array(CORTES * 4) }, O = { value: new Float32Array(3) };
   /** Passa as salas abertas ao recorte dos materiais; a origem anda com o jogador para não perder precisão. */
   function uniformes() {
     const o = O.value, p = d.player.pos;
     o[0] = Math.round(p.x); o[1] = 0; o[2] = Math.round(p.z);
-    N.value = abertos.length; est.trocas++;
-    abertos.forEach((m, k) => { A.value.set([m.x + m.s * .15 - o[0], m.z + m.c * .15 - o[2], m.c, m.s], k * 4); B.value.set([m.w / 2, m.prof / 2 + .15, m.y - 1.2, m.y + ALT], k * 4); });
+    est.trocas++;
+    const cortes = [];
+    for (const m of [...abertos].sort((a, b) => dist(a) - dist(b))) {
+      if (m.corte) cortes.push([m.x, m.z, m.w / 2, m.prof / 2, m.y - .02, m.y + m.alt, m], [...m.corte, m]);      // nave por dentro e só o vão da porta na fachada
+      else cortes.push([m.x + m.s * .15, m.z + m.c * .15, m.w / 2, m.prof / 2 + .15, m.y - 1.2, m.y + ALT, m]);
+    }
+    cortes.length = Math.min(cortes.length, CORTES); N.value = cortes.length;
+    cortes.forEach(([x, z, a, b, y0, y1, m], k) => { A.value.set([x - o[0], z - o[2], m.c, m.s], k * 4); B.value.set([a, b, y0, y1], k * 4); });
     const donos = new Set(abertos.map(m => m.tile));
     for (const t of I.tiles.values()) if (t.montado && Boolean(t.furado) !== donos.has(t.chave)) V.furar(t, donos.has(t.chave));
   }
@@ -317,6 +397,7 @@ window.MTAIlhaTerreos = (() => {
     const p = d.player.pos, c = d.player.car, rapido = c && Math.hypot(c.vx || 0, c.vz || 0) > 24, alto = p.y > I.height(p.x, p.z) + 40;
     for (const m of [...abertos]) if (dist(m) > FECHA || alto || !I.tiles.get(m.tile)?.col) fechar(m);
     for (const m of abertos) if (!m.povoado && m.gente.length && dist(m) < 26) { povoar(m); break; }
+    for (const m of abertos) if (m.igreja && m.q.historica && !c && Math.hypot(p.x - m.x, p.z - m.z) < Math.max(m.w, m.prof) / 2 && piso(p.x, p.z) !== null) L.carimbar(m.q, window.MTACidadeKit.world);
     if (rapido || alto || I.fila > 3) return;
     for (const q of [...L.perto(p.x, p.z, ABRE), ...window.MTAIlhaCasas?.perto(p.x, p.z, 48) ?? []]) {
       const s = salas.get(q.k);
@@ -336,5 +417,5 @@ window.MTAIlhaTerreos = (() => {
     for (const m of abertos) { const a = x - m.x, b = z - m.z; if (Math.abs(a * m.cos + b * m.sen) < m.w / 2 && Math.abs(a * m.s + b * m.c) < m.prof / 2) return m.y - .02; }
     return null;
   }
-  return Object.freeze({ rever: q => { negado.delete(q.k); }, quadro, piso, abertos, est, medir, uniformes: { uAbN: N, uAbA: A, uAbB: B, uAbO: O }, aberto: q => salas.get(q.k)?.aberto === true, pontos: () => abertos.flatMap(m => m.pontos) });
+  return Object.freeze({ altar, rever: q => { negado.delete(q.k); }, quadro, piso, abertos, est, medir, uniformes: { uAbN: N, uAbA: A, uAbB: B, uAbO: O }, aberto: q => salas.get(q.k)?.aberto === true, pontos: () => abertos.flatMap(m => m.pontos) });
 })();

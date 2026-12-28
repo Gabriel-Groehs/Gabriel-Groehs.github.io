@@ -23,14 +23,16 @@ ITENS = {
     'forte-capela': ([231768860], (0, 1)), 'forte-casa': ([231768861], (-.9, .4)), 'forte-quartel': ([231768863], (1, 0)), 'forte': ([211031631], (0, 1)),
     'havan-1': ([139192233], None), 'havan-2': ([153586944], (.287, .958)), 'havan-3': ([198072482], (.213, .977)), 'havan-4': ([303950681], None), 'havan-5': ([126404939], (0, -1)),
     # São José (o Hospital Regional não tem planta no OSM: o bloco das enfermarias foi medido na foto aérea)
-    'sj-itaguacu': ([120435564], (-1, .13)), 'sj-continente': ([230696281], (.73, .68)), 'sj-mundocar': ([218129591], (-.77, -.64)), 'sj-prefeitura': ([310703976], (1, -.2)),
+    'sj-itaguacu': ([120435564], (-1, .13)), 'sj-continente': ([230696281], (.73, .68)), 'sj-mundocar': ([218129591], (-.77, -.64)), 'sj-leroy': ([403862022], (.73, .68)), 'sj-prefeitura': ([310703976], (1, -.2)),
     'sj-unimed': ([325349338], None), 'sj-regional': ([(-8212.6, 1134), (-8196, 1125), (-8124, 1213), (-8140.3, 1222.5)], (.77, -.63)),
+    # shoppings da Ilha com galeria aberta
+    'sh-villa': ([72944851], (.899, -.439)), 'sh-floripa': ([78063512], (.754, .656)), 'sh-trindade': ([129453067], (-.961, .276)),
     # Ilha do Campeche: os dois restaurantes e a casa de apoio, de frente para a praia
     'ic-restaurante-1': ([555573866], (-1, -.2)), 'ic-restaurante-2': ([555573867], (-1, 0)), 'ic-apoio': ([555573865], (-1, 0)),
 }
 
 # nível da entrada; o levantamento é anterior ao Continente Shopping, cujo morro foi cortado num platô
-COTA = {'sj-continente': 24., 'sj-itaguacu': 14.1, 'sj-unimed': 6.7}
+COTA = {'sj-continente': 24., 'sj-leroy': 24., 'sj-itaguacu': 14.1, 'sj-unimed': 6.7}
 
 
 def main():

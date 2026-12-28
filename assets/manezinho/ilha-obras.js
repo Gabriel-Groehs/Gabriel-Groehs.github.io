@@ -9,7 +9,7 @@ window.MTAIlhaObras = (() => {
     // postos de gasolina (ilha/postos.js): y null = terreno já plano, só tira o que havia
     ...(window.MTAIlhaPostosDados ?? []).map(([nome, , x, z, hl, hw, ang, folga, y, borda]) => ({ nome, x, z, hl: hl + folga, hw: hw + folga, ang, y, borda })),
     // lugares de referência (ilha/referencias.js): nos morros o relevo fica como é, só sai o prédio genérico
-    ...(window.MTAIlhaReferenciasDados ?? []).filter(q => q[0] !== "forte").map(([nome, x, z, hl, hw, ang, y]) => ({ nome, x, z, hl, hw, ang, y: /^(caridade|forte|ticen|scarpelli|ressacada)/.test(nome) ? null : y, borda: nome === "sj-continente" ? 24 : 9 })),
+    ...(window.MTAIlhaReferenciasDados ?? []).filter(q => q[0] !== "forte").map(([nome, x, z, hl, hw, ang, y]) => ({ nome, x, z, hl, hw, ang, y: /^(caridade|forte|ticen|scarpelli|ressacada)/.test(nome) ? null : y, borda: nome === "sj-continente" ? 24 : nome === "sh-floripa" ? 15 : 9 })),
     // adro da igreja matriz de São José, no nível da praça
     { nome: "Matriz de São José", x: -7933, z: 1876, hl: 21, hw: 10.5, ang: .555, y: 8.4, borda: 5 },
     // estádios: só o campo é plano; a arquibancada encosta no terreno que existe

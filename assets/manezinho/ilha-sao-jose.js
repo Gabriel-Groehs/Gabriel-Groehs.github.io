@@ -8,16 +8,16 @@ window.MTAIlhaSaoJose = (() => {
   if (!P || !R) return undefined;
   const { obra, contorno, afasta, por, no, materiais, texto } = P, { eixo, caixa, arestas, placa, barra, cano, letreiro, acende } = R;
   const BRANCO = 0xf1efe8, CONC = 0xa9a49a, VID = 0x2c6476, VIDE = 0x1b4350, ESC = 0x2b2d31, PISO = 0xd9d3c6;
-  const lista = R.lista.filter(q => /^(sj|ic)-/.test(q.id)), galerias = [];
+  const lista = R.lista.filter(q => /^(sj|ic|sh)-/.test(q.id)), galerias = [];
 
   /** A aresta da fachada: a mais comprida entre as que olham para f+. Devolve o eixo próprio dela no mundo (s ao longo, f para fora). */
-  function fachada(q) {
-    let m = null; arestas(q.c, (a, u, n, L) => { const v = L * n[1]; if (n[1] > .5 && (!m || v > m.v)) m = { v, a, u, n, L }; });
+  function fachada(q, naPonta) {      // naPonta: a frente é o lado curto, no sentido de s
+    let m = null; arestas(q.c, (a, u, n, L) => { const w = n[naPonta ? 0 : 1], v = L * w; if (w > .5 && (!m || v > m.v)) m = { v, a, u, n, L }; });
     const [O, t, n] = eixo(q), M = (s, f) => no(O, t, n, s, f), D = v => [t[0] * v[0] + n[0] * v[1], t[1] * v[0] + n[1] * v[1]];
     return { O: M(m.a[0] + m.u[0] * m.L / 2, m.a[1] + m.u[1] * m.L / 2), t: D([-m.u[0], -m.u[1]]), n: D(m.n), L: m.L, a: m.a, u: m.u, nn: m.n };
   }
   /** Colisão do corpo em fatias, na direção da fachada, com o corredor da galeria livre. */
-  function fatias(q, F, H, vao, fundo) {
+  function fatias(q, F, H, vao, fundo, forro = 7.2) {
     const [O, t, n] = eixo(q), ang = Math.atan2(F.t[1], F.t[0]);
     const c = q.c.map(p => { const w = no(O, t, n, p[0], p[1]), x = w[0] - F.O[0], z = w[1] - F.O[1]; return [x * F.t[0] + z * F.t[1], x * F.n[0] + z * F.n[1]]; });
     const s0 = Math.min(...c.map(p => p[0])), s1 = Math.max(...c.map(p => p[0])), cortes = new Set([s0, s1, -vao, vao]); for (let s = Math.ceil(s0 / 7) * 7; s < s1; s += 7) if (Math.abs(Math.abs(s) - vao) > 1.5) cortes.add(s);
@@ -32,17 +32,48 @@ window.MTAIlhaSaoJose = (() => {
       }
     }
     const caixas = l.map(([a, b, f0, f1]) => [...no(F.O, F.t, F.n, (a + b) / 2, (f0 + f1) / 2), (b - a) / 2, (f1 - f0) / 2, ang, q.y - 3, q.y + H]);
-    caixas.push([...no(F.O, F.t, F.n, 0, -fundo / 2), vao, fundo / 2, ang, q.y + 7.2, q.y + H]);       // laje sobre a galeria
+    caixas.push([...no(F.O, F.t, F.n, 0, -fundo / 2), vao, fundo / 2, ang, q.y + forro, q.y + H]);       // laje sobre a galeria
     return caixas;
   }
 
   // ---------------------------------------------------------------- shopping: painéis, faixa de cor, pórtico de vidro e galeria de lojas
+  // segundo piso: altura entre pisos, forro e a escada rolante (sobe de f0 a f1, no eixo da galeria)
+  const PE2 = 5.1, FORRO = 10.3, ESCADA = { f0: -20, f1: -29.5 };
   const LOJAS = [["MODA & CIA", "#7a2c4a"], ["CALÇADOS DO SUL", "#23314d"], ["LIVRARIA DA ILHA", "#5a3a22"], ["ÓTICA CENTRAL", "#1d5c6b"], ["CAFÉ DA MANHÃ", "#4a3223"], ["BRINQUEDOS", "#c2571a"], ["CELULARES", "#26282c"], ["PERFUMARIA", "#8a5a7c"], ["ESPORTES", "#1f5fa8"], ["JOIAS", "#3a3126"], ["CASA & DECORAÇÃO", "#5f6f4a"], ["SORVETES", "#c94f6d"]];
-  function shopping(q, { H, parede, painel, cor, nome, fundo, tinta, vao = 8, claraboias = 6 }) {
-    const F = fachada(q), ang = Math.atan2(F.t[1], F.t[0]), quiosques = []; for (let f = -14; f > -fundo + 14; f -= 13) quiosques.push(f);
-    const caixas = fatias(q, F, H, vao, fundo); for (const f of quiosques) caixas.push([...no(F.O, F.t, F.n, 0, f), 1.5, 2.2, ang, q.y - 1, q.y + 2.3]);
+  /** Mezanino em volta do vão central, passarela no alto da escada, guarda-corpo de vidro e o corpo da escada rolante. */
+  function segundoPiso(e, M, sala, lamp, { V, D, piso, cor }) {
+    const y = piso + PE2, m = V / 2, { f0, f1 } = ESCADA, lajes = [[-V, -m, -D, 0], [m, V, -D, 0], [-m, m, f1 - 3.6, f1], [-m, m, -D, -D + 5]];
+    for (const [a, b, c, d] of lajes) {
+      const n = Math.max(1, Math.round((d - c) / 4)); for (let i = 0; i < n; i++) { const p = c + (d - c) * i / n, r = c + (d - c) * (i + 1) / n; e.face(sala, [[a, y, p], [b, y, p], [b, y, r], [a, y, r]], [0, 1, 0], i % 2 ? 0xc9c1b0 : 0xd6d0c2); }
+      e.face(sala, [[a, y - .32, c], [b, y - .32, c], [b, y - .32, d], [a, y - .32, d]], [0, -1, 0], 0xdcd7ca);
+      for (let f = d - 3; f > c + 2; f -= 6) { const w = (a + b) / 2; e.face(lamp, [[w - .25, y - .34, f - 1.2], [w + .25, y - .34, f - 1.2], [w + .25, y - .34, f + 1.2], [w - .25, y - .34, f + 1.2]], [0, -1, 0], 0xffffff); }
+    }
+    // testeira da laje, vidro e corrimão ao longo do vão
+    const guarda = (s0, s1, a, b) => { const ao = Math.abs(s1 - s0) < .01; e.caixa(sala, s0 - (ao ? .08 : 0), s1 + (ao ? .08 : 0), y - .34, y + .06, a - (ao ? 0 : .08), b + (ao ? 0 : .08), cor);
+      e.caixa(M.chapa, s0 - (ao ? .04 : 0), s1 + (ao ? .04 : 0), y + 1.02, y + 1.1, a - (ao ? 0 : .04), b + (ao ? 0 : .04), 0xd9dddd); const n = Math.max(1, Math.round((ao ? b - a : s1 - s0) / 1.9));
+      for (let i = 0; i <= n; i++) { const s = ao ? s0 : s0 + (s1 - s0) * i / n, f = ao ? a + (b - a) * i / n : a; e.caixa(M.chapa, s - .03, s + .03, y, y + 1.02, f - .03, f + .03, 0xb9bfc1); } for (const w of [.3, .62]) e.caixa(M.chapa, s0 - (ao ? .012 : 0), s1 + (ao ? .012 : 0), y + w, y + w + .025, a - (ao ? 0 : .012), b + (ao ? 0 : .012), 0xc9cfcf); };
+    for (const l of [-1, 1]) { guarda(l * m, l * m, f1, -.2); guarda(l * m, l * m, -D + 5, f1 - 3.6); guarda(Math.min(l * 1.5, l * m), Math.max(l * 1.5, l * m), f1, f1); }
+    guarda(-m, m, f1 - 3.6, f1 - 3.6); guarda(-m, m, -D + 5, -D + 5);
+    // corpo da escada: laterais, fundo e corrimãos pretos
+    for (const s of [-1.5, 0, 1.5]) for (const l of [-1, 1]) { const x = s + l * .07;
+      e.face(M.chapa, [[x, piso + .05, f0 + .5], [x, y - .6, f1], [x, y + .95, f1], [x, piso + .95, f0 + .3]], [l, 0, 0], 0xb4babd);
+      e.face(M.chapa, [[x, piso + .95, f0 + .3], [x, y + .95, f1], [x, y + 1.05, f1], [x, piso + 1.05, f0 + .3]], [l, 0, 0], ESC); }
+    for (const s of [-1.5, 0, 1.5]) e.face(M.chapa, [[s - .07, piso + 1.05, f0 + .3], [s + .07, piso + 1.05, f0 + .3], [s + .07, y + 1.05, f1], [s - .07, y + 1.05, f1]], [0, .88, .47], ESC);
+    e.face(sala, [[-1.5, piso - .5, f0 - .4], [1.5, piso - .5, f0 - .4], [1.5, y - .6, f1], [-1.5, y - .6, f1]], [0, -.88, -.47], 0x8d9396);
+    e.caixa(sala, -1.55, 1.55, piso, piso + PE2 - .5, f1 - .1, f1 + .1, 0xcfc4ae);
+  }
+  function shopping(q, { H, parede, painel, cor, nome, fundo, tinta, vao = 8, claraboias = 6, deposito = false, duplo = false, naPonta = false }) {
+    const F = fachada(q, naPonta), ang = Math.atan2(F.t[1], F.t[0]), quiosques = []; for (let f = -14; f > -fundo + 14; f -= 13) if (!duplo || f > ESCADA.f0 + 3 || f < ESCADA.f1 - 5) quiosques.push(f);
+    const caixas = fatias(q, F, H, vao, fundo, duplo ? FORRO : 7.2); for (const f of quiosques) caixas.push([...no(F.O, F.t, F.n, 0, f), 1.5, 2.2, ang, q.y - 1, q.y + 2.3]);
     for (const s of [-vao - 3, vao + 3]) caixas.push([...no(F.O, F.t, F.n, s, 5.6), .5, .5, ang, q.y - 1, q.y + 8]);
-    galerias.push({ q, F, vao, fundo });
+    if (duplo) {        // guarda-corpos do vão e das escadas, fechamento embaixo delas e vidro da frente no piso de cima
+      const cx = (s0, s1, f0, f1, y0, y1) => caixas.push([...no(F.O, F.t, F.n, (s0 + s1) / 2, (f0 + f1) / 2), (s1 - s0) / 2, (f1 - f0) / 2, ang, q.y + .1 + y0, q.y + .1 + y1]), { f0, f1 } = ESCADA, m = vao / 2, U = PE2;
+      for (const l of [-1, 1]) for (const [a, b] of [[f1, -.2], [-fundo + 5, f1 - 3.6]]) cx(l * m - .06, l * m + .06, a, b, U - .3, U + 1.1);
+      cx(-m, m, f1 - 3.66, f1 - 3.54, U - .3, U + 1.1); cx(-m, m, -fundo + 4.94, -fundo + 5.06, U - .3, U + 1.1); for (const l of [-1, 1]) cx(Math.min(l * 1.5, l * m), Math.max(l * 1.5, l * m), f1 - .06, f1 + .06, U - .3, U + 1.1);
+      for (let i = 0; i < 6; i++) { const a = f0 + (f1 - f0) * i / 6, b = f0 + (f1 - f0) * (i + 1) / 6; for (const s of [-1.5, 0, 1.5]) cx(s - .06, s + .06, b, a, i ? U * i / 6 - .5 : 0, U * (i + 1) / 6 + .7); }
+      cx(-1.5, 1.5, f1 - .1, f1 + .1, 0, U - .6); cx(-vao, vao, -.1, .1, U - .2, FORRO);
+    }
+    galerias.push({ q, F, vao, fundo, duplo, deposito });
     return { caixas, erguer(k) {
       const M = materiais(k), [O, t, n] = eixo(q), g = q.y, o = obra(k, O, t, n), daFrente = (a, b) => a === F.a;
       let ie = 0; q.c.forEach((a, i) => { if (a === F.a) ie = i; });
@@ -70,20 +101,31 @@ window.MTAIlhaSaoJose = (() => {
       const sala = new k.T.BasicMaterial({ vertexColors: true }); sala.nomeParte = "sala";       // a galeria tem luz própria, de dia e de noite
       // piso brilhante em placas, forro com sancas de luz e claraboia
       const D = fundo, nf = Math.round(D / 4); for (let i = 0; i < nf; i++) for (let j = 0; j < 4; j++) { const a = -V + j * V / 2, f = -D + i * D / nf; e.face(sala, [[a, piso, f], [a + V / 2, piso, f], [a + V / 2, piso, f + D / nf], [a, piso, f + D / nf]], [0, 1, 0], j === 0 || j === 3 ? 0x9f9684 : (i + j) % 2 ? 0xc4bcab : 0xd3cdbf); }
-      e.face(sala, [[-V, g + 7.2, -D], [V, g + 7.2, -D], [V, g + 7.2, 0], [-V, g + 7.2, 0]], [0, -1, 0], 0xe9e5da);
-      const lamp = new k.T.BasicMaterial({ color: 0xfff3da }); lamp.nomeParte = "sanca"; for (let f = -5; f > -D + 4; f -= 6) for (const s of [-V + 1, 0, V - 1]) e.face(lamp, [[s - .3, g + 7.16, f - 1.6], [s + .3, g + 7.16, f - 1.6], [s + .3, g + 7.16, f + 1.6], [s - .3, g + 7.16, f + 1.6]], [0, -1, 0], 0xffffff);
+      const teto0 = g + (duplo ? FORRO : 7.2), piso0 = piso; e.face(sala, [[-V, teto0, -D], [V, teto0, -D], [V, teto0, 0], [-V, teto0, 0]], [0, -1, 0], 0xe9e5da);
+      const lamp = new k.T.BasicMaterial({ color: 0xfff3da }); lamp.nomeParte = "sanca"; for (let f = -5; f > -D + 4; f -= 6) for (const s of [-V + 1, 0, V - 1]) e.face(lamp, [[s - .3, teto0 - .04, f - 1.6], [s + .3, teto0 - .04, f - 1.6], [s + .3, teto0 - .04, f + 1.6], [s - .3, teto0 - .04, f + 1.6]], [0, -1, 0], 0xffffff);
       // lojas dos dois lados, com vitrine iluminada, e a praça de alimentação no fundo
       const nl = Math.floor((D - 3) / 9), placas = new Map(), dentro = new k.T.BasicMaterial({ color: 0xe9d9bd }); dentro.nomeParte = "sanca";
       const placaDe = r => placas.get(r) ?? placas.set(r, texto(k, [LOJAS[r][0]], LOJAS[r][1], "#fff6e0", 512, 64, "Arial,sans-serif")).get(r);
+      for (const nv of duplo ? [0, 1] : [0]) { const piso = piso0 + nv * PE2, teto = duplo ? piso + (nv ? FORRO - PE2 - .1 : PE2 - .3) : g + 7.2;
       for (let i = 0; i < nl; i++) for (const s of [-1, 1]) {
-        const f = -2 - i * 9, x = s * (V - .02), r = (i * 2 + (s > 0) + q.id.length) % LOJAS.length, par = (y0, y1, a, b, d = 0) => [[x - s * d, y0, a], [x - s * d, y0, b], [x - s * d, y1, b], [x - s * d, y1, a]];
-        e.face(sala, par(piso, g + 7.2, f - 9, f), [-s, 0, 0], i % 2 ? 0xc9c1af : 0xbdb4a1); e.face(dentro, par(piso + .3, piso + 3.4, f - 8.4, f - .6, .03), [-s, 0, 0], 0xffffff);
+        if (deposito) {         // loja de material de construção: porta-paletes até o alto, com caixas e latas
+          const f = -2 - i * 9, x = s * (V - .02), lado = (d0, d1) => [Math.min(x - s * d0, x - s * d1), Math.max(x - s * d0, x - s * d1)];
+          e.face(sala, [[x, piso, f - 9], [x, piso, f], [x, teto, f], [x, teto, f - 9]], [-s, 0, 0], 0xb9b2a4);
+          for (const a of [f - .3, f - 3.1, f - 5.9, f - 8.7]) e.caixa(sala, ...lado(.62, .7), piso, piso + 5.6, a - .05, a + .05, 0x2f5f9e);
+          for (let w = 0; w < 4; w++) { const y = piso + .12 + w * 1.45; e.caixa(sala, ...lado(0, .72), y, y + .1, f - 8.75, f - .25, 0xd9772a);
+            for (let j = 0; j < 9; j++) { const v = (j * 7 + w * 5 + i * 3 + (s > 0)) % 11, a = f - .45 - j * .92, h = .5 + v % 4 * .2; if (v) e.caixa(sala, ...lado(.05, .6), y + .1, y + .1 + h, a - .8, a, [0xb98d5a, 0xd8d3c6, 0x4f8f3f, 0xc9b458, 0x8a6a48, 0x5d7f9c][v % 6]); } }
+          continue;
+        }
+        const f = -2 - i * 9, x = s * (V - .02), r = (i * 2 + (s > 0) + q.id.length + nv * 5) % LOJAS.length, par = (y0, y1, a, b, d = 0) => [[x - s * d, y0, a], [x - s * d, y0, b], [x - s * d, y1, b], [x - s * d, y1, a]];
+        e.face(sala, par(piso, teto, f - 9, f), [-s, 0, 0], i % 2 ? 0xc9c1af : 0xbdb4a1); e.face(dentro, par(piso + .3, piso + 3.4, f - 8.4, f - .6, .03), [-s, 0, 0], 0xffffff);
         // manequins e prateleiras em silhueta, atrás do vidro
         for (let j = 0; j < 5; j++) { const a = f - 1.4 - j * 1.55, cr = [0x9c4a55, 0x3f6e8c, 0xd9a23c, 0x5f7f5a, 0x4a4b52][(j + i + r) % 5]; if ((r + j) % 3) { e.face(sala, par(piso + .9, piso + 1.75, a - .27, a + .27, .05), [-s, 0, 0], cr); e.face(sala, par(piso + .3, piso + .9, a - .16, a + .16, .05), [-s, 0, 0], ESC); e.face(sala, par(piso + 1.8, piso + 2.05, a - .1, a + .1, .05), [-s, 0, 0], 0xcaa68a); } else for (let w = 0; w < 4; w++) e.face(sala, par(piso + .6 + w * .62, piso + .95 + w * .62, a - .6, a + .6, .05), [-s, 0, 0], [cr, 0xe8e2d2, 0x7a5a3c][w % 3]); }
         e.face(M.chapa, par(piso + 3.4, piso + 3.52, f - 8.6, f - .4, .1), [-s, 0, 0], ESC); for (const a of [f - .5, f - 3.4, f - 5.6, f - 8.5]) e.caixa(M.chapa, Math.min(x, x - s * .12), Math.max(x, x - s * .12), piso, piso + 3.45, a - .05, a + .05, 0x5c6064);
         const y0 = piso + 3.6, y1 = piso + 4.55, a = f - 7.4, b = f - 1.6; const [p0, p1] = s > 0 ? [a, b] : [b, a], xp = x - s * .08; e.face(placaDe(r), [[xp, y0, p0], [xp, y0, p1], [xp, y1, p1], [xp, y1, p0]], [-s, 0, 0], 0xffffff, UV);
       }
-      e.face(sala, [[-V, piso, -D + .05], [V, piso, -D + .05], [V, g + 7.2, -D + .05], [-V, g + 7.2, -D + .05]], [0, 0, 1], 0xcfc4ae); e.caixa(sala, -V + .4, V - .4, piso, piso + 1.1, -D + 1.4, -D + 2, 0x7a4a2c); e.caixa(M.chapa, -V + .3, V - .3, piso + 1.1, piso + 1.18, -D + 1.2, -D + 2.1, ESC); letreiro(k, e, ["PRAÇA DE ALIMENTAÇÃO"], 0, -D + .12, piso + 3.6, piso + 4.7, V * 1.5, "#2b2d31", "#f3c96b");
+      }
+      if (duplo) segundoPiso(e, M, sala, lamp, { V, D, piso, cor });
+      e.face(sala, [[-V, piso, -D + .05], [V, piso, -D + .05], [V, teto0, -D + .05], [-V, teto0, -D + .05]], [0, 0, 1], 0xcfc4ae); e.caixa(sala, -V + .4, V - .4, piso, piso + 1.1, -D + 1.4, -D + 2, 0x7a4a2c); e.caixa(M.chapa, -V + .3, V - .3, piso + 1.1, piso + 1.18, -D + 1.2, -D + 2.1, ESC); letreiro(k, e, [deposito ? "CAIXAS E RETIRADA" : "PRAÇA DE ALIMENTAÇÃO"], 0, -D + .12, piso + 3.6, piso + 4.7, V * 1.5, "#2b2d31", "#f3c96b");
       for (let s = -V + 1.2; s < V - 1; s += 2.6) e.face(dentro, [[s, piso + 1.9, -D + .1], [s + 2, piso + 1.9, -D + .1], [s + 2, piso + 3.1, -D + .1], [s, piso + 3.1, -D + .1]], [0, 0, 1], 0xffffff);
       quiosques.forEach((f, i) => { if (i % 2) { e.caixa(sala, -1.4, 1.4, piso, piso + .55, f - 2.1, f + 2.1, 0x8a8578); for (const d of [-1.3, 0, 1.3]) e.tubo(sala, 0, f + d, .7, piso + .5, piso + 1.9, 0x3f6e35, 8, .1); for (const s of [-1.5, 1.05]) e.caixa(sala, s, s + .45, piso + .36, piso + .46, f - 1.8, f + 1.8, 0x9a6a3e); } else { e.caixa(sala, -1.4, 1.4, piso, piso + 1.05, f - 2.1, f + 2.1, cor); e.caixa(M.chapa, -1.5, 1.5, piso + 1.05, piso + 1.13, f - 2.2, f + 2.2, BRANCO); for (const s of [-1.3, 1.3]) for (const d of [-2, 2]) e.tubo(M.chapa, s, f + d, .04, piso + 1.1, piso + 2.3, 0xd9dddd, 6); e.caixa(sala, -1.6, 1.6, piso + 2.3, piso + 2.6, f - 2.3, f + 2.3, BRANCO); } });
       // cobertura: claraboias e máquinas de ar
@@ -165,9 +207,13 @@ window.MTAIlhaSaoJose = (() => {
 
   // ---------------------------------------------------------------- registro
   const FEITOS = {
-    "sj-itaguacu": ["Shopping Itaguaçu", q => shopping(q, { H: 11.5, parede: 0xe6ddc8, painel: 0xefe8d8, cor: 0x1f4a78, nome: ["SHOPPING ITAGUAÇU"], fundo: 62, tinta: "#ffffff" })],
-    "sj-continente": ["Continente Shopping", q => shopping(q, { H: 15, parede: 0xe3e4e1, painel: 0xeff0ed, cor: 0x3a4148, nome: ["CONTINENTE SHOPPING"], fundo: 72, tinta: "#f3c96b", vao: 10, claraboias: 8 })],
-    "sj-mundocar": ["Mundo Car Mais Shopping", q => shopping(q, { H: 11, parede: 0xdedfdd, painel: 0xeeeeec, cor: 0xa62a26, nome: ["MUNDO CAR MAIS"], fundo: 46, tinta: "#ffffff" })],
+    "sj-itaguacu": ["Shopping Itaguaçu", q => shopping(q, { H: 11.5, parede: 0xe6ddc8, painel: 0xefe8d8, cor: 0x1f4a78, nome: ["SHOPPING ITAGUAÇU"], fundo: 62, tinta: "#ffffff", duplo: true })],
+    "sj-continente": ["Continente Shopping", q => shopping(q, { H: 15, parede: 0xe3e4e1, painel: 0xeff0ed, cor: 0x3a4148, nome: ["CONTINENTE SHOPPING"], fundo: 72, tinta: "#f3c96b", vao: 10, claraboias: 8, duplo: true })],
+    "sj-mundocar": ["Mundo Car Mais Shopping", q => shopping(q, { H: 11, parede: 0xdedfdd, painel: 0xeeeeec, cor: 0xa62a26, nome: ["MUNDO CAR MAIS"], fundo: 46, tinta: "#ffffff", duplo: true })],
+    "sj-leroy": ["Leroy Merlin", q => shopping(q, { H: 10.5, parede: 0xe9eae6, painel: 0xf2f2ef, cor: 0x4f8f3a, nome: ["LEROY MERLIN"], fundo: 56, tinta: "#ffffff", vao: 9, claraboias: 5, deposito: true })],
+    "sh-villa": ["Villa Romana Shopping", q => shopping(q, { H: 19, parede: 0xe8dcc4, painel: 0xf0e7d4, cor: 0x7a3b2e, nome: ["VILLA ROMANA SHOPPING"], fundo: 52, tinta: "#f6e7c4", claraboias: 4, duplo: true })],
+    "sh-floripa": ["Floripa Shopping", q => shopping(q, { H: 15.5, parede: 0xe6e8e8, painel: 0xf3f4f3, cor: 0x23485e, nome: ["FLORIPA SHOPPING"], fundo: 74, tinta: "#ffffff", vao: 9, claraboias: 8, duplo: true, naPonta: true })],
+    "sh-trindade": ["Trindade Shopping", q => shopping(q, { H: 14, parede: 0xe4e0d6, painel: 0xefece4, cor: 0x35506b, nome: ["TRINDADE SHOPPING"], fundo: 38, tinta: "#ffffff", vao: 7, claraboias: 2, duplo: true })],
     "sj-prefeitura": ["Prefeitura Municipal de São José", prefeitura],
     "sj-unimed": ["Hospital Unimed Grande Florianópolis", q => bloco(q, { andares: 7, parede: 0xf0f1ee, detalhe: 0xdfe5df, nome: ["HOSPITAL UNIMED"], fundo: "#0b6b48", tinta: "#ffffff", cruz: 0x0b8a5c })],
     "sj-regional": ["Hospital Regional de São José", q => bloco(q, { andares: 6, pe: 3.6, parede: 0xd9d6cc, detalhe: 0xbdb9ae, nome: ["HOSPITAL REGIONAL DE SÃO JOSÉ", "DR. HOMERO DE MIRANDA GOMES"], fundo: "#f1efe8", tinta: "#1f4a78", cruz: 0xb23a2e, montantes: true })],
@@ -177,7 +223,7 @@ window.MTAIlhaSaoJose = (() => {
   };
   for (const q of lista) { const f = FEITOS[q.id]; if (!f) continue; const m = f[1](q); por({ nome: f[0], x: q.x, z: q.z, erguer: m.erguer, pontos: [], caixas: m.caixas }); }
   // a placa genérica de loja não entra por cima das fachadas próprias
-  const TEM = /^(Shopping Itaguaçu|Continente Shopping|Mundo Car Mais|Prefeitura Municipal de São José|Hospital Unimed Grande|Hospital Doutor Homero)/;
+  const TEM = /^(Villa Romana|Floripa Shopping|Trindade Shopping|Leroy Merlin|Shopping Itaguaçu|Continente Shopping|Mundo Car Mais|Prefeitura Municipal de São José|Hospital Unimed Grande|Hospital Doutor Homero)/;
   const t = setInterval(() => { const l = window.MTAIlhaLugares?.lista; if (!l?.length) return; clearInterval(t); for (const q of l) if (TEM.test(q.nome) && lista.some(r => Math.hypot(r.x + window.MTAIlha.OX - q.x, r.z - q.z) < 220)) q.fachada = true; }, 400);
 
   // ---------------------------------------------------------------- movimento nas galerias: um só grupo de pessoas, que serve à galeria mais próxima
@@ -191,20 +237,46 @@ window.MTAIlhaSaoJose = (() => {
       if (!u.a.root.parent) d.scene.add(u.a.root); u.a.root.visible = true;
     }
   }
+  let degraus = null; const PASSOS = 23;
+  /** Pisos em que se anda no andar de cima e as duas esteiras da escada; uma vez só, quando o jogo já existe. */
+  function pisosDeCima(d) {
+    const OX = window.MTAIlha.OX, { f0, f1 } = ESCADA;
+    for (const { q, F, vao: V, fundo: D, duplo } of galerias) if (duplo) {
+      const base = q.y + .1, chao = (s0, s1, a, b, h, tol) => { const [x, z] = no(F.O, F.t, F.n, (s0 + s1) / 2, (a + b) / 2); d.addSurface({ name: "ilha:" + q.id, cx: x + OX, cz: z, ang: Math.atan2(F.n[1], F.n[0]), hl: (b - a) / 2, hw: (s1 - s0) / 2, h, tol, deck: true }); }, alto = () => base + PE2;
+      for (const [s0, s1, a, b] of [[-V, -V / 2, -D, 0], [V / 2, V, -D, 0], [-V / 2, V / 2, f1 - 3.6, f1], [-V / 2, V / 2, -D, -D + 5]]) chao(s0, s1, a, b, alto, .9);
+      chao(-1.45, 1.45, f1, f0, u => base + PE2 * (1 - u) / 2, .9);
+    }
+    const T = d.T3; let Inst = null; d.scene.traverse(o => { if (!Inst && o.isInstancedMesh) Inst = o.constructor; }); if (!Inst) return;
+    degraus = new Inst(new T.Box(1.3, .3, .43), new T.BasicMaterial({ color: 0x5b6064 }), PASSOS * 2); degraus.frustumCulled = false; degraus.visible = false; d.scene.add(degraus);
+  }
+  function rolar(d, dt, agora) {
+    const { q, F, duplo } = onde ?? {}; if (degraus) degraus.visible = Boolean(duplo); if (!duplo) return;
+    const { f0, f1 } = ESCADA, base = q.y + .1, OX = window.MTAIlha.OX, V = .62, p = d.player.pos, x = p.x - OX - F.O[0], z = p.z - F.O[1], s = x * F.t[0] + z * F.t[1], f = x * F.n[0] + z * F.n[1];
+    // quem está na esteira é levado: a da direita de quem entra sobe, a outra desce
+    if (d.player.mode === "foot" && Math.abs(s) < 1.45 && f < f0 && f > f1 && Math.abs(p.y - base - PE2 * (f - f0) / (f1 - f0)) < .6) { const v = (s * DIR(F) > 0 ? -1 : 1) * V * dt; p.x += F.n[0] * v; p.z += F.n[1] * v; }
+    if (!degraus) return; const a = Math.atan2(F.n[0], F.n[1]), c = Math.cos(a), w = Math.sin(a), passo = (f0 - f1) / PASSOS, m = degraus.instanceMatrix.array, t = agora / 1000 * V / passo % 1;
+    for (let i = 0; i < PASSOS * 2; i++) { const l = i < PASSOS ? 1 : -1, k = i % PASSOS + (l > 0 ? t : 1 - t), [X, Z] = no(F.O, F.t, F.n, l * DIR(F) * .75, f0 - k * passo), o = i * 16; m[o] = c; m[o + 1] = 0; m[o + 2] = -w; m[o + 3] = 0; m[o + 4] = 0; m[o + 5] = 1; m[o + 6] = 0; m[o + 7] = 0; m[o + 8] = w; m[o + 9] = 0; m[o + 10] = c; m[o + 11] = 0; m[o + 12] = X + OX; m[o + 13] = base + PE2 * k / PASSOS - .15; m[o + 14] = Z; m[o + 15] = 1; }
+    degraus.instanceMatrix.needsUpdate = true;
+  }
+  /** Sinal de s que fica à direita de quem entra (olhando para -n). */
+  const DIR = F => F.t[0] * F.n[1] - F.t[1] * F.n[0] > 0 ? 1 : -1;
+  let pronto = false;
   function andar(agora) {
     requestAnimationFrame(andar);
     const d = window.__mtaDebug, dt = Math.min(.05, (agora - antes) / 1000); antes = agora;
     if (!d || d.state !== "play" || !window.MTAIlha) return;
+    if (!pronto) { pronto = true; pisosDeCima(d); }
+    rolar(d, dt, agora);
     const p = d.player.pos, OX = window.MTAIlha.OX, dist = G => Math.hypot(p.x - OX - G.F.O[0] + G.F.n[0] * G.fundo / 2, p.z - G.F.O[1] + G.F.n[1] * G.fundo / 2);
     if (onde && dist(onde) > 130) { for (const u of turma) u.a.root.visible = false; onde = null; }
     if (!onde) { const G = p.x > 1e4 && galerias.find(G => dist(G) < 100); if (G) chegarGente(G); if (!onde) return; }
-    const { F, q, fundo } = onde, noite = d.hours < 9 || d.hours > 22;
+    const { F, q, fundo, vao, duplo } = onde, noite = d.hours < 9 || d.hours > 22;
     turma.forEach((u, i) => {
       u.a.root.visible = !noite || i < 2; if (!u.a.root.visible) return;
       u.t -= dt; if (u.t < 0) { u.pausa = u.pausa ? 0 : 1; u.t = u.pausa ? 2 + sorte(i, agora | 0) * 5 : 5 + sorte(i, agora | 0) * 9; }     // para diante de uma vitrine
       if (!u.pausa) { u.f += u.dir * u.v * dt; if (u.f > -3) u.dir = -1; if (u.f < -fundo + 5) u.dir = 1; }
-      const [x, z] = no(F.O, F.t, F.n, u.s, u.f), l = Math.sign(u.s), vx = u.pausa ? F.t[0] * l : F.n[0] * u.dir, vz = u.pausa ? F.t[1] * l : F.n[1] * u.dir;
-      u.a.root.position.set(x + OX, q.y + .1, z); u.a.root.rotation.y = Math.atan2(vx, vz); u.a.pose(dt, u.pausa ? { mode: "idle", speed: 0 } : { mode: "walk", speed: u.v });
+      const cima = duplo && i % 5 > 2, [x, z] = no(F.O, F.t, F.n, cima ? Math.sign(u.s) * (vao / 2 + 1 + Math.abs(u.s) / vao * (vao / 2 - 2)) : u.s, u.f), l = Math.sign(u.s), vx = u.pausa ? F.t[0] * l : F.n[0] * u.dir, vz = u.pausa ? F.t[1] * l : F.n[1] * u.dir;
+      u.a.root.position.set(x + OX, q.y + .1 + (cima ? PE2 : 0), z); u.a.root.rotation.y = Math.atan2(vx, vz); u.a.pose(dt, u.pausa ? { mode: "idle", speed: 0 } : { mode: "walk", speed: u.v });
     });
   }
   requestAnimationFrame(andar);

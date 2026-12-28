@@ -248,6 +248,7 @@ window.MTAIlhaMarcos = (() => {
     telhado(-8.6, 8.6, -7, -48, 10.8, 4.6);
     // bloco das torres
     const W = 17.6, F = 1.6;
+    { const [cx, cz] = P(0, 0); naves.set("cat", { x: cx, z: cz, n: f, t: [f[1], -f[0]], y, W: 7.7, tras: -45, dentro: F - .3, fora: F + 1.9, pw: 4.4, ph: 5.8, H: 9.6, face: F + 1.7, bloco: 0, patio: 9.8, degraus: 12, passo: .42, queda: .381, rampa: 24, friso: 0xd9a23c, chave: Math.floor(-108 / LADO) + "_" + Math.floor(-100 / LADO) }); }
     bloco(0, F - 4.6, 0, W, 27, 9.2, C.amarelo, [8, 0], 4);
     for (const l of [-1, 1]) { for (const x of [W / 2 - .7, W / 2 - 5.6]) frente(l * x - .7, l * x + .7, F + .16, 0, 27, C.branco, [9, 7]); frente(l * 5.6 - 1.5, l * 5.6 + 1.5, F + .1, 17, 24.6, C.amarelo, [9, 0]); frente(l * 5.6 - 1.1, l * 5.6 + 1.1, F + .1, 12, 16, C.amarelo, [9, 0]); }
     frente(-3.6, 3.6, F + .1, 15.2, 24, C.amarelo, [9, 5]); frente(-1.9, 1.9, F + .12, 23.4, 27, C.amarelo, [9, 4]);
@@ -357,12 +358,15 @@ window.MTAIlhaMarcos = (() => {
     L.bloco(u, v + .1, h0 - .3, w + .8, .24, .36, friso); L.bloco(u, v + .1, h0 + h, w + .7, .26, .34, friso);
     if (verga) for (const s of [-1, 1]) { /* frontãozinho triangular sobre a verga */ const a = L.P(u + s * (w / 2 + .4), v + .16, h0 + h + .3), b = L.P(u, v + .16, h0 + h + .3 + w * .42); L.o.viga(a, b, .2, friso); }
   }
-  function igreja(q) {
+  /** Nave visitável de cada igreja, na ordem de D.igrejas ("cat" é a Catedral): ilha-terreos.js abre a porta e mobília por estas medidas. */
+  const naves = new Map();
+  function igreja(q, indice) {
     const [nome, x, z, w, d, nx, nz, feitio, torres, cFriso, cPorta, voluta] = q;
     return k => {
       const o = obra(k), n = [nx, nz], t = [nz, -nx], canto = (a, b) => k.solo(x + t[0] * a * w / 2 + nx * b * d / 2, z + t[1] * a * w / 2 + nz * b * d / 2);
       const hs = [canto(-1, -1), canto(1, -1), canto(-1, 1), canto(1, 1), canto(0, 1)], y0 = Math.min(...hs), y = Math.max(...hs) + .25, L = local(o, x, z, n, y), F = d / 2, friso = lin(cFriso), porta = lin(cPorta), pared = C.branco;
       L.o = o;
+      const nave = (u, larg, tras, dentro, fora, pw, ph, alto, degraus, face, bloco = 0) => naves.set(indice, { face, bloco, x: x + t[0] * u, z: z + t[1] * u, n, t, y, W: larg / 2 - .3, tras: tras + .35, dentro, fora, pw, ph, H: alto, degraus, rampa: Math.min(w * .7, 7), friso: cFriso, chave: Math.floor(q[13][0][0] / LADO) + "_" + Math.floor(q[13][0][1] / LADO) });
       // escadaria da frente até o chão, pela diferença de nível
       const frente = k.solo(x + nx * (F + 4), z + nz * (F + 4)), degraus = Math.max(2, Math.min(16, Math.round((y - frente) / .17)));
       for (let i = 0; i < degraus; i++) L.bloco(0, F + .5 + i * .34, -.17 * (i + 1) - 1.2, Math.min(w * .7, 7) + i * .12, 1.2, .9, C.pedra, [11, 4], 3);
@@ -370,6 +374,7 @@ window.MTAIlhaMarcos = (() => {
       if (feitio === 1) {
         // neogótica: torre única no eixo, com flecha
         const c = lin(cFriso), H = Math.min(8.5, 4 + w * .4), tw = Math.min(4.4, w * .42);
+        nave(0, w, -F, F - 1.8, F + .55, 2.3, 3.7, H, degraus, F + .5, tw);
         L.bloco(0, -.8, 0, w, H, d - 1.6, c); L.telhado(-w / 2, w / 2, -F, F - 1.6, H, w * .62);
         o.face([L.P(-w / 2, F - 1.6, H), L.P(w / 2, F - 1.6, H), L.P(0, F - 1.6, H + w * .62)], [nx, 0, nz], c, LISO, [[0, 0], [2, 0], [1, 1]]); o.face([L.P(-w / 2, -F, H), L.P(w / 2, -F, H), L.P(0, -F, H + w * .62)], [-nx, 0, -nz], c, LISO, [[0, 0], [2, 0], [1, 1]]);
         for (let v = -F + 2.4; v < F - 3; v += 3.4) for (const l of [-1, 1]) { L.lado(l, l * (w / 2 + .04), v - 1, v + 1, 1.4, H - .8, c, [9, 0]); L.bloco(l * (w / 2 + .25), v + 1.7, 0, .7, H * .82, .5, c); }
@@ -384,6 +389,7 @@ window.MTAIlhaMarcos = (() => {
       if (feitio === 2) {
         // moderna: nave larga de duas águas, fachada com vitral e campanário solto
         const H = Math.min(8, 4 + w * .12), A = Math.min(7, w * .26), c = lin(0xe8e1d1), tu = torres * (w / 2 - 1.6);
+        nave(0, w, -F, F - .3, F + .12, 3.7, 3.2, H, degraus, F);
         L.bloco(0, 0, 0, w, H, d, c); L.telhado(-w / 2, w / 2, -F - .3, F + .9, H, A);
         for (const [v, s] of [[F, 1], [-F, -1]]) o.face([L.P(-w / 2, v, H), L.P(w / 2, v, H), L.P(0, v, H + A)], [nx * s, 0, nz * s], c, LISO, [[0, 0], [3, 0], [1.5, 1]]);
         for (let i = -2; i <= 2; i++) if (i) L.placa(i * w * .16 - .9, i * w * .16 + .9, F + .05, 1.2, H + A * (1 - Math.abs(i) * .34) - .8, C.um, [8, 3]);
@@ -406,7 +412,8 @@ window.MTAIlhaMarcos = (() => {
       for (const [h, e, a] of [[0, .85, .2], [H - .1, .42, .6]]) L.bloco(uc, F + .04, h, un + .3, e, a, friso);
       // óculo, porta e coro
       if (!voluta) { L.placa(uc - .95, uc + .95, F + .06, H - 2.3 + (H > 7.5 ? 2.2 : 1), H - .4 + (H > 7.5 ? 2.2 : 1), pared, [9, 6]); }
-      const pw = Math.min(2.2, un * .26), ph = Math.min(3.7, H * .46);
+      const pw = Math.min(2.2, Math.max(1.5, un * .26)), ph = Math.min(3.7, H * .46);
+      nave(uc, un, -F, F - .3, F + .14, pw, ph, H, degraus, F);
       L.placa(uc - pw / 2, uc + pw / 2, F + .07, 0, ph, porta, [11, 7]); for (const s of [-1, 1]) L.bloco(uc + s * (pw / 2 + .17), F + .12, 0, .36, ph + .1, .4, friso); L.bloco(uc, F + .16, ph, pw + 1.2, .36, .5, friso);
       for (const s of [-1, 1]) o.viga(L.P(uc + s * (pw / 2 + .5), F + .26, ph + .36), L.P(uc, F + .26, ph + .36 + pw * .4), .24, friso);
       const jh = H - ph - 1.9; if (jh > 1.1) for (const i of un > 7 ? [-1, 0, 1] : [-1, 1]) janela(L, uc + i * un * .3, F, ph + 1.25, 1.05, Math.min(1.9, jh), friso, [9, 2], voluta);
@@ -476,7 +483,7 @@ window.MTAIlhaMarcos = (() => {
     { nome: "Mercado Público", x: -451, z: -12, erguer: mercado, pontos: [[-451.5, -11.6, 7.5]], caixas: [] },
     { nome: "Trapiche da Beira-Mar", x: -860, z: -1200, erguer: trapiche, pontos: [], caixas: [] },
   ];
-  for (const q of D.igrejas ?? []) lista.push({ nome: q[0], x: q[13][0][0], z: q[13][0][1], erguer: igreja(q), pontos: q[13].map(p => [...p, Math.min(22, 6 + q[3] * .8)]), caixas: [] });
+  for (const [i, q] of (D.igrejas ?? []).entries()) lista.push({ nome: q[0], x: q[13][0][0], z: q[13][0][1], erguer: igreja(q, i), pontos: q[13].map(p => [...p, Math.min(22, 6 + q[3] * .8)]), caixas: [] });
   for (const q of D.historicos ?? []) lista.push({ nome: q[0], x: q[7][0][0], z: q[7][0][1], erguer: casarao(q), pontos: q[7].map(p => [...p, q[3] * 4.6 + 1]), caixas: [] });
   const porLadrilho = new Map();
   for (const q of lista) {
@@ -489,5 +496,5 @@ window.MTAIlhaMarcos = (() => {
     const faixa = (nome, a, b, w, y) => addSurface({ name: "ilha:" + nome, cx: (a[0] + b[0]) / 2 + OX, cz: (a[1] + b[1]) / 2, ang: Math.atan2(b[1] - a[1], b[0] - a[0]), hl: Math.hypot(b[0] - a[0], b[1] - a[1]) / 2, hw: w / 2, h: () => y, deck: true });
     faixa("trapiche", TR.a, TR.b, 6.4, TR.y); faixa("trapiche", TR.c, TR.d, 8.4, TR.y);
   }
-  return Object.freeze({ lista, porLadrilho, pisos, semPilar: [[-2160, -640, -1300, -300]] });
+  return Object.freeze({ lista, naves, porLadrilho, pisos, semPilar: [[-2160, -640, -1300, -300]] });
 })();

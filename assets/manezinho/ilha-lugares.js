@@ -17,7 +17,12 @@ window.MTAIlhaLugares = (() => {
   const lista = D.lugares.map(([nome, c, x, z, nx, nz, w, alt], k) => ({ k, nome, cat: CAT[c], x: x + OX, z, nx, nz, w, alt }))
     .concat((D.predios ?? []).map(([x, z, nx, nz, alt], k) => ({ k: 1e5 + k, nome: "Edifício", cat: "predio", x: x + OX, z, nx, nz, w: 4, alt })));
   // igrejas: a porta é a do modelo, sem letreiro; as históricas formam o roteiro
-  for (const [k, q] of (D.igrejas ?? []).entries()) lista.push({ k: 2e5 + k, nome: q[0].replace(/^Paróquia (de )?/, "Igreja "), cat: "igreja", x: q[1] + q[5] * (q[4] / 2 + .4) + OX, z: q[2] + q[6] * (q[4] / 2 + .4), nx: q[5], nz: q[6], w: 4, alt: 8, semPlaca: true, historica: !!q[12], friso: q[9] });
+  for (const [k, q] of (D.igrejas ?? []).entries()) {
+    const [nome, x, z, w, d, nx, nz, feitio, torres] = q, u = feitio || torres === 2 ? 0 : -torres * Math.max(2.3, Math.min(3.8, w * .3)) / 2;      // com uma torre só, a porta fica no eixo da nave
+    lista.push({ k: 2e5 + k, nome: nome.replace(/^Paróquia (de )?/, "Igreja "), cat: "igreja", x: x + nx * (d / 2 + .4) + nz * u + OX, z: z + nz * (d / 2 + .4) - nx * u, nx, nz, w: 4, alt: 8, semPlaca: true, historica: !!q[12], friso: q[9] });
+  }
+  // Catedral Metropolitana: a porta fica sob o pórtico de colunas do modelo
+  lista.push({ k: 4e5, nome: "Catedral Metropolitana", cat: "igreja", x: -120.13 + OX, z: -78.26, nx: -.42827, nz: .90365, w: 5, alt: 12, semPlaca: true, historica: true, friso: 0xd9a23c });
   { // Mercado Público: entradas no meio das duas fachadas longas
     const m = D.mercado, n = m.n[0], pt = i => [m.p[(i % n) * 2], m.p[(i % n) * 2 + 1]]; let cx = 0, cz = 0; for (let i = 0; i < n; i++) { cx += pt(i)[0] / n; cz += pt(i)[1] / n; }
     const l = Array.from({ length: n }, (_, i) => { const a = pt(i), b = pt(i + 1); return { a, b, L: Math.hypot(b[0] - a[0], b[1] - a[1]) }; }).sort((a, b) => b.L - a.L).slice(0, 2);
@@ -359,5 +364,5 @@ window.MTAIlhaLugares = (() => {
   /** Ícones no mapa grande: só de perto, e primeiro os de serviço. */
   const LETRA = { casa: ["c", "#b7d6a3"], banco: ["$", "#e8c468"], policia: ["P", "#8fb4ff"], bombeiros: ["B", "#ff9d7a"], hospital: ["H", "#ff8f86"], shopping: ["S", "#f3a6d0"], mercado: ["M", "#ffc78a"], bar: ["b", "#ffcf5a"], restaurante: ["r", "#ffb37c"], hotel: ["h", "#c7d3e6"], cultura: ["c", "#d8a8e8"], posto: ["g", "#8fe0a0"], igreja: ["✝", "#f6efd9"], feira: ["M", "#ffc78a"] };
   const icones = m => [...lista, ...m < 1.2 ? window.MTAIlhaCasas?.lista ?? [] : []].filter(q => q.cat !== "predio" && LETRA[q.cat] && (m < 2 || m < 7 && ["banco", "policia", "bombeiros", "hospital", "shopping"].includes(q.cat) || q.cat === "shopping" || q.historica || q.k === 3e5)).map(q => ({ nome: q.nome, x: q.x, z: q.z, letra: LETRA[q.cat][0], cor: LETRA[q.cat][1] }));
-  return Object.freeze({ corDe, marcaDe, textura: (...a) => ctx.textura(...a), redesenhar: () => { assinatura = ""; }, lista, referencias, pontos, preparar, quadro, perto, entrar, sair, subir, icones, feitos, get dentro() { return dentro; } });
+  return Object.freeze({ corDe, marcaDe, textura: (...a) => ctx.textura(...a), redesenhar: () => { assinatura = ""; }, lista, referencias, carimbar, pontos, preparar, quadro, perto, entrar, sair, subir, icones, feitos, get dentro() { return dentro; } });
 })();

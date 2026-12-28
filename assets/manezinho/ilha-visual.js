@@ -187,8 +187,8 @@ window.MTAIlhaVisual = (() => {
     if (!u) return;
     Object.assign(p.uniforms, u);
     p.vertexShader = troca("uniform vec3 uAbO; varying vec3 vAb;\n" + p.vertexShader, [["#include <project_vertex>", "vAb = (modelMatrix * vec4(transformed, 1.)).xyz - uAbO;\n#include <project_vertex>"]]);
-    p.fragmentShader = troca("uniform int uAbN; uniform vec4 uAbA[8], uAbB[8]; varying vec3 vAb;\n" + p.fragmentShader, [["#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
-      for (int i = 0; i < 8; i++) { if (i >= uAbN) break; vec2 q = vAb.xz - uAbA[i].xy; float a = q.x * uAbA[i].z - q.y * uAbA[i].w, b = q.x * uAbA[i].w + q.y * uAbA[i].z; if (abs(a) < uAbB[i].x && abs(b) < uAbB[i].y && vAb.y > uAbB[i].z && vAb.y < uAbB[i].w) discard; }`]]);
+    p.fragmentShader = troca("uniform int uAbN; uniform vec4 uAbA[12], uAbB[12]; varying vec3 vAb;\n" + p.fragmentShader, [["#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
+      for (int i = 0; i < 12; i++) { if (i >= uAbN) break; vec2 q = vAb.xz - uAbA[i].xy; float a = q.x * uAbA[i].z - q.y * uAbA[i].w, b = q.x * uAbA[i].w + q.y * uAbA[i].z; if (abs(a) < uAbB[i].x && abs(b) < uAbB[i].y && vAb.y > uAbB[i].z && vAb.y < uAbB[i].w) discard; }`]]);
   };
   let folhas = null;
   /** recorta: malha de detalhes, em que o vão das grades é furado. */
@@ -215,7 +215,8 @@ window.MTAIlhaVisual = (() => {
           vec3 t = textureGrad(uCor, q, dx, dy).rgb; mtaMasc = textureGrad(uMasc, q, dx, dy).rgb;
           float suja = mtaN(vLoc.xz * .35 + vLoc.y * .22) * .6 + mtaN(vec2(vLoc.x + vLoc.z, vLoc.y * .3) * 1.7) * .4;
           t *= mix(vec3(1.), vColor.rgb, mtaMasc.b) * mix(1., .80 + .28 * suja, mtaMasc.b);
-          if (a.x < 6.5) t *= .66 + .34 * smoothstep(0., .22, vBaia.y);   // sombra de contato e respingo no pé da parede
+          if (a.x < 6.5 && vBaia.y < 0.) { t = mix(vec3(.46, .44, .41), vColor.rgb * .62, .35) * (.8 + .4 * suja); mtaMasc = vec3(0., 0., 1.); mtaSorte = 0.; }     // embasamento
+          else if (a.x < 6.5) t *= .66 + .34 * smoothstep(0., .22, vBaia.y);   // sombra de contato e respingo no pé da parede
           ${recorta ? "if (a.x > 6.5 && a.z > 4.5 && a.z < 5.5 && mtaMasc.b < .4) discard;" : ""}
           diffuseColor.rgb *= t;
         }`],

@@ -239,7 +239,7 @@ window.MTAIlha = (() => {
 
     function vias(vi, vs, vy, vf, lado, altura, livres, riscos) {
       const chao = conta(), asfalto = conta(), pintura = conta(), passeio = conta(), fios = conta(), postes = [], alta = new Uint8Array(lado * lado);
-      const LAJOTA = lin(0xd9d3c6), GUIA = lin(0xcfccc4), PE = lin(0xd8c9ae), BRANCO = [.72, .72, .69], AMARELO = lin(0xdca62c), CONC = lin(0xa9a9a3), FIO = [.012, .012, .014], TINTA = [1, 1, 1], BASE = [0, 2, 0, 0], uvB = [[0, 1], [0, 1], [0, 1], [0, 1]];
+      const LAJOTA = lin(0xd9d3c6), GUIA = lin(0xcfccc4), PE = lin(0xd8c9ae), BRANCO = [.72, .72, .69], AMARELO = lin(0xdca62c), CONC = [.98, .965, .92], BANCO = lin(0xa9a9a3), FIO = [.012, .012, .014], TINTA = [1, 1, 1], BASE = [0, 2, 0, 0], uvB = [[0, 1], [0, 1], [0, 1], [0, 1]];
       let o = 0;
       for (let r = 0; r < vi.length; r += 7) {
         const n = vi[r], tipo = vi[r + 1], faixas = vi[r + 2], mao = vi[r + 3] & 3, piso = vi[r + 3] >> 4, ponte = vi[r + 4], w = vi[r + 5] / 20, s0 = vi[r + 6];
@@ -286,7 +286,7 @@ window.MTAIlha = (() => {
           const tx = NZ(k), tz = -NX(k);
           for (let m = Math.ceil(s / 13); m * 13 < s + L; m++) {   // mobiliário
             const c = entre(k, (m * 13 - s) / L, 0, .09), d = -w + .6, MAD = [.40, .22, .10], FER = [.09, .10, .11];
-            if (m % 2) { for (const l of [-.65, .65]) { const e = [c[0] + tx * l, c[1], c[2] + tz * l]; bloco(e, d, 0, .08, .42, .45, CONC); bloco(e, d - .22, .42, .06, .42, .06, FER); } for (const q of [-.16, 0, .16]) bloco(c, d + q, .42, 1.8, .05, .13, MAD); for (const q of [.56, .72]) bloco(c, d - .22, q, 1.8, .11, .04, MAD); }
+            if (m % 2) { for (const l of [-.65, .65]) { const e = [c[0] + tx * l, c[1], c[2] + tz * l]; bloco(e, d, 0, .08, .42, .45, BANCO); bloco(e, d - .22, .42, .06, .42, .06, FER); } for (const q of [-.16, 0, .16]) bloco(c, d + q, .42, 1.8, .05, .13, MAD); for (const q of [.56, .72]) bloco(c, d - .22, q, 1.8, .11, .04, MAD); }
             else if (m % 4) { bloco(c, d - .1, 0, .12, 5.2, .12, FER); bloco(c, d + .35, 5.1, .1, .07, 1, FER); bloco(c, d + .75, 5.02, .26, .1, .62, [.82, .80, .70]); }
             else bloco(c, d, 0, .42, .85, .42, [.12, .30, .22]);
           }
@@ -342,6 +342,9 @@ window.MTAIlha = (() => {
             if (!semPilar) for (const l of [1, -1]) {   // a Hercílio Luz tem guarda-corpo de aço próprio
               const d = l * (w + (tipo < 3 ? 2 : .4)), nn = [NX(k) * l, 0, NZ(k) * l];
               const q = (y0, y1, inv) => { const v = [pt(k, d, y0), pt(k + 1, d, y0), pt(k + 1, d, y1), pt(k, d, y1)]; if ((l < 0) !== inv) v.reverse(); chao.quad(...v, inv ? nn.map(t => -t) : nn, CONC, uvB, BASE); };
+              // rampa baixa é aterro com muro de arrimo: a lateral desce até o chão
+              const p0 = pt(k, d, 0), p1 = pt(k + 1, d, 0), c0 = altura(p0[0], p0[2]), c1 = altura(p1[0], p1[2]);
+              if (tipo < 4 && Math.max(p0[1] - c0, p1[1] - c1) < 3.6 && Math.max(p0[1] - c0, p1[1] - c1) > 1) { const v = [[p0[0], c0 - .8, p0[2]], [p1[0], c1 - .8, p1[2]], pt(k + 1, d, -1.2), pt(k, d, -1.2)]; if (l < 0) v.reverse(); chao.quad(...v, nn, CONC, uvB, BASE); }
               q(-1.2, 1, false);
               q(0, 1, true);
             }
@@ -373,7 +376,7 @@ window.MTAIlha = (() => {
 
     const dentro = (x, z, bp, v, n) => { let d = false; for (let k = 0, q = n - 1; k < n; q = k++) { const zk = bp[(v + k) * 2 + 1] * .05, zq = bp[(v + q) * 2 + 1] * .05; if (zk > z !== zq > z && x < (bp[(v + q) * 2] - bp[(v + k) * 2]) * .05 * (z - zk) / (zq - zk) + bp[(v + k) * 2] * .05) d = !d; } return d; };
     /** marcos: [x, z, topo] dos prédios que têm modelo próprio (ilha-marcos.js); aqui só a colisão fica. */
-    function casas(bi, bp, bt, bc, det, marcos, topos, calcadao, noLote, marcas = [], moderno = false, lares = []) {
+    function casas(bi, bp, bt, bc, det, marcos, topos, calcadao, noLote, marcas = [], moderno = false, lares = [], altura = null) {
       const PAREDE = [0xf4eee0, 0xeadfc6, 0xf1efe9, 0xe3cfa8, 0xdcd9d0, 0xecc9a0, 0xc6d4d2, 0xf7f5ef, 0xe0b48e, 0xc9d6bd, 0xe9d38f, 0xd99f86, 0xb9cad8, 0xf0e3d0, 0xf6f4ee, 0xefece4, 0xf8f6f0].map(lin);
       const TORRE = [0xeeebe4, 0xd8d2c6, 0xc3c6c8, 0xe2d5bf, 0xb5bec4, 0xefe4d2, 0xcdb99f, 0xf5f3ee, 0xa9a49a, 0xd9c6b2].map(lin);
       const TELHA = [0xb0603f, 0xa2512f, 0xc0764f, 0x8f5a45, 0xb56a4a].map(lin), LAJE = [0xa7a49c, 0x94948f, 0xb8b4aa].map(lin), FIBRO = lin(0x9d9d98), VIDRO = [1, 1, 1];
@@ -411,23 +414,31 @@ window.MTAIlha = (() => {
         const telhado = caixa && alt < 9.6 && area < 420 && est !== 5 && (nova ? s2 % 5 === 0 : est === 0 ? s2 % 8 !== 0 : s2 % 2 === 0);
         const curto = caixa ? Math.min(caixa.a, caixa.b) : 0, longo = caixa ? Math.max(caixa.a, caixa.b) : 0, cai = telhado ? Math.min(2.4, curto * .5) : 0;
         const parede = telhado ? Math.max(y0 + 2.7, y1 - cai * .5) : y1, plati = telhado || est === 5 ? 0 : alt > 8 ? .95 : .45;
-        const andares = Math.max(1, Math.round((parede - y0 - .3) / 3.05)), porAndar = (parede - y0) / andares, vt = andares + plati / porAndar;
-        const aux = [nova ? 2 : est, sem % 251, loja, andares], inicio = g.v, corTeto = est === 5 ? FIBRO : LAJE[sem % 3], auxTeto = [7, 0, est === 5 ? 2 : 1, 0], plano = [est, sem % 251, 0, 0];
+        const inicio = g.v, corTeto = est === 5 ? FIBRO : LAJE[sem % 3], auxTeto = [7, 0, est === 5 ? 2 : 1, 0], plano = [est, sem % 251, 0, 0];
         for (let a = 0; a < aneis; a++, r += 6) {
           const n = bi[r];
           for (let k = 0; k < n; k++) {
             const q = (k + 1) % n, x0 = bp[(v + k) * 2] * .05, z0 = bp[(v + k) * 2 + 1] * .05, x1 = bp[(v + q) * 2] * .05, z1 = bp[(v + q) * 2 + 1] * .05, L = Math.hypot(x1 - x0, z1 - z0);
             if (L < .05) continue;
             const nx = (z1 - z0) / L, nz = -(x1 - x0) / L, m = L < 2 ? 0 : Math.max(1, Math.round(L / 3.2)), u1 = m || L / 3.2, topo = parede + plati;
-            g.quad([x0, y0, z0], [x0, topo, z0], [x1, topo, z1], [x1, y0, z1], [nx, 0, nz], cor, [[0, 0], [0, vt], [u1, vt], [u1, 0]], m ? aux : plano);
+            // o térreo de cada parede nasce no chão que está à frente dela; o que sobra para baixo é embasamento (uv negativo)
+            const chaoEm = w => altura ? altura(x0 + (x1 - x0) * w + nx * .5, z0 + (z1 - z0) * w + nz * .5) : y0 + .4, peDe = (a, b) => Math.max(y0, Math.min(Math.max(y0 + .4, chaoEm(a), chaoEm((a + b) / 2), chaoEm(b)) + .07, parede - 2.4)), pe = peDe(0, 1);
+            // casa comprida em ladeira: o térreo desce em degraus com a rua, em vez de ficar suspenso numa ponta
+            const queda = m > 1 && alt < 11 ? Math.abs(chaoEm(0) - chaoEm(1)) : 0, lances = queda > .9 ? Math.min(4, m, Math.ceil(queda / .8)) : 1;
+            const andares = Math.max(1, Math.round((parede - pe) / 3.05)), porAndar = (parede - pe) / andares, vt = andares + plati / porAndar, vb = (y0 - pe) / porAndar, aux = [nova ? 2 : est, sem % 251, loja, andares];
+            if (lances < 2) g.quad([x0, y0, z0], [x0, topo, z0], [x1, topo, z1], [x1, y0, z1], [nx, 0, nz], cor, [[0, vb], [0, vt], [u1, vt], [u1, vb]], m ? aux : plano);
+            else for (let l = 0; l < lances; l++) {
+              const ua = Math.round(m * l / lances), ub = Math.round(m * (l + 1) / lances), a = ua / m, b = ub / m, q = peDe(a, b), n = Math.max(1, Math.round((parede - q) / 3.05)), h = (parede - q) / n, xa = x0 + (x1 - x0) * a, za = z0 + (z1 - z0) * a, xb = x0 + (x1 - x0) * b, zb = z0 + (z1 - z0) * b, va = (y0 - q) / h, vc = n + plati / h;
+              g.quad([xa, y0, za], [xa, topo, za], [xb, topo, zb], [xb, y0, zb], [nx, 0, nz], cor, [[ua, va], [ua, vc], [ub, vc], [ub, va]], [aux[0], aux[1], loja, n]);
+            }
             // de perto: sacadas nos prédios residenciais e toldos nas lojas
             if (a || !m) continue;
             const tx = (x1 - x0) / L, tz = (z1 - z0) / L, pt = (d, f, y) => [x0 + tx * d + nx * f, y, z0 + tz * d + nz * f], vao = L / m;
             // fachada de marca (ilha-fachadas.js): nem toldo nem sacada baixa por cima do letreiro
             const letreiros = marcas.map(([x, z, w]) => Math.abs((x - x0) * nx + (z - z0) * nz) < .7 ? [(x - x0) * tx + (z - z0) * tz, w] : null).filter(q => q && q[0] > 0 && q[0] < L);
             if (est === 1 && m > 1) for (let b = sem & 1; b < m; b += 2) for (let f = 1; f < andares; f++) {
-              const d0 = b * vao + .15, d1 = (b + 1) * vao - .15, y = y0 + f * porAndar;
-              if (y < y0 + 5.7 && letreiros.some(([d, w]) => d1 > d - w - .2 && d0 < d + w + 1.2)) continue;
+              const d0 = b * vao + .15, d1 = (b + 1) * vao - .15, y = pe + f * porAndar;
+              if (y < pe + 5.7 && letreiros.some(([d, w]) => d1 > d - w - .2 && d0 < d + w + 1.2)) continue;
               const F = 1.25, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], fora = [nx, 0, nz], gv = [7, 0, 3, 0], pl = [1, 0, 0, 0];
               det.face([pt(d0, F, y - .12), pt(d1, F, y - .12), pt(d1, F, y + .06), pt(d0, F, y + .06)], fora, cor, uv, pl);
               det.face([pt(d0, 0, y - .12), pt(d1, 0, y - .12), pt(d1, F, y - .12), pt(d0, F, y - .12)], [0, -1, 0], cor, uv, pl);
@@ -436,7 +447,7 @@ window.MTAIlha = (() => {
               det.face([pt(d0, 0, y - .12), pt(d0, F, y - .12), pt(d0, F, y + 1.05), pt(d0, 0, y + 1.05)], [-tx, 0, -tz], cor, uv, pl);
               det.face([pt(d1, 0, y - .12), pt(d1, F, y - .12), pt(d1, F, y + 1.05), pt(d1, 0, y + 1.05)], [tx, 0, tz], cor, uv, pl);
             }
-            if (loja && L > 5 && (sem + k) % 3 === 0 && !letreiros.length) det.face([pt(.3, 0, y0 + 3), pt(L - .3, 0, y0 + 3), pt(L - .3, 1.3, y0 + 2.55), pt(.3, 1.3, y0 + 2.55)], [0, 1, 0], TOLDO[s1 % 5], [[0, 1], [m, 1], [m, 0], [0, 0]], [7, 0, 4, 0]);
+            if (loja && L > 5 && (sem + k) % 3 === 0 && !letreiros.length) det.face([pt(.3, 0, pe + 3), pt(L - .3, 0, pe + 3), pt(L - .3, 1.3, pe + 2.55), pt(.3, 1.3, pe + 2.55)], [0, 1, 0], TOLDO[s1 % 5], [[0, 1], [m, 1], [m, 0], [0, 0]], [7, 0, 4, 0]);
           }
           v += n;
         }
@@ -588,7 +599,7 @@ window.MTAIlha = (() => {
         if (s("vi") || s("e")) Object.assign(res, vias(s("vi") ?? [], s("vs"), s("vy"), s("vf"), (N - 1) * passo, altura, livres, s("e")));
         const det = conta(), out = [], topos = [], lares = [];
         if (s("bi")) {
-          res.predio = casas(s("bi"), s("bp"), s("bt"), s("bc"), det, marcos, topos, calcadao, obras.length ? noLote : null, marcas, moderno, lares);
+          res.predio = casas(s("bi"), s("bp"), s("bt"), s("bc"), det, marcos, topos, calcadao, obras.length ? noLote : null, marcas, moderno, lares, altura);
           // caixas de colisão: x, z, meia-largura, meia-profundidade, cos, sen, tipo, base, topo
           const bi = s("bi"), bc = s("bc");
           for (let r = 0, c = 0, e = 0; r < bi.length; e++) {
@@ -949,6 +960,8 @@ window.MTAIlha = (() => {
   // destinos do menu de pausa; ?ilha=canasvieiras (parte do nome, sem acento) escolhe onde começar
   const plano = v => v.normalize("NFD").replace(/[^a-zA-Z]/g, "").toLowerCase();
   const destinos = D.regioes.flatMap(r => r.destinos.map(([nome, x, z]) => { const c = window.MTAIlhaObras?.chegadas[nome]; return { nome, x: (c?.[0] ?? x) + OX, z: c?.[1] ?? z }; }));
+  // "Ir para": praias (na areia, de frente para o mar), shoppings (na porta) e lugares mais visitados (ilha/destinos.js)
+  const irPara = (window.MTAIlhaIrPara ?? []).map(([grupo, nome, x, z, yaw]) => ({ grupo, nome, x: x + OX, z, yaw }));
   const pedido = plano(params.get("ilha") ?? "");
   const partida = pedido && destinos.find(q => plano(q.nome).includes(pedido)) || destinos.find(q => q.nome === "Açores") || destinos[0];
   const foco = { x: partida.x, z: partida.z };   // ponto de partida, até o jogador entrar na ilha
@@ -1117,7 +1130,19 @@ window.MTAIlha = (() => {
 
   // ---------------------------------------------------------------- viagens entre as regiões (menu de pausa)
   let viagem = null, painel = null;
+  /** Lugar livre mais perto de (x, z): fora de prédio, muro e poste, com espaço em volta e chão sem degrau. */
+  function desafogar(x, z, r = 1.1) {
+    const col = dbg.world?.col; if (!col?.pointBlocked) return [x, z];
+    const livre = (a, b) => { const h = height(a, b); if (h < .3) return false; for (let k = 0; k < 9; k++) { const p = a + (k ? Math.cos(k * .785) * r : 0), q = b + (k ? Math.sin(k * .785) * r : 0), y = height(p, q); if (Math.abs(y - h) > .7 || col.pointBlocked(p, q, y + .9)) return false; } return true; };
+    for (let d = 0; d <= 40; d += 2) for (let k = 0, n = d ? Math.ceil(d * 1.6) + 4 : 1; k < n; k++) { const a = x + Math.cos(k / n * 6.283) * d, b = z + Math.sin(k / n * 6.283) * d; if (livre(a, b)) return [a, b]; }
+    return [x, z];
+  }
   function chegadaEm(q, carro) {
+    if (q.grupo === "Shoppings" && !carro) {        // com galeria aberta, chega-se diante do pórtico, olhando para dentro
+      const g = window.MTAIlhaSaoJose?.galerias.find(g => !g.deposito && Math.hypot(g.q.x + OX - q.x, g.q.z - q.z) < 170);
+      if (g) { const { O, n } = g.F; return [O[0] + n[0] * 15 + OX, O[1] + n[1] * 15, Math.atan2(-n[0], -n[1])]; }
+    }
+    if (q.yaw !== undefined && (!carro || carro.isHeli || q.grupo === "Praias")) return [q.x, q.z, q.yaw];
     const c = !carro && window.MTAIlhaObras?.chegadas[q.nome];
     if (c) return [c[0] + OX, c[1], c[2]];
     let m = null, md = 1e9;
@@ -1132,8 +1157,8 @@ window.MTAIlha = (() => {
   function viajar(q) {
     if (viagem || !["foot", "car"].includes(dbg.player.mode)) return false;
     const c = dbg.player.mode === "car" ? dbg.player.car : null, carro = c && !c.isBoat && !c.isJet && !c.isPlane ? c : null;   // carro, moto e helicóptero vão junto
-    const aPe = carro && !carro.isHeli && q.nome === "Ilha do Campeche";                  // ilha sem ruas: o carro fica
-    viagem = { nome: q.nome, carro: aPe ? null : carro, p: chegadaEm(q, aPe ? null : carro), t0: performance.now() };
+    const aPe = carro && !carro.isHeli && /^(Ilha do Campeche|Lagoinha do Leste|Naufragados|Galheta)$/.test(q.nome);                  // ilha sem ruas: o carro fica
+    viagem = { nome: q.nome, carro: aPe ? null : carro, p: chegadaEm(q, aPe ? null : carro), t0: performance.now(), vista: q.yaw !== undefined };
     if (painel) painel.titulo.textContent = `Carregando ${q.nome}…`;
     return true;
   }
@@ -1152,37 +1177,41 @@ window.MTAIlha = (() => {
       for (const n of ["vx", "vy", "vz", "speed", "yawRate"]) if (typeof c[n] === "number") try { c[n] = 0; } catch { /* só leitura */ }
       dbg.player.pos.copy(c.pos);
       dbg.look(yaw, -.12);
-    } else dbg.teleport(x, z, yaw);
+    } else { const [a, b] = desafogar(x, z); dbg.teleport(a, b, yaw); if (v.vista) dbg.look(yaw, .06); }
     window.MTAIlhaMundo?.chegou();
-    if (painel) painel.titulo.textContent = "Ilha real";
+    if (painel) painel.titulo.textContent = "Ir para";
   }
   function prepararPainel() {
     const topo = document.querySelector("#pause h2");
     if (!topo) return;
-    const linha = document.createElement("div"), titulo = document.createElement("span");
-    linha.className = "row opts";
+    const linha = document.createElement("div"), titulo = document.createElement("span"), abas = document.createElement("div"), lista = document.createElement("div");
     linha.id = "ilha-viagens";
+    abas.className = lista.className = "row opts";
+    lista.style.cssText = "max-height:150px;overflow-y:auto;overscroll-behavior:contain;justify-content:center";
     titulo.className = "lbl";
-    titulo.textContent = "Ilha real";
-    linha.append(titulo);
-    const grupo = document.createElement("div"), nomeGrupo = document.createElement("span");   // São José em linha própria
-    grupo.className = "row opts"; nomeGrupo.className = "lbl"; nomeGrupo.textContent = "São José"; grupo.append(nomeGrupo);
-    for (const q of destinos) {
-      const b = document.createElement("button"), sj = q.nome.startsWith("São José · ");
-      b.className = "chip";
-      b.type = "button";
-      b.textContent = sj ? q.nome.slice(11) : q.nome;
-      b.onclick = () => viajar(q);
-      (sj ? grupo : linha).append(b);
-    }
+    titulo.textContent = "Ir para";
+    abas.append(titulo);
+    const sj = q => q.nome.startsWith("São José · "), GRUPOS = [["Mais visitados"], ["Praias"], ["Shoppings"], ["Bairros", destinos.filter(q => !sj(q))], ["São José", destinos.filter(sj)]];
+    const botoes = GRUPOS.map(([nome, itens = irPara.filter(q => q.grupo === nome)]) => {
+      const aba = document.createElement("button");
+      aba.className = "chip"; aba.type = "button"; aba.textContent = nome;
+      aba.onclick = () => {
+        for (const b of botoes) { b.classList.toggle("on", b === aba); b.setAttribute("aria-pressed", String(b === aba)); b.style.borderColor = b === aba ? "#e8c468" : ""; }
+        lista.replaceChildren(...itens.map(q => { const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.textContent = sj(q) ? q.nome.slice(11) : q.nome; b.onclick = () => viajar(q); return b; }));
+      };
+      abas.append(aba);
+      return aba;
+    });
+    botoes[0].click();
+    linha.append(abas, lista);
     // o mapa antigo, com missões e casas, continua inteiro sem ?ilha
     const volta = document.createElement("button");
     volta.className = "chip";
     volta.type = "button";
     volta.textContent = "↩ Ilha das Missões";
     volta.onclick = () => { location.href = "manezinhogta.html?mapa=reduzido"; };
-    linha.append(volta);
-    topo.after(linha, grupo);
+    abas.append(volta);
+    topo.after(linha);
     painel = { linha, titulo };
   }
 
@@ -1241,6 +1270,6 @@ window.MTAIlha = (() => {
     if (fila.length) bombear(MS_QUADRO);
   }
 
-  return Object.freeze({ unid: D.unid, OX, LIMITE, LADO, foco, partida, preparar, bombear, cercado, chegadaEm, noEixo, faixa, projetar, height, inside, near, zone, cidade, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
+  return Object.freeze({ unid: D.unid, OX, LIMITE, LADO, foco, partida, preparar, bombear, cercado, chegadaEm, noEixo, faixa, projetar, height, inside, near, zone, cidade, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, irPara, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
     road: (X, z) => { let m = 0; for (const e of near(X, z)) if (projetar(e, X, z).d < e.w / 2 + 1) return 1; return m; } });
 })();
