@@ -135,7 +135,7 @@ window.MTAIlhaMoveis = (() => {
       for (let s = 24 + sorte(id, 1) * 30; s < e.len - 12; s += 88) { const dir = sorte(id, s) < .5 ? 1 : -1; calcada("lixeira", dir, s, w + .7); }
       if (e.len > 130) for (const dir of e.oneway ? [1] : [1, -1]) calcada(e.oneway && e.lanes > 2 ? "v80" : e.tipo ? "v40" : "v60", dir, 46, w + .7);
     }
-    if (e.w > 5.4) for (let s = 14 + sorte(id, 2) * 26; s < e.len - 6; s += 57) por("bueiro", 1, s, (sorte(id, s + 3) < .5 ? -1 : 1) * w * .45);
+    if (e.w > 5.4 && e.tipo < 2) for (let s = 14 + sorte(id, 2) * 26; s < e.len - 6; s += 57) por("bueiro", 1, s, (sorte(id, s + 3) < .5 ? -1 : 1) * w * .45);
     return l;
   }
   const solidos = new Map(), caidos = new Map();
