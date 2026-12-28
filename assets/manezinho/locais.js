@@ -669,6 +669,7 @@ window.MTALocations = (() => {
         const officeAction=offices.onFoot();
         if(offices.active||officeAction)return officeAction;
         return footPoints.find(point=>near(player.pos,point,point.range??2.3,point.rise??2))
+          ??window.MTAIlhaLugares?.pontos.find(point=>near(player.pos,point,point.range??2.3,point.rise??2))
           ??window.MTAMoradias.interaction(player.pos,move);
       },
       inCar(){

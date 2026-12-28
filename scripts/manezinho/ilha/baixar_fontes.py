@@ -46,6 +46,10 @@ CAMADAS = {  # nome: (faixas de latitude, seletores)
     'areas': (3, [f'{t}[{a}]' for a in AREAS for t in ('way', 'relation')]),
     'pontos': (1, ['nwr[place~"^(suburb|neighbourhood|quarter|village|hamlet|locality)$"][name]', 'nwr[tourism~"^(attraction|museum|viewpoint|artwork)$"][name]',
                    'nwr[historic][name]', 'nwr[amenity~"^(place_of_worship|marketplace|theatre|hospital|university)$"][name]', 'nwr[natural=beach][name]']),
+    # endereços com placa e porta: bancos, comércio, bares, serviços públicos, estacionamentos e píeres
+    'comercio': (2, ['nwr[amenity~"^(bank|restaurant|bar|pub|cafe|fast_food|ice_cream|nightclub|fuel|pharmacy|police|fire_station|hospital|clinic|doctors|dentist|school|college|university|cinema|theatre|library|post_office|townhall|courthouse|ferry_terminal|marketplace|bus_station|casino|veterinary)$"][name]',
+                     'nwr[shop][name]', 'nwr[tourism~"^(hotel|hostel|museum|information)$"][name]', 'nwr[office][name]', 'nwr[leisure~"^(marina|fitness_centre|stadium|sports_centre)$"][name]',
+                     'way[amenity=parking]', 'nwr[man_made=pier]', 'way[route=ferry]', 'nwr[building~"^(commercial|office|hotel|retail|public|government)$"][name]']),
     'mobiliario': (1, ['node[natural=tree]', 'node[highway~"^(traffic_signals|crossing|street_lamp|bus_stop)$"]']),
 }
 

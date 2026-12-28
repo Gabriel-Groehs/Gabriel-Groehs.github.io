@@ -44,10 +44,12 @@ window.MTAIlhaMundo = (() => {
   const HOSPITAIS = /^(Hospital Governador Celso|Hospital Universitário|UPA Sul|Hospital Florianópolis|Hospital Nereu|Imperial Hospital)/;
   const hospitais = I.marcos.filter(m => HOSPITAIS.test(m[0])).map(([nome, x, z]) => ({ nome, x, z }));
   for (const h of hospitais) lugares.push({ id: "ilha-h-" + h.nome, label: h.nome, icon: "H", x: h.x, z: h.z, color: "#ff8f86", size: 4, edge: false, arrival: 45, hospital: true });
+  // igrejas históricas e Mercado Público: pontos de referência do GPS
+  for (const q of window.MTAIlhaLugares?.referencias ?? []) lugares.push({ id: "ilha-r-" + q.k, label: q.nome, icon: q.cat === "igreja" ? "✝" : "M", x: q.x + q.nx * 3, z: q.z + q.nz * 3, color: "#f6efd9", size: 4, edge: false, arrival: 25 });
   const hospitalPerto = (x, z) => hospitais.reduce((m, h) => !m || Math.hypot(h.x - x, h.z - z) < Math.hypot(m.x - x, m.z - z) ? h : m, null);
 
   // ---------------------------------------------------------------- mapa grande: janela com zoom
-  const LM = 1180, AM = 820;               // tamanho do desenho
+  const LM = 1500, AM = 820;               // tamanho do desenho
   const vista = { x: inicio.x, z: inicio.z, m: 6 };   // centro e metros por pixel
   const [Rx0, Rz0, Rx1, Rz1] = (r => [r.x0 + OX, r.z0, r.x1 + OX, r.z1])(D.regioes[0]);
   const M_MAX = (Rz1 - Rz0) / AM, M_MIN = .8;
@@ -88,7 +90,8 @@ window.MTAIlhaMundo = (() => {
       for (const e of I.ruas) {
         if (Math.min(e.tipo, 3) !== tipo || Math.max(e.a.x, e.b.x) < x0 || Math.min(e.a.x, e.b.x) > x1 || Math.max(e.a.z, e.b.z) < z0 || Math.min(e.a.z, e.b.z) > z1) continue;
         const a = noMapa(e.a.x, e.a.z), b = noMapa(e.b.x, e.b.z);
-        c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]);
+        c.moveTo(a[0], a[1]);
+        if (e.eixo && m < 12) for (const q of e.eixo) c.lineTo(...noMapa(q[0], q[1])); else c.lineTo(b[0], b[1]);
         larg += e.w; n++;
       }
       if (!n) continue;
@@ -114,12 +117,22 @@ window.MTAIlhaMundo = (() => {
         g.restore();
       }
     }
+    // serviços, bancos e shoppings, de perto
+    for (const q of window.MTAIlhaLugares?.icones(m) ?? []) {
+      const [a, b] = noMapa(q.x, q.z);
+      if (a < 0 || b < 0 || a > LM || b > AM) continue;
+      g.beginPath(); g.arc(a, b, 7, 0, 7); g.fillStyle = q.cor; g.fill(); g.lineWidth = 1.5; g.strokeStyle = "rgba(14,24,40,.85)"; g.stroke();
+      g.font = "700 10px system-ui"; g.fillStyle = "#14202f"; g.fillText(q.letra, a, b + 3.5);
+      if (m < 1.3) { g.font = "600 11px \"Barlow Condensed\",\"Arial Narrow\",sans-serif"; g.lineWidth = 3; g.strokeStyle = "rgba(14,24,40,.8)"; g.strokeText(q.nome, a, b + 19); g.fillStyle = "#fff"; g.fillText(q.nome, a, b + 19); }
+    }
     const ocupado = [];
+    rotulos.length = 0;
     for (const [nome, x, z, tipo] of I.marcos) {
       if (!tipo || (tipo < 2 && m > 9)) continue;
       const [a, b] = noMapa(x, z), meia = nome.length * 4.2;
       if (a < 0 || b < 0 || a > LM || b > AM || ocupado.some(q => Math.abs(q[0] - a) < q[2] + meia && Math.abs(q[1] - b) < 17)) continue;
       ocupado.push([a, b, meia]);
+      rotulos.push({ nome, x, z, a, b, meia: meia + 6 });
       g.font = (tipo > 1 ? "600 15px" : "italic 600 12px") + " \"Barlow Condensed\",\"Arial Narrow\",sans-serif";
       g.lineWidth = 4; g.strokeStyle = "rgba(14,24,40,.78)"; g.strokeText(nome.toUpperCase(), a, b);
       g.fillStyle = tipo > 1 ? "#fff6e0" : "#ffe1a0"; g.fillText(nome.toUpperCase(), a, b);
@@ -135,6 +148,7 @@ window.MTAIlhaMundo = (() => {
     quadroMapa = requestAnimationFrame(() => { pintarMapa(); redesenhaMapa?.(); });
   }
   let redesenhaMapa = null;
+  const rotulos = [];                      // nomes desenhados: clicar em um deles leva até lá com o veículo atual
   /** Chamado pelo jogo no lugar do desenho do mapa antigo. */
   function mapa(h, trocar) {
     hud = h;
@@ -157,22 +171,43 @@ window.MTAIlhaMundo = (() => {
       mudarVista();
     });
     window.addEventListener("pointerup", () => { puxa = null; });
-    // arrastar não marca destino
-    tela.addEventListener("click", e => { if (arrastou) { e.stopImmediatePropagation(); arrastou = false; } }, true);
+    // arrastar não marca destino; clicar no nome de um bairro viaja até ele
+    const rotuloEm = e => { const [a, b] = ponto(e); return rotulos.find(q => Math.abs(q.a - a) < q.meia && Math.abs(q.b - 5 - b) < 12); };
+    let ultimo = null;
+    tela.addEventListener("click", e => {
+      if (arrastou) { e.stopImmediatePropagation(); arrastou = false; return; }
+      const [a, b] = ponto(e), [x, z] = doMapa(a, b), q = rotuloEm(e);
+      ultimo = { nome: "ponto marcado", x, z };
+      irAte.hidden = false;
+      if (q) { e.stopImmediatePropagation(); viajarPara(q); }
+    }, true);
+    tela.addEventListener("mousemove", e => { if (!puxa) tela.style.cursor = rotuloEm(e) ? "pointer" : ""; });
+    const viajarPara = q => { if (I.viajar(q)) irAte.textContent = `Indo para ${q.nome}…`; else { irAte.hidden = false; irAte.textContent = "Desça do barco ou do avião para viajar"; } };
+    const irAte = document.createElement("button");
+    irAte.type = "button"; irAte.className = "chip"; irAte.hidden = true; irAte.style.borderColor = "#e8c468";
+    irAte.onclick = () => ultimo && viajarPara(ultimo);
+    window.MTAIlhaMapaAbriu = () => { irAte.textContent = "Ir ao ponto marcado"; irAte.hidden = !ultimo; };
     const linha = document.createElement("div");
-    linha.style.cssText = "display:flex;gap:8px;justify-content:center;margin:6px 0";
+    linha.style.cssText = "display:flex;gap:8px;justify-content:center;margin:-54px 0 8px;position:relative;z-index:1";   // por cima do rodapé do mapa
     for (const [t, dica, f] of [["+", "Aproximar", () => zoom(1 / 1.6)], ["−", "Afastar", () => zoom(1.6)], ["Onde estou", "Centralizar no jogador", () => { const p = window.__mtaDebug.player.pos; vista.x = p.x; vista.z = p.z; vista.m = 3; mudarVista(); }], ["Ilha inteira", "Ver a ilha toda", () => { vista.m = M_MAX; vista.x = (Rx0 + Rx1) / 2; vista.z = (Rz0 + Rz1) / 2; mudarVista(); }]]) {
       const b = document.createElement("button");
       b.type = "button"; b.className = "chip"; b.textContent = t; b.title = dica; b.onclick = f;
       linha.append(b);
     }
-    tela.after(linha);
+    linha.append(irAte);
+    const dica = document.createElement("div");
+    dica.textContent = "Clique no nome de um bairro para ir até lá com o veículo em que você está. A roda do mouse aproxima.";
+    dica.style.cssText = "text-align:center;font-size:13px;opacity:.85";
+    tela.before(dica); tela.after(linha);
     const leg = document.getElementById("mapleg");
     if (leg) leg.innerHTML = "<span><i style=\"background:#e8c468\"></i>Destino</span><span><i style=\"background:#ff8f86\"></i>Hospital</span><span><i style=\"background:#fff\"></i>Você</span>";
     const rot = document.querySelector("#mapgps > span");
     if (rot) rot.textContent = "Marcar no GPS";
     const igrejas = document.getElementById("church-destinations");
     if (igrejas) igrejas.hidden = true;
+    // a lista de destinos cresceu: rola dentro de duas linhas para o mapa continuar grande
+    const lista = document.getElementById("gps-destinations");
+    if (lista) lista.style.cssText = "max-height:72px;overflow-y:auto;overscroll-behavior:contain";
   }
   /** O jogo avisa que o mapa abriu ou precisa ser redesenhado. */
   let mapaAberto = false;
@@ -180,6 +215,7 @@ window.MTAIlhaMundo = (() => {
     redesenhaMapa = redesenha;
     if (mapaAberto) return;
     mapaAberto = true;
+    window.MTAIlhaMapaAbriu?.();
     const p = window.__mtaDebug.player.pos;
     if (p.x > LIMITE) { vista.x = p.x; vista.z = p.z; }
     mudarVista(false);
@@ -190,7 +226,7 @@ window.MTAIlhaMundo = (() => {
   function naRua(p) {
     let m = null, md = 1e9;
     for (const e of I.near(p.x, p.z)) {
-      const s = Math.max(0, Math.min(e.len, (p.x - e.a.x) * e.dx + (p.z - e.a.z) * e.dz)), x = e.a.x + e.dx * s, z = e.a.z + e.dz * s, d = Math.hypot(p.x - x, p.z - z);
+      const { s, x, z, d } = I.projetar(e, p.x, p.z);
       if (d < md) { md = d; m = { e, x, z, s }; }
     }
     return m;
@@ -222,7 +258,11 @@ window.MTAIlhaMundo = (() => {
     }
     if (!ult) return null;
     const r = [];
-    for (let n = ult; n; n = veio.get(n)) r.unshift({ x: n.x, z: n.z });
+    for (let n = ult; n; n = veio.get(n)) {
+      r.unshift({ x: n.x, z: n.z });
+      const de = veio.get(n), e = de?.edges.find(q => (q.a === de ? q.b : q.a) === n);
+      if (e?.eixo) r.unshift(...(e.a === de ? e.eixo : e.eixo.slice().reverse()).slice(1, -1).map(q => ({ x: q[0], z: q[1] })));   // a rota acompanha as curvas
+    }
     return r;
   }
   let rotaFeita = null;
@@ -288,8 +328,8 @@ window.MTAIlhaMundo = (() => {
     const tenta = (e, key, cor, extra) => {
       const k = TIPOS[window.__mtaDebug.vehicle(key)?.kind], L = window.__mtaDebug.vehicle(key)?.L ?? 4.4, [c, l] = k ?? [L / 2 + .3, L > 6 ? 1.6 : 1.15];
       for (const f of [.5, .28, .72]) for (const lado of r() < .5 ? [1, -1] : [-1, 1]) for (const rec of k ? [9, 14] : [3.6, 5.2]) {
-        const d = lado * (e.w / 2 + rec + (k ? l - 4 : 0)), x = e.a.x + e.dx * e.len * f - e.dz * d, z = e.a.z + e.dz * e.len * f + e.dx * d;
-        const yaw = Math.atan2(e.dx, e.dz) + (r() < .5 ? Math.PI : 0);
+        const d = lado * (e.w / 2 + rec + (k ? l - 4 : 0)), [ex, ez, dx, dz] = I.noEixo(e, e.len * f), x = ex - dz * d, z = ez + dx * d;
+        const yaw = Math.atan2(dx, dz) + (r() < .5 ? Math.PI : 0);
         if (livre(x, z, yaw, c, l)) return criar(lista, key, cor, x, z, yaw, extra);
       }
       return false;

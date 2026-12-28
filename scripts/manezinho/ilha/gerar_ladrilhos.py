@@ -37,7 +37,7 @@ from rasterio.features import rasterize
 from rasterio.transform import from_origin
 from rasterio.warp import reproject
 import shapely
-from shapely.geometry import LineString, Polygon, box, shape as forma
+from shapely.geometry import LineString, Point, Polygon, box, shape as forma
 
 import baixar_fontes as fontes
 from baixar_fontes import BLOCO, CENTRO, E0, N0, ler_osm, xz
@@ -184,7 +184,8 @@ def nivelar_ruas(R, vias):
     peso = np.zeros_like(R.h)
     forca = np.zeros_like(R.h)
     for via in vias:
-        if via['ponte'] or via['tipo'] > 3:
+        orla = via.get('nova') or via['piso'] == 5
+        if via['ponte'] or via['tipo'] > 3 and not orla:
             continue
         linha = LineString(via['p'])
         n = max(2, int(linha.length / 4) + 1)
@@ -192,8 +193,8 @@ def nivelar_ruas(R, vias):
         y = R.em(pts[:, 0], pts[:, 1])
         for _ in range(6):
             y[1:-1] = (y[:-2] + 2 * y[1:-1] + y[2:]) / 4
-        meia = via['w'] / 2 + (CALCADA if via['tipo'] < 3 else 0) + 3.6
-        alcance = meia + 8
+        meia = via['w'] / 2 + (CALCADA if via['tipo'] < 3 else 0) + (1.2 if orla else 3.6)
+        alcance = meia + (5 if orla else 8)
         k = int(alcance / PASSO) + 1
         for (x, z), h in zip(pts, y):
             i, j = round((x - R.x0) / PASSO), round((z - R.z0) / PASSO)
@@ -214,7 +215,7 @@ def nivelar_ruas(R, vias):
     del R.minimo
 
 
-# piso: 0 asfalto, 1 lajota ou paralelepípedo, 2 terra ou areia
+# piso: 0 asfalto, 1 lajota ou paralelepípedo, 2 terra ou areia, 3 ciclovia, 4 calçadão de orla (lado + da normal vira para o mar), 5 calçadão do Centro
 PISO = {**dict.fromkeys(('paving_stones', 'sett', 'cobblestone', 'unhewn_cobblestone', 'concrete:plates', 'bricks'), 1),
         **dict.fromkeys(('unpaved', 'dirt', 'ground', 'sand', 'gravel', 'fine_gravel', 'earth', 'compacted', 'grass', 'pebblestone', 'mud'), 2)}
 
@@ -251,9 +252,137 @@ def ler_vias(dominio):
                 continue
             vias.append({'nome': nome, 'tipo': tipo, 'w': round(piloto.road_width(tags, tipo, faixas), 2), 'faixas': faixas, 'mao': mao, 'ponte': tags.get('bridge', 'no') != 'no',
                          'publica': tags.get('motor_vehicle', tags.get('access', 'yes')) not in ('no', 'private'), 'p': p, 'hw': tags.get('highway', ''),
-                         'piso': PISO.get(tags.get('surface', ''), 2 if hw == 'track' else 0)})
+                         'rotulo': tags.get('name', ''), 'servico': tags.get('service', ''), 'medida': bool(tags.get('lanes') or tags.get('width')),
+                         'piso': 3 if hw == 'cycleway' else PISO.get(tags.get('surface', ''), 2 if hw == 'track' else 0)})
     log(f'{len(vias)} vias, {tunel / 1000:.1f} km em túnel fora')
     return vias, list(nomes)
+
+
+def alargar(vias, pols):
+    """Largura de verdade: o OSM quase nunca traz faixas nas ruas de bairro e do Centro, e a via saía com 3,3 m.
+    Mira duas filas de carro e respeita o vão medido entre as fachadas (com 1,2 m de calçada livre de cada lado)."""
+    casas, antes, depois = shapely.STRtree(pols), [], []
+    alvo = [v for v in vias if v['hw'] == 'pedestrian' and not v['ponte'] or v['tipo'] <= 3 and v['hw'] != 'track' and v['servico'] not in ('driveway', 'parking_aisle', 'drive-through', 'emergency_access')]
+    pts, dono = [], []
+    for k, v in enumerate(alvo):
+        linha = LineString(v['p'])
+        n = max(2, int(linha.length / 6))
+        pts.append(shapely.line_interpolate_point(linha, (np.arange(n) + .5) / n * linha.length))
+        dono.append(np.full(n, k))
+    dono = np.concatenate(dono)
+    livre = np.full(len(dono), 30.)
+    q, d = casas.query_nearest(np.concatenate(pts), max_distance=30, all_matches=False, return_distance=True)
+    livre[q[0]] = d
+    ini = np.r_[0, np.flatnonzero(np.diff(dono)) + 1, len(dono)]
+    for k, v in enumerate(alvo):
+        vao = 2 * (float(np.quantile(livre[ini[k]:ini[k + 1]], .15)) - 1.2)
+        t, mao, alca = v['tipo'], v['mao'], v['hw'].endswith('_link')
+        beco = v['rotulo'].split(' ')[0] in ('Servidão', 'Beco', 'Travessa', 'Vila', 'Passagem', 'Rodo')
+        if t == 4:                      # rua de pedestre (Felipe Schmidt, Trajano...): de fachada a fachada
+            v['w'] = round(max(4., min(11., vao + 1.8)), 2)
+            if v['piso'] != 2:
+                v['piso'] = 5
+            continue
+        if t == 3:
+            quer, piso = (5.6, 4.6) if v['rotulo'] and not mao else (4.6, 3.4)
+        elif alca:
+            quer, piso = (5.2, 4.5) if mao else (7.2, 6.0)
+        elif mao:
+            quer, piso = (7.2 if t < 2 else 6.6), 5.8
+        else:
+            quer, piso = (8.0 if t < 2 else 7.2), (4.8 if beco else 6.0)
+        w = max(v['w'], piso, min(quer, vao))
+        if t < 3 and not v['ponte']:
+            antes.append((v['w'], len(pts[k]))), depois.append((w, len(pts[k])))
+        v['w'] = round(w, 2)
+        if mao and not v['medida'] and not alca and t < 3 and w >= 5.8:
+            v['faixas'] = 2
+    media = lambda q: (lambda a: float((a[:, 0] * a[:, 1]).sum() / a[:, 1].sum()))(np.array(q))
+    fina = lambda q: 100 * sum(n for w, n in q if w < 5.6) / sum(n for _, n in q)
+    log(f'largura média das ruas {media(antes):.1f} -> {media(depois):.1f} m; com menos de 5,6 m: {fina(antes):.0f}% -> {fina(depois):.0f}%')
+
+
+def orlas(terra, praias, vias, pols):
+    """Calçadão no alto da areia, nos trechos urbanos de cada praia. Devolve vias novas e coqueiros."""
+    casas, W = shapely.STRtree(pols), 4.6
+    carro = [v for v in vias if v['tipo'] <= 3 and not v['ponte']]
+    pistas = shapely.STRtree([LineString(v['p']) for v in carro])
+    meia = np.array([v['w'] / 2 + (CALCADA if v['tipo'] < 3 else 0) for v in carro])
+    mar = terra.boundary
+    segs = shapely.STRtree(shapely.get_parts(shapely.segmentize(mar, 200)))
+    novas, palmas, por_praia = [], [], {}
+    for nome, pol in praias:
+        if pol.area < 3000 or 'Naufragados' in nome or 'Matadeiro' in nome:      # acesso só por trilha
+            continue
+        liso = pol.buffer(12).buffer(-24).buffer(8)          # tira reentrâncias e recua ~4 m para dentro da areia
+        borda = shapely.line_merge(shapely.union_all([q.boundary for q in shapely.get_parts(liso) if not q.is_empty])) if not liso.is_empty else None
+        if borda is None or borda.is_empty:
+            continue
+        faixa_mar = shapely.intersection(mar, pol.buffer(120).envelope).buffer(16)
+        dentro = shapely.line_merge(borda.difference(faixa_mar)) if borda.geom_type != 'LineString' or not borda.is_empty else borda
+        for linha in shapely.get_parts(dentro):
+            if linha.geom_type != 'LineString' or linha.length < 70:
+                continue
+            linha = linha.simplify(1.2)
+            s = np.arange(0, linha.length, 5.)
+            pts = shapely.line_interpolate_point(linha, s)
+            perto_casa = np.bincount(casas.query(pts, predicate='dwithin', distance=75)[0], minlength=len(s)) >= 3
+            batida = np.zeros(len(s), bool)
+            batida[casas.query(pts, predicate='dwithin', distance=W / 2 + .8)[0]] = True
+            q = pistas.query(pts, predicate='dwithin', distance=9)
+            if q.size:
+                d = shapely.distance(pts[q[0]], np.array(pistas.geometries)[q[1]])
+                batida[q[0][d < meia[q[1]] + W / 2 + .3]] = True
+            molhado = ~shapely.contains(terra.buffer(-6), pts) if terra.geom_type else batida
+            # fecha falhas curtas, sem passar por cima de casa ou rua
+            urbano = np.convolve(perto_casa, np.ones(13), 'same') >= 5
+            ok = urbano & ~batida & ~molhado
+            i = 0
+            while i < len(s):
+                if not ok[i]:
+                    i += 1
+                    continue
+                j = i
+                while j + 1 < len(s) and ok[j + 1]:
+                    j += 1
+                if (j - i) * 5 >= 60:
+                    c = shapely.get_coordinates(pts[i:j + 1])
+                    for _ in range(4):
+                        c[1:-1] = (c[:-2] + 2 * c[1:-1] + c[2:]) / 4
+                    p = np.round(shapely.get_coordinates(LineString(c).simplify(.25)), 1)
+                    v = virar_para_o_mar({'nome': 0, 'tipo': 4, 'w': W, 'faixas': 1, 'mao': 0, 'ponte': False, 'publica': True, 'p': p, 'hw': 'footway', 'piso': 4, 'rotulo': '', 'servico': '', 'medida': True, 'nova': True}, segs)
+                    novas.append(v)
+                    por_praia[nome or 'sem nome'] = por_praia.get(nome or 'sem nome', 0) + LineString(p).length
+                    # coqueiros do lado da terra
+                    fila = LineString(v['p']).offset_curve(-(W / 2 + 1.7))
+                    if not fila.is_empty:
+                        palmas += [(*q, 8.5) for q in shapely.get_coordinates(shapely.line_interpolate_point(fila, np.arange(6, fila.length, 17.)))]
+                i = j + 1
+    # caminhos do OSM por baixo do calçadão novo saem
+    cobre = shapely.STRtree([LineString(v['p']).buffer(W / 2 + 1.5) for v in novas])
+    fica = []
+    for v in vias:
+        if v['tipo'] == 4 and not v['ponte']:
+            g = LineString(v['p'])
+            k = cobre.query(g, predicate='intersects')
+            if len(k) and g.intersection(shapely.union_all(cobre.geometries[k])).length > .55 * g.length:
+                continue
+        fica.append(v)
+    log(f'calçadões novos: {sum(por_praia.values()) / 1000:.1f} km; ' + ', '.join(f'{k} {v:.0f} m' for k, v in sorted(por_praia.items(), key=lambda q: -q[1])[:24]))
+    return fica + novas, palmas
+
+
+def virar_para_o_mar(v, segs):
+    """Orienta a linha para a normal (-tz, tx) apontar para a água."""
+    p = v['p']
+    k = len(p) // 2 - (len(p) == 2)
+    a, b = p[k], p[min(k + 1, len(p) - 1)]
+    m = (a + b) / 2
+    alvo = shapely.get_coordinates(shapely.shortest_line(Point(m), segs.geometries[segs.nearest(Point(m))]))[1]
+    n = np.array([-(b - a)[1], (b - a)[0]])
+    if np.dot(alvo - m, n) < 0:
+        v['p'] = p[::-1].copy()
+    return v
 
 
 def perfil_pontes(R, vias):
@@ -330,10 +459,14 @@ def grafo(R, vias, nomes, ypontes):
             manter.append(q[-1])
             if comp < .5:
                 continue
-            for c, e in zip(manter, manter[1:]):
+            onde = [0]
+            for c in manter[1:-1]:
+                onde.append(pts.index(c, a + onde[-1] + 1, b) - a)
+            onde.append(b - a)
+            for c, e, i0, i1 in zip(manter, manter[1:], onde, onde[1:]):
                 ids = [no(k, ypontes[k] if v['ponte'] and k in ypontes else float(R.em(*k)) + .1) for k in (c, e)]
                 if ids[0] != ids[1]:
-                    trechos.append([*ids, round(v['w'], 1), v['tipo'], v['mao'], v['nome'], int(v['ponte']), v['faixas']])
+                    trechos.append([*ids, round(v['w'], 1), v['tipo'], v['mao'], v['nome'], int(v['ponte']), v['faixas'], pts[a + i0:a + i1 + 1]])
     # funde nós a menos de 16 m (cruzamentos com canteiro, pequenas quinas)
     pai = list(range(len(nos)))
 
@@ -376,7 +509,42 @@ def grafo(R, vias, nomes, ypontes):
     saida = [None] * len(novos)
     for velho, novo in novos.items():
         saida[novo] = [round(nos[velho][0], 1), round(nos[velho][1], 1), round(nos[velho][2], 2)]
+    for t in limpos:
+        meio = eixo_do_trecho(saida[t[0]][:2], saida[t[1]][:2], LineString(t.pop()))
+        if meio:
+            t.append(meio)
     return saida, limpos
+
+
+def eixo_do_trecho(a, b, linha):
+    """Pontos do eixo real entre os nós a e b (que podem ter sido fundidos), ou nada se a reta já serve."""
+    pa, pb, L = Point(a), Point(b), linha.length
+    s0, s1 = linha.project(pa), linha.project(pb)
+    # nó fundido ao lado da rua: entra nela em diagonal, sem voltar atrás
+    s0 += linha.distance(pa) if s0 > .5 else 0
+    s1 -= linha.distance(pb) if s1 < L - .5 else 0
+    if s1 - s0 < 6:
+        return None
+    meio = [tuple(c) for c in shapely.get_coordinates(shapely.ops.substring(linha, s0, s1).simplify(.35))]
+    pontos = [tuple(a)] + [c for c in meio if math.dist(c, a) > 1.5 and math.dist(c, b) > 1.5] + [tuple(b)]
+    reta = LineString([a, b])
+    if len(pontos) < 3 or max(reta.distance(Point(c)) for c in pontos) < .5:
+        return None
+    return [round(float(v), 1) for c in pontos[1:-1] for v in c]
+
+
+def refazer_grafo():
+    """Refaz só nós e trechos em grafo.js, com as ruas da última geração (~20 s)."""
+    preparar_processo()
+    R, vias, nomes = CTX['R'], CTX['vias'], CTX['nomes']
+    arq = OUT / 'grafo.js'
+    antes, dados = arq.read_text(encoding='utf-8').split('window.MTAIlhaDados=')
+    dados = json.loads(dados.strip().rstrip(';'))
+    velhos = len(dados['nos']), len(dados['trechos'])
+    dados['nos'], dados['trechos'] = grafo(R, vias, nomes, perfil_pontes(R, vias))
+    dados['nomes'] = nomes
+    arq.write_text(antes + 'window.MTAIlhaDados=' + json.dumps(dados, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
+    log(f"grafo: {velhos} -> {(len(dados['nos']), len(dados['trechos']))}, {sum(len(t) > 8 for t in dados['trechos'])} trechos em curva, {arq.stat().st_size // 1000} KB")
 
 
 def marcar_cruzamentos(secoes):
@@ -455,6 +623,10 @@ def cadastro(b):
                 g = shapely.transform(forma(q['geometry']), lambda c: np.c_[c[:, 0] - E0, N0 - c[:, 1]])
                 yield from (r for r in shapely.get_parts(g if g.is_valid else g.buffer(0)) if r.geom_type == 'Polygon')
         k += 1
+
+
+def cadastro_lista(b):
+    return shapely.to_wkb(np.array(list(cadastro(b)), dtype=object))
 
 
 def copas_e_telhados(b):
@@ -568,7 +740,7 @@ def arvores(b, alto, pols, perto, mata, foto, osm):
 
 
 def tipo_de_chao(b, pols, perto, d, alto, foto):
-    """Grade de 2 m: 0 terra, 1 areia, 2 gramado, 3 piso de lote, praça ou calçadão, 4 pedra, 5 mato."""
+    """Grade de 2 m: 0 terra, 1 areia, 2 gramado, 3 piso de lote, praça ou calçadão, 4 pedra, 5 mato, 6 sob a rua, 7 estacionamento."""
     n, x0, z0 = BLOCO // CLASSE, b[0] * BLOCO, b[1] * BLOCO
     aff = rasterio.Affine(CLASSE, 0, x0, 0, CLASSE, z0)
     pinta = lambda gs, **k: rasterize([(g, 1) for g in gs], out_shape=(n, n), transform=aff, dtype='uint8', **k).astype(bool) if gs else np.zeros((n, n), bool)
@@ -576,7 +748,7 @@ def tipo_de_chao(b, pols, perto, d, alto, foto):
     rgb = np.asarray(foto.resize((n, n), Image.Resampling.BILINEAR).filter(ImageFilter.BoxBlur(1)), np.float32)
     r, g, a = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     verde = (g > r + 1) & (g > a + 4)
-    ruas = pinta([v['linha'].buffer(v['w'] / 2 + (CALCADA if v['tipo'] < 3 else 0)) for v in perto if v['tipo'] <= 3 and not v['ponte']], all_touched=True)
+    ruas = pinta([v['linha'].buffer(v['w'] / 2 + (CALCADA if v['tipo'] < 3 else 0)) for v in perto if (v['tipo'] <= 3 or v['piso'] >= 4) and not v['ponte']], all_touched=True)
     feito = pinta(pols, all_touched=True) | ruas
     cheio = np.pad(feito, 8, mode='edge')
     vao = filtra(cheio, ImageFilter.MaxFilter(9), ImageFilter.MinFilter(9))[8:-8, 8:-8]
@@ -588,8 +760,36 @@ def tipo_de_chao(b, pols, perto, d, alto, foto):
     c[pinta(d['pedra']) & ~verde] = 4
     c[(vao | lote) & ~verde] = 3
     c[pinta(d['areia']) & ~(verde & (g > r + 6))] = 1
-    c[ruas & (c != 3)] = 6      # sob a rua: verde na borda, sem capim em pé
+    c[pinta([q.buffer(1) for q in d['vaga']]) & ~pinta(pols)] = 7
+    c[ruas & (c != 3) & (c != 7)] = 6      # sob a rua: verde na borda, sem capim em pé
     return c
+
+
+def vagas(d):
+    """Linhas das vagas dos estacionamentos: fileiras de 5 m com corredor de 6 m, riscos a cada 2,5 m. Por ladrilho [x0, z0, x1, z1]."""
+    saida = {}
+    for pol in d['vaga']:
+        if not 120 < pol.area < 40000:
+            continue
+        c = np.array(pol.minimum_rotated_rectangle.exterior.coords)[:4]
+        a, b = c[1] - c[0], c[2] - c[1]
+        if np.hypot(*a) < np.hypot(*b):
+            c, a, b = np.roll(c, -1, 0), b, -a
+        la, lb = np.hypot(*a), np.hypot(*b)
+        u, v = a / la, b / lb
+        riscos, y = [], .3
+        while y + 4 < lb:
+            for x in np.arange(.4, la, 2.5):
+                p = c[0] + u * x + v * y
+                riscos.append([p, p + v * min(4.8, lb - y - .2)])
+            y += 10.8 if len(riscos) and (round((y - .3) / 5.4) % 3 == 0) else 5.4
+        if not riscos:
+            continue
+        dentro = pol.buffer(-.25)
+        for q in shapely.linestrings(np.array(riscos))[shapely.contains(dentro, shapely.linestrings(np.array(riscos)))]:
+            p = shapely.get_coordinates(q)
+            saida.setdefault((math.floor(p[0][0] / LADO), math.floor(p[0][1] / LADO)), []).append(p.ravel())
+    return saida
 
 
 def muros(casas, perto):
@@ -600,7 +800,7 @@ def muros(casas, perto):
     alvo = shapely.STRtree([p for p, *_ in baixas])
     todas = shapely.STRtree([p for q in casas.values() for p, *_ in q])
     vias = [v for v in perto if v['tipo'] <= 3 and not v['ponte']]
-    pistas = shapely.STRtree([v['linha'].buffer(v['w'] / 2 + (CALCADA if v['tipo'] < 3 else .2)) for v in vias])
+    pistas = shapely.STRtree([v['linha'].buffer(v['w'] / 2 + (CALCADA if v['tipo'] < 3 else .2)) for v in [*vias, *(v for v in perto if v['piso'] >= 4)]])
     saida = {}
     for via in vias:
         if via['tipo'] not in (1, 2) or via['linha'].length < 12:
@@ -666,7 +866,7 @@ def empacotar(partes, extra):
     return np.uint32(len(cab)).tobytes() + cab + corpo.getvalue()
 
 
-def ladrilho(chave, R, ruas, casas, arvores, foto, chao, muro):
+def ladrilho(chave, R, ruas, casas, arvores, foto, chao, muro, risco, pista):
     i, j = chave
     ox, oz = i * LADO, j * LADO
     a, b = round((ox - R.x0) / PASSO), round((oz - R.z0) / PASSO)
@@ -698,7 +898,8 @@ def ladrilho(chave, R, ruas, casas, arvores, foto, chao, muro):
         caixa = np.array(obb.exterior.coords)[:4]
         cheio = pol.area / max(obb.area, 1e-6)
         n_caixas = 0
-        if cheio > .72:
+        # o retângulo único só serve se não avançar sobre rua nem calçada (prédio que acompanha curva vira barreira invisível)
+        if cheio > .72 and not len(pista[0].query(obb, predicate='intersects')):
             e1, e2 = caixa[1] - caixa[0], caixa[2] - caixa[1]
             m = caixa.mean(0)
             bc.append([*q([m[0] - ox, m[1] - oz], .05), *q([np.hypot(*e1) / 2, np.hypot(*e2) / 2], .05), *q(e1 / np.hypot(*e1), 1 / 30000), 1])
@@ -710,6 +911,8 @@ def ladrilho(chave, R, ruas, casas, arvores, foto, chao, muro):
                 if comp < .8:
                     continue
                 m = (p0 + p1) / 2
+                if len(pista[1].query(LineString([p0, p1]).buffer(.3), predicate='intersects')):
+                    continue        # garagem ou passagem: a rua atravessa o prédio
                 bc.append([*q([m[0] - ox, m[1] - oz], .05), *q([comp / 2, .3], .05), *q((p1 - p0) / comp, 1 / 30000), 0])
                 n_caixas += 1
         semente = int(abs(todos[0][0] * 7.3 + todos[0][1] * 13.7)) % 65536
@@ -725,6 +928,8 @@ def ladrilho(chave, R, ruas, casas, arvores, foto, chao, muro):
     if muro:
         t = np.array(muro)
         partes['m'] = np.c_[q(t[:, :4] - [ox, oz, ox, oz], .05), t[:, 4]].astype(np.int16)
+    if risco:
+        partes['e'] = q(np.array(risco) - [ox, oz, ox, oz], .05).astype(np.int16)
     if chao.any():
         partes['k'] = chao.tobytes()
     if foto:
@@ -761,7 +966,10 @@ def bloco(b, destino=NOVOS):
     casas, pols, perto = predios(b, d['osm'], d['terra'], CTX['vias'], R, alto)
     arv = arvores(b, alto, pols, perto, d['mata'], foto, d['arvores'])
     chao, muro, m = tipo_de_chao(b, pols, perto, d, alto, foto), muros(casas, perto), LADO // CLASSE
+    risco = vagas(d)
     arv_ruas = shapely.STRtree([v['linha'] for v in perto if v['tipo'] <= 3])
+    chaos = [v for v in perto if v['tipo'] <= 3 and not v['ponte']]
+    pista = [shapely.STRtree([v['linha'].buffer(v['w'] / 2 + e, cap_style='flat') for v in chaos]) for e in (1.0, -.7)]
     lista, relato, gz = [], [], 0
     for j in range(b[1] * k5, (b[1] + 1) * k5):
         for i in range(b[0] * k5, (b[0] + 1) * k5):
@@ -778,7 +986,7 @@ def bloco(b, destino=NOVOS):
             buf = io.BytesIO()
             foto.resize((lado, lado), Image.Resampling.LANCZOS, box=(px, pz, px + LADO * e, pz + LADO * e)).save(buf, 'JPEG', quality=70, optimize=True)
             z = gzip.compress(ladrilho(ch, R, ruas, casas.get(ch, []), arv.get(ch, []), buf.getvalue(),
-                                       chao[(j - b[1] * k5) * m:, (i - b[0] * k5) * m:][:m, :m], muro.get(ch)), 9, mtime=0)
+                                       chao[(j - b[1] * k5) * m:, (i - b[0] * k5) * m:][:m, :m], muro.get(ch), risco.get(ch), pista), 9, mtime=0)
             (destino / f'{i}_{j}.js').write_text(f'MTAIlha.chegou("{i}_{j}","{base64.b64encode(z).decode()}");\n', encoding='ascii')
             lista.append([i, j])
             relato.append(qualidade(ch, arv_ruas, ruas, casas.get(ch, []), CTX['nomes']))
@@ -819,15 +1027,36 @@ def lugares():
 def main():
     terra, blocos = fontes.blocos()
     dominio = shapely.union_all([terra.buffer(150), box(*CENTRO)])
-    areas = {'agua': [], 'mata': [], 'areia': [], 'gramado': [], 'pedra': []}
+    areas = {'agua': [], 'mata': [], 'areia': [], 'gramado': [], 'pedra': [], 'praia': []}
+    areas['vaga'] = [('', g if g.is_valid else g.buffer(0)) for e in ler_osm('comercio') if e['tags'].get('amenity') == 'parking' and e['tags'].get('parking', 'surface') in ('surface', 'street_side', 'lane') for g in poligonos(e)]
     for e in ler_osm('areas'):
         q = e['tags']
         tipo = 'agua' if q.get('natural') == 'water' or q.get('landuse') in ('reservoir', 'basin') else 'mata' if q.get('natural') in ('wood', 'scrub') or q.get('landuse') == 'forest' \
             else 'areia' if q.get('natural') in ('beach', 'sand', 'dune') else 'pedra' if q.get('natural') == 'bare_rock' \
             else 'gramado' if q.get('leisure') in ('pitch', 'park', 'garden') or q.get('landuse') in ('grass', 'meadow', 'recreation_ground') or q.get('natural') == 'grassland' else None
+        if q.get('natural') == 'beach':
+            areas['praia'] += [(q.get('name', ''), g if g.is_valid else g.buffer(0)) for g in poligonos(e)]
         if tipo:
             areas[tipo] += [(q.get('name', ''), g if g.is_valid else g.buffer(0)) for g in poligonos(e)]
     vias, nomes = ler_vias(dominio)
+    # Beira-Mar Norte: calçadão largo e ciclovia junto da baía
+    orla, baia = box(-1250, -2900, 1700, -600), terra.boundary
+    segs = shapely.STRtree(shapely.get_parts(shapely.segmentize(baia, 200)))
+    for v in vias:
+        if v['tipo'] == 4 and v['piso'] != 5 and orla.intersects(q := LineString(v['p'])) and baia.distance(q) < 55:
+            v['w'] = 3.0 if v['piso'] == 3 else 5.0
+            if v['piso'] != 3:
+                v['piso'] = 4
+                virar_para_o_mar(v, segs)
+    pols = [g for e in ler_osm('edificios') for g in poligonos(e)]
+    with ProcessPoolExecutor(8) as grupo:
+        for q in grupo.map(cadastro_lista, blocos, chunksize=8):
+            pols += shapely.from_wkb(q).tolist()
+    pols = [g for g in pols if g.area > 20]
+    log(f'{len(pols)} contornos para medir as ruas')
+    alargar(vias, pols)
+    vias, palmas = orlas(terra, areas['praia'], vias, pols)
+    del pols
     R = relevo(terra, blocos, areas)
     nivelar_ruas(R, vias)
     log('terreno nivelado sob as ruas')
@@ -864,10 +1093,13 @@ def main():
             x, z = xz([e])[0]
             if (b := (math.floor(x / BLOCO), math.floor(z / BLOCO))) in por:
                 por[b]['arvores'].append((x, z, piloto.number(e['tags'].get('height'))))
+    for x, z, a in palmas:
+        if (b := (math.floor(x / BLOCO), math.floor(z / BLOCO))) in por:
+            por[b]['arvores'].append((x, z, a))
     for ch, q in ruas.items():
         if (b := (ch[0] * LADO // BLOCO, ch[1] * LADO // BLOCO)) in por:
             por[b]['ruas'][ch] = q
-    indice = {k: shapely.STRtree([g for _, g in areas[k]]) for k in ('mata', 'areia', 'gramado', 'pedra')}
+    indice = {k: shapely.STRtree([g for _, g in areas[k]]) for k in ('mata', 'areia', 'gramado', 'pedra', 'vaga')}
     for b, q in por.items():
         quadro = box(b[0] * BLOCO, b[1] * BLOCO, (b[0] + 1) * BLOCO, (b[1] + 1) * BLOCO)
         q['terra'] = terra.intersection(quadro.buffer(50))
@@ -918,7 +1150,9 @@ def main():
 
 
 if __name__ == '__main__':
-    if len(sys.argv) > 1:
+    if sys.argv[1:] == ['grafo']:
+        refazer_grafo()
+    elif len(sys.argv) > 1:
         preparar_processo()
         for nome in sys.argv[1:]:
             log(nome, len(bloco(tuple(map(int, nome.split('_'))), OUT / 't')[0]), 'ladrilhos')

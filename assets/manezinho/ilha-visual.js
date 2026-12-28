@@ -2,15 +2,15 @@
    Usado por ilha-motor.js e ilha-marcos.js. Texturas de asfalto, calçada e grama: Tevy, CC0 (ruas-texturas.js). */
 window.MTAIlhaVisual = (() => {
   "use strict";
-  const CEL = 256, GRADE = 8;             // atlas 2048×2048: linhas = tipo de fachada, colunas = variações
+  const CEL = 256, GRADE = 8, LINHAS = 12;   // atlas 2048×3072: linhas = tipo de fachada (8 a 11: marcos), colunas = variações
   const noite = { value: 0 };
 
   // ---------------------------------------------------------------- atlas de fachadas
   // cor: pintura em claro (a cor da parede entra depois); máscara: R vidro, G pode acender, B recebe a cor da parede
   function atlas() {
     const cor = document.createElement("canvas"), masc = document.createElement("canvas");
-    cor.width = cor.height = CEL * GRADE;
-    masc.width = masc.height = CEL * GRADE / 2;
+    cor.width = CEL * GRADE; cor.height = CEL * LINHAS;
+    masc.width = CEL * GRADE / 2; masc.height = CEL * LINHAS / 2;
     const c = cor.getContext("2d"), m = masc.getContext("2d");
     m.scale(.5, .5);
     let s = 7;
@@ -54,6 +54,15 @@ window.MTAIlhaVisual = (() => {
     const porta = (x, w, h, f) => { solido(x - 5, CEL - h - 5, w + 10, h + 5, "#e8e4da"); solido(x, CEL - h, w, h, f); for (let k = 0; k < 3; k++) { R(x + 9, CEL - h + 12 + k * h / 3, w - 18, h / 3 - 20, "rgba(0,0,0,.16)"); R(x + 9, CEL - h + 12 + k * h / 3, w - 18, 3, "rgba(0,0,0,.3)"); } solido(x + w - 13, CEL - h / 2, 5, 10, "#c9b27a"); };
     const portao = (x, w, h, f, passo) => { solido(x, CEL - h, w, h, f); for (let k = 0; k < h; k += passo) R(x, CEL - h + k, w, 2, "rgba(0,0,0,.25)"); grad(x, CEL - h, w, 20, "rgba(0,0,0,.45)", "rgba(0,0,0,0)"); };
     const calda = () => grad(0, CEL - 44, CEL, 44, "rgba(74,66,50,0)", "rgba(74,66,50,.30)");
+    const disco = (x, y, r, f, aceso) => { for (const [g, q] of [[c, f], [m, aceso ? "#ff0" : "#000"]]) { g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } };
+    const arco = (x, y, w, h, f, soco = 0, aceso = 0) => { for (const [g, q] of [[c, f], [m, aceso ? "#ff0" : "#000"]]) { g.fillStyle = q; g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + w / 2); g.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); g.lineTo(x + w, y + h); g.fill(); } if (soco) R(x, y + h - 4, w, 4, "rgba(0,0,0,.2)"); };
+    // texto largo dividido em quatro células vizinhas; as letras acendem à noite
+    function letreiro(linha, coluna, texto, fundo, tinta) {
+      return Object.fromEntries([0, 1, 2, 3].map(k => [`${linha},${coluna + k}`, () => {
+        R(0, 0, CEL, CEL, fundo); Q(0, 0, CEL, CEL, "#000");
+        for (const [g, f] of [[c, tinta], [m, "#0f0"]]) { g.save(); g.translate(-k * CEL, 0); g.fillStyle = f; g.textAlign = "center"; g.textBaseline = "middle"; let t = 200; do g.font = `700 ${t}px Georgia, "Times New Roman", serif`; while (g.measureText(texto).width > CEL * 4 - 40 && --t); g.fillText(texto, CEL * 2, CEL / 2 + 6); g.restore(); }
+      }]));
+    }
     const des = {
       // 0 casa
       "0,0": () => { reboco(); porta(34, 74, 172, "#7a4a2c"); janela(150, 92, 76, 80, { cortina: 1, grade: 1 }); calda(); },
@@ -118,9 +127,38 @@ window.MTAIlhaVisual = (() => {
       "7,5": () => { R(0, 0, CEL, CEL, "#fff"); Q(0, 0, CEL, CEL, "#000"); const barra = (x, y, w, h) => { R(x, y, w, h, "#fff"); Q(x, y, w, h, "#00f"); }; for (let x = 4; x < CEL; x += 18) barra(x, 14, 6, CEL); barra(0, 26, CEL, 10); barra(0, 222, CEL, 12); },     // grade: vão é recortado
       "7,6": () => { R(0, 0, CEL, CEL, "#1d3312"); Q(0, 0, CEL, CEL, "#000"); for (let k = 0; k < 2600; k++) { const v = .5 + rnd() * .8, x = rnd() * CEL, y = rnd() * CEL; c.fillStyle = `rgb(${46 * v | 0},${84 * v | 0},${28 * v | 0})`; c.beginPath(); c.ellipse(x, y, 3 + rnd() * 6, 2 + rnd() * 3, rnd() * 3, 0, 7); c.fill(); } },
       "7,7": () => { R(0, 0, CEL, CEL, "#efefec"); Q(0, 0, CEL, CEL, "#00f"); for (let x = 0; x < CEL; x += 16) { R(x, 0, 2, CEL, "rgba(0,0,0,.42)"); R(x + 2, 0, 2, CEL, "rgba(255,255,255,.7)"); } for (const y of [0, 120, 244]) R(0, y, CEL, 12, "rgba(0,0,0,.16)"); R(236, 124, 9, 26, "rgba(20,20,20,.8)"); },
+      // 8 shopping
+      "8,0": () => { reboco(.5); for (const y of [0, 128]) { R(0, y, CEL, 3, "rgba(60,50,40,.34)"); R(0, y + 3, CEL, 2, "rgba(255,255,255,.5)"); } for (const x of [0, 128]) R(x, 0, 3, CEL, "rgba(60,50,40,.28)"); },
+      "8,1": () => { R(0, 0, CEL, CEL, "#4a4f52"); Q(0, 0, CEL, CEL, "#000"); vidro(8, 8, 240, 236, { a: "#c9b48c", b: "#8a7350", c: "#4d4436" }); for (let k = 0; k < 6; k++) { const x = 24 + k * 38; R(x, 40 + rnd() * 20, 22, 6, "rgba(255,244,214,.9)"); R(x + 4, 120 + rnd() * 30, 14, 92, `hsla(${rnd() * 360},38%,${30 + rnd() * 35}%,.85)`); c.fillStyle = "rgba(225,196,170,.9)"; c.beginPath(); c.arc(x + 11, 112, 8, 0, 7); c.fill(); } for (const x of [0, 124, 248]) solido(x, 0, 8, CEL, "#c9cdce"); solido(0, 0, CEL, 8, "#c9cdce"); solido(0, 244, CEL, 12, "#6c655a"); },
+      "8,2": () => { R(0, 0, CEL, CEL, "#383d40"); Q(0, 0, CEL, CEL, "#000"); vidro(6, 6, 244, 60, { a: "#e2cf9f", b: "#b99b63" }); for (const x of [6, 68, 130, 192]) { vidro(x, 72, 58, 184, { a: "#d8c08d", b: "#94784b", c: "#5a4a34" }); solido(x + (x === 68 || x === 192 ? 4 : 50), 150, 4, 46, "#e8eaea"); } },
+      "8,3": () => { vidro(0, 0, CEL, CEL, { a: "#5d86a3", b: "#355a78", c: "#28465f" }); for (let k = 0; k < CEL; k += 32) { solido(k, 0, 4, CEL, "#cfd5d8"); solido(0, k, CEL, 4, "#cfd5d8"); } },
+      ...letreiro(8, 4, "BEIRAMAR SHOPPING", "#efe9da", "#7a2c22"),
+      // 9 igreja
+      "9,0": () => { reboco(.6); arco(78, 40, 100, 176, "#fbfaf6", 12); arco(90, 54, 76, 160, "#26303a", 0, 1); for (const y of [100, 150]) solido(90, y, 76, 4, "#e9e6dc"); solido(126, 60, 4, 154, "#e9e6dc"); },
+      "9,1": () => { reboco(.6); arco(40, 14, 176, 242, "#fbfaf6", 14); arco(56, 34, 144, 222, "#4a2d1a"); for (let x = 62; x < 196; x += 22) solido(x, 96, 3, 160, "#2c190d"); solido(126, 40, 4, 216, "#1f1209"); },
+      "9,2": () => { reboco(.6); solido(66, 46, 124, 160, "#fbfaf6"); vidro(80, 62, 96, 130, {}); for (const y of [104, 148]) solido(80, y, 96, 4, "#f1efe8"); for (const x of [110, 142]) solido(x, 62, 4, 130, "#f1efe8"); solido(56, 34, 144, 14, "#fbfaf6"); R(56, 48, 144, 5, "rgba(0,0,0,.25)"); solido(56, 204, 144, 10, "#fbfaf6"); },
+      "9,3": () => { solido(0, 0, CEL, CEL, "#57524a"); for (let x = 6; x < CEL; x += 32) { solido(x, 40, 18, 176, "#f6f4ed"); solido(x - 3, 110, 24, 40, "#fffdf6"); } solido(0, 0, CEL, 42, "#f8f6ef"); solido(0, 212, CEL, 44, "#f1eee5"); R(0, 42, CEL, 6, "rgba(0,0,0,.3)"); },
+      "9,4": () => { reboco(.5); disco(128, 128, 96, "#fbfaf6"); disco(128, 128, 78, "#eceadf"); for (let k = 0; k < 12; k++) { c.save(); c.translate(128, 128); c.rotate(k * .5236); c.fillStyle = "#222"; c.fillRect(-3, -72, 6, 16); c.restore(); } solido(125, 74, 6, 56, "#1d1d1d"); solido(126, 125, 40, 6, "#1d1d1d"); },
+      "9,5": () => { reboco(.5); arco(60, 20, 136, 236, "#fbfaf6", 12); arco(76, 40, 104, 216, "#14161a"); c.fillStyle = "#4c4433"; c.beginPath(); c.moveTo(104, 150); c.quadraticCurveTo(128, 60, 152, 150); c.lineTo(162, 166); c.lineTo(94, 166); c.fill(); },
+      "9,6": () => { reboco(.5); disco(128, 128, 118, "#fbfaf6"); disco(128, 128, 92, "#e4dfd0"); disco(128, 128, 78, "#1f2b3a", 1); for (let k = 0; k < 8; k++) { c.save(); c.translate(128, 128); c.rotate(k * .7854); c.fillStyle = k & 1 ? "#6d4a3a" : "#a99b6e"; c.fillRect(-2, -76, 4, 76); c.restore(); } disco(128, 128, 16, "#a99b6e"); },
+      "9,7": () => { R(0, 0, CEL, CEL, "#fbfaf6"); Q(0, 0, CEL, CEL, "#00f"); for (let y = 0; y < CEL; y += 42) { R(0, y, CEL, 4, "rgba(60,56,48,.35)"); R(0, y + 4, CEL, 2, "#fff"); } },
+      // 10 mercado, garagem, aço, painéis
+      "10,0": () => { reboco(.6); arco(44, 30, 168, 226, "#fbfaf4", 14); arco(60, 48, 136, 208, "#23583f"); for (let x = 60; x < 196; x += 17) R(x, 112, 3, 144, "rgba(0,0,0,.35)"); solido(60, 106, 136, 7, "#e9e6d8"); for (let k = -3; k < 4; k++) { c.save(); c.translate(128, 108); c.rotate(k * .42); c.fillStyle = "#e9e6d8"; c.fillRect(-2, -60, 4, 60); c.restore(); } },
+      "10,1": () => { reboco(.6); solido(0, 214, CEL, 14, "#fbfaf4"); R(0, 228, CEL, 5, "rgba(0,0,0,.25)"); solido(84, 60, 88, 120, "#fbfaf4"); solido(94, 70, 68, 102, "#23583f"); for (let y = 76; y < 168; y += 8) R(98, y, 60, 3, "rgba(0,0,0,.4)"); },
+      "10,2": () => { grad(0, 0, CEL, CEL, "#0b0c0d", "#1f2123", "#33363a"); Q(0, 0, CEL, CEL, "#000"); for (let k = 0; k < 2; k++) { const x = 18 + k * 122 + rnd() * 16, f = `hsl(${rnd() * 360},${rnd() * 40}%,${24 + rnd() * 34}%)`; R(x, 176, 92, 44, f); c.fillStyle = f; c.beginPath(); c.moveTo(x + 14, 178); c.lineTo(x + 26, 140); c.lineTo(x + 70, 140); c.lineTo(x + 82, 178); c.fill(); R(x + 26, 146, 42, 26, "#0e1418"); } solido(0, 0, 16, CEL, "#8d877c"); R(0, 26, CEL, 5, "rgba(255,250,220,.55)"); m.fillStyle = "#0f0"; m.fillRect(40, 26, 170, 5); },
+      "10,3": () => { R(0, 0, CEL, CEL, "#f4f5f4"); Q(0, 0, CEL, CEL, "#00f"); for (let k = 0; k < 260; k++) R(rnd() * CEL, rnd() * CEL, 1 + rnd() * 5, 1 + rnd() * 9, `rgba(${rnd() < .3 ? "120,70,36" : "40,44,46"},${rnd() * .16})`); for (let x = 12; x < CEL; x += 40) for (const y of [10, 240]) { c.fillStyle = "rgba(30,34,36,.4)"; c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); } },
+      "10,4": () => { solido(0, 0, CEL, CEL, "#d8d6cf"); grad(10, 10, 236, 236, "#f3b14a", "#d9553d", "#7e2d58"); Q(10, 10, 236, 236, "#0f0"); disco(170, 96, 46, "rgba(255,240,205,.85)"); c.fillStyle = "rgba(255,255,255,.92)"; for (const [y, w] of [[168, 150], [196, 110], [220, 70]]) c.fillRect(28, y, w, 12); },
+      "10,5": () => { for (let y = 0; y < CEL; y += 21) { const v = 118 + rnd() * 40; R(0, y, CEL, 21, `rgb(${v | 0},${v * .83 | 0},${v * .66 | 0})`); for (let k = 0; k < 12; k++) R(rnd() * CEL, y + rnd() * 20, 30 + rnd() * 90, 1, "rgba(50,34,20,.25)"); R(0, y, CEL, 3, "rgba(20,14,8,.75)"); } Q(0, 0, CEL, CEL, "#000"); },
+      "10,6": () => { R(0, 0, CEL, CEL, "#77756f"); Q(0, 0, CEL, CEL, "#000"); for (let k = 0; k < 900; k++) R(rnd() * CEL, rnd() * CEL, 1 + rnd() * 4, 1 + rnd() * 4, `rgba(${rnd() < .5 ? "255,255,255" : "20,20,20"},${rnd() * .12})`); for (const x of [0, 128]) for (const y of [0, 176]) R(x, y, 5, 80, "#dcd9cc"); },
+      "10,7": () => { R(0, 0, CEL, CEL, "#fff3d2"); Q(0, 0, CEL, CEL, "#0f0"); },
+      ...letreiro(11, 0, "MERCADO PÚBLICO", "#f3e3b4", "#3b2a1a"),
+      "11,4": () => { R(0, 0, CEL, CEL, "#d9d3c7"); Q(0, 0, CEL, CEL, "#00f"); for (let y = 0, l = 0; y < CEL; y += 43, l++) for (let x = -(l & 1) * 40; x < CEL; x += 80) { R(x, y, 78, 41, `rgba(${rnd() < .5 ? "255,255,255" : "70,60,48"},${rnd() * .18})`); R(x, y, 80, 3, "rgba(40,34,26,.45)"); R(x, y, 3, 43, "rgba(40,34,26,.45)"); } },
+      "11,5": () => { R(0, 0, CEL, CEL, "#fdfdfb"); Q(0, 0, CEL, CEL, "#00f"); vidro(0, 96, CEL, 74, { a: "#40637c", b: "#1d3446" }); for (const x of [60, 124, 188, 252]) solido(x, 96, 5, 74, "#f2f3f1"); solido(0, 214, CEL, 12, "#1c4f7d"); },     // casco e cabine de barco
+      "11,6": () => { reboco(.5); },                                                    // parede caiada, sem juntas
+      "11,7": () => { R(0, 0, CEL, CEL, "#f2f2f2"); Q(0, 0, CEL, CEL, "#00f"); for (const x of [10, 134]) for (const [y, h] of [[14, 96], [124, 60], [198, 48]]) { R(x, y, 112, h, "rgba(0,0,0,.30)"); R(x + 7, y + 7, 98, h - 14, "rgba(255,255,255,.55)"); R(x + 7, y + 7, 98, 5, "rgba(0,0,0,.22)"); } solido(125, 0, 6, CEL, "#1c1c1c"); solido(112, 128, 9, 16, "#b9a15a"); },     // porta almofadada, na cor da peça
       "7,4": () => { for (let x = 0; x < 8; x++) { R(x * 32, 0, 32, CEL, x & 1 ? "#f3efe5" : "#fff"); Q(x * 32, 0, 32, CEL, x & 1 ? "#000" : "#00f"); } },
     };
-    for (let l = 0; l < GRADE; l++) for (let k = 0; k < GRADE; k++) {
+    for (let l = 0; l < LINHAS; l++) for (let k = 0; k < GRADE; k++) {
       for (const g of [c, m]) { g.save(); g.translate(k * CEL, l * CEL); g.beginPath(); g.rect(0, 0, CEL, CEL); g.clip(); }
       (des[l + "," + k] ?? (() => reboco(k === 7 ? 2.4 : 1)))();
       c.restore(); m.restore();
@@ -162,7 +200,8 @@ window.MTAIlhaVisual = (() => {
           else if (b.y > a.w - .5) cel = vec2(6. + step(.7, h), a.x);
           else if (b.y < .5) cel = a.z > .5 ? vec2(floor(mtaH(vec2(floor(b.x / 3.), a.y * 1.9)) * 7.99), 6.) : a.x < .5 ? vec2(h < .22 ? 0. : h < .34 ? 1. : 2. + floor(h2 * 3.99), 0.) : vec2(floor(h * 1.99), a.x);
           else cel = vec2(2. + floor((a.x > .5 && a.x < 1.5 ? mtaH(vec2(b.x, a.y)) : h) * 3.99), a.x);
-          vec2 o = vec2(cel.x, 7. - cel.y), dx = dFdx(vBaia) * .125, dy = dFdy(vBaia) * .125, q = (o + f) * .125;
+          if (a.x > 7.5) { cel = vec2(a.z, a.y); mtaSorte = .8; }
+          vec2 o = vec2(cel.x, 11. - cel.y), esc = vec2(.125, 1. / 12.), dx = dFdx(vBaia) * esc, dy = dFdy(vBaia) * esc, q = (o + f) * esc;
           vec3 t = textureGrad(uCor, q, dx, dy).rgb; mtaMasc = textureGrad(uMasc, q, dx, dy).rgb;
           float suja = mtaN(vLoc.xz * .35 + vLoc.y * .22) * .6 + mtaN(vec2(vLoc.x + vLoc.z, vLoc.y * .3) * 1.7) * .4;
           t *= mix(vec3(1.), vColor.rgb, mtaMasc.b) * mix(1., .80 + .28 * suja, mtaMasc.b);
@@ -254,7 +293,19 @@ window.MTAIlhaVisual = (() => {
         float g = mtaN(vChao * .23) * .6 + mtaN(vChao * 1.3) * .4, fino = mix(.5, mtaN(vChao * 70.), perto);
         vec3 laje = texture2D(map, vMapUv).rgb / .375; vec3 c; float j = 0., h = .5; mtaAlt = 0.;
         float lote = floor(q.x / 11.5), s = A.x < 1.5 ? .30 : mtaH(vec2(lote, A.z + 3.));
-        if (A.y > .5) c = vec3(.30,.295,.28) * (.70 + .45 * g), j = A.y < 1.5 ? mtaJunta(vec2(q.x, .5), vec2(1., 1.), .008) : 0.;                     // guia
+        if (A.y > 2.5 && A.y < 3.5 && A.x > 38.) {   // calçadão de orla: paver em espinha de peixe, com tarja clara nas bordas (como na Beira-Mar Norte)
+          vec2 r = mat2(.7071, -.7071, .7071, .7071) * q / .105, i = floor(r); float m = mod(i.x - i.y, 4.);
+          vec2 o = m < .5 ? vec2(0.) : m < 1.5 ? vec2(1., 0.) : m < 2.5 ? vec2(0., 0.) : vec2(0., 1.), b = (m < 1.5) ? vec2(2., 1.) : vec2(1., 2.);
+          vec2 u = m < 1.5 ? vec2(fract(r.x) + o.x, fract(r.y)) : vec2(fract(r.x), fract(r.y) + 1. - o.y);
+          vec2 e = min(u, b - u); j = (1. - smoothstep(.02, .07, min(e.x, e.y))) * perto; h = mix(.5, mtaH(floor(r - u + .5)), perto);
+          float larg = A.x * .1, borda = step(min(q.y, larg - q.y), .32); c = mix(mix(vec3(.21,.145,.11), vec3(.29,.20,.15), h), vec3(.36,.34,.30), borda); }
+        else if (A.y > 2.5 && A.y < 3.5) { vec2 l = vec2(.09); j = mtaJunta(q, l, .004) * .7; h = mix(.5, mtaH(floor(q / l)), perto); c = vec3(.30,.285,.26); }   // passeio comum
+        else if (A.y > 4.5) {   // calçadão do Centro: petit-pavé claro com faixas e losangos escuros
+          vec2 l = vec2(.07); j = mtaJunta(q + .015 * vec2(mtaN(q * 9.), mtaN(q * 9. + 7.)), l, .006) * .8; h = mix(.5, mtaH(floor(q / l)), perto);
+          float m = A.x * .05, u = abs(q.y - m), los = abs(fract(q.x / 3.2) - .5) * 3.2 + u; float f = max(step(abs(los - 1.25), .16), step(los, .42)); f = max(f, step(abs(u - m + .75), .11));
+          c = mix(vec3(.43,.41,.37), vec3(.07,.068,.066), f); }
+        else if (A.y > .5 && A.y < 2.5) c = vec3(.30,.295,.28) * (.70 + .45 * g), j = A.y < 1.5 ? mtaJunta(vec2(q.x, .5), vec2(1., 1.), .008) : 0.;                     // guia
+        else if (A.y > 3.5 && A.y < 4.5) { c = vec3(.235,.085,.055) * (.8 + .4 * fino); float mw = A.x * .05; c = mix(c, vec3(.55), step(abs(q.y - mw), .05) * step(fract(q.x / 3.), .5)); c = mix(c, vec3(.55), step(mw - .14, abs(q.y - mw)) * step(abs(q.y - mw), mw - .05)); }   // ciclovia
         else if (s < .22) { j = mtaJunta(q + vec2(0., .4), vec2(1.5, 1.4), .008); c = vec3(.30,.29,.27); }                                                // cimentado
         else if (s < .58) { vec2 l = vec2(.20, .10), z = q; z.x += .10 * mod(floor(z.y / l.y), 2.); j = mtaJunta(z, l, .003); h = mix(.5, mtaH(floor(z / l)), perto); c = s < .46 ? vec3(.285,.28,.27) : vec3(.27,.135,.095); }   // paver cinza ou vermelho
         else if (s < .80) { vec2 l = vec2(.20); j = max(mtaJunta(q, l, .003), .45 * mtaJunta(q, vec2(.0667), .006)); h = mix(.5, mtaH(floor(q / l)), perto * .5); c = s < .70 ? vec3(.33,.31,.26) : vec3(.36,.355,.34); }        // ladrilho hidráulico
@@ -285,7 +336,7 @@ window.MTAIlhaVisual = (() => {
         float d = length(vViewPosition), perto = 1. - smoothstep(70., 420., d), colado = 1. - smoothstep(10., 55., d);
         float n = mtaN(vChao * .16) * .6 + mtaN(vChao * .9) * .4, n2 = mtaN(vChao * 4.3), n3 = mtaN(vChao * 23.);
         float borda = (n - .5) * .55 + (n2 - .5) * .35;
-        float areia = smoothstep(.44, .56, k.r + borda), verde = smoothstep(.44, .56, k.g + borda + (n3 - .5) * .25 * colado) * (1. - areia), piso = smoothstep(.47, .53, k.b + borda * .25) * (1. - areia) * (1. - verde);
+        float vaga = smoothstep(.45, .55, min(k.r, k.b)), areia = smoothstep(.44, .56, k.r + borda) * (1. - vaga), verde = smoothstep(.44, .56, k.g + borda + (n3 - .5) * .25 * colado) * (1. - areia), piso = smoothstep(.47, .53, k.b + borda * .25) * (1. - areia) * (1. - verde);
         float lum = dot(borrada, vec3(.3,.5,.2));
         vec3 t = texture2D(uTerra, vChao * .37).rgb / .088, g = texture2D(uGrama, vChao * .42).rgb, g2 = texture2D(uGrama, mat2(.8,.6,-.6,.8) * vChao * .11).rgb;
         vec3 terra = mix(vec3(.150,.108,.066), vec3(.25,.19,.125), n) * (.45 + .55 * dot(t, vec3(.33))) * (.8 + .4 * n3);
@@ -295,6 +346,7 @@ window.MTAIlhaVisual = (() => {
         vec3 duna = vec3(.56,.475,.335) * (.80 + .22 * n + .12 * mix(.5, n3, colado)) * (1. - .07 * onda * colado); duna = mix(duna, vec3(.225,.175,.115), molhada * .85);
         float j = mtaJunta(vChao * mat2(.8,.6,-.6,.8), vec2(2.4), .009); vec3 cim = mix(vec3(.205,.20,.188), vec3(lum) * .8 + .055, .45) * dot(texture2D(uLaje, vChao * .5).rgb / .375, vec3(.333)) * (.62 + .66 * n) * (.88 + .24 * n3) * (1. - .5 * j);
         vec3 det = mix(mix(mix(terra, cim, piso), grama, verde), duna, areia);
+        det = mix(det, vec3(.082,.081,.079) * pow(t, vec3(1.4)) * (.72 + .55 * n) * (.8 + .4 * n3), vaga); verde *= 1. - vaga;
         float barranco = smoothstep(.80, .66, vAlto.y) * (1. - areia); det = mix(det, vec3(.17,.155,.135) * (.35 + 1.1 * n * n2 + .4 * n3), barranco * .75);
         det *= mix(1., clamp((lum + .06) / .17, .7, 1.35), .5 * (1. - piso) * (1. - areia));
         mtaAlt = (verde * n3 * .035 + (1. - verde) * (1. - piso) * n3 * .012 + areia * onda * .006 * (1. - molhada) - piso * j * .006) * colado;

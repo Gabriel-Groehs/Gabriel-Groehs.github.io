@@ -10,6 +10,12 @@ from pathlib import Path
 ALVO = Path(__file__).resolve().parents[3] / 'manezinhogta.html'
 
 TROCAS = [
+    # faixa e calçada acompanham o eixo real da rua em curva
+    ('function oB(i,A,e,t){if(A>0)', 'function oB(i,A,e,t){if(i.eixo)return window.MTAIlha.faixa(i,A,e,t);if(A>0)'),
+    ('let t=A.e,s=l=>({x:t.a.x', 'let t=A.e,s=l=>t.eixo?window.MTAIlha.faixa(t,1,l,A.off):({x:t.a.x'),
+    ('g=w.a.z+w.dz*B+w.dx*E,I=Math.hypot(D-A,g-e);', 'g=w.a.z+w.dz*B+w.dx*E;if(w.eixo){let q=window.MTAIlha.faixa(w,1,B,E);D=q.x,g=q.z}let I=Math.hypot(D-A,g-e);'),
+    # viagem rápida: o ladrilho pode ser solto antes de o material dele terminar de compilar
+    ('rA.get(Ae).currentProgram.isReady()&&fA.delete(Ae)', '(!rA.get(Ae).currentProgram||rA.get(Ae).currentProgram.isReady())&&fA.delete(Ae)'),
     # carregamento só com ?ilha (as versões ?v= são atualizadas pelo bump)
     ('<script>\n/*! Manezinho TA (c) 2026',
      '<script>\nif (new URLSearchParams(location.search).has("ilha")) document.write(\'<script src="assets/manezinho/ilha/grafo.js?v=0"><\\/script><script src="assets/manezinho/ilha-visual.js?v=0"><\\/script><script src="assets/manezinho/ilha-motor.js?v=0"><\\/script>\');\n</script>\n<script>\n/*! Manezinho TA (c) 2026'),
@@ -63,6 +69,10 @@ TROCAS = [
     ('function gpsRoadPath(origin,target){', 'function gpsRoadPath(origin,target){if(window.MTAIlhaMundo)return window.MTAIlhaMundo.rota(origin,target);'),
     (',KM=25;', ',KM=25;window.MTAIlhaMundo&&(KM=0,zh.splice(0,zh.length,...window.MTAIlha.destinos.map(q=>[q.nome,q.x,q.z])));'),
     ('function Ph(i){if(Te!=="map"||!zh[i])return;', 'function Ph(i){if(Te!=="map"||!zh[i])return;if(window.MTAIlhaMundo)return window.MTAIlhaMundo.onibus(i);'),
+    # helicóptero: 350 km/h de ponta (97,3 m/s), sem derrapar nas curvas; na ilha sobe acima dos morros
+    ('if(g&&o)i.vx+=(r*a*s.accel-i.vx*.5)*A,i.vz+=(B*a*s.accel-i.vz*.5)*A;',
+     'if(g&&o){let F=Math.max(s.accel,27),h=i.vx*r+i.vz*B,l=(i.vx*B-i.vz*r)*Math.exp(-A*1.1);h+=((a<0?a*.4:a)*F-h*(a?F/97.3:.55))*A;i.vx=r*h+B*l;i.vz=B*h-r*l}'),
+    ('i.pos.y>260&&(i.pos.y=260,', 'i.pos.y>(i.pos.x>1e4?750:260)&&(i.pos.y=i.pos.x>1e4?750:260,'),
 ]
 
 
@@ -70,6 +80,12 @@ def main():
     texto = ALVO.read_bytes().decode('utf-8')
     crlf = '\r\n' in texto
     feitas = 0
+    # marcos com modelo próprio e endereços visitáveis, antes do motor
+    if 'ilha-marcos.js' not in texto:
+        texto, n = re.subn(r'(<script src="assets/manezinho/ilha-motor\.js\?v=\w+"><\\/script>)',
+                           r'<script src="assets/manezinho/ilha/marcos.js?v=0"><\\/script><script src="assets/manezinho/ilha-marcos.js?v=0"><\\/script><script src="assets/manezinho/ilha-lugares.js?v=0"><\\/script>\1', texto)
+        if n != 1:
+            raise SystemExit('carregador da ilha não encontrado')
     # módulo do L04, depois do motor
     if 'ilha-mundo.js' not in texto:
         texto, n = re.subn(r'(<script src="assets/manezinho/ilha-motor\.js\?v=\w+"><\\/script>)',

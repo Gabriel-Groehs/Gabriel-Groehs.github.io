@@ -67,12 +67,22 @@ window.MTAIlha = (() => {
     { st: "centro", speed: 10, walk: true }, { st: "vila", speed: 6, walk: true }];
   const nos = D.nos.map(([x, z, h], k) => ({ id: "ilha" + k, x: x + OX, z, h, edges: [] }));
   const CEL = 150, celulas = new Map(), vizinhas = new Map();
-  const ruas = D.trechos.map(([a, b, w, tipo, mao, nome, ponte, faixas], k) => {
+  const ruas = D.trechos.map(([a, b, w, tipo, mao, nome, ponte, faixas, meio], k) => {
     const e = { id: "i" + k, a: nos[a], b: nos[b], w, ...ESTILO[tipo], urban: true, sides: [], lamps: false,
       oneway: mao, name: D.nomes[nome] || "", bridge: Boolean(ponte), lanes: faixas, tipo, ilha: true };
     e.len = Math.hypot(e.b.x - e.a.x, e.b.z - e.a.z);
     e.dx = (e.b.x - e.a.x) / e.len;
     e.dz = (e.b.z - e.a.z) / e.len;
+    // rua em curva: eixo real [x, z, distância acumulada de 0 a len]; o jogo continua medindo por e.len
+    if (meio) {
+      const q = [[e.a.x, e.a.z, 0]];
+      for (let i = 0; i < meio.length; i += 2) q.push([meio[i] + OX, meio[i + 1], 0]);
+      q.push([e.b.x, e.b.z, 0]);
+      for (let i = 1; i < q.length; i++) q[i][2] = q[i - 1][2] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]);
+      const f = e.len / q[q.length - 1][2];
+      for (const p of q) p[2] *= f;
+      e.eixo = q;
+    }
     e.a.edges.push(e);
     e.b.edges.push(e);
     const n = Math.ceil(e.len / 60), vistas = new Set();
@@ -85,6 +95,31 @@ window.MTAIlha = (() => {
     }
     return e;
   });
+  /** Ponto e direção do eixo a `s` metros do nó a: [x, z, dx, dz]. */
+  function noEixo(e, s) {
+    const q = e.eixo;
+    if (!q) return [e.a.x + e.dx * s, e.a.z + e.dz * s, e.dx, e.dz];
+    let k = 1;
+    while (k < q.length - 1 && q[k][2] < s) k++;
+    const a = q[k - 1], b = q[k], f = (s - a[2]) / (b[2] - a[2] || 1), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, (b[0] - a[0]) / l, (b[1] - a[1]) / l];
+  }
+  /** Posição na faixa, no sentido `dir`, a `s` metros do começo e `lado` do eixo (o jogo chama no lugar da conta em linha reta). */
+  function faixa(e, dir, s, lado) {
+    const [x, z, dx, dz] = noEixo(e, dir > 0 ? s : e.len - s), l = dir > 0 ? lado : -lado;
+    return { x: x - dz * l, z: z + dx * l };
+  }
+  /** Ponto do eixo mais perto de (X, z): { d, s, x, z, dx, dz }. */
+  function projetar(e, X, z) {
+    const q = e.eixo ?? [[e.a.x, e.a.z, 0], [e.b.x, e.b.z, e.len]];
+    let m = null;
+    for (let k = 1; k < q.length; k++) {
+      const a = q[k - 1], b = q[k], ux = b[0] - a[0], uz = b[1] - a[1], l = Math.hypot(ux, uz) || 1, f = Math.max(0, Math.min(1, ((X - a[0]) * ux + (z - a[1]) * uz) / (l * l)));
+      const x = a[0] + ux * f, y = a[1] + uz * f, d = Math.hypot(X - x, z - y);
+      if (!m || d < m.d) m = { d, s: a[2] + (b[2] - a[2]) * f, x, z: y, dx: ux / l, dz: uz / l };
+    }
+    return m;
+  }
   /** Trechos a até ~2 células do ponto (mesmo papel da busca do jogo). */
   function near(X, z) {
     const i = Math.floor(X / CEL), j = Math.floor(z / CEL), chave = i + "," + j;
@@ -127,6 +162,7 @@ window.MTAIlha = (() => {
         ctx.lineWidth = e.w + extra;
         ctx.beginPath();
         ctx.moveTo(e.a.x - px, e.a.z - pz);
+        if (e.eixo) for (const q of e.eixo) ctx.lineTo(q[0] - px, q[1] - pz);
         ctx.lineTo(e.b.x - px, e.b.z - pz);
         ctx.stroke();
       }
@@ -190,7 +226,7 @@ window.MTAIlha = (() => {
       return [nivel(1), nivel(4)];
     }
 
-    function vias(vi, vs, vy, vf, lado) {
+    function vias(vi, vs, vy, vf, lado, altura, livres, riscos) {
       const chao = conta(), asfalto = conta(), pintura = conta(), passeio = conta(), fios = conta(), postes = [], alta = new Uint8Array(lado * lado);
       const LAJOTA = lin(0xd9d3c6), GUIA = lin(0xcfccc4), PE = lin(0xd8c9ae), BRANCO = [.72, .72, .69], AMARELO = lin(0xdca62c), CONC = lin(0xa9a9a3), FIO = [.012, .012, .014], TINTA = [1, 1, 1], BASE = [0, 2, 0, 0], uvB = [[0, 1], [0, 1], [0, 1], [0, 1]];
       let o = 0;
@@ -205,10 +241,50 @@ window.MTAIlha = (() => {
         const guia = tipo < 3 && piso < 2, comMao = mao ? faixas : faixas / 2;
         const uvR = d => (d + w) / (2 * w) * Math.max(1, faixas);
         const peso = k => (F(k) & 1 || k === 0 || k === n - 1) ? .25 : 1;
-        let s = s0, ultimo = null, prox = s0 + 9 + (s0 * 7) % 13;
+        const x0 = X(0), z0 = Z(0), semPilar = livres.some(q => x0 > q[0] && x0 < q[2] && z0 > q[1] && z0 < q[3]);
+        let proxPilar = s0 + 12, s = s0, ultimo = null, prox = s0 + 9 + (s0 * 7) % 13;
+        const blocoEm = k => {
+          const tx = NZ(k), tz = -NX(k), nx = NX(k), nz = NZ(k);
+          return (c, d, h, lt, a, ln, cor) => { // c: ponto no eixo; d: afastamento; lt, a, ln: tamanho ao longo, altura e através
+            const x = c[0] + nx * d, z = c[2] + nz * d, y = c[1] + h, p = (i, j, q) => [x + tx * i * lt / 2 + nx * j * ln / 2, y + q, z + tz * i * lt / 2 + nz * j * ln / 2];
+            for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const e = i ? p(i, -1, 0) : p(-1, j, 0), f = i ? p(i, 1, 0) : p(1, j, 0); chao.quad(e, f, [f[0], f[1] + a, f[2]], [e[0], e[1] + a, e[2]], [tx * i + nx * j, 0, tz * i + nz * j], cor, uvB, BASE); }
+            chao.quad(p(-1, -1, a), p(1, -1, a), p(1, 1, a), p(-1, 1, a), [0, 1, 0], cor, uvB, BASE);
+            };
+        };
+        // calçadão de pedestre do Centro: petit-pavé, postes de ferro com dois globos, floreiras e bancos ao longo do eixo
+        const centro = (k, L, s) => {
+          faixa(chao, k, w, -w, .075, TINTA, [[s, w * 2], [s + L, w * 2], [s + L, 0], [s, 0]], [Math.min(255, Math.round(w * 20)), 5, qual, 0]);
+          if (w < 2.4 || F(k) & 1) return;
+          const bloco = blocoEm(k), FER = [.012, .03, .022], tx = NZ(k), tz = -NX(k);
+          for (let m = Math.ceil(s / 9); m * 9 < s + L; m++) {
+            const c = entre(k, (m * 9 - s) / L, 0, .075), l = m % 4 < 2 ? 1 : -1, d = l * (w - 1.5);
+            if (m % 2) { bloco(c, d, 0, .3, .5, .3, FER); bloco(c, d, .5, .13, 3.1, .13, FER); bloco(c, d, 3.35, 1.1, .07, .07, FER); for (const g of [-.5, .5]) { const e = [c[0] + tx * g, c[1], c[2] + tz * g]; bloco(e, d, 3.42, .3, .34, .3, [.86, .84, .74]); } }
+            else { bloco(c, d, 0, 2.2, .5, .8, [.34, .32, .28]); bloco(c, d, .5, 2, .28, .6, [.05, .13, .035]); for (const g of [-.6, .1, .7]) { const e = [c[0] + tx * g, c[1], c[2] + tz * g]; bloco(e, d, .74, .28, .16, .28, [[.5, .06, .06], [.6, .42, .05], [.45, .1, .3]][(m + g * 3 | 0) % 3 < 0 ? 0 : Math.abs(m + (g * 3 | 0)) % 3]); } bloco(c, d - l * .85, .38, 1.9, .06, .42, [.20, .10, .045]); for (const g of [-.75, .75]) { const e = [c[0] + tx * g, c[1], c[2] + tz * g]; bloco(e, d - l * .85, 0, .08, .38, .36, FER); } }
+          }
+        };
+        // calçadão de orla: paver, meio-fio dos dois lados, bancos virados para o mar, lixeiras e postes baixos (lado + é o mar)
+        const calcadao = (k, L, s) => {
+          faixa(chao, k, w, -w, .09, TINTA, [[s, w * 2], [s + L, w * 2], [s + L, 0], [s, 0]], [Math.min(255, Math.round(w * 20)), 3, qual, 0]);
+          for (const l of [1, -1]) {
+            const a = l * w, b = l * (w + .22), y = .2, nn = [NX(k) * l, 0, NZ(k) * l];
+            faixa(chao, k, Math.max(a, b), Math.min(a, b), y, GUIA, uvB, BASE);
+            const q = (d, inv, y0) => { const v = [pt(k, d, y0), pt(k + 1, d, y0), pt(k + 1, d, y), pt(k, d, y)]; chao.quad(...v, inv ? nn.map(t => -t) : nn, GUIA, uvB, BASE); };
+            q(b, false, -.5); q(a, true, .05);
+          }
+          const bloco = blocoEm(k);
+          const tx = NZ(k), tz = -NX(k);
+          for (let m = Math.ceil(s / 13); m * 13 < s + L; m++) {   // mobiliário
+            const c = entre(k, (m * 13 - s) / L, 0, .09), d = -w + .6, MAD = [.20, .10, .045], FER = [.03, .035, .04];
+            if (m % 2) { for (const l of [-.65, .65]) { const e = [c[0] + tx * l, c[1], c[2] + tz * l]; bloco(e, d, 0, .08, .42, .45, CONC); bloco(e, d - .22, .42, .06, .42, .06, FER); } for (const q of [-.16, 0, .16]) bloco(c, d + q, .42, 1.8, .05, .13, MAD); for (const q of [.56, .72]) bloco(c, d - .22, q, 1.8, .11, .04, MAD); }
+            else if (m % 4) { bloco(c, d - .1, 0, .12, 5.2, .12, FER); bloco(c, d + .35, 5.1, .1, .07, 1, FER); bloco(c, d + .75, 5.02, .26, .1, .62, [.82, .80, .70]); }
+            else bloco(c, d, 0, .42, .85, .42, [.05, .13, .10]);
+          }
+        };
         for (let k = 0; k < n - 1; k++) {
           const L = Math.hypot(X(k + 1) - X(k), Z(k + 1) - Z(k)), livre = !(F(k) & 1) && !(F(k + 1) & 1), reto = NX(k) * NX(k + 1) + NZ(k) * NZ(k + 1) > .8;
-          if (tipo === 4) { faixa(chao, k, w, -w, .06, PE, uvB, BASE); s += L; continue; }
+          if (tipo === 4 && piso === 5) { centro(k, L, s); s += L; continue; }
+          if (tipo === 4 && piso === 4) { calcadao(k, L, s); s += L; continue; }
+          if (tipo === 4) { const cic = piso === 3, u = [[s, w * 2], [s + L, w * 2], [s + L, 0], [s, 0]]; faixa(chao, k, w, -w, cic ? .075 : .06, piso === 2 ? PE : TINTA, u, [piso === 2 ? 0 : Math.round(w * 20), piso === 2 ? 2 : cic ? 4 : 3, qual, 0]); s += L; continue; }
           if ((guia && !(F(k) & 1 && F(k + 1) & 1)) || ponte) faixa(chao, k, w + 2, -w - 2, F(k) & 1 || F(k + 1) & 1 ? .02 : .05, LAJOTA, uvB, BASE);
           const q0 = peso(k), q1 = peso(k + 1), aux = [piso, Math.max(1, faixas), tipo, Math.min(255, Math.round(w * 10))];
           for (const [a, b] of [[w, 0], [0, -w]]) faixa(asfalto, k, a, b, .08, TINTA, [[uvR(a), q0], [uvR(a), q1], [uvR(b), q1], [uvR(b), q0]], aux);
@@ -252,11 +328,22 @@ window.MTAIlha = (() => {
             ultimo = alto;
           }
           if (ponte) {
-            for (const l of [1, -1]) {
+            if (!semPilar) for (const l of [1, -1]) {   // a Hercílio Luz tem guarda-corpo de aço próprio
               const d = l * (w + (tipo < 3 ? 2 : .4)), nn = [NX(k) * l, 0, NZ(k) * l];
               const q = (y0, y1, inv) => { const v = [pt(k, d, y0), pt(k + 1, d, y0), pt(k + 1, d, y1), pt(k, d, y1)]; if ((l < 0) !== inv) v.reverse(); chao.quad(...v, inv ? nn.map(t => -t) : nn, CONC, uvB, BASE); };
               q(-1.2, 1, false);
               q(0, 1, true);
+            }
+            // pilares de concreto onde o vão é alto
+            if (!semPilar) for (; proxPilar < s + L; proxPilar += w > 5 ? 36 : 24) {
+              if (proxPilar < s) continue;
+              const e = entre(k, (proxPilar - s) / L, 0, -1.1), base = altura(e[0], e[2]) - 1.5;
+              if (e[1] - base < 4.2 || tipo > 3) continue;
+              for (const m of w > 4 ? [-.55, .55] : [0]) for (const [ax, az, lx, lz] of [[NX(k), NZ(k), .55, .9], [-NX(k), -NZ(k), .55, .9], [-NZ(k), NX(k), .9, .55], [NZ(k), -NX(k), .9, .55]]) {
+                const cx = e[0] + NX(k) * w * m + ax * lx, cz = e[2] + NZ(k) * w * m + az * lx, q = (l, y) => [cx - az * l * lz, y, cz + ax * l * lz];
+                chao.quad(q(1, base), q(-1, base), q(-1, e[1]), q(1, e[1]), [ax, 0, az], CONC, uvB, BASE);
+              }
+              for (const l of [1, -1]) chao.quad(entre(k, (proxPilar - s) / L, -w * .85, -1.2), entre(k, (proxPilar - s) / L, w * .85, -1.2), entre(k, (proxPilar - s) / L, w * .85, -2.3), entre(k, (proxPilar - s) / L, -w * .85, -2.3), [-NZ(k) * l, 0, NX(k) * l], CONC, uvB, BASE);
             }
             const c = w + 2;
             chao.quad(pt(k, -c, -1.2), pt(k + 1, -c, -1.2), pt(k + 1, c, -1.2), pt(k, c, -1.2), [0, -1, 0], CONC, uvB, BASE);
@@ -265,12 +352,17 @@ window.MTAIlha = (() => {
         }
         o += n;
       }
+      // vagas de estacionamento, com asfalto liso por baixo (tipo de chão 7)
+      for (let r = 0; riscos && r < riscos.length; r += 4) {
+        const [a, b, c, d] = [0, 1, 2, 3].map(q => riscos[r + q] * .05), L = Math.hypot(c - a, d - b) || 1, x = -(d - b) / L * .055, z = (c - a) / L * .055, y0 = altura(a, b) + .02, y1 = altura(c, d) + .02;
+        pintura.quad([a + x, y0, b + z], [c + x, y1, d + z], [c - x, y1, d - z], [a - x, y0, b - z], [0, 1, 0], BRANCO);
+      }
       return { chao: fecha(chao), asfalto: fecha(asfalto), pintura: fecha(pintura), passeio: fecha(passeio), fios: fecha(fios), postes: postes.length ? new Float32Array(postes) : null, calcada: passeio.v ? alta : null };
     }
 
     const dentro = (x, z, bp, v, n) => { let d = false; for (let k = 0, q = n - 1; k < n; q = k++) { const zk = bp[(v + k) * 2 + 1] * .05, zq = bp[(v + q) * 2 + 1] * .05; if (zk > z !== zq > z && x < (bp[(v + q) * 2] - bp[(v + k) * 2]) * .05 * (z - zk) / (zq - zk) + bp[(v + k) * 2] * .05) d = !d; } return d; };
     /** marcos: [x, z, topo] dos prédios que têm modelo próprio (ilha-marcos.js); aqui só a colisão fica. */
-    function casas(bi, bp, bt, bc, det, marcos, topos) {
+    function casas(bi, bp, bt, bc, det, marcos, topos, calcadao) {
       const PAREDE = [0xf4eee0, 0xeadfc6, 0xf1efe9, 0xe3cfa8, 0xdcd9d0, 0xecc9a0, 0xc6d4d2, 0xf7f5ef, 0xe0b48e, 0xc9d6bd, 0xe9d38f, 0xd99f86, 0xb9cad8, 0xf0e3d0, 0xf6f4ee, 0xefece4, 0xf8f6f0].map(lin);
       const TORRE = [0xeeebe4, 0xd8d2c6, 0xc3c6c8, 0xe2d5bf, 0xb5bec4, 0xefe4d2, 0xcdb99f, 0xf5f3ee, 0xa9a49a, 0xd9c6b2].map(lin);
       const TELHA = [0xb0603f, 0xa2512f, 0xc0764f, 0x8f5a45, 0xb56a4a].map(lin), LAJE = [0xa7a49c, 0x94948f, 0xb8b4aa].map(lin), FIBRO = lin(0x9d9d98), VIDRO = [1, 1, 1];
@@ -294,7 +386,16 @@ window.MTAIlha = (() => {
         else if (alt < 8.6) est = comercial && s2 < 25 ? 2 : 0;
         else if (alt < 17) est = comercial && s2 < 38 ? 3 : 2;
         else est = s2 < (comercial ? 40 : 66) ? 1 : s2 < (comercial ? 58 : 84) ? 2 : s2 < (comercial ? 86 : 96) ? 3 : 4;
-        const loja = comercial && est !== 5 && (est > 0 || s1 % 3 === 0) ? 1 : 0;
+        // de frente para uma rua de pedestre do Centro o térreo é sempre loja
+        const frente = calcadao.some(([ax, az, dx, dz, raio]) => {
+          for (let k = 0; k < bi[r]; k++) {
+            const x = bp[(v + k) * 2] * .05 - ax, z = bp[(v + k) * 2 + 1] * .05 - az, s = Math.max(0, Math.min(1, (x * dx + z * dz) / (dx * dx + dz * dz || 1)));
+            if (Math.hypot(x - dx * s, z - dz * s) < raio) return true;
+          }
+          return false;
+        });
+        if (frente && (est === 0 || est === 5)) est = 2;
+        const loja = frente || comercial && est !== 5 && (est > 0 || s1 % 3 === 0) ? 1 : 0;
         const cor = est === 0 ? PAREDE[s1 % 17] : est === 5 ? LAJE[s1 % 3].map(q => q * 1.5) : TORRE[s1 % 10];
         const telhado = caixa && alt < 9.6 && area < 420 && est !== 5 && (est === 0 ? s2 % 8 !== 0 : s2 % 2 === 0);
         const curto = caixa ? Math.min(caixa.a, caixa.b) : 0, longo = caixa ? Math.max(caixa.a, caixa.b) : 0, cai = telhado ? Math.min(2.4, curto * .5) : 0;
@@ -387,7 +488,7 @@ window.MTAIlha = (() => {
       }
     }
 
-    self.onmessage = async ({ data: { chave, b64, N, passo, marcos } }) => {
+    self.onmessage = async ({ data: { chave, b64, N, passo, marcos, livres, calcadao = [] } }) => {
       const t0 = performance.now();
       try {
         const bin = atob(b64), z = new Uint8Array(bin.length);
@@ -397,10 +498,11 @@ window.MTAIlha = (() => {
         const TA = { i2: Int16Array, u2: Uint16Array, u1: Uint8Array };
         const s = k => { const e = cab.s[k]; return e && new TA[e[0]](buf, 4 + nc + e[1], e[2] / TA[e[0]].BYTES_PER_ELEMENT); };
         const h = s("h"), res = { chave, h: h.slice(), solo: relevo(h, N, passo), arvores: s("a")?.slice() ?? null, caixas: null };
-        if (s("vi")) Object.assign(res, vias(s("vi"), s("vs"), s("vy"), s("vf"), (N - 1) * passo));
+        const altura = (x, z) => { const u = Math.max(0, Math.min(N - 1.001, x / passo)), v = Math.max(0, Math.min(N - 1.001, z / passo)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * N + i, h0 = h[k], h1 = h[k + 1], h2 = h[k + N], h3 = h[k + N + 1]; return (a + b <= 1 ? h0 + (h1 - h0) * a + (h2 - h0) * b : h3 + (h2 - h3) * (1 - a) + (h1 - h3) * (1 - b)) * HU + .07; };
+        if (s("vi") || s("e")) Object.assign(res, vias(s("vi") ?? [], s("vs"), s("vy"), s("vf"), (N - 1) * passo, altura, livres, s("e")));
         const det = conta(), out = [], topos = [];
         if (s("bi")) {
-          res.predio = casas(s("bi"), s("bp"), s("bt"), s("bc"), det, marcos, topos);
+          res.predio = casas(s("bi"), s("bp"), s("bt"), s("bc"), det, marcos, topos, calcadao);
           // caixas de colisão: x, z, meia-largura, meia-profundidade, cos, sen, tipo, base, topo
           const bi = s("bi"), bc = s("bc");
           for (let r = 0, c = 0, e = 0; r < bi.length; e++) {
@@ -409,12 +511,12 @@ window.MTAIlha = (() => {
             r += 6 * (1 + (bi[r] & 255));
           }
         }
-        if (s("m")) muros(s("m"), (x, z) => { const u = Math.max(0, Math.min(N - 1.001, x / passo)), v = Math.max(0, Math.min(N - 1.001, z / passo)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * N + i; return ((h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + N] * (1 - a) + h[k + N + 1] * a) * b) * HU + .07; }, det, out);
+        if (s("m")) muros(s("m"), altura, det, out);
         res.detalhe = fecha(det);
         if (out.length) res.caixas = new Float32Array(out);
         // tipo de chão: R areia, G verde, B piso
         const cl = s("k"), lc = (N - 1) * passo / 2, px = new Uint8ClampedArray(lc * lc * 4);
-        for (let k = 0; k < lc * lc; k++) { const c = cl ? cl[k] : 0; px[k * 4] = c === 1 ? 255 : 0; px[k * 4 + 1] = c === 2 || c > 4 ? 255 : 0; px[k * 4 + 2] = c === 3 ? 255 : 0; px[k * 4 + 3] = 255; }
+        for (let k = 0; k < lc * lc; k++) { const c = cl ? cl[k] : 0; px[k * 4] = c === 1 || c === 7 ? 255 : 0; px[k * 4 + 1] = c === 2 || c === 5 || c === 6 ? 255 : 0; px[k * 4 + 2] = c === 3 || c === 7 ? 255 : 0; px[k * 4 + 3] = 255; }
         res.classe = cl ? cl.slice() : null;
         res.tipo = await createImageBitmap(new ImageData(px, lc, lc));
         const f = s("f");
@@ -472,6 +574,7 @@ window.MTAIlha = (() => {
     prepararPoste();
     prepararPontes();
     prepararPainel();
+    window.MTAIlhaLugares?.preparar({ T, V, textura, material: M.predio, raiz, altura: height, pronto: (x, z) => tiles.get(Math.floor((x - OX) / LADO) + "_" + Math.floor(z / LADO))?.montado });
     for (const [t, r] of espera.splice(0)) if (tiles.get(t.chave) === t) montar(t, r);
   }
 
@@ -545,9 +648,14 @@ window.MTAIlha = (() => {
   }
   // tabuleiros: superfícies de rodagem no registro do próprio jogo
   function prepararPontes() {
+    window.MTAIlhaMarcos?.pisos?.(OX, dbg.addSurface);
     for (const e of ruas) if (e.bridge) {
-      dbg.addSurface({ name: "ilha:" + (e.name || "ponte"), cx: (e.a.x + e.b.x) / 2, cz: (e.a.z + e.b.z) / 2, ang: Math.atan2(e.dz, e.dx),
-        hl: e.len / 2 + .8, hw: e.w / 2 + 2, h: u => e.a.h + (e.b.h - e.a.h) * (u + 1) / 2 + .08, deck: true });
+      const q = e.eixo ?? [[e.a.x, e.a.z, 0], [e.b.x, e.b.z, e.len]], alt = s => e.a.h + (e.b.h - e.a.h) * s / e.len + .08;
+      for (let k = 1; k < q.length; k++) {
+        const [ax, az, s0] = q[k - 1], [bx, bz, s1] = q[k];
+        dbg.addSurface({ name: "ilha:" + (e.name || "ponte"), cx: (ax + bx) / 2, cz: (az + bz) / 2, ang: Math.atan2(bz - az, bx - ax),
+          hl: Math.hypot(bx - ax, bz - az) / 2 + .8, hw: e.w / 2 + 2, h: u => alt(s0 + (s1 - s0) * (u + 1) / 2), deck: true });
+      }
     }
   }
 
@@ -703,7 +811,7 @@ window.MTAIlha = (() => {
     if (!tiles.has(chave)) return;
     est.baixados++;
     const { x, z } = tiles.get(chave);
-    worker.postMessage({ chave, b64, N, passo: PASSO, marcos: marcosDe(chave).flatMap(q => q.pontos.map(p => [p[0] + OX - x, p[1] - z, p[2]])) });
+    worker.postMessage({ chave, b64, N, passo: PASSO, marcos: marcosDe(chave).flatMap(q => q.pontos.map(p => [p[0] + OX - x, p[1] - z, p[2]])) , calcadao: trechosDeCalcadao(x - OX, z), livres: (window.MTAIlhaMarcos?.semPilar ?? []).map(q => [q[0] + OX - x, q[1] - z, q[2] + OX - x, q[3] - z]) });
   }
   worker.onmessage = ({ data: r }) => {
     const t = tiles.get(r.chave);
@@ -737,16 +845,40 @@ window.MTAIlha = (() => {
 
   // ---------------------------------------------------------------- nome da rua na tela
   let ruaAtual = null;
+  /** Rua de pedestre do Centro a até `raio` metros da borda: [nome, distância]. */
+  const passeios = (window.MTAIlhaMarcosDados?.calcadoes ?? []).map(([nome, w, c]) => ({ nome, w, c, x0: Math.min(...c.filter((_, k) => !(k & 1))), x1: Math.max(...c.filter((_, k) => !(k & 1))), z0: Math.min(...c.filter((_, k) => k & 1)), z1: Math.max(...c.filter((_, k) => k & 1)) }));
+  /** Trechos de rua de pedestre que passam pelo ladrilho, em coordenadas dele: [x, z, dx, dz, raio da frente das lojas]. */
+  function trechosDeCalcadao(x0, z0) {
+    const r = [];
+    for (const q of passeios) for (let k = 0; k < q.c.length - 2; k += 2) {
+      const ax = q.c[k] - x0, az = q.c[k + 1] - z0, bx = q.c[k + 2] - x0, bz = q.c[k + 3] - z0;
+      if (Math.max(ax, bx) > -20 && Math.min(ax, bx) < LADO + 20 && Math.max(az, bz) > -20 && Math.min(az, bz) < LADO + 20) r.push([ax, az, bx - ax, bz - az, q.w / 2 + 5]);
+    }
+    return r;
+  }
+  function passeioEm(x, z, raio) {
+    let nome = null, md = raio;
+    for (const q of passeios) {
+      const f = raio + q.w / 2;
+      if (x < q.x0 - f || x > q.x1 + f || z < q.z0 - f || z > q.z1 + f) continue;
+      for (let k = 0; k < q.c.length - 2; k += 2) {
+        const ax = q.c[k], az = q.c[k + 1], dx = q.c[k + 2] - ax, dz = q.c[k + 3] - az, s = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        const d = Math.max(0, Math.hypot(x - ax - dx * s, z - az - dz * s) - q.w / 2);
+        if (d < md) { md = d; nome = q.nome; }
+      }
+    }
+    return nome ? [nome, md] : null;
+  }
   function painelDaRua(X, z) {
     let e = null, md = 60;
     for (const q of near(X, z)) {
       if (!q.name) continue;
-      const s = Math.max(0, Math.min(q.len, (X - q.a.x) * q.dx + (z - q.a.z) * q.dz));
-      const d = Math.max(0, Math.hypot(X - q.a.x - q.dx * s, z - q.a.z - q.dz * s) - q.w / 2) - (q.name === ruaAtual ? 5 : 0);
+      const d = Math.max(0, projetar(q, X, z).d - q.w / 2) - (q.name === ruaAtual ? 5 : 0);
       if (d < md) { md = d; e = q; }
     }
+    const local = zone(X, z, true), pe = passeioEm(X - OX, z, 4);
+    if (pe && pe[1] < md) { ruaAtual = pe[0]; return { nome: pe[0], sub: "Calçadão · " + local }; }
     ruaAtual = e?.name ?? null;
-    const local = zone(X, z, true);
     if (!e) return { nome: local, sub: "Florianópolis" };
     // próxima esquina no sentido em que o jogador olha
     const yaw = dbg.player.mode === "car" ? dbg.player.car?.yaw : dbg.player.yaw, fx = Math.sin(yaw ?? 0), fz = Math.cos(yaw ?? 0);
@@ -817,15 +949,16 @@ window.MTAIlha = (() => {
   function chegadaEm(q, carro) {
     let m = null, md = 1e9;
     for (const e of ruas) {
-      const x = (e.a.x + e.b.x) / 2, z = (e.a.z + e.b.z) / 2, d = Math.hypot(x - q.x, z - q.z), lado = carro ? e.w / 4 : e.w / 2 + 1;
-      if (e.tipo < 3 && !e.bridge && d < md) { md = d; m = [x - e.dz * lado, z + e.dx * lado, Math.atan2(e.dx, e.dz)]; }
+      if (e.tipo > 2 || e.bridge) continue;
+      const [x, z, dx, dz] = noEixo(e, e.len / 2), d = Math.hypot(x - q.x, z - q.z), lado = carro ? e.w / 4 : e.w / 2 + 1;
+      if (d < md) { md = d; m = [x - dz * lado, z + dx * lado, Math.atan2(dx, dz)]; }
     }
     return m;
   }
   /** Carrega o destino com o jogo em pausa e só então leva o jogador (e o carro) para lá. */
   function viajar(q) {
     if (viagem || !["foot", "car"].includes(dbg.player.mode)) return false;
-    const c = dbg.player.mode === "car" ? dbg.player.car : null, carro = c && !c.isBoat && !c.isHeli && !c.isPlane ? c : null;
+    const c = dbg.player.mode === "car" ? dbg.player.car : null, carro = c && !c.isBoat && !c.isJet && !c.isPlane ? c : null;   // carro, moto e helicóptero vão junto
     viagem = { nome: q.nome, carro, p: chegadaEm(q, carro), t0: performance.now() };
     if (painel) painel.titulo.textContent = `Carregando ${q.nome}…`;
     return true;
@@ -840,7 +973,7 @@ window.MTAIlha = (() => {
     else if (dbg.state === "map") document.getElementById("mapclose").click();
     const [x, z, yaw] = v.p, c = v.carro;
     if (c && dbg.player.car === c) {
-      c.pos.set(x, height(x, z) + .15, z);
+      c.pos.set(x, height(x, z) + (c.isHeli ? 45 : .15), z);
       c.yaw = yaw;
       for (const n of ["vx", "vy", "vz", "speed", "yawRate"]) if (typeof c[n] === "number") try { c[n] = 0; } catch { /* só leitura */ }
       dbg.player.pos.copy(c.pos);
@@ -900,10 +1033,13 @@ window.MTAIlha = (() => {
     return !fila.length;
   }
   function pedirPerto(quantos, simultaneos) {
-    const falta = [], ri = Math.ceil(RAIO / LADO), ci = Math.floor((foco.x - OX) / LADO), cj = Math.floor(foco.z / LADO);
+    // em voo rápido, busca primeiro o que está à frente
+    const c = dbg?.player?.mode === "car" ? dbg.player.car : null, vx = c?.vx || 0, vz = c?.vz || 0, vel = Math.hypot(vx, vz), alcance = RAIO + Math.min(500, vel * 6), px = foco.x + vx * 6, pz = foco.z + vz * 6;
+    if (vel > 40) { quantos = 6; simultaneos = 6; }
+    const falta = [], ri = Math.ceil(alcance / LADO), ci = Math.floor((foco.x - OX) / LADO), cj = Math.floor(foco.z / LADO);
     for (let i = ci - ri; i <= ci + ri; i++) for (let j = cj - ri; j <= cj + ri; j++) {
       const k = i + "_" + j;
-      if (existe.has(k) && !tiles.has(k)) { const d = dist({ x: OX + i * LADO, z: j * LADO }); if (d < RAIO) falta.push([d + Math.hypot(OX + (i + .5) * LADO - foco.x, (j + .5) * LADO - foco.z) * .01, k, i, j]); }
+      if (existe.has(k) && !tiles.has(k)) { const d = dist({ x: OX + i * LADO, z: j * LADO }); if (d < alcance) falta.push([vel > 40 ? Math.hypot(OX + (i + .5) * LADO - px, (j + .5) * LADO - pz) : d + Math.hypot(OX + (i + .5) * LADO - foco.x, (j + .5) * LADO - foco.z) * .01, k, i, j]); }
     }
     falta.sort((a, b) => a[0] - b[0]);
     for (const [, k, i, j] of falta.slice(0, quantos)) { if (baixando >= simultaneos) break; pedir(k, i, j); }
@@ -914,6 +1050,7 @@ window.MTAIlha = (() => {
     if (viagem) seguirViagem(agora);
     else if (naIlha && jogando && dbg.player.mode !== "dead") { foco.x = p.x; foco.z = p.z; }
     window.MTAIlhaMundo?.quadro(dbg);
+    window.MTAIlhaLugares?.quadro(agora);
     mar(Boolean(naIlha));
     if (raiz) raiz.visible = Boolean(naIlha) || !jogando;
     if (agora > varre) {
@@ -928,6 +1065,6 @@ window.MTAIlha = (() => {
     if (fila.length) bombear(MS_QUADRO);
   }
 
-  return Object.freeze({ OX, LIMITE, LADO, foco, partida, preparar, bombear, cercado, chegadaEm, height, inside, near, zone, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
-    road: (X, z) => { let m = 0; for (const e of near(X, z)) { const s = Math.max(0, Math.min(e.len, (X - e.a.x) * e.dx + (z - e.a.z) * e.dz)), d = Math.hypot(X - e.a.x - e.dx * s, z - e.a.z - e.dz * s); if (d < e.w / 2 + 1) m = 1; } return m; } });
+  return Object.freeze({ OX, LIMITE, LADO, foco, partida, preparar, bombear, cercado, chegadaEm, noEixo, faixa, projetar, height, inside, near, zone, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
+    road: (X, z) => { let m = 0; for (const e of near(X, z)) if (projetar(e, X, z).d < e.w / 2 + 1) return 1; return m; } });
 })();

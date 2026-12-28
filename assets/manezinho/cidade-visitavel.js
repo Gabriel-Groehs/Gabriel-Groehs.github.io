@@ -143,7 +143,8 @@ window.MTACidadeVisitavel = (() => {
 
     function place(site) {
       const {x,z,yaw=0,w,d,name}=site;
-      const y=ground(x,z,100)+.14,c=Math.cos(yaw),s=Math.sin(yaw),W=w/2,D=d/2;
+      // site.interno: interior da ilha real, montado na altura site.y e sem vaga nem ícone
+      const y=site.y??ground(x,z,100)+.14,c=Math.cos(yaw),s=Math.sin(yaw),W=w/2,D=d/2;
       const group=new Group(),builder=new Builder(),glazing=new Builder(),boxes=[];
       group.name=name;
       scene.add(group);
@@ -218,15 +219,23 @@ window.MTACidadeVisitavel = (() => {
       }
 
       function spot(key,lx,lz,heading=0,level=0,color=null) {
+        if(site.interno)return;
         const p=pos(lx,lz,level);
         parked.push({...p,key,yaw:yaw+heading,level:p.y,near:150,color,v:null});
       }
 
       function marker(lx,lz,icon,extra={}) {
+        if(site.interno){fechado();return;}
         const p=pos(lx,lz);
         mapPoints.push({id:site.id,label:name,icon,x:p.x,z:p.z,color:"#a8e4ec",size:5,edge:false,arrival:9,...extra});
       }
 
+      // interior da ilha: antessala fechada na frente da porta, para ninguém cair lá de cima
+      function fechado(){
+        const h=site.andares?5.2:5.4,f=D+5.6;
+        box(0,h/2,f,W*2,h,.3,0xdfe6ea,true);box(0,h,D+2.8,W*2,.2,5.8,0xe9ecec);
+        for(const l of [-1,1])box(l*W,h/2,D+2.8,.3,h,5.8,0xdfe6ea,true);
+      }
       return {site,group,W,D,y,pos,box,shape,slab,ramp,label,room,spot,marker,tree,stone,heightAt,finish(){
         draw(builder,group,name);
         if(glazing.n){
@@ -289,7 +298,7 @@ window.MTACidadeVisitavel = (() => {
 
     function mall(site) {
       const building=place(site),{box,slab,ramp,pos,room,label,spot,marker,W,D}=building;
-      const count=site.garage?4:2,h=4.35,openingWidth=6.5,stairStart=-9.65,stairEnd=8.9;
+      const count=site.andares??(site.garage?4:2),h=4.35,openingWidth=6.5,stairStart=-9.65,stairEnd=8.9;
       for(let i=0;i<count;i++){
         const level=i*h;
         frame(building,level,h);
@@ -315,7 +324,7 @@ window.MTACidadeVisitavel = (() => {
           for(let j=0;j<steps;j++)slab(0,stairEnd-(j+.5)*tread,3.16,tread+.018,level+(j+1)*h/steps,0xb6a997,.21);
           label("ESCADAS",0,level+2.46,stairEnd+.66,3.15,.48);
         }
-        const names=site.garage?shops[i]:shops[i].map(name=>name==="Chuvisco"?"Café Paris":name);
+        const names=site.garage||count>2?shops[i]:shops[i].map(name=>name==="Chuvisco"?"Café Paris":name);
         retail(building,level,i,names);
         label(site.garage?floors[i]:`L${i+1} · ${i===0?"Lojas":"Lojas e alimentação"}`,W*.47,level+2.65,D-2.72,6.2,.53,Math.PI);
         for(const side of [-1,1]){
@@ -781,6 +790,7 @@ window.MTACidadeVisitavel = (() => {
       else mall(site);
     }
     places.push(...window.MTAOrla.mount(world,{title,placeBox,draw}));
+    window.MTACidadeKit={world,points,places,hospitals,place,frame,entrance,retail,mall,hospital,openMenu};
     let visibility=0;
     return {places,points,services,hospitals,jail,
       nearestHospital(position){
