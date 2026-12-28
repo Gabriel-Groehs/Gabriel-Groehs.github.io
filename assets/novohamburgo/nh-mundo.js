@@ -469,7 +469,7 @@ window.MTAIlhaMundo = (() => {
     if (I.viajar(q)) m.textContent = `Indo para ${q.nome}…`;
     else m.textContent = I.viagem ? `Já estamos indo para ${I.viagem}…` : "Para viajar, fique em terra: a pé ou de carro.";
   }
-  const ola = quem => `Bem-vindo a <b>${onde}</b>, ${quem}! São as ruas de verdade, em tamanho real. Há um <b>helicóptero</b> 🚁 por perto. Aperte <b>M</b> para o mapa e o GPS, ou <b>Esc</b> para viajar.`;
+  const ola = quem => `Bem-vindo a <b>${onde}</b>, ${quem}! <b>M</b> abre o mapa e o GPS, <b>N</b> põe o plantão no ar.`;
 
   // ---------------------------------------------------------------- escolher o bairro na tela de título
   let nascendo = 0, onde = I.partida.nome;

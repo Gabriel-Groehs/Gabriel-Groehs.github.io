@@ -8,13 +8,20 @@ window.MTAIlhaLugares = (() => {
   if (!D) return undefined;
   const OX = 20000, CAT = D.categorias;
   // [fundo, letra] por marca; só nome e cores predominantes, sem logotipo
-  const MARCAS = [[/banco do brasil|^bb\b/i, "#f7dc1b", "#1f3c88"], [/caixa/i, "#1c60ab", "#ffffff"], [/bradesco/i, "#c4122f", "#ffffff"], [/ita[uú]/i, "#ec7000", "#1a2a6c"], [/santander/i, "#d8141c", "#ffffff"],
-    [/mcdonald/i, "#c8161d", "#ffc72c"], [/burger king/i, "#d62300", "#f5ebdc"], [/subway/i, "#00713d", "#ffc20d"], [/bourbon|zaffari/i, "#7c1d2a", "#fff7e6"], [/rissul/i, "#d8232a", "#ffffff"], [/feevale/i, "#22384d", "#ffffff"], [/carrefour/i, "#1a4f9c", "#ffffff"], [/atacad[aã]o/i, "#f58220", "#ffffff"], [/brigada militar/i, "#1f2a24", "#f4e6b0"],
-    [/unicred/i, "#0b6b3a", "#ffffff"], [/sicoob/i, "#04474f", "#c9d200"], [/sicredi/i, "#3b8f2b", "#ffffff"], [/banrisul/i, "#1261a6", "#ffffff"], [/havan/i, "#0b3f96", "#ffffff"], [/koerich/i, "#e3131b", "#ffffff"],
+  // [quem, fundo, letra, friso]: cores medidas nos sites e em fotos de fachada das redes (dezembro de 2026); Panvel, Capilé e Raia pelo que se vê na rua
+  const MARCAS = [[/panvel/i, "#0a4fa3", "#ffffff", "#4db8e8"], [/s[aã]o jo[aã]o$/i, "#fbd00b", "#0a5fb4", "#d8232a"], [/agafarma/i, "#ffd600", "#0076b3", "#0076b3"], [/capil[eé]/i, "#d3202b", "#ffffff", "#1d4f9c"], [/droga ?raia/i, "#00857a", "#ffffff", "#e8505b"], [/mais econ[oô]mica/i, "#e2231a", "#ffffff", "#ffd400"], [/farm[aá]cias associadas/i, "#38b8a8", "#ffffff", "#f85818"],
+    [/^(lojas )?colombo$/i, "#0b3f96", "#ffffff", "#ff8200"], [/lebes/i, "#d8142a", "#ffffff", "#7d0c18"], [/quero-quero/i, "#008d53", "#ffffff", "#ffd400"], [/benoit/i, "#b12124", "#ffffff", "#faa634"], [/taqi/i, "#e4002b", "#ffffff", "#ffc20e"], [/grazziotin/i, "#c8323a", "#ffffff", "#58a8a8"], [/tumelero/i, "#072bab", "#ffffff", "#e5793f"], [/rissul/i, "#c8070a", "#ffffff", "#f49e4a"], [/magazine luiza/i, "#0086ff", "#ffffff", "#ff3b7b"],
+    [/petz/i, "#0a3f94", "#ffffff", "#ffd400"], [/cobasi/i, "#0b55a5", "#ffffff", "#e53a2f"], [/botic[aá]rio/i, "#0d4d3c", "#ffffff", "#c9a45c"], [/pomp[eé]ia/i, "#ec6839", "#ffffff", "#e94f35"], [/^gang$/i, "#001432", "#ffffff", "#e0e0e0"], [/superlegal/i, "#ed7203", "#ffffff", "#ff2b8c"], [/kopenhagen/i, "#a4161a", "#f3dfae", "#d2a95a"], [/^claro/i, "#da291c", "#ffffff", "#8e1710"], [/^vivo/i, "#660099", "#ffffff", "#a44fd0"], [/^tim$/i, "#004691", "#ffffff", "#eb0028"],
+    [/correios/i, "#ffd400", "#00416b", "#00416b"], [/cvc/i, "#0a3d8f", "#ffffff", "#ffc700"], [/unisinos/i, "#214099", "#ffffff", "#d89828"], [/ponto frio/i, "#ffffff", "#d8142a", "#1a1a1a"], [/multisom/i, "#d8142a", "#ffffff", "#1a1a1a"], [/ampm/i, "#0d2d7a", "#ffffff", "#e4002b"], [/^nacional$/i, "#d8232a", "#ffffff", "#1c7a3a"], [/^dia$/i, "#d8142a", "#ffffff", "#ffffff"], [/swan/i, "#22334a", "#f0e2bd"],
+    [/banco do brasil|^bb\b/i, "#f7dc1b", "#1f3c88"], [/caixa/i, "#1c60ab", "#ffffff"], [/bradesco/i, "#c4122f", "#ffffff"], [/ita[uú]/i, "#ec7000", "#1a2a6c"], [/santander/i, "#d8141c", "#ffffff"],
+    [/mcdonald/i, "#c8161d", "#ffc72c"], [/burger king/i, "#d62300", "#f5ebdc"], [/subway/i, "#00713d", "#ffc20d"], [/bourbon|zaffari/i, "#7c1d2a", "#fff7e6"], [/feevale/i, "#009139", "#ffffff", "#82cb24"], [/carrefour/i, "#1a4f9c", "#ffffff"], [/atacad[aã]o/i, "#f58220", "#ffffff"], [/brigada militar/i, "#1f2a24", "#f4e6b0"],
+    [/unicred/i, "#0b6b3a", "#ffffff", "#c9a24a"], [/sicoob/i, "#04474f", "#c9d200"], [/sicredi/i, "#33820d", "#ffffff", "#8cc63f"], [/banrisul/i, "#1261a6", "#ffffff"], [/havan/i, "#0b3f96", "#ffffff"], [/koerich/i, "#e3131b", "#ffffff"],
     [/milium/i, "#e2231a", "#ffe600"], [/angeloni/i, "#b7121f", "#ffffff"], [/bistek/i, "#c8102e", "#ffffff"], [/imperatriz/i, "#1f7a3a", "#ffffff"], [/fort atacad/i, "#f58220", "#ffffff"], [/unimed/i, "#00995d", "#ffffff"], [/amp[eé]/i, "#1a1a1a", "#ffffff"],
     [/koxixo/i, "#e9b52b", "#3b1d10"], [/pol[ií]cia militar|pmsc/i, "#1f2a24", "#f4e6b0"], [/pol[ií]cia/i, "#16233b", "#f3f3f3"], [/bombeiro/i, "#b3171d", "#ffffff"]];
   const CORES = { banco: ["#173a63", "#fff"], policia: ["#16233b", "#fff"], bombeiros: ["#b3171d", "#fff"], hospital: ["#f3f6f5", "#b3202c"], farmacia: ["#0f7a4d", "#fff"], mercado: ["#b5301f", "#fff3d6"], loja: ["#2c3140", "#f2e8d2"], restaurante: ["#5a2a1c", "#ffe7bd"],
     bar: ["#1d1b22", "#ffc45c"], cafe: ["#4a3223", "#f7e6cc"], posto: ["#145c39", "#ffe14a"], hotel: ["#23314d", "#f0d48c"], escola: ["#2b5a86", "#fff"], shopping: ["#efe9da", "#7a2c22"], publico: ["#3a4654", "#fff"], cultura: ["#5b2f59", "#ffe9c9"], escritorio: ["#353c44", "#e9edf0"], academia: ["#191b1e", "#f5c518"], predio: ["#2a3340", "#e9d8a6"], igreja: ["#8a6242", "#f3e3b4"], feira: ["#b8860b", "#fff"] };
+  const marcaDe = q => q.marca === undefined ? q.marca = MARCAS.find(m => m[0].test(q.nome)) ?? null : q.marca;
+  const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255].map(v => { v /= 255; return v < .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); };
   const lista = D.lugares.map(([nome, c, x, z, nx, nz, w, alt], k) => ({ k, nome, cat: CAT[c], x: x + OX, z, nx, nz, w, alt }))
     .concat((D.predios ?? []).map(([x, z, nx, nz, alt], k) => ({ k: 1e5 + k, nome: "Edifício", cat: "predio", x: x + OX, z, nx, nz, w: 4, alt })));
   // igrejas: a porta é a do modelo, sem letreiro; as históricas formam o roteiro
@@ -39,10 +46,10 @@ window.MTAIlhaLugares = (() => {
   const vaga = new Map(), livres = Array.from({ length: VAGAS }, (_, k) => k);
   function preparar(c) { ctx = c; }        // { T, V, textura, material, raiz, altura, pronto }
   function pintar(q, v) {
-    const X = (v % 4) * 512, Y = (v / 4 | 0) * 64, m = MARCAS.find(b => b[0].test(q.nome)), [fundo, tinta] = m ? [m[1], m[2]] : CORES[q.cat] ?? CORES.loja;
+    const X = (v % 4) * 512, Y = (v / 4 | 0) * 64, m = marcaDe(q), [fundo, tinta] = m ? [m[1], m[2]] : CORES[q.cat] ?? CORES.loja;
     g.save(); g.beginPath(); g.rect(X, Y, 512, 64); g.clip();
     g.fillStyle = fundo; g.fillRect(X, Y, 512, 64);
-    g.fillStyle = "rgba(255,255,255,.10)"; g.fillRect(X, Y, 512, 3); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(X, Y + 60, 512, 4);
+    g.fillStyle = "rgba(255,255,255,.10)"; g.fillRect(X, Y, 512, 3); g.fillStyle = m?.[3] ?? "rgba(0,0,0,.25)"; g.fillRect(X, Y + (m ? 57 : 60), 512, m ? 7 : 4);
     g.fillStyle = tinta; g.textAlign = "center"; g.textBaseline = "middle";
     // a tela do letreiro tem 512 px para q.w metros: a letra é comprimida na mesma proporção da placa
     const prop = (q.w / altPlaca(q)) / 8, nome = q.nome;
@@ -52,7 +59,7 @@ window.MTAIlhaLugares = (() => {
     g.fillText(nome, 0, 0);
     g.restore();
   }
-  const altPlaca = q => q.cat === "predio" ? .5 : Math.min(1, Math.max(.6, q.w * .16));
+  const altPlaca = q => q.cat === "predio" ? .5 : marcaDe(q) ? Math.min(1.35, Math.max(.75, q.w * .2)) : Math.min(1, Math.max(.6, q.w * .16));
   function montarPlacas(x, z) {
     const { T, V, raiz, altura } = ctx;
     const aqui = perto(x, z, LONGE).filter(q => !q.semPlaca).slice(0, VAGAS), ids = new Set(aqui.map(q => q.k)), sig = aqui.map(q => q.k).sort().join();
@@ -83,6 +90,17 @@ window.MTAIlhaLugares = (() => {
       quad(p(-W, y0, 0), p(W, y0, 0), p(W, y0, .24), p(-W, y0, .24), [0, -1, 0], borda);
       quad(p(-W, y0, 0), p(-W, y0, .24), p(-W, y1, .24), p(-W, y1, 0), [-rx, 0, -rz], borda);
       quad(p(W, y0, .24), p(W, y0, 0), p(W, y1, 0), p(W, y1, .24), [rx, 0, rz], borda);
+      // rede conhecida: pilares e marquise na cor da marca, e uma bandeira para quem vem pela calçada
+      const m = marcaDe(q);
+      if (m && q.w > 3) {
+        const cf = rgb(m[1]), cd = rgb(m[3] ?? m[1]), pb = Math.min(.34, q.w * .05);
+        const face = (a, b, c, d, n, cor) => { const o = PP.length / 3; PP.push(...a, ...b, ...c, ...d); for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { PU.push(i, j); PN.push(...n); PC.push(...cor); PA.push(8, 11, 6, 0); } PX.push(o, o + 1, o + 2, o, o + 2, o + 3); };
+        for (const l of [-W, W - pb]) { face(p(l, h - .3, .13), p(l + pb, h - .3, .13), p(l + pb, y0, .13), p(l, y0, .13), [q.nx, 0, q.nz], cf); face(p(l, h - .3, 0), p(l, h - .3, .13), p(l, y0, .13), p(l, y0, 0), [-rx, 0, -rz], cf); face(p(l + pb, h - .3, .13), p(l + pb, h - .3, 0), p(l + pb, y0, 0), p(l + pb, y0, .13), [rx, 0, rz], cf); }
+        face(p(-W, y0 - .02, .95), p(W, y0 - .02, .95), p(W, y0 + .1, .95), p(-W, y0 + .1, .95), [q.nx, 0, q.nz], cd); face(p(-W, y0 + .1, .95), p(W, y0 + .1, .95), p(W, y0 + .1, .24), p(-W, y0 + .1, .24), [0, 1, 0], cd); face(p(-W, y0 - .02, .24), p(W, y0 - .02, .24), p(W, y0 - .02, .95), p(-W, y0 - .02, .95), [0, -1, 0], [.8, .8, .78]);
+        for (const s of [-1, 1]) face(p(s * W, y0 - .02, s < 0 ? .24 : .95), p(s * W, y0 - .02, s < 0 ? .95 : .24), p(s * W, y0 + .1, s < 0 ? .95 : .24), p(s * W, y0 + .1, s < 0 ? .24 : .95), [rx * s, 0, rz * s], cd);
+        const l = W - .25, b0 = y1 + .12, b1 = b0 + .46, uv = [u0 + e, v1 - 1 / 16 + e, u0 + .25 - e, v1 - 1 / 16 + e, u0 + .25 - e, v1 - e, u0 + e, v1 - e];
+        if (q.alt > b1 - h + .2) { quad(p(l + .04, b0, 1.75), p(l + .04, b0, .15), p(l + .04, b1, .15), p(l + .04, b1, 1.75), [rx, 0, rz], uv); quad(p(l - .04, b0, .15), p(l - .04, b0, 1.75), p(l - .04, b1, 1.75), p(l - .04, b1, .15), [-rx, 0, -rz], uv); }
+      }
       // porta de vidro de duas folhas, onde dá para entrar
       const w = Math.min(1.5, q.w * .38), o = PP.length / 3, topo = Math.min(y0 - .06, h + 2.7);
       PP.push(...p(-w, h - .1, .09), ...p(w, h - .1, .09), ...p(w, topo, .09), ...p(-w, topo, .09));
@@ -387,7 +405,7 @@ window.MTAIlhaLugares = (() => {
     if (dentro) { pontos.push(...dentro.pontos); return; }
     if (porta?.dentro) { pontos.push(...porta.dentro.pontos); return; }
     const p = window.__mtaDebug.player.pos;
-    pontos.push(...window.MTACidadeNH?.pontos(p) ?? [], ...window.VSMissoes?.pontos(p) ?? [], ...window.VSBourbon?.pontos(p) ?? [], ...window.VSDudu?.pontos(p) ?? []);
+    pontos.push(...window.MTACidadeNH?.pontos(p) ?? [], ...window.VSMissoes?.pontos(p) ?? [], ...window.VSBourbon?.pontos(p) ?? [], ...window.VSDudu?.pontos(p) ?? [], ...window.VSCentro?.pontos(p) ?? []);
     if (window.MTACidadeNH?.viagem) return;
     for (const q of perto(p.x, p.z, 45)) {
       if (noLugar(q)) continue;
