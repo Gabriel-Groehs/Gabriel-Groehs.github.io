@@ -4,6 +4,7 @@ Uso: python scripts/manezinho/ilha/aplicar_ganchos.py
 Idempotente: cada troca exige exatamente uma ocorrência, ou que já esteja aplicada.
 Todos os ganchos dependem de window.MTAIlha, que só existe com ?ilha.
 """
+import re
 from pathlib import Path
 
 ALVO = Path(__file__).resolve().parents[3] / 'manezinhogta.html'
@@ -30,6 +31,38 @@ TROCAS = [
     ('t.drawImage(this.mapCanvas,-r,-B)', '(A.px>1e4&&window.MTAIlha?window.MTAIlha.radar(t,A.px,A.pz,tn):t.drawImage(this.mapCanvas,-r,-B))'),
     # quadro
     ('function VB(){\n', 'function VB(){\n  window.MTAIlha?.frame();\n'),
+    # ---- L04: com ?ilha o mapa antigo não é montado (ilha-mundo.js assume o papel dele)
+    # relevo antigo: plano, sem o cálculo de 3 s
+    ('i&&i(.1);for(let t of hc)t((s,n)=>ac(s,n,!1));',
+     'i&&i(.1);if(window.MTAIlhaMundo){gi.fill(2);for(let t of hc)t(()=>2);Cx();for(let t of ga)t.h??=2;for(let t in xi)xi[t].h=2;for(let t of nt)t.prof=new Float32Array([2,2]),t.profN=1;for(let t of Ia)t.base=2,pe({name:"ramp",cx:t.x,cz:t.z,ang:t.ang,hl:t.len/2,hw:t.w/2,ramp:!0,h:s=>2+(s+1)/2*t.rise});return}for(let t of hc)t((s,n)=>ac(s,n,!1));'),
+    ('{terrainStep:Nt.terrainStep}', '{terrainStep:window.MTAIlhaMundo?64:Nt.terrainStep}'),
+    # o que a abertura criou para o mapa antigo fica anotado e sai de cena em abrir()
+    ('ai=new qr(24),ae.col=ai,', 'ai=new qr(24),ae.col=ai,window.MTAIlhaMundo?.marcar(Se),'),
+    ('ls(.8),await Qs(),WA=new rB,', 'ls(.8),await Qs(),window.MTAIlhaMundo?.fechar(Se),WA=new rB,'),
+    ('ae.placeBlips=[],ae.architecture=', 'ae.placeBlips=[],window.MTAIlhaMundo?.marcar(Se),ae.architecture='),
+    ('ae.locations=mountLocations(),', 'ae.locations=mountLocations(),window.MTAIlhaMundo?.fechar(Se),'),
+    ('Bh(0,!0),it=new', 'window.MTAIlhaMundo||Bh(0,!0),it=new'),
+    ('await MTAPrecompile(Se,xe);mtaWatchAdds()', 'window.MTAIlhaMundo&&await window.MTAIlhaMundo.abrir({cena:Se,corte:Nr,vagas:_M,mundo:ae,predios:As,estacionar:()=>Bh(0,!0)});await MTAPrecompile(Se,xe);mtaWatchAdds()'),
+    # ponto de partida, posição salva e boas-vindas
+    ('let i=12.4,A=12;J.pos.set(', 'let i=window.MTAIlhaMundo?.inicio.x??12.4,A=window.MTAIlhaMundo?.inicio.z??12;J.pos.set('),
+    ('const saved=i&&UA.pos,', 'const saved=!window.MTAIlhaMundo&&i&&UA.pos,'),
+    ('district=window.MTACentroIntegrado?.start;', 'district=window.MTAIlhaMundo?.inicio??window.MTACentroIntegrado?.start;'),
+    ('district?setTimeout(()=>WA.msg("O <b>Cruze</b>', 'window.MTAIlhaMundo?setTimeout(()=>WA.msg(window.MTAIlhaMundo.ola(A),7),900):district?setTimeout(()=>WA.msg("O <b>Cruze</b>'),
+    ('if(ae?.locations?.racing||', 'if(window.MTAIlhaMundo||ae?.locations?.racing||'),
+    ('let A=!!(UA.pos&&hi(', 'let A=!window.MTAIlhaMundo&&!!(UA.pos&&hi('),
+    ('UA.wp&&WA.setWaypoint(UA.wp)', 'UA.wp&&UA.wp.x>1e4===!!window.MTAIlhaMundo&&WA.setWaypoint(UA.wp)'),
+    ('t=Ve.xm,s=0;xe.position.set(t+Math.cos(e)*190,34+', 't=window.MTAIlha?.foco.x??Ve.xm,s=window.MTAIlha?.foco.z??0;xe.position.set(t+Math.cos(e)*190,(window.MTAIlha?92:34)+'),
+    # a vida de rua (corredores, cães, bombeiros, SAMU) procura calçadas em EDGES
+    ('EDGES:nt,', 'get EDGES(){return window.MTAIlha&&J.pos.x>1e4?window.MTAIlha.near(J.pos.x,J.pos.z):nt},vehicle:i=>Qo[i],'),
+    # polícia: cruzamento mais próximo na ilha
+    ('function Yg(i,A){let e=null,', 'function Yg(i,A){if(i>1e4&&window.MTAIlhaMundo)return window.MTAIlhaMundo.cruzamento(i,A);let e=null,'),
+    # mapa grande, GPS e viagens
+    ('buildMap(){', 'buildMap(){if(window.MTAIlhaMundo)return window.MTAIlhaMundo.mapa(this,(a,b,c,d)=>{Io=a;OM=b;Ps=c;jg=d});'),
+    ('it.allBlips(blips);WA.blips', 'window.MTAIlhaMundo?window.MTAIlhaMundo.abrindoMapa(Vh):it.allBlips(blips);WA.blips'),
+    ('it.blips(WA.blips),Tt.cops.length', 'window.MTAIlhaMundo||it.blips(WA.blips),Tt.cops.length'),
+    ('function gpsRoadPath(origin,target){', 'function gpsRoadPath(origin,target){if(window.MTAIlhaMundo)return window.MTAIlhaMundo.rota(origin,target);'),
+    (',KM=25;', ',KM=25;window.MTAIlhaMundo&&(KM=0,zh.splice(0,zh.length,...window.MTAIlha.destinos.map(q=>[q.nome,q.x,q.z])));'),
+    ('function Ph(i){if(Te!=="map"||!zh[i])return;', 'function Ph(i){if(Te!=="map"||!zh[i])return;if(window.MTAIlhaMundo)return window.MTAIlhaMundo.onibus(i);'),
 ]
 
 
@@ -37,6 +70,12 @@ def main():
     texto = ALVO.read_bytes().decode('utf-8')
     crlf = '\r\n' in texto
     feitas = 0
+    # módulo do L04, depois do motor
+    if 'ilha-mundo.js' not in texto:
+        texto, n = re.subn(r'(<script src="assets/manezinho/ilha-motor\.js\?v=\w+"><\\/script>)',
+                           r'\1<script src="assets/manezinho/ilha-mundo.js?v=0"><\\/script>', texto)
+        if n != 1:
+            raise SystemExit('carregador da ilha não encontrado')
     for velho, novo in TROCAS:
         if crlf:
             velho, novo = velho.replace('\n', '\r\n'), novo.replace('\n', '\r\n')

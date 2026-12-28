@@ -1,8 +1,8 @@
 /* Manezinho GTA — Ilha real (manezinhogta.html?ilha).
    Florianópolis em tamanho 1:1, carregada em ladrilhos de 500 m ao redor do jogador.
    Dados: assets/manezinho/ilha/ (scripts/manezinho/ilha/gerar_ladrilhos.py).
-   O mundo antigo continua onde está; a ilha fica em x > 10000. O bundle consulta este
-   módulo só quando x passa desse limite, então sem ?ilha nada muda.
+   A ilha fica em x > 10000. O bundle consulta este módulo só quando x passa desse limite, então
+   sem ?ilha nada muda. O que o mapa antigo fazia pelo jogo (GPS, hospital, vagas) está em ilha-mundo.js.
    © OpenStreetMap contributors (ODbL), Prefeitura de Florianópolis, SIGSC, Copernicus. */
 window.MTAIlha = (() => {
   "use strict";
@@ -395,16 +395,18 @@ window.MTAIlha = (() => {
     return t;
   }
   let fotos = null;                       // texturas de perto, decodificadas durante a abertura
-  V.imagens().then(q => { fotos = q; });
-  function preparar() {
+  const imagens = V.imagens();
+  /** Chamado uma vez na abertura do jogo, com a cena já criada. */
+  async function preparar() {
     dbg = window.__mtaDebug;
-    if (!fotos || !dbg?.scene || !dbg.T3 || !dbg.world?.col || dbg.state === "loading") return false;
+    if (T) return;
+    fotos = await imagens;
     T = dbg.T3;
     dbg.scene.traverse(o => {
       if (!Inst && o.isInstancedMesh) Inst = o.constructor;
       if (!Tex) for (const m of [o.material].flat()) if (m?.map?.isTexture && !m.map.isDataTexture && !m.map.isCompressedTexture) { let P = m.map.constructor; while (Object.getPrototypeOf(P)?.prototype?.isTexture) P = Object.getPrototypeOf(P); Tex = P; }
     });
-    if (!Inst || !Tex) return false;
+    if (!Inst || !Tex) throw Error("Ilha: classes do three.js não encontradas");
     const mat = o => new T.StandardMaterial({ vertexColors: true, roughness: .92, metalness: 0, ...o });
     const desvio = k => ({ polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -k * 2 });
     M = {
@@ -420,7 +422,7 @@ window.MTAIlha = (() => {
     prepararPoste();
     prepararPontes();
     prepararPainel();
-    return true;
+    for (const [t, r] of espera.splice(0)) if (tiles.get(t.chave) === t) montar(t, r);
   }
 
   let indices = null;
@@ -587,6 +589,7 @@ window.MTAIlha = (() => {
   const foco = { x: partida.x, z: partida.z };   // ponto de partida, até o jogador entrar na ilha
   const dist = t => Math.hypot(Math.max(t.x - foco.x, 0, foco.x - t.x - LADO), Math.max(t.z - foco.z, 0, foco.z - t.z - LADO));
   let baixando = 0;
+  const espera = [];                      // ladrilhos prontos antes de o jogo ter a cena
   function pedir(chave, i, j) {
     const t = { chave, i, j, x: OX + i * LADO, z: j * LADO, cx: OX + (i + .5) * LADO, cz: (j + .5) * LADO, montado: false };
     tiles.set(chave, t);
@@ -597,6 +600,8 @@ window.MTAIlha = (() => {
     s.onload = () => { baixando--; s.remove(); };
     document.head.appendChild(s);
   }
+  // os primeiros ladrilhos são pedidos já: o worker os decodifica enquanto o jogo abre
+  setTimeout(() => pedirPerto(12, 12));
   function chegou(chave, b64) {
     if (!tiles.has(chave)) return;
     est.baixados++;
@@ -607,7 +612,7 @@ window.MTAIlha = (() => {
     if (r.erro) { est.falhas++; console.error("Ilha: ladrilho", r.chave, r.erro); return; }
     if (!t || t.h) { r.foto?.close?.(); return; }
     est.workerMs = Math.max(est.workerMs, r.ms);
-    montar(t, r);
+    if (T) montar(t, r); else espera.push([t, r]);
   };
   /** Placas azuis com o nome das ruas, em uma esquina de cada cruzamento. */
   const esquinas = new Map();
@@ -728,17 +733,13 @@ window.MTAIlha = (() => {
     return true;
   }
   function seguirViagem(agora) {
-    const v = viagem, i = Math.floor((v.p[0] - OX) / LADO), j = Math.floor(v.p[1] / LADO);
+    const v = viagem;
     foco.x = v.p[0]; foco.z = v.p[1];
-    let pronta = !fila.length && agora - v.t0 > 600;
-    for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) {
-      const k = a + "_" + b, t = tiles.get(k);
-      if (existe.has(k) && !t?.erro && !(t?.montado && t.col)) pronta = false;
-    }
+    const pronta = agora - v.t0 > 600 && cercado(foco.x, foco.z);
     if (!pronta && agora - v.t0 < 12000) return;
     viagem = null;
-    chegada = true;
     if (dbg.state === "pause") document.getElementById("m-resume").click();
+    else if (dbg.state === "map") document.getElementById("mapclose").click();
     const [x, z, yaw] = v.p, c = v.carro;
     if (c && dbg.player.car === c) {
       c.pos.set(x, height(x, z) + .15, z);
@@ -747,6 +748,7 @@ window.MTAIlha = (() => {
       dbg.player.pos.copy(c.pos);
       dbg.look(yaw, -.12);
     } else dbg.teleport(x, z, yaw);
+    window.MTAIlhaMundo?.chegou();
     if (painel) painel.titulo.textContent = "Ilha real";
   }
   function prepararPainel() {
@@ -766,56 +768,67 @@ window.MTAIlha = (() => {
       b.onclick = () => viajar(q);
       linha.append(b);
     }
+    // o mapa antigo, com missões e casas, continua inteiro sem ?ilha
+    const volta = document.createElement("button");
+    volta.className = "chip";
+    volta.type = "button";
+    volta.textContent = "↩ Mapa antigo";
+    volta.onclick = () => { const u = new URL(location.href); u.searchParams.delete("ilha"); location.href = u.href; };
+    linha.append(volta);
     topo.after(linha);
     painel = { linha, titulo };
   }
 
   // ---------------------------------------------------------------- quadro a quadro (chamado antes de desenhar)
-  let morto = false, pronto = false, varre = 0, inicio = 0, tentativas = 0, chegada = params.has("ilhafica");
+  let varre = 0;
   const spawn = () => chegadaEm(partida, false);
+  function bombear(ms) {
+    const t0 = performance.now();
+    while (fila.length && performance.now() - t0 < ms) {
+      const a = performance.now(), { f } = fila.shift();
+      f();
+      const d = performance.now() - a;
+      est.msMax = Math.max(est.msMax, d);
+      if (d > 8) (est.lentas ??= []).push([Math.round(d), String(f).slice(0, 70)]);
+    }
+  }
+  /** Os nove ladrilhos em volta do ponto estão montados e com colisão? */
+  function cercado(X, z) {
+    const i = Math.floor((X - OX) / LADO), j = Math.floor(z / LADO);
+    for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) {
+      const k = a + "_" + b, t = tiles.get(k);
+      if (existe.has(k) && !t?.erro && !(t?.montado && t.col)) return false;
+    }
+    return !fila.length;
+  }
+  function pedirPerto(quantos, simultaneos) {
+    const falta = [], ri = Math.ceil(RAIO / LADO), ci = Math.floor((foco.x - OX) / LADO), cj = Math.floor(foco.z / LADO);
+    for (let i = ci - ri; i <= ci + ri; i++) for (let j = cj - ri; j <= cj + ri; j++) {
+      const k = i + "_" + j;
+      if (existe.has(k) && !tiles.has(k)) { const d = dist({ x: OX + i * LADO, z: j * LADO }); if (d < RAIO) falta.push([d + Math.hypot(OX + (i + .5) * LADO - foco.x, (j + .5) * LADO - foco.z) * .01, k, i, j]); }
+    }
+    falta.sort((a, b) => a[0] - b[0]);
+    for (const [, k, i, j] of falta.slice(0, quantos)) { if (baixando >= simultaneos) break; pedir(k, i, j); }
+  }
   function frame() {
-    if (!pronto && !(pronto = preparar())) return;
+    if (!T) return;
     const agora = performance.now(), p = dbg.player?.pos, jogando = dbg.state !== "title" && dbg.state !== "loading", naIlha = p && p.x > LIMITE;
     if (viagem) seguirViagem(agora);
-    else if (naIlha) { foco.x = p.x; foco.z = p.z; }
-    // o hospital ainda fica no mapa antigo: quem morre na ilha volta para a Praça XV
-    if (dbg.player?.mode === "dead") morto = morto || naIlha;
-    else if (morto) { morto = false; chegada = false; inicio = 0; tentativas = 0; }
-    if (!chegada && dbg.state === "play") {
-      inicio ||= agora;
-      if (naIlha && agora - inicio > 4000) chegada = true;
-      else if ((!naIlha || !tentativas) && agora - inicio > 400 + tentativas * 500 && tentativas < 10) { tentativas++; const s = spawn(); dbg.teleport(s[0], s[1], s[2]); }
-    }
-    mar(Boolean(naIlha && jogando));
+    else if (naIlha && jogando && dbg.player.mode !== "dead") { foco.x = p.x; foco.z = p.z; }
+    window.MTAIlhaMundo?.quadro(dbg);
+    mar(Boolean(naIlha));
     if (raiz) raiz.visible = Boolean(naIlha) || !jogando;
     if (agora > varre) {
       varre = agora + 250;
       V.noite.value = dbg.hours > 18.2 || dbg.hours < 5.8 ? 1 : 0; V.rebate.value = V.noite.value ? .02 : .1;
       V.mostrarRua(naIlha && dbg.state === "play" ? painelDaRua(p.x, p.z) : null);
       for (const t of [...tiles.values()]) dist(t) > SOLTA ? soltar(t) : detalhe(t);
-      if (naIlha || viagem || !jogando) {
-        const falta = [], ri = Math.ceil(RAIO / LADO), ci = Math.floor((foco.x - OX) / LADO), cj = Math.floor(foco.z / LADO);
-        for (let i = ci - ri; i <= ci + ri; i++) for (let j = cj - ri; j <= cj + ri; j++) {
-          const k = i + "_" + j;
-          if (existe.has(k) && !tiles.has(k)) { const d = dist({ x: OX + i * LADO, z: j * LADO }); if (d < RAIO) falta.push([d, k, i, j]); }
-        }
-        falta.sort((a, b) => a[0] - b[0]);
-        for (const [, k, i, j] of falta) { if (baixando >= 3) break; pedir(k, i, j); }
-      }
+      if (naIlha || viagem) pedirPerto(3, 3);
     }
     // montagem com orçamento: o mais perto primeiro
-    if (fila.length) {
-      const t0 = performance.now();
-      while (fila.length && performance.now() - t0 < MS_QUADRO) {
-        const a = performance.now(), { f } = fila.shift();
-        f();
-        const ms = performance.now() - a;
-        est.msMax = Math.max(est.msMax, ms);
-        if (ms > 8) (est.lentas ??= []).push([Math.round(ms), String(f).slice(0, 70)]);
-      }
-    }
+    if (fila.length) bombear(MS_QUADRO);
   }
 
-  return Object.freeze({ OX, height, inside, near, zone, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
+  return Object.freeze({ OX, LIMITE, LADO, foco, partida, preparar, bombear, cercado, chegadaEm, height, inside, near, zone, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
     road: (X, z) => { let m = 0; for (const e of near(X, z)) { const s = Math.max(0, Math.min(e.len, (X - e.a.x) * e.dx + (z - e.a.z) * e.dz)), d = Math.hypot(X - e.a.x - e.dx * s, z - e.a.z - e.dz * s); if (d < e.w / 2 + 1) m = 1; } return m; } });
 })();
