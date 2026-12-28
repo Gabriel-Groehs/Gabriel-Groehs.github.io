@@ -723,6 +723,7 @@ window.MTAIlha = (() => {
       // na areia e em parte dos jardins, coqueiro; no resto, árvore de copa
       const a = r.arvores, sorte = [[], []], lc = LADO / CLASSE;
       for (let k = 0; k < a.length; k += 5) {
+        if (window.MTACidadeNH?.semArvore(t.x - OX + a[k] * .05, t.z + a[k + 1] * .05)) continue;
         let praia = false;
         const i = a[k] * .05 / CLASSE | 0, j = a[k + 1] * .05 / CLASSE | 0;
         for (let q = -8; q <= 8 && !praia; q += 4) for (let p = -8; p <= 8; p += 4) if (t.classe?.[Math.max(0, Math.min(lc - 1, j + q)) * lc + Math.max(0, Math.min(lc - 1, i + p))] === 1) praia = true;

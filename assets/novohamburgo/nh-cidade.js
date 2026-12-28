@@ -293,6 +293,15 @@ window.MTACidadeNH = (() => {
     }, [-1, 1].map(l => [...L(l), .25, .25, 0, -5, 400]), [], "");
   }
 
+  // ---------------------------------------------------------------- onde árvore não nasce: leito do arroio, viaduto do trem, postos, largos das praças e a Havan
+  const LIMPO = new Set(), CEL = 3, limpar = (x, z, r) => { for (let i = Math.floor((x - r) / CEL); i <= Math.floor((x + r) / CEL); i++) for (let j = Math.floor((z - r) / CEL); j <= Math.floor((z + r) / CEL); j++) LIMPO.add(i * 100003 + j); };
+  for (const [, c] of D.arroios) for (let k = 0; k < c.length; k += 5) limpar((c[k] + c[k + 2]) / 2, (c[k + 1] + c[k + 3]) / 2, Math.hypot(c[k] - c[k + 2], c[k + 1] - c[k + 3]) / 2);
+  for (let s = ESTACOES[0].s; s < ESTACOES[ESTACOES.length - 1].s; s += 5) { const p = noTrilho(s); limpar(p.x, p.z, 5); }
+  for (const [, x, z] of D.postos) limpar(x, z, 10);
+  for (const q of D.pracas) for (const [x, z] of q[5] ?? []) limpar(x, z, 5);
+  { const h = D.obras.havan; if (h) for (let u = -h.w / 2 - 16; u <= h.w / 2 + 16; u += 4) for (let v = -h.d / 2; v <= h.d / 2 + 20; v += 4) limpar(h.c[0] - h.n[1] * u + h.n[0] * v, h.c[1] + h.n[0] * u + h.n[1] * v, 2); }
+  const semArvore = (x, z) => LIMPO.has(Math.floor(x / CEL) * 100003 + Math.floor(z / CEL));
+
   // ---------------------------------------------------------------- horizonte: morros em volta do mapa, com a serra ao norte
   const REG = window.MTAIlhaDados.regioes[0], CELH = 250, FORA = 7000, HX = (REG.x1 - REG.x0 + 2 * FORA) / CELH + 1, HZ = (REG.z1 - REG.z0 + 2 * FORA) / CELH + 1, X0 = REG.x0 - FORA, Z0 = REG.z0 - FORA;
   const HOR = new Float32Array(HX * HZ);
@@ -354,5 +363,5 @@ window.MTACidadeNH = (() => {
     if (viagem) levar(dbg);
     pombas(dbg, dt, agora);
   }
-  return Object.freeze({ pisos, pontos, quadro, fora, trens, ESTACOES, noTrilho, bandos, embarcar, get viagem() { return viagem; } });
+  return Object.freeze({ pisos, pontos, quadro, fora, semArvore, trens, ESTACOES, noTrilho, bandos, embarcar, get viagem() { return viagem; } });
 })();
