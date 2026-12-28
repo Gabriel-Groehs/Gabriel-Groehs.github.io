@@ -31,11 +31,13 @@ window.MTAIlhaTerreos = (() => {
       if (Math.abs(f + mn) > 1.1) return nega("porta fora da parede");
     } else {
       const bate = (l, f) => { const [x, z] = em(l, f); return perto.some(b => { const [u, v] = local(b, x, z); return Math.abs(u) < b.hx + .12 && Math.abs(v) < b.hz + .12; }); };
-      if (![.5, .25, 0, -.25, -.5].some(f => bate(0, f))) return nega("sem parede");
+      const solta = ![.5, .25, 0, -.25, -.5].some(f => bate(0, f)), meia = Math.max(2.4, (q.w ?? 4) / 2);
+      // fachada que ficou sem colisão (parede longa cruzada por uma rua de serviço): vale a largura do endereço, se atrás está livre
+      if (solta && (q.alt < 4 || [-1.5, -4, -7].some(f => [-meia + .4, 0, meia - .4].some(l => bate(l, f))) || I.near(...em(0, -3)).some(e => !e.bridge && I.projetar(e, ...em(0, -3)).d < e.w / 2 + 1))) return nega("sem parede");
       const anda = f => { let s = 0; while (Math.abs(s) < 11 && ![-1.2, -2.6, -4].some(v => bate(s + f, v))) s += f; return s; };
-      esq = anda(-.3); dir = anda(.3);
+      esq = solta ? -meia - .3 : anda(-.3); dir = solta ? meia + .3 : anda(.3);
       for (fundo = 1; fundo < 18 && ![-1.6, 0, 1.6].some(l => bate(l, -fundo)); fundo += .3);
-      if (fundo >= 18) return nega("aberto atrás");
+      if (fundo >= 18) { if (q.alt < 4) return nega("aberto atrás"); fundo = 14; }      // prédio grande é oco: só as paredes de fora têm colisão
     }
     // o vizinho de porta divide a fachada ao meio
     for (const v of L.perto(q.x, q.z, 14)) if (v !== q && !v.semPlaca && v.nx * q.nx + v.nz * q.nz > .9) { const a = (v.x - q.x) * rx + (v.z - q.z) * rz; if (Math.abs((v.x - q.x) * q.nx + (v.z - q.z) * q.nz) > 3) continue; if (Math.abs(a) < .8) { if (v.k < q.k) return nega("mesma porta"); } else if (a > 0) dir = Math.min(dir, a / 2 + .2); else esq = Math.max(esq, a / 2 - .2); }

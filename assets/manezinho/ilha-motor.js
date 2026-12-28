@@ -964,7 +964,7 @@ window.MTAIlha = (() => {
   const minhas = window.MTAIlhaAtlantis ? [["Minha casa", "Atlantis Residence · 775", ...window.MTAIlhaAtlantis.mapa(-2.5, 4.6).map(v => +v.toFixed(1)), Math.atan2(.8804, .4743)], ["Minha casa", "Mansão dos Açores", 1613.5, 20903, .35]] : [];
   // agências Unicred: de frente para a porta, na calçada
   const agencias = (window.MTAIlhaLugares?.lista ?? []).filter(q => q.agencia).map(q => ["Unicred", q.agencia, q.x - OX + q.nx * 7, q.z + q.nz * 7, Math.atan2(-q.nx, -q.nz)]);
-  const irPara = [...minhas, ...window.MTAIlhaIrPara ?? [], ...agencias].map(([grupo, nome, x, z, yaw]) => ({ grupo, nome, x: x + OX, z, yaw }));
+  const irPara = [...minhas, ...window.MTAIlhaIrPara ?? [], ["Mais visitados", "Pratique · esquina do Itaguaçu", -6365.7, -1557.1, Math.atan2(.997, .075)], ...agencias].map(([grupo, nome, x, z, yaw]) => ({ grupo, nome, x: x + OX, z, yaw }));
   const pedido = plano(params.get("ilha") ?? "");
   const partida = pedido && destinos.find(q => plano(q.nome).includes(pedido)) || destinos.find(q => q.nome === "Açores") || destinos[0];
   const foco = { x: partida.x, z: partida.z };   // ponto de partida, até o jogador entrar na ilha
