@@ -23,7 +23,7 @@ TEXTOS = [
     ('Aqui é o Exército, manezinho!', 'Aqui é o Exército, tchê!'), ('Bom proveito, querido!', 'Bom proveito, tchê!'), ('Cuidado com o buraco, querido!', 'Cuidado com o buraco, tchê!'), ('Dazumbanda, aproveita!', 'Aproveita, tchê!'),
     ('Encosta, manezinho!', 'Brigada Militar, encosta!'), ('Foge, manezinho!', 'Foge, tchê!'), ('Ixtepô! Sai de perto!', 'Bah! Sai de perto!'), ('Tás liso! A passagem custa R$', 'Tu tá liso! A passagem custa R$'),
     ('Tás liso, querido? Volta com dinheiro, ó!', 'Tá liso, tchê? Volta com dinheiro!'), ('Tás tolo, carro?', 'Tá louco, carro?'), ('Tás tolo, que pressa!', 'Bah, que pressa!'), ('Ó-lhó-lhó, que motorista!', 'Bah, que motorista!'),
-    ('Taxista da Ilha', 'Taxista do Vale'), ('Malandro da Ilha', 'Malandro do Vale'), ('Agora tu és', 'Agora tu é'), ('Rádio Rancho da Ilha', 'Rádio Vale do Sinos'), ('Temporal de vento sul', 'Temporal de minuano'), ('TEJE PRESO!', 'TÁ PRESO, TCHÊ!'),
+    ('racing?"Autódromo da Ilha"', 'racing?"Autódromo do Vale"'), ('Taxista da Ilha', 'Taxista do Vale'), ('Malandro da Ilha', 'Malandro do Vale'), ('Agora tu és', 'Agora tu é'), ('Rádio Rancho da Ilha', 'Rádio Vale do Sinos'), ('Temporal de vento sul', 'Temporal de minuano'), ('TEJE PRESO!', 'TÁ PRESO, TCHÊ!'),
     ('mane:"manezinho",surfista:"surfista",rendeira:"vó"}[J.charId]||"manezinho"', 'mane:"vizinho",dudunews:"Dudu"}[J.charId]||"vizinho"'),
 ]
 

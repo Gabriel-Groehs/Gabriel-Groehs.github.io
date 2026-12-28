@@ -54,3 +54,17 @@ window.NHFalas = Object.freeze({
     dialogs: [["Tu viu o trem lotado hoje?", "Nem me fala, fui em pé até São Leopoldo!", "Barbaridade!"], ["Vai fazer frio amanhã.", "Bah, vou tirar o poncho do armário.", "E eu vou acender o fogão a lenha!"], ["Tudo bem, vizinha?", "Tudo ótimo, e tu?", "Tri bem!"], ["Onde fica a Fenac?", "Pega a Nações Unidas e segue toda vida.", "Valeu, tchê!"], ["Quem ganhou o Grenal?", "Nem te conto…", "Bah, que tristeza!"], ["Já comeu o xis daquela lancheria?", "Comi dois!", "Tá louco, vai explodir!"], ["Subiu na lomba a pé?", "Subi e quase morri!", "Te liga, usa o ônibus!"], ["Comprou sapato novo?", "Direto da fábrica!", "Tri bonito!"], ["Viu o Dudunews hoje?", "Vi, passou ali comendo um xis!", "Que figura!"]],
   },
 });
+
+/* Menus que vêm dos módulos comuns com o outro jogo: troca só o texto, sem tocar nos arquivos compartilhados. */
+(() => {
+  "use strict";
+  const T = [["Roupa do Manezinho", "Roupa do personagem"], ["Garagem do Manezinho", "Garagem"], ["adaptados para o Manezinho", "adaptados para o jogo"], ["Viatura da Polícia da Ilha", "Viatura da Brigada Militar"], ["Viatura japonesa da Ilha", "Viatura japonesa"], ["Autódromo da Ilha", "Autódromo do Vale"], ["Beira-Mar", "Passeio"]];
+  const troca = () => {
+    const c = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (c.nextNode()) { const n = c.currentNode; if (/SCRIPT|STYLE/.test(n.parentElement?.tagName)) continue; for (const [a, b] of T) if (n.data.includes(a)) n.data = n.data.replace(a, b); }
+    for (const e of document.querySelectorAll("[aria-label]")) for (const [a, b] of T) if (e.getAttribute("aria-label").includes(a)) e.setAttribute("aria-label", e.getAttribute("aria-label").replace(a, b));
+    for (const v of Object.values(window.MTACidadeKit?.world?.catalog ?? {})) for (const [a, b] of T) if (typeof v?.name === "string" && v.name.includes(a)) v.name = v.name.replace(a, b);
+  };
+  // os menus nascem enquanto o jogo carrega: três passadas depois do título bastam
+  const espera = setInterval(() => { if (window.__mtaDebug?.state !== "title" && window.__mtaDebug?.state !== "play") return; clearInterval(espera); troca(); setTimeout(troca, 2500); setTimeout(troca, 9000); }, 500);
+})();
