@@ -1,5 +1,5 @@
 /* Manezinho GTA — Ilha real: aparência (fachadas, telhados, asfalto, chão, placas e painel de rua).
-   Usado só por ilha-motor.js. Texturas de asfalto, calçada e grama: Tevy, CC0 (ruas-texturas.js). */
+   Usado por ilha-motor.js e ilha-marcos.js. Texturas de asfalto, calçada e grama: Tevy, CC0 (ruas-texturas.js). */
 window.MTAIlhaVisual = (() => {
   "use strict";
   const CEL = 256, GRADE = 8;             // atlas 2048×2048: linhas = tipo de fachada, colunas = variações
@@ -22,7 +22,7 @@ window.MTAIlhaVisual = (() => {
     function reboco(forca = 1) {
       R(0, 0, CEL, CEL, "#f4f2ee"); Q(0, 0, CEL, CEL, "#00f");
       for (let k = 0; k < 900; k++) R(rnd() * CEL, rnd() * CEL, 1 + rnd() * 3, 1 + rnd() * 3, `rgba(${rnd() < .5 ? "255,255,255" : "70,64,52"},${.05 * forca * rnd() + .01})`);
-      for (let k = 0; k < 5; k++) { const x = rnd() * CEL; grad(x, 0, 2 + rnd() * 9, CEL, `rgba(80,72,58,${.07 * forca})`, "rgba(80,72,58,0)"); }
+      for (let k = 0; k < 3; k++) { const x = rnd() * CEL; grad(x, 0, 24 + rnd() * 50, CEL * (.2 + rnd() * .3), `rgba(80,72,58,${.018 * forca})`, "rgba(80,72,58,0)"); }
     }
     function vidro(x, y, w, h, o = {}) {
       grad(x, y, w, h, o.a ?? "#6f8694", o.b ?? "#2c3a45", o.c ?? "#1d2830");
@@ -115,6 +115,9 @@ window.MTAIlhaVisual = (() => {
       "7,1": () => { R(0, 0, CEL, CEL, "#dcdad5"); Q(0, 0, CEL, CEL, "#00f"); for (let k = 0; k < 1400; k++) R(rnd() * CEL, rnd() * CEL, 1 + rnd() * 5, 1 + rnd() * 4, `rgba(${rnd() < .5 ? "255,255,255" : "50,48,44"},${rnd() * .10})`); R(0, 0, CEL, 3, "rgba(0,0,0,.2)"); R(0, 0, 3, CEL, "rgba(0,0,0,.2)"); },
       "7,2": () => { R(0, 0, CEL, CEL, "#dddddb"); Q(0, 0, CEL, CEL, "#00f"); for (let x = 0; x < CEL; x += 16) { R(x, 0, 8, CEL, "rgba(0,0,0,.20)"); } for (let y = 0; y < CEL; y += 128) R(0, y, CEL, 4, "rgba(0,0,0,.3)"); },
       "7,3": () => { vidro(0, 0, CEL, CEL, { a: "#a9c3c4", b: "#7d9a9c", c: "#6c898c", apaga: 1 }); solido(0, 0, CEL, 26, "#8f9799"); solido(0, 0, 10, CEL, "#8f9799"); },
+      "7,5": () => { R(0, 0, CEL, CEL, "#fff"); Q(0, 0, CEL, CEL, "#000"); const barra = (x, y, w, h) => { R(x, y, w, h, "#fff"); Q(x, y, w, h, "#00f"); }; for (let x = 4; x < CEL; x += 18) barra(x, 14, 6, CEL); barra(0, 26, CEL, 10); barra(0, 222, CEL, 12); },     // grade: vão é recortado
+      "7,6": () => { R(0, 0, CEL, CEL, "#1d3312"); Q(0, 0, CEL, CEL, "#000"); for (let k = 0; k < 2600; k++) { const v = .5 + rnd() * .8, x = rnd() * CEL, y = rnd() * CEL; c.fillStyle = `rgb(${46 * v | 0},${84 * v | 0},${28 * v | 0})`; c.beginPath(); c.ellipse(x, y, 3 + rnd() * 6, 2 + rnd() * 3, rnd() * 3, 0, 7); c.fill(); } },
+      "7,7": () => { R(0, 0, CEL, CEL, "#efefec"); Q(0, 0, CEL, CEL, "#00f"); for (let x = 0; x < CEL; x += 16) { R(x, 0, 2, CEL, "rgba(0,0,0,.42)"); R(x + 2, 0, 2, CEL, "rgba(255,255,255,.7)"); } for (const y of [0, 120, 244]) R(0, y, CEL, 12, "rgba(0,0,0,.16)"); R(236, 124, 9, 26, "rgba(20,20,20,.8)"); },
       "7,4": () => { for (let x = 0; x < 8; x++) { R(x * 32, 0, 32, CEL, x & 1 ? "#f3efe5" : "#fff"); Q(x * 32, 0, 32, CEL, x & 1 ? "#000" : "#00f"); } },
     };
     for (let l = 0; l < GRADE; l++) for (let k = 0; k < GRADE; k++) {
@@ -130,13 +133,21 @@ window.MTAIlhaVisual = (() => {
     float mtaH(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     float mtaN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(mtaH(i),mtaH(i+vec2(1,0)),f.x),mix(mtaH(i+vec2(0,1)),mtaH(i+vec2(1,1)),f.x),f.y); }
   `;
+  // relevo a partir de uma altura em metros e juntas de piso que somem com a distância
+  const PISO = `
+    vec3 mtaRelevo(vec3 n, float h){ vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, n), r2 = cross(n, px); float det = dot(px, r1); return normalize(abs(det) * n - sign(det) * (dFdx(h) * r1 + dFdy(h) * r2)); }
+    float mtaJunta(vec2 p, vec2 lado, float larg){ vec2 q = p / lado, g = (.5 - abs(fract(q) - .5)) * lado, w = fwidth(p) * .75 + .0005; vec2 j = 1. - smoothstep(vec2(larg) - w, vec2(larg) + w, g); return max(j.x, j.y) * clamp(1.3 - max(w.x / lado.x, w.y / lado.y) * 4., 0., 1.); }
+  `;
   const REBATE = "totalEmissiveRadiance += diffuseColor.rgb * uRebate;";
   const rebate = { value: .1 };
   const comRebate = p => { p.uniforms.uRebate = rebate; p.fragmentShader = troca("uniform float uRebate;\n" + p.fragmentShader, [["#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + REBATE]]); };
   const troca = (codigo, pares) => pares.reduce((t, [a, b]) => { if (!t.includes(a)) console.warn("Ilha visual: trecho ausente", a); return t.replace(a, b); }, codigo);
 
-  function predio(T, tex) {
-    const [cor, masc] = atlas(), uCor = { value: tex(cor, { mapa: true }) }, uMasc = { value: tex(masc, { mapa: true, linear: true }) };
+  let folhas = null;
+  /** recorta: malha de detalhes, em que o vão das grades é furado. */
+  function predio(T, tex, recorta = false) {
+    if (!folhas) { const [cor, masc] = atlas(); folhas = [{ value: tex(cor, { mapa: true }) }, { value: tex(masc, { mapa: true, linear: true }) }]; }
+    const [uCor, uMasc] = folhas;
     const m = new T.StandardMaterial({ vertexColors: true, roughness: .88, metalness: 0, side: 2 });
     m.onBeforeCompile = p => {
       comRebate(p);
@@ -155,6 +166,8 @@ window.MTAIlhaVisual = (() => {
           vec3 t = textureGrad(uCor, q, dx, dy).rgb; mtaMasc = textureGrad(uMasc, q, dx, dy).rgb;
           float suja = mtaN(vLoc.xz * .35 + vLoc.y * .22) * .6 + mtaN(vec2(vLoc.x + vLoc.z, vLoc.y * .3) * 1.7) * .4;
           t *= mix(vec3(1.), vColor.rgb, mtaMasc.b) * mix(1., .80 + .28 * suja, mtaMasc.b);
+          if (a.x < 6.5) t *= .66 + .34 * smoothstep(0., .22, vBaia.y);   // sombra de contato e respingo no pé da parede
+          ${recorta ? "if (a.x > 6.5 && a.z > 4.5 && a.z < 5.5 && mtaMasc.b < .4) discard;" : ""}
           diffuseColor.rgb *= t;
         }`],
         ["#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .16, mtaMasc.r);"],
@@ -167,77 +180,218 @@ window.MTAIlhaVisual = (() => {
             totalEmissiveRadiance += mtaMasc.g * step(.60, mtaSorte) * uNoite * mix(vec3(1.,.66,.32), vec3(.85,.9,1.), step(.9, mtaSorte)) * diffuseColor.rgb * 5.5; }`],
       ]);
     };
+    m.customProgramCacheKey = () => "ilha-predio" + recorta;
     return m;
   }
 
+  /** aux: piso (0 asfalto, 1 lajota, 2 terra), faixas, tipo da via, meia-largura em dm. */
   function rua(T, tex, img, desvio) {
-    const m = new T.StandardMaterial({ vertexColors: true, roughness: .93, metalness: 0, map: tex(img["asphalt-color"]), normalMap: tex(img["asphalt-normal"], { linear: true }), ...desvio });
-    m.normalScale.set(.55, .55);
+    const m = new T.StandardMaterial({ vertexColors: true, roughness: .95, metalness: 0, map: tex(img["asphalt-color"]), normalMap: tex(img["asphalt-normal"], { linear: true }), ...desvio });
+    m.normalScale.set(1.5, 1.5);
     const uLaje = { value: tex(img["paving-slabs-color"]) };
     m.onBeforeCompile = p => {
       comRebate(p);
       p.uniforms.uLaje = uLaje;
-      p.vertexShader = troca("attribute vec4 aux; varying vec4 vAux; varying vec2 vPista; varying vec2 vChao;\n" + p.vertexShader, [["#include <uv_vertex>", "#include <uv_vertex>\nvAux = aux; vPista = uv; vChao = position.xz; vMapUv = position.xz * .25; vNormalMapUv = position.xz * .25;"]]);
-      p.fragmentShader = troca(`varying vec4 vAux; varying vec2 vPista; varying vec2 vChao; uniform sampler2D uLaje;${RUIDO}\n` + p.fragmentShader, [["#include <map_fragment>", `{
-        vec3 a = texture2D(map, vMapUv).rgb, a2 = texture2D(map, mat2(.8,.6,-.6,.8) * vMapUv * .37).rgb;
-        float l = dot(a, vec3(.33)) * .62 + dot(a2, vec3(.33)) * .38, piso = floor(vAux.x + .5);
-        float g = mtaN(vChao * .11) * .6 + mtaN(vChao * .47) * .4, peso = vPista.y, x = fract(vPista.x) - .5;
-        vec3 c = vec3(.94,.97,1.02) * (.085 + l * .42);                       // betume e brita
-        c *= .84 + .34 * g;
-        float trilha = exp(-pow((abs(x) - .27) / .09, 2.)), oleo = exp(-x * x / .006);
-        c *= 1. + peso * (.16 * trilha - .20 * oleo * (.5 + g));                // trilha das rodas e óleo no eixo
-        vec2 rem = floor(vChao / vec2(7.3, 5.1)); vec2 fr = fract(vChao / vec2(7.3, 5.1));
-        float r1 = step(.93, mtaH(rem)) * step(.12, fr.x) * step(fr.x, .72) * step(.2, fr.y) * step(fr.y, .8);
-        c *= 1. - .26 * r1;                                                     // remendos
-        float t = abs(mtaN(vChao * .55 + 3.) - .5), t2 = mtaN(vChao * .06 + 9.);
-        c *= 1. - .20 * (1. - smoothstep(.0, .008, t)) * smoothstep(.62, .75, t2);  // trincas
-        if (piso > .5 && piso < 1.5) { c = texture2D(uLaje, vChao * .8).rgb * vec3(.62,.60,.57) * (.75 + .4 * g); }
-        else if (piso > 1.5) { c = mix(vec3(.36,.27,.18), vec3(.50,.41,.29), g) * (.72 + l * .9); c *= 1. - .18 * trilha; }
+      p.vertexShader = troca("attribute vec4 aux; varying vec4 vAux; varying vec2 vPista; varying vec2 vChao;\n" + p.vertexShader, [["#include <uv_vertex>", "#include <uv_vertex>\nvAux = aux; vPista = uv; vChao = position.xz; vMapUv = position.xz * .4; vNormalMapUv = position.xz * .5;"]]);
+      p.fragmentShader = troca(`varying vec4 vAux; varying vec2 vPista; varying vec2 vChao; uniform sampler2D uLaje;${RUIDO}float mtaAlt;\n` + p.fragmentShader, [
+        ["void main() {", PISO + "void main() {"],
+        ["#include <map_fragment>", `{
+        float d = length(vViewPosition), perto = 1. - smoothstep(8., 45., d);
+        vec4 A = floor(vAux + .5); float piso = A.x, F = max(1., A.y), mw = max(.5, A.w * .1), x = fract(vPista.x) - .5, beira = min(vPista.x, F - vPista.x) / F * 2. * mw, peso = vPista.y;
+        float g = mtaN(vChao * .11) * .6 + mtaN(vChao * .47) * .4, g2 = mtaN(vChao * .021 + 7.);
+        vec3 a = texture2D(map, vMapUv).rgb, b = texture2D(map, mat2(.8,.6,-.6,.8) * vMapUv * .31).rgb;
+        float brita = mix(.5, mtaN(vChao * 95.) * .55 + mtaN(vChao * 210.) * .45, perto);
+        vec3 det = mix(a, b, .4) / .088;
+        float velho = A.z > 1.5 ? .62 + .5 * g2 : .25 + .35 * g2;                 // rua de bairro é mais gasta e clara
+        vec3 c = mix(vec3(.050,.052,.056), vec3(.128,.124,.116), velho) * pow(det, vec3(1.5)) * (.42 + 1.16 * brita) * (.80 + .40 * g);
+        float trilha = exp(-pow((abs(x) - .26) / .10, 2.)), oleo = exp(-x * x / .008);
+        c *= 1. + peso * (.22 * trilha - .30 * oleo * (.35 + g));                // rodas alisam e clareiam; óleo escurece o eixo
+        vec2 rem = floor(vChao / vec2(9.3, 6.1)), fr = fract(vChao / vec2(9.3, 6.1)) * vec2(9.3, 6.1), lr = vec2(1.4 + 4. * mtaH(rem + 5.), 1. + 2.2 * mtaH(rem + 9.));
+        float dr = max(abs(fr.x - 4.6) - lr.x * .5, abs(fr.y - 3.) - lr.y * .5), tem = step(A.z > 1.5 ? .80 : .92, mtaH(rem));
+        c *= 1. - tem * (.34 * step(dr, 0.) + .45 * (1. - smoothstep(.02, .06, abs(dr))));   // remendo com selo de piche
+        float t = abs(mtaN(vChao * .55 + 3.) + .16 * mtaN(vChao * 4.) - .58), zona = smoothstep(.50, .66, mtaN(vChao * .06 + 9.) + (A.z > 1.5 ? .1 : 0.)), trinca = (1. - smoothstep(.0, .011 + d * .0006, t)) * zona;
+        c *= 1. - .62 * trinca;
+        mtaAlt = (brita - .5) * .006 * perto - trinca * .006;
+        // poço de visita
+        vec2 pv = floor(vChao / 23.), cp = (pv + .25 + .5 * vec2(mtaH(pv + 2.), mtaH(pv + 4.))) * 23.; float rp = length(vChao - cp);
+        if (mtaH(pv + 11.) > .45 && rp < .42 && beira > .8) { float gr = .5 + .5 * sin(vChao.x * 95.) * sin(vChao.y * 95.); c = rp > .33 ? vec3(.17,.165,.155) : vec3(.055,.052,.05) * (.6 + .9 * gr); mtaAlt = rp > .33 ? 0. : gr * .004; }
+        if (piso < .5 && A.z < 2.5) {                                              // sarjeta de concreto e sujeira junto ao meio-fio
+          float sj = 1. - smoothstep(.34, .37, beira); c = mix(c, vec3(.235,.225,.205) * (.65 + .5 * g) * (.8 + .4 * brita), sj * .85);
+          c = mix(c, vec3(.17,.145,.105), (1. - smoothstep(.1, 1.1, beira)) * .5 * smoothstep(.35, .75, mtaN(vChao * .8)));
+        }
+        if (piso > .5 && piso < 1.5) {                                             // lajota sextavada ou paralelepípedo
+          vec2 q = vChao * mat2(.9, .43, -.43, .9), l = vec2(.25, .22); q.x += .125 * mod(floor(q.y / l.y), 2.); float j = mtaJunta(q, l, .010), h = mtaH(floor(q / l));
+          c = vec3(.215,.205,.19) * (.72 + .5 * mix(.5, h, perto)) * (.75 + .5 * g) * (.8 + .4 * brita); c = mix(c, vec3(.075,.068,.055), j * .8); mtaAlt = -j * .010 + h * .004;
+        } else if (piso > 1.5) { c = mix(vec3(.20,.135,.080), vec3(.36,.27,.17), g * .7 + brita * .3) * (.7 + .5 * dot(det, vec3(.33))); c *= 1. - .22 * trilha; c = mix(c, vec3(.10,.13,.045), .7 * smoothstep(.55, .7, mtaN(vChao * .9)) * (1. - smoothstep(.0, .9, beira))); }
         diffuseColor.rgb *= c;
-      }`]]);
+      }`],
+        ["#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = mtaRelevo(normal, mtaAlt);"]]);
     };
     return m;
   }
 
-  function calcada(T, tex, img, desvio) {
-    const m = new T.StandardMaterial({ vertexColors: true, roughness: .92, metalness: 0, map: tex(img["paving-slabs-color"]), normalMap: tex(img["paving-slabs-normal"], { linear: true }), side: 2, ...desvio });
-    m.normalScale.set(.5, .5);
+  /** Tinta de sinalização gasta pelo trânsito. */
+  function tinta(T, desvio) {
+    const m = new T.StandardMaterial({ vertexColors: true, roughness: .75, metalness: 0, ...desvio });
     m.onBeforeCompile = p => {
-      comRebate(p);
-      p.vertexShader = troca("varying vec2 vChao;\n" + p.vertexShader, [["#include <uv_vertex>", "#include <uv_vertex>\nvChao = position.xz; vMapUv = position.xz * .5; vNormalMapUv = position.xz * .5;"]]);
-      p.fragmentShader = troca(`varying vec2 vChao;${RUIDO}\n` + p.fragmentShader, [["#include <map_fragment>", "vec3 mtaL = texture2D(map, vMapUv).rgb; diffuseColor.rgb *= (.35 + mtaL * 1.05) * (.80 + .30 * mtaN(vChao * .23) + .10 * mtaN(vChao * 1.9));"]]);
-    };
-    return m;
-  }
-
-  /** Chão: a foto aérea manda na cor; de perto entram grama, terra ou piso com textura. */
-  function chao(T, tex, img) {
-    const uGrama = { value: tex(img["fairway-grass-color"]) }, uTerra = { value: tex(img["asphalt-color"]) };
-    const compila = p => {
-      comRebate(p);
-      Object.assign(p.uniforms, { uGrama, uTerra });
       p.vertexShader = troca("varying vec2 vChao;\n" + p.vertexShader, [["#include <begin_vertex>", "#include <begin_vertex>\nvChao = position.xz;"]]);
-      p.fragmentShader = troca(`varying vec2 vChao; uniform sampler2D uGrama, uTerra;${RUIDO}\n` + p.fragmentShader, [["#include <map_fragment>", `{
-        vec3 f = texture2D(map, vMapUv).rgb, borrada = texture2D(map, vMapUv, 3.).rgb;
-        float d = length(vViewPosition), perto = 1. - smoothstep(25., 170., d);
-        float verde = smoothstep(-.012, .035, borrada.g - max(borrada.r * .96, borrada.b));
-        vec3 g = texture2D(uGrama, vChao * .31).rgb, g2 = texture2D(uGrama, vChao * .083).rgb, t = texture2D(uTerra, vChao * .23).rgb;
-        float n = mtaN(vChao * .16) * .6 + mtaN(vChao * .9) * .4;
-        vec3 grama = mix(g, g2, .4) * vec3(1.25,1.32,.92) * (.65 + .7 * n), seco = (borrada * .85 + .09) * (.55 + dot(t, vec3(.33)) * 1.5) * (.82 + .3 * n);
-        vec3 det = mix(seco, mix(grama, borrada * (.5 + g.g * 2.2), .45), verde);
-        diffuseColor.rgb *= mix(f, det, perto * .88);
-      }`]]);
-    };
-    return mapa => { const m = new T.StandardMaterial({ roughness: 1, metalness: 0, map: mapa }); m.onBeforeCompile = compila; m.color.setScalar(1.45); return m; };
-  }
-
-  function copa(T) {
-    const m = new T.StandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
-    m.onBeforeCompile = p => {
-      p.vertexShader = troca("varying vec3 vFolha;\n" + p.vertexShader, [["#include <begin_vertex>", "#include <begin_vertex>\nvFolha = position * vec3(4.,9.,4.) + instanceMatrix[3].xyz * .7;"]]);
-      p.fragmentShader = troca(`varying vec3 vFolha;${RUIDO}\n` + p.fragmentShader, [["#include <color_fragment>", "#include <color_fragment>\nfloat mtaF = mtaN(vFolha.xy * 1.9 + vFolha.z) * .5 + mtaN(vFolha.zy * 4.3 + vFolha.x) * .5; diffuseColor.rgb *= .45 + 1.15 * mtaF; diffuseColor.rg *= vec2(.85 + .3 * mtaN(vFolha.xz * .13), 1.);"]]);
+      p.fragmentShader = troca(`varying vec2 vChao;${RUIDO}\n` + p.fragmentShader, [["#include <color_fragment>", `#include <color_fragment>
+        { float g = mtaN(vChao * .35), f = mtaN(vChao * 9.) * .5 + mtaN(vChao * 37.) * .5; if (f > .84 - .26 * g && length(vViewPosition) < 60.) discard; diffuseColor.rgb *= .66 + .30 * g + .14 * f; }`]]);
     };
     return m;
+  }
+
+  /** uv: metros ao longo da rua e desde o meio-fio. aux: tipo da via, peça (0 piso, 1 guia, 2 rampa ou base). Cada lote tem o seu piso. */
+  function calcada(T, tex, img, desvio) {
+    const m = new T.StandardMaterial({ vertexColors: true, roughness: .93, metalness: 0, map: tex(img["paving-slabs-color"]), side: 2, ...desvio });
+    m.onBeforeCompile = p => {
+      comRebate(p);
+      p.vertexShader = troca("attribute vec4 aux; varying vec4 vAux; varying vec2 vPasso; varying vec2 vChao;\n" + p.vertexShader, [["#include <uv_vertex>", "#include <uv_vertex>\nvAux = aux; vPasso = uv; vChao = position.xz; vMapUv = position.xz * .5;"]]);
+      p.fragmentShader = troca(`varying vec4 vAux; varying vec2 vPasso; varying vec2 vChao;${RUIDO}float mtaAlt;\n` + p.fragmentShader, [
+        ["void main() {", PISO + "void main() {"],
+        ["#include <map_fragment>", `{
+        vec4 A = floor(vAux + .5); vec2 q = vPasso; float d = length(vViewPosition), perto = 1. - smoothstep(8., 40., d);
+        float g = mtaN(vChao * .23) * .6 + mtaN(vChao * 1.3) * .4, fino = mix(.5, mtaN(vChao * 70.), perto);
+        vec3 laje = texture2D(map, vMapUv).rgb / .375; vec3 c; float j = 0., h = .5; mtaAlt = 0.;
+        float lote = floor(q.x / 11.5), s = A.x < 1.5 ? .30 : mtaH(vec2(lote, A.z + 3.));
+        if (A.y > .5) c = vec3(.30,.295,.28) * (.70 + .45 * g), j = A.y < 1.5 ? mtaJunta(vec2(q.x, .5), vec2(1., 1.), .008) : 0.;                     // guia
+        else if (s < .22) { j = mtaJunta(q + vec2(0., .4), vec2(1.5, 1.4), .008); c = vec3(.30,.29,.27); }                                                // cimentado
+        else if (s < .58) { vec2 l = vec2(.20, .10), z = q; z.x += .10 * mod(floor(z.y / l.y), 2.); j = mtaJunta(z, l, .003); h = mix(.5, mtaH(floor(z / l)), perto); c = s < .46 ? vec3(.285,.28,.27) : vec3(.27,.135,.095); }   // paver cinza ou vermelho
+        else if (s < .80) { vec2 l = vec2(.20); j = max(mtaJunta(q, l, .003), .45 * mtaJunta(q, vec2(.0667), .006)); h = mix(.5, mtaH(floor(q / l)), perto * .5); c = s < .70 ? vec3(.33,.31,.26) : vec3(.36,.355,.34); }        // ladrilho hidráulico
+        else { j = mtaJunta(q, vec2(.45), .005); h = mix(.5, mtaH(floor(q / .45)), perto * .6); c = vec3(.25,.245,.235); }                             // placa de concreto
+        c *= (.74 + .5 * h) * mix(1., dot(laje, vec3(.333)), .8) * (.86 + .28 * fino) * (.66 + .62 * g);
+        if (A.y < .5 && A.x < 1.5) { float f = step(abs(q.y - 1.12), .125); vec2 r = fract(q / .0625) - .5; float bola = (1. - smoothstep(.16, .30, length(r))) * perto; c = mix(c, vec3(.30,.155,.045) * (.75 + .4 * g + .5 * bola), f); mtaAlt += f * bola * .004; j *= 1. - f; }   // piso tátil
+        if (A.y < .5) { float divisa = 1. - smoothstep(.0, .02 + d * .001, abs(fract(q.x / 11.5) - .5) * 11.5 - 5.73); c *= A.x < 1.5 ? 1. : .55 + .45 * divisa; c = mix(c, vec3(.085,.105,.04), (1. - smoothstep(.0, .16, 2. - q.y)) * .75 * smoothstep(.45, .7, mtaN(vChao * 1.1))); }     // mato junto ao muro
+        c = mix(c, c * vec3(.36,.34,.29), j); mtaAlt += h * .002 - j * .005 + (fino - .5) * .0015;
+        c *= 1. - .35 * smoothstep(.70, .82, mtaN(vChao * .75 + 40.));
+        diffuseColor.rgb *= c;
+      }`],
+        ["#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = mtaRelevo(normal, mtaAlt);"]]);
+    };
+    return m;
+  }
+
+  /** Chão: de longe manda a foto aérea; de perto, o tipo de chão (R areia, G grama, B piso; 2 m por ponto) com textura e borda nítida. */
+  function chao(T, tex, img) {
+    const uGrama = { value: tex(img["fairway-grass-color"]) }, uTerra = { value: tex(img["asphalt-color"]) }, uLaje = { value: tex(img["paving-slabs-color"]) };
+    const compila = (p, uTipo) => {
+      comRebate(p);
+      Object.assign(p.uniforms, { uGrama, uTerra, uLaje, uTipo });
+      p.vertexShader = troca("varying vec2 vChao; varying vec2 vAlto;\n" + p.vertexShader, [["#include <begin_vertex>", "#include <begin_vertex>\nvChao = position.xz; vAlto = vec2(position.y, normal.y);"]]);
+      p.fragmentShader = troca(`varying vec2 vChao; varying vec2 vAlto; uniform sampler2D uGrama, uTerra, uLaje, uTipo;${RUIDO}float mtaAlt;\n` + p.fragmentShader, [
+        ["void main() {", PISO + "void main() {"],
+        ["#include <map_fragment>", `{
+        vec3 f = texture2D(map, vMapUv).rgb, borrada = texture2D(map, vMapUv, 3.).rgb, k = texture2D(uTipo, vMapUv).rgb;
+        float d = length(vViewPosition), perto = 1. - smoothstep(70., 420., d), colado = 1. - smoothstep(10., 55., d);
+        float n = mtaN(vChao * .16) * .6 + mtaN(vChao * .9) * .4, n2 = mtaN(vChao * 4.3), n3 = mtaN(vChao * 23.);
+        float borda = (n - .5) * .55 + (n2 - .5) * .35;
+        float areia = smoothstep(.44, .56, k.r + borda), verde = smoothstep(.44, .56, k.g + borda + (n3 - .5) * .25 * colado) * (1. - areia), piso = smoothstep(.47, .53, k.b + borda * .25) * (1. - areia) * (1. - verde);
+        float lum = dot(borrada, vec3(.3,.5,.2));
+        vec3 t = texture2D(uTerra, vChao * .37).rgb / .088, g = texture2D(uGrama, vChao * .42).rgb, g2 = texture2D(uGrama, mat2(.8,.6,-.6,.8) * vChao * .11).rgb;
+        vec3 terra = mix(vec3(.150,.108,.066), vec3(.25,.19,.125), n) * (.45 + .55 * dot(t, vec3(.33))) * (.8 + .4 * n3);
+        float seca = smoothstep(.42, .75, mtaN(vChao * .055 + 5.));
+        vec3 grama = pow(mix(g, g2, .35) / vec3(.075,.115,.031), vec3(1.35)) * mix(vec3(.052,.092,.020), vec3(.120,.125,.042), seca * .75) * (.62 + .72 * n) * (.75 + .5 * n3);
+        float onda = sin((vChao.x * .8 + vChao.y * .6 + 1.7 * mtaN(vChao * .5)) * 14.) * .5 + .5, molhada = 1. - smoothstep(.10, .42, vAlto.x + (n - .5) * .16);
+        vec3 duna = vec3(.56,.475,.335) * (.80 + .22 * n + .12 * mix(.5, n3, colado)) * (1. - .07 * onda * colado); duna = mix(duna, vec3(.225,.175,.115), molhada * .85);
+        float j = mtaJunta(vChao * mat2(.8,.6,-.6,.8), vec2(2.4), .009); vec3 cim = mix(vec3(.205,.20,.188), vec3(lum) * .8 + .055, .45) * dot(texture2D(uLaje, vChao * .5).rgb / .375, vec3(.333)) * (.62 + .66 * n) * (.88 + .24 * n3) * (1. - .5 * j);
+        vec3 det = mix(mix(mix(terra, cim, piso), grama, verde), duna, areia);
+        float barranco = smoothstep(.80, .66, vAlto.y) * (1. - areia); det = mix(det, vec3(.17,.155,.135) * (.35 + 1.1 * n * n2 + .4 * n3), barranco * .75);
+        det *= mix(1., clamp((lum + .06) / .17, .7, 1.35), .5 * (1. - piso) * (1. - areia));
+        mtaAlt = (verde * n3 * .035 + (1. - verde) * (1. - piso) * n3 * .012 + areia * onda * .006 * (1. - molhada) - piso * j * .006) * colado;
+        diffuseColor.rgb = mix(f * diffuse, det, perto * .94);
+      }`],
+        ["#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = mtaRelevo(normal, mtaAlt);"]]);
+    };
+    return (mapa, tipo) => { const m = new T.StandardMaterial({ roughness: 1, metalness: 0, map: mapa }), u = { value: tipo }; m.onBeforeCompile = p => compila(p, u); m.customProgramCacheKey = () => "ilha-chao"; m.color.setScalar(1.45); m.userData.tipo = tipo; return m; };
+  }
+
+  // ---------------------------------------------------------------- plantas: cartões com folhas recortadas
+  function telaFolhas() {
+    const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256;       // esquerda: ramo de folhas; direita: folha de palmeira, capim e um quadro cheio (tronco)
+    const g = cv.getContext("2d");
+    let s = 11;
+    const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+    for (let k = 0; k < 520; k++) {
+      const a = r() * 6.283, d = Math.sqrt(r()) * 108 * (.72 + .28 * Math.sin(a * 5 + 1) * Math.cos(a * 3)), v = 90 + 150 * r() * (.45 + .55 * k / 520);
+      g.save(); g.translate(128 + Math.cos(a) * d, 128 + Math.sin(a) * d); g.rotate(a + (r() - .5) * 2.2);
+      g.fillStyle = `rgb(${v * .92 | 0},${v | 0},${v * .72 | 0})`; g.beginPath(); g.ellipse(0, 0, 9 + r() * 7, 3.4 + r() * 2.6, 0, 0, 7); g.fill();
+      g.strokeStyle = "rgba(20,30,10,.35)"; g.lineWidth = 1; g.beginPath(); g.moveTo(-9, 0); g.lineTo(9, 0); g.stroke(); g.restore();
+    }
+    // palma: 256..512 × 0..96, nervura no meio
+    g.strokeStyle = "#b9a96a"; g.lineWidth = 4; g.beginPath(); g.moveTo(256, 48); g.lineTo(508, 48); g.stroke();
+    for (let x = 262; x < 508; x += 3.4) for (const l of [1, -1]) { const f = (x - 256) / 256, c = 44 * Math.sin(Math.min(1, f * 5) * 1.57) * (1 - f * f * .72), v = 120 + 110 * r(); g.strokeStyle = `rgb(${v * .85 | 0},${v | 0},${v * .6 | 0})`; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, 48); g.lineTo(Math.min(511, x + 16), 48 + l * c); g.stroke(); }
+    // capim: 256..448 × 100..256
+    for (let k = 0; k < 70; k++) { const x = 266 + r() * 172, h = 60 + r() * 92, v = 110 + 130 * r(), dx = (r() - .5) * 40; g.fillStyle = `rgb(${v * .95 | 0},${v | 0},${v * .6 | 0})`; g.beginPath(); g.moveTo(x - 2.6, 256); g.quadraticCurveTo(x + dx * .3 - 1, 256 - h * .6, x + dx, 256 - h); g.quadraticCurveTo(x + dx * .3 + 2, 256 - h * .6, x + 2.6, 256); g.fill(); }
+    g.fillStyle = "#c8c8c8"; g.fillRect(456, 100, 56, 156); for (let y = 100; y < 256; y += 5) { g.fillStyle = `rgba(40,30,20,${.1 + r() * .35})`; g.fillRect(456, y, 56, 1 + r() * 3); }
+    return cv;
+  }
+  let matPlanta = null;
+  function planta(T, tex) {
+    if (matPlanta) return matPlanta;
+    const m = matPlanta = new T.StandardMaterial({ vertexColors: true, roughness: .9, metalness: 0, map: tex(telaFolhas(), { mapa: true }), alphaTest: .36, side: 2 });
+    m.onBeforeCompile = p => {
+      comRebate(p);
+      p.vertexShader = troca("varying float vSorte;\n" + p.vertexShader, [["#include <begin_vertex>", "#include <begin_vertex>\nvSorte = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);"]]);
+      // a normal vem da copa inteira: os dois lados do cartão recebem a mesma luz
+      p.fragmentShader = troca("varying float vSorte;\n" + p.fragmentShader, [["#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(.80,.86,.80), vec3(1.22,1.10,.86), vSorte);"], ["#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;"]]);
+    };
+    return m;
+  }
+  /** Árvore: x e z em raios da copa, y em alturas. */
+  function geoArvore(T) {
+    const P = [], N = [], C = [], U = [], I = [];
+    let s = 5;
+    const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+    const v = (p, n, c, u) => { P.push(...p); N.push(...n); C.push(...c); U.push(...u); return P.length / 3 - 1; };
+    const tubo = (a, b, ra, rb, lados, cor) => { const o = P.length / 3; for (let k = 0; k <= lados; k++) { const t = k / lados * 6.2832, c = Math.cos(t), q = Math.sin(t); v([a[0] + c * ra, a[1], a[2] + q * ra], [c, .1, q], cor, [.9 + .09 * (k / lados), .02]); v([b[0] + c * rb, b[1], b[2] + q * rb], [c, .1, q], cor, [.9 + .09 * (k / lados), .58]); } for (let k = 0; k < lados; k++) I.push(o + k * 2, o + k * 2 + 1, o + k * 2 + 2, o + k * 2 + 2, o + k * 2 + 1, o + k * 2 + 3); };
+    const tronco = [.20, .155, .11];
+    tubo([0, -.03, 0], [.03, .40, .02], .068, .045, 6, tronco);
+    for (const [x, y, z] of [[.42, .62, .2], [-.38, .66, .28], [.02, .70, -.45]]) tubo([.03, .36, .02], [x, y, z], .036, .014, 4, tronco);
+    // copa: lóbulos com cartões na casca, virados para fora
+    const lobos = [[.40, .60, .18, .52], [-.40, .63, .26, .50], [.04, .66, -.46, .50], [-.04, .82, .02, .50], [.50, .72, -.36, .36], [-.52, .70, -.24, .36]], K = 3;   // K: altura média ÷ raio
+    lobos.forEach(([x, y, z, raio], q) => {
+      const n = q < 4 ? 8 : 5;
+      for (let k = 0; k < n; k++) {
+        const h = 1 - 2 * (k + .5) / n, a = k * 2.4 + q, c = Math.sqrt(1 - h * h), d = [c * Math.cos(a), h, c * Math.sin(a)], e = raio * (.62 + .2 * r()), t = raio * (.74 + .26 * r()), giro = r() * 6.28;
+        const pc = [x + d[0] * e, y + d[1] * e / K, z + d[2] * e];
+        let u = [d[2], 0, -d[0]]; const Lu = Math.hypot(...u) || 1; u = u.map(i => i / Lu);
+        const w = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]], cs = Math.cos(giro), sn = Math.sin(giro), uu = u.map((i, j) => i * cs + w[j] * sn), ww = u.map((i, j) => -i * sn + w[j] * cs);
+        const luz = .50 + .5 * Math.max(0, (pc[1] - .45) / .5) + .14 * r(), cor = [.135 * luz, .235 * luz, .060 * luz], o = P.length / 3;
+        for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+          const pt = [pc[0] + (uu[0] * i + ww[0] * j) * t, pc[1] + (uu[1] * i + ww[1] * j) * t / K, pc[2] + (uu[2] * i + ww[2] * j) * t], nn = [pt[0], (pt[1] - .52) * K * .9 + .25, pt[2]], L = Math.hypot(...nn) || 1;
+          v(pt, nn.map(g => g / L), cor, [(i + 1) / 4 * .98 + .005, (j + 1) / 2 * .98 + .01]);
+        }
+        I.push(o, o + 1, o + 2, o, o + 2, o + 3);
+      }
+    });
+    return montarGeo(T, P, N, C, U, I);
+  }
+  /** Coqueiro ou jerivá, na mesma escala (x e z em raios, y em alturas). */
+  function geoPalmeira(T) {
+    const P = [], N = [], C = [], U = [], I = [], v = (p, n, c, u) => { P.push(...p); N.push(...n); C.push(...c); U.push(...u); };
+    const eixo = t => [.16 * t * t, t * .86, .05 * t], K = 3, cor = [.27, .23, .175];
+    for (let j = 0; j <= 5; j++) { const [x, y, z] = eixo(j / 5), ra = .058 - .022 * j / 5 + (j ? 0 : .025); for (let k = 0; k <= 6; k++) { const a = k / 6 * 6.2832; v([x + Math.cos(a) * ra, y - (j ? 0 : .03), z + Math.sin(a) * ra], [Math.cos(a), 0, Math.sin(a)], cor, [.9 + .09 * k / 6, (j % 2) * .55 + .02]); } }
+    for (let j = 0; j < 5; j++) for (let k = 0; k < 6; k++) { const o = j * 7 + k; I.push(o, o + 7, o + 1, o + 1, o + 7, o + 8); }
+    const [tx, ty, tz] = eixo(1);
+    for (let f = 0; f < 15; f++) {
+      const a = f * 2.4, sobe = .62 - .09 * f, L = 1.0 + .12 * Math.sin(f * 3), c = Math.cos(a), q = Math.sin(a), o = P.length / 3, luz = 1.05 - .035 * f;
+      for (let k = 0; k <= 4; k++) { const t = k / 4, d = L * t * (1 - .12 * t), y = ty + (sobe * t - 1.15 * t * t) * L / K, larg = .21, cai = .05 * (k ? 1 : 0); for (const l of [1, -1]) v([tx + c * d - q * larg * l, y - cai, tz + q * d + c * larg * l], [c * .3 * t, .95, q * .3 * t], [.150 * luz, .225 * luz, .060 * luz], [.502 + .494 * t, l > 0 ? .995 : .63]); }
+      for (let k = 0; k < 4; k++) I.push(o + k * 2, o + k * 2 + 1, o + k * 2 + 2, o + k * 2 + 2, o + k * 2 + 1, o + k * 2 + 3);
+    }
+    return montarGeo(T, P, N, C, U, I);
+  }
+  /** Touceira de capim de 1 m, três cartões cruzados. */
+  function geoCapim(T) {
+    const P = [], N = [], C = [], U = [], I = [];
+    for (let k = 0; k < 3; k++) { const a = k * 1.047, c = Math.cos(a) * .5, q = Math.sin(a) * .5, o = P.length / 3; for (const [i, j] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { P.push(c * i, j, q * i); N.push(0, 1, 0); const l = j ? 1.15 : .42; C.push(.155 * l, .205 * l, .058 * l); U.push(.506 + (i + 1) / 2 * .365, j ? .58 : .004); } I.push(o, o + 1, o + 2, o, o + 2, o + 3); }
+    return montarGeo(T, P, N, C, U, I);
+  }
+  function montarGeo(T, P, N, C, U, I) {
+    const g = new T.BufferGeometry();
+    for (const [n, a, k] of [["position", P, 3], ["normal", N, 3], ["color", C, 3], ["uv", U, 2]]) g.setAttribute(n, new T.BufferAttribute(new Float32Array(a), k));
+    g.setIndex(I);
+    g.computeBoundingSphere();
+    return g;
   }
 
   async function imagens() {
@@ -319,5 +473,5 @@ window.MTAIlhaVisual = (() => {
     if (painel.sub.textContent !== info.sub) painel.sub.textContent = info.sub;
   }
 
-  return Object.freeze({ noite, rebate, predio, rua, calcada, chao, copa, imagens, placas, soltarPlacas, mostrarRua });
+  return Object.freeze({ noite, rebate, predio, rua, tinta, calcada, chao, planta, geoArvore, geoPalmeira, geoCapim, imagens, placas, soltarPlacas, mostrarRua });
 })();

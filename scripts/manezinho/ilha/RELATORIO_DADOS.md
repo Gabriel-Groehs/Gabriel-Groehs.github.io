@@ -6,7 +6,7 @@ Gerado por `gerar_ladrilhos.py`. Ruas contam só as de carro (principal, coletor
 |---|---|---|---|---|---|
 | 1939 | 1505 km | 165.1 km (11%) | 127525 | 46758 (37%) | 3402 (3%) |
 
-1939 ladrilhos, 117 MB gzip, 1816 km no grafo, 553177 árvores, grafo 466 KB com gzip.
+1939 ladrilhos, 124 MB gzip, 1816 km no grafo, 544819 árvores, grafo 467 KB com gzip.
 
 ## Ladrilhos com mais rua sem nome (m)
 
