@@ -70,3 +70,14 @@ Os modelos feitos por foto ficam em `assets/novohamburgo/vs-modelos.js`. As foto
 ## Ficaram de fora por falta de posição ou foto confirmada
 
 Clube Oriente, segunda chaminé da fábrica Vetter, Igreja Evangélica de Campo Bom, monumento de 2025 em São Leopoldo, casas rosa e bordô de Hamburgo Velho e Monumento ao Expedicionário.
+
+## Lote de 28/12/2026 (noite): linhas de ônibus, fãs realistas e letreiros legíveis
+
+- **Ônibus de verdade** (`vs-onibus.js`, `dados/paradas.js` gerado por `paradas_nh.py`): 564 pontos reais do OpenStreetMap, com abrigo e placa. No ponto, `E` abre a lista de destinos; o ônibus vem pela rua, encosta, o jogador embarca, pede parada (`E`), pula até o próximo ponto (`B`) e desce. Os pontos do Paradão e da rodoviária chamam o ônibus em vez de teleportar.
+- **Dirigir a linha**: ônibus "RESERVADO" no Paradão, na rodoviária e em outros lugares do mapa; `B` assume uma linha, com paradas, passageiros, passagem (R$ 5,50) e bônus no fim.
+- Rota própria (A* por trecho e sentido, sem contramão). `ligar_pistas.py` abriu dois trechos do litoral que isolavam Tramandaí na ida; **rodar depois de `gerar_cidade.py`, junto com `paradas_nh.py`**.
+- **Fãs do Dudu News** com as mulheres prontas do Manezinho (malha com esqueleto): correm abanando, acenam, estendem caderno ou celular e comemoram. Quem traz pauta e quem dança na rua também usa modelo pronto.
+- **Lojas comuns**: 64 letreiros legíveis (nomes inventados) e vitrines por ramo, no lugar dos blocos brancos.
+- Rio dos Sinos sem os riscos brancos; parque eólico de Osório visível da estrada.
+- Medição (mesma máquina, mesma hora): 10,9/12,4 ms por quadro antes e 11,7/12,0 ms depois, no Centro.
+- Números das linhas e empresas nos ônibus são do jogo; onde o mapa não tem ponto por mais de 600 m, a parada foi criada no meio da quadra.

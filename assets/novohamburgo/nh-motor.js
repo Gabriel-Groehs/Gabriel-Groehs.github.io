@@ -424,7 +424,7 @@ window.MTAIlha = (() => {
             const nx = (z1 - z0) / L, nz = -(x1 - x0) / L, m = L < 2 ? 0 : Math.max(1, Math.round(L / 3.2)), u1 = m || L / 3.2, topo = parede + plati;
             // o térreo nasce na calçada, não no ponto mais baixo do lote: em ladeira ele sobe em degraus e o resto vira embasamento (v < 0)
             const tx = (x1 - x0) / L, tz = (z1 - z0) / L, nb = m || 1, pes = []; for (let b = 0; b <= nb; b++) pes.push(altura(x0 + tx * L * b / nb + nx * .5, z0 + tz * L * b / nb + nz * .5) + PASSEIO);
-            const pe = Math.max(y0, Math.min(Math.max(...pes), parede - 2.4)), andares = Math.max(1, Math.round((parede - pe - .3) / 3.05)), porAndar = (parede - pe) / andares, vt = andares + plati / porAndar, aux = m ? [est, sem % 251, loja, andares] : plano;
+            const pe = Math.max(y0, Math.min(Math.max(...pes), parede - 2.4)), andares = Math.max(1, Math.round((parede - pe - .3) / 3.05)), porAndar = (parede - pe) / andares, vt = andares + plati / porAndar, aux = m ? [est, sem % 251, loja && Math.min(255, m), andares] : plano;
             const lance = (b0, b1, ya, va, yb, vb) => { const e = b0 / nb, f = b1 / nb, X = q => x0 + (x1 - x0) * q, Z = q => z0 + (z1 - z0) * q; g.quad([X(e), ya, Z(e)], [X(e), yb, Z(e)], [X(f), yb, Z(f)], [X(f), ya, Z(f)], [nx, 0, nz], cor, [[e * u1, va], [e * u1, vb], [f * u1, vb], [f * u1, va]], aux); };
             if (pe - Math.min(...pes) < .45 || !m) lance(0, nb, y0, (y0 - pe) / porAndar, topo, vt);
             else {
@@ -971,6 +971,7 @@ window.MTAIlha = (() => {
       ["base += vec3(.04, .30, .26) * back * crest", "base += mix(vec3(.05, .16, .13), vec3(.05, .04, .02), uBarro) * back * crest"],
       ["vec3 bottom = vec3(.80, .74, .58)", "vec3 bottom = mix(vec3(.60, .53, .38), vec3(.36, .29, .18), uBarro)"],
       ["mix(vec3(1.0), uShallow * 1.9, .42)", "vec3(1.0)"],
+      ["pow(sd, 10.0) * 1.6 * fadeN", "pow(sd, 10.0) * mix(.5, 0., uBarro) * fadeN"],
       ["foam * .5 + caps * .55", "mix(foam * .5 + caps * .55, foam * .08, uBarro)"],
     ]) f = f.replace(a, b);
     if (f === n0) return;

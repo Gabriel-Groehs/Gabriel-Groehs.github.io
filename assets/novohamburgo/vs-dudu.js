@@ -28,14 +28,35 @@ window.VSDudu = (() => {
   const chao = (x, z, y) => window.MTAIlha.height(x, z, y + 1);
 
   // ---------------------------------------------------------------- elenco
-  const vagos = { m: [], f: [] };
+  const vagos = { m: [], f: [], fa: [], fam: [], rua: [] };
+  // fãs: as mulheres prontas do Manezinho (malha com textura e esqueleto), uma de cada vez para não repetir na mesma turma
+  const FAS = [{ s: 0 }, { s: 1, jog: true }, { s: 3, dress: true }, { s: 7 }, { s: 5, jog: true }, { s: 4 }, { s: 0, old: true }, { s: 2 }, { s: 9, dress: true }, { s: 1 }];
+  function osso(r, lado, parte) { let m = null; const n = { braco: /^(upperarm_|UpperArm_)|^(Left|Right)Arm$/, ante: /^(lowerarm_|forearm_|LowerArm_)|^(Left|Right)ForeArm$/, mao: /^(hand_|Hand_)|^(Left|Right)Hand$/ }[parte]; r.traverse(o => { if (!m && n.test(o.name) && !/prox/.test(o.name) && (lado === "R" ? /_r$|_R$|^Right/ : /_l$|_L$|^Left/).test(o.name)) m = o; }); return m; }
+  let q1, q2, q3, v1, v2, v3;
+  /** Gira o osso até o filho apontar para a direção pedida (x lateral, y cima, z frente, no corpo da pessoa). */
+  function aponta(o, filho, giro, x, y, z, peso) {
+    if (!o || !filho) return; if (!q1) { const Q = o.quaternion.constructor; q1 = new Q(); q2 = new Q(); q3 = new Q(); v1 = new T.Vector3(); v2 = new T.Vector3(); v3 = new T.Vector3(); }
+    o.updateWorldMatrix(true, false); filho.updateWorldMatrix(false, false); o.getWorldPosition(v1); filho.getWorldPosition(v2); v2.sub(v1).normalize(); const c = Math.cos(giro), s = Math.sin(giro); v3.set(-x * c + z * s, y, x * s + z * c).normalize();
+    q1.setFromUnitVectors(v2, v3); o.getWorldQuaternion(q2); q1.multiply(q2); o.parent.getWorldQuaternion(q2); q2.invert().multiply(q1); o.quaternion.slerp(q2, peso); o.updateWorldMatrix(false, true);
+  }
+  function bracos(a) { const r = a.g.actorVisual; if (!r) return null; if (a.br?.r !== r) { a.br = { r }; for (const l of ["L", "R"]) a.br[l] = [osso(r, l, "braco"), osso(r, l, "ante"), osso(r, l, "mao")]; } return a.br.R[0] && a.br.R[1] ? a.br : null; }
+  /** Braço de um lado: direção do braço e do antebraço. */
+  function braco(a, l, A, B, peso = 1) { const b = bracos(a), s = l === "R" ? 1 : -1; if (!b) return false; const [o, e, m] = b[l]; aponta(o, e, a.giro, A[0] * s, A[1], A[2], peso); if (m) aponta(e, m, a.giro, B[0] * s, B[1], B[2], peso); return true; }
+  /** Caderninho ou celular, preso na mão esquerda. */
+  function objeto(a, tipo) {
+    if (a.obj) { a.obj.visible = !!tipo; if (!tipo) return; } if (!tipo) return; const b = bracos(a); if (!b?.L[2]) return;
+    if (!a.obj) { const g = new T.Group(), p = (w, h, e, x, y, z, cor, r = .7) => { const m = new T.Mesh(new T.Box(w, h, e), new T.StandardMaterial({ color: cor, roughness: r })); m.position.set(x, y, z); g.add(m); }; if (tipo === "celular") { p(.078, .16, .012, 0, .06, 0, um([0x17191d, 0xd98bb0, 0xf1f1ee]), .3); p(.07, .148, .002, 0, .06, -.0072, 0x9fd3f2, .2); } else { p(.15, .012, .2, 0, 0, .06, um([0xc2304a, 0x2f6fae, 0x3f8f5a])); p(.14, .01, .19, 0, .01, .06, 0xf7f3e6); } d.scene.add(g); a.obj = g; }
+    b.L[2].getWorldPosition(v1); a.obj.position.copy(v1); a.obj.position.y += .03; a.obj.rotation.set(0, a.giro, 0); a.obj.position.x += Math.sin(a.giro) * .05; a.obj.position.z += Math.cos(a.giro) * .05;
+  }
   function ator(sexo, op = {}) {
-    let g = vagos[sexo].pop();
+    const fila = op.papel === "fa" ? sexo === "f" ? "fa" : "fam" : op.papel === "rua" ? "rua" : sexo; let g = fila === "fa" ? vagos.fa.length > 5 || (ator.f ?? 0) >= FAS.length ? vagos.fa.shift() : null : vagos[sexo].pop();
+    if (!g && fila === "fa") { const q = FAS[(ator.f = (ator.f ?? 0) + 1) % FAS.length]; g = K.makePerson(8200 + q.s + ator.f * 30, { female: true, jog: !!q.jog, old: !!q.old, dress: !!q.dress, hat: null }); d.scene.add(g.root); }
+    if (!g && (fila === "fam" || fila === "rua")) { ator.h = (ator.h ?? 0) + 1; g = K.makePerson(8603 + ator.h * 7 + (fila === "rua" ? [0, 6, 4] : [1, 2, 4, 3])[ator.h % (fila === "rua" ? 3 : 4)], { female: false, dress: false, hat: null, shirt: op.camisa }); d.scene.add(g.root); }
     if (!g) { const k = 8200 + (ator.n = (ator.n ?? 0) + 1) * 53; g = K.makePerson(k, { prop: true, female: sexo === "f", shirt: op.camisa ?? [0xd9487a, 0x3f6f8f, 0xf0c64a, 0xffffff, 0x7a4e8a, 0x2f8f6a][k % 6] }); d.scene.add(g.root); }
     g.root.visible = true; g.root.rotation.set(0, 0, 0);
-    const a = { g, sexo, pos: g.root.position, giro: 0, t: 0, falaT: 1, ...op }; elenco.push(a); return a;
+    const a = { g, sexo, fila, pos: g.root.position, giro: 0, t: 0, falaT: 1, ...op }; elenco.push(a); return a;
   }
-  function dispensa(a) { a.g.root.visible = false; if (a.extra) { d.scene.remove(a.extra); a.extra.traverse(o => o.geometry?.dispose()); } vagos[a.sexo].push(a.g); elenco.splice(elenco.indexOf(a), 1); }
+  function dispensa(a) { a.g.root.visible = false; if (a.extra) { d.scene.remove(a.extra); a.extra.traverse(o => o.geometry?.dispose()); } if (a.obj) { d.scene.remove(a.obj); a.obj.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); } vagos[a.fila].push(a.g); elenco.splice(elenco.indexOf(a), 1); }
   /** Lugar de calçada: onde já anda um pedestre, entre r0 e r1 metros. */
   function calcada(r0, r1) { const p = d.player.pos, l = (d.traffic?.peds ?? []).filter(q => q.state === "walk" && q.pos && (hyp(q.pos.x - p.x, q.pos.z - p.z) - r0) * (hyp(q.pos.x - p.x, q.pos.z - p.z) - r1) < 0); return l.length ? um(l).pos : null; }
   function vira(a, alvo, dt, v = 8) { a.giro += Math.atan2(Math.sin(alvo - a.giro), Math.cos(alvo - a.giro)) * Math.min(1, dt * v); a.g.root.rotation.y = a.giro; }
@@ -53,7 +74,7 @@ window.VSDudu = (() => {
     est.fas += n; return true;
   }
   function fa(a, dt) {
-    const p = d.player.pos, l = hyp(p.x - a.pos.x, p.z - a.pos.z), foge = hyp(d.player.vel.x, d.player.vel.z) > 2.2, pe = d.player.mode === "foot"; a.t += dt; a.falaT -= dt;
+    const p = d.player.pos, l = hyp(p.x - a.pos.x, p.z - a.pos.z), foge = hyp(d.player.vel.x, d.player.vel.z) > 2.2, pe = d.player.mode === "foot"; a.t += dt; a.falaT -= dt; a.g.setVisualDistance?.(l);
     if (a.est === "corre") {
       if (a.falaT < 0) { fala(a, um(a.t > 9 ? F.ignorou : F.chega)); a.falaT = 3.2 + Math.random() * 2.5; }
       if (a.atraso > 0) { a.atraso -= dt; a.g.pose(dt, { mode: "idle", speed: 0 }); return; }
@@ -61,15 +82,20 @@ window.VSDudu = (() => {
       if (l < 2 + (a.ang % 1) * .5 && Math.abs(p.y - a.pos.y) < 1.5) { a.est = "pede"; a.t = 0; a.falaT = 0; return; }
       // de longe segue os passos do Dudu, que já contornam os prédios; de perto vai direto
       let x = p.x + Math.cos(a.ang) * 1.3, z = p.z + Math.sin(a.ang) * 1.3; if (l > 9) { let m = 1e9, k = -1; passos.forEach((q, i) => { const e = hyp(q[0] - a.pos.x, q[1] - a.pos.z); if (e < m) { m = e; k = i; } }); if (k >= 0 && m < 14) { const q = passos[Math.max(0, k - 2)]; x = q[0]; z = q[1]; } }
-      vai(a, x, z, a.vel, dt);
+      vai(a, x, z, a.vel, dt); if (l < 26) braco(a, "R", [.35, .9, .25], [.25 + Math.sin(a.t * 9 + a.ang) * .5, .95, .1], .9);      // corre abanando
     } else if (a.est === "pede") {
-      vira(a, Math.atan2(p.x - a.pos.x, p.z - a.pos.z), dt); a.g.pose(dt, { mode: "idle", speed: 0 }); acena(a, a.t); if (a.falaT < 0) { fala(a, um(a.pauta ? F.pauta : F.pede), 3); a.falaT = 4.5; }
+      vira(a, Math.atan2(p.x - a.pos.x, p.z - a.pos.z), dt); a.g.pose(dt, { mode: "idle", speed: 0 }); acena(a, a.t); if (!a.pauta) objeto(a, a.tipo ??= Math.random() < .5 ? "celular" : "caderno"); if (a.falaT < 0) { fala(a, um(a.pauta ? F.pauta : F.pede), 3); a.falaT = 4.5; }
       if (l > 3.4 || foge && l > 2.6) { a.est = "corre"; a.t = Math.min(a.t, 10); } if (a.t > 26) { a.est = "vai"; a.t = 0; }
     } else if (a.est === "feliz") {
-      a.g.pose(dt, { mode: "idle", speed: 0 }); const h = Math.abs(Math.sin(a.t * 7)) * .32; a.pos.y = a.y0 + h; for (const s of ["L", "R"]) { const o = a.g.parts?.["sh" + s]; if (o) o.rotation.x = -2.7 + Math.sin(a.t * 9) * .3; } if (a.t > 2.2) { a.pos.y = a.y0; a.est = "vai"; a.t = 0; }
+      a.g.pose(dt, { mode: "idle", speed: 0 }); const h = Math.abs(Math.sin(a.t * 7)) * .32; a.pos.y = a.y0 + h; objeto(a, null); for (const s of ["L", "R"]) braco(a, s, [.3, .95, .12], [.12 + Math.sin(a.t * 11) * .22, 1, .05]); for (const s of ["L", "R"]) { const o = a.g.parts?.["sh" + s]; if (o) o.rotation.x = -2.7 + Math.sin(a.t * 9) * .3; } if (a.t > 2.2) { a.pos.y = a.y0; a.est = "vai"; a.t = 0; }
     } else { const x = a.pos.x + (a.pos.x - p.x) / (l || 1) * 4, z = a.pos.z + (a.pos.z - p.z) / (l || 1) * 4; vai(a, x, z, 1.7, dt); if (l > 26 || a.t > 16) dispensa(a); }
   }
-  function acena(a, t) { const o = a.g.parts; if (!o?.shR) return; o.shR.rotation.x = -2.3; o.shR.rotation.z = -.2 + Math.sin(t * 8) * .35; if (o.elR) o.elR.rotation.x = -.5; }
+  function acena(a, t) {
+    if (bracos(a)) {      // direita acena; esquerda estende o caderno ou ergue o celular
+      const p = Math.min(1, t * 3), w = Math.sin(t * 8.5) * .42, pausa = t % 7 > 4.6; pausa ? braco(a, "R", [.32, -.8, .45], [-.1, .35, .9], p * .9) : braco(a, "R", [.62, .5, .3], [.12 + w, 1, .16], p);
+      a.tipo === "celular" ? braco(a, "L", [.12, -.12, .95], [-.05, .62, .75], p) : a.pauta ? braco(a, "L", [.35, -.85, .35], [-.2, .25 + Math.sin(t * 5) * .2, .9], p) : braco(a, "L", [.12, -.62, .7], [-.05, .18, 1], p); return;
+    }
+    const o = a.g.parts; if (!o?.shR) return; o.shR.rotation.x = -2.3; o.shR.rotation.z = -.2 + Math.sin(t * 8) * .35; if (o.elR) o.elR.rotation.x = -.5; }
   function autografo(a) {
     const s = K.save; s.autografos = (s.autografos ?? 0) + 1; est.autografos++; a.est = "feliz"; a.t = 0; a.y0 = a.pos.y; fala(a, um(F.ganhou), 3); let extra = "";
     if (s.autografos % 10 === 0) { s.money += 150; extra = " · patrocínio de <b>R$ 150</b>!"; } d.hud()?.msg("Autógrafo <b>nº " + s.autografos + "</b> do Dudu News" + extra, 2.6); K.persist?.();
@@ -96,9 +122,10 @@ window.VSDudu = (() => {
   // ---------------------------------------------------------------- dançarinos de rua
   function rua(a, dt) {
     a.t += dt; a.falaT -= dt; const p = d.player.pos, l = hyp(p.x - a.pos.x, p.z - a.pos.z); if (l > 95) { dispensa(a); return; } if (l > 60) return;
-    const v = a.feliz > 0 ? 1.7 : 1; a.feliz = Math.max(0, (a.feliz ?? 0) - dt); a.fase = (a.fase ?? 0) + dt * 5.4 * v; const b = a.fase, s = Math.sin(b), c = Math.sin(b * .5), o = a.g.parts; a.g.pose(dt, { mode: "idle", speed: 0 });
+    const v = a.feliz > 0 ? 1.7 : 1; a.feliz = Math.max(0, (a.feliz ?? 0) - dt); a.fase = (a.fase ?? 0) + dt * 5.4 * v; const b = a.fase, s = Math.sin(b), c = Math.sin(b * .5), o = a.g.parts; a.g.setVisualDistance?.(l); a.g.pose(dt, bracos(a) ? { mode: "walk", speed: .55 + .5 * Math.abs(s) } : { mode: "idle", speed: 0 });
     a.pos.set(a.x + c * .24, a.y + (.5 + .5 * Math.cos(b * 2)) * .05, a.z + s * .16); a.g.root.rotation.y = a.giro + c * .7 + (Math.floor(b / 25) % 3 === 2 ? b * .9 : 0);      // de vez em quando, um giro completo
-    if (o?.body) { o.body.rotation.z = c * .16; for (const [q, g] of [["L", 1], ["R", -1]]) { const alto = Math.floor(b / 13) % 2 ? -1.9 : -.7; o["sh" + q].rotation.x = alto + g * s * .55; o["sh" + q].rotation.z = g * (.35 + Math.cos(b) * .35); o["el" + q].rotation.x = -.8 + g * c * .5; o["hip" + q].rotation.x = g * c * .42; o["knee" + q].rotation.x = Math.max(0, g * s * .6); } }
+    if (bracos(a)) { const g0 = a.giro; a.giro = a.g.root.rotation.y; a.g.root.rotation.z = c * .1; const alto = Math.floor(b / 13) % 2; for (const [q, g] of [["L", 1], ["R", -1]]) alto ? braco(a, q, [.55 + g * s * .3, .75, .1], [g * c * .6, 1, .15]) : braco(a, q, [.75, -.25 + g * s * .5, .35], [.1 + g * s * .7, .5 - g * c * .4, .8]); a.giro = g0; }
+    else if (o?.body) { o.body.rotation.z = c * .16; for (const [q, g] of [["L", 1], ["R", -1]]) { const alto = Math.floor(b / 13) % 2 ? -1.9 : -.7; o["sh" + q].rotation.x = alto + g * s * .55; o["sh" + q].rotation.z = g * (.35 + Math.cos(b) * .35); o["el" + q].rotation.x = -.8 + g * c * .5; o["hip" + q].rotation.x = g * c * .42; o["knee" + q].rotation.x = Math.max(0, g * s * .6); } }
     if (l < 15 && a.falaT < 0) { fala(a, um(F.danca), 3); a.falaT = 6 + Math.random() * 5; }
   }
   function porNaRua() {

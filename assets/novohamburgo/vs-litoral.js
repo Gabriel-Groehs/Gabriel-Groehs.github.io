@@ -103,14 +103,19 @@ window.VSLitoral = (() => {
 
   // ---------------------------------------------------------------- parque eólico e botos: só quando se está no litoral
   const est = { eolicas: Q.eolicas.length, guaritas: nG, sois: nS, quiosques: nQ, botos: 0, erro: "" }; let d = null, T = null, OX = 0, vento = null, botos = null, visto = -1, tAnt = 0, tempo = 0;
+  /** Longe demais para a névoa do jogo: cada torre é desenhada a 2,3 km, na direção certa e encolhida na mesma proporção, então parece do tamanho real. */
   function montarVento() {
-    const g = new T.Group(), B = T.StandardMaterial, mt = new B({ color: 0xeef0f0, roughness: .6 }), n = Q.eolicas.length, torre = new T.InstancedMesh(new T.Cylinder(1.5, 2.6, 98, 10), mt, n), nav = new T.InstancedMesh(new T.Box(3.4, 3.4, 10), mt, n), pg = new T.BufferGeometry(), P = [], I = [];
-    for (let q = 0; q < 3; q++) { const a = q * 2.0944, f = (r, l) => [Math.cos(a) * r - Math.sin(a) * l, Math.sin(a) * r + Math.cos(a) * l]; const v = P.length / 3; for (const [r, l, e] of [[1, -1, 0], [1, 1, .4], [9, 1.9, .3], [9, -1.4, 0], [35, -.3, 0], [35, .5, 0]]) P.push(...f(r, l), e); for (const [i, j, k] of [[0, 1, 2], [0, 2, 3], [3, 2, 5], [3, 5, 4]]) I.push(v + i, v + j, v + k, v + i, v + k, v + j); }
-    pg.setAttribute("position", new T.BufferAttribute(new Float32Array(P), 3)); pg.setIndex(I); pg.setAttribute("normal", new T.BufferAttribute(new Float32Array(P.length).map((_, i) => i % 3 === 2 ? 1 : 0), 3)); const pas = new T.InstancedMesh(pg, mt, n), m = new T.Matrix4(), q0 = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), um = new T.Vector3(1, 1, 1), giro = 1.15;
-    Q.eolicas.forEach(([x, z], i) => { const y = window.MTAIlha.height(x + OX, z); q0.setFromEuler(e.set(0, 0, 0)); torre.setMatrixAt(i, m.compose(v.set(x + OX, y + 48, z), q0, um)); q0.setFromEuler(e.set(0, giro, 0)); nav.setMatrixAt(i, m.compose(v.set(x + OX, y + 98, z), q0, um)); });
+    const g = new T.Group(), mt = new T.StandardMaterial({ color: 0xdfe5e8, roughness: .7 }), n = Q.eolicas.length, torre = new T.InstancedMesh(new T.Cylinder(1.6, 2.7, 98, 8), mt, n), nav = new T.InstancedMesh(new T.Box(3.6, 3.6, 10), mt, n), pg = new T.BufferGeometry(), P = [], I = []; mt.fog = false;
+    for (let q = 0; q < 3; q++) { const a = q * 2.0944, f = (r, l) => [Math.cos(a) * r - Math.sin(a) * l, Math.sin(a) * r + Math.cos(a) * l]; const v = P.length / 3; for (const [r, l, e] of [[1, -1, 0], [1, 1, .4], [9, 2.2, .3], [9, -1.6, 0], [41, -.5, 0], [41, .7, 0]]) P.push(...f(r, l), e); for (const [i, j, k] of [[0, 1, 2], [0, 2, 3], [3, 2, 5], [3, 5, 4]]) I.push(v + i, v + j, v + k, v + i, v + k, v + j); }
+    pg.setAttribute("position", new T.BufferAttribute(new Float32Array(P), 3)); pg.setIndex(I); pg.setAttribute("normal", new T.BufferAttribute(new Float32Array(P.length).map((_, i) => i % 3 === 1 ? 1 : 0), 3));
+    const pas = new T.InstancedMesh(pg, mt, n), m = new T.Matrix4(), q0 = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), um = new T.Vector3(), giro = 1.15, LIM = 2300;
     for (const o of [torre, nav, pas]) { o.frustumCulled = false; o.castShadow = o.receiveShadow = false; g.add(o); } d.scene.add(g);
-    vento = { g, gira(t) { Q.eolicas.forEach(([x, z], i) => { q0.setFromEuler(e.set(0, giro, t * (.9 + sorte(i, 1) * .25) + i, "YXZ")); pas.setMatrixAt(i, m.compose(v.set(x + OX + Math.sin(giro) * 5.4, torreY[i] + 98, z + Math.cos(giro) * 5.4), q0, um)); }); pas.instanceMatrix.needsUpdate = true; } };
-    const torreY = Q.eolicas.map(([x, z]) => window.MTAIlha.height(x + OX, z));
+    const base = Q.eolicas.map(([x, z]) => window.MTAIlha.height(x + OX, z));
+    vento = { g, gira(t) { const c0 = d.camera.position;
+      Q.eolicas.forEach(([x, z], i) => { const dx = x + OX - c0.x, dz = z - c0.z, l = Math.hypot(dx, dz), k = Math.min(1, LIM / l), X = c0.x + dx * k, Z = c0.z + dz * k, Y = h => c0.y + (base[i] + h - c0.y) * k; um.set(k, k, k);
+        q0.setFromEuler(e.set(0, 0, 0)); torre.setMatrixAt(i, m.compose(v.set(X, Y(48), Z), q0, um)); q0.setFromEuler(e.set(0, giro, 0)); nav.setMatrixAt(i, m.compose(v.set(X, Y(98), Z), q0, um));
+        q0.setFromEuler(e.set(0, giro, t * (.9 + sorte(i, 1) * .25) + i, "YXZ")); pas.setMatrixAt(i, m.compose(v.set(X + Math.sin(giro) * 5.4 * k, Y(98), Z + Math.cos(giro) * 5.4 * k), q0, um)); });
+      torre.instanceMatrix.needsUpdate = nav.instanceMatrix.needsUpdate = pas.instanceMatrix.needsUpdate = true; } };
   }
   /** Os botos que ajudam na pesca da tainha, na barra do Rio Tramandaí. */
   function montarBotos() {

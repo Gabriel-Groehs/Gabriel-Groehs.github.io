@@ -301,7 +301,7 @@ window.MTACidadeNH = (() => {
   for (const [, x, z] of D.postos) limpar(x, z, 10);
   for (const q of D.pracas) for (const [x, z] of q[5] ?? []) limpar(x, z, 5);
   { const h = D.obras.havan; if (h) for (let u = -h.w / 2 - 16; u <= h.w / 2 + 16; u += 4) for (let v = -h.d / 2; v <= h.d / 2 + 20; v += 4) limpar(h.c[0] - h.n[1] * u + h.n[0] * v, h.c[1] + h.n[0] * u + h.n[1] * v, 2); }
-  const semArvore = (x, z) => (R.limpos ?? []).some(q => (x - q[0]) ** 2 + (z - q[1]) ** 2 < q[2] ** 2) || LIMPO.has(Math.floor(x / CEL) * 100003 + Math.floor(z / CEL));
+  const semArvore = (x, z) => window.VSOnibus?.limpo(x, z) || (R.limpos ?? []).some(q => (x - q[0]) ** 2 + (z - q[1]) ** 2 < q[2] ** 2) || LIMPO.has(Math.floor(x / CEL) * 100003 + Math.floor(z / CEL));
 
   // ---------------------------------------------------------------- horizonte: morros em volta do Vale, com a serra ao norte; no litoral, planície e mar aberto a leste
   const REGS = window.MTAIlhaDados.regioes, UNI = { x0: Math.min(...REGS.map(r => r.x0)), z0: Math.min(...REGS.map(r => r.z0)), x1: Math.max(...REGS.map(r => r.x1)), z1: Math.max(...REGS.map(r => r.z1)) };
