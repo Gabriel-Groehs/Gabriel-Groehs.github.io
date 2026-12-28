@@ -10,6 +10,8 @@ from pathlib import Path
 ALVO = Path(__file__).resolve().parents[3] / 'manezinhogta.html'
 
 TROCAS = [
+    # tela de entrada: escolhe o jogo antes de baixar o resto
+    ('<title>Manezinho TA</title>\n', '<title>Manezinho TA</title>\n<script src="assets/manezinho/entrada.js?v=0"></script>\n'),
     # faixa e calçada acompanham o eixo real da rua em curva
     ('function oB(i,A,e,t){if(A>0)', 'function oB(i,A,e,t){if(i.eixo)return window.MTAIlha.faixa(i,A,e,t);if(A>0)'),
     ('let t=A.e,s=l=>({x:t.a.x', 'let t=A.e,s=l=>t.eixo?window.MTAIlha.faixa(t,1,l,A.off):({x:t.a.x'),

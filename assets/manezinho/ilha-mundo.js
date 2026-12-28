@@ -151,6 +151,11 @@ window.MTAIlhaMundo = (() => {
   const rotulos = [];                      // nomes desenhados: clicar em um deles leva até lá com o veículo atual
   /** Chamado pelo jogo no lugar do desenho do mapa antigo. */
   function mapa(h, trocar) {
+    // título e HUD: nada do que só existe no mapa reduzido
+    const some = id => document.getElementById(id)?.style.setProperty("display", "none", "important");
+    some("news"); some("tain");
+    const regiao = document.getElementById("map-menu-region");
+    if (regiao) regiao.textContent = "Floripa Completa · Florianópolis em tamanho real";
     hud = h;
     hud.mapCanvas = document.createElement("canvas");
     trocar(LM, AM, noMapa, doMapa);
