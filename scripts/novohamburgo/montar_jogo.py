@@ -1,0 +1,89 @@
+"""Gera novo_hamburgo_gta.html a partir de floripa_gta.html.
+
+Uso: python scripts/novohamburgo/montar_jogo.py
+
+O motor (three.js, personagens, veículos, armas, polícia) é o mesmo da Floripa Completa e não é editado aqui: esta página
+troca os textos, os scripts da cidade e os protagonistas. O que é de Novo Hamburgo mora em assets/novohamburgo/.
+"""
+import hashlib
+from pathlib import Path
+import re
+
+RAIZ = Path(__file__).resolve().parents[2]
+NOSSOS = RAIZ / 'assets/novohamburgo'
+# módulos de Floripa que não têm papel aqui
+FORA = ['entrada', 'mansao-acores', 'ilha-banhistas', 'ilha-mar', 'ilha/mar', 'ilha-obras']
+TROCAS = {'ilha/grafo': 'dados/grafo', 'ilha/marcos': 'dados/marcos', 'ilha-visual': 'nh-visual', 'ilha-marcos': 'nh-marcos', 'ilha-lugares': 'nh-lugares', 'ilha-motor': 'nh-motor', 'ilha-mundo': 'nh-mundo', 'helicopteros': 'nh-helicopteros'}
+DEPOIS = {'nh-marcos': ['nh-cidade'], 'expansao': ['nh-personagens']}
+
+
+def versao(p):
+    return hashlib.sha256(p.read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:12]
+
+
+def tag(nome):
+    return f'<script src="assets/novohamburgo/{nome}.js?v={versao(NOSSOS / (nome + ".js"))}"></script>'
+
+
+def troca(s, a, b, n=1):
+    if s.count(a) < 1 or n and s.count(a) != n:
+        raise SystemExit(f'trecho com {s.count(a)} ocorrências (esperava {n}): {a[:110]}')
+    return s.replace(a, b)
+
+
+def regex(s, padrao, novo):
+    s, n = re.subn(padrao, lambda m: novo, s, count=1, flags=re.S)
+    if n != 1:
+        raise SystemExit('trecho não encontrado: ' + padrao)
+    return s
+
+
+def main():
+    s = (RAIZ / 'floripa_gta.html').read_bytes().decode('utf-8').replace('\r\n', '\n')
+    # ---- scripts
+    def script(m):
+        nome = m.group(1)
+        if nome in FORA:
+            return ''
+        if nome in TROCAS:
+            novo = TROCAS[nome]
+            return '\n'.join(tag(q) for q in [novo, *DEPOIS.get(novo, [])])
+        return '\n'.join([m.group(0), *(tag(q) for q in DEPOIS.get(nome, []))])
+    s = re.sub(r'<script src="assets/manezinho/([\w/-]+)\.js(?:\?v=\w+)?"></script>', script, s)
+    s = troca(s, 'dataset.jogo="floripa"', 'dataset.jogo="novohamburgo"')
+    # ---- título, menus e textos fixos
+    s = troca(s, '<title>Floripa TA</title>', '<title>Novo Hamburgo TA</title>')
+    s = regex(s, r'<meta name="description" content="[^"]*">', '<meta name="description" content="Jogo 3D de mundo aberto com as ruas reais de Novo Hamburgo, São Leopoldo e Estância Velha: Trensurb, BR-116, Hamburgo Velho, Fenac e Feevale.">')
+    s = troca(s, 'aria-label="Manezinho TA"', 'aria-label="Novo Hamburgo TA"')
+    s = troca(s, '<span class="m">Floripa</span>', '<span class="m">Novo Hamburgo</span>')
+    s = troca(s, '<span class="m">Manezinho</span>', '<span class="m">Novo Hamburgo</span>')
+    s = troca(s, 'Ilha da Magia · Florianópolis', 'Vale do Sinos · Rio Grande do Sul')
+    s = troca(s, 'Construindo a Ilha…', 'Abrindo as ruas de Novo Hamburgo…')
+    s = regex(s, r'(?<=id="map-menu-region">)[^<]*', 'Centro · Hamburgo Velho · Canudos · São Leopoldo · Estância Velha')
+    s = regex(s, r'<details class="news" id="news" open>.*?</details>', '')
+    chips = '<button class="chip char" data-c="mane" type="button"><i class="c-mane"></i>Homem comum</button><button class="chip char" data-c="dudunews" type="button"><i class="c-surfista"></i>Dudunews</button>'
+    s, n = re.subn(r'<button class="chip char" data-c="mane".*?Vó Rendeira</button>', lambda m: chips, s, flags=re.S)
+    assert n == 2, n
+    s = troca(s, 'Mapa da Ilha', 'Mapa da cidade')
+    s = troca(s, 'Voltar pra Praça da Figueira', 'Voltar para o Centro')
+    s = troca(s, 'Elevadores da Beira-Mar', 'Marcar no GPS')
+    s = troca(s, 'Mapa da ilha com destinos do GPS', 'Mapa da cidade com destinos do GPS')
+    s = troca(s, 'Rende 2% a cada dia na Ilha.', 'Rende 2% a cada dia.')
+    s = troca(s, 'VIROU PIRÃO!', 'SE FOI O BOI COM A CORDA!')
+    # ---- protagonistas
+    s = troca(s, 'mane:{name:"Manezinho",make:i=>dz(i),', 'mane:{name:"Homem comum",make:i=>Mg(i),')
+    s = troca(s, 'surfista:{name:"Surfista",make:i=>hz(i),weapons:["punho","prancha",', 'dudunews:{name:"Dudunews",make:i=>Mg(i),weapons:["punho",')
+    s = regex(s, r',rendeira:\{name:"V\\xF3 Rendeira",make:i=>Cz\(i\),weapons:\[[^\]]*\]\}', '')
+    s = troca(s, 'window.MTAHeroes?.attach(avatar,i,', 'window.MTAHeroes?.attach(avatar,"nh-"+i,')
+    s = troca(s, 'if(i==="mane")window.MTAHeroes?.applyManeOutfit(avatar,UA.maneOutfit);', '')
+    s = troca(s, 'var Rl=["mane","surfista","rendeira"];', 'var Rl=["mane","dudunews"];')
+    s = troca(s, 'new Set(["samurai-warrior-character","man-in-business-suit"])', 'new Set([])')
+    s = troca(s, 'const avatar=i==="mane"&&!window.MTAActors?.model("sam")?Mg(Pt):Jn[i].make(Pt);', 'const avatar=Jn[i].make(Pt);')
+    # ---- progresso próprio: não mistura com o de Floripa
+    s = regex(s, r'\boh=window\.MTACentroIntegrado\?[^,;]*', 'oh="novo-hamburgo-ta-v1"')
+    (RAIZ / 'novo_hamburgo_gta.html').write_bytes(s.encode('utf-8'))
+    print(f'novo_hamburgo_gta.html: {len(s) / 1e6:.1f} MB')
+
+
+if __name__ == '__main__':
+    main()
