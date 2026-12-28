@@ -9,8 +9,9 @@ Escreve assets/novohamburgo/dados/marcos.js:
   obras       {chave: {m: contorno e triângulos, troca: prédios que o modelo substitui, n: frente}}
   postos      [nome, x, z, ângulo, prédios trocados]
   trem        {eixo: [x, z, y, ...] a cada 10 m, pilares: [x, z, ...], estacoes: [[nome, x, z, y, ângulo]], troca}
-  arroios     [nome, meia-largura, [x, z, y, ...]]
-  pracas      [nome, x, z, raio]
+  arroios     [nome, [x esquerda, z, x direita, z, y, ...]]
+  paineis     [destinos, x, z, sentido, largura da pista]
+  pracas      [nome, x, z, raio, contorno, clareiras [x, z, folga]]
 """
 import json
 import math
@@ -38,6 +39,7 @@ from gerar_cidade import OUT, PROC, poligonos  # noqa: E402
 IGREJAS = {313827145: (1, 0, 0xE9DDC4, 0x5A3A22, 0, 1), 107385246: (0, 2, 0xD8B25E, 0x5A3A22, 0, 1), 92293462: (1, 0, 0xD9CDB8, 0x4A2F22, 0, 1), 92189380: (0, 1, 0xC9A45C, 0x5A3A22, 0, 1),
            88974555: (1, 0, 0xCFC9BC, 0x3A3632, 0, 1)}
 # id do OSM ou, onde o mapa só tem o terreno, um ponto dentro do prédio
+NOVAS = {'havan': ((-711, -1861), 84, 52)}  # ponto do mapa e tamanho aproximado
 ESPECIAIS = {'catedral': (184, -173), 'ascensao': 104066882, 'reis': 440103549, 'maes': 485442128, 'reus': (-964, 10851), 'bourbon': 39027467, 'bourbonsl': 82002872, 'teatro': 1031898349, 'fenac': (-388, 1846), 'outlet': 485442114}
 HISTORICOS = {313834618: ('Fundação Scheffel', 0xE9DFC8, 0x8A5A3C, 2, 1, 0, 1), 553524586: ('Casa da Lira', 0xD9B07A, 0xFBFAF4, 1, 1, 1, 0), 87652998: ('Museu Visconde de São Leopoldo', 0xE3DCC8, 0x6E523D, 2, 1, 0, 0),
               97334190: ('Casa do Imigrante', 0xF3F0E8, 0x4C6B8C, 1, 1, 0, 1)}
@@ -45,7 +47,7 @@ HISTORICOS = {313834618: ('Fundação Scheffel', 0xE9DFC8, 0x8A5A3C, 2, 1, 0, 1)
 TEMPLOS = {'catedral': ('Catedral São Luiz Gonzaga', 3, 2, 0xD9C9A6, 0x5A3A22, 0, 1, 42), 'ascensao': ('Igreja da Ascensão', 1, 0, 0xC9B79A, 0x4A2F22, 0, 1, 58), 'reis': ('Igreja dos Três Reis Magos', 1, 0, 0xF1ECDD, 0x3A4A3C, 0, 1, 31),
            'maes': ('Santuário das Mães', 2, 1, 0x9FB4C8, 0x4A3A2A, 0, 1, 26), 'reus': ('Santuário Padre Reus', 2, -1, 0xB98A5E, 0x4A3A2A, 0, 1, 34)}
 # marcos em que se entra pela fachada: nome, categoria
-PORTAS = {'bourbon': ('Bourbon Shopping', 'shopping'), 'bourbonsl': ('Bourbon Shopping São Leopoldo', 'shopping'), 'outlet': ('I Fashion Outlet', 'shopping'), 'teatro': ('Teatro Feevale', 'cultura'), 'fenac': ('Fenac', 'cultura')}
+PORTAS = {'bourbon': ('Bourbon Shopping', 'shopping'), 'bourbonsl': ('Bourbon Shopping São Leopoldo', 'shopping'), 'outlet': ('I Fashion Outlet', 'shopping'), 'teatro': ('Teatro Feevale', 'cultura'), 'fenac': ('Fenac', 'cultura'), 'havan': ('Havan', 'loja')}
 # lanchonetes com prédio só delas: modelo próprio, com totem
 LANCHES = {'mc1': 95180797, 'mc2': 88143032, 'bk1': 1009225386}
 ENXAIMEL = {313834619: 'Casa Schmitt-Presser'}
@@ -160,6 +162,34 @@ def obras(pols, alt, arvore, ruas):
     return s
 
 
+def terreno(c, w, d, arvore, vias):
+    """Loja nova que nenhum contorno registra: o maior vão livre perto do ponto do mapa, de frente para a via mais larga."""
+    pista = shapely.STRtree([LineString(v['p']).buffer(v['w'] / 2 + 6) for v in vias if v['tipo'] < 3])
+    perto = [(LineString(v['p']).distance(Point(c)) - 9 * v['w'], v['w'], LineString(v['p'])) for v in vias if v['tipo'] < 3 and LineString(v['p']).distance(Point(c)) < 220]
+    l = min(perto, key=lambda q: q[0])[2]
+    k = l.project(Point(c))
+    a, b, m = l.interpolate(max(0, k - 15)), l.interpolate(k + 15), l.interpolate(k)
+    t = np.array([b.x - a.x, b.y - a.y]) / math.hypot(b.x - a.x, b.y - a.y)
+    n = np.array([-t[1], t[0]])
+    n = n if n @ (np.array([m.x, m.y]) - c) > 0 else -n
+    melhor = None
+    for e in (1, .85, .7):
+        for i in range(-12, 13):
+            for j in range(-12, 13):
+                p = np.array(c) + t * i * 5 + n * j * 5
+                q = Polygon([p + t * u * w * e / 2 + n * v * d * e / 2 for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+                if len(pista.query(q, predicate='intersects')) or len(arvore.query(q, predicate='intersects')):
+                    continue
+                if melhor is None or math.hypot(i, j) < melhor[0]:
+                    melhor = (math.hypot(i, j), q, p, w * e, d * e)
+        if melhor:
+            break
+    if not melhor:
+        return None
+    _, q, p, w, d = melhor
+    return {'m': base.malha(shapely.geometry.polygon.orient(q)), 'c': [round(float(v), 1) for v in p], 'n': [round(float(v), 4) for v in n], 'w': round(w, 1), 'd': round(d, 1), 'troca': []}
+
+
 def postos(pols, arvore, vias):
     pista = shapely.STRtree([LineString(v['p']).buffer(v['w'] / 2 + 1) for v in vias if v['tipo'] < 3])
     eixo = shapely.STRtree([LineString(v['p']) for v in vias if v['tipo'] < 3])
@@ -240,7 +270,86 @@ def trem(R, pols, arvore, vias):
     return {'eixo': np.round(np.c_[p, y], 2).ravel().tolist(), 'pilares': pilares, 'estacoes': est, 'troca': troca}
 
 
-def pracas():
+def paineis(vias):
+    """Painéis verdes de rodovia, com os destinos que o próprio mapa registra em cada pista: [linhas, x, z, sentido, largura da pista]."""
+    s = []
+    linhas = [(LineString(v['p']), v['w']) for v in vias if v['tipo'] < 3]
+    arv = shapely.STRtree([l for l, _ in linhas])
+    for e in ler_osm('vias'):
+        d = e['tags'].get('destination')
+        if not d or 'geometry' not in e:
+            continue
+        p = xz(e['geometry'])
+        if e['tags'].get('oneway') == '-1':
+            p = p[::-1]
+        l = LineString(p)
+        a, b = l.interpolate(min(12, l.length * .3)), l.interpolate(min(18, l.length * .3 + 6))
+        if any(math.hypot(a.x - q[1], a.y - q[2]) < 45 and q[0] == d for q in s):
+            continue
+        k = arv.query_nearest(a, all_matches=False)[0]
+        s.append([d.replace('ā', 'â').replace('Estãncia', 'Estância').replace('Taquera', 'Taquara'), round(a.x, 1), round(a.y, 1), round(math.atan2(b.y - a.y, b.x - a.x), 3), round(float(linhas[k][1]), 1)])
+    print(len(s), 'painéis de rodovia')
+    return [[q[0].split(';')[:4], *q[1:]] for q in s]
+
+
+def agua_dos_arroios(R):
+    """Lâmina d'água de barranco a barranco: a largura sai do relevo já pronto e o trecho some onde a calha foi aterrada.
+    [nome, [x esquerda, z, x direita, z, y, ...]]"""
+    passos, saida = np.arange(0, 9.1, .5), []
+    for nome, meia, c in json.loads((PROC / 'arroios.json').read_text(encoding='utf-8')):
+        q = np.array(c).reshape(-1, 3)
+        l = LineString(q[:, :2])
+        d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q[:, :2], axis=0).T))])
+        t = np.linspace(0, l.length, max(2, int(l.length / 4) + 1))
+        p = shapely.get_coordinates(shapely.line_interpolate_point(l, t))
+        y = np.interp(t, d, q[:, 2]) + .25
+        v = np.gradient(p, axis=0)
+        n = np.stack([-v[:, 1], v[:, 0]], 1) / np.maximum(np.hypot(*v.T), 1e-6)[:, None]
+        lados = []
+        for lado in (1, -1):
+            g = p[:, None] + lado * n[:, None] * passos[None, :, None]
+            seco = R.em(g[..., 0].ravel(), g[..., 1].ravel()).reshape(g.shape[:2]) > y[:, None] - .04
+            lados.append(np.where(seco.any(1), passos[seco.argmax(1)], passos[-1]))
+        molhado = (lados[0] > 0) & (lados[1] > 0) & (lados[0] + lados[1] > 2)
+        e, dr = (np.minimum(w + .6, meia + 4) for w in lados)
+        trecho = []
+        for k in range(len(p) + 1):
+            if k < len(p) and molhado[k]:
+                trecho += [round(float(a), 1) for a in (*(p[k] + n[k] * e[k]), *(p[k] - n[k] * dr[k]))] + [round(float(y[k]), 2)]
+            else:
+                if len(trecho) >= 15:
+                    saida.append([nome, trecho])
+                trecho = []
+    print(f'arroios: {len(saida)} trechos com água, {sum(len(q[1]) / 5 * 4 for q in saida) / 1000:.0f} km')
+    return saida
+
+
+def clareiras(g, arvore, pols, ocupado):
+    """Até quatro lugares livres dentro da praça, longe da beira, de prédio, de rua e de água: [x, z, folga]."""
+    livre = g.buffer(0)
+    for a, m in ((arvore, 2), (ocupado, 1)):
+        for i in a.query(g, predicate='intersects'):
+            livre = livre.difference(a.geometries[i].buffer(m))
+    miolo = livre.buffer(-4.5)
+    if miolo.is_empty:
+        return []
+    x0, z0, x1, z1 = miolo.bounds
+    p = max(2.5, max(x1 - x0, z1 - z0) / 60)
+    grade = shapely.points(*(v.ravel() for v in np.meshgrid(np.arange(x0, x1 + p, p), np.arange(z0, z1 + p, p))))
+    grade = grade[shapely.contains(miolo, grade)]
+    folga, c = shapely.distance(grade, livre.boundary), g.centroid
+    s = []
+    for k in np.lexsort((shapely.distance(grade, c), -np.minimum(folga, 14).round(1))):
+        q = [round(grade[k].x, 1), round(grade[k].y, 1), round(float(folga[k]), 1)]
+        if all(math.hypot(q[0] - o[0], q[1] - o[1]) > 13 for o in s):
+            s.append(q)
+        if len(s) == 4:
+            break
+    return s
+
+
+def pracas(pols, arvore, vias):
+    ocupado = shapely.STRtree([LineString(v['p']).buffer(v['w'] / 2) for v in vias if v['tipo'] < 3] + [g for e in ler_osm('areas') if e['tags'].get('natural') == 'water' and 'lon' not in e for g in poligonos(e)])
     s = {}
     for e in ler_osm('areas') + ler_osm('pontos'):
         n = e['tags'].get('name', '')
@@ -248,19 +357,20 @@ def pracas():
             for g in poligonos(e)[:1]:
                 if n not in s or g.area > s[n][4]:
                     c = g.representative_point()
-                    s[n] = [n, round(c.x, 1), round(c.y, 1), round(math.sqrt(g.area / math.pi), 1), g.area, base.malha(g.simplify(.8)) if g.area < 40000 else None]
+                    s[n] = [n, round(c.x, 1), round(c.y, 1), round(math.sqrt(g.area / math.pi), 1), g.area, base.malha(g.simplify(.8)) if g.area < 1e6 else None, clareiras(g, arvore, pols, ocupado)]
     print(len(s), 'praças')
-    return [[*q[:4], q[5]] for q in s.values()]
+    return [[*q[:4], *q[5:]] for q in s.values()]
+
+
+class Leitor(pickle.Unpickler):
+    def find_class(self, modulo, nome):
+        return getattr(gerar_cidade, nome) if modulo == '__main__' else super().find_class(modulo, nome)
 
 
 def main():
     pols, alt = lidos()
     arvore = shapely.STRtree(pols)
     print(len(pols), 'prédios')
-
-    class Leitor(pickle.Unpickler):
-        def find_class(self, modulo, nome):
-            return getattr(gerar_cidade, nome) if modulo == '__main__' else super().find_class(modulo, nome)
 
     with open(PROC / 'ctx.pkl', 'rb') as f:
         ctx = Leitor(f).load()
@@ -269,6 +379,11 @@ def main():
     ruas = shapely.STRtree([LineString(v['p']) for v in vias if v['tipo'] < 3])
 
     saida = {'obras': obras(pols, alt, arvore, ruas)}
+    for k, (c, w, d) in NOVAS.items():
+        q = terreno(c, w, d, arvore, vias)
+        print(f"  {k}: {q and (q['c'], q['n'], q['w'], q['d'])}")
+        if q:
+            saida['obras'][k] = q
     base.IGREJAS, base.HISTORICOS = IGREJAS, HISTORICOS
     base.FORA_IGREJA = ('Últimos Dias', 'Espírita', 'Batista', 'Mundial', 'Universal', 'Salão', 'Celeiro', 'Adventista')
     base.historia(saida, pols, arvore, ruas)
@@ -280,7 +395,10 @@ def main():
         saida['igrejas'].append([nome, *q['c'], q['w'], q['d'], *q['n'], feitio, torres, friso, porta, voluta, hist, [t[:2] for t in q['troca']], alto])
     lugares, usados = enderecos(pols, alt, arvore, ruas)
     for k, (nome, cat) in PORTAS.items():
-        q = saida['obras'][k]
+        q = saida['obras'].get(k)
+        if not q:
+            continue
+        lugares = [l for l in lugares if l[0] != nome]
         r = np.array(q['m']['p']).reshape(-1, 2)[:q['m']['n'][0]]
         _, a, u, n, L = fachada(Polygon(r), Point(np.array(q['c']) + np.array(q['n']) * q['d'] / 2), arvore, ruas, 14) or fachada(Polygon(r), None, arvore, ruas, 8)
         c = a + u * L / 2
@@ -296,7 +414,7 @@ def main():
             altos.append([*(round(float(v), 1) for v in a + u * L / 2), *(round(float(v), 3) for v in n), round(float(alt[k]), 1)])
     print(len(altos), 'portarias de prédios altos;', len(donos), 'marcos com modelo')
     saida.update(predios=altos, calcadoes=base.calcadoes(), categorias=base.CATEGORIAS, lugares=lugares, postos=postos(pols, arvore, vias), trem=trem(R, pols, arvore, vias),
-                 arroios=json.loads((PROC / 'arroios.json').read_text(encoding='utf-8')), pracas=pracas())
+                 arroios=agua_dos_arroios(R), pracas=pracas(pols, arvore, vias), paineis=paineis(vias))
     (OUT / 'marcos.js').write_text('/* Gerado por scripts/novohamburgo/marcos_nh.py. © OpenStreetMap contributors (ODbL). */\nwindow.MTAIlhaMarcosDados='
                                    + json.dumps(saida, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
     print((OUT / 'marcos.js').stat().st_size // 1000, 'KB')

@@ -4,9 +4,9 @@ Gerado por `gerar_cidade.py`. Ruas contam só as de carro (principal, coletora e
 
 | Ladrilhos | Ruas | Sem nome | Prédios | Altura estimada | A mais de 60 m de uma rua |
 |---|---|---|---|---|---|
-| 1064 | 2274 km | 219.0 km (10%) | 154655 | 9809 (6%) | 1385 (1%) |
+| 1064 | 2274 km | 219.0 km (10%) | 160106 | 10108 (6%) | 1586 (1%) |
 
-1064 ladrilhos, 40 MB gzip, 2458 km no grafo, 646878 árvores, grafo 582 KB com gzip.
+1064 ladrilhos, 40 MB gzip, 2458 km no grafo, 646881 árvores, grafo 582 KB com gzip.
 
 ## Ladrilhos com mais rua sem nome (m)
 
@@ -32,18 +32,18 @@ Gerado por `gerar_cidade.py`. Ruas contam só as de carro (principal, coletora e
 
 | Ladrilho | Valor | De um total de |
 |---|---|---|
-| -3_13 | 21 | 413 |
+| -3_20 | 24 | 216 |
+| -3_13 | 21 | 416 |
 | 10_-1 | 19 | 122 |
+| -5_10 | 18 | 330 |
 | 12_10 | 18 | 33 |
+| 14_12 | 18 | 30 |
+| -13_2 | 17 | 83 |
 | -9_21 | 17 | 20 |
 | 13_17 | 17 | 34 |
 | -13_-14 | 16 | 16 |
 | -9_20 | 16 | 24 |
 | 10_18 | 16 | 93 |
-| -3_20 | 15 | 195 |
 | 11_-13 | 15 | 18 |
 | -1_14 | 14 | 258 |
-| 5_-14 | 13 | 33 |
-| 13_20 | 13 | 28 |
-| 4_-12 | 12 | 26 |
-| 7_-14 | 12 | 64 |
+| 11_13 | 14 | 25 |

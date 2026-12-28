@@ -391,7 +391,7 @@ def alargar(vias, pols):
         t, mao, alca = v['tipo'], v['mao'], v['hw'].endswith('_link')
         beco = v['rotulo'].split(' ')[0] in ('Servidão', 'Beco', 'Travessa', 'Vila', 'Passagem', 'Rodo')
         if t == 4:                      # rua de pedestre (Felipe Schmidt, Trajano...): de fachada a fachada
-            v['w'] = round(max(4., min(11., vao + 1.8)), 2)
+            v['w'] = 10. if v['rotulo'].startswith('Calçadão') else round(max(4., min(11., vao + 1.8)), 2)      # os contornos do satélite cobrem o calçadão
             if v['piso'] != 2:
                 v['piso'] = 5
             continue
@@ -722,6 +722,40 @@ def copas(b, foto):
     return np.where((dado < chance) & (fino > .72), 5 + 9 * alto + mata * 3 + fino * .5, 0).astype(np.float32)
 
 
+def lotear(pol, alto, x0, z0):
+    """Corta um contorno grande em lotes quando a altura medida varia muito dentro dele; galpão de altura única fica inteiro."""
+    i0, j0, i1, j1 = (int(v) for v in ((pol.bounds[0] - x0) // 2, (pol.bounds[1] - z0) // 2, (pol.bounds[2] - x0) // 2 + 1, (pol.bounds[3] - z0) // 2 + 1))
+    q = alto[max(0, j0):j1, max(0, i0):i1]
+    q = q[q > 2]
+    c = pol.representative_point()
+    centro = any(math.hypot(c.x - x, c.y - z) < r for x, z, r in CENTROS)
+    if q.size < 40 or q.std() < (2.2 if centro else 3.4):
+        return [pol]
+    ret = np.array(pol.minimum_rotated_rectangle.exterior.coords)
+    u, v = ret[1] - ret[0], ret[2] - ret[1]
+    if np.hypot(*u) < np.hypot(*v):
+        u, v = v, u
+    Lu, Lv = np.hypot(*u), np.hypot(*v)
+    canto = ret[:4].mean(0) - u / 2 - v / 2
+    sorte = np.random.default_rng(int(abs(c.x * 31 + c.y * 17)) + 3)
+    cortes = [0.]
+    while cortes[-1] < Lu:
+        cortes.append(cortes[-1] + sorte.uniform(14, 25))
+    cortes[-1] = Lu
+    if len(cortes) > 2 and cortes[-1] - cortes[-2] < 8:
+        cortes.pop(-2)
+    fundo = max(1, round(Lv / 30))
+    partes = []
+    for a, b in zip(cortes, cortes[1:]):
+        for k in range(fundo):
+            e, f = (canto + u * (t / Lu) + v * (w / fundo) for t, w in ((a, k), (b, k + 1)))
+            g, h = canto + u * (b / Lu) + v * (k / fundo), canto + u * (a / Lu) + v * ((k + 1) / fundo)
+            for r in shapely.get_parts(pol.intersection(Polygon([e, g, f, h]))):
+                if r.geom_type == 'Polygon' and r.area >= 25:
+                    partes.append(r)
+    return partes if sum(r.area for r in partes) > pol.area * .9 else [pol]
+
+
 def predios(b, osm, terra, vias, R, alto):
     x0, z0 = b[0] * BLOCO, b[1] * BLOCO
     casa = lambda g: (c := g.representative_point()).x // BLOCO == b[0] and c.y // BLOCO == b[1]
@@ -745,6 +779,13 @@ def predios(b, osm, terra, vias, R, alto):
             vistos.add(w)
             pols.append(r)
             dados.append(0)
+    # quadra inteira num contorno só: o satélite junta prédios colados; a altura medida diz onde um acaba e o outro começa
+    novos, alturas = [], []
+    for r, h in zip(pols, dados):
+        partes = lotear(r, alto, x0, z0) if not h and r.area > 900 else [r]
+        novos += partes
+        alturas += [h] * len(partes)
+    pols, dados = novos, alturas
     # altura do levantamento: quantil 65% de MDS - MDT dentro do contorno recuado
     aff = rasterio.Affine(2, 0, x0, 0, 2, z0)
     dentro = [(q, k + 1) for k, q in enumerate(shapely.buffer(pols, -.85)) if not q.is_empty] if pols else []
@@ -760,7 +801,7 @@ def predios(b, osm, terra, vias, R, alto):
                 medido[k] = val[a + int((n - 1) * .65)]
     quadro = box(x0 - 60, z0 - 60, x0 + BLOCO + 60, z0 + BLOCO + 60)
     perto = [v for v in vias if v['linha'].intersects(quadro)]
-    ruas = [v['linha'].buffer(v['w'] / 2 + .3, cap_style='flat') for v in perto if v['tipo'] <= 2 and not v['ponte']]
+    ruas = [v['linha'].buffer(v['w'] / 2 + .3, cap_style='flat') for v in perto if (v['tipo'] <= 2 or v['rotulo'].startswith('Calçadão')) and not v['ponte']]
     arv = shapely.STRtree(ruas)
     movimento = shapely.STRtree([v['linha'].buffer(v['w'] / 2 + 9) for v in perto if v['tipo'] <= 1 and not v['ponte']])
     saida = {}

@@ -1,5 +1,5 @@
-/* Manezinho GTA — Ilha real: endereços de verdade (?ilha).
-   Letreiros e portas dos 3 mil endereços (ilha/marcos.js), entrada nos prédios e terraços.
+/* Novo Hamburgo GTA — endereços de verdade.
+   Letreiros e portas dos endereços do mapa (dados/marcos.js), entrada nos prédios e terraços. Nasceu de ilha-lugares.js (Floripa).
    Só existe o que está perto: letreiros até 190 m, portas até 45 m, e cada interior é montado quando alguém entra.
    Interiores ficam a 900 m de altura, na vertical do prédio real, para não brigar com a fachada de verdade. */
 window.MTAIlhaLugares = (() => {
@@ -150,11 +150,12 @@ window.MTAIlhaLugares = (() => {
     return colher(K, q, () => sala(q, K, em));
   }
   function sala(q, K, em) {
-    const W2 = { banco: [15, 13], mercado: [24, 18], loja: [18, 15], hotel: [18, 14], policia: [18, 14], academia: [18, 14], escola: [16, 13], predio: [12, 11], igreja: [11, 21], feira: [40, 18] }[q.cat] ?? [14, 13];
-    const grande = /havan|koerich|milium|atacad|bistek|angeloni/i.test(q.nome), [w, d] = grande ? [36, 26] : W2, H = grande ? 5.4 : q.cat === "igreja" ? 7 : q.cat === "feira" ? 6 : 3.7;
+    const W2 = { banco: [15, 13], mercado: [24, 18], loja: [18, 15], hotel: [18, 14], policia: [18, 14], academia: [18, 14], escola: [16, 13], predio: [12, 11], igreja: [11, 21] }[q.cat] ?? [14, 13];
+    const lanche = /mcdonald|burger king|subway/i.test(q.nome), unicred = /unicred/i.test(q.nome);
+    const grande = /havan|koerich|milium|atacad|bistek|angeloni/i.test(q.nome), [w, d] = grande ? [36, 26] : lanche ? [20, 17] : unicred ? [18, 15] : W2, H = grande ? 5.4 : q.cat === "igreja" ? 7 : lanche ? 4.2 : 3.7;
     const site = em(w, d), b = K.place(site), { box, slab, label, pos, room, W, D } = b, { world, points } = K;
     const marca = MARCAS.find(m => m[0].test(q.nome)), cor = parseInt((marca?.[1] ?? (CORES[q.cat] ?? CORES.loja)[0]).slice(1), 16), CLARO = 0xe9e4d8, MAD = 0x8a6242, MET = 0x4b5660, PRETO = 0x24282d;
-    const piso = { banco: 0xaeb0ac, bar: 0x6b4a33, restaurante: 0x9a7452, cafe: 0xa9835e, hospital: 0xe1e8e3, academia: 0x3b3f44, predio: 0xa89c86, igreja: 0x8f5f3e, feira: 0xa8a08c, hotel: 0xc9b99c }[q.cat] ?? 0xb9b5aa;
+    const piso = { banco: 0xaeb0ac, bar: 0x6b4a33, restaurante: 0x9a7452, cafe: 0xa9835e, hospital: 0xe1e8e3, academia: 0x3b3f44, predio: 0xa89c86, igreja: 0x8f5f3e, hotel: 0xc9b99c }[q.cat] ?? 0xb9b5aa;
     K.frame(b, 0, H, CLARO);
     slab(0, 0, W * 2, D * 2, 0, piso);
     box(0, H - .08, 0, W * 2, .16, D * 2, 0xf1efe8);
@@ -183,6 +184,34 @@ window.MTAIlhaLugares = (() => {
         if (c[q.nome] !== dia) { c[q.nome] = dia; s.money += 150; world.saveProfile(); world.notify("Rendimento do dia creditado · R$ 150", 2.8); }
         world.bank({ name: q.nome });          // tela de banco do próprio jogo: depósito e saque
       });
+      if (unicred) {
+        // agência da cooperativa: painel verde, mesas de gerente, sala de espera e plantas
+        label("COOPERATIVA DE CRÉDITO", 0, 2.35, -D + .27, 5.4, .36);
+        for (const l of [-1, 1]) { box(l * (W - .2), 1.9, -1, .08, 2.2, 6, 0x0b6b3a); label("Bem-vindo, cooperado", l * (W - .27), 2.2, -1, 4.6, .4, -l * Math.PI / 2); }
+        for (const z of [-1.8, .9]) { const x = W - 3; box(x, .74, z, 1.5, .06, .8, MAD, true); box(x, .37, z, 1.3, .7, .06, MAD); box(x - .2, 1.02, z, .55, .36, .05, PRETO); for (const l of [-1, 1]) box(x, .45, z + l * .95, .55, .1, .5, 0x0b6b3a, true); gente(semente + 20 + z * 3 | 0, x, z - 1, 0, { shirt: 0x0b6b3a }); }
+        for (const l of [-1, 1]) { box(l * 2.6, .4, D - 1, .5, .8, .5, 0xe9e4d8, true); box(l * 2.6, 1.2, D - 1, .8, .9, .8, 0x3f6b39); }
+        ponto(W - 3, 2.6, "Falar com a gerente · Unicred", () => { const s = world.save, h = new Date().toDateString(); if (s.nhGerente === h) { world.notify("Sobras do ano já creditadas. Volte amanhã!", 2.6); return; } s.nhGerente = h; s.money += 250; world.saveProfile(); world.notify("Distribuição de sobras da cooperativa · R$ 250", 3); });
+      }
+    } else if (lanche) {
+      const mc = /mcdonald/i.test(q.nome), bk = /burger/i.test(q.nome), c1 = cor, c2 = mc ? 0xffc72c : bk ? 0xf5ebdc : 0xffc20d, pedido = mc ? "Lanche, batata e refri" : bk ? "Grelhado, batata e refri" : "Baguete de 30 cm e refri";
+      // balcão com caixas, painéis de cardápio acesos e cozinha de inox atrás
+      balcao(-1.6, -D + 3.6, W * 1.1, c1);
+      for (let i = 0; i < 3; i++) { const x = -5.4 + i * 3.2; box(x, 1.32, -D + 3.6, .42, .34, .3, PRETO); box(x, 1.32, -D + 3.78, .36, .26, .03, 0x7fc4ea); gente(semente + i, x + .7, -D + 2.7, 0, { shirt: c1 }); }
+      for (let i = 0; i < 5; i++) { const x = -6.6 + i * 2.5; box(x, 2.75, -D + 1.9, 2.3, .95, .08, PRETO); box(x, 2.95, -D + 1.96, 2, .34, .02, [0xd98a3d, 0xe9c46a, 0xb5483a, 0xf0e2c0, 0x8a4a1c][i]); for (let k = 0; k < 3; k++) box(x - .3 + (k & 1) * .1, 2.62 - k * .11, -D + 1.96, 1.2, .04, .02, 0xffffff); }
+      for (const x of [-6.8, -4.2, -1.6, 1]) { box(x, .55, -D + .7, 2.3, 1.1, .8, 0xb9c0c4, true); box(x, 1.14, -D + .7, 2.3, .06, .86, 0xd9dee0); } box(-3, 2, -D + .7, 6, .7, .9, 0xa9b0b4);
+      // lanches prontos na estufa
+      for (let k = 0; k < 9; k++) { box(-5 + k * .8, 1.24, -D + .8, .3, .1, .3, 0xc98a42); box(-5 + k * .8, 1.31, -D + .8, .32, .04, .32, 0x5b8a34); box(-5 + k * .8, 1.37, -D + .8, .28, .08, .28, 0xd99a52); }
+      // totens de autoatendimento
+      for (const z of [-.6, 1.2]) { box(-W + 1, 1, z, .3, 2, .8, c1, true); box(-W + 1.17, 1.35, z, .03, 1, .62, 0x9fd6f2); box(-W + 1.18, 1.72, z, .03, .18, .5, c2); }
+      label("PEÇA AQUI", -W + 1.2, 2.25, .3, 1.8, .3, Math.PI / 2);
+      // sofás de encosto alto junto à parede e mesas soltas
+      for (const z of [-2.6, 0, 2.6]) { const x = W - 1.9; box(x, .72, z, 1.5, .06, .8, 0xefe6d4, true); box(x, .36, z, .1, .7, .1, MET); for (const l of [-1, 1]) { box(x, .3, z + l * .85, 1.6, .5, .5, c1, true); box(x, .85, z + l * 1.1, 1.6, .7, .12, c1); } box(x - .3, .77, z, .5, .03, .36, 0xb5483a); box(x - .3, .84, z, .16, .1, .16, 0xc98a42); box(x - .08, .86, z + .06, .1, .16, .1, 0xffffff); }
+      for (const x of [-3.6, -.6, 2.4]) mesa(x, 2.2);
+      gente(semente + 9, W - 1.9, -1.8, Math.PI); gente(semente + 11, -2.7, 2.2, -Math.PI / 2); gente(semente + 13, -3.6, -.9, Math.PI);
+      for (let x = -W + 1; x < W; x += 2) for (let z = -D + 5; z < D; z += 2) box(x + (z & 2 ? 1 : 0), .012, z, .96, .02, .96, z & 2 ? c2 : 0xd9d3c6);
+      box(0, H - 1.25, -D + .2, W * 2 - .4, .14, .08, c2);
+      ponto(-1.6, -D + 5, `Pedir · ${pedido} · R$ 32`, paga(32, 70, pedido + " na bandeja"));
+      ponto(-W + 2.1, .3, "Sobremesa no totem · R$ 9", paga(9, 20, mc ? "Casquinha de baunilha" : "Sorvete com calda"));
     } else if (["restaurante", "bar", "cafe"].includes(q.cat)) {
       balcao(0, -D + 2.1, W * 1.35, q.cat === "bar" ? 0x4a2f1f : cor);
       for (const h of [1.5, 2.05]) { box(0, h, -D + .45, W * 1.4, .06, .4, MAD); for (let i = 0; i < 16; i++) box(-W * .65 + i * W * 1.3 / 15, h + .18, -D + .45, .1, .3, .1, [0x3b6b35, 0x8a4a1c, 0xc9b25a, 0x7c1f22][i % 4]); }
@@ -225,24 +254,6 @@ window.MTAIlhaLugares = (() => {
       box(0, 3.6, D - 1.6, W * 2, .16, 2.8, MAD); for (let x = -W + .4; x < W; x += .5) box(x, 4.1, D - 3, .06, .9, .06, MAD); box(0, 4.56, D - 3, W * 2, .08, .1, MAD);   // coro
       gente(semente, 2.6, D - 6.9, Math.PI); gente(semente + 3, -3.4, D - 9.6, Math.PI);
       ponto(0, -D + 4.6, "Acender uma vela", () => { world.player.health = 100; world.notify("Vela acesa. Vida restaurada.", 2.5); });
-    } else if (q.cat === "feira") {
-      // corredor central com boxes dos dois lados, como nas alas do Mercado Público
-      const NOMES = ["Peixaria", "Box 32 · Pastel e chope", "Frutas da Ilha", "Rendas e crivos", "Empório do mel", "Peixe fresco", "Cachaças", "Cestaria", "Ostras", "Temperos"];
-      for (let i = 0; i < 10; i++) {
-        if (i === 5) continue;                 // vão da porta
-        const l = i % 2 ? 1 : -1, x = -W + 4.4 + (i / 2 | 0) * 7.8, z = l * (D - 2.1), c = [0x2f6b52, 0xd9a23c, 0xb5483a, 0x4c86b8, 0x8a5a3c][i * 3 % 5];
-        for (const e of [-3.85, 3.85]) box(x + e, 1.8, z, .16, 3.6, 4, 0xecc65f, true);
-        box(x, .5, z - l * 1.7, 6.6, 1, .8, 0xf4efe2, true); box(x, 1.03, z - l * 1.7, 6.8, .08, 1, c); box(x, 3.35, z - l * 1.95, 7.5, .62, .12, c); label(NOMES[i], x, 3.35, z - l * 2.04, 5.6, .44, l > 0 ? Math.PI : 0);
-        box(x, 2.85, z - l * 2.5, 7.4, .08, 1.3, i & 2 ? 0xf6f4ec : c);
-        const pal = [[0x9fb2bd, 0xc98f86, 0x7d929d], [0xc9a24c, 0x7a4a24, 0xe6dfcc], [0xc23b2a, 0xe0a52a, 0x4f8a3b], [0xf6f4ec, 0xe8d9c9, 0xffffff], [0xd99a2b, 0x8a4a1c, 0xe9c46a]][(i / 1 | 0) % 5];
-        for (let k = 0; k < 9; k++) for (const r of [-.22, .22]) box(x - 3 + k * .75, 1.16, z - l * 1.7 + r, .5, .18, .32, pal[(k + (r > 0 ? 1 : 0)) % 3]);
-        for (const h of [1.5, 2.2, 2.9]) { box(x, h, z + l * 1.7, 7, .06, .4, MAD); for (let k = 0; k < 11; k++) box(x - 3.2 + k * .64, h + .2, z + l * 1.7, .26, .34, .24, pal[k % 3]); }
-        gente(semente + i, x + 1.2, z, l > 0 ? Math.PI : 0, { shirt: c });
-      }
-      for (let i = -3; i <= 3; i++) if (i) mesa(i * 5.2, 0);
-      for (let x = -W + 2; x < W; x += 5) { box(x, H - .5, 0, .2, .24, D * 2, 0xf6f4ec); for (const l of [-1, 1]) box(x, H - 1, l * 2.6, .12, .12, 4, 0xf6f4ec); }
-      ponto(-W + 12.2, D - 5.2, "Pastel de berbigão e chope · R$ 24", paga(24, 50, "Pastel de berbigão no Box 32"));
-      ponto(-W + 4.4, -D + 5.2, "Comprar tainha fresca · R$ 30", paga(30, 60, "Tainha escalada, embrulhada no jornal"));
     } else if (q.cat === "escola") {
       box(0, 1.8, -D + .3, W * 1.2, 1.3, .06, 0x24493a);
       for (const x of [-4.5, -1.5, 1.5, 4.5]) for (const z of [-1.8, .4, 2.6]) { box(x, .7, z, 1.1, .05, .6, MAD, true); box(x, .42, z + .7, .45, .05, .45, cor); }

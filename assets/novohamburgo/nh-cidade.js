@@ -162,12 +162,11 @@ window.MTACidadeNH = (() => {
   // ---------------------------------------------------------------- arroios: lâmina d'água turva no fundo da calha
   let matAgua = null;
   const aguaDe = T => matAgua ??= new T.StandardMaterial({ color: 0x5b5a44, roughness: .16, metalness: .05 });
-  { const por = new Map();
-    for (const [nome, meia, c] of D.arroios) for (let k = 0; k < c.length / 3 - 1; k++) { const ch = Math.floor(c[k * 3] / LADO) + "_" + Math.floor(c[k * 3 + 1] / LADO); (por.get(ch) ?? por.set(ch, []).get(ch)).push([c, k, meia]); }
-    for (const l of por.values()) registrar(l[0][0][l[0][1] * 3], l[0][0][l[0][1] * 3 + 1], q => {
+  { const por = new Map(); // cada vértice: margem esquerda, margem direita e nível
+    for (const [, c] of D.arroios) for (let k = 0; k < c.length / 5 - 1; k++) { const ch = Math.floor(c[k * 5] / LADO) + "_" + Math.floor(c[k * 5 + 1] / LADO); (por.get(ch) ?? por.set(ch, []).get(ch)).push([c, k]); }
+    for (const l of por.values()) registrar(l[0][0][l[0][1] * 5], l[0][0][l[0][1] * 5 + 1], q => {
       const P = [], N = [], I = [];
-      const lado = (c, k) => { const n = c.length / 3, a = Math.max(0, k - 1), b = Math.min(n - 1, k + 1), dx = c[b * 3] - c[a * 3], dz = c[b * 3 + 1] - c[a * 3 + 1], L = Math.hypot(dx, dz) || 1; return [-dz / L, dx / L]; };
-      for (const [c, k, meia] of l) { const v = P.length / 3; for (const i of [k, k + 1]) { const n = lado(c, i); for (const s of [-1, 1]) { P.push(c[i * 3] + n[0] * s * meia - q.ox, c[i * 3 + 2], c[i * 3 + 1] + n[1] * s * meia - q.oz); N.push(0, 1, 0); } } I.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); }
+      for (const [c, k] of l) { const v = P.length / 3; for (const i of [k * 5, k * 5 + 5]) { P.push(c[i + 2] - q.ox, c[i + 4], c[i + 3] - q.oz, c[i] - q.ox, c[i + 4], c[i + 1] - q.oz); N.push(0, 1, 0, 0, 1, 0); } I.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); }
       const g = new q.T.BufferGeometry(); g.setAttribute("position", new q.T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute("normal", new q.T.BufferAttribute(new Float32Array(N), 3)); g.setIndex(I); g.computeBoundingSphere();
       const m = new q.T.Mesh(g, aguaDe(q.T)); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = "arroio"; q.grupo.add(m);
     }, [], [], "arroio"); }
@@ -189,6 +188,10 @@ window.MTACidadeNH = (() => {
     }, bombas.map(p => [p[0], p[1], .4, .6, ang, -5, 400]), [], nome);
   }
 
+  // ---------------------------------------------------------------- totens de entrada das universidades e dos estádios
+  for (const [nome, x, z, a, fundo] of [["UNIVERSIDADE\nFEEVALE\nCampus II", 1389, -2207, -1.45, "#123f73"], ["UNIVERSIDADE\nFEEVALE\nCampus I", 2041, -831, .82, "#123f73"], ["UNISINOS", -2010, 11985, 0, "#8c1d2c"], ["ESTÁDIO\nDO VALE", -850, 4444, 0, "#22428a"], ["ESTÁDIO\nCRISTO REI", -1985, 10698, 0, "#0f3f8a"]])
+    registrar(x, z, k => { const o = obra(k); totem(k, o, x, z, [Math.sin(a) || 0, Math.cos(a)], 5.4, 2.8, 3, nome, fundo, "#ffffff", C.branco); o.malha(k.material); }, [[x, z, .6, .6, 0, -5, 400]], [], "");
+
   // ---------------------------------------------------------------- praças: coreto, bancos e pombas
   // "Praça das Pombas" é nome popular que o mapa não traz: as pombas ficam nas três praças antigas do Centro
   const COM_POMBAS = [["Praça do Imigrante", 417, -53], ["Praça Vinte de Setembro", 587, -377], ["Calçadão Osvaldo Cruz", 546, -36], ["Praça da Matriz", 2117, -1068], ["Parcão", 2353, 273], ["Praça do Imigrante de São Leopoldo", -1288, 8217]];
@@ -205,6 +208,46 @@ window.MTACidadeNH = (() => {
       o.malha(k.material);
     };
   }
+  // ---- mobiliário das praças (clareiras já escolhidas por marcos_nh.py): placa com o nome, largo com bancos e luminárias, brinquedos e academia ao ar livre
+  const dentroDe = (p, n, x, z) => { let d = false; for (let i = 0, j = n - 1; i < n; j = i++) { const a = p[i * 2], b = p[i * 2 + 1], c = p[j * 2], e = p[j * 2 + 1]; if (b > z !== e > z && x < (c - a) * (z - b) / (e - b) + a) d = !d; } return d; };
+  const P_VERM = lin(0xc8342c), P_AMAR = lin(0xf0b429), P_AZUL = lin(0x2368a8), P_VERD = lin(0x2f8f4e), P_MADEIRA = lin(0x8a5f3a), P_FERRO = lin(0x33383c), P_AREIA = lin(0xd9c28f), P_SAIBRO = lin(0xc4a67c);
+  function disco(o, k, x, z, r, cor) { const y = k.solo(x, z); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832, b = (i + 1) / 14 * 6.2832, p = t => { const u = x + Math.cos(t) * r, v = z + Math.sin(t) * r; return [u, k.solo(u, v) + .05, v]; }; o.face([p(a), p(b), [x, y + .06, z], [x, y + .06, z]], [0, 1, 0], cor, LISO); } }
+  function banco(o, k, x, z, a) { const c = Math.cos(a), s = Math.sin(a), y = k.solo(x, z); for (const u of [-.7, .7]) o.caixa(x + c * u, y - .2, z + s * u, .1, .62, .45, a, P_FERRO, LISO, 4); o.caixa(x, y + .42, z, 1.8, .07, .48, a, P_MADEIRA, LISO, 4); o.caixa(x - s * .24, y + .58, z + c * .24, 1.8, .4, .06, a, P_MADEIRA, LISO, 4); }
+  function luminaria(o, k, x, z) { const y = k.solo(x, z); o.viga([x, y - .3, z], [x, y + 3.6, z], .1, P_FERRO); o.caixa(x, y + 3.6, z, .5, .1, .5, 0, P_FERRO, LISO, 4); o.caixa(x, y + 3.7, z, .36, .36, .36, .78, lin(0xfff1c9), LISO, 4); }
+  function brinquedos(o, k, x, z) {
+    const y = k.solo(x, z); disco(o, k, x, z, 5.6, P_AREIA);
+    // balanço
+    for (const e of [-2, 2]) for (const s of [-.8, .8]) o.viga([x + e, y - .2, z - 3 + s], [x + e, y + 2.4, z - 3], .09, P_AZUL); o.viga([x - 2, y + 2.4, z - 3], [x + 2, y + 2.4, z - 3], .1, P_AZUL);
+    for (const e of [-.9, .9]) { for (const s of [-.22, .22]) o.viga([x + e + s, y + 2.4, z - 3], [x + e + s, y + .55, z - 3], .025, P_FERRO); o.caixa(x + e, y + .5, z - 3, .56, .05, .24, 0, P_VERM, LISO, 4); }
+    // escorregador com casinha
+    for (const u of [-.6, .6]) for (const v of [-.6, .6]) o.viga([x - 2.4 + u, y - .2, z + 1.6 + v], [x - 2.4 + u, y + 2.7, z + 1.6 + v], .1, P_AMAR);
+    o.caixa(x - 2.4, y + 1.4, z + 1.6, 1.4, .1, 1.4, 0, P_MADEIRA, LISO, 4); for (const l of [-1, 1]) o.face([[x - 3.3, y + 2.6, z + 1.6 + l * .9], [x - 1.5, y + 2.6, z + 1.6 + l * .9], [x - 1.5, y + 3.4, z + 1.6], [x - 3.3, y + 3.4, z + 1.6]], [0, .7, l * .7], P_VERM, LISO);
+    o.face([[x - 1.8, y + 1.5, z + 1.2], [x - 1.8, y + 1.5, z + 2], [x + .9, y + .3, z + 2], [x + .9, y + .3, z + 1.2]], [.4, .9, 0], P_AMAR, LISO); for (const v of [1.2, 2]) o.viga([x - 1.8, y + 1.65, z + v], [x + .9, y + .45, z + v], .12, P_VERM);
+    for (let i = 0; i < 5; i++) o.caixa(x - 3.2, y + .2 + i * .27, z + 1.6, .1, .06, .9, 0, P_FERRO, LISO, 4);
+    // gangorra
+    o.caixa(x + 2.8, y, z + .6, .3, .5, .3, 0, P_VERD, LISO, 4); o.viga([x + 2.8, y + .3, z - 1], [x + 2.8, y + .8, z + 2.2], .18, P_VERM);
+  }
+  function aoArLivre(o, k, x, z) {
+    const y = k.solo(x, z); disco(o, k, x, z, 4.6, P_SAIBRO);
+    for (let i = 0; i < 5; i++) { const a = i * 1.2566, u = x + Math.cos(a) * 2.7, v = z + Math.sin(a) * 2.7, cor = i % 2 ? P_AMAR : P_VERD; o.viga([u, y - .2, v], [u, y + 1.9, v], .13, cor); o.viga([u - .55, y + 1.55, v], [u + .55, y + 1.55, v], .07, cor); for (const e of [-.45, .45]) { o.viga([u + e, y + 1.55, v], [u + e * 1.3, y + .45, v + .5], .06, P_FERRO); o.caixa(u + e * 1.3, y + .36, v + .5, .3, .06, .42, 0, P_FERRO, LISO, 4); } }
+  }
+  function praca(q, L) {
+    const m = q[4], n = m.n[0], P = m.p, [cx, cz, folga] = L[0], imig = Math.hypot(cx - 417, cz + 53) < 60 && /Imigrante/.test(q[0]);
+    return k => {
+      const o = obra(k);
+      if (!imig) { const r = Math.min(7, folga - 1.5); disco(o, k, cx, cz, r, P_SAIBRO); for (let i = 0; i < 6; i++) { const a = i * 1.0472 + .4; banco(o, k, cx + Math.cos(a) * (r - .9), cz + Math.sin(a) * (r - .9), a - Math.PI / 2); } for (let i = 0; i < 3; i++) { const a = i * 2.0944; luminaria(o, k, cx + Math.cos(a) * r, cz + Math.sin(a) * r); } }
+      if (L[1] && L[1][2] > 6.5) brinquedos(o, k, L[1][0], L[1][1]);
+      if (L[2] && L[2][2] > 5.5) aoArLivre(o, k, L[2][0], L[2][1]);
+      if (L[3]) for (const e of [-1.6, 1.6]) { banco(o, k, L[3][0], L[3][1] + e, e > 0 ? 0 : Math.PI); luminaria(o, k, L[3][0] + 2, L[3][1] + e); }
+      // placa: no meio do lado mais longo, 2 m para dentro
+      let b = 0, bl = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n, l = Math.hypot(P[j * 2] - P[i * 2], P[j * 2 + 1] - P[i * 2 + 1]); if (l > bl) { bl = l; b = i; } }
+      const j = (b + 1) % n, tx = (P[j * 2] - P[b * 2]) / bl, tz = (P[j * 2 + 1] - P[b * 2 + 1]) / bl, mx = (P[j * 2] + P[b * 2]) / 2, mz = (P[j * 2 + 1] + P[b * 2 + 1]) / 2; let nx = -tz, nz = tx; if (dentroDe(P, n, mx + nx * 2, mz + nz * 2)) { nx = -nx; nz = -nz; }
+      const x = mx - nx * 2, z = mz - nz * 2, y = k.solo(x, z), nome = q[0].replace(/Parque Municipal Henrique Luis Roessler \(Parcão\)/, "Parcão"), w = Math.min(5, 1.4 + nome.length * .14), g = Math.atan2(tz, tx);
+      o.caixa(x, y - .4, z, w + .5, 1.9, .34, g, C.pedra, [11, 4], 3); placa(k, nome, x + nx * .19, y + .95, z + nz * .19, [nx, nz], w, .8, "#1f5b3a", "#ffffff");
+      o.malha(k.material);
+    };
+  }
+  for (const q of D.pracas) { const L = q[5] ?? []; if (L.length && q[4]) registrar(L[0][0], L[0][1], praca(q, L), [], [], q[0]); }
   registrar(417, -53, coreto(417, -53), [[417, -53, 2.6, 2.6, 0, -5, 400]], [], "Coreto");
   let geoPomba = null, matPomba = null, Inst = null;
   const bandos = COM_POMBAS.map(([nome, x, z], b) => ({ nome, x: x + OX, z, malha: null, voo: 0, aves: Array.from({ length: 34 }, (_, i) => { const a = i * 2.399 + b, r = 2.5 + (i * 37 % 100) / 100 * 9; return { x: Math.cos(a) * r + 6, z: Math.sin(a) * r + 6, yaw: a * 3, fase: i * 1.7, alt: 4 + i % 7, raio: 8 + i % 9 }; }) }));
@@ -235,6 +278,43 @@ window.MTACidadeNH = (() => {
       });
       b.malha.instanceMatrix.needsUpdate = true;
     }
+  }
+
+  // ---------------------------------------------------------------- painéis verdes da BR-116 e da RS-239, com os destinos reais
+  for (const [linhas, x, z, ang, larg] of D.paineis ?? []) {
+    const c = Math.cos(ang), s = Math.sin(ang), h = Math.max(larg / 2, 3.5) + 1.2, L = l => [x - s * h * l, z + c * h * l], w = Math.min(h * 2 - .8, Math.max(4.4, Math.max(...linhas.map(t => t.length)) * .4 + 1)), alt = .5 + linhas.length * .82;
+    registrar(x, z, k => {
+      const o = obra(k), y = k.solo(x, z);
+      for (const l of [-1, 1]) { const p = L(l); o.viga([p[0], k.solo(p[0], p[1]) - 1, p[1]], [p[0], y + 7.6, p[1]], .3, C.cinza); }
+      const p = L(-1), q = L(1); for (const e of [6.9, 7.6]) o.viga([p[0], y + e, p[1]], [q[0], y + e, q[1]], .18, C.cinza);
+      o.caixa(x, y + 5.6, z, w + .2, alt + .2, .12, ang + Math.PI / 2, lin(0xdfe5e2), LISO, 4);
+      placa(k, linhas.join("\n"), x - c * .09, y + 5.7 + alt / 2, z - s * .09, [-c, -s], w, alt, "#0c6b3c", "#ffffff");
+      o.malha(k.material);
+    }, [-1, 1].map(l => [...L(l), .25, .25, 0, -5, 400]), [], "");
+  }
+
+  // ---------------------------------------------------------------- horizonte: morros em volta do mapa, com a serra ao norte
+  const REG = window.MTAIlhaDados.regioes[0], CELH = 250, FORA = 7000, HX = (REG.x1 - REG.x0 + 2 * FORA) / CELH + 1, HZ = (REG.z1 - REG.z0 + 2 * FORA) / CELH + 1, X0 = REG.x0 - FORA, Z0 = REG.z0 - FORA;
+  const HOR = new Float32Array(HX * HZ);
+  { const [gx, gz, gp, gh] = REG.grosso, ruido = (x, z) => Math.sin(x * .0011 + 1.3) * Math.cos(z * .0013 - .4) + .5 * Math.sin(x * .0027 + z * .0019) + .28 * Math.sin(x * .0061 - z * .0053);
+    for (let j = 0; j < HZ; j++) for (let i = 0; i < HX; i++) {
+      const x = X0 + i * CELH, z = Z0 + j * CELH, cx = Math.max(REG.x0, Math.min(REG.x1, x)), cz = Math.max(REG.z0, Math.min(REG.z1, z)), d = Math.hypot(x - cx, z - cz), e = gh[Math.round((cz - REG.z0) / gp) * gx + Math.round((cx - REG.x0) / gp)] / 5;
+      const serra = Math.max(0, Math.min(1, (REG.z0 + 6000 - z) / 9000)), leste = Math.max(0, Math.min(1, (x - REG.x1 + 2000) / 8000)), m = 16 + 210 * serra + 60 * leste + ruido(x, z) * (14 + 90 * serra + 26 * leste), f = 1 - Math.exp(-d / 1100);
+      HOR[j * HX + i] = Math.max(d ? 1.5 : e, e * (1 - f) + m * f);
+    } }
+  /** Altura do lado de fora do mapa, nos mesmos triângulos do desenho. */
+  function fora(x, z) {
+    const u = Math.max(0, Math.min(HX - 1.001, (x - X0) / CELH)), v = Math.max(0, Math.min(HZ - 1.001, (z - Z0) / CELH)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * HX + i;
+    return a + b <= 1 ? HOR[k] + (HOR[k + 1] - HOR[k]) * a + (HOR[k + HX] - HOR[k]) * b : HOR[k + HX + 1] + (HOR[k + HX] - HOR[k + HX + 1]) * (1 - a) + (HOR[k + 1] - HOR[k + HX + 1]) * (1 - b);
+  }
+  let horizonte = null;
+  function montarHorizonte(dbg) {
+    const T = dbg.T3, P = new Float32Array(HX * HZ * 3), K = new Float32Array(HX * HZ * 3), I = [];
+    for (let k = 0; k < HX * HZ; k++) { const i = k % HX, j = k / HX | 0, h = HOR[k], r = Math.abs(Math.sin(i * 12.9 + j * 78.2) * 43758.5) % 1, m = Math.min(1, h / 260); P.set([X0 + i * CELH + OX, h - .25, Z0 + j * CELH], k * 3); K.set([.13 - .05 * m + r * .05, .20 - .04 * m + r * .05, .06 + r * .02], k * 3); }
+    for (let j = 0; j < HZ - 1; j++) for (let i = 0; i < HX - 1; i++) { const x = X0 + (i + .5) * CELH, z = Z0 + (j + .5) * CELH; if (x > REG.x0 && x < REG.x1 && z > REG.z0 && z < REG.z1) continue; const k = j * HX + i; I.push(k, k + HX, k + 1, k + 1, k + HX, k + HX + 1); }
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(P, 3)); g.setAttribute("color", new T.BufferAttribute(K, 3)); g.setIndex(I); g.computeVertexNormals();
+    horizonte = new T.Mesh(g, new T.StandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }));
+    horizonte.name = "horizonte"; horizonte.frustumCulled = false; horizonte.matrixAutoUpdate = false; horizonte.receiveShadow = false; dbg.scene.add(horizonte);
   }
 
   // ---------------------------------------------------------------- pontos de ação (tecla E), lidos por nh-lugares.js
@@ -269,9 +349,10 @@ window.MTACidadeNH = (() => {
   function quadro(dbg) {
     const agora = performance.now() / 1000, dt = Math.min(.1, agora - (ultimo || agora)); ultimo = agora;
     if (dbg.state !== "play" && dbg.state !== "title") return;
+    if (!horizonte) montarHorizonte(dbg);
     for (const t of trens) { andar(t, dt); desenharTrem(t, dbg); }
     if (viagem) levar(dbg);
     pombas(dbg, dt, agora);
   }
-  return Object.freeze({ pisos, pontos, quadro, trens, ESTACOES, noTrilho, bandos, embarcar, get viagem() { return viagem; } });
+  return Object.freeze({ pisos, pontos, quadro, fora, trens, ESTACOES, noTrilho, bandos, embarcar, get viagem() { return viagem; } });
 })();

@@ -91,6 +91,15 @@ window.MTAIlhaMarcos = (() => {
   const meio = m => { const n = m.n[0]; let x = 0, z = 0; for (let i = 0; i < n; i++) { x += m.p[i * 2]; z += m.p[i * 2 + 1]; } return [x / n, z / n]; };
   const chaoDe = (m, solo) => { let a = 1e9, b = -1e9; for (let i = 0; i < m.n[0]; i++) { const h = solo(m.p[i * 2], m.p[i * 2 + 1]); a = Math.min(a, h); b = Math.max(b, h); } return [a, b]; };
 
+  function retangulo(m, ini, n) { // quatro cantos extremos de um contorno quase retangular
+    if (!n) return null;
+    let cx = 0, cz = 0; const p = []; for (let i = ini; i < ini + n; i++) { p.push([m.p[i * 2], m.p[i * 2 + 1]]); cx += m.p[i * 2] / n; cz += m.p[i * 2 + 1] / n; }
+    let l = 0, ux = 1, uz = 0; p.forEach((a, i) => { const b = p[(i + 1) % n], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d > l) { l = d; ux = (b[0] - a[0]) / d; uz = (b[1] - a[1]) / d; } });
+    const canto = (i, j) => p.reduce((s, q) => { const v = i * ((q[0] - cx) * ux + (q[1] - cz) * uz) + j * ((q[1] - cz) * ux - (q[0] - cx) * uz); return v > s[0] ? [v, q] : s; }, [-1e9, null])[1];
+    return [canto(-1, -1), canto(1, -1), canto(1, 1), canto(-1, 1)];
+  }
+  function coluna(o, x, z, y, h, r, cor) { for (let i = 0; i < 10; i++) { const a = i * .6283, b = a + .6283; o.face([[x + Math.cos(a) * r, y, z + Math.sin(a) * r], [x + Math.cos(b) * r, y, z + Math.sin(b) * r], [x + Math.cos(b) * r * .86, y + h, z + Math.sin(b) * r * .86], [x + Math.cos(a) * r * .86, y + h, z + Math.sin(a) * r * .86]], [Math.cos(a + .31), 0, Math.sin(a + .31)], cor, [8, 0], [[0, 0], [.2, 0], [.2, 1], [0, 1]]); } }
+
   // ---------------------------------------------------------------- igrejas
   // eixo local: u para a direita de quem olha a fachada, v para a frente
   const LISO = [11, 6];
@@ -315,6 +324,24 @@ window.MTAIlhaMarcos = (() => {
     // caixa cênica mais alta atrás da plateia
     teatro: { alto: 17, parede: 0xf2f1ec, faixa: 0x35424d, nome: "TEATRO FEEVALE", fundo: "#22384d", tinta: "#ffffff", vidro: true,
       mais(k, o, { y, H, t, n, ang }) { const [x, z] = OB.teatro.c; o.caixa(x - n[0] * 12, H, z - n[1] * 12, 30, 9.5, 22, ang, lin(0xcfd3d4), [8, 0], 5); } },
+    // fachada de colunas brancas com frontão e a estátua no estacionamento
+    havan: { alto: 11.5, parede: 0xf4f5f3, faixa: 0x0b3f96, nome: "HAVAN", fundo: "#0b3f96", tinta: "#ffffff", solta: true,
+      mais(k, o, { y, H, R, n, ang }) {
+        const B = C.branco, W = Math.min(46, OB.havan.w * .62), at = (u, f, y0, w, h, d, cor = B) => { const c = R(u, f); o.caixa(c[0], y0, c[1], w, h, d, ang, cor, LISO, 4); };
+        for (let i = 0; i < 8; i++) { const u = -W / 2 + W * i / 7; if (Math.abs(u) < 4) continue; const c = R(u, 5.2); at(u, 5.2, y - 1, 1.7, 1.5, 1.7); coluna(o, c[0], c[1], y + .5, H - y - 1.4, .55, B); at(u, 5.2, H - .9, 1.6, .5, 1.6); }
+        at(0, 3.2, H - .4, W + 3, 1.3, 6.4); at(0, 6.3, H - .2, W + 3.6, .3, .5, lin(0x0b3f96));
+        const p = (u, f, h) => { const c = R(u, f); return [c[0], h, c[1]]; }, t = H + .9, m = W / 2 + 1.5;
+        for (const f of [6.3, .2]) { const q = [p(-m, f, t), p(m, f, t), p(0, f, t + 5.2)]; o.face([q[0], q[1], q[2], q[2]], [n[0], 0, n[1]], B, LISO); }
+        for (const l of [-1, 1]) o.face([p(l * m, .2, t), p(l * m, 6.3, t), p(0, 6.3, t + 5.2), p(0, .2, t + 5.2)], [n[1] * -l * .3, .9, n[0] * l * .3], lin(0xdfe3e6), LISO);
+        // estátua com tocha: pedestal de pedra e figura verde-cobre
+        const V = lin(0x6fa391), E = R(W / 2 + 12, 14), b = k.solo(E[0], E[1]);
+        o.caixa(E[0], b - 1, E[1], 6.4, 3, 6.4, ang, C.pedra, [11, 4], 3); o.caixa(E[0], b + 2, E[1], 4.4, 8, 4.4, ang, C.pedra, [11, 4], 3); o.caixa(E[0], b + 10, E[1], 5, .6, 5, ang, C.pedra, LISO, 4);
+        for (const [r, h0, h] of [[1.55, 10.6, 2.6], [1.38, 13.2, 2.4], [1.2, 15.6, 2.2], [1.3, 17.8, 1.5], [.4, 19.3, .5], [.58, 19.8, 1.3]]) coluna(o, E[0], E[1], b + h0, h, r, V);
+        for (let i = 0; i < 7; i++) { const a = -1.2 + i * .4; o.viga([E[0], b + 21, E[1]], [E[0] + Math.sin(a) * 1.5 * Math.cos(ang), b + 21 + Math.cos(a) * 1.1, E[1] + Math.sin(a) * 1.5 * Math.sin(ang)], .14, V); }
+        const q = u => [E[0] + Math.cos(ang) * u, E[1] + Math.sin(ang) * u]; let c = q(1.1), d = q(1.7);
+        o.viga([c[0], b + 18.8, c[1]], [d[0], b + 23.2, d[1]], .55, V); o.caixa(d[0], b + 23.1, d[1], .9, .3, .9, ang, V, LISO, 4); coluna(o, d[0], d[1], b + 23.4, .9, .3, lin(0xffc65a));
+        c = q(-1.2); o.caixa(c[0] + n[0] * .9, b + 16.6, c[1] + n[1] * .9, 1, 1.5, .3, ang, V, LISO, 4);
+      } },
     // o telhado dos pavilhões é em arcos ao longo do comprimento
     fenac: { alto: 9.4, parede: 0xeef0f0, faixa: 0x1f5fa8, nome: "FENAC", fundo: "#1f5fa8", tinta: "#ffffff", galpao: true,
       mais(k, o, { y, H, R, n }) {
@@ -378,7 +405,7 @@ window.MTAIlhaMarcos = (() => {
   // ---------------------------------------------------------------- registro
   // pontos: [x, z, topo] dentro dos prédios que o modelo substitui; caixas: colisão extra [x, z, meia-largura, meia-profundidade, ângulo, base, topo]
   const lista = [], troca = (q, topo) => q.troca.map(p => [p[0], p[1], topo]);
-  for (const [ch, e] of Object.entries(GRANDES)) if (OB[ch]?.porta) lista.push({ nome: e.nome, x: OB[ch].troca[0]?.[0] ?? OB[ch].c[0], z: OB[ch].troca[0]?.[1] ?? OB[ch].c[1], erguer: volume(OB[ch], e), pontos: troca(OB[ch], e.alto), caixas: [] });
+  for (const [ch, e] of Object.entries(GRANDES)) if (OB[ch]?.porta) lista.push({ nome: e.nome, x: OB[ch].troca[0]?.[0] ?? OB[ch].c[0], z: OB[ch].troca[0]?.[1] ?? OB[ch].c[1], erguer: volume(OB[ch], e), pontos: troca(OB[ch], e.alto), caixas: e.solta ? [[...OB[ch].c, OB[ch].w / 2, OB[ch].d / 2, Math.atan2(OB[ch].n[0], -OB[ch].n[1]), -1, 200]] : [] });
   const LANCHES = { mc1: ["McDonald's", 0xf3efe6, 0xb3161d, "#c8161d", "#ffc72c"], mc2: ["McDonald's", 0xf3efe6, 0xb3161d, "#c8161d", "#ffc72c"], bk1: ["Burger King", 0xe9dcc4, 0x7a3a1c, "#d62300", "#f5ebdc"] };
   for (const [ch, e] of Object.entries(LANCHES)) if (OB[ch]) lista.push({ nome: e[0], x: OB[ch].troca[0]?.[0] ?? OB[ch].c[0], z: OB[ch].troca[0]?.[1] ?? OB[ch].c[1], erguer: lanchonete(OB[ch], ...e), pontos: troca(OB[ch], 5.6), caixas: [] });
   const casa = OB["Casa Schmitt-Presser"]; if (casa) lista.push({ nome: "Casa Schmitt-Presser", x: casa.troca[0]?.[0] ?? casa.c[0], z: casa.troca[0]?.[1] ?? casa.c[1], erguer: enxaimel(casa), pontos: troca(casa, 6), caixas: [] });

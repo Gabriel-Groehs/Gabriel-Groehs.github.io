@@ -33,10 +33,10 @@ window.MTAIlha = (() => {
   }
   function grossa(x, z) {
     const r = regiaoDe(x, z);
-    if (!r) return -10;
+    if (!r) return window.MTACidadeNH?.fora(x, z) ?? -10;
     const [gx, gz, gp, gh] = r.grosso;
     let u = (x - r.x0) / gp, v = (z - r.z0) / gp;
-    if (u < 0 || v < 0 || u > gx - 1 || v > gz - 1) return -10;
+    if (u < 0 || v < 0 || u > gx - 1 || v > gz - 1) return window.MTACidadeNH?.fora(x, z) ?? -10;
     const i = Math.min(gx - 2, u | 0), j = Math.min(gz - 2, v | 0);
     u -= i; v -= j;
     const k = j * gx + i;

@@ -14,7 +14,18 @@ NOSSOS = RAIZ / 'assets/novohamburgo'
 # módulos de Floripa que não têm papel aqui
 FORA = ['entrada', 'mansao-acores', 'ilha-banhistas', 'ilha-mar', 'ilha/mar', 'ilha-obras']
 TROCAS = {'ilha/grafo': 'dados/grafo', 'ilha/marcos': 'dados/marcos', 'ilha-visual': 'nh-visual', 'ilha-marcos': 'nh-marcos', 'ilha-lugares': 'nh-lugares', 'ilha-motor': 'nh-motor', 'ilha-mundo': 'nh-mundo', 'helicopteros': 'nh-helicopteros'}
-DEPOIS = {'nh-marcos': ['nh-cidade'], 'expansao': ['nh-personagens']}
+DEPOIS = {'nh-marcos': ['nh-cidade'], 'expansao': ['nh-personagens', 'nh-falas']}
+
+TEXTOS = [
+    ('Ó-lhó-lhó, que malandro!', 'Bah, que malandro!'), ('Paraquedas aberto, manezinho!', 'Paraquedas aberto, tchê!'), ('Pôr do sol na Ilha!', 'Pôr do sol no Vale!'),
+    ('Rajadas de vento sul na Ilha.', 'Rajadas de minuano no Vale.'), ('<b>Vento sul chegando!</b> Ó, vai chover, querido!', '<b>Minuano chegando!</b> Vai chover, tchê!'),
+    ('<b>Vento sul!</b> Chuva na Ilha.', '<b>Minuano!</b> Chuva no Vale do Sinos.'), ('Reforços máximos na Ilha.', 'Reforços máximos na cidade.'), ('Acendendo os postes da Beira-Mar…', 'Acendendo os postes da Nações Unidas…'),
+    ('Aqui é o Exército, manezinho!', 'Aqui é o Exército, tchê!'), ('Bom proveito, querido!', 'Bom proveito, tchê!'), ('Cuidado com o buraco, querido!', 'Cuidado com o buraco, tchê!'), ('Dazumbanda, aproveita!', 'Aproveita, tchê!'),
+    ('Encosta, manezinho!', 'Brigada Militar, encosta!'), ('Foge, manezinho!', 'Foge, tchê!'), ('Ixtepô! Sai de perto!', 'Bah! Sai de perto!'), ('Tás liso! A passagem custa R$', 'Tu tá liso! A passagem custa R$'),
+    ('Tás liso, querido? Volta com dinheiro, ó!', 'Tá liso, tchê? Volta com dinheiro!'), ('Tás tolo, carro?', 'Tá louco, carro?'), ('Tás tolo, que pressa!', 'Bah, que pressa!'), ('Ó-lhó-lhó, que motorista!', 'Bah, que motorista!'),
+    ('Taxista da Ilha', 'Taxista do Vale'), ('Malandro da Ilha', 'Malandro do Vale'), ('Agora tu és', 'Agora tu é'), ('Rádio Rancho da Ilha', 'Rádio Vale do Sinos'), ('Temporal de vento sul', 'Temporal de minuano'), ('TEJE PRESO!', 'TÁ PRESO, TCHÊ!'),
+    ('mane:"manezinho",surfista:"surfista",rendeira:"vó"}[J.charId]||"manezinho"', 'mane:"vizinho",dudunews:"Dudu"}[J.charId]||"vizinho"'),
+]
 
 
 def versao(p):
@@ -73,12 +84,23 @@ def main():
     # ---- protagonistas
     s = troca(s, 'mane:{name:"Manezinho",make:i=>dz(i),', 'mane:{name:"Homem comum",make:i=>Mg(i),')
     s = troca(s, 'surfista:{name:"Surfista",make:i=>hz(i),weapons:["punho","prancha",', 'dudunews:{name:"Dudunews",make:i=>Mg(i),weapons:["punho",')
+    s = s.replace('weapons:["punho","tainha","vara","tarrafa",', 'weapons:["punho",').replace('weapons:["punho","vara","espada"', 'weapons:["punho","espada"')
     s = regex(s, r',rendeira:\{name:"V\\xF3 Rendeira",make:i=>Cz\(i\),weapons:\[[^\]]*\]\}', '')
     s = troca(s, 'window.MTAHeroes?.attach(avatar,i,', 'window.MTAHeroes?.attach(avatar,"nh-"+i,')
     s = troca(s, 'if(i==="mane")window.MTAHeroes?.applyManeOutfit(avatar,UA.maneOutfit);', '')
     s = troca(s, 'var Rl=["mane","surfista","rendeira"];', 'var Rl=["mane","dudunews"];')
     s = troca(s, 'new Set(["samurai-warrior-character","man-in-business-suit"])', 'new Set([])')
     s = troca(s, 'const avatar=i==="mane"&&!window.MTAActors?.model("sam")?Mg(Pt):Jn[i].make(Pt);', 'const avatar=Jn[i].make(Pt);')
+    # ---- jeito de falar
+    s = regex(s, r"\bvar Zl=\[.*?\](?=,Pl=)", 'var Zl=window.NHFalas.dicas')
+    s = troca(s, 'var Rl=["mane","dudunews"];', 'var Rl=["mane","dudunews"];for(const k in qe)k in NHFalas.falas?qe[k]=NHFalas.falas[k]:0;')
+    esc = lambda t: ''.join(c if ord(c) < 128 else f'\\x{ord(c):02X}' if ord(c) < 256 else f'\\u{ord(c):04X}' for c in t)
+    for a, b in TEXTOS:
+        achou = [(q, w) for q, w in ((a, b), (esc(a), esc(b))) if q in s]
+        if not achou:
+            print('  texto ausente:', a)
+        for q, w in achou:
+            s = s.replace(q, w)
     # ---- progresso próprio: não mistura com o de Floripa
     s = regex(s, r'\boh=window\.MTACentroIntegrado\?[^,;]*', 'oh="novo-hamburgo-ta-v1"')
     (RAIZ / 'novo_hamburgo_gta.html').write_bytes(s.encode('utf-8'))
