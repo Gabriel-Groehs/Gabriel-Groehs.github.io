@@ -9,7 +9,7 @@ window.MTAIlhaTerreos = (() => {
   const abertos = [], salas = new Map(), bases = new Map(), negado = new Map();
 
   // ---------------------------------------------------------------- medir: quanto cabe atrás da porta sem sair do prédio
-  const TAM = { banco: [11, 10], mercado: [18, 16], loja: [14, 12], hotel: [12, 9], policia: [11, 9], bombeiros: [11, 9], academia: [15, 13], escola: [11, 9], predio: [6.4, 6], farmacia: [10, 9], restaurante: [11, 11], bar: [9, 9], cafe: [9, 8], escritorio: [9, 8], publico: [11, 9], cultura: [11, 9] };
+  const TAM = { banco: [11, 10], mercado: [18, 16], loja: [14, 12], hotel: [12, 9], policia: [11, 9], bombeiros: [11, 9], academia: [15, 13], escola: [11, 9], predio: [6.4, 6], farmacia: [10, 9], restaurante: [11, 11], bar: [9, 9], cafe: [9, 8], escritorio: [9, 8], publico: [11, 9], cultura: [11, 9], casa: [8.4, 9] };
   const FORA = new Set(["shopping", "hospital", "igreja", "feira", "posto"]);
   function medir(q) {
     const nega = m => { est.negados[m] = (est.negados[m] ?? 0) + 1; return null; };
@@ -147,28 +147,29 @@ window.MTAIlhaTerreos = (() => {
         PX.push(o, o + 1, o + 2, o, o + 2, o + 3);
       }
     };
-    const piso = { banco: 0xb9bab5, bar: 0x6e4c34, restaurante: 0x9d7551, cafe: 0xab8660, academia: 0x33373b, predio: 0xb3a58c, hotel: 0xcbbb9e, farmacia: 0xe4e8e5, mercado: 0xd4d2ca, loja: 0xcfc8ba }[q.cat] ?? 0xc4bfb3, parede = { bar: 0x7a4a34, restaurante: 0xe8d3b0, cafe: 0xe6d6bd, academia: 0x4a4f55, predio: 0xe5dccb }[q.cat] ?? CLARO;
+    const piso = { banco: 0xb9bab5, bar: 0x6e4c34, restaurante: 0x9d7551, casa: 0xa97c52, cafe: 0xab8660, academia: 0x33373b, predio: 0xb3a58c, hotel: 0xcbbb9e, farmacia: 0xe4e8e5, mercado: 0xd4d2ca, loja: 0xcfc8ba }[q.cat] ?? 0xc4bfb3, parede = { bar: 0x7a4a34, restaurante: 0xe8d3b0, cafe: 0xe6d6bd, academia: 0x4a4f55, predio: 0xe5dccb, casa: 0xf3ead8 }[q.cat] ?? CLARO, lar = q.cat === "casa";
     // casca: piso com juntas, paredes, forro com luminárias
     slab(0, 0, W * 2, D * 2, 0, piso, .3);
-    const juntaCor = ["bar", "restaurante", "cafe"].includes(q.cat) ? [.32, MADE] : [1.2, 0xa9a69c];
+    const juntaCor = ["bar", "restaurante", "cafe", "casa"].includes(q.cat) ? [.32, MADE] : [1.2, 0xa9a69c];
     for (let z = -D + juntaCor[0]; z < D; z += juntaCor[0]) box(0, .003, z, W * 2, .006, .014, juntaCor[1]);
     if (juntaCor[0] > 1) for (let x = -W + 1.2; x < W; x += 1.2) box(x, .003, 0, .014, .006, D * 2, juntaCor[1]);
     for (const l of [-1, 1]) { box(l * (W - .05), ALT / 2, 0, .1, ALT, D * 2, parede, true); box(l * (W - .11), .06, 0, .03, .12, D * 2, MET); }
     box(0, ALT / 2, -D + .05, W * 2, ALT, .1, parede, true); box(0, .06, -D + .11, W * 2, .12, .03, MET);
     box(0, ALT - .04, 0, W * 2, .08, D * 2, q.cat === "bar" ? 0x3a2c22 : 0xf4f2ec);
-    for (let x = -W + 1.5; x < W - .8; x += 2.6) for (let z = -D + 1.5; z < D - .6; z += 2.6) box(x, ALT - .09, z, .6, .03, .6, 0xfffdf2);
+    if (!lar) for (let x = -W + 1.5; x < W - .8; x += 2.6) for (let z = -D + 1.5; z < D - .6; z += 2.6) box(x, ALT - .09, z, .6, .03, .6, 0xfffdf2);
     // frente de vidro com porta de correr aberta
     const vao = Math.min(2.3, W * 1.05);
-    for (const l of [-1, 1]) {
+    if (lar) window.MTAIlhaCasas.fachada({ q, W, D, ALT, box, label });
+    else for (const l of [-1, 1]) {
       const larg = W - vao / 2, cx = l * (vao / 2 + larg / 2);
       if (larg > .12) { box(cx, .2, D - .06, larg, .4, .14, cor, true); box(cx, .4 + (VAO - .4) / 2, D - .06, larg, VAO - .4, .03, null, true); for (let x = 0; x <= larg; x += Math.max(1.1, larg / 2)) box(l * (vao / 2 + x), VAO / 2 + .1, D - .06, .06, VAO - .2, .09, MET); }
       box(l * (vao / 2 + .5), VAO / 2, D - .2, .9, VAO - .1, .025, null); box(l * (vao / 2 + .06), VAO / 2, D - .2, .05, VAO - .1, .05, MET);
       box(l * (W - .03), ALT / 2, D - .06, .1, ALT, .2, cor);
     }
-    box(0, (VAO + ALT) / 2, D - .06, W * 2, ALT - VAO, .18, cor); box(0, VAO + .01, D - .2, vao + 2, .06, .1, MET);
-    box(0, .012, D - .75, Math.min(1.8, vao), .02, 1, PRETO);                    // capacho
+    if (!lar) box(0, (VAO + ALT) / 2, D - .06, W * 2, ALT - VAO, .18, cor); if (!lar) { box(0, VAO + .01, D - .2, vao + 2, .06, .1, MET);
+    box(0, .012, D - .75, Math.min(1.8, vao), .02, 1, PRETO); }                   // capacho
     room(0, 0, W * 2, D * 2, 0, ALT);
-    if (q.nome !== "Edifício") label(q.nome.toUpperCase().slice(0, 30), 0, ALT - .42, -D + .13, Math.min(W * 1.7, .8 + q.nome.length * .2), .36);
+    if (q.nome !== "Edifício" && !lar) label(q.nome.toUpperCase().slice(0, 30), 0, ALT - .42, -D + .13, Math.min(W * 1.7, .8 + q.nome.length * .2), .36);
 
     const pontos = [], ponto = (lx, lz, texto, use) => pontos.push({ ...pos(lx, lz), range: 1.6, rise: 1.2, label: texto, use });
     const gente = (k, lx, lz, giro = 0, o = {}) => { m.gente.push([q.k * 7 + k, lx, lz, giro, o]); };
@@ -185,7 +186,8 @@ window.MTAIlhaTerreos = (() => {
     const poltrona = (lx, lz, l, c = 0x6a5648) => { box(lx, .24, lz, .8, .28, .8, c, true); box(lx + l * .34, .55, lz, .16, .5, .8, c); for (const e of [-1, 1]) box(lx, .42, lz + e * .36, .8, .16, .12, c); };
     const F = D - 1.5, T0 = -D + 1.55;      // começo e fim da área livre
     const nome = q.nome.toLowerCase(), eletro = /koerich|havan|magazine|casas bahia|colombo|eletro|celular|info|digital|tech/.test(nome), roupa = /moda|roupa|boutique|renner|c&a|riachuelo|surf|wear|confec|hering|fashion|modas|jeans|store/.test(nome), pes = /cal[cç]ad|sapat|havaianas|tenis|tênis|arezzo/.test(nome), livro = /livr|papel|copi|gr[aá]fic|xerox/.test(nome), pao = /padar|panif|confeit|doce|caf[eé]|bolo/.test(nome);
-    if (q.cat === "banco") {
+    if (lar) window.MTAIlhaCasas.mobiliar({ q, W, D, ALT, box, shape, foto, gente, ponto, world, vaso, mesa, sorte, d: () => d });
+    else if (q.cat === "banco") {
       const n = Math.min(4, Math.max(2, Math.floor((D * 2 - 3) / 1.1)));
       for (let i = 0; i < n; i++) { const z = D - 1.7 - i * 1.1; box(-W + .42, .8, z, .62, 1.6, .86, 0xd5d9dc, true); box(-W + .74, 1.2, z, .03, .34, .46, 0x4aa3d0); box(-W + .76, .88, z, .12, .05, .5, MET); box(-W + .74, 1.52, z, .03, .14, .8, cor); box(-W + .5, .8, z + .54, .5, 1.5, .03, 0xb9c9d1); }
       label("CAIXA ELETRÔNICO", -W + .13, 2.05, D - 1.7 - (n - 1) * .55, Math.min(3, n), .26, Math.PI / 2);
@@ -269,7 +271,7 @@ window.MTAIlhaTerreos = (() => {
     const { world } = window.MTACidadeKit;
     for (const [seed, lx, lz, giro, { sentado, ...o }] of m.gente) {
       const a = world.makePerson(seed, { prop: true, hat: null, ...o }), p = m.pos(lx, lz);
-      a.root.position.set(p.x, p.y + (sentado ? -.02 : 0), p.z); a.root.rotation.y = Math.atan2(m.s, m.c) + giro;
+      a.root.position.set(p.x, p.y + (sentado ? -.44 : 0), p.z); a.root.rotation.y = Math.atan2(m.s, m.c) + giro;
       a.pose(.016, { mode: sentado ? "sit" : "idle", speed: 0 });
       m.grupo.add(a.root);
     }
@@ -313,7 +315,7 @@ window.MTAIlhaTerreos = (() => {
     for (const m of [...abertos]) if (dist(m) > FECHA || alto || !I.tiles.get(m.tile)?.col) fechar(m);
     for (const m of abertos) if (!m.povoado && m.gente.length && dist(m) < 26) { povoar(m); break; }
     if (rapido || alto || I.fila > 3) return;
-    for (const q of L.perto(p.x, p.z, ABRE)) {
+    for (const q of [...L.perto(p.x, p.z, ABRE), ...window.MTAIlhaCasas?.perto(p.x, p.z, 48) ?? []]) {
       const s = salas.get(q.k);
       if (s?.aberto) continue;
       if (negado.get(q.k) === true) continue;
