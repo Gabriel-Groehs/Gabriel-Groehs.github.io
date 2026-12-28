@@ -6,7 +6,7 @@ window.MTAIlhaTunel = (() => {
   "use strict";
   const P = window.MTAIlhaPredios, dados = window.MTAIlhaTuneisDados;
   if (!P || !dados) return undefined;
-  const OX = 20000, ALT = 6.5, PAREDE = 3.1, CEL = 16, grade = new Map(), BOCA = 9;
+  const OX = 32000, ALT = 6.5, PAREDE = 3.1, CEL = 16, grade = new Map(), BOCA = 9;
   const tubos = dados.map(([nome, w, c], k) => {
     const p = []; for (let i = 0; i < c.length; i += 3) p.push([c[i], c[i + 1], c[i + 2]]);
     const s = [0]; for (let i = 1; i < p.length; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));

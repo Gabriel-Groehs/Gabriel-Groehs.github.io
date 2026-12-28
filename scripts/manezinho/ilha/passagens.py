@@ -64,7 +64,7 @@ def um(p):
 
 def main():
     ps = sorted((OUT / 't').glob('*.js'))
-    with ProcessPoolExecutor(6) as e:
+    with ProcessPoolExecutor(4) as e:
         r = {k: [v, m] for k, v, m in e.map(um, ps, chunksize=40) if v or m}
     print(len(r), 'ladrilhos,', sum(len(v[0]) for v in r.values()) // 2, 'caixas e', sum(len(v[1]) for v in r.values()), 'muros na pista')
     (OUT / 'passagens.js').write_text('/* Gerado por scripts/manezinho/ilha/passagens.py. */\nwindow.MTAIlhaPassagens=' + json.dumps(r, separators=(',', ':')) + ';\n', encoding='utf-8', newline='\n')

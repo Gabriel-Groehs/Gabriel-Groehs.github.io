@@ -63,7 +63,10 @@ DESTINOS = [('Beira-Mar Norte', -212, -1230), ('Praça XV', -119, 3), ('UFSC / T
             ('Santo Antônio de Lisboa', 'Santo Antônio de Lisboa'), ('Jurerê Internacional', 4838, -17320), ('Canasvieiras', 9066, -18420), ('Ingleses', 'Ingleses Centro'), ('Santinho', 'Santinho'), ('Rio Vermelho', 'Rio Vermelho'),
             ('Jurerê Tradicional', 6840, -17184), ('Daniela', 'Daniela'), ('Praia Brava', 13531.8, -21871.4), ('Ponta das Canas', 'Ponta das Canas'), ('Sambaqui', 1952, -11947), ('Cacupé', 'Cacupé'),
             ('Itacorubi', 'Itacorubi'), ('Agronômica', 'Agronômica'), ('Praia Mole', 10964.9, 896.6), ('Rio Tavares', 'Rio Tavares'), ('Morro das Pedras', 4196.5, 12676.8), ('Tapera', 'Tapera da Base'),
-            ('Vargem Grande', 'Vargem Grande'), ('Estreito', 'Estreito'), ('Coqueiros', 'Coqueiros'), ('Capoeiras', 'Capoeiras'), ('Abraão', 'Abraão'), ('Jardim Atlântico', 'Jardim Atlântico')]
+            ('Vargem Grande', 'Vargem Grande'), ('Estreito', 'Estreito'), ('Coqueiros', 'Coqueiros'), ('Capoeiras', 'Capoeiras'), ('Abraão', 'Abraão'), ('Jardim Atlântico', 'Jardim Atlântico'), ('Ilha do Campeche', 7880, 10930),
+            ('São José · Kobrasol', 'Kobrasol'), ('São José · Campinas', 'Campinas'), ('São José · Centro Histórico', -7872, 1895), ('São José · Barreiros', -5769, -2754), ('São José · Forquilhinha', 'Forquilhinha'),
+            ('São José · Shopping Itaguaçu', -6440, -1400), ('São José · Continente Shopping', -9640, 1600), ('São José · Ponta de Baixo', 'Ponta de Baixo'), ('São José · Serraria', 'Serraria'),
+            ('São José · Potecas', 'Potecas'), ('São José · Colônia Santana', 'Colônia Santana')]
 espec = importlib.util.spec_from_file_location('piloto', ROOT / 'scripts/manezinho/gerar_piloto_geografico.py')
 piloto = importlib.util.module_from_spec(espec)
 espec.loader.exec_module(piloto)
@@ -126,9 +129,8 @@ def tapar_vazios(mdt, solo):
 
 
 def relevo(terra, blocos, areas):
-    # a divisa com São José é um corte do mapa, não uma praia: o terreno segue mais 260 m (as ruas passam 150)
-    divisa = CENTRO[0]
-    terra = terra.union(shapely.affinity.translate(terra.intersection(box(divisa, -9e4, divisa + 265, 9e4)), -260))
+    # as divisas são um corte do mapa, não uma praia: o terreno segue mais 260 m (as ruas passam 150)
+    terra = fontes.terra(260)
     x0, z0, x1, z1 = terra.bounds
     R = Relevo(x0 - 100, z0 - 100, x1 + 100, z1 + 100)
     mdt = np.full(R.h.shape, np.nan, np.float32)
@@ -675,6 +677,34 @@ def refazer_grafo():
     log(f"grafo: {velhos} -> {(len(dados['nos']), len(dados['trechos']))}, {sum(len(t) > 8 for t in dados['trechos'])} trechos em curva, {arq.stat().st_size // 1000} KB")
 
 
+def refazer_blocos():
+    """Refaz só os blocos com ponte de carro, a partir dos dados da última geração (~3 min)."""
+    preparar_processo()
+    R, vias = CTX['R'], CTX['vias']
+    y = perfil_pontes(R, vias)
+    blocos = set()
+    for v in vias:
+        if v['ponte'] and not v.get('tunel'):
+            v['yy'] = [y[tuple(q)] for q in v['p']]
+            if v['tipo'] <= 3:
+                blocos |= {(math.floor(a / BLOCO), math.floor(c / BLOCO)) for a, c in v['p']}
+    blocos = sorted(b for b in blocos if (PROC / f'{b[0]}_{b[1]}.pkl').exists())
+    h, solo, R.h, R.solo = R.h, R.solo, None, None
+    (PROC / 'ctx.pkl').write_bytes(pickle.dumps({'R': R, 'vias': vias, 'nomes': CTX['nomes']}))
+    R.h, R.solo = h, solo
+    shutil.rmtree(NOVOS, ignore_errors=True)
+    NOVOS.mkdir(parents=True)
+    with ProcessPoolExecutor(4, initializer=preparar_processo) as grupo:
+        for k, _ in enumerate(grupo.map(bloco, blocos), 1):
+            if k % 20 == 0:
+                log(f'{k}/{len(blocos)} blocos')
+    n = 0
+    for novo in NOVOS.glob('*.js'):
+        shutil.copyfile(novo, OUT / 't' / novo.name)
+        n += 1
+    log(f'{n} ladrilhos refeitos em {len(blocos)} blocos')
+
+
 def marcar_cruzamentos(secoes):
     """Bits por seção: 1 centro dentro de outra rua, 2 e 4 calçada interrompida (lado + e -), 8 faixa de pedestre."""
     vias = [q[0] for q in secoes]
@@ -744,13 +774,12 @@ def secoes_de_rua(R, vias, ypontes):
 
 def cadastro(b):
     """Contornos do cadastro municipal cujo centro cai no bloco."""
-    k = 0
-    while (p := FONTE / f'pmf/{b[0]}_{b[1]}_{k}.json').exists():
+    paginas = sorted((FONTE / 'pmf').glob(f'{b[0]}_{b[1]}_*.json'))      # cadastro da Prefeitura; em São José, contornos da Microsoft
+    for p in paginas:
         for q in json.loads(p.read_bytes())['features']:
             if q['geometry']:
                 g = shapely.transform(forma(q['geometry']), lambda c: np.c_[c[:, 0] - E0, N0 - c[:, 1]])
                 yield from (r for r in shapely.get_parts(g if g.is_valid else g.buffer(0)) if r.geom_type == 'Polygon')
-        k += 1
 
 
 def cadastro_lista(b):
@@ -813,6 +842,10 @@ def predios(b, osm, terra, vias, R, alto):
     ruas = [v['linha'].buffer(v['w'] / 2 + .3, cap_style='flat') for v in perto if v['tipo'] <= 2 and not v['ponte']]
     arv = shapely.STRtree(ruas)
     movimento = shapely.STRtree([v['linha'].buffer(v['w'] / 2 + 9) for v in perto if v['tipo'] <= 1 and not v['ponte']])
+    # a base de satélite toma viaduto por prédio: o que passa do tabuleiro sai da pista, o que está embaixo fica
+    vaos = [v for v in perto if v['ponte'] and v['tipo'] <= 3 and 'yy' in v]
+    faixas = [v['linha'].buffer(v['w'] / 2 + 1, cap_style='flat') for v in vaos]
+    arv_vaos = shapely.STRtree(faixas)
     saida = {}
     for k, pol in enumerate(pols):
         h = dados[k] or medido[k + 1]
@@ -820,6 +853,17 @@ def predios(b, osm, terra, vias, R, alto):
         toca = arv.query(pol, predicate='intersects')
         if len(toca):
             pol = pol.difference(shapely.union_all([ruas[q] for q in toca]))
+        inteiro, corta = pol.area, []
+        for q in arv_vaos.query(pol, predicate='intersects') if inteiro else ():
+            p = np.array(vaos[q]['p'])
+            s = vaos[q]['linha'].project(pol.intersection(faixas[q]).representative_point())
+            piso = np.interp(s, np.r_[0, np.hypot(*np.diff(p, axis=0).T).cumsum()], vaos[q]['yy'])
+            if float(np.median(R.em(*shapely.get_coordinates(pol).T))) + max(2.6, alt) > piso - .3:
+                corta.append(faixas[q])
+        if corta:
+            pol = pol.difference(shapely.union_all(corta))
+            if pol.area < .5 * inteiro:
+                continue
         for parte in shapely.get_parts(pol):
             if parte.geom_type != 'Polygon' or parte.area < 9:
                 continue
@@ -880,7 +924,9 @@ def tipo_de_chao(b, pols, perto, d, alto, foto):
     filtra = lambda m, *fs: np.asarray(reduce(lambda i, f: i.filter(f), fs, Image.fromarray(m.astype(np.uint8) * 255))) > 127
     rgb = np.asarray(foto.resize((n, n), Image.Resampling.BILINEAR).filter(ImageFilter.BoxBlur(1)), np.float32)
     r, g, a = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    verde = (g > r + 1) & (g > a + 4)
+    # na foto, mata em sombra sai escura e sem verde: ali valem o levantamento (copa alta fora de lote) e a mata do mapa
+    copa = filtra(alto[:n, :n] > 2.4, ImageFilter.MaxFilter(5), ImageFilter.MinFilter(3)) & (rgb.max(2) < 105) & ~pinta(list(shapely.buffer(pols, 9)))
+    verde = (g > r + 1) & (g > a + 4) | copa | pinta(d['mata']) & ~pinta(d['pedra']) & (rgb.max(2) < 120)
     ruas = pinta([v['linha'].buffer(v['w'] / 2 + (CALCADA if v['tipo'] < 3 else 0)) for v in perto if (v['tipo'] <= 3 or v['piso'] >= 4) and not v['ponte']], all_touched=True)
     feito = pinta(pols, all_touched=True) | ruas
     cheio = np.pad(feito, 8, mode='edge')
@@ -978,7 +1024,8 @@ def ler_foto(b):
         return sc.resize((1280, 1280)) if sc else Image.new('RGB', (1280, 1280), (118, 124, 104))
     img = Image.open(p).convert('RGB')
     if sc:
-        vazio = np.asarray(img).max(2) <= 12
+        cor = np.asarray(img)
+        vazio = (cor.max(2) <= 12) | (cor.min(2) >= 253)           # fora da cobertura vem preto ou branco
         if vazio.mean() > .002:
             img.paste(sc.resize(img.size, Image.Resampling.BICUBIC), (0, 0), Image.fromarray((vazio * 255).astype('uint8')))
     return img
@@ -1161,7 +1208,7 @@ def main():
     terra, blocos = fontes.blocos()
     dominio = shapely.union_all([terra.buffer(150), box(*CENTRO)])
     areas = {'agua': [], 'mata': [], 'areia': [], 'gramado': [], 'pedra': [], 'praia': []}
-    areas['vaga'] = [('', g if g.is_valid else g.buffer(0)) for e in ler_osm('comercio') if e['tags'].get('amenity') == 'parking' and e['tags'].get('parking', 'surface') in ('surface', 'street_side', 'lane') for g in poligonos(e)]
+    areas['vaga'] = [('', g if g.is_valid else g.buffer(0)) for e in ler_osm('comercio') + ler_osm('areas') if e['tags'].get('amenity') == 'parking' and e['tags'].get('parking', 'surface') in ('surface', 'street_side', 'lane') for g in poligonos(e)]
     for e in ler_osm('areas'):
         q = e['tags']
         tipo = 'agua' if q.get('natural') == 'water' or q.get('landuse') in ('reservoir', 'basin') else 'mata' if q.get('natural') in ('wood', 'scrub') or q.get('landuse') == 'forest' \
@@ -1187,7 +1234,7 @@ def main():
                 v['piso'] = 4
                 virar_para_o_mar(v, segs)
     pols = [g for e in ler_osm('edificios') for g in poligonos(e)]
-    with ProcessPoolExecutor(8) as grupo:
+    with ProcessPoolExecutor(4) as grupo:
         for q in grupo.map(cadastro_lista, blocos, chunksize=8):
             pols += shapely.from_wkb(q).tolist()
     pols = [g for g in pols if g.area > 20]
@@ -1215,6 +1262,8 @@ def main():
     R.h = R.solo = None
     for v in vias:
         v['linha'] = LineString(v['p'])
+        if v['ponte'] and not v.get('tunel'):
+            v['yy'] = [ypontes[tuple(q)] for q in v['p']]
     (PROC / 'ctx.pkl').write_bytes(pickle.dumps({'R': R, 'vias': vias, 'nomes': nomes}))
     R.h = h
     por = {b: {'osm': [], 'arvores': [], 'ruas': {}, 'mata': [], 'terra': None} for b in blocos}
@@ -1252,7 +1301,7 @@ def main():
     NOVOS.mkdir(parents=True)
     lista, relato, gz, n_arv = [], [], 0, 0
     pesados = sorted(blocos, key=lambda b: -len(por[b]['osm']) - 20 * len(por[b]['ruas']))
-    with ProcessPoolExecutor(9, initializer=preparar_processo) as grupo:
+    with ProcessPoolExecutor(4, initializer=preparar_processo) as grupo:
         for k, (a, r, g, n) in enumerate(grupo.map(bloco, pesados)):
             lista, relato, gz, n_arv = lista + a, relato + r, gz + g, n_arv + n
             if (k + 1) % 30 == 0:
@@ -1269,7 +1318,8 @@ def main():
     destinos = achar_destinos(pontos)
     k = GERAL // PASSO
     grosso = R.h[::k, ::k]
-    geral = {'versao': 3, 'lado': LADO, 'passo': PASSO, 'unid': UNID, 'ladrilhos': sorted(lista), 'nomes': nomes, 'nos': nos, 'trechos': trechos, 'marcos': pontos,
+    sj = np.rint(shapely.get_coordinates(fontes.sao_jose().simplify(40))).astype(int).ravel().tolist()
+    geral = {'versao': 3, 'saoJose': sj, 'lado': LADO, 'passo': PASSO, 'unid': UNID, 'ladrilhos': sorted(lista), 'nomes': nomes, 'nos': nos, 'trechos': trechos, 'marcos': pontos,
              'regioes': [{'nome': 'Florianópolis', 'x0': R.x0, 'z0': R.z0, 'x1': R.x0 + (grosso.shape[1] - 1) * GERAL, 'z1': R.z0 + (grosso.shape[0] - 1) * GERAL, 'destinos': destinos,
                           'grosso': [grosso.shape[1], grosso.shape[0], GERAL, np.rint(grosso * 5).astype(int).ravel().tolist()]}]}
     txt = json.dumps(geral, ensure_ascii=False, separators=(',', ':'))
@@ -1283,6 +1333,8 @@ def main():
 if __name__ == '__main__':
     if sys.argv[1:] == ['grafo']:
         refazer_grafo()
+    elif sys.argv[1:] == ['blocos']:
+        refazer_blocos()
     elif len(sys.argv) > 1:
         preparar_processo()
         for nome in sys.argv[1:]:

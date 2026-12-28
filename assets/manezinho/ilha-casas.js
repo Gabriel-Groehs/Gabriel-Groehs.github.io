@@ -2,7 +2,7 @@
    Quem abre e recorta é ilha-terreos.js; aqui ficam a lista, a fachada com porta e janelas e a planta: sala, cozinha e quarto. */
 window.MTAIlhaCasas = (() => {
   "use strict";
-  const OX = 20000, CEL = 120, grade = new Map();
+  const OX = 32000, CEL = 120, grade = new Map();
   // mesma paleta de paredes das casas em ilha-motor.js
   const PAREDE = [0xf4eee0, 0xeadfc6, 0xf1efe9, 0xe3cfa8, 0xdcd9d0, 0xecc9a0, 0xc6d4d2, 0xf7f5ef, 0xe0b48e, 0xc9d6bd, 0xe9d38f, 0xd99f86, 0xb9cad8, 0xf0e3d0, 0xf6f4ee, 0xefece4, 0xf8f6f0];
   const lista = (window.MTAIlhaCasasDados ?? []).map(([x, z, nx, nz, w, alt, cor], k) => ({ k: 5e5 + k, nome: "Casa", cat: "casa", x: x + OX, z, nx, nz, w, alt, cor: PAREDE[cor], fachada: true, numero: 12 + (k * 37) % 1480 }));

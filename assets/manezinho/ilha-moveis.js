@@ -3,7 +3,7 @@
    Tudo é instanciado em volta do jogador: um desenho por tipo. Placa e lixeira caem quando um carro bate. */
 window.MTAIlhaMoveis = (() => {
   "use strict";
-  const D = window.MTAIlhaMoveisDados ?? { sinais: [], onibus: [], lombadas: [] }, OX = 20000, RAIO = 230;
+  const D = window.MTAIlhaMoveisDados ?? { sinais: [], onibus: [], lombadas: [] }, OX = 32000, RAIO = 230;
   const est = { sinais: 0, itens: 0, caidos: 0, msMax: 0, erros: 0, paradas: 0 };
   let d = null, I = null, T = null, L = null, Inst = null, raiz = null, mat = null, matLuz = null, matVidro = null;
   const CEL = 160, ck = (x, z) => Math.floor(x / CEL) + "_" + Math.floor(z / CEL), sorte = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };

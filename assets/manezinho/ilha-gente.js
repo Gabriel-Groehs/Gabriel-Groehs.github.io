@@ -24,7 +24,7 @@ window.MTAIlhaGente = (() => {
     const nos = new Map(), no = (x, z) => { const k = Math.round(x / 6) + "," + Math.round(z / 6); return nos.get(k) ?? nos.set(k, { x, z, edges: [] }).get(k); };
     for (const [nome, w, c] of window.MTAIlhaMarcosDados?.calcadoes ?? []) {
       const eixo = []; let s = 0;
-      for (let k = 0; k < c.length; k += 2) { const x = c[k] + 2e4, z = c[k + 1]; if (k) s += Math.hypot(x - eixo[eixo.length - 1][0], z - eixo[eixo.length - 1][1]); eixo.push([x, z, s]); }
+      for (let k = 0; k < c.length; k += 2) { const x = c[k] + window.MTAIlha.OX, z = c[k + 1]; if (k) s += Math.hypot(x - eixo[eixo.length - 1][0], z - eixo[eixo.length - 1][1]); eixo.push([x, z, s]); }
       if (s < 14) continue;
       const a = no(eixo[0][0], eixo[0][1]), b = no(eixo[eixo.length - 1][0], eixo[eixo.length - 1][1]), l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
       const e = { a, b, w: Math.max(3, w), len: s, dx: (b.x - a.x) / l, dz: (b.z - a.z) / l, eixo, walk: true, name: nome, tipo: 4, sides: [], soGente: true };

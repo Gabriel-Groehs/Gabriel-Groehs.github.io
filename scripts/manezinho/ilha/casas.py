@@ -104,7 +104,7 @@ def um(p):
 
 def main():
     todas = []
-    with ProcessPoolExecutor(6) as ex:
+    with ProcessPoolExecutor(4) as ex:
         for l in ex.map(um, sorted((OUT / 't').glob('*.js')), chunksize=16):
             todas += l
     ler = lambda n: (lambda t: json.loads(t[t.index('=', t.index('window.')) + 1:].rstrip().rstrip(';')))((OUT / n).read_text(encoding='utf-8'))

@@ -49,7 +49,7 @@ def main():
     x0, z0 = min(b[0] for b in blocos), min(b[1] for b in blocos)
     nx, nz, c = max(b[0] for b in blocos) - x0 + 1, max(b[1] for b in blocos) - z0 + 1, BLOCO // 5
     H, F = np.zeros((nz * c + 2, nx * c + 2), np.float32), np.zeros((nz * c + 2, nx * c + 2), np.float32)
-    with ProcessPoolExecutor(5) as ex:
+    with ProcessPoolExecutor(4) as ex:
         for b, h, f in ex.map(um, blocos):
             y, x = (b[1] - z0) * c + 1, (b[0] - x0) * c + 1
             H[y:y + c, x:x + c], F[y:y + c, x:x + c] = h, f

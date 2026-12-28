@@ -5,7 +5,7 @@ window.MTAIlhaPredios = (() => {
   "use strict";
   const reg = window.MTAIlhaMarcos;
   if (!reg) return undefined;
-  const LADO = 500, OX = 20000, noturnos = [], portas = [];
+  const LADO = 500, OX = 32000, noturnos = [], portas = [];
   const lin = h => [16, 8, 0].map(s => { const v = (h >> s & 255) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
 
   // ---------------------------------------------------------------- construtor: planos e volumes num eixo local (s, f) do lote

@@ -18,7 +18,8 @@ from shapely.geometry import LineString, Point, Polygon
 from baixar_fontes import ler_osm, xz
 from gerar_ladrilhos import LADO, N, OUT, PASSO, UNID
 
-PRIMOS = {'WDCom', 'Nico', 'Nine', 'Novo Tempo', 'Posto Mega', 'Rede Petrol', 'Posto Carioni', 'Posto Santanna', 'Posto Rio Vermelho', 'Posto Canas Jurê', 'Posto Avenida', 'Posto Cavalheiro', 'Posto Marquinho'}
+PRIMOS = {'WDCom', 'Nico', 'Nine', 'Novo Tempo', 'Posto Mega', 'Rede Petrol', 'Posto Carioni', 'Posto Santanna', 'Posto Rio Vermelho', 'Posto Canas Jurê', 'Posto Avenida', 'Posto Cavalheiro', 'Posto Marquinho',
+          'Posto Nine', 'Big Posto', 'Delta', 'VP', 'Posto Shark', 'Posto Areias', 'Posto Continente', 'Posto Praianos'}
 MARCAS = (('galo', 'galo'), ('primo', 'primos'), ('shell', 'shell'), ('ipiranga', 'ipiranga'), ('petro', 'br'), ('angeloni', 'angeloni'))
 _h = {}
 
@@ -98,7 +99,7 @@ def main():
         if any(h is None for h in hs):
             continue
         usados.append((x, z))
-        marca = 'primos' if nome in PRIMOS else next((m for t, m in MARCAS if t in nome.lower()), 'livre')
+        marca = 'primos' if nome in PRIMOS else next((m for texto in (nome, e['tags'].get('brand', '')) for t, m in MARCAS if t in texto.lower() or m == 'br' and texto == 'BR'), 'livre')
         titulo = {'primos': 'Posto Primos', 'galo': 'Posto Galo'}.get(marca, nome)
         saida.append([titulo, marca, *(round(float(v), 2) for v in (x, z, hl, hw)), round(ang, 4), round(folga, 1), None if max(hs) - min(hs) < .12 else round(float(np.median(hs)) + .07, 2), round(borda, 1), round(max(hs) - min(hs), 1), round(livre, 1)])
     from collections import Counter

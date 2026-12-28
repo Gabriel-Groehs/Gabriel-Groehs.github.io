@@ -9,7 +9,7 @@ window.MTAMansao = (() => {
   // Lote no platô de areia dos Açores, de frente para o mar (leste e sul).
   // Em floripa_gta.html o prédio fica na praia de verdade; o terreno vem de ilha-obras.js.
   const ILHA = document.documentElement.dataset.jogo === "floripa";
-  const C = ILHA ? { x: 21636, z: 20925, y: 6.6, W: 13, D: 15 } : { x: 672, z: 1398, y: 5.2, W: 13, D: 15 };
+  const C = ILHA ? { x: 33636, z: 20925, y: 6.6, W: 13, D: 15 } : { x: 672, z: 1398, y: 5.2, W: 13, D: 15 };
   const LEVELS = [
     { name: "Térreo · Garagem e recepção", y: 0, h: 5.0 },
     { name: "1º · Biblioteca", y: 5.35, h: 6.65 },
@@ -19,7 +19,7 @@ window.MTAMansao = (() => {
     { name: "5º · Spa e academia", y: 26.75, h: 4.45 },
   ];
   const ROOF = 31.55, SLAB = .35;
-  const PIER = ILHA ? { x0: 21690, x1: 21852, z: 20963, y: 2.0, hw: 1.7, head: 12 } : { x0: 692, x1: 812, z: 1436, y: 2.0, hw: 1.7, head: 12 };
+  const PIER = ILHA ? { x0: 33690, x1: 33852, z: 20963, y: 2.0, hw: 1.7, head: 12 } : { x0: 692, x1: 812, z: 1436, y: 2.0, hw: 1.7, head: 12 };
   const lerp = (a, b, t) => a + (b - a) * t;
   const near = (p, q, range, rise = 2) => Math.hypot(p.x - q.x, p.z - q.z) <= range && Math.abs(p.y - q.y) <= rise;
 
@@ -452,7 +452,7 @@ window.MTAMansao = (() => {
     const drive = [];
     /** Linha quebrada em passos de 2 m, para acompanhar o relevo. */
     const passos = (cantos, l = []) => { cantos.forEach(([x, z], i) => { const [u, v] = cantos[i - 1] ?? [x, z], n = Math.ceil(Math.hypot(x - u, z - v) / 2); for (let k = 1; k <= n; k++) l.push([u + (x - u) * k / n, v + (z - v) * k / n]); if (!n) l.push([x, z]); }); return l; };
-    if (ILHA) drive.push(...passos([[21634, 20806], [21629, 20835], [21621, 20870], [21617, 20890], [21617, 20909]]));
+    if (ILHA) drive.push(...passos([[33634, 20806], [33629, 20835], [33621, 20870], [33617, 20890], [33617, 20909]]));
     else for (let x = 586; x <= 660; x += 3) drive.push([x, 1392]);
     strip(drive, ILHA ? 6.4 : 8, 0x8e8f8c);
     const walk = ILHA ? passos([[X + 19.5, Z + D + .4], [X + 19.5, Z + D + 6], [PIER.x0 - 8, PIER.z], [PIER.x0 + 1, PIER.z]]) : []; if (!ILHA) for (let z = Z + D + .6; z <= PIER.z - PIER.hw; z += 2) walk.push([X + 19.5, z]);

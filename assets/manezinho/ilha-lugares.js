@@ -6,7 +6,7 @@ window.MTAIlhaLugares = (() => {
   "use strict";
   const D = window.MTAIlhaMarcosDados, I0 = 900, LONGE = 190, VAGAS = 64;
   if (!D) return undefined;
-  const OX = 20000, CAT = D.categorias;
+  const OX = 32000, CAT = D.categorias;
   // [fundo, letra] por marca; só nome e cores predominantes, sem logotipo
   const MARCAS = [[/banco do brasil|^bb\b/i, "#f7dc1b", "#1f3c88"], [/caixa/i, "#1c60ab", "#ffffff"], [/bradesco/i, "#c4122f", "#ffffff"], [/ita[uú]/i, "#ec7000", "#1a2a6c"], [/santander/i, "#d8141c", "#ffffff"],
     [/unicred/i, "#0d4d3c", "#e0bd6a"], [/pratique/i, "#e8442a", "#ffffff"], [/smart fit/i, "#ffd400", "#17181a"], [/casas bahia/i, "#0a4fa3", "#ffffff"], [/magazine|magalu/i, "#0086ff", "#ffffff"], [/bob.?s\b/i, "#e4002b", "#ffffff"], [/subway/i, "#008c45", "#ffc600"], [/drogaraia|droga raia/i, "#1c8a6b", "#ffffff"], [/panvel/i, "#1c3f94", "#ffffff"], [/sa[oõ] jo[aã]o/i, "#c8102e", "#ffffff"], [/catarinense/i, "#e8112d", "#ffffff"], [/safra/i, "#0c2340", "#c9a45c"], [/daycoval|banco pan/i, "#123a6b", "#ffffff"], [/sicoob/i, "#04474f", "#c9d200"], [/sicredi/i, "#3b8f2b", "#ffffff"], [/banrisul/i, "#1261a6", "#ffffff"], [/havan/i, "#0b3f96", "#ffffff"], [/koerich/i, "#d2232a", "#ffffff"],

@@ -41,7 +41,7 @@ window.MTAIlhaMundo = (() => {
   // ---------------------------------------------------------------- lugares do mapa e do GPS
   const lugares = I.destinos.map(q => ({ id: "ilha-" + q.nome, label: q.nome, icon: "•", x: q.x, z: q.z, color: "#e8c468", size: 4, edge: false, arrival: 45 }));
   // hospitais com atendimento de verdade; o jogador acorda no mais próximo
-  const HOSPITAIS = /^(Hospital Governador Celso|Hospital Universitário|UPA Sul|Hospital Florianópolis|Hospital Nereu|Imperial Hospital)/;
+  const HOSPITAIS = /^(Hospital Governador Celso|Hospital Universitário|UPA Sul|Hospital Florianópolis|Hospital Nereu|Imperial Hospital|Hospital Doutor Homero|Hospital Unimed Grande)/;
   const hospitais = I.marcos.filter(m => HOSPITAIS.test(m[0])).map(([nome, x, z]) => ({ nome, x, z }));
   for (const h of hospitais) lugares.push({ id: "ilha-h-" + h.nome, label: h.nome, icon: "H", x: h.x, z: h.z, color: "#ff8f86", size: 4, edge: false, arrival: 45, hospital: true });
   // igrejas históricas e Mercado Público: pontos de referência do GPS
@@ -302,7 +302,8 @@ window.MTAIlhaMundo = (() => {
   const EXTRAS = [[["ferrari_458", 0xad151c], ["vinish_supercar"], ["sport-motorcycle"]], [["ferrari_458", 0xf2c230], ["muscle_coupe"]], [["ferrari_458", 0xad151c], ["grand_tourer"], ["bicicleta_urbana"]], [["mint_muscle"], ["ferrari_458"]]];
   const NA_AGUA = { "Beira-Mar Norte": ["lancha", "jetski", "iate", "pirata_escuna"], "Lagoa da Conceição": ["canoa", "jetski", "lancha"], "Barra da Lagoa": ["traineira", "baleeira", "jetski"], "Ribeirão da Ilha": ["baleeira", "canoa"], "Santo Antônio de Lisboa": ["baleeira", "lancha", "pirata_escuna"],
     "Jurerê Internacional": ["luxury-motor-yacht", "jetski", "lancha", "catamara"], "Canasvieiras": ["pirata_brigue", "lancha", "catamara", "jetski"], "Jurerê Tradicional": ["catamara", "jetski"], "Ingleses": ["traineira", "jetski", "lancha"], "Pântano do Sul": ["traineira", "baleeira"], "Armação": ["traineira", "pirata_escuna"],
-    "Ponta das Canas": ["traineira", "jetski"], "Sambaqui": ["baleeira", "lancha"], "Cacupé": ["iate", "jetski"], "Coqueiros": ["lancha", "jetski"], "Daniela": ["jetski", "lancha"] };
+    "Ponta das Canas": ["traineira", "jetski"], "Sambaqui": ["baleeira", "lancha"], "Cacupé": ["iate", "jetski"], "Coqueiros": ["lancha", "jetski"], "Daniela": ["jetski", "lancha"],
+    "Ilha do Campeche": ["pirata_escuna", "baleeira", "passeio", "baleeira", "lancha", "jetski"], "Campeche": ["baleeira", "jetski"], "São José · Centro Histórico": ["baleeira", "lancha"], "São José · Ponta de Baixo": ["traineira", "baleeira", "jetski"] };
   const NA_PRAIA = ["jetski", "jetski", "lancha", "jetski", "catamara", "jetski", "baleeira", "passeio"];   // fundeados diante dos guarda-sóis
   const pedidos = new Map();               // ladrilho → veículos especiais que ele deve receber
   I.destinos.forEach((q, k) => {
@@ -399,7 +400,7 @@ window.MTAIlhaMundo = (() => {
     est.chegadaMs = Math.round(performance.now() - t0);
   }
   // bases: helicópteros militares lado a lado; e, na cidade toda, um a cada quilômetro (um em três é militar)
-  const BASES = [["Base Aérea", -2114, 8719], ["Comando da Polícia Militar", 94, -529], ["Fortaleza de São José da Ponta Grossa", 3356, -18320], ["Forte Santana", -1517, -493], ["Fortaleza da Barra da Lagoa", 11498, -1058], ["Hospital Universitário", 3080, 260], ["Hospital Governador Celso Ramos", 760, -930]];
+  const BASES = [["Base Aérea", -2114, 8719], ["Comando da Polícia Militar", 94, -529], ["Fortaleza de São José da Ponta Grossa", 3356, -18320], ["Forte Santana", -1517, -493], ["Fortaleza da Barra da Lagoa", 11498, -1058], ["Hospital Universitário", 3080, 260], ["Hospital Governador Celso Ramos", 760, -930], ["Hospital Regional de São José", -8120, 1140]];
   const semHeli = new Set(), feitos = new Set();
   function espalharHelis(p) {
     if (!window.MTAHelicopteros) return;

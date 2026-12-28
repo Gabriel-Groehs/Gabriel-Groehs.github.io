@@ -294,9 +294,10 @@ window.MTAIlhaReferencias = (() => {
       default: return q.id.startsWith("ticen") ? plataforma(q, q.id.slice(-1).toUpperCase()) : havan(q, q.id !== "havan-3");
     }
   };
-  for (const q of lista) { const m = feito(q); por({ nome: NOMES[q.id] ?? (q.id.startsWith("havan") ? "Havan" : q.id), x: q.x, z: q.z, erguer: m.erguer, pontos: [], caixas: m.caixas }); }
+  for (const q of lista) { if (/^(sj|ic)-/.test(q.id)) continue; const m = feito(q);     // esses ficam em ilha-sao-jose.js
+    por({ nome: NOMES[q.id] ?? (q.id.startsWith("havan") ? "Havan" : q.id), x: q.x, z: q.z, erguer: m.erguer, pontos: [], caixas: m.caixas }); }
   // estes endereços já têm fachada própria: a placa genérica de loja não entra por cima
   const TEM = /^(Havan|Terminal Rodoviário Rita Maria|Assembleia Legislativa de Santa Catarina|Estádio (Orlando|Aderbal)|Imperial Hospital de Caridade|Fortaleza de São José)/;
-  const t = setInterval(() => { const l = window.MTAIlhaLugares?.lista; if (!l?.length) return; clearInterval(t); for (const q of l) if (TEM.test(q.nome) && lista.some(r => Math.hypot(r.x + 2e4 - q.x, r.z - q.z) < 150)) q.fachada = true; }, 400);
-  return Object.freeze({ lista });
+  const t = setInterval(() => { const l = window.MTAIlhaLugares?.lista; if (!l?.length) return; clearInterval(t); for (const q of l) if (TEM.test(q.nome) && lista.some(r => Math.hypot(r.x + window.MTAIlha.OX - q.x, r.z - q.z) < 150)) q.fachada = true; }, 400);
+  return Object.freeze({ lista, eixo, caixa, arestas, placa, barra, cano, letreiro, acende, casarao });
 })();

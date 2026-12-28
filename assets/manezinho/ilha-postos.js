@@ -3,7 +3,7 @@
    Bandeiras só com nome em letra comum e cores; nenhum logotipo. */
 window.MTAIlhaPostos = (() => {
   "use strict";
-  const D = window.MTAIlhaPostosDados, OX = 20000, MONTA = 330, SOLTA = 430, VIVE = 170, ALTO = 4.7;
+  const D = window.MTAIlhaPostosDados, OX = 32000, MONTA = 330, SOLTA = 430, VIVE = 170, ALTO = 4.7;
   if (!D) return undefined;
   // cor principal, segunda cor, letra, filete
   const MARCA = { galo: ["#c4161c", "#ffd21f", "#ffffff", "#ffd21f"], primos: ["#123a78", "#f28c1e", "#ffffff", "#f28c1e"], shell: ["#f7c600", "#d8141c", "#c4121a", "#d8141c"], ipiranga: ["#0b4ea2", "#f7d117", "#f7d117", "#f58220"],

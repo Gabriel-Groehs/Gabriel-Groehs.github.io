@@ -8,7 +8,7 @@ window.MTAIlha = (() => {
   "use strict";
   const D = window.MTAIlhaDados, V = window.MTAIlhaVisual;
   if (!D || !V) return undefined;
-  const OX = 20000, LIMITE = 10000, LADO = D.lado, PASSO = D.passo, N = LADO / PASSO + 1;
+  const OX = 32000, LIMITE = 10000, LADO = D.lado, PASSO = D.passo, N = LADO / PASSO + 1;
   const SOLO = .07;                       // o asfalto fica 7 cm acima da grade do relevo
   const RAIO = 1700, SOLTA = 2300;        // carrega até aqui; descarrega além
   const PERTO = 420, ARVORES = 520, CLASSE = 2, PINTURA = 380, DETALHE = 260, COLISAO = 700, PLACAS = 150;
@@ -137,15 +137,23 @@ window.MTAIlha = (() => {
   }
 
   const marcos = D.marcos.map(([n, x, z, bairro]) => [n, x + OX, z, bairro]);
+  /** Município do ponto: São José (limite oficial) ou Florianópolis. */
+  const SJ = D.saoJose ?? [];
+  function cidade(X, z) {
+    const x = X - OX; if (x > -5400) return "Florianópolis";
+    let d = false; for (let i = 0, j = SJ.length - 2; i < SJ.length; j = i, i += 2) if (SJ[i + 1] > z !== SJ[j + 1] > z && x < (SJ[j] - SJ[i]) * (z - SJ[i + 1]) / (SJ[j + 1] - SJ[i + 1]) + SJ[i]) d = !d;
+    return d ? "São José" : "Florianópolis";
+  }
   function zone(X, z, soBairro) {
     if (X < LIMITE) return null;
+    if (X > OX + 7400 && X < OX + 8700 && z > 10200 && z < 11900) return "Ilha do Campeche";
     let nome = null, melhor = 130, vila = null, perto = 2500;
     for (const [n, x, y, bairro] of marcos) {
       const d = Math.hypot(X - x, z - y);
       if (d < melhor) { melhor = d; nome = n; }
       if (bairro && d * (bairro > 1 ? .55 : 1) < perto) { perto = d * (bairro > 1 ? .55 : 1); vila = n; }
     }
-    return (soBairro ? null : nome) ?? vila ?? regiaoDe(X - OX, z)?.nome ?? "Florianópolis";
+    return (soBairro ? null : nome) ?? vila ?? regiaoDe(X - OX, z)?.nome ?? cidade(X, z);
   }
 
   // radar em metros ao redor do jogador (contexto já centrado e girado)
@@ -737,11 +745,15 @@ window.MTAIlha = (() => {
     const v = t.copa[Math.round((z - t.z) / 10) * 51 + Math.round((x - t.x) / 10)];
     return v && t.classe?.[((z - t.z) / CLASSE | 0) * (LADO / CLASSE) + ((x - t.x) / CLASSE | 0)] === 5 ? v * 1.5 + 1 : 0;
   }
+  let pontesDeCarro = null;
   function plantarMata(X, z) {
     if (Math.hypot(X - mataX, z - mataZ) < 9 && mataEm === est.montados) return;
     if (!mata) { mata = new Inst(geoArvore, M.planta, MATA); mata.name = "mata perto"; mata.frustumCulled = false; mata.castShadow = mata.receiveShadow = true; mata.matrixAutoUpdate = false; raiz.add(mata); }
     mataX = X; mataZ = z; mataEm = est.montados;
     const col = dbg.world.col, e = mata.instanceMatrix.array, a0 = Math.round(X / VAO_MATA), b0 = Math.round(z / VAO_MATA), n = Math.ceil(RAIO_MATA / VAO_MATA), novos = [];
+    // árvore debaixo de ponte não fura o tabuleiro
+    pontesDeCarro ??= ruas.filter(e => e.bridge && e.tipo <= 3);
+    const vaos = pontesDeCarro.filter(e => Math.hypot((e.a.x + e.b.x) / 2 - X, (e.a.z + e.b.z) / 2 - z) < RAIO_MATA + e.len / 2 + 12);
     let k = 0;
     for (let b = b0 - n; b <= b0 + n; b++) for (let a = a0 - n; a <= a0 + n; a++) {
       const h = Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1, h2 = h * 97 % 1, x = (a + (h - .5) * .8) * VAO_MATA, y = (b + (h2 - .5) * .8) * VAO_MATA, d = Math.hypot(x - X, y - z);
@@ -749,6 +761,7 @@ window.MTAIlha = (() => {
       const c = copaEm(x, y);
       if (!c) continue;
       const alt = Math.min(19, c * (.8 + .4 * h2)), raio = 1.7 + alt * .17 + h * .7, g = h * 6.28, co = Math.cos(g) * raio, si = Math.sin(g) * raio, chao = height(x, y) - SOLO;
+      if (vaos.length && vaos.some(p => chao + alt > Math.min(p.a.h, p.b.h) - .8 && projetar(p, x, y).d < p.w / 2 + raio + .6)) continue;
       e.set([co, 0, -si, 0, 0, alt, 0, 0, si, 0, co, 0, x, chao, y, 1], k++ * 16);
       if (d < 46) novos.push([x, y, Math.min(.4, .12 + alt * .02), chao, alt]);
     }
@@ -759,6 +772,7 @@ window.MTAIlha = (() => {
   }
   let capimX = NaN, capimZ = NaN, capimEm = 0;
   function plantarCapim(X, z) {
+    if (dbg.player.pos.y - height(X, z) > 60) { capim.visible = false; capimX = NaN; return; }        // do alto o tufo não se vê
     const terreos = window.MTAIlhaTerreos, em = est.montados + (terreos?.est.trocas ?? 0) * 1e5;
     if (Math.hypot(X - capimX, z - capimZ) < 3 && capimEm === em) return;
     capimX = X; capimZ = z; capimEm = em;
@@ -1015,7 +1029,7 @@ window.MTAIlha = (() => {
     const local = zone(X, z, true), pe = passeioEm(X - OX, z, 4);
     if (pe && pe[1] < md) { ruaAtual = pe[0]; return { nome: pe[0], sub: "Calçadão · " + local }; }
     ruaAtual = e?.name ?? null;
-    if (!e) return { nome: local, sub: "Florianópolis" };
+    if (!e) return { nome: local, sub: cidade(X, z) };
     // próxima esquina no sentido em que o jogador olha
     const yaw = dbg.player.mode === "car" ? dbg.player.car?.yaw : dbg.player.yaw, fx = Math.sin(yaw ?? 0), fz = Math.cos(yaw ?? 0);
     let no = e.dx * fx + e.dz * fz > 0 ? e.b : e.a, veio = e, cruza = null;
@@ -1025,7 +1039,7 @@ window.MTAIlha = (() => {
       if (cruza || !segue) break;
       veio = segue; no = segue.a === no ? segue.b : segue.a;
     }
-    return { nome: e.name, sub: (cruza ? "Próxima esquina: " + cruza + " · " : "") + local };
+    return { nome: e.name, sub: (cruza ? "Próxima esquina: " + cruza + " · " : "") + local + (X - OX < -5400 && cidade(X, z) === "São José" ? " · São José" : "") };
   }
   function detalhe(t) {
     if (!t.montado) return;
@@ -1098,7 +1112,8 @@ window.MTAIlha = (() => {
   function viajar(q) {
     if (viagem || !["foot", "car"].includes(dbg.player.mode)) return false;
     const c = dbg.player.mode === "car" ? dbg.player.car : null, carro = c && !c.isBoat && !c.isJet && !c.isPlane ? c : null;   // carro, moto e helicóptero vão junto
-    viagem = { nome: q.nome, carro, p: chegadaEm(q, carro), t0: performance.now() };
+    const aPe = carro && !carro.isHeli && q.nome === "Ilha do Campeche";                  // ilha sem ruas: o carro fica
+    viagem = { nome: q.nome, carro: aPe ? null : carro, p: chegadaEm(q, aPe ? null : carro), t0: performance.now() };
     if (painel) painel.titulo.textContent = `Carregando ${q.nome}…`;
     return true;
   }
@@ -1130,13 +1145,15 @@ window.MTAIlha = (() => {
     titulo.className = "lbl";
     titulo.textContent = "Ilha real";
     linha.append(titulo);
+    const grupo = document.createElement("div"), nomeGrupo = document.createElement("span");   // São José em linha própria
+    grupo.className = "row opts"; nomeGrupo.className = "lbl"; nomeGrupo.textContent = "São José"; grupo.append(nomeGrupo);
     for (const q of destinos) {
-      const b = document.createElement("button");
+      const b = document.createElement("button"), sj = q.nome.startsWith("São José · ");
       b.className = "chip";
       b.type = "button";
-      b.textContent = q.nome;
+      b.textContent = sj ? q.nome.slice(11) : q.nome;
       b.onclick = () => viajar(q);
-      linha.append(b);
+      (sj ? grupo : linha).append(b);
     }
     // o mapa antigo, com missões e casas, continua inteiro sem ?ilha
     const volta = document.createElement("button");
@@ -1145,7 +1162,7 @@ window.MTAIlha = (() => {
     volta.textContent = "↩ Ilha das Missões";
     volta.onclick = () => { location.href = "manezinhogta.html?mapa=reduzido"; };
     linha.append(volta);
-    topo.after(linha);
+    topo.after(linha, grupo);
     painel = { linha, titulo };
   }
 
@@ -1204,6 +1221,6 @@ window.MTAIlha = (() => {
     if (fila.length) bombear(MS_QUADRO);
   }
 
-  return Object.freeze({ unid: D.unid, OX, LIMITE, LADO, foco, partida, preparar, bombear, cercado, chegadaEm, noEixo, faixa, projetar, height, inside, near, zone, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
+  return Object.freeze({ unid: D.unid, OX, LIMITE, LADO, foco, partida, preparar, bombear, cercado, chegadaEm, noEixo, faixa, projetar, height, inside, near, zone, cidade, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
     road: (X, z) => { let m = 0; for (const e of near(X, z)) if (projetar(e, X, z).d < e.w / 2 + 1) return 1; return m; } });
 })();

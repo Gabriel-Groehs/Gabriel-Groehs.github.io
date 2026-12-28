@@ -22,7 +22,15 @@ ITENS = {
     'ticen-a': ([686682864], (.9, -.4)), 'ticen-b': ([626775215], (.9, -.4)), 'ticen-c': ([686682862], (.9, -.4)), 'ticen-d': ([626775218], (.9, -.4)),
     'forte-capela': ([231768860], (0, 1)), 'forte-casa': ([231768861], (-.9, .4)), 'forte-quartel': ([231768863], (1, 0)), 'forte': ([211031631], (0, 1)),
     'havan-1': ([139192233], None), 'havan-2': ([153586944], (.287, .958)), 'havan-3': ([198072482], (.213, .977)), 'havan-4': ([303950681], None), 'havan-5': ([126404939], (0, -1)),
+    # São José (o Hospital Regional não tem planta no OSM: o bloco das enfermarias foi medido na foto aérea)
+    'sj-itaguacu': ([120435564], (-1, .13)), 'sj-continente': ([230696281], (.73, .68)), 'sj-mundocar': ([218129591], (-.77, -.64)), 'sj-prefeitura': ([310703976], (1, -.2)),
+    'sj-unimed': ([325349338], None), 'sj-regional': ([(-8212.6, 1134), (-8196, 1125), (-8124, 1213), (-8140.3, 1222.5)], (.77, -.63)),
+    # Ilha do Campeche: os dois restaurantes e a casa de apoio, de frente para a praia
+    'ic-restaurante-1': ([555573866], (-1, -.2)), 'ic-restaurante-2': ([555573867], (-1, 0)), 'ic-apoio': ([555573865], (-1, 0)),
 }
+
+# nível da entrada; o levantamento é anterior ao Continente Shopping, cujo morro foi cortado num platô
+COTA = {'sj-continente': 24., 'sj-itaguacu': 14.1, 'sj-unimed': 6.7}
 
 
 def main():
@@ -38,7 +46,7 @@ def main():
     arv = shapely.STRtree(vias)
     saida = []
     for nome, (ids, frente) in ITENS.items():
-        p = shapely.union_all([porid[i] for i in ids])
+        p = shapely.Polygon(ids) if isinstance(ids[0], tuple) else shapely.union_all([porid[i] for i in ids])
         if p.geom_type != 'Polygon':
             p = max(p.geoms, key=lambda g: g.area)
         c = np.array(p.minimum_rotated_rectangle.exterior.coords)[:4]
@@ -64,7 +72,7 @@ def main():
             continue
         r = lambda g: [[round(float(np.dot(q - o, t)), 1), round(float(np.dot(q - o, n)), 1)] for q in np.array(g.coords)[:-1]]
         s = shapely.orient_polygons(p.simplify(.6)) if hasattr(shapely, 'orient_polygons') else shapely.geometry.polygon.orient(p.simplify(.6))
-        saida.append([nome, round(float(o[0]), 1), round(float(o[1]), 1), round(float(hl), 1), round(float(hw), 1), round(math.atan2(t[1], t[0]), 4), round(float(np.median(hs)), 2), round(float(max(hs) - min(hs)), 1), [r(s.exterior), *(r(i) for i in s.interiors)]])
+        saida.append([nome, round(float(o[0]), 1), round(float(o[1]), 1), round(float(hl), 1), round(float(hw), 1), round(math.atan2(t[1], t[0]), 4), round(COTA.get(nome, float(np.median(hs))), 2), round(float(max(hs) - min(hs)), 1), [r(s.exterior), *(r(i) for i in s.interiors)]])
         print(nome, saida[-1][1:8], [len(k) for k in saida[-1][8]])
     alvo = OUT / 'referencias.js'
     alvo.write_text('/* Gerado por scripts/manezinho/ilha/referencias.py. © OpenStreetMap contributors (ODbL), Prefeitura de Florianópolis. */\nwindow.MTAIlhaReferenciasDados=' + json.dumps(saida, separators=(',', ':')) + ';\n', encoding='utf-8')
