@@ -2,6 +2,8 @@
    Carro a mais de 62 m: as peças sem textura viram uma malha só, com cor, metal, brilho e luz própria guardados em cada vértice
    (não é a silhueta de 19/12/2026, que trocava a cor e simplificava a forma). Lanternas e peças com textura continuam sendo as originais.
    Pedestre a mais de 34 m: cílios, sobrancelha, dentes, olhos e forro do tornozelo deixam de ser desenhados.
+   Pedestre a mais de 60 m: pele, roupa e cabelo viram uma malha só, com a cor da textura guardada em cada vértice, no mesmo esqueleto;
+   os ossos são recalculados em um de cada dois quadros (um de cada quatro além de 110 m).
    ROLLBACK: MTAIlhaLeve.ligar(false) no console, ou ?inteiros na URL. Nada do carro original é alterado, só a camada de desenho. */
 window.MTAIlhaLeve = (() => {
   "use strict";
@@ -106,16 +108,115 @@ window.MTAIlhaLeve = (() => {
     if (modelos.size > MAX) { const uso = new Set([...juntos.values()].map(j => j.s)); for (const [s, mod] of modelos) { if (modelos.size <= MAX) break; if (uso.has(s)) continue; mod?.forEach(q => q[0].dispose()); modelos.delete(s); } }
     est.carros = juntos.size;
   }
+  /* ---------- pedestre distante numa peça só ---------- */
+  const LONGE_G = 60, VOLTA_G = 52, FUNDO_G = 110, modelosG = new Map(), juntosG = new Map(), telas = new Map(), ritmo = new Map();
+  let obraG = null, esferaBase = null, juntar = true;
+  const linear = v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+  function tela(map) {
+    if (telas.has(map)) return telas.get(map);
+    let r = null;
+    try { const L = 128, k = document.createElement("canvas"); k.width = k.height = L; const x = k.getContext("2d", { willReadFrequently: true }); x.drawImage(map.image, 0, 0, L, L); r = { L, p: x.getImageData(0, 0, L, L).data }; } catch { /* imagem ilegível: a pessoa fica como está */ }
+    telas.set(map, r); return r;
+  }
+  function pecasG(o) {
+    const l = []; let sk = null, serve = true;
+    o.traverse(m => {
+      if (!m.isSkinnedMesh || m.__mtaJunto || !visivel(m, o) || DETALHE.test(m.name + "|" + (m.material?.name ?? ""))) return;
+      const k = m.material, g = m.geometry;
+      if (Array.isArray(k) || !k?.isMeshStandardMaterial || k.transparent || k.alphaTest || k.alphaMap || Object.keys(g.morphAttributes).length || !g.attributes.normal || !g.attributes.skinIndex || k.map && !g.attributes.uv) return;
+      sk ??= m;
+      if (!m.bindMatrix.equals(sk.bindMatrix) || m.bindMode !== sk.bindMode) { serve = false; return; }
+      l.push(m);
+    });
+    return serve && l.length > 1 ? l : null;
+  }
+  /** Cada peça pode trazer o seu esqueleto com os mesmos ossos: faz a lista única e diz para onde vai cada índice. */
+  function ossos(l) {
+    const bones = [], inv = [], onde = new Map(), mapas = l.map(m => m.skeleton.bones.map((b, i) => {
+      const e = m.skeleton.boneInverses[i], q = onde.get(b) ?? onde.set(b, []).get(b); let k = q.find(j => inv[j].equals(e));
+      if (k === undefined) { k = bones.push(b) - 1; inv.push(e); q.push(k); }
+      return k;
+    }));
+    return { bones, inv, mapas };
+  }
+  const assinaG = l => l.map(m => m.geometry.uuid + m.material.uuid + (m.material.color?.getHexString() ?? "")).join("|");
+  function* constroiG(l) {
+    let nv = 0, ni = 0; for (const m of l) { nv += m.geometry.attributes.position.count; ni += (m.geometry.index ?? m.geometry.attributes.position).count; }
+    const P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), C = new Uint16Array(nv * 4), B = new Float32Array(nv * 2), SI = new Uint16Array(nv * 4), SW = new Float32Array(nv * 4), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+    let a = 0, b = 0, dois = false; const { mapas } = ossos(l);
+    for (const m of l) {
+      const O = mapas[l.indexOf(m)], g = m.geometry, A = g.attributes, p = A.position, n = A.normal, u = A.uv, si = A.skinIndex, sw = A.skinWeight, k = m.material, cor = k.color, r = k.roughness ?? 1, mt = k.metalness ?? 0;
+      let img = null, e = null; if (k.map) { img = tela(k.map); if (!img) return null; k.map.updateMatrix(); e = k.map.matrix.elements; }
+      dois ||= k.side === 2;
+      for (let i = 0; i < p.count; i++) {
+        if (i % 1500 === 1499) yield;
+        const w = a + i; P[w * 3] = p.getX(i); P[w * 3 + 1] = p.getY(i); P[w * 3 + 2] = p.getZ(i);
+        N[w * 4] = n.getX(i) * 127; N[w * 4 + 1] = n.getY(i) * 127; N[w * 4 + 2] = n.getZ(i) * 127;
+        let R = 1, G = 1, Z = 1;
+        if (img) { const x = u.getX(i), y = u.getY(i); let s = e[0] * x + e[3] * y + e[6], v = e[1] * x + e[4] * y + e[7]; if (k.map.flipY) v = 1 - v; s -= Math.floor(s); v -= Math.floor(v); const q = ((v * img.L | 0) * img.L + (s * img.L | 0)) * 4; R = linear(img.p[q]); G = linear(img.p[q + 1]); Z = linear(img.p[q + 2]); }
+        C[w * 4] = Math.min(1, R * cor.r) * 65535; C[w * 4 + 1] = Math.min(1, G * cor.g) * 65535; C[w * 4 + 2] = Math.min(1, Z * cor.b) * 65535; C[w * 4 + 3] = 65535;
+        B[w * 2] = r; B[w * 2 + 1] = mt;
+        SI[w * 4] = O[si.getX(i)]; SI[w * 4 + 1] = O[si.getY(i)]; SI[w * 4 + 2] = O[si.getZ(i)]; SI[w * 4 + 3] = O[si.getW(i)];
+        SW[w * 4] = sw.getX(i); SW[w * 4 + 1] = sw.getY(i); SW[w * 4 + 2] = sw.getZ(i); SW[w * 4 + 3] = sw.getW(i);
+      }
+      const ix = g.index, q = (ix ?? p).count; for (let i = 0; i < q; i++) { if (i % 12000 === 11999) yield; I[b + i] = (ix ? ix.getX(i) : i) + a; }
+      a += p.count; b += q;
+    }
+    const G = new T.BufferGeometry(), at = (x, s, y) => new T.BufferAttribute(x, s, y);
+    G.setAttribute("position", at(P, 3)); G.setAttribute("normal", at(N, 4, true)); G.setAttribute("color", at(C, 4, true)); G.setAttribute("brilho", at(B, 2)); G.setAttribute("skinIndex", at(SI, 4)); G.setAttribute("skinWeight", at(SW, 4)); G.setIndex(at(I, 1));
+    return [G, material(false, dois ? 2 : 0, l[0].material)];
+  }
+  function trabalhaG() {
+    if (!obraG) return;
+    const t = performance.now(); let r = null;
+    try { do r = obraG.passos.next(); while (!r.done && performance.now() - t < 2); if (r.done) { modelosG.set(obraG.s, r.value ?? null); obraG = null; } }
+    catch (e) { est.erros++; console.warn("Pessoa junta:", e.message); modelosG.set(obraG.s, null); obraG = null; }
+    if (obraG) setTimeout(trabalhaG, 8);
+  }
+  function soltaG(o) { const j = juntosG.get(o); if (!j) return; j.malha.parent?.remove(j.malha); j.malha.skeleton.dispose(); for (const m of j.fora) if (m.layers.mask === 1 << FORA) m.layers.mask = 1; juntosG.delete(o); }
+  function juntaG(o, dist) {
+    const j = juntosG.get(o);
+    if (!juntar || dist < (j ? VOLTA_G : LONGE_G)) { if (j) soltaG(o); return; }
+    if (j) return;
+    const l = pecasG(o); if (!l) return;
+    if (!esferaBase) { const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(3), 3)); g.computeBoundingSphere(); esferaBase = g.boundingSphere; }
+    const s = assinaG(l), mod = modelosG.get(s);
+    if (mod === undefined) { if (!obraG) { obraG = { s, passos: constroiG(l) }; trabalhaG(); } return; }
+    if (!mod) return;
+    const z = l[0], m = new z.constructor(mod[0], mod[1]);
+    m.name = "pessoa junta"; m.__mtaJunto = true; m.castShadow = false; m.receiveShadow = z.receiveShadow; m.bindMode = z.bindMode;
+    m.position.copy(z.position); m.quaternion.copy(z.quaternion); m.scale.copy(z.scale); z.parent.add(m); m.updateWorldMatrix(true, false);
+    const { bones, inv } = ossos(l), sk = new z.skeleton.constructor(bones, inv), r = ritmo.get(o), anda = sk.update; sk.update = function () { if (!r?.pula) anda.call(this); };
+    m.bind(sk, z.bindMatrix);
+    // fora da câmera não se desenha: esfera de 1,5 m em volta do corpo, no espaço da peça
+    const M4 = m.matrixWorld.constructor, meio = new T.Vector3().setFromMatrixPosition(o.matrixWorld); meio.y += .9;
+    const esc = Math.min(...[0, 4, 8].map(k => Math.hypot(m.matrixWorld.elements[k], m.matrixWorld.elements[k + 1], m.matrixWorld.elements[k + 2]))) || 1;
+    m.boundingSphere = esferaBase.clone(); m.boundingSphere.center.copy(meio.applyMatrix4(new M4().copy(m.matrixWorld).invert())); m.boundingSphere.radius = 1.5 / esc; m.frustumCulled = true;
+    for (const q of l) q.layers.mask = 1 << FORA;
+    juntosG.set(o, { malha: m, fora: l });
+  }
+  /** De longe os ossos andam em um de cada dois (ou quatro) quadros. */
+  function compasso(o, dist) {
+    let r = ritmo.get(o);
+    if (!r) {
+      const normal = o.updateMatrixWorld; let n = Math.random() * 4 | 0;
+      r = { cada: 1, pula: false }; ritmo.set(o, r);
+      o.updateMatrixWorld = function (f) { r.pula = r.cada > 1 && ++n % r.cada !== 0; if (!r.pula) normal.call(this, r.cada > 1 || f); };
+      const sks = new Set(); o.traverse(m => { if (m.isSkinnedMesh) sks.add(m.skeleton); });
+      for (const sk of sks) { const u = sk.update; sk.update = function () { if (!r.pula) u.call(this); }; }
+    }
+    r.cada = !ligado || !juntar || dist < LONGE_G ? 1 : dist < FUNDO_G ? 2 : 4;
+  }
   let V = null;
   function gente(c) {
     if (rodada % 8 === 0) {
       const achados = new Set(); d.scene.traverse(o => { if (o.name === "pedestre-texturizado") achados.add(o); });
-      for (const o of pessoas.keys()) if (!achados.has(o)) pessoas.delete(o);
+      for (const o of pessoas.keys()) if (!achados.has(o)) { pessoas.delete(o); soltaG(o); const r = ritmo.get(o); if (r) r.cada = 1; }
       for (const o of achados) { const l = []; o.traverse(m => { if (m.isMesh && DETALHE.test(m.name + "|" + (m.material?.name ?? ""))) l.push(m); }); pessoas.set(o, l); }
     }
     let n = 0; V ??= new T.Vector3();
-    for (const [o, l] of pessoas) { if (!l.length) continue; V.setFromMatrixPosition(o.matrixWorld); const longe = V.distanceTo(c) > MIUDO; if (longe) n++; for (const m of l) m.layers.mask = longe ? 1 << FORA : 1; }
-    est.pessoas = n;
+    for (const [o, l] of pessoas) { V.setFromMatrixPosition(o.matrixWorld); const dist = V.distanceTo(c), longe = dist > MIUDO; compasso(o, dist); juntaG(o, dist); if (!l.length) continue; if (longe) n++; for (const m of l) m.layers.mask = longe ? 1 << FORA : 1; }
+    est.pessoas = n; est.pessoasJuntas = juntosG.size;
   }
   function varre() {
     if (!d?.traffic?.cars || d.state === "title") return;
@@ -123,7 +224,7 @@ window.MTAIlhaLeve = (() => {
     try { const c = d.camera.position; if (ligado) { carros(c); gente(c); } } catch (e) { if (est.erros++ < 3) console.warn("Leve:", e.message); }
     est.msMax = Math.max(est.msMax, performance.now() - t);
   }
-  function ligar(v) { ligado = !!v; if (!ligado && d) { for (const car of [...juntos.keys()]) solta(car); for (const l of pessoas.values()) for (const m of l) m.layers.mask = 1; est.carros = est.pessoas = 0; } }
+  function ligar(v) { ligado = !!v; if (!ligado && d) { for (const car of [...juntos.keys()]) solta(car); for (const o of [...juntosG.keys()]) soltaG(o); for (const r of ritmo.values()) r.cada = 1; for (const l of pessoas.values()) for (const m of l) m.layers.mask = 1; est.carros = est.pessoas = 0; } }
   const espera = setInterval(() => { d = window.__mtaDebug; if (!d?.T3 || !d.scene || document.documentElement.dataset.jogo !== "floripa") return; clearInterval(espera); T = d.T3; setInterval(varre, 130); }, 300);
-  return Object.freeze({ est, ligar, get ligado() { return ligado; }, juntos });
+  return Object.freeze({ est, ligar, pessoasJuntas: v => { juntar = !!v; }, get ligado() { return ligado; }, juntos });
 })();
