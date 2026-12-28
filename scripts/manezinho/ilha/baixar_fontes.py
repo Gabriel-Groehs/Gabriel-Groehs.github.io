@@ -124,6 +124,9 @@ def ler_osm(nome):
     for p in sorted((RAIZ / 'osm').glob(f'{nome}-*.json')):
         for e in json.loads(p.read_bytes())['elements']:
             vistos.setdefault((e['type'], e['id']), e)
+    if nome == 'areas':                                           # praias que faltam no OSM (traçadas pela linha da costa)
+        for e in json.loads((Path(__file__).parent / 'praias_extra.json').read_text(encoding='utf-8')):
+            vistos[e['type'], e['id']] = e
     return list(vistos.values())
 
 

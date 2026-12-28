@@ -202,8 +202,11 @@ window.MTAIlhaTerreos = (() => {
       if (q.cat === "bar") foto("bar", -W * .12, 1.75, -D + .13, W * 1.45, 1.45, 0, Math.max(1, Math.round(W * .7))); else if (q.cat === "cafe" || pao) { foto("padaria", -W * .3, 1.75, -D + .13, W * 1.05, 1.1, 0, Math.max(1, Math.round(W * .5))); foto("menu", W * .5, 1.8, -D + .13, Math.min(1.6, W * .7), 1.15); foto("padaria", -W * .12, .55, T0 + .87, W * 1.3, .72, 0, Math.max(1, Math.round(W * .6))); } else { foto("menu", -W * .35, 1.8, -D + .13, Math.min(1.9, W * .8), 1.25); box(W * .45, 1.55, -D + .16, W * .7, .9, .12, 0x2a2420); box(W * .45, 1.45, -D + .24, W * .62, .05, .1, 0xffb15c); }
       caixa(W * .42, T0 + .5); foto("bebidas", W - .52, 1, T0 + .2, 1, 1.9, -1); box(W - .3, 1, T0 + .2, .42, 2, 1.04, PRETO, true);
       if (q.cat === "bar") for (let x = -W * .75; x < W * .55; x += .85) { box(x, .72, T0 + 1.2, .34, .06, .34, 0x7c1f22); box(x, .36, T0 + 1.2, .05, .72, .05, MET); box(x, .02, T0 + 1.2, .34, .03, .34, MET); }
+      // movimento pela hora: bar à noite, restaurante no almoço e no jantar, café de manhã e à tarde
+      const hora = d?.hours ?? 13, entre = (a, b) => a < b ? hora >= a && hora < b : hora >= a || hora < b, pico = q.cat === "bar" ? entre(17.5, 2) : q.cat === "cafe" ? entre(7, 10) || entre(15, 18) : entre(11.5, 14.5) || entre(19, 22.5), morto = q.cat === "bar" ? entre(4, 11) : entre(0, 6);
+      const cheio = pico ? .72 : morto ? .06 : .24, lota = pico ? 9 : 4;
       let k = 0; const m0 = T0 + (q.cat === "bar" ? 2.5 : 2.2);
-      for (let z = m0; z < D - 1.1; z += 1.75) for (let x = -W + 1.25; x < W - 1.1; x += 2.35) { if (Math.abs(x) < .55 && W > 2.6) continue; mesa(x, z, q.cat === "cafe" ? 0xb98a5a : MAD); if (sorte(k++) < .42 && m.gente.length < 4) gente(10 + k, x + .68, z, -Math.PI / 2, { sentado: true }); }
+      for (let z = m0; z < D - 1.1; z += 1.75) for (let x = -W + 1.25; x < W - 1.1; x += 2.35) { if (Math.abs(x) < .55 && W > 2.6) continue; mesa(x, z, q.cat === "cafe" ? 0xb98a5a : MAD); for (const l of [1, -1]) if (sorte(k++) < cheio && m.gente.length < lota) gente(10 + k, x + l * .68, z, -l * Math.PI / 2, { sentado: true }); }
       for (let x = -W + 1.25; x < W; x += 2.35) { box(x, ALT - .4, 0, .02, .75, .02, PRETO); shape("sphere", x, ALT - .82, 0, .3, .2, .3, 0xffe2a8); }
       gente(1, -W * .2, T0 - .1, 0, { shirt: cor });
       const c = { bar: [18, 14, "Porção de berbigão e chope"], cafe: [12, 12, "Café com pão de queijo"], restaurante: [38, 45, "Prato do dia servido"] }[q.cat];
@@ -271,7 +274,7 @@ window.MTAIlhaTerreos = (() => {
     const { world } = window.MTACidadeKit;
     for (const [seed, lx, lz, giro, { sentado, ...o }] of m.gente) {
       const a = world.makePerson(seed, { prop: true, hat: null, ...o }), p = m.pos(lx, lz);
-      a.root.position.set(p.x, p.y + (sentado ? -.44 : 0), p.z); a.root.rotation.y = Math.atan2(m.s, m.c) + giro;
+      a.root.position.set(p.x, p.y + (sentado ? -.44 : 0), p.z); a.root.rotation.y = Math.atan2(m.s, m.c) - giro;   // no mundo o giro local corre ao contrário
       a.pose(.016, { mode: sentado ? "sit" : "idle", speed: 0 });
       m.grupo.add(a.root);
     }

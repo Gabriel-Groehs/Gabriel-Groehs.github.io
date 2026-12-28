@@ -12,13 +12,14 @@ import zlib
 import numpy as np
 
 from gerar_ladrilhos import BLOCO, LADO, OUT, copas_e_telhados
+from postos import altura
 
 K5 = BLOCO // LADO
 
 
 def um(b):
     """Somas por célula de 5 m: altura, pontos com copa e pontos no total."""
-    alto = copas_e_telhados(b)
+    alto = copas_e_telhados(b, np.vectorize(lambda x, z: altura(x, z) or 0., otypes=[np.float32]))
     n = alto.shape[0]
     e = n // BLOCO if n >= BLOCO else 1
     alto = alto[:n // e * e, :n // e * e].reshape(n // e, e, n // e, e).max((1, 3)) if e > 1 else alto

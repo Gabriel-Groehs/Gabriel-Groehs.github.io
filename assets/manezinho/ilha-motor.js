@@ -827,7 +827,7 @@ window.MTAIlha = (() => {
       raiz.add(t.grupo);
       const mat = M.solo(r.foto ? textura(r.foto, { mapa: true }) : null, textura(r.tipo, { mapa: true, linear: true }));
       t.mat = mat;
-      t.solo = r.solo.map((g, k) => { g.i = indices[k]; const m = malha(g, mat, t, false); m.visible = false; return m; });
+      t.solo = r.solo.map((g, k) => { g.i = k === 0 && window.MTAIlhaTunel?.abrir(t, r.h, D.unid, indices[0], N, PASSO) || indices[k]; const m = malha(g, mat, t, false); m.visible = false; return m; });
     });
     if (r.predio) passo(() => { malha(r.predio, M.predio, t, true); });
     if (r.chao) passo(() => { malha(r.chao, M.chao, t, false); });

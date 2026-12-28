@@ -37,6 +37,7 @@ from rasterio.features import rasterize
 from rasterio.transform import from_origin
 from rasterio.warp import reproject
 import shapely
+import shapely.affinity
 from shapely.geometry import LineString, Point, Polygon, box, shape as forma
 
 import baixar_fontes as fontes
@@ -114,7 +115,20 @@ def poligonos(e):
     return [q for q in shapely.get_parts(fora.difference(dentro)) if q.geom_type == 'Polygon']
 
 
+def tapar_vazios(mdt, solo):
+    """O levantamento tem faixas sem dado (gravadas como zero) que cortam os morros: viravam crateras. Refaz pela vizinhança."""
+    from rasterio.fill import fillnodata
+    vazio = solo & ~np.isfinite(mdt)
+    base = np.where(solo, np.nan_to_num(mdt), .3).astype(np.float32)      # o mar entra na conta: a encosta desce até ele
+    cheio = fillnodata(base, mask=(~vazio).astype(np.uint8), max_search_distance=120, smoothing_iterations=3)
+    mdt[vazio] = cheio[vazio]
+    log(f'faixas sem levantamento refeitas pela vizinhança: {vazio.sum() * PASSO ** 2 / 1e6:.2f} km², até {np.nanmax(cheio[vazio]):.0f} m de altura')
+
+
 def relevo(terra, blocos, areas):
+    # a divisa com São José é um corte do mapa, não uma praia: o terreno segue mais 260 m (as ruas passam 150)
+    divisa = CENTRO[0]
+    terra = terra.union(shapely.affinity.translate(terra.intersection(box(divisa, -9e4, divisa + 265, 9e4)), -260))
     x0, z0, x1, z1 = terra.bounds
     R = Relevo(x0 - 100, z0 - 100, x1 + 100, z1 + 100)
     mdt = np.full(R.h.shape, np.nan, np.float32)
@@ -124,7 +138,10 @@ def relevo(terra, blocos, areas):
         a, c = (b[0] * BLOCO - R.x0) // PASSO, (b[1] * BLOCO - R.z0) // PASSO
         q = np.full((n + 1, n + 1), np.nan, np.float32)
         with rasterio.open(FONTE / f'mdt/{b[0]}_{b[1]}.tif') as src:
-            reproject(rasterio.band(src, 1), q, dst_crs='EPSG:32722', dst_nodata=np.nan, resampling=Resampling.average,
+            cru = src.read(1).astype(np.float32)
+            v = np.pad(cru <= .01, 1, mode='edge')            # zero é falta de dado; o pixel vizinho já vem contaminado
+            cru[v[1:-1, 1:-1] | v[:-2, 1:-1] | v[2:, 1:-1] | v[1:-1, :-2] | v[1:-1, 2:]] = np.nan
+            reproject(cru, q, src_transform=src.transform, src_crs=src.crs, src_nodata=np.nan, dst_crs='EPSG:32722', dst_nodata=np.nan, resampling=Resampling.average,
                       dst_transform=from_origin(E0 + b[0] * BLOCO - PASSO / 2, N0 - b[1] * BLOCO + PASSO / 2, PASSO, PASSO))
         return a, c, q
 
@@ -137,13 +154,14 @@ def relevo(terra, blocos, areas):
     log('MDT lido')
     aff = rasterio.Affine(PASSO, 0, R.x0 - PASSO / 2, 0, PASSO, R.z0 - PASSO / 2)
     solo = rasterize([(terra, 1)], out_shape=R.h.shape, transform=aff).astype(bool)
+    tapar_vazios(mdt, solo)
     # lagoas, canais e rios perto do nível do mar viram água; açudes de morro continuam no relevo
     aguas = []
     for nome, pol in areas['agua']:
         if pol.area < 1500:
             continue
         a, c, e, f = (int((v - o) / PASSO) for v, o in zip(pol.bounds, (R.x0, R.z0, R.x0, R.z0)))
-        amostra = mdt[max(0, c):f + 1, max(0, a):e + 1]
+        amostra = np.nan_to_num(mdt[max(0, c):f + 1, max(0, a):e + 1])
         if amostra.size and np.isfinite(amostra).any() and np.nanpercentile(amostra, 10) < 5.5:
             aguas.append(pol)
             if pol.area > 4e5:
@@ -181,11 +199,64 @@ def relevo(terra, blocos, areas):
     return R
 
 
+def cotas_da_rede(R, vias, passo=4.):
+    """Altura de cada ponto das ruas de carro, com o cruzamento na mesma cota para todas e rampa limitada.
+
+    Devolve, por via, (pontos, alturas) a cada `passo` metros. A rampa máxima é a das ruas de morro da cidade."""
+    ident, P, I, J, C, S, saida = {}, [], [], [], [], [], []
+
+    def ponto(x, z):
+        k = (round(float(x), 1), round(float(z), 1))
+        if k not in ident:
+            ident[k] = len(P)
+            P.append(k)
+        return ident[k]
+    for via in vias:
+        ids = [ponto(*via['p'][0])]
+        for a, b in zip(via['p'], via['p'][1:]):
+            L = math.dist(a, b)
+            n = max(1, math.ceil(L / passo))
+            for k in range(1, n + 1):
+                if k == n:
+                    q = ponto(*b)
+                else:
+                    q = len(P)
+                    P.append((a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n))
+                if q != ids[-1]:
+                    I.append(ids[-1]); J.append(q); C.append(max(.5, L / n)); S.append((.16, .22, .30, .34)[min(3, via['tipo'])])
+                ids.append(q)
+        saida.append(ids)
+    P, I, J, C, S = np.array(P), np.array(I), np.array(J), np.array(C), np.array(S)
+    y = np.asarray(R.em(P[:, 0], P[:, 1]), float)
+    # fora do levantamento (borda do continente) a altura não vale nada: esses trechos não puxam os vizinhos
+    gi, gj = np.clip(((P[:, 0] - R.x0) / PASSO).round().astype(int), 0, R.nx - 1), np.clip(((P[:, 1] - R.z0) / PASSO).round().astype(int), 0, R.nz - 1)
+    vale = R.solo[gj, gi] & (y > -5)
+    bom = vale[I] & vale[J]
+    I, J, C, S = I[bom], J[bom], C[bom], S[bom]
+    y0, grau, lim = y.copy(), np.maximum(1, np.bincount(I, minlength=len(P)) + np.bincount(J, minlength=len(P))), S * C
+    antes = int((np.abs(y[J] - y[I]) > 1.2 * lim).sum())
+    for volta in range(1500):
+        d = y[J] - y[I]
+        if volta < 8:
+            t = d * .25
+        else:
+            t = np.sign(d) * np.maximum(np.abs(d) - lim, 0) * .5
+            if volta % 50 == 0 and np.abs(t).max() < .02:
+                break
+        y += (np.bincount(I, t, len(P)) - np.bincount(J, t, len(P))) / np.maximum(1, grau / 2)
+    log(f'rede nivelada: {antes} trechos íngremes demais viraram {int((np.abs(y[J] - y[I]) > 1.2 * lim).sum())} em {volta} voltas; maior corte {np.abs(y - y0).max():.1f} m')
+    for k in np.argsort(-np.abs(y - y0))[:400:40]:
+        log(f'  corte {y[k] - y0[k]:+.1f} m em {P[k].round().tolist()} (terreno {y0[k]:.1f})')
+    return [(P[k], y[k]) for k in saida]
+
+
 def nivelar_ruas(R, vias):
     """Aplaina o terreno sob as ruas de carro: perfil suave ao longo, plano na largura."""
     soma = np.zeros_like(R.h)
     peso = np.zeros_like(R.h)
     forca = np.zeros_like(R.h)
+    carro = [v for v in vias if v['tipo'] <= 3 and not v['ponte'] and not (v.get('nova') or v['piso'] == 5)]
+    cotas = {id(v): c for v, c in zip(carro, cotas_da_rede(R, carro))}
     for via in vias:
         orla = via.get('nova') or via['piso'] == 5
         if via['ponte'] or via['tipo'] > 3 and not orla:
@@ -196,6 +267,8 @@ def nivelar_ruas(R, vias):
         y = R.em(pts[:, 0], pts[:, 1])
         for _ in range(6):
             y[1:-1] = (y[:-2] + 2 * y[1:-1] + y[2:]) / 4
+        if id(via) in cotas:
+            pts, y = cotas[id(via)]
         meia = via['w'] / 2 + (CALCADA if via['tipo'] < 3 else 0) + (1.2 if orla else 3.6)
         alcance = meia + (5 if orla else 8)
         k = int(alcance / PASSO) + 1
@@ -223,8 +296,13 @@ PISO = {**dict.fromkeys(('paving_stones', 'sett', 'cobblestone', 'unhewn_cobbles
         **dict.fromkeys(('unpaved', 'dirt', 'ground', 'sand', 'gravel', 'fine_gravel', 'earth', 'compacted', 'grass', 'pebblestone', 'mud'), 2)}
 
 
+# túnel Deputada Antonieta de Barros: entra na rede como via elevada, com o tabuleiro dentro do morro (tuneis.py faz as bocas)
+TUNEL = {10492722, 35164653}
+FALSO_TUNEL = {983654798, 983654797}      # emenda entre a boca do OSM e o viaduto da Gustavo Richard
+
+
 def ler_vias(dominio):
-    """Vias do OSM dentro do domínio. Túneis ficam para o lote das vias expressas."""
+    """Vias do OSM dentro do domínio. Dos túneis, só entram os de TUNEL."""
     vias, nomes, tunel = [], {'': 0}, 0.
     shapely.prepare(dominio)
     for e in ler_osm('vias'):
@@ -235,7 +313,7 @@ def ler_vias(dominio):
         linha = LineString(xz(g))
         if not dominio.intersects(linha):
             continue
-        if tags.get('tunnel') in ('yes', 'building_passage'):
+        if tags.get('tunnel') in ('yes', 'building_passage') and e['id'] not in TUNEL:
             tunel += linha.length
             continue
         tipo = CLASSES[hw]
@@ -253,7 +331,7 @@ def ler_vias(dominio):
             p = p[np.r_[True, (np.diff(p, axis=0) != 0).any(1)]]
             if len(p) < 2:
                 continue
-            vias.append({'nome': nome, 'tipo': tipo, 'w': round(piloto.road_width(tags, tipo, faixas), 2), 'faixas': faixas, 'mao': mao, 'ponte': tags.get('bridge', 'no') != 'no',
+            vias.append({'nome': nome, 'tipo': tipo, 'w': round(piloto.road_width(tags, tipo, faixas), 2), 'faixas': faixas, 'mao': mao, 'ponte': tags.get('bridge', 'no') != 'no' or e['id'] in TUNEL | FALSO_TUNEL, 'tunel': e['id'] in TUNEL | FALSO_TUNEL,
                          'publica': tags.get('motor_vehicle', tags.get('access', 'yes')) not in ('no', 'private'), 'p': p, 'hw': tags.get('highway', ''),
                          'rotulo': tags.get('name', ''), 'servico': tags.get('service', ''), 'medida': bool(tags.get('lanes') or tags.get('width')),
                          'piso': 3 if hw == 'cycleway' else PISO.get(tags.get('surface', ''), 2 if hw == 'track' else 0)})
@@ -429,8 +507,11 @@ def perfil_pontes(R, vias):
             y[p] = s
         if muda < .002:
             break
+    # dentro do morro a pista é reta entre as duas bocas; só vão sobre água ou vale arqueia
+    tunel = {tuple(q) for v in vias if v.get('tunel') for q in v['p']}
     for p in nos:
-        y[p] += 9 * float(smooth(0, 380, dist.get(p, 0.)))
+        if p not in tunel:
+            y[p] += 9 * float(smooth(0, 380, dist.get(p, 0.)))
     return y
 
 
@@ -439,7 +520,7 @@ def abrir_vaos(R, vias, ypontes):
     ruas = shapely.STRtree([LineString(v['p']) for v in vias if not v['ponte'] and v['tipo'] <= 3])
     n = 0
     for via in vias:
-        if not via['ponte'] or via['tipo'] > 3:
+        if not via['ponte'] or via['tipo'] > 3 or via.get('tunel'):
             continue
         p = via['p']
         linha = LineString(p)
@@ -676,13 +757,18 @@ def cadastro_lista(b):
     return shapely.to_wkb(np.array(list(cadastro(b)), dtype=object))
 
 
-def copas_e_telhados(b):
+def copas_e_telhados(b, em):
     """MDS - MDT (altura acima do chão) na grade de 2 m do bloco."""
     n = BLOCO // 2
     q = [np.zeros((n, n), np.float32) for _ in range(2)]
     for alvo, camada in zip(q, ('mds', 'mdt')):
         with rasterio.open(FONTE / f'{camada}/{b[0]}_{b[1]}.tif') as src:
             reproject(rasterio.band(src, 1), alvo, dst_crs='EPSG:32722', dst_transform=from_origin(E0 + b[0] * BLOCO, N0 - b[1] * BLOCO, 2, 2), resampling=Resampling.nearest)
+    # faixa sem MDT: a altura sai do relevo refeito
+    vazio = (q[1] <= .01) & (q[0] > .01)
+    if vazio.any():
+        j, i = np.nonzero(vazio)
+        q[1][vazio] = em(b[0] * BLOCO + i * 2 + 1, b[1] * BLOCO + j * 2 + 1)
     return q[0] - q[1]
 
 
@@ -1009,7 +1095,7 @@ def bloco(b, destino=NOVOS):
     """Prédios, árvores, foto e empacotamento dos 25 ladrilhos de um bloco."""
     R, k5 = CTX['R'], BLOCO // LADO
     d = pickle.loads((PROC / f'{b[0]}_{b[1]}.pkl').read_bytes())
-    alto, foto = copas_e_telhados(b), ler_foto(b)
+    alto, foto = copas_e_telhados(b, R.em), ler_foto(b)
     casas, pols, perto = predios(b, d['osm'], d['terra'], CTX['vias'], R, alto)
     arv = arvores(b, alto, pols, perto, d['mata'], foto, d['arvores'])
     chao, muro, m = tipo_de_chao(b, pols, perto, d, alto, foto), muros(casas, perto), LADO // CLASSE
@@ -1086,6 +1172,11 @@ def main():
         if tipo:
             areas[tipo] += [(q.get('name', ''), g if g.is_valid else g.buffer(0)) for g in poligonos(e)]
     vias, nomes = ler_vias(dominio)
+    areia = shapely.union_all([g for _, g in areas['areia']])
+    shapely.prepare(areia)
+    for v in vias:
+        if v['tipo'] >= 3 and v['piso'] == 0 and not v['ponte'] and areia.intersects(q := LineString(v['p'])) and q.intersection(areia).length > .5 * q.length:
+            v['piso'] = 2
     # Beira-Mar Norte: calçadão largo e ciclovia junto da baía
     orla, baia = box(-1250, -2900, 1700, -600), terra.boundary
     segs = shapely.STRtree(shapely.get_parts(shapely.segmentize(baia, 200)))
