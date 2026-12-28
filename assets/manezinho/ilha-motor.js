@@ -43,11 +43,13 @@ window.MTAIlha = (() => {
     return ((gh[k] * (1 - u) + gh[k + 1] * u) * (1 - v) + (gh[k + gx] * (1 - u) + gh[k + gx + 1] * u) * v) / 5;
   }
   let ultT = null, ultI = NaN, ultJ = NaN;
+  const terreos = window.MTAIlhaTerreos;
   function height(X, z) {
     const x = X - OX, i = Math.floor(x / LADO), j = Math.floor(z / LADO);
     if (i !== ultI || j !== ultJ) { ultI = i; ultJ = j; ultT = tiles.get(i + "_" + j) ?? null; }
     const h = ultT?.h, cal = ultT?.calcada;
     if (!h) return grossa(x, z) + SOLO;
+    if (terreos?.abertos.length) { const p = terreos.piso(X, z); if (p !== null) return p; }
     let u = (x - i * LADO) / PASSO, v = (z - j * LADO) / PASSO;
     const a = Math.min(N - 2, u | 0), b = Math.min(N - 2, v | 0);
     const alto = cal && cal[(z - j * LADO | 0) * LADO + (x - i * LADO | 0)] ? SOLO + MEIO_FIO : SOLO;
@@ -67,7 +69,8 @@ window.MTAIlha = (() => {
     { st: "centro", speed: 10, walk: true }, { st: "vila", speed: 6, walk: true }];
   const nos = D.nos.map(([x, z, h], k) => ({ id: "ilha" + k, x: x + OX, z, h, edges: [] }));
   const CEL = 150, celulas = new Map(), vizinhas = new Map();
-  const ruas = D.trechos.map(([a, b, w, tipo, mao, nome, ponte, faixas, meio], k) => {
+  // na beirada do continente o relevo acaba: trecho que desce para fora do mapa não entra
+  const ruas = D.trechos.filter(t => Math.min(D.nos[t[0]][2], D.nos[t[1]][2]) > -1).map(([a, b, w, tipo, mao, nome, ponte, faixas, meio], k) => {
     const e = { id: "i" + k, a: nos[a], b: nos[b], w, ...ESTILO[tipo], urban: true, sides: [], lamps: false,
       oneway: mao, name: D.nomes[nome] || "", bridge: Boolean(ponte), lanes: faixas, tipo, ilha: true };
     e.len = Math.hypot(e.b.x - e.a.x, e.b.z - e.a.z);
@@ -488,7 +491,7 @@ window.MTAIlha = (() => {
       }
     }
 
-    self.onmessage = async ({ data: { chave, b64, N, passo, marcos, livres, calcadao = [], obras = [] } }) => {
+    self.onmessage = async ({ data: { chave, b64, N, passo, marcos, livres, calcadao = [], obras = [], semMuro = [] } }) => {
       const t0 = performance.now();
       try {
         const bin = atob(b64), z = new Uint8Array(bin.length);
@@ -501,7 +504,7 @@ window.MTAIlha = (() => {
         const na = (o, x, z) => { const c = Math.cos(o[4]), d = Math.sin(o[4]), p = x - o[0], q = z - o[1]; return Math.hypot(Math.max(0, Math.abs(p * c + q * d) - o[2]), Math.max(0, Math.abs(q * c - p * d) - o[3])); };
         const noLote = (x, z) => obras.some(o => na(o, x, z) < 1.5);
         const h = obras.length ? s("h").slice() : s("h");
-        for (const o of obras) for (let k = 0; k < h.length; k++) { const f = na(o, k % N * passo, Math.floor(k / N) * passo) / o[6]; if (f < 1) { const v = f * f * (3 - 2 * f); h[k] = Math.round(((o[5] - .07) * (1 - v) + h[k] * HU * v) / HU); } }
+        for (const o of obras) if (o[5] !== null) for (let k = 0; k < h.length; k++) { const f = na(o, k % N * passo, Math.floor(k / N) * passo) / o[6]; if (f < 1) { const v = f * f * (3 - 2 * f); h[k] = Math.round(((o[5] - .07) * (1 - v) + h[k] * HU * v) / HU); } }
         let plantas = s("a")?.slice() ?? null;
         if (plantas && obras.length) { const l = []; for (let k = 0; k < plantas.length; k += 5) if (!noLote(plantas[k] * .05, plantas[k + 1] * .05)) for (let q = 0; q < 5; q++) l.push(plantas[k + q]); plantas = plantas.constructor.from(l); }
         const res = { chave, h: h.slice(), solo: relevo(h, N, passo), arvores: plantas, caixas: null };
@@ -518,7 +521,7 @@ window.MTAIlha = (() => {
             r += 6 * (1 + (bi[r] & 255));
           }
         }
-        if (s("m")) muros(obras.length ? s("m").filter((_, k, m) => { k -= k % 5; return !noLote((m[k] + m[k + 2]) * .025, (m[k + 1] + m[k + 3]) * .025); }) : s("m"), altura, det, out);
+        if (s("m")) muros(obras.length || semMuro.length ? s("m").filter((_, k, m) => { k -= k % 5; return !semMuro.includes(k / 5) && !noLote((m[k] + m[k + 2]) * .025, (m[k + 1] + m[k + 3]) * .025); }) : s("m"), altura, det, out);
         res.detalhe = fecha(det);
         if (out.length) res.caixas = new Float32Array(out);
         // tipo de chão: R areia, G verde, B piso
@@ -573,6 +576,14 @@ window.MTAIlha = (() => {
       chao: V.calcada(T, textura, fotos, desvio(1)), passeio: V.calcada(T, textura, fotos, {}), asfalto: V.rua(T, textura, fotos, desvio(2)),
       pintura: V.tinta(T, desvio(3)), predio: V.predio(T, textura), detalhe: V.predio(T, textura, true), solo: V.chao(T, textura, fotos), planta: V.planta(T, textura), poste: mat({ roughness: .85 }), fios: new T.BasicMaterial({ color: 0x15171a, side: 2 }),
     };
+    // variantes que somem dentro dos térreos abertos; o ladrilho troca de material enquanto tiver uma sala
+    let furados = null;
+    window.MTAIlhaRecorte = { furar(t, liga) {
+      furados ??= new Map([[M.predio, V.predio(T, textura, false, true)], [M.detalhe, V.predio(T, textura, true, true)]]);
+      t.furado = liga;
+      t.grupo.traverse(o => { if (!o.isMesh) return; for (const [a, b] of furados) if (o.material === (liga ? a : b)) { o.material = liga ? b : a; return; } });
+      if (t.mat) { t.mat.userData.furado = liga; t.mat.needsUpdate = true; }
+    } };
     raiz = new T.Group();
     raiz.name = "ilha-real";
     dbg.scene.add(raiz);
@@ -637,15 +648,16 @@ window.MTAIlha = (() => {
   const CAPIM = 3600, RAIO_CAPIM = 27, VAO = .82;
   let capimX = NaN, capimZ = NaN, capimEm = 0;
   function plantarCapim(X, z) {
-    if (Math.hypot(X - capimX, z - capimZ) < 3 && capimEm === est.montados) return;
-    capimX = X; capimZ = z; capimEm = est.montados;
+    const terreos = window.MTAIlhaTerreos, em = est.montados + (terreos?.est.trocas ?? 0) * 1e5;
+    if (Math.hypot(X - capimX, z - capimZ) < 3 && capimEm === em) return;
+    capimX = X; capimZ = z; capimEm = em;
     const e = capim.instanceMatrix.array, a0 = Math.round(X / VAO), b0 = Math.round(z / VAO), n = Math.ceil(RAIO_CAPIM / VAO);
     let k = 0;
     for (let b = b0 - n; b <= b0 + n; b++) for (let a = a0 - n; a <= a0 + n; a++) {
       const h = Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1, h2 = h * 97 % 1, x = (a + h - .5) * VAO, y = (b + h2 - .5) * VAO, d = Math.hypot(x - X, y - z);
       if (d > RAIO_CAPIM || k >= CAPIM) continue;
       const t = tiles.get(Math.floor((x - OX) / LADO) + "_" + Math.floor(y / LADO)), c = t?.classe?.[((y - t.z) / CLASSE | 0) * (LADO / CLASSE) + ((x - t.x) / CLASSE | 0)];
-      if (c !== 2 && c !== 5 || c === 2 && h2 > .72 || height(x, y) < .75 || t.calcada?.[(y - t.z | 0) * LADO + (x - t.x | 0)]) continue;
+      if (c !== 2 && c !== 5 || c === 2 && h2 > .72 || height(x, y) < .75 || terreos?.abertos.length && terreos.piso(x, y) !== null || window.MTAIlhaPostos?.calcado(x, y) || t.calcada?.[(y - t.z | 0) * LADO + (x - t.x | 0)]) continue;
       const some = Math.min(1, (RAIO_CAPIM - d) / 9), alt = (c === 2 ? .09 + .10 * h : .24 + .42 * h) * some, l = (c === 2 ? .5 : .8) * (.7 + .6 * h2) * (.5 + .5 * some), g = h * 6.28, co = Math.cos(g) * l, si = Math.sin(g) * l;
       e.set([co, 0, -si, 0, 0, alt, 0, 0, si, 0, co, 0, x, height(x, y) - SOLO - .01, y, 1], k++ * 16);
     }
@@ -696,6 +708,9 @@ window.MTAIlha = (() => {
     t.caixas = r.caixas;
     t.calcada = r.calcada ?? null;
     t.classe = r.classe;
+    // poste plantado no meio da pista (encontro de duas ruas) não entra
+    if (r.postes) { const a = r.postes, l = []; for (let k = 0; k < a.length; k += 5) { const x = t.x + a[k], z = t.z + a[k + 2]; if (!near(x, z).some(e => !e.bridge && projetar(e, x, z).d < Math.min(e.w / 2 - .15, e.w / 4 + 1.15))) for (let q = 0; q < 5; q++) l.push(a[k + q]); } r.postes = l.length ? new Float32Array(l) : null; }
+    t.troncos = { postes: r.postes, plantas: r.arvores };
     const passo = f => fila.push({ t, f });
     passo(() => {
       raiz.add(t.grupo);
@@ -750,11 +765,12 @@ window.MTAIlha = (() => {
     const col = dbg.world.col, c = t.caixas;
     t.col = [];
     for (const q of marcosDe(t.chave)) for (const [x, z, a, b, ang, y0, y1] of q.caixas) t.col.push(col.addBox(x + OX, z, a, b, ang, y0, y1, "bld"));
+    window.MTAIlhaBatidas?.solidos(t, col, f => fila.push({ t, f: () => { if (t.col) f(); } }));
     if (!c) return;
-    const lote = 120 * 9;
+    const lote = 120 * 9, livre = window.MTAIlhaPassagens?.[t.chave]?.[0], fora = livre && new Set(livre.flatMap((v, k) => k % 2 ? [] : [v + "," + livre[k + 1]]));   // paredes que o cadastro punha na faixa de carro
     for (let o = 0; o < c.length; o += lote) fila.push({ t, f: () => {
       if (!t.col) return;
-      for (let k = o; k < Math.min(c.length, o + lote); k += 9)
+      for (let k = o; k < Math.min(c.length, o + lote); k += 9) if (!fora?.has(Math.round(c[k] * 20) + "," + Math.round(c[k + 1] * 20)))
         t.col.push(col.addBox(t.x + c[k], t.z + c[k + 1], c[k + 2], c[k + 3], Math.atan2(c[k + 5], c[k + 4]), c[k + 7], c[k + 8], c[k + 6] ? "bld" : "parede"));
     } });
   }
@@ -818,7 +834,7 @@ window.MTAIlha = (() => {
     if (!tiles.has(chave)) return;
     est.baixados++;
     const { x, z } = tiles.get(chave);
-    worker.postMessage({ chave, b64, N, passo: PASSO, marcos: marcosDe(chave).flatMap(q => q.pontos.map(p => [p[0] + OX - x, p[1] - z, p[2]])) , calcadao: trechosDeCalcadao(x - OX, z), livres: (window.MTAIlhaMarcos?.semPilar ?? []).map(q => [q[0] + OX - x, q[1] - z, q[2] + OX - x, q[3] - z]), obras: (window.MTAIlhaObras?.perto(x - OX, z, LADO) ?? []).map(o => [o.x + OX - x, o.z - z, o.hl, o.hw, o.ang, o.y, o.borda]) });
+    worker.postMessage({ chave, b64, N, passo: PASSO, marcos: marcosDe(chave).flatMap(q => q.pontos.map(p => [p[0] + OX - x, p[1] - z, p[2]])) , calcadao: trechosDeCalcadao(x - OX, z), livres: (window.MTAIlhaMarcos?.semPilar ?? []).map(q => [q[0] + OX - x, q[1] - z, q[2] + OX - x, q[3] - z]), obras: (window.MTAIlhaObras?.perto(x - OX, z, LADO) ?? []).map(o => [o.x + OX - x, o.z - z, o.hl, o.hw, o.ang, o.y, o.borda]), semMuro: window.MTAIlhaPassagens?.[chave]?.[1] });
   }
   worker.onmessage = ({ data: r }) => {
     const t = tiles.get(r.chave);
@@ -1074,6 +1090,6 @@ window.MTAIlha = (() => {
     if (fila.length) bombear(MS_QUADRO);
   }
 
-  return Object.freeze({ OX, LIMITE, LADO, foco, partida, preparar, bombear, cercado, chegadaEm, noEixo, faixa, projetar, height, inside, near, zone, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
+  return Object.freeze({ unid: D.unid, OX, LIMITE, LADO, foco, partida, preparar, bombear, cercado, chegadaEm, noEixo, faixa, projetar, height, inside, near, zone, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
     road: (X, z) => { let m = 0; for (const e of near(X, z)) if (projetar(e, X, z).d < e.w / 2 + 1) return 1; return m; } });
 })();

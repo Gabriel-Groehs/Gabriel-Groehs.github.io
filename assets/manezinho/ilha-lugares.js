@@ -57,10 +57,12 @@ window.MTAIlhaLugares = (() => {
     g.fillText(nome, 0, 0);
     g.restore();
   }
+  const corDe = q => { const m = MARCAS.find(b => b[0].test(q.nome)); return m ? [m[1], m[2]] : CORES[q.cat] ?? CORES.loja; };
+  const terreo = () => window.MTAIlhaTerreos;
   const altPlaca = q => q.cat === "predio" ? .5 : Math.min(1, Math.max(.6, q.w * .16));
   function montarPlacas(x, z) {
     const { T, V, raiz, altura } = ctx;
-    const aqui = perto(x, z, LONGE).filter(q => !q.beiramar && !q.noShopping && !q.semPlaca).slice(0, VAGAS), ids = new Set(aqui.map(q => q.k)), sig = aqui.map(q => q.k).sort().join();
+    const aqui = perto(x, z, LONGE).filter(q => !q.beiramar && !q.noShopping && !q.semPlaca).slice(0, VAGAS), ids = new Set(aqui.map(q => q.k)), sig = aqui.map(q => q.k + (terreo()?.aberto(q) ? "a" : "")).sort().join();
     if (sig === assinatura) return;
     assinatura = sig;
     if (!tela) {
@@ -89,6 +91,7 @@ window.MTAIlhaLugares = (() => {
       quad(p(-W, y0, 0), p(-W, y0, .24), p(-W, y1, .24), p(-W, y1, 0), [-rx, 0, -rz], borda);
       quad(p(W, y0, .24), p(W, y0, 0), p(W, y1, 0), p(W, y1, .24), [rx, 0, rz], borda);
       // porta de vidro de duas folhas, onde dá para entrar
+      if (terreo()?.aberto(q)) continue;
       const w = Math.min(1.5, q.w * .38), o = PP.length / 3, topo = Math.min(y0 - .06, h + 2.7);
       PP.push(...p(-w, h - .1, .09), ...p(w, h - .1, .09), ...p(w, topo, .09), ...p(-w, topo, .09));
       for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { PU.push(a, b); PN.push(q.nx, 0, q.nz); PC.push(1, 1, 1); PA.push(8, 8, 2, 0); }
@@ -301,8 +304,9 @@ window.MTAIlhaLugares = (() => {
     pontos.length = 0;
     if (dentro) { pontos.push(...dentro.pontos); return; }
     const p = window.__mtaDebug.player.pos;
+    pontos.push(...terreo()?.pontos() ?? []);
     for (const q of perto(p.x, p.z, 45)) {
-      if (q.noShopping) continue;
+      if (q.noShopping || terreo()?.aberto(q)) continue;
       const f = frente(q, 1.3), l = Math.hypot(p.x - f.x, p.z - f.z);
       if (l < 30) pontos.push({ ...f, range: q.beiramar ? 5 : 2.4, rise: 3, label: "Entrar · " + (q.nome === "Edifício" ? "edifício" : q.nome), use: () => entrar(q) });
     }
@@ -316,11 +320,32 @@ window.MTAIlhaLugares = (() => {
     // saiu por outro caminho (viagem, hospital, prisão): desmonta a visita
     if (dentro && Math.hypot(p.x - dentro.q.x, p.z - dentro.q.z) + Math.max(0, Math.abs(p.y - dentro.chegada.y) - 22) > 90) { dentro.grupos.forEach(o => { o.visible = false; }); dentro = null; }
     if (dentro && !dentro.terraco) vista(false);
+    if (!dentro) terreo()?.quadro();
     atualizarPontos();
     if (!dentro && (Math.hypot(p.x - px, p.z - pz) > 22 || assinatura === "") && ctx.pronto(p.x, p.z)) { px = p.x; pz = p.z; montarPlacas(p.x, p.z); }
   }
+  /** Entra e sai andando, sem tecla, onde o térreo não pôde ser aberto no lugar: basta encostar na porta. */
+  let ax = 0, az = 0, trava = 0;
+  function encostar() {
+    const d = window.__mtaDebug, p = d?.player?.pos;
+    if (!ctx || !p || p.x < 1e4 || d.state !== "play" || d.player.mode !== "foot") return;
+    const vx = p.x - ax, vz = p.z - az; ax = p.x; az = p.z;
+    const agora = performance.now();
+    if (agora < trava || Math.hypot(vx, vz) < .008 || Math.hypot(vx, vz) > 2) return;
+    if (dentro) {
+      const s = !dentro.terraco && dentro.pontos.find(q => /^Sair/.test(q.label));
+      if (s && Math.hypot(p.x - s.x, p.z - s.z) < 1.15 && Math.abs(p.y - s.y) < 2 && vx * Math.sin(s.yaw) + vz * Math.cos(s.yaw) < 0) { trava = agora + 1500; s.use(); }
+      return;
+    }
+    for (const q of perto(p.x, p.z, 7)) {
+      if (q.noShopping || q.semPlaca && q.cat !== "feira" || terreo()?.aberto(q) || q.cat === "posto") continue;
+      const a = p.x - q.x, b = p.z - q.z, f = a * q.nx + b * q.nz, l = Math.abs(a * q.nz - b * q.nx);
+      if (f > -.6 && f < .95 && l < (q.beiramar ? 4 : 1.1) && vx * q.nx + vz * q.nz < 0 && Math.abs(p.y - ctx.altura(q.x + q.nx * 1.2, q.z + q.nz * 1.2)) < 2) { trava = agora + 1500; entrar(q); return; }
+    }
+  }
+  setInterval(encostar, 60);
   /** Ícones no mapa grande: só de perto, e primeiro os de serviço. */
   const LETRA = { banco: ["$", "#e8c468"], policia: ["P", "#8fb4ff"], bombeiros: ["B", "#ff9d7a"], hospital: ["H", "#ff8f86"], shopping: ["S", "#f3a6d0"], mercado: ["M", "#ffc78a"], bar: ["b", "#ffcf5a"], restaurante: ["r", "#ffb37c"], hotel: ["h", "#c7d3e6"], cultura: ["c", "#d8a8e8"], posto: ["g", "#8fe0a0"], igreja: ["✝", "#f6efd9"], feira: ["M", "#ffc78a"] };
   const icones = m => lista.filter(q => q.cat !== "predio" && LETRA[q.cat] && (m < 2 || m < 7 && ["banco", "policia", "bombeiros", "hospital", "shopping"].includes(q.cat) || q.cat === "shopping" || q.historica || q.k === 3e5)).map(q => ({ nome: q.nome, x: q.x, z: q.z, letra: LETRA[q.cat][0], cor: LETRA[q.cat][1] }));
-  return Object.freeze({ lista, referencias, pontos, preparar, quadro, perto, entrar, sair, subir, icones, feitos, get dentro() { return dentro; } });
+  return Object.freeze({ corDe, textura: (...a) => ctx.textura(...a), redesenhar: () => { assinatura = ""; }, lista, referencias, pontos, preparar, quadro, perto, entrar, sair, subir, icones, feitos, get dentro() { return dentro; } });
 })();

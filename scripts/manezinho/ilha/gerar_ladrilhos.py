@@ -62,7 +62,7 @@ DESTINOS = [('Beira-Mar Norte', -212, -1230), ('Praça XV', -119, 3), ('UFSC / T
             ('Santo Antônio de Lisboa', 'Santo Antônio de Lisboa'), ('Jurerê Internacional', 4838, -17320), ('Canasvieiras', 9066, -18420), ('Ingleses', 'Ingleses Centro'), ('Santinho', 'Santinho'), ('Rio Vermelho', 'Rio Vermelho'),
             ('Jurerê Tradicional', 6840, -17184), ('Daniela', 'Daniela'), ('Praia Brava', 13531.8, -21871.4), ('Ponta das Canas', 'Ponta das Canas'), ('Sambaqui', 1952, -11947), ('Cacupé', 'Cacupé'),
             ('Itacorubi', 'Itacorubi'), ('Agronômica', 'Agronômica'), ('Praia Mole', 10964.9, 896.6), ('Rio Tavares', 'Rio Tavares'), ('Morro das Pedras', 4196.5, 12676.8), ('Tapera', 'Tapera da Base'),
-            ('Vargem Grande', 'Vargem Grande'), ('Estreito', 'Estreito'), ('Coqueiros', -2690, 874)]
+            ('Vargem Grande', 'Vargem Grande'), ('Estreito', 'Estreito'), ('Coqueiros', 'Coqueiros'), ('Capoeiras', 'Capoeiras'), ('Abraão', 'Abraão'), ('Jardim Atlântico', 'Jardim Atlântico')]
 espec = importlib.util.spec_from_file_location('piloto', ROOT / 'scripts/manezinho/gerar_piloto_geografico.py')
 piloto = importlib.util.module_from_spec(espec)
 espec.loader.exec_module(piloto)
@@ -417,7 +417,8 @@ def perfil_pontes(R, vias):
     nos = list(viz)
     alt = dict(zip(nos, R.em([p[0] for p in nos], [p[1] for p in nos])))
     for p in nos:
-        y[p] = max(2.2, float(alt[p]))
+        # a cabeceira nasce na altura da rua que chega; só o meio do vão tem altura mínima
+        y[p] = max(.7, float(alt[p])) if p in fixos else max(2.2, float(alt[p]))
     for _ in range(3000):
         muda = 0
         for p in nos:
@@ -431,6 +432,35 @@ def perfil_pontes(R, vias):
     for p in nos:
         y[p] += 9 * float(smooth(0, 380, dist.get(p, 0.)))
     return y
+
+
+def abrir_vaos(R, vias, ypontes):
+    """Baixa o terreno que passa por cima do tabuleiro (barranco de córrego medido grosso demais), longe das cabeceiras."""
+    ruas = shapely.STRtree([LineString(v['p']) for v in vias if not v['ponte'] and v['tipo'] <= 3])
+    n = 0
+    for via in vias:
+        if not via['ponte'] or via['tipo'] > 3:
+            continue
+        p = via['p']
+        linha = LineString(p)
+        comp = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
+        yy = [ypontes[tuple(q)] for q in p]
+        x0, z0, x1, z1 = linha.buffer(via['w'] / 2 + 4).bounds
+        i0, j0 = max(0, int((x0 - R.x0) / PASSO)), max(0, int((z0 - R.z0) / PASSO))
+        gx, gz = np.meshgrid(R.x0 + np.arange(i0, min(R.nx, int((x1 - R.x0) / PASSO) + 2)) * PASSO, R.z0 + np.arange(j0, min(R.nz, int((z1 - R.z0) / PASSO) + 2)) * PASSO)
+        pts = shapely.points(gx, gz)
+        perto = (shapely.distance(pts, linha) < via['w'] / 2 + 4)
+        if not perto.any():
+            continue
+        s = shapely.line_locate_point(linha, pts)
+        teto = np.interp(s, comp, yy) - .5
+        rua = ruas.query_nearest(pts.ravel(), return_distance=True, all_matches=False)
+        d = np.empty(pts.size); d[rua[0][0]] = rua[1]
+        h = R.h[j0:j0 + gx.shape[0], i0:i0 + gx.shape[1]]
+        m = perto & (d.reshape(pts.shape) > 7.5) & (h > teto) & (h < teto + 6)
+        h[m] = teto[m]
+        n += int(m.sum())
+    log(f'vãos abertos sob pontes: {n} pontos do relevo')
 
 
 def grafo(R, vias, nomes, ypontes):
@@ -1078,6 +1108,7 @@ def main():
     nivelar_ruas(R, vias)
     log('terreno nivelado sob as ruas')
     ypontes = perfil_pontes(R, vias)
+    abrir_vaos(R, vias, ypontes)
     nos, trechos = grafo(R, vias, nomes, ypontes)
     comp = [math.dist(nos[a][:2], nos[b][:2]) for a, b, *_ in trechos]
     log(f'grafo: {len(nos)} nós, {len(trechos)} trechos, {sum(comp) / 1000:.0f} km, menor {min(comp):.0f} m; pontes y até {max(ypontes.values()):.1f}')

@@ -181,14 +181,24 @@ window.MTAIlhaVisual = (() => {
   const comRebate = p => { p.uniforms.uRebate = rebate; p.fragmentShader = troca("uniform float uRebate;\n" + p.fragmentShader, [["#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + REBATE]]); };
   const troca = (codigo, pares) => pares.reduce((t, [a, b]) => { if (!t.includes(a)) console.warn("Ilha visual: trecho ausente", a); return t.replace(a, b); }, codigo);
 
+  /** Térreo aberto (ilha-terreos.js): some com a fachada e o chão dentro das salas abertas. Só nos ladrilhos que têm sala. */
+  const furos = p => {
+    const u = window.MTAIlhaTerreos?.uniformes;
+    if (!u) return;
+    Object.assign(p.uniforms, u);
+    p.vertexShader = troca("uniform vec3 uAbO; varying vec3 vAb;\n" + p.vertexShader, [["#include <project_vertex>", "vAb = (modelMatrix * vec4(transformed, 1.)).xyz - uAbO;\n#include <project_vertex>"]]);
+    p.fragmentShader = troca("uniform int uAbN; uniform vec4 uAbA[8], uAbB[8]; varying vec3 vAb;\n" + p.fragmentShader, [["#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
+      for (int i = 0; i < 8; i++) { if (i >= uAbN) break; vec2 q = vAb.xz - uAbA[i].xy; float a = q.x * uAbA[i].z - q.y * uAbA[i].w, b = q.x * uAbA[i].w + q.y * uAbA[i].z; if (abs(a) < uAbB[i].x && abs(b) < uAbB[i].y && vAb.y > uAbB[i].z && vAb.y < uAbB[i].w) discard; }`]]);
+  };
   let folhas = null;
   /** recorta: malha de detalhes, em que o vão das grades é furado. */
-  function predio(T, tex, recorta = false) {
+  function predio(T, tex, recorta = false, furado = false) {
     if (!folhas) { const [cor, masc] = atlas(); folhas = [{ value: tex(cor, { mapa: true }) }, { value: tex(masc, { mapa: true, linear: true }) }]; }
     const [uCor, uMasc] = folhas;
     const m = new T.StandardMaterial({ vertexColors: true, roughness: .88, metalness: 0, side: 2 });
     m.onBeforeCompile = p => {
       comRebate(p);
+      if (furado) furos(p);
       Object.assign(p.uniforms, { uCor, uMasc, uNoite: noite });
       p.vertexShader = troca("attribute vec4 aux; varying vec4 vAux; varying vec2 vBaia; varying vec3 vLoc;\n" + p.vertexShader, [["#include <begin_vertex>", "#include <begin_vertex>\nvAux = aux; vBaia = uv; vLoc = position;"]]);
       p.fragmentShader = troca(`varying vec4 vAux; varying vec2 vBaia; varying vec3 vLoc; uniform sampler2D uCor, uMasc; uniform float uNoite;${RUIDO}\nvec3 mtaMasc; float mtaSorte;\n` + p.fragmentShader, [
@@ -219,7 +229,7 @@ window.MTAIlhaVisual = (() => {
             totalEmissiveRadiance += mtaMasc.g * step(.60, mtaSorte) * uNoite * mix(vec3(1.,.66,.32), vec3(.85,.9,1.), step(.9, mtaSorte)) * diffuseColor.rgb * 5.5; }`],
       ]);
     };
-    m.customProgramCacheKey = () => "ilha-predio" + recorta;
+    m.customProgramCacheKey = () => "ilha-predio" + recorta + furado;
     return m;
   }
 
@@ -325,8 +335,9 @@ window.MTAIlhaVisual = (() => {
   /** Chão: de longe manda a foto aérea; de perto, o tipo de chão (R areia, G grama, B piso; 2 m por ponto) com textura e borda nítida. */
   function chao(T, tex, img) {
     const uGrama = { value: tex(img["fairway-grass-color"]) }, uTerra = { value: tex(img["asphalt-color"]) }, uLaje = { value: tex(img["paving-slabs-color"]) };
-    const compila = (p, uTipo) => {
+    const compila = (p, uTipo, furado) => {
       comRebate(p);
+      if (furado) furos(p);
       Object.assign(p.uniforms, { uGrama, uTerra, uLaje, uTipo });
       p.vertexShader = troca("varying vec2 vChao; varying vec2 vAlto;\n" + p.vertexShader, [["#include <begin_vertex>", "#include <begin_vertex>\nvChao = position.xz; vAlto = vec2(position.y, normal.y);"]]);
       p.fragmentShader = troca(`varying vec2 vChao; varying vec2 vAlto; uniform sampler2D uGrama, uTerra, uLaje, uTipo;${RUIDO}float mtaAlt;\n` + p.fragmentShader, [
@@ -354,7 +365,7 @@ window.MTAIlhaVisual = (() => {
       }`],
         ["#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = mtaRelevo(normal, mtaAlt);"]]);
     };
-    return (mapa, tipo) => { const m = new T.StandardMaterial({ roughness: 1, metalness: 0, map: mapa }), u = { value: tipo }; m.onBeforeCompile = p => compila(p, u); m.customProgramCacheKey = () => "ilha-chao"; m.color.setScalar(1.45); m.userData.tipo = tipo; return m; };
+    return (mapa, tipo) => { const m = new T.StandardMaterial({ roughness: 1, metalness: 0, map: mapa }), u = { value: tipo }; m.onBeforeCompile = p => compila(p, u, m.userData.furado); m.customProgramCacheKey = () => m.userData.furado ? "ilha-chao-furado" : "ilha-chao"; m.color.setScalar(1.45); m.userData.tipo = tipo; return m; };
   }
 
   // ---------------------------------------------------------------- plantas: cartões com folhas recortadas

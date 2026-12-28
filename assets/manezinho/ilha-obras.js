@@ -6,6 +6,8 @@ window.MTAIlhaObras = (() => {
   "use strict";
   const lista = [
     { nome: "Mansão dos Açores", x: 1640, z: 20925, hl: 25, hw: 18, ang: 0, y: 6.55, borda: 13 },
+    // postos de gasolina (ilha/postos.js): y null = terreno já plano, só tira o que havia
+    ...(window.MTAIlhaPostosDados ?? []).map(([nome, , x, z, hl, hw, ang, folga, y, borda]) => ({ nome, x, z, hl: hl + folga, hw: hw + folga, ang, y, borda })),
   ];
   // onde se chega num bairro, em vez da rua mais próxima: [x, z, rumo]
   const chegadas = { "Açores": [1613.5, 20903, .35] };
