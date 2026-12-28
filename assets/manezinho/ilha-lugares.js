@@ -9,8 +9,8 @@ window.MTAIlhaLugares = (() => {
   const OX = 20000, CAT = D.categorias;
   // [fundo, letra] por marca; só nome e cores predominantes, sem logotipo
   const MARCAS = [[/banco do brasil|^bb\b/i, "#f7dc1b", "#1f3c88"], [/caixa/i, "#1c60ab", "#ffffff"], [/bradesco/i, "#c4122f", "#ffffff"], [/ita[uú]/i, "#ec7000", "#1a2a6c"], [/santander/i, "#d8141c", "#ffffff"],
-    [/unicred/i, "#0b6b3a", "#ffffff"], [/sicoob/i, "#04474f", "#c9d200"], [/sicredi/i, "#3b8f2b", "#ffffff"], [/banrisul/i, "#1261a6", "#ffffff"], [/havan/i, "#0b3f96", "#ffffff"], [/koerich/i, "#e3131b", "#ffffff"],
-    [/milium/i, "#e2231a", "#ffe600"], [/angeloni/i, "#b7121f", "#ffffff"], [/bistek/i, "#c8102e", "#ffffff"], [/imperatriz/i, "#1f7a3a", "#ffffff"], [/fort atacad/i, "#f58220", "#ffffff"], [/unimed/i, "#00995d", "#ffffff"], [/amp[eé]/i, "#1a1a1a", "#ffffff"],
+    [/unicred/i, "#0d4d3c", "#e0bd6a"], [/pratique/i, "#e8442a", "#ffffff"], [/smart fit/i, "#ffd400", "#17181a"], [/casas bahia/i, "#0a4fa3", "#ffffff"], [/magazine|magalu/i, "#0086ff", "#ffffff"], [/bob.?s\b/i, "#e4002b", "#ffffff"], [/subway/i, "#008c45", "#ffc600"], [/drogaraia|droga raia/i, "#1c8a6b", "#ffffff"], [/panvel/i, "#1c3f94", "#ffffff"], [/sa[oõ] jo[aã]o/i, "#c8102e", "#ffffff"], [/catarinense/i, "#e8112d", "#ffffff"], [/safra/i, "#0c2340", "#c9a45c"], [/daycoval|banco pan/i, "#123a6b", "#ffffff"], [/sicoob/i, "#04474f", "#c9d200"], [/sicredi/i, "#3b8f2b", "#ffffff"], [/banrisul/i, "#1261a6", "#ffffff"], [/havan/i, "#0b3f96", "#ffffff"], [/koerich/i, "#d2232a", "#ffffff"],
+    [/milium/i, "#e2231a", "#ffe600"], [/angeloni/i, "#b7121f", "#ffffff"], [/bistek/i, "#c8102e", "#ffffff"], [/imperatriz/i, "#1f7a3a", "#ffffff"], [/fort atacad/i, "#f58220", "#ffffff"], [/unimed/i, "#00995d", "#ffffff"], [/^amp[eé]\b/i, "#1a1a1a", "#ffffff"],
     [/koxixo/i, "#e9b52b", "#3b1d10"], [/pol[ií]cia militar|pmsc/i, "#1f2a24", "#f4e6b0"], [/pol[ií]cia/i, "#16233b", "#f3f3f3"], [/bombeiro/i, "#b3171d", "#ffffff"]];
   const CORES = { banco: ["#173a63", "#fff"], policia: ["#16233b", "#fff"], bombeiros: ["#b3171d", "#fff"], hospital: ["#f3f6f5", "#b3202c"], farmacia: ["#0f7a4d", "#fff"], mercado: ["#b5301f", "#fff3d6"], loja: ["#2c3140", "#f2e8d2"], restaurante: ["#5a2a1c", "#ffe7bd"],
     bar: ["#1d1b22", "#ffc45c"], cafe: ["#4a3223", "#f7e6cc"], posto: ["#145c39", "#ffe14a"], hotel: ["#23314d", "#f0d48c"], escola: ["#2b5a86", "#fff"], shopping: ["#efe9da", "#7a2c22"], publico: ["#3a4654", "#fff"], cultura: ["#5b2f59", "#ffe9c9"], escritorio: ["#353c44", "#e9edf0"], academia: ["#191b1e", "#f5c518"], predio: ["#2a3340", "#e9d8a6"], igreja: ["#8a6242", "#f3e3b4"], feira: ["#b8860b", "#fff"] };
@@ -30,6 +30,18 @@ window.MTAIlhaLugares = (() => {
     const p = D.shopping.base.p, n = p.length / 2, dentroDe = (x, z) => { let d = false; for (let k = 0, j = n - 1; k < n; j = k++) if (p[k * 2 + 1] > z !== p[j * 2 + 1] > z && x < (p[j * 2] - p[k * 2]) * (z - p[k * 2 + 1]) / (p[j * 2 + 1] - p[k * 2 + 1]) + p[k * 2]) d = !d; return d; };
     for (const q of lista) if (!q.beiramar && dentroDe(q.x - OX - q.nx, q.z - q.nz)) q.noShopping = true;
   }
+  { // agências Unicred, academias Pratique e lojas Koerich a mais, a pedido: ocupam só térreos de prédio sem nome no mapa
+    const bairros = [["Centro", -119, 3], ["Beira-Mar", 100, -1150], ["Agronômica", 1150, -2050], ["Trindade", 2700, 100], ["Itacorubi", 4500, -900], ["Santa Mônica", 3600, -500], ["Coqueiros", -2900, 900], ["Estreito", -2800, -900], ["Capoeiras", -4400, -400], ["Jardim Atlântico", -4300, -2300], ["Ingleses", 15300, -17000], ["Canasvieiras", 9066, -18200], ["Jurerê", 5400, -17000], ["Campeche", 5500, 9300], ["Lagoa", 8000, 900], ["Saco dos Limões", 1600, 1300]];
+    const vagos = lista.filter(q => q.cat === "predio");
+    bairros.forEach(([, x, z], i) => ["Unicred", "Pratique", "Koerich"].forEach((nome, r) => {
+      if (lista.some(q => q.nome.includes(nome) && Math.hypot(q.x - OX - x, q.z - z) < 900) && !(nome === "Unicred" && i < 2)) return;
+      let m = null;
+      for (const q of vagos) { const l = Math.hypot(q.x - OX - x, q.z - z) + (i * 37 + r * 61) % 90; if (q.cat === "predio" && l < 1100 && (!m || l < m.l)) m = { q, l }; }
+      if (m) Object.assign(m.q, { nome, cat: ["banco", "academia", "loja"][r], w: 7.6 });
+    }));
+  }
+  const marcaDe = q => { if (["policia", "bombeiros", "igreja", "feira", "shopping", "posto", "publico"].includes(q.cat)) return null; const m = MARCAS.find(b => b[0].test(q.nome)); return m && q.w >= 3.4 && q.alt >= 3.9 ? [m[1], m[2]] : null; };
+  if (window.MTAIlhaFachadas !== undefined || document.documentElement.dataset.jogo === "floripa") for (const q of lista) if (marcaDe(q) && !/empresarial|associa[cç][aã]o|edif[ií]cio/i.test(q.nome)) q.fachada = true;
   const CEL = 120, grade = new Map(), chave = (x, z) => Math.floor(x / CEL) + "_" + Math.floor(z / CEL);
   for (const q of lista) { const c = chave(q.x, q.z); (grade.get(c) ?? grade.set(c, []).get(c)).push(q); }
   function perto(x, z, r) {
@@ -62,7 +74,7 @@ window.MTAIlhaLugares = (() => {
   const altPlaca = q => q.cat === "predio" ? .5 : Math.min(1, Math.max(.6, q.w * .16));
   function montarPlacas(x, z) {
     const { T, V, raiz, altura } = ctx;
-    const aqui = perto(x, z, LONGE).filter(q => !q.beiramar && !q.noShopping && !q.semPlaca).slice(0, VAGAS), ids = new Set(aqui.map(q => q.k)), sig = aqui.map(q => q.k + (terreo()?.aberto(q) ? "a" : "")).sort().join();
+    const aqui = perto(x, z, LONGE).filter(q => !q.beiramar && !q.noShopping && !q.semPlaca && !q.fachada).slice(0, VAGAS), ids = new Set(aqui.map(q => q.k)), sig = aqui.map(q => q.k + (terreo()?.aberto(q) ? "a" : "")).sort().join();
     if (sig === assinatura) return;
     assinatura = sig;
     if (!tela) {
@@ -347,5 +359,5 @@ window.MTAIlhaLugares = (() => {
   /** Ícones no mapa grande: só de perto, e primeiro os de serviço. */
   const LETRA = { banco: ["$", "#e8c468"], policia: ["P", "#8fb4ff"], bombeiros: ["B", "#ff9d7a"], hospital: ["H", "#ff8f86"], shopping: ["S", "#f3a6d0"], mercado: ["M", "#ffc78a"], bar: ["b", "#ffcf5a"], restaurante: ["r", "#ffb37c"], hotel: ["h", "#c7d3e6"], cultura: ["c", "#d8a8e8"], posto: ["g", "#8fe0a0"], igreja: ["✝", "#f6efd9"], feira: ["M", "#ffc78a"] };
   const icones = m => lista.filter(q => q.cat !== "predio" && LETRA[q.cat] && (m < 2 || m < 7 && ["banco", "policia", "bombeiros", "hospital", "shopping"].includes(q.cat) || q.cat === "shopping" || q.historica || q.k === 3e5)).map(q => ({ nome: q.nome, x: q.x, z: q.z, letra: LETRA[q.cat][0], cor: LETRA[q.cat][1] }));
-  return Object.freeze({ corDe, textura: (...a) => ctx.textura(...a), redesenhar: () => { assinatura = ""; }, lista, referencias, pontos, preparar, quadro, perto, entrar, sair, subir, icones, feitos, get dentro() { return dentro; } });
+  return Object.freeze({ corDe, marcaDe, textura: (...a) => ctx.textura(...a), redesenhar: () => { assinatura = ""; }, lista, referencias, pontos, preparar, quadro, perto, entrar, sair, subir, icones, feitos, get dentro() { return dentro; } });
 })();

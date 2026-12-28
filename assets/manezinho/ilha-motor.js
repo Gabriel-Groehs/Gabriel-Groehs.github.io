@@ -365,7 +365,7 @@ window.MTAIlha = (() => {
 
     const dentro = (x, z, bp, v, n) => { let d = false; for (let k = 0, q = n - 1; k < n; q = k++) { const zk = bp[(v + k) * 2 + 1] * .05, zq = bp[(v + q) * 2 + 1] * .05; if (zk > z !== zq > z && x < (bp[(v + q) * 2] - bp[(v + k) * 2]) * .05 * (z - zk) / (zq - zk) + bp[(v + k) * 2] * .05) d = !d; } return d; };
     /** marcos: [x, z, topo] dos prédios que têm modelo próprio (ilha-marcos.js); aqui só a colisão fica. */
-    function casas(bi, bp, bt, bc, det, marcos, topos, calcadao, noLote) {
+    function casas(bi, bp, bt, bc, det, marcos, topos, calcadao, noLote, marcas = []) {
       const PAREDE = [0xf4eee0, 0xeadfc6, 0xf1efe9, 0xe3cfa8, 0xdcd9d0, 0xecc9a0, 0xc6d4d2, 0xf7f5ef, 0xe0b48e, 0xc9d6bd, 0xe9d38f, 0xd99f86, 0xb9cad8, 0xf0e3d0, 0xf6f4ee, 0xefece4, 0xf8f6f0].map(lin);
       const TORRE = [0xeeebe4, 0xd8d2c6, 0xc3c6c8, 0xe2d5bf, 0xb5bec4, 0xefe4d2, 0xcdb99f, 0xf5f3ee, 0xa9a49a, 0xd9c6b2].map(lin);
       const TELHA = [0xb0603f, 0xa2512f, 0xc0764f, 0x8f5a45, 0xb56a4a].map(lin), LAJE = [0xa7a49c, 0x94948f, 0xb8b4aa].map(lin), FIBRO = lin(0x9d9d98), VIDRO = [1, 1, 1];
@@ -415,8 +415,12 @@ window.MTAIlha = (() => {
             // de perto: sacadas nos prédios residenciais e toldos nas lojas
             if (a || !m) continue;
             const tx = (x1 - x0) / L, tz = (z1 - z0) / L, pt = (d, f, y) => [x0 + tx * d + nx * f, y, z0 + tz * d + nz * f], vao = L / m;
+            // fachada de marca (ilha-fachadas.js): nem toldo nem sacada baixa por cima do letreiro
+            const letreiros = marcas.map(([x, z, w]) => Math.abs((x - x0) * nx + (z - z0) * nz) < .7 ? [(x - x0) * tx + (z - z0) * tz, w] : null).filter(q => q && q[0] > 0 && q[0] < L);
             if (est === 1 && m > 1) for (let b = sem & 1; b < m; b += 2) for (let f = 1; f < andares; f++) {
-              const d0 = b * vao + .15, d1 = (b + 1) * vao - .15, y = y0 + f * porAndar, F = 1.25, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], fora = [nx, 0, nz], gv = [7, 0, 3, 0], pl = [1, 0, 0, 0];
+              const d0 = b * vao + .15, d1 = (b + 1) * vao - .15, y = y0 + f * porAndar;
+              if (y < y0 + 5.7 && letreiros.some(([d, w]) => d1 > d - w - .2 && d0 < d + w + 1.2)) continue;
+              const F = 1.25, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], fora = [nx, 0, nz], gv = [7, 0, 3, 0], pl = [1, 0, 0, 0];
               det.face([pt(d0, F, y - .12), pt(d1, F, y - .12), pt(d1, F, y + .06), pt(d0, F, y + .06)], fora, cor, uv, pl);
               det.face([pt(d0, 0, y - .12), pt(d1, 0, y - .12), pt(d1, F, y - .12), pt(d0, F, y - .12)], [0, -1, 0], cor, uv, pl);
               det.face([pt(d0, 0, y + .06), pt(d1, 0, y + .06), pt(d1, F, y + .06), pt(d0, F, y + .06)], [0, 1, 0], cor, uv, pl);
@@ -424,7 +428,7 @@ window.MTAIlha = (() => {
               det.face([pt(d0, 0, y - .12), pt(d0, F, y - .12), pt(d0, F, y + 1.05), pt(d0, 0, y + 1.05)], [-tx, 0, -tz], cor, uv, pl);
               det.face([pt(d1, 0, y - .12), pt(d1, F, y - .12), pt(d1, F, y + 1.05), pt(d1, 0, y + 1.05)], [tx, 0, tz], cor, uv, pl);
             }
-            if (loja && L > 5 && (sem + k) % 3 === 0) det.face([pt(.3, 0, y0 + 3), pt(L - .3, 0, y0 + 3), pt(L - .3, 1.3, y0 + 2.55), pt(.3, 1.3, y0 + 2.55)], [0, 1, 0], TOLDO[s1 % 5], [[0, 1], [m, 1], [m, 0], [0, 0]], [7, 0, 4, 0]);
+            if (loja && L > 5 && (sem + k) % 3 === 0 && !letreiros.length) det.face([pt(.3, 0, y0 + 3), pt(L - .3, 0, y0 + 3), pt(L - .3, 1.3, y0 + 2.55), pt(.3, 1.3, y0 + 2.55)], [0, 1, 0], TOLDO[s1 % 5], [[0, 1], [m, 1], [m, 0], [0, 0]], [7, 0, 4, 0]);
           }
           v += n;
         }
@@ -491,7 +495,7 @@ window.MTAIlha = (() => {
       }
     }
 
-    self.onmessage = async ({ data: { chave, b64, N, passo, marcos, livres, calcadao = [], obras = [], semMuro = [] } }) => {
+    self.onmessage = async ({ data: { chave, b64, N, passo, marcos, livres, calcadao = [], obras = [], semMuro = [], marcas = [] } }) => {
       const t0 = performance.now();
       try {
         const bin = atob(b64), z = new Uint8Array(bin.length);
@@ -512,7 +516,7 @@ window.MTAIlha = (() => {
         if (s("vi") || s("e")) Object.assign(res, vias(s("vi") ?? [], s("vs"), s("vy"), s("vf"), (N - 1) * passo, altura, livres, s("e")));
         const det = conta(), out = [], topos = [];
         if (s("bi")) {
-          res.predio = casas(s("bi"), s("bp"), s("bt"), s("bc"), det, marcos, topos, calcadao, obras.length ? noLote : null);
+          res.predio = casas(s("bi"), s("bp"), s("bt"), s("bc"), det, marcos, topos, calcadao, obras.length ? noLote : null, marcas);
           // caixas de colisão: x, z, meia-largura, meia-profundidade, cos, sen, tipo, base, topo
           const bi = s("bi"), bc = s("bc");
           for (let r = 0, c = 0, e = 0; r < bi.length; e++) {
@@ -834,7 +838,7 @@ window.MTAIlha = (() => {
     if (!tiles.has(chave)) return;
     est.baixados++;
     const { x, z } = tiles.get(chave);
-    worker.postMessage({ chave, b64, N, passo: PASSO, marcos: marcosDe(chave).flatMap(q => q.pontos.map(p => [p[0] + OX - x, p[1] - z, p[2]])) , calcadao: trechosDeCalcadao(x - OX, z), livres: (window.MTAIlhaMarcos?.semPilar ?? []).map(q => [q[0] + OX - x, q[1] - z, q[2] + OX - x, q[3] - z]), obras: (window.MTAIlhaObras?.perto(x - OX, z, LADO) ?? []).map(o => [o.x + OX - x, o.z - z, o.hl, o.hw, o.ang, o.y, o.borda]), semMuro: window.MTAIlhaPassagens?.[chave]?.[1] });
+    worker.postMessage({ chave, b64, N, passo: PASSO, marcos: marcosDe(chave).flatMap(q => q.pontos.map(p => [p[0] + OX - x, p[1] - z, p[2]])) , calcadao: trechosDeCalcadao(x - OX, z), livres: (window.MTAIlhaMarcos?.semPilar ?? []).map(q => [q[0] + OX - x, q[1] - z, q[2] + OX - x, q[3] - z]), obras: (window.MTAIlhaObras?.perto(x - OX, z, LADO) ?? []).map(o => [o.x + OX - x, o.z - z, o.hl, o.hw, o.ang, o.y, o.borda]), semMuro: window.MTAIlhaPassagens?.[chave]?.[1], marcas: (window.MTAIlhaLugares?.lista ?? []).filter(q => q.fachada && q.x > x - 1 && q.x < x + LADO + 1 && q.z > z - 1 && q.z < z + LADO + 1).map(q => [q.x - x, q.z - z, Math.max(q.w, 11) / 2]) });
   }
   worker.onmessage = ({ data: r }) => {
     const t = tiles.get(r.chave);
