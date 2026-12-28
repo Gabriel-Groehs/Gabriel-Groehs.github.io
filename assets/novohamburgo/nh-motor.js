@@ -43,7 +43,14 @@ window.MTAIlha = (() => {
     return ((gh[k] * (1 - u) + gh[k + 1] * u) * (1 - v) + (gh[k + gx] * (1 - u) + gh[k + gx + 1] * u) * v) / 5;
   }
   let ultT = null, ultI = NaN, ultJ = NaN;
+  /** Sala aberta para a rua (vs-portas.js): dentro dela o relevo nunca sobe acima do piso. */
+  let sala = null;
+  const definirSala = v => { sala = v; };
   function height(X, z) {
+    const h = altoDe(X, z);
+    return sala && h > sala.y - .04 && sala.contem(X, z) ? sala.y - .04 : h;
+  }
+  function altoDe(X, z) {
     const x = X - OX, i = Math.floor(x / LADO), j = Math.floor(z / LADO);
     if (i !== ultI || j !== ultJ) { ultI = i; ultJ = j; ultT = tiles.get(i + "_" + j) ?? null; }
     const h = ultT?.h, cal = ultT?.calcada;
@@ -1083,6 +1090,6 @@ window.MTAIlha = (() => {
     if (fila.length) bombear(MS_QUADRO);
   }
 
-  return Object.freeze({ OX, LIMITE, LADO, foco, partida, preparar, bombear, cercado, chegadaEm, noEixo, faixa, projetar, height, inside, near, zone, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
+  return Object.freeze({ OX, LIMITE, LADO, foco, partida, preparar, bombear, cercado, chegadaEm, noEixo, faixa, projetar, height, definirSala, inside, near, zone, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
     road: (X, z) => { let m = 0; for (const e of near(X, z)) if (projetar(e, X, z).d < e.w / 2 + 1) return 1; return m; } });
 })();

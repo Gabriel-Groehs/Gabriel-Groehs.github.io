@@ -262,7 +262,9 @@ window.MTAIlhaMarcos = (() => {
       const g = c.getContext("2d"), linhas = texto.split("\n"), al = c.height / linhas.length;
       g.fillStyle = fundo; g.fillRect(0, 0, c.width, c.height);
       g.fillStyle = tinta; g.textAlign = "center"; g.textBaseline = "middle";
-      linhas.forEach((l, i) => { let t = al * .82; do g.font = `800 ${t}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`; while (g.measureText(l).width > 960 && (t -= 2) > 10); g.fillText(l, 512, al * (i + .54)); });
+      const fonte = t => { g.font = `800 ${t}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`; };
+      // a largura é proporcional ao corpo da letra: uma medida basta
+      linhas.forEach((l, i) => { fonte(100); fonte(Math.max(10, Math.floor(Math.min(al * .82, 96000 / Math.max(1, g.measureText(l).width))))); g.fillText(l, 512, al * (i + .54)); });
       folhas.set(ch, new k.T.BasicMaterial({ map: k.textura(c) }));
     }
     return folhas.get(ch);

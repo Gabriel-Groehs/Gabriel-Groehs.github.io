@@ -13,8 +13,8 @@ RAIZ = Path(__file__).resolve().parents[2]
 NOSSOS = RAIZ / 'assets/novohamburgo'
 # módulos de Floripa que não têm papel aqui
 FORA = ['entrada', 'mansao-acores', 'ilha-banhistas', 'ilha-mar', 'ilha/mar', 'ilha-obras']
-TROCAS = {'ilha/grafo': 'dados/grafo', 'ilha/marcos': 'dados/marcos', 'ilha-visual': 'nh-visual', 'ilha-marcos': 'nh-marcos', 'ilha-lugares': 'nh-lugares', 'ilha-motor': 'nh-motor', 'ilha-mundo': 'nh-mundo', 'helicopteros': 'nh-helicopteros'}
-DEPOIS = {'nh-marcos': ['vs-modelos', 'nh-cidade'], 'nh-mundo': ['vs-missoes'], 'expansao': ['nh-personagens', 'nh-falas']}
+TROCAS = {'ilha/grafo': 'dados/grafo', 'ilha/marcos': 'dados/marcos', 'ilha-visual': 'nh-visual', 'ilha-marcos': 'nh-marcos', 'ilha-lugares': 'nh-lugares', 'ilha-motor': 'nh-motor', 'ilha-mundo': 'nh-mundo', 'helicopteros': 'nh-helicopteros', 'cidade-visitavel': 'nh-visitavel'}
+DEPOIS = {'nh-marcos': ['vs-modelos', 'nh-cidade'], 'nh-mundo': ['vs-missoes', 'vs-fluidez', 'vs-portas'], 'expansao': ['nh-personagens', 'nh-falas']}
 
 TEXTOS = [
     ('Ó-lhó-lhó, que malandro!', 'Bah, que malandro!'), ('Paraquedas aberto, manezinho!', 'Paraquedas aberto, tchê!'), ('Pôr do sol na Ilha!', 'Pôr do sol no Vale!'),
@@ -49,7 +49,21 @@ def regex(s, padrao, novo):
     return s
 
 
+def visitavel():
+    """nh-visitavel.js: as salas do jogo, com o modo `rua` (interior na altura real, sem antessala; ver vs-portas.js). Gerado, não editar."""
+    s = (RAIZ / 'assets/manezinho/cidade-visitavel.js').read_bytes().decode('utf-8').replace('\r\n', '\n')
+    s = troca(s, 'h:()=>p.y,tol:.62', 'h:()=>site.fora?.()?-1e5:p.y,tol:.62')
+    s = troca(s, 'h:(_,gx,gz)=>y+from', 'h:(_,gx,gz)=>site.fora?.()?-1e5:y+from')
+    s = troca(s, 'if(site.interno){fechado();return;}', 'if(site.interno){if(!site.rua)fechado();return;}')
+    # calçada, marquise e letreiro da frente: na rua eles já existem no prédio de verdade
+    s = troca(s, '          slab(0,D+2.85,W*2,5.7,0,concrete);\n          label(', '          if(!site.rua)slab(0,D+2.85,W*2,5.7,0,concrete);\n          if(!site.rua)label(')
+    s = troca(s, '          box(0,3.72,D+1.35,22,.28,2.7,metal);', '          if(!site.rua)box(0,3.72,D+1.35,22,.28,2.7,metal);')
+    s = troca(s, '      slab(0,D+3.2,W*2,6.45,0,concrete);\n      box(0,5.39,0,W*2+.55,.28,D*2+.55,metal);\n      box(0,4.0,D+1.65,12.6,.23,3.4,0x3c6b73);\n      label(', '      if(!site.rua)slab(0,D+3.2,W*2,6.45,0,concrete);\n      box(0,5.39,0,W*2+.55,.28,D*2+.55,metal);\n      if(!site.rua)box(0,4.0,D+1.65,12.6,.23,3.4,0x3c6b73);\n      if(!site.rua)label(')
+    (NOSSOS / 'nh-visitavel.js').write_bytes(('/* GERADO por scripts/novohamburgo/montar_jogo.py a partir de assets/manezinho/cidade-visitavel.js */\n' + s).encode('utf-8'))
+
+
 def main():
+    visitavel()
     s = (RAIZ / 'floripa_gta.html').read_bytes().decode('utf-8').replace('\r\n', '\n')
     # ---- scripts
     def script(m):
@@ -101,6 +115,8 @@ def main():
             print('  texto ausente:', a)
         for q, w in achou:
             s = s.replace(q, w)
+    # ---- entrar andando: a câmera encurta aos poucos ao passar a porta, sem salto
+    s = troca(s, 't=(bs?3.7:D?6.6:5.4)*HA.zoom', 't=(HA.tS=(HA.tS??5.4)+((bs?3.7:D?6.6:5.4)-(HA.tS??5.4))*Math.min(1,i*3))*HA.zoom')
     # ---- progresso próprio: não mistura com o de Floripa
     s = regex(s, r'\boh=window\.MTACentroIntegrado\?[^,;]*', 'oh="novo-hamburgo-ta-v1"')
     (RAIZ / 'vale_dos_sinos_gta.html').write_bytes(s.encode('utf-8'))
