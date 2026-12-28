@@ -15,6 +15,8 @@ window.MTAIlhaAtlantis = (() => {
   // vãos por andar: [de, até, base, topo] na medida da parede; frente e fundos são simétricos
   const VF = [-1, 1].flatMap(l => [[2.3, 5.1, 0, 2.3], [6, 7.7, .95, 2.15], [9, 10, .95, 2.15]].map(([a, b, c, d]) => l < 0 ? [-b, -a, c, d] : [a, b, c, d])).sort((a, b) => a[0] - b[0]);
   const VL = [[-8.8, -8, 1.5, 2.15], [-4.85, -3.45, .95, 2.15], [-1.05, .15, .95, 2.15], [2.8, 4.2, .95, 2.15], [7.8, 8.6, 1.5, 2.15]];
+  // face norte (a do mar): duas colunas de sacadas, uma para cada apartamento de canto. SN: [onde a sacada começa, onde acaba chanfrada]
+  const VN = [[-9.3, -7.9, .95, 2.15], [-6.55, -3.75, 0, 2.3], [-1.05, .15, .95, 2.15], [2.85, 5.65, 0, 2.3], [7.2, 8.6, .95, 2.15]], SN = [[-2.95, -7.05], [2.05, 6.15]];
   const VH = { frente: [[-9.8, -6.9, .1, 2.5], [-6.5, -4.1, .1, 2.5], [-2.8, 2.8, 0, 2.6], [5.2, 9, 1.2, 2.4]], fundos: [[-9.8, -7.6, .9, 2.4], [-7, -5.8, 0, 2.15], [-5.2, -3.8, .9, 2.4]], esq: [[2.5, 4.6, .9, 2.4], [6, 8.2, .9, 2.4]], dir: [[2.4, 4.4, 1.2, 2.4], [6, 8.4, 1.2, 2.4]] };
   const PORTAO = [.4, 5.5], GF = 5.9;                                 // entrada da garagem na parede da esquerda
   /** Retângulo a0–a1 × y0–y1 sem os furos: lista de pedaços. */
@@ -42,12 +44,26 @@ window.MTAIlhaAtlantis = (() => {
       if (acesa && !persiana) q4(M.luz, L, a + .05, b - .05, y0 + .05, y1 - .05, -.115, 0xffffff);
     };
     const sorte = (w, i) => Math.abs(Math.sin(w * 12.9898 + i * 78.233) * 43758.5453) % 1;
+    /** Sacada de a0 (canto reto) até a1 (chanfrado): laje, peitoril, moldura branca, vidro verde, fechamento de vidro em algumas e a porta de correr. */
+    const sacada = (L, a0, a1, [pa, pb], y, fechada, acesa) => {
+      const l = Math.sign(a1 - a0), B = [[a0, 0], [a0, 1.5], [a1 - l * .9, 1.5], [a1, .55], [a1, 0]], p3 = ([a, e], h, f = 0) => L.p(a, h, Math.max(0, e + f));
+      for (const [h, s, cr] of [[y, 1, 0xd9cfbd], [y - .25, -1, BR]]) o.face(M.clara, B.map(q => p3(q, h)), [0, s, 0], cr);
+      for (let j = 0; j < 4; j++) {
+        const a = B[j], b = B[j + 1], n0 = L.p(0, 0, 0), ta = b[0] - a[0], te = b[1] - a[1], len = Math.hypot(ta, te), na = -te / len * l, ne = ta / len * l, d = L.p(na, 0, ne).map((v, i) => v - n0[i]);
+        const g = (m, h0, h1, cor, f = 0) => o.face(m, [[a[0] + na * f, h0, a[1] + ne * f], [b[0] + na * f, h0, b[1] + ne * f], [b[0] + na * f, h1, b[1] + ne * f], [a[0] + na * f, h1, a[1] + ne * f]].map(([u, h, e]) => L.p(u, h, Math.max(0, e))), d, cor);
+        g(M.clara, y - .25, y + .62, CREME); g(M.clara, y - .25, y - .1, BR, .05); g(M.clara, y + .56, y + .68, BR, .05); g(M.vidro, y + .68, y + 1, VERDE); g(M.clara, y + 1, y + 1.08, BR, .03);
+        const dentro = d.map(v => -v); for (const [h0, h1, cr] of [[y, y + .68, CREME], [y + 1, y + 1.08, BR]]) o.face(M.clara, [p3(a, h0, -.02), p3(b, h0, -.02), p3(b, h1, -.02), p3(a, h1, -.02)], dentro, cr);
+        if (fechada) { g(M.vidro, y + 1.08, y + PE - .3, 0x3f8f88); for (const q of [a, b]) o.face(M.chapa, [L.p(q[0] - .03, y + 1.08, q[1] + .02), L.p(q[0] + .03, y + 1.08, q[1] + .02), L.p(q[0] + .03, y + PE - .3, q[1] + .02), L.p(q[0] - .03, y + PE - .3, q[1] + .02)], L.n, 0xdfe3e1); }
+      }
+      q4(M.vidro, L, pa, pb, y, y + 2.3, -.1, VERDE); for (const c of [pa, (pa + pb) / 2, pb - .06]) vol(M.chapa, L, c, c + .06, y, y + 2.3, -.1, -.03, 0xe9e9e4); if (acesa) q4(M.luz, L, pa + .06, pb - .1, y + .06, y + 2.2, -.095, 0xffffff);
+    };
     // ---- andares
     for (let w = 1; w <= NA; w++) {
       const y = yDe(w), y0 = y - .25, y1 = y + PE - .25;
       for (const [nl, L] of Object.entries(LADOS)) {
-        const cara = nl === "frente" || nl === "fundos", fs = cara ? VF : VL; parede(L, y0, y1, y, fs, CREME);
-        if (!cara) { fs.forEach(([a, b, c, d], i) => janela(L, a, b, y + c, y + d, sorte(w, i + 40) < .3 ? .5 : 0, sorte(w, i + 60) < .4)); q4(M.massa, L, -L.m, L.m, y0 - .02, y0 + .02, .01, 0xc9b896); continue; }
+        const cara = nl === "frente" || nl === "fundos", fs = cara ? VF : nl === "esq" ? VN : VL; parede(L, y0, y1, y, fs, CREME);
+        if (nl === "esq") SN.forEach(([a, b], i) => { const nossa = w === 10 && !i; sacada(L, a, b, VN[i * 2 + 1], y, !nossa && sorte(w, i + 70) < .5, !nossa && sorte(w, i + 80) < .5); });
+        if (!cara) { fs.forEach(([a, b, c, d], i) => c && janela(L, a, b, y + c, y + d, sorte(w, i + 40) < .3 ? .5 : 0, sorte(w, i + 60) < .4)); q4(M.massa, L, -L.m, L.m, y0 - .02, y0 + .02, .01, 0xc9b896); continue; }
         // faixa branca frisada no eixo
         q4(M.clara, L, -1.3, 1.3, y0, y1, .06, BR); for (let j = 0; j < 6; j++) q4(M.massa, L, -1.3, 1.3, y0 + j * PE / 6, y0 + j * PE / 6 + .03, .065, 0xc9c3b4);
         for (const l of [-1, 1]) {
@@ -56,19 +72,7 @@ window.MTAIlhaAtlantis = (() => {
           janela(L, ...A(9, 10), y + .95, y + 2.15, 0, sorte(w, l + 21) < .3);
           // jardineira ocre com o ar-condicionado
           vol(M.clara, L, ...A(8.72, 10.28), y - .2, y + .66, 0, .62, OCRE); vol(M.clara, L, ...A(8.66, 10.34), y + .66, y + .76, 0, .68, BR); if (sorte(w, l + 5) < .6) vol(M.chapa, L, ...A(9.1, 9.9), y + .76, y + 1.3, .1, .45, 0xe4e6e4);
-          // sacada chanfrada: laje, peitoril, moldura branca, vidro verde e, em algumas, fechamento de vidro
-          const B = [[1.35, 0], [1.35, 1.5], [4.4, 1.5], [5.3, .55], [5.3, 0]].map(([a, e]) => [l * a, e]), p3 = ([a, e], h, f = 0) => L.p(a, h, Math.max(0, e + f));
-          for (const [h, s, cr] of [[y, 1, 0xd9cfbd], [y - .25, -1, BR]]) o.face(M.clara, B.map(q => p3(q, h)), [0, s, 0], cr);
-          const fechada = !minha && sorte(w, l * 2 + (nl === "frente" ? 30 : 33)) < .55;
-          for (let j = 0; j < 4; j++) {
-            const a = B[j], b = B[j + 1], n0 = L.p(0, 0, 0), ta = b[0] - a[0], te = b[1] - a[1], len = Math.hypot(ta, te), sg = l, na = -te / len * sg, ne = ta / len * sg, d = L.p(na, 0, ne).map((v, i) => v - n0[i]);
-            const g = (m, h0, h1, cor, f = 0) => o.face(m, [[a[0] + na * f, h0, a[1] + ne * f], [b[0] + na * f, h0, b[1] + ne * f], [b[0] + na * f, h1, b[1] + ne * f], [a[0] + na * f, h1, a[1] + ne * f]].map(([u, h, e]) => L.p(u, h, Math.max(0, e))), d, cor);
-            g(M.clara, y - .25, y + .62, CREME); g(M.clara, y - .25, y - .1, BR, .05); g(M.clara, y + .56, y + .68, BR, .05); g(M.vidro, y + .68, y + 1, VERDE); g(M.clara, y + 1, y + 1.08, BR, .03);
-            const dentro = d.map(v => -v); for (const [h0, h1, cr] of [[y, y + .68, CREME], [y + 1, y + 1.08, BR]]) o.face(M.clara, [p3(a, h0, -.02), p3(b, h0, -.02), p3(b, h1, -.02), p3(a, h1, -.02)], dentro, cr);
-            if (fechada) { g(M.vidro, y + 1.08, y + PE - .3, 0x3f8f88); for (const q of [a, b]) o.face(M.chapa, [L.p(q[0] - .03, y + 1.08, q[1] + .02), L.p(q[0] + .03, y + 1.08, q[1] + .02), L.p(q[0] + .03, y + PE - .3, q[1] + .02), L.p(q[0] - .03, y + PE - .3, q[1] + .02)], L.n, 0xdfe3e1); }
-          }
-          // porta de correr da sacada
-          q4(M.vidro, L, ...A(2.3, 5.1), y, y + 2.3, -.1, VERDE); for (const c of [2.3, 3.7, 5.04]) vol(M.chapa, L, ...A(c, c + .06), y, y + 2.3, -.1, -.03, 0xe9e9e4); if (sorte(w, l + 14) < .5 && !minha) q4(M.luz, L, ...A(2.36, 5), y + .06, y + 2.2, -.095, 0xffffff);
+          sacada(L, 1.35 * l, 5.3 * l, A(2.3, 5.1), y, !minha && sorte(w, l * 2 + (nl === "frente" ? 30 : 33)) < .55, sorte(w, l + 14) < .5 && !minha);
         }
       }
     }
@@ -255,29 +259,29 @@ window.MTAIlhaAtlantis = (() => {
     b.w = w; b.y0 = y; b.solido = b0.solido && ((x, z, hx, hz, y0, y1) => { const p = b.pos(x, z); col.addBox(p.x, p.z, hx, hz, -YAW, p.y + y0, p.y + y1, "móvel"); });
     tirar(blocos[w - 1]);
     slab(0, 0, W * 2 - .02, D * 2 + .2, 0, PORC, .24); box(0, H - .03, 0, W * 2 - .2, .06, D * 2 - .2, 0xfbfaf6); room(0, 0, W * 2 - .4, D * 2 - .4, 0, H);
-    for (const [e, f, v] of [["x", D - .1, VF], ["x", -D + .1, VF], ["z", W - .1, VL], ["z", -W + .1, VL]]) parede(e, f, e === "x" ? -W + .02 : -D + .02, e === "x" ? W - .02 : D - .02, 0, H, v, CL, .16);
+    for (const [e, f, v] of [["x", D - .1, VF], ["x", -D + .1, VF], ["z", W - .1, VL], ["z", -W + .1, VN]]) parede(e, f, e === "x" ? -W + .02 : -D + .02, e === "x" ? W - .02 : D - .02, 0, H, v, CL, .16);
     // vidro das janelas: impede de cair e deixa ver a rua
-    for (const l of [-1, 1]) { for (const [a, c, y0, y1] of VF) if (y0) box((a + c) / 2, (y0 + y1) / 2, l * (D - .1), c - a, y1 - y0, .02, null, true); for (const [a, c, y0, y1] of VL) box(l * (W - .1), (y0 + y1) / 2, (a + c) / 2, .02, y1 - y0, c - a, null, true); }
+    for (const l of [-1, 1]) { for (const [a, c, y0, y1] of VF) if (y0) box((a + c) / 2, (y0 + y1) / 2, l * (D - .1), c - a, y1 - y0, .02, null, true); for (const [a, c, y0, y1] of l < 0 ? VN : VL) if (y0) box(l * (W - .1), (y0 + y1) / 2, (a + c) / 2, .02, y1 - y0, c - a, null, true); }
     // corredor
     const PC = 0xe6dccb, porta = (lx, lz, eixo, num) => { const g = eixo === "x"; box(lx, 1.05, lz, g ? .9 : .06, 2.1, g ? .06 : .9, 0xf6f4ee, true); for (const e of [-.49, .49]) box(g ? lx + e : lx, 1.07, g ? lz : lz + e, g ? .08 : .2, 2.16, g ? .2 : .08, MADEIRA); label(String(num), g ? lx : lx - Math.sign(lx) * .06, 1.55, lz, .34, .16, g ? 0 : -Math.sign(lx) * Math.PI / 2); };
     parede("x", 1.8, -W + .1, W - .1, 0, H, [[-1.95, -1.05, 0, 2.12], [1.05, 1.95, 0, 2.12]], PC); parede("x", -2.7, -W + .1, W - .1, 0, H, [[-3.2, -2.3, 0, 2.12], [2.3, 3.2, 0, 2.12]], PC);
     box(0, H / 2, -1.36, 4, H, 2.6, PC, true); elevador(b, w + "º ANDAR");
     for (const l of [-1, 1]) { const m = (a, c) => l < 0 ? [-c, -a] : [a, c]; parede("z", l * 4.4, 0, 1.8, 0, H, [], PC); parede("x", 0, ...m(3.5, 4.4), 0, H, [], PC); parede("z", l * 3.5, -2.7, 0, 0, H, [], PC); porta(l * 4.32, .9, "z", w * 100 + (l < 0 ? 3 : 4)); box(l * 1.6, H - .08, .9, .4, .04, .4, 0xfffdf2); box(l * 2.75, H - .08, -1.4, .3, .04, .3, 0xfffdf2); }
     b.planta(3.95, 1.4, 1); box(-3.9, 1.2, 1.7, .22, .5, .12, 0xc8322a);
-    apto(b, -1, 1, D - 1.8, w * 100 + 1, H); apto(b, 1, 1, D - 1.8, w * 100 + 2, H); apto(b, -1, -1, D - 2.7, w * 100 + 5, H); apto(b, 1, -1, D - 2.7, w * 100 + 6, H);
+    aptoMar(b, 1, D - 1.8, w * 100 + 1, H); apto(b, 1, 1, D - 1.8, w * 100 + 2, H); aptoMar(b, -1, D - 2.7, w * 100 + 5, H); apto(b, 1, -1, D - 2.7, w * 100 + 6, H);
     b.fecha(); andares.set(w, b); est.andares = andares.size; est.ms = Math.max(est.ms, Math.round(performance.now() - t0));
     return b;
   }
   const ESTILOS = [{ mad: 0xb89a78, tec: 0x8a7a68, tom: 0x35576b, par: 0xf1ece2, piso: 0xa98663 }, { mad: 0x7a5a42, tec: 0x5c6670, tom: 0x8a3a34, par: 0xeceae4, piso: PORC }, { mad: 0xcfb48e, tec: 0xb9ab94, tom: 0x4f7a5a, par: 0xf4efe4, piso: PORC }, { mad: 0x5f4a3a, tec: 0x3f4850, tom: 0xc79a3a, par: 0xe9e6df, piso: 0x8a6b50 }];
   /** Apartamento de canto. sx: lado; sz: 1 = frente (rua), -1 = fundos (mar). u cresce do eixo para a empena; v da porta para a sacada. */
   function apto(b, sx, sz, dep, num, H) {
-    const casa = num === 1005, E = casa ? { mad: 0xb08d66, tec: 0x6a5c52, tom: 0x1d2b4a, par: 0xf5f1e8, piso: 0x9d7650 } : ESTILOS[(num * 7 + (num / 100 | 0)) % 4], Z = v => sz > 0 ? 1.8 + v : -2.7 - v, { world } = K;
+    const E = ESTILOS[(num * 7 + (num / 100 | 0)) % 4], Z = v => sz > 0 ? 1.8 + v : -2.7 - v, { world } = K;
     const bx = (u, y, v, w, h, p, cor, sol) => b.box(sx * u, y, Z(v), w, h, p, cor, sol), sh = (f, u, y, v, w, h, p, cor, r = 0, q = 0, t = 0) => b.shape(f, sx * u, y, Z(v), w, h, p, cor, r, q, t);
     const pa = (eixo, onde, a0, a1, furos, cor = E.par) => { for (const [a, c, y0, y1] of pedacos(a0, a1, 0, H, furos)) eixo === "u" ? bx((a + c) / 2, (y0 + y1) / 2, onde, c - a, y1 - y0, .12, cor, true) : bx(onde, (y0 + y1) / 2, (a + c) / 2, .12, y1 - y0, c - a, cor, true); };
     const para = sz > 0 ? 0 : Math.PI, entrada = sz > 0 ? 1.5 : 2.75, h0 = sz > 0 ? 3.4 : 2.95, h1 = h0 + 1, U1 = 5.6, U2 = W - .2, F = dep - .2;
     const planta = (u, v, a, c, y) => b.planta(sx * u, Z(v), a, c, y), ponto = (u, v, t, f, r) => b.ponto(sx * u, Z(v), t, f, r), letra = (t, u, y, v, w, h, g = 0) => b.label(t, sx * u, y, Z(v), w, h, g);
     // batentes e a porta aberta com o número do lado de fora
-    for (const e of [-.49, .49]) bx(entrada + e, 1.07, 0, .08, 2.16, .22, MADEIRA); bx(entrada, 2.16, 0, 1.06, .08, .22, MADEIRA); bx(entrada + .47, 1.05, .52, .05, 2.08, .88, 0xf6f4ee); bx(entrada + .42, 1.02, .86, .05, .04, .12, INOX); letra(String(num), entrada - .72, 1.6, -.09, .4, .18, sz > 0 ? Math.PI : 0); if (casa) bx(entrada, .015, -.45, .8, .02, .5, 0x5a4632);
+    for (const e of [-.49, .49]) bx(entrada + e, 1.07, 0, .08, 2.16, .22, MADEIRA); bx(entrada, 2.16, 0, 1.06, .08, .22, MADEIRA); bx(entrada + .47, 1.05, .52, .05, 2.08, .88, 0xf6f4ee); bx(entrada + .42, 1.02, .86, .05, .04, .12, INOX); letra(String(num), entrada - .72, 1.6, -.09, .4, .18, sz > 0 ? Math.PI : 0); 
     // divisas
     pa("v", .06, 0, F, []); pa("v", U1, 0, F, [[h0, h1, 0, 2.12]]); pa("u", h0, U1, 8.6, [[6.1, 6.9, 0, 2.12], [7.7, 8.45, 0, 2.12]]); pa("v", 7.4, 0, h0, []); pa("u", h1, U1, U2, [[6, 6.85, 0, 2.12]]); pa("v", 8.7, h1, F, [[h1 + .3, h1 + 1.05, 0, 2.12]]); bx((8.6 + U2) / 2, H / 2, (h0 + h1) / 2, U2 - 8.6, H, h1 - h0, E.mad, true);
     for (const [u, v, g] of [[6.5, h0, 0], [8.07, h0, 0], [6.42, h1, 0], [U1, (h0 + h1) / 2, 1], [8.7, h1 + .67, 1]]) for (const e of [-.42, .42]) g ? bx(u, 1.06, v + e * (u === U1 ? 1.16 : .92), .2, 2.14, .06, MADEIRA) : bx(u + e, 1.06, v, .06, 2.14, .2, MADEIRA);
@@ -286,56 +290,107 @@ window.MTAIlhaAtlantis = (() => {
     // sanca com luz embutida
     bx(3.6, H - .1, F * .6, 3.2, .1, F * .62, 0xfffef9); for (const [u, v] of [[1.1, 1.2], [1.1, F * .55], [3.6, F * .85], [4.6, .9], [7.1, (h0 + h1) / 2], [9, h0 / 2], [7.1, F - 1.4], [6.5, 1.4], [9.6, F - 1.2]]) bx(u, H - .07, v, .34, .04, .34, 0xfffdf0);
     // ---- jantar
-    const uj = 4.15, vj = 1.45, tampo = casa ? 0xf4f2ec : E.mad; bx(uj, .73, vj, 1.7, .06, .9, tampo, true); for (const e of [-.6, .6]) bx(uj + e, .36, vj, .1, .7, .6, E.mad);
-    for (const e of [-.5, .5]) for (const f of [-1, 1]) { bx(uj + e, .45, vj + f * .7, .44, .08, .44, casa ? 0x9a5a34 : E.tec); bx(uj + e, .78, vj + f * .92, .44, .62, .06, casa ? 0x9a5a34 : E.tec); for (const [a, c] of [[-.17, -.17], [.17, -.17], [-.17, .17], [.17, .17]]) bx(uj + e + a, .21, vj + f * .7 + c, .04, .42, .04, ESC); }
+    const uj = 4.15, vj = 1.45, tampo = E.mad; bx(uj, .73, vj, 1.7, .06, .9, tampo, true); for (const e of [-.6, .6]) bx(uj + e, .36, vj, .1, .7, .6, E.mad);
+    for (const e of [-.5, .5]) for (const f of [-1, 1]) { bx(uj + e, .45, vj + f * .7, .44, .08, .44, E.tec); bx(uj + e, .78, vj + f * .92, .44, .62, .06, E.tec); for (const [a, c] of [[-.17, -.17], [.17, -.17], [-.17, .17], [.17, .17]]) bx(uj + e + a, .21, vj + f * .7 + c, .04, .42, .04, ESC); }
     bx(U1 - .08, 1.55, vj, .03, 1, 1.9, 0xc9dade); for (const e of [-.98, .98]) bx(U1 - .09, 1.55, vj + e, .04, 1.08, .05, E.mad);
-    if (casa) { bx(uj, .765, vj, .5, .012, .5, 0xe9dcc4); shape_orquidea(sh, uj, vj); for (const [r, y] of [[.5, 2.05], [.36, 1.9], [.24, 2.18]]) for (let i = 0; i < 18; i++) { const a = i / 18 * 6.2832; bx(uj + Math.cos(a) * r, y, vj + Math.sin(a) * r, r * .37, .035, r * .37, 0xfff2cc); } bx(uj, 2.4, vj, .02, .6, .02, 0xd9b45a); } else { bx(uj, 2.3, vj, .02, .7, .02, PRETO); sh("sphere", uj, 1.95, vj, .4, .28, .4, 0xffeec2); sh("sphere", uj, .85, vj, .26, .2, .26, [0xc98f96, 0x7fae3a, 0xd9a23c][num % 3]); }
+    bx(uj, 2.3, vj, .02, .7, .02, PRETO); sh("sphere", uj, 1.95, vj, .4, .28, .4, 0xffeec2); sh("sphere", uj, .85, vj, .26, .2, .26, [0xc98f96, 0x7fae3a, 0xd9a23c][num % 3]);
     // ---- cozinha, separada da sala por ripas de madeira
-    const vk = 3.1, comp = F - vk - .3, vm = vk + comp / 2; bx(.45, .44, vm + .5, .58, .88, comp - 1.1, casa ? 0xe2d3bb : 0xf3f2ee, true); bx(.46, .905, vm + .5, .64, .05, comp - 1.06, GRAN); bx(.3, 1.8, vm + .5, .36, .7, comp - 1.1, casa ? 0xe2d3bb : [0xf3f2ee, 0x9c1f24, E.mad][num % 3]); bx(.14, 1.2, vm + .5, .02, .5, comp - 1.1, 0xf1f1ec);
+    const vk = 3.1, comp = F - vk - .3, vm = vk + comp / 2; bx(.45, .44, vm + .5, .58, .88, comp - 1.1, 0xf3f2ee, true); bx(.46, .905, vm + .5, .64, .05, comp - 1.06, GRAN); bx(.3, 1.8, vm + .5, .36, .7, comp - 1.1, [0xf3f2ee, 0x9c1f24, E.mad][num % 3]); bx(.14, 1.2, vm + .5, .02, .5, comp - 1.1, 0xf1f1ec);
     for (let v = vk + 1.4; v < F - .5; v += .6) { bx(.745, .45, v, .01, .78, .012, 0xb9ae9a); bx(.485, 1.8, v, .01, .66, .012, 0xb9ae9a); bx(.76, .8, v + .3, .02, .02, .34, INOX); }
     bx(.45, 1, vk + .5, .7, 2, .72, INOX, true); bx(.81, 1.3, vk + .5, .01, .015, .7, PRETO); bx(.83, 1.05, vk + .22, .03, .5, .03, 0x59636b); bx(.45, 1.1, vk + 1.18, .62, 2.2, .6, E.mad, true); for (const y of [1, 1.5]) { bx(.77, y, vk + 1.18, .02, .36, .5, PRETO); bx(.79, y + .12, vk + 1.18, .02, .03, .4, INOX); }
     bx(.46, .94, vm + .3, .46, .02, .6, PRETO); for (const [a, c] of [[-.12, -.17], [.12, -.17], [-.12, .17], [.12, .17]]) sh("cylinder", .46 + a, .96, vm + .3 + c, .15, .03, .15, 0x3a3d42); sh("cylinder", .36, 1.05, vm + .13, .2, .16, .2, 0xb23a2e); bx(.46, .935, vm + 1.5, .4, .015, .56, INOX); bx(.24, 1.1, vm + 1.5, .03, .32, .03, INOX); bx(.34, 1.25, vm + 1.5, .2, .03, .03, INOX);
     for (let v = vk + .1; v < vk + 1.7; v += .13) bx(2.12, H / 2, v, .06, H, .05, E.mad); b.solido(sx * 2.12, Z(vk + .9), .05, .85, 0, H); bx(2.1, .5, vk + 2.5, .5, 1, 1.4, E.mad, true); bx(2.1, 1.02, vk + 2.5, .6, .05, 1.5, GRAN); sh("sphere", 2.1, 1.12, vk + 2.3, .32, .16, .32, 0xe0a52a); sh("cylinder", 2.1, 1.14, vk + 2.9, .14, .2, .14, 0xf1f1ec);
-    ponto(1.3, vm + .4, casa ? "Passar um café para a Deise" : "Tomar um café", () => { world.player.health = Math.min(100, world.player.health + 25); world.notify(casa ? "Café passado, do jeito que ela gosta. Vida +25." : "Café passado na hora. Vida +25.", 2.6); });
+    ponto(1.3, vm + .4, "Tomar um café", () => { world.player.health = Math.min(100, world.player.health + 25); world.notify("Café passado na hora. Vida +25.", 2.6); });
     // ---- estar: sofá de costas para a cozinha, painel com tevê
-    const vs = (h1 + F) / 2 + .1; bx(2.95, .22, vs, .95, .3, 2.2, E.tec, true); bx(2.55, .56, vs, .22, .62, 2.2, E.tec); for (const e of [-1, 1]) { bx(2.95, .42, vs + e * 1.12, .95, .42, .18, E.tec); bx(3.02, .42, vs + e * .53, .8, .14, 1, casa ? 0x7a6a5e : E.tec); bx(2.72, .66, vs + e * .6, .16, .4, .42, e > 0 ? 0xf1ede2 : E.tom); }
-    bx(4.15, .016, vs, 1.5, .02, 2.3, casa ? 0xb9a2a0 : E.tom); if (!casa) { bx(4.05, .34, vs, .55, .05, .95, E.mad, true); bx(4.05, .16, vs, .3, .3, .6, PRETO); }
+    const vs = (h1 + F) / 2 + .1; bx(2.95, .22, vs, .95, .3, 2.2, E.tec, true); bx(2.55, .56, vs, .22, .62, 2.2, E.tec); for (const e of [-1, 1]) { bx(2.95, .42, vs + e * 1.12, .95, .42, .18, E.tec); bx(3.02, .42, vs + e * .53, .8, .14, 1, E.tec); bx(2.72, .66, vs + e * .6, .16, .4, .42, e > 0 ? 0xf1ede2 : E.tom); }
+    bx(4.15, .016, vs, 1.5, .02, 2.3, E.tom); bx(4.05, .34, vs, .55, .05, .95, E.mad, true); bx(4.05, .16, vs, .3, .3, .6, PRETO);
     bx(U1 - .1, 1.35, vs, .05, 2.3, 2.5, E.mad); for (let e = -1.2; e < 1.25; e += .2) bx(U1 - .13, 1.35, vs + e, .02, 2.3, .02, ESC); bx(U1 - .16, 1.4, vs, .06, .82, 1.45, PRETO); bx(U1 - .195, 1.4, vs, .01, .74, 1.36, 0x16283a); bx(U1 - .28, .4, vs, .4, .24, 2.3, 0xf3f2ee, true);
     planta(5.1, F - .45, 1.5, 0xf1f0ec); for (const e of [2.42, 5.2]) for (let i = 0; i < 4; i++) bx(e + (e < 3 ? 1 : -1) * i * .09, 1.25, F - .12 - i % 2 * .05, .08, 2.45, .04, 0xe9e0d0);
-    ponto(3.75, vs, casa ? "Ver um filme no sofá" : "Descansar no sofá", () => { world.player.health = 100; world.notify(casa ? "Filme com a Deise, a Sol no colo e a Luna no pé. Vida cheia." : "Um descanso no sofá. Vida cheia.", 3); });
+    ponto(3.75, vs, "Descansar no sofá", () => { world.player.health = 100; world.notify("Um descanso no sofá. Vida cheia.", 3); });
     // ---- banheiro social e o da suíte
     const banho = (u0, u1, v0, v1, dir) => { const um = (u0 + u1) / 2, vb = v0 + .55; bx(um, .01, (v0 + v1) / 2, u1 - u0, .015, v1 - v0, 0xf0eee8); bx(um, 1.2, dir > 0 ? v0 + .95 : v1 - .95, u1 - u0 - .1, 1.9, .02, null); const vd = dir > 0 ? v0 : v1; bx(um, 1.85, vd + dir * .14, .24, .03, .24, INOX); bx(u1 - .2, .24, vd + dir * 1.35, .38, .4, .5, 0xfbfbf8, true); bx(u1 - .12, .62, vd + dir * 1.35, .16, .4, .4, 0xfbfbf8); bx(u1 - .28, .8, vd + dir * 2.1, .5, .06, .8, 0xc9b99c, true); sh("sphere", u1 - .28, .88, vd + dir * 2.1, .4, .16, .5, 0xffffff); bx(u1 - .28, .5, vd + dir * 2.1, .44, .5, .74, E.mad); bx(u1 - .08, 1.55, vd + dir * 2.1, .02, .8, .7, 0xc9dade); };
     banho(U1 + .1, 7.3, .1, h0 - .1, 1); banho(8.8, U2, h1 + .1, F, -1);
     // ---- quarto dois: cama, guarda-roupa e escritório na janela
     const q2 = 8.95, vb = 1.15; bx(q2 - .55, .24, vb, 1.3, .3, 1.95, ESC, true); bx(q2 - .55, .47, vb + .02, 1.26, .2, 1.88, 0xffffff); bx(q2 - .55, .55, vb + .35, 1.32, .1, 1.25, E.tom); bx(q2 - .55, .75, .14, 1.4, 1, .08, E.mad); bx(q2 - .55, .64, vb - .65, .9, .14, .34, 0xffffff); bx(U2 - .32, .74, 1.6, .56, .05, 1.5, E.mad, true); bx(U2 - .2, 1.03, 1.6, .04, .36, .6, PRETO); bx(U2 - .95, .48, 1.6, .5, .1, .5, PRETO); bx(U2 - 1.18, .85, 1.6, .08, .66, .48, PRETO); bx(U2 - .95, .22, 1.6, .08, .42, .08, INOX); bx(7.72, 1.3, h0 - .6, .5, 2.4, .06, 0xf3f2ee);
     // ---- suíte
-    const vq = F - 1.45, L2 = 1.75; bx(6.75, .24, vq, 2.05, .32, L2, ESC, true); bx(6.78, .5, vq, 2, .22, L2 - .05, 0xffffff); bx(7.1, .59, vq, 1.38, .1, L2 + .06, casa ? 0xcfc4b4 : E.tom); bx(7.55, .66, vq, .4, .06, L2 + .1, casa ? 0x1d2b4a : 0xe9e0d0); bx(U1 + .1, .85, vq, .08, 1.2, 2.3, E.mad); for (const e of [-1, 1]) { bx(6.05, .68, vq + e * .43, .36, .16, .62, 0xffffff); const vn = vq + e * 1.12; if (vn < F - .1) { bx(5.92, .28, vn, .42, .5, .4, E.mad); sh("sphere", 5.92, .72, vn, .22, .26, .22, 0xffe9b8); } }
+    const vq = F - 1.45, L2 = 1.75; bx(6.75, .24, vq, 2.05, .32, L2, ESC, true); bx(6.78, .5, vq, 2, .22, L2 - .05, 0xffffff); bx(7.1, .59, vq, 1.38, .1, L2 + .06, E.tom); bx(7.55, .66, vq, .4, .06, L2 + .1, 0xe9e0d0); bx(U1 + .1, .85, vq, .08, 1.2, 2.3, E.mad); for (const e of [-1, 1]) { bx(6.05, .68, vq + e * .43, .36, .16, .62, 0xffffff); const vn = vq + e * 1.12; if (vn < F - .1) { bx(5.92, .28, vn, .42, .5, .4, E.mad); sh("sphere", 5.92, .72, vn, .22, .26, .22, 0xffe9b8); } }
     bx(8.6, 1.5, vq, .05, .7, 1.2, PRETO); bx(8.35, H / 2 - .1, h1 + 1.5 > vq - 1 ? h1 + .18 : h1 + 1.4, .01, .01, .01, E.mad); for (let u = 5.95; u < 7.8; u += .15) if (u < 6.35 || u > 7.4) bx(u, 1.45, F - .1, .1, 2.1, .03, 0xe9e0d0);
-    ponto(6.75, vq - 1.2, casa ? "Dormir em casa · salvar" : "Descansar até de manhã", () => { world.player.health = 100; d.setHours(casa ? 7 : 8); world.saveProfile(); world.notify(casa ? "Dormiu em casa. São 7 da manhã, o sol nasce no mar." : "São 8 da manhã.", 3); });
+    ponto(6.75, vq - 1.2, "Descansar até de manhã", () => { world.player.health = 100; d.setHours(8); world.saveProfile(); world.notify("São 8 da manhã.", 3); });
     // ---- sacada: piso, churrasqueira, tanque e o vidro da porta
     const fv = dep, SV = dep + .75; b.slab(sx * 3.33, Z(SV), 3.9, 1.5, 0, 0xd9cfbd, .22); bx(3, 1.15, fv - .1, 1.35, 2.25, .03, null, true); bx(3.7, 1.15, fv - .1, .06, 2.3, .07, 0xe9e9e4); b.solido(sx * 3.33, Z(fv + 1.5), 2, .07, 0, 1.1); for (const u of [1.35, 5.3]) b.solido(sx * u, Z(SV), .07, .75, 0, 1.1); b.solido(sx * 1.32, Z(SV), .06, .75, 0, 2.6);
     bx(1.68, .45, SV - .1, .58, .9, 1.1, 0xe9e0d0, true); bx(1.68, 1.6, SV - .35, .58, 2.1, .6, 0xe9e0d0); bx(1.99, 1.15, SV - .35, .02, .5, .46, 0x2b2320); bx(1.98, 1.02, SV - .35, .03, .03, .5, INOX); bx(1.69, .92, SV + .22, .6, .04, .46, 0xb9b2a4);
-    if (!casa) { if (num % 2) { bx(4.4, .42, SV, .5, .07, .5, E.mad); planta(4.9, SV - .3, .8); } return; }
+    if (num % 2) { bx(4.4, .42, SV, .5, .07, .5, E.mad); planta(4.9, SV - .3, .8); }
+
+  }
+  /** Apartamento do lado do mar. u vai do eixo do prédio até a face norte; v, da porta para a frente ou os fundos.
+      Entrada, cozinha americana e a sala corrida até a sacada; suíte e segundo quarto atrás. */
+  function aptoMar(b, sz, dep, num, H) {
+    const sx = -1, casa = num === 1005, E = casa ? { mad: 0xb08d66, tec: 0x6a5c52, tom: 0x1d2b4a, par: 0xf5f1e8, piso: 0x9d7650 } : ESTILOS[(num * 7 + (num / 100 | 0)) % 4], Z = v => sz > 0 ? 1.8 + v : -2.7 - v, { world } = K, F = dep - .2, U = W - .2;
+    const bx = (u, y, v, w, h, p, cor, sol) => b.box(sx * u, y, Z(v), w, h, p, cor, sol), sh = (f, u, y, v, w, h, p, cor, r = 0, q = 0, t = 0) => b.shape(f, sx * u, y, Z(v), w, h, p, cor, r, q, t);
+    const pa = (eixo, onde, a0, a1, furos, cor = E.par) => { for (const [a, c, y0, y1] of pedacos(a0, a1, 0, H, furos)) eixo === "u" ? bx((a + c) / 2, (y0 + y1) / 2, onde, c - a, y1 - y0, .12, cor, true) : bx(onde, (y0 + y1) / 2, (a + c) / 2, .12, y1 - y0, c - a, cor, true); };
+    const planta = (u, v, a, c, y) => b.planta(sx * u, Z(v), a, c, y), ponto = (u, v, t, f, r) => b.ponto(sx * u, Z(v), t, f, r), letra = (t, u, y, v, w, h, g = 0) => b.label(t, sx * u, y, Z(v), w, h, g);
+    const entra = sz > 0 ? 1.5 : 2.75, US = 5.28, VS = 3.1, VQ = 4.6, inox = INOX;
+    // porta aberta com o número
+    for (const e of [-.49, .49]) bx(entra + e, 1.07, 0, .08, 2.16, .22, MADEIRA); bx(entra, 2.16, 0, 1.06, .08, .22, MADEIRA); bx(entra - .47, 1.05, .46, .05, 2.08, .84, 0xf6f4ee); letra(String(num), entra - .72, 1.6, -.09, .4, .18, sz > 0 ? Math.PI : 0); if (casa) bx(entra, .015, -.45, .8, .02, .5, 0x5a4632);
+    // divisas: banheiro social ao lado da entrada, suíte e quarto dois atrás
+    pa("v", .06, 0, F, []); pa("v", 1.72, 1.3, VS, []); pa("u", 1.3, .1, 1.72, [[.5, 1.25, 0, 2.12]]); pa("u", VS, .1, US, []); pa("v", US, VS, F, [[3.35, 4.2, 0, 2.12]]); pa("v", 1.85, VS, F, [[F - 1.7, F - .95, 0, 2.12]]); pa("u", VQ, US, U + .1, [[5.55, 6.4, 0, 2.12]]);
+    for (const [u, v, g] of [[.875, 1.3, 0], [5.975, VQ, 0], [US, 3.775, 1], [1.85, F - 1.325, 1]]) for (const e of [-.44, .44]) g ? bx(u, 1.06, v + e, .2, 2.14, .06, MADEIRA) : bx(u + e, 1.06, v, .06, 2.14, .2, MADEIRA);
+    // pisos, sanca e luz
+    bx(U / 2 + .05, .006, VS / 2, U, .012, VS, E.piso); bx((US + U) / 2, .006, (VS + VQ) / 2, U - US, .012, VQ - VS, E.piso); bx(3.55, .006, (VS + F) / 2, 3.4, .012, F - VS, E.piso); bx((US + U) / 2, .006, (VQ + F) / 2, U - US, .012, F - VQ, E.piso);
+    if (E.piso !== PORC) for (let v = .3; v < F; v += .36) bx(U / 2, .013, v, U - .1, .003, .01, ESC);
+    bx(8, H - .1, 2.3, 4.2, .1, 3.4, 0xfffef9); for (const [u, v] of [[1, .7], [3.4, .7], [6, 2], [7.6, 2.3], [9.4, 2.3], [2.6, 2.1], [4.4, 2.1], [3.5, 5], [7.4, 6], [.9, 2.2], [1, 5]]) bx(u, H - (u > 5.9 && v < 4 ? .16 : .07), v, .34, .04, .34, 0xfffdf0);
+    // ---- cozinha americana: armários na parede do fundo, ilha com bancos virada para a sala
+    const mv = casa ? 0xe2d3bb : [0xf3f2ee, 0x9c1f24, E.mad][num % 3]; bx(3.75, .44, VS - .36, 2.7, .88, .58, casa ? 0xe2d3bb : 0xf3f2ee, true); bx(3.75, .905, VS - .37, 2.74, .05, .64, GRAN); bx(3.75, 1.8, VS - .25, 2.7, .7, .36, mv); bx(3.75, 1.2, VS - .08, 2.7, .5, .02, 0xf1f1ec);
+    for (let u = 2.7; u < 5.1; u += .6) { bx(u, .45, VS - .655, .012, .78, .01, 0xb9ae9a); bx(u, 1.8, VS - .435, .012, .66, .01, 0xb9ae9a); bx(u - .3, .8, VS - .67, .34, .02, .02, inox); }
+    bx(2.1, 1, VS - .42, .68, 2, .7, inox, true); bx(2.1, 1.3, VS - .775, .66, .015, .01, PRETO); bx(2.36, 1.05, VS - .79, .03, .5, .03, 0x59636b);
+    bx(3.2, .94, VS - .36, .6, .02, .46, PRETO); for (const [a, c] of [[-.17, -.12], [-.17, .12], [.17, -.12], [.17, .12]]) sh("cylinder", 3.2 + a, .96, VS - .36 + c, .15, .03, .15, 0x3a3d42); sh("cylinder", 3.03, 1.05, VS - .24, .2, .16, .2, 0xb23a2e); bx(4.5, .935, VS - .36, .56, .015, .4, inox); bx(4.5, 1.1, VS - .14, .03, .32, .03, inox); bx(4.5, 1.25, VS - .24, .03, .03, .2, inox);
+    bx(3.7, .5, 1.62, 1.9, 1, .5, E.mad, true); bx(3.7, 1.02, 1.62, 2.05, .05, .62, GRAN); sh("sphere", 3.2, 1.12, 1.62, .32, .16, .32, 0xe0a52a); sh("cylinder", 4.2, 1.14, 1.62, .14, .2, .14, 0xf1f1ec); for (const u of [3.1, 3.7, 4.3]) bx(u, H - .55, 1.62, .02, 1, .02, PRETO), sh("sphere", u, 1.95, 1.62, .22, .2, .22, 0xffeec2);
+    ponto(3.7, 2.2, casa ? "Passar um café para a Deise" : "Tomar um café", () => { world.player.health = Math.min(100, world.player.health + 25); world.notify(casa ? "Café passado, do jeito que ela gosta. Vida +25." : "Café passado na hora. Vida +25.", 2.6); }, 1);
+    // ---- jantar, entre a cozinha e a sala
+    const uj = 6, vj = 2.05; bx(uj, .73, vj, 1.25, .06, .85, casa ? 0xf4f2ec : E.mad, true); bx(uj, .36, vj, .5, .7, .4, E.mad);
+    for (const e of [-.34, .34]) for (const f of [-1, 1]) { const cc = casa ? 0x9a5a34 : E.tec; bx(uj + e, .45, vj + f * .62, .42, .08, .42, cc); bx(uj + e, .78, vj + f * .82, .42, .62, .06, cc); for (const [a, c] of [[-.16, -.16], [.16, -.16], [-.16, .16], [.16, .16]]) bx(uj + e + a, .21, vj + f * .62 + c, .04, .42, .04, ESC); }
+    if (casa) { bx(uj, .765, vj, .5, .012, .5, 0xe9dcc4); shape_orquidea(sh, uj, vj); for (const [q, y] of [[.44, 2.05], [.32, 1.92], [.2, 2.16]]) for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832; bx(uj + Math.cos(a) * q, y, vj + Math.sin(a) * q, q * .39, .035, q * .39, 0xfff2cc); } bx(uj, 2.38, vj, .02, .55, .02, 0xd9b45a); } else { sh("sphere", uj, .85, vj, .26, .2, .26, [0xc98f96, 0x7fae3a, 0xd9a23c][num % 3]); bx(uj, 2.3, vj, .02, .6, .02, PRETO); sh("sphere", uj, 1.95, vj, .38, .28, .38, 0xffeec2); }
+    // ---- estar: sofá na divisa, tevê em frente e o mar do lado
+    const us = 8.65; bx(us, .22, .62, 2.3, .3, .92, E.tec, true); bx(us, .56, .24, 2.3, .62, .22, E.tec); for (const e of [-1, 1]) { bx(us + e * 1.16, .42, .62, .18, .42, .92, E.tec); bx(us + e * .54, .42, .7, 1.02, .14, .78, casa ? 0x7a6a5e : E.tec); bx(us + e * .62, .66, .42, .42, .4, .16, e > 0 ? 0xf1ede2 : E.tom); }
+    bx(us, .016, 2.05, 2.5, .02, 1.6, casa ? 0xb9a2a0 : E.tom); if (!casa) { bx(us, .34, 2, .95, .05, .55, E.mad, true); bx(us, .16, 2, .6, .3, .3, PRETO); }
+    bx(us, 1.35, VQ - .09, 2.5, 2.3, .05, E.mad); for (let e = -1.2; e < 1.25; e += .2) bx(us + e, 1.35, VQ - .12, .02, 2.3, .02, ESC); bx(us, 1.4, VQ - .15, 1.45, .82, .06, PRETO); bx(us, 1.4, VQ - .185, 1.36, .74, .01, 0x16283a); bx(us, .4, VQ - .27, 2.3, .24, .4, 0xf3f2ee, true);
+    const quadro = (u, y, v, w, h, m) => { const q = (a, c, e, f, g, cor) => bx(u + a, y + c, v + g * m, e, f, .02, cor); q(0, 0, w + .1, h + .1, 0, 0xd9b45a); q(0, h * .25, w, h * .5, .012, 0xf2c58a); q(0, -.02, w, h * .22, .014, 0x3f86a8); q(0, -h * .33, w, h * .34, .015, 0xe2cfa0); q(w * .2, h * .2, h * .2, h * .2, .02, 0xffe7a8); }; quadro(us, 1.75, .13, 1.3, .7, 1);
+    for (const v of [.42, 4.28]) for (let i = 0; i < 3; i++) bx(U - .1 - i % 2 * .05, 1.25, v + (v < 2 ? 1 : -1) * i * .09, .04, 2.45, .08, 0xe9e0d0); planta(9.95, 4.3, casa ? 1.3 : 1, 0xf1f0ec);
+    ponto(us, 1.5, casa ? "Ver um filme no sofá" : "Descansar no sofá", () => { world.player.health = 100; world.notify(casa ? "Filme com a Deise, a Sol no colo e a Luna no pé. Vida cheia." : "Um descanso no sofá. Vida cheia.", 3); }, 1.1);
+    // ---- sacada da sala: churrasqueira num canto, mesa para dois, mar em frente
+    const [n0, n1] = sz > 0 ? SN[1] : SN[0], vv = q => sz > 0 ? q - 1.8 : -2.7 - q, a0 = vv(n0), a1 = vv(n1), am = (a0 + a1) / 2, por = sz > 0 ? VN[3] : VN[1], p0 = Math.min(vv(por[0]), vv(por[1])), UB = W + .75;
+    b.slab(sx * UB, Z(am), 1.5, a1 - a0, 0, 0xd9cfbd, .22); b.solido(sx * (W + 1.5), Z(am), .07, (a1 - a0) / 2, 0, 1.1); for (const v of [a0, a1]) b.solido(sx * UB, Z(v), .75, .07, 0, v === a0 ? 2.6 : 1.1); bx(W - .1, 1.15, p0 + .7, .03, 2.25, 1.35, null, true); bx(W - .1, 1.15, p0 + 1.4, .07, 2.3, .06, 0xe9e9e4);
+    bx(UB - .1, .45, a0 + .36, 1.1, .9, .58, 0xe9e0d0, true); bx(UB - .35, 1.6, a0 + .36, .6, 2.1, .58, 0xe9e0d0); bx(UB - .35, 1.15, a0 + .67, .46, .5, .02, 0x2b2320); bx(UB - .35, 1.02, a0 + .66, .5, .03, .03, inox); bx(UB + .22, .92, a0 + .37, .46, .04, .6, 0xb9b2a4);
+    bx(UB + .28, .4, a1 - 2.5, .5, .06, .5, MADEIRA); for (const e of [-.55, .55]) { bx(UB + .1, .4, a1 - 2.5 + e, .46, .07, .46, 0xf1ede2); bx(UB + .1, .66, a1 - 2.5 + e * 1.35, .46, .5, .06, 0xf1ede2); }
+    // ---- suíte, com a sacada da fachada, e o banheiro dela
+    const L2 = 1.75, vq = VS + 1.25, uc = 2.98; bx(uc, .24, vq + .05, L2, .32, 2.05, ESC, true); bx(uc, .5, vq + .08, L2 - .05, .22, 2, 0xffffff); bx(uc, .59, vq + .4, L2 + .06, .1, 1.38, casa ? 0xcfc4b4 : E.tom); bx(uc, .66, vq + .85, L2 + .1, .06, .4, casa ? 0x1d2b4a : 0xe9e0d0); bx(uc, .85, VS + .12, 2.1, 1.2, .08, E.mad); for (const e of [-.43, .43]) bx(uc + e, .68, VS + .5, .62, .16, .36, 0xffffff);
+    bx(uc + 1.12, .28, VS + .34, .4, .5, .4, E.mad); sh("sphere", uc + 1.12, .72, VS + .34, .22, .26, .22, 0xffe9b8); bx(US - .4, H / 2, F - .75, .6, H - .1, 1.2, casa ? 0xe2d3bb : E.mad, true);
+    ponto(uc + 1.35, vq + .7, casa ? "Dormir em casa · salvar" : "Descansar até de manhã", () => { world.player.health = 100; d.setHours(casa ? 7 : 8); world.saveProfile(); world.notify(casa ? "Dormiu em casa. São 7 da manhã, com a Baía Norte na janela." : "São 8 da manhã.", 3); }, 1.1);
+    const SV = dep + .75; b.slab(sx * 3.33, Z(SV), 3.9, 1.5, 0, 0xd9cfbd, .22); bx(3, 1.15, dep - .1, 1.35, 2.25, .03, null, true); bx(3.7, 1.15, dep - .1, .06, 2.3, .07, 0xe9e9e4); b.solido(sx * 3.33, Z(dep + 1.5), 2, .07, 0, 1.1); for (const u of [1.35, 5.3]) b.solido(sx * u, Z(SV), .07, .75, 0, 1.1); planta(1.75, SV + .3, .8, 0xa65c3c); bx(4.4, .42, SV + .2, .5, .07, .5, E.mad);
+    /** Banheiro na faixa u .1–u1, com o boxe em v0 (dir 1) ou v1 (-1). */
+    const banho = (u1, v0, v1, dir) => { const um = (.1 + u1) / 2, vd = dir > 0 ? v0 : v1; bx(um, .013, (v0 + v1) / 2, u1 - .1, .015, v1 - v0, 0xf0eee8); bx(um, 1.1, vd + dir * .85, u1 - .2, 1.9, .02, null); bx(um, 1.95, vd + dir * .16, .24, .03, .24, inox); };
+    banho(1.66, 1.36, VS - .06, -1); bx(.3, .8, 1.75, .4, .06, .55, 0xc9b99c, true); sh("sphere", .3, .88, 1.75, .36, .14, .4, 0xffffff); bx(.13, 1.55, 1.75, .02, .8, .55, 0xc9dade);
+    banho(1.78, VS + .06, F, 1); bx(.36, .24, VS + 1.45, .5, .4, .38, 0xfbfbf8, true); bx(.17, .62, VS + 1.45, .16, .4, .4, 0xfbfbf8); bx(.36, .8, VS + 2.4, .5, .06, .9, 0xc9b99c, true); sh("sphere", .36, .88, VS + 2.4, .36, .16, .5, 0xffffff); bx(.36, .5, VS + 2.4, .44, .5, .84, E.mad); bx(.13, 1.55, VS + 2.4, .02, .8, .8, 0xc9dade);
+    // ---- quarto dois, na quina: cama, escritório e a janela do mar
+    const q0 = VQ + 1.12; bx(7.9, .24, q0, 1.95, .3, 1.3, ESC, true); bx(7.92, .47, q0, 1.88, .2, 1.26, 0xffffff); bx(8.25, .55, q0, 1.25, .1, 1.32, E.tom); bx(6.86, .75, q0, .08, 1, 1.4, E.mad); bx(7.2, .64, q0, .34, .14, .9, 0xffffff); bx(6.85, .74, F - .4, 1.5, .05, .56, E.mad, true); bx(6.85, 1.03, F - .28, .6, .36, .04, PRETO); bx(6.85, .48, F - .95, .5, .1, .5, PRETO); bx(6.85, .85, F - 1.18, .48, .66, .08, PRETO); bx(6.85, .22, F - .95, .08, .42, .08, inox); bx(9.7, H / 2, VQ + .4, 1, H - .1, .6, casa ? 0xe2d3bb : E.mad, true); for (const v of [5.35, 7.15]) if (v < F - .1) for (let i = 0; i < 2; i++) bx(U - .1, 1.45, v + i * .1 - .05, .03, 2.1, .08, 0xe9e0d0);
+    if (!casa) return;
 
     // ---------------- 1005: o que é nosso
-    const COLO = casa; void COLO; bx(4.35, .4, SV + .25, .5, .06, .5, MADEIRA); for (const e of [-.55, .55]) { bx(4.35 + e, .4, SV - .15 + Math.abs(e) * .2, .46, .07, .46, 0xf1ede2); bx(4.35 + e * 1.35, .66, SV - .15 + Math.abs(e) * .2, .06, .5, .46, 0xf1ede2); } planta(2.5, SV + .5, .7, 0xa65c3c); planta(3.1, SV + .52, .6, 0xa65c3c);
-    // luneta na sacada, quadro do mar, estante com livros, flores e as camas da Sol e da Luna
-    for (let i = 0; i < 3; i++) { const a = i * 2.094; bx(3.7 + Math.cos(a) * .16, .5, SV + .42 + Math.sin(a) * .16, .03, 1, .03, ESC, false); } bx(3.7, 1.12, SV + .5, .1, .1, .6, 0xd9b45a);
-    bx(3, 1.62, .1, 1.5, .02, .02, 0xd9b45a); for (let i = 0; i < 9; i++) bx(.18, 1.25, .55 + i * .14, .2, .3 - (i % 3) * .04, .1, [0x1d2b4a, 0x8a3a34, 0xd9b45a, 0x4f7a5a, 0xf1ede2][i % 5]); bx(.2, 1.06, 1.1, .26, .05, 1.5, E.mad); bx(.2, 1.72, 1.1, .26, .05, 1.5, E.mad); sh("sphere", .22, 1.86, .7, .2, .24, .2, 0xc98f96); planta(.22, 1.5, .4, 0xf1f0ec, 1.72);
-    const quadro = (u, y, v, w, h, eixo) => { const q = (a, c, e, f, g, cor) => eixo ? bx(u + a * 0 + g, y + c, v + a, .02, f, e, cor) : bx(u + a, y + c, v + g, e, f, .02, cor); q(0, 0, w + .1, h + .1, 0, 0xd9b45a); const m = eixo ? (u > 3 ? -1 : 1) : 1; q(0, h * .25, w, h * .5, .012 * m, 0xf2c58a); q(0, -.02, w, h * .22, .014 * m, 0x3f86a8); q(0, -h * .33, w, h * .34, .015 * m, 0xe2cfa0); q(w * .2, h * .2, h * .2, h * .2, .02 * m, 0xffe7a8); };
-    quadro(.14, 1.75, 2.35, .9, .6, true); quadro(6.6, 1.85, h0 + .08, .5, .4, false);
-    for (const [u, c, nome] of [[4.95, 0xe9b94a, "SOL"], [4.25, 0xaab8d9, "LUNA"]]) { const v = F - .5 - (u > 4.6 ? 1.05 : 0), x = u > 4.6 ? 5.15 : u; void x; sh("cylinder", u > 4.6 ? 5.05 : 4.75, .09, u > 4.6 ? h1 + .35 : F - .75, .66, .16, .66, c); sh("cylinder", u > 4.6 ? 5.05 : 4.75, .14, u > 4.6 ? h1 + .35 : F - .75, .46, .12, .46, 0xfaf6ec); letra(nome, u > 4.6 ? U1 - .1 : U1 - .1, .34, u > 4.6 ? h1 + .35 : F - .75, .4, .13, -sx * Math.PI / 2); }
-    for (const [e, c] of [[0, 0xe9b94a], [.26, 0xaab8d9]]) { sh("cylinder", 4.95 + e * 0, .05, .42 + e, .2, .07, .2, c); sh("cylinder", 4.95, .075, .42 + e, .15, .03, .15, 0x8a5a34); }
-    ponto(4.2, SV, "Ver o mar da sacada", () => { world.player.health = 100; world.notify("A Baía Norte, a Ponte e a Ilha inteira na nossa janela. Vida cheia.", 3.2); });
-    familia(b, sx, Z, { h1, F, vs });
+    for (let i = 0; i < 3; i++) { const a = i * 2.094; bx(UB + .42 + Math.cos(a) * .16, .5, a1 - .8 + Math.sin(a) * .16, .03, 1, .03, ESC); } bx(UB + .5, 1.12, a1 - .8, .6, .1, .1, 0xd9b45a); planta(W + 1.2, a1 - 3.35, .7, 0xa65c3c);
+    for (const y of [1.06, 1.72]) bx(4.55, y, .2, 1.3, .05, .26, E.mad); for (let i = 0; i < 9; i++) bx(4 + i * .13, 1.24, .18, .1, .3 - i % 3 * .04, .2, [0x1d2b4a, 0x8a3a34, 0xd9b45a, 0x4f7a5a, 0xf1ede2][i % 5]); planta(4.9, .22, .4, 0xf1f0ec, 1.72); sh("sphere", 4.2, 1.86, .22, .2, .24, .2, 0xc98f96);
+    // as camas da Sol e da Luna, ao lado da porta da sacada
+    const CS = [7, 3.98], CL = [6.95, .45]; for (const [[u, v], c, nome] of [[CS, 0xe9b94a, "SOL"], [CL, 0xaab8d9, "LUNA"]]) { sh("cylinder", u, .09, v, .66, .16, .66, c); sh("cylinder", u, .14, v, .46, .12, .46, 0xfaf6ec); letra(nome, u, .36, v < 2 ? .14 : VQ - .1, .4, .13, (v < 2) === (sz < 0) ? Math.PI : 0); }
+    for (const [e, c] of [[0, 0xe9b94a], [.26, 0xaab8d9]]) { sh("cylinder", 5.05, .05, .3 + e, .2, .07, .2, c); sh("cylinder", 5.05, .075, .3 + e, .15, .03, .15, 0x8a5a34); }
+    ponto(UB, am + .3, "Ver o mar da sacada", () => { world.player.health = 100; world.notify("A Baía Norte e a Ilha inteira na nossa sacada. Vida cheia.", 3.2); });
+    familia(b, q => b.pos(sx * q[0], Z(q[1])), [7.5, 3.1], [9.3, 2.9], [8.9, 2.4], [7.4, 2.6]);
   }
   function shape_orquidea(sh, u, v) { sh("cylinder", u, .84, v, .2, .16, .2, 0xf4f2ec); for (let i = 0; i < 7; i++) sh("sphere", u + Math.sin(i * 2.1) * .1, 1 + i * .07, v + Math.cos(i * 1.7) * .09, .12, .1, .12, i % 2 ? 0xb0307a : 0xd05a9a); }
 
   // ---------------------------------------------------------------- a Deise, a Sol e a Luna
   let lar = null;
-  function familia(b, sx, Z, { h1, F }) {
-    const { world } = K, p = b.pos(sx * 4.3, Z(h1 + .6));
-    lar = { b, x: p.x, z: p.z, y: p.y, casa: { x: p.x, z: p.z }, volta: b.pos(sx * 4.5, Z(F - .5)), yaw: YAW, t: 0, aceno: 0, oi: false, ator: null, bichos: [], cama: b.pos(sx * 4.3, Z(F - 1.7)) };
+  function familia(b, em, daqui, ate, luna, sol) {
+    const { world } = K, p = em(daqui);
+    lar = { b, x: p.x, z: p.z, y: p.y, casa: { x: p.x, z: p.z }, volta: em(ate), yaw: YAW, t: 0, aceno: 0, oi: false, ator: null, bichos: [], sol: em(sol), luna: em(luna) };
     const FALAS = ["Oi, amor! Chegou cedo hoje.", "Vem ver o mar da sacada, tá lindo.", "A Sol dormiu no teu lugar do sofá de novo.", "A Luna ficou te esperando na porta.", "Bora pros Açores no fim de semana?", "Te amo! Cuidado lá na rua.", "Tem café fresquinho na cozinha."]; let i = 0;
     pontos.push({ get x() { return lar.x; }, get z() { return lar.z; }, y: p.y, range: 1.7, rise: .9, label: "Conversar com a Deise", use() { lar.aceno = 2.2; world.player.health = 100; world.notify("Deise: " + FALAS[i++ % FALAS.length] + " (vida cheia)", 3.6); } });
     for (const [nome, k] of [["Sol", 0], ["Luna", 1]]) pontos.push({ get x() { return lar.bichos[k]?.x ?? -1e6; }, get z() { return lar.bichos[k]?.z ?? -1e6; }, y: p.y, range: 1.1, rise: .9, label: "Fazer carinho na " + nome, use() { world.player.health = Math.min(100, world.player.health + 30); world.notify(nome === "Sol" ? "A Sol virou de barriga para cima. Vida +30." : "A Luna abanou o rabinho e pediu mais. Vida +30.", 2.8); } });
@@ -346,7 +401,7 @@ window.MTAIlhaAtlantis = (() => {
       const m = n.material; if (!n.isMesh || !m || Array.isArray(m) || m.daDeise) return;
       const c = () => { const q = n.material = m.clone(); q.daDeise = true; return q; };
       if (/short01|hair/i.test(m.name) && !/eyebrow|eyelash/i.test(m.name)) { c().color.setRGB(2.4, 1.98, 1.25); ok = true; }
-      else if (/^skin/i.test(m.name)) c().color.setHex(0xf6d9c8); else if (/^face/i.test(m.name)) c().color.setRGB(2.9, 4.5, 6.1);
+      else if (/^skin/i.test(m.name)) c().color.setHex(0xf6d9c8); else if (/^face/i.test(m.name)) { const q = c(); q.color.setRGB(2.9, 4.5, 6.1); q.emissiveMap = q.map; q.emissive.setRGB(.5, .78, 1.05); q.needsUpdate = true; }
       else if (/business fabric|dress/i.test(m.name)) { const q = c(); q.map = null; q.color.setHex(0xf8f5ef); q.roughness = .7; q.needsUpdate = true; }
     });
     if (ok) { if (!lar.pronta) { ator.root.scale.x *= .93; ator.root.scale.z *= .93; } lar.cabeca = ator.root.getObjectByName("head") ?? null; }
@@ -362,9 +417,9 @@ window.MTAIlhaAtlantis = (() => {
     if (!lar || !lar.b.group.visible) return;
     const { world } = K, p = world.player.pos;
     if (!lar.ator) { lar.ator = world.makePerson(4241, { female: true, dress: true, hat: null, shirt: 0xf8f5ef }); lar.ator.root.name = "Deise"; lar.b.group.add(lar.ator.root); lar.cachos = cabelo(); olho = new world.Vector(); }
-    if (!lar.bichos.length && window.MTAVida?.pets?.resident) for (const [raca, q] of [["Lulu da Pomerânia", lar.cama], ["Maltês", lar.casa]]) { const c = window.MTAVida.pets.resident(raca, q.x, lar.y, q.z, .7); if (c) lar.bichos.push(c); }
+    if (!lar.bichos.length && window.MTAVida?.pets?.resident) for (const [raca, q] of [["Lulu da Pomerânia", lar.sol], ["Maltês", lar.luna]]) { const c = window.MTAVida.pets.resident(raca, q.x, lar.y, q.z, .5); if (c) lar.bichos.push(c); }
     if ((lar.revê = (lar.revê ?? 0) - dt) < 0) { lar.revê = .6; if (vestir(lar.ator)) lar.pronta = true; }      // o corpo definitivo chega depois do provisório
-    for (const c of lar.bichos) if (c.y < lar.y - .4 || Math.hypot(c.x - c.hx, c.z - c.hz) > 2.2) { c.x = c.hx; c.z = c.hz; c.y = lar.y; }
+    for (const c of lar.bichos) if (c.y < lar.y - .4 || Math.hypot(c.x - c.hx, c.z - c.hz) > 1.4) { c.x = c.hx; c.z = c.hz; c.y = lar.y; }
     lar.t += dt; const perto = Math.hypot(p.x - lar.x, p.z - lar.z) < 4.5 && Math.abs(p.y - lar.y) < 1.5; let v = 0;
     if (perto && !lar.oi) { lar.oi = true; lar.aceno = 2.4; world.notify("Deise: oi, amor! A Sol e a Luna já sentiram teu cheiro no elevador.", 3.4); }
     const vira = a => { lar.yaw += (((a - lar.yaw + Math.PI) % 6.28319 + 6.28319) % 6.28319 - Math.PI) * Math.min(1, dt * 4); };
