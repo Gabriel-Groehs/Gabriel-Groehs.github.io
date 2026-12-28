@@ -135,7 +135,7 @@ window.MTAHelicopteros = (() => {
     if (novas) novas.open = false;            // o botão Jogar cabe na tela sem rolar
     const linha = document.createElement("label");
     linha.id = "nascer";
-    linha.style.cssText = "display:flex;gap:.6em;align-items:center;justify-content:center;margin:.35em auto .5em;font-weight:700;color:#fff;text-shadow:0 1px 4px #0009";
+    linha.style.cssText = "display:flex;gap:.6em;align-items:center;justify-content:center;margin:0 auto .15em;font-weight:700;color:#fff;text-shadow:0 1px 4px #0009";
     linha.append("Nascer em");
     seletor = document.createElement("select");
     seletor.style.cssText = "font:inherit;padding:.45em .8em;border-radius:.6em;border:1px solid #c9a24a;background:#0f1c2e;color:#f6efd9;max-width:60vw";

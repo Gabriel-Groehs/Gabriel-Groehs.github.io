@@ -62,7 +62,7 @@ DESTINOS = [('Beira-Mar Norte', -212, -1230), ('Praça XV', -119, 3), ('UFSC / T
             ('Santo Antônio de Lisboa', 'Santo Antônio de Lisboa'), ('Jurerê Internacional', 4838, -17320), ('Canasvieiras', 9066, -18420), ('Ingleses', 'Ingleses Centro'), ('Santinho', 'Santinho'), ('Rio Vermelho', 'Rio Vermelho'),
             ('Jurerê Tradicional', 6840, -17184), ('Daniela', 'Daniela'), ('Praia Brava', 13531.8, -21871.4), ('Ponta das Canas', 'Ponta das Canas'), ('Sambaqui', 1952, -11947), ('Cacupé', 'Cacupé'),
             ('Itacorubi', 'Itacorubi'), ('Agronômica', 'Agronômica'), ('Praia Mole', 10964.9, 896.6), ('Rio Tavares', 'Rio Tavares'), ('Morro das Pedras', 4196.5, 12676.8), ('Tapera', 'Tapera da Base'),
-            ('Vargem Grande', 'Vargem Grande'), ('Estreito', 'Estreito'), ('Coqueiros', 'Coqueiros')]
+            ('Vargem Grande', 'Vargem Grande'), ('Estreito', 'Estreito'), ('Coqueiros', -2690, 874)]
 espec = importlib.util.spec_from_file_location('piloto', ROOT / 'scripts/manezinho/gerar_piloto_geografico.py')
 piloto = importlib.util.module_from_spec(espec)
 espec.loader.exec_module(piloto)
