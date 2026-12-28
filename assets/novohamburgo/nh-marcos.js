@@ -1,5 +1,5 @@
-/* Novo Hamburgo GTA — marcos com modelo próprio.
-   Catedral São Luiz, Igreja da Ascensão, Três Reis Magos, Bourbon, Teatro Feevale, Fenac, casas de Hamburgo Velho e lanchonetes.
+/* Vale dos Sinos GTA — marcos com modelo próprio (os refeitos a partir de fotos estão em vs-modelos.js).
+   Bourbon, Teatro Feevale, Fenac, casas de Hamburgo Velho e lanchonetes.
    Contornos vindos do mapa (dados/marcos.js). A geometria usa as células 8 a 11 do atlas de nh-visual.js.
    Nasceu de assets/manezinho/ilha-marcos.js (Floripa): mesmas peças, outros prédios. */
 window.MTAIlhaMarcos = (() => {
@@ -421,5 +421,5 @@ window.MTAIlhaMarcos = (() => {
     porLadrilho.get(c).push(q);
   }
   const pisos = (OX, addSurface) => window.MTACidadeNH?.pisos?.(OX, addSurface);
-  return Object.freeze({ lista, porLadrilho, pisos, semPilar: [], pecas: { obra, lin, C, LISO, placa, totem } });
+  return Object.freeze({ lista, porLadrilho, pisos, semPilar: [], limpos: [], pecas: { obra, lin, C, LISO, placa, totem, local, casarao, coluna } });
 })();

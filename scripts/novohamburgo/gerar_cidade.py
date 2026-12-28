@@ -1,4 +1,4 @@
-"""Gera os ladrilhos de Novo Hamburgo, São Leopoldo e Estância Velha em tamanho real (novo_hamburgo_gta.html).
+"""Gera os ladrilhos do Vale dos Sinos em tamanho real (vale_dos_sinos_gta.html): Novo Hamburgo, São Leopoldo, Campo Bom, Estância Velha e Ivoti.
 
 Uso: python scripts/novohamburgo/fontes_nh.py       (uma vez: ~/mgta-fontes/nh)
      python scripts/novohamburgo/gerar_cidade.py    (regrava tudo)
@@ -54,11 +54,11 @@ CLASSE = 2          # grade do tipo de chão (m)
 GERAL = 100         # grade da altura geral, usada antes de o ladrilho chegar (m)
 T0 = time.time()
 # pontos de chegada do menu de pausa: (nome, lugar do OSM ou x, z)
-DESTINOS = [('Centro · Praça do Imigrante', 417, -53), ('Bourbon Shopping', 25, -15), ('Av. Maurício Cardoso', 1221, 22), ('Catedral São Luiz', 153, -167), ('Hamburgo Velho', 2300, -1340), ('Parcão', 2352, -300),
+DESTINOS = [('Centro · Praça do Imigrante', 417, -53), ('Bourbon Shopping', 25, -15), ('Av. Maurício Cardoso', 1221, 22), ('Catedral São Luiz', 153, -167), ('Hamburgo Velho', 2300, -1340), ('Parcão de Novo Hamburgo', 2352, -300),
             ('Feevale Campus II', 1500, -2300), ('Feevale Campus I', 2012, -816), ('Fenac', -300, 1700), ('Canudos', 'Canudos'), ('Rondônia', 'Rondônia'), ('Santo Afonso', 'Santo Afonso'),
-            ('Boa Saúde', 'Boa Saúde'), ('Roselândia', 'Roselândia'), ('Santuário das Mães', -300, -3440), ('Estância Velha', -3806, -3867), ('Campo Bom', 7000, -900), ('Scharlau', 'Scharlau'),
+            ('Boa Saúde', 'Boa Saúde'), ('Roselândia', 'Roselândia'), ('Santuário das Mães', -300, -3440), ('Estância Velha', -3806, -3867), ('Campo Bom · Largo Irmãos Vetter', 7323, -859), ('Campo Bom · Parcão', 7884, -1239), ('Campo Bom · Parque do CEI', 8140, -500), ('Ivoti · Centro', -2589, -10317), ('Ivoti · Ponte do Imperador', -2289, -11388), ('Ivoti · Núcleo Enxaimel', -2202, -11454), ('Scharlau', 'Scharlau'),
             ('São Leopoldo · Centro', -1288, 8217), ('São Leopoldo · Rua Grande', -1130, 8700), ('Unisinos', -1900, 11950), ('Santuário Padre Reus', -993, 10813), ('Feitoria', 'Feitoria')]
-CENTROS = [(250, -150, 950), (-1150, 8700, 800), (-3700, -3900, 500), (2200, -1250, 350), (7380, -850, 450)]      # comércio no térreo
+CENTROS = [(250, -150, 950), (-1150, 8700, 800), (-3700, -3900, 500), (2200, -1250, 350), (7380, -850, 550), (-2600, -10350, 550), (4550, -10950, 450)]      # comércio no térreo
 espec = importlib.util.spec_from_file_location('piloto', ROOT / 'scripts/manezinho/gerar_piloto_geografico.py')
 piloto = importlib.util.module_from_spec(espec)
 espec.loader.exec_module(piloto)
@@ -226,6 +226,34 @@ def subida(via, s, comp, sobe):
     return y
 
 
+# Ponte do Imperador (Ivoti): centro do vão, quanto a ponte cresce para cada lado e quanto o arroio desce a mais sob os arcos
+IMPERADOR = (-2331.3, -11383.0, 14., 3.8)
+
+
+def esticar_ponte(vias):
+    """No OSM a Ponte do Imperador só cobre o arco central; os arcos de fora ficariam enterrados no aterro da rua."""
+    cx, cz, falta, _ = IMPERADOR
+    perto = lambda v: LineString(v['p']).distance(shapely.Point(cx, cz)) < 12
+    ponte = next((v for v in vias if v['ponte'] and v['tipo'] <= 3 and perto(v)), None)
+    if ponte is None:
+        return log('Ponte do Imperador: trecho não encontrado')
+    for ponta in (0, -1):
+        fim = tuple(ponte['p'][ponta])
+        for v in vias:
+            if v['ponte'] or v['tipo'] > 3 or fim not in (tuple(v['p'][0]), tuple(v['p'][-1])):
+                continue
+            p = v['p'] if tuple(v['p'][0]) == fim else v['p'][::-1]
+            comp = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
+            if comp[-1] < falta + 5:
+                continue
+            corte = np.round([np.interp(falta, comp, p[:, 0]), np.interp(falta, comp, p[:, 1])], 1)
+            tira, resto = np.vstack([p[(comp > 0) & (comp < falta - .3)], corte]), np.vstack([corte, p[comp > falta + .3]])
+            v['p'] = resto if tuple(v['p'][0]) == fim else resto[::-1]
+            ponte['p'] = np.vstack([tira[::-1], ponte['p']]) if ponta == 0 else np.vstack([ponte['p'], tira])
+            break
+    log(f"Ponte do Imperador com {LineString(ponte['p']).length:.0f} m")
+
+
 def escavar_arroios(R, vias):
     """Abre a calha dos arroios (Luiz Rau, Pampa, Kruze…) no relevo; por baixo das ruas sem ponte ele segue em galeria.
     Devolve as linhas de água [nome, meia-largura, [x, z, y, ...]]."""
@@ -247,22 +275,29 @@ def escavar_arroios(R, vias):
             y = R.em(c[:, 0], c[:, 1])
             for _ in range(8):
                 y[1:-1] = (y[:-2] + 2 * y[1:-1] + y[2:]) / 4
-            aguas.append((nome, meia, fundo, c, y, livre, shapely.linestrings(c) if len(c) > 1 else None))
+            fundo = np.full(len(c), fundo)
+            d = np.hypot(c[:, 0] - IMPERADOR[0], c[:, 1] - IMPERADOR[1])
+            if nome == 'Arroio Feitoria' and d.min() < 30:
+                # o leito desce sob a ponte e segue nesse nível até o vale alcançá-lo, 250 m de corredeira antes dela
+                m, s = int(d.argmin()), np.arange(len(c)) * linha.length / (len(c) - 1)
+                leito = np.where(s < s[m], y - IMPERADOR[3] * (1 - smooth(0, 250, s[m] - s)), np.minimum(y, y[m] - IMPERADOR[3]))
+                fundo += np.clip(y - leito, 0, IMPERADOR[3] + 1)
+            aguas.append((nome, meia, fundo, c, y, livre, fundo - fundo.min()))
     ruim = shapely.STRtree([LineString(v['p']) for v in vias if v['tipo'] <= 3 and not v['ponte']])
     meias = np.array([v['w'] / 2 + (CALCADA if v['tipo'] < 3 else .3) for v in vias if v['tipo'] <= 3 and not v['ponte']])
     antes, saida = R.h.copy(), []
-    for nome, meia, fundo, c, y, livre, linha in aguas:
-        k = int((meia + 9) / PASSO) + 1
-        for (x, z), h, l in zip(c, y, livre):
+    for nome, meia, fundo, c, y, livre, extra in aguas:
+        for (x, z), h, l, fu, ex in zip(c, y, livre, fundo, extra):
+            k = int((meia + 9 + ex * 2) / PASSO) + 1
             if not l:
                 continue
             i, j = round((x - R.x0) / PASSO), round((z - R.z0) / PASSO)
             i0, i1, j0, j1 = max(0, i - k), min(R.nx, i + k + 1), max(0, j - k), min(R.nz, j + k + 1)
             gx, gz = np.meshgrid(R.x0 + np.arange(i0, i1) * PASSO - x, R.z0 + np.arange(j0, j1) * PASSO - z)
             r = np.sqrt(gx * gx + gz * gz)
-            alvo = h - fundo * (1 - smooth(meia * .8, meia + 4.5, r))
+            alvo = h - fu * (1 - smooth(meia * .8 + ex * .6, meia + 4.5 + ex * 2, r))
             q = R.h[j0:j1, i0:i1]
-            np.minimum(q, np.where(r < meia + 4.5, alvo, 1e9), out=q)
+            np.minimum(q, np.where(r < meia + 4.5 + ex * 2, alvo, 1e9), out=q)
     # o aterro das ruas não é comido pela calha
     jz, ix = np.nonzero((antes - R.h) > .02)
     pts = shapely.points(R.x0 + ix * PASSO, R.z0 + jz * PASSO)
@@ -270,7 +305,7 @@ def escavar_arroios(R, vias):
     d = shapely.distance(pts[a], np.array(ruim.geometries)[b]) - meias[b]
     folga = np.full(len(pts), 99.)
     np.minimum.at(folga, a, d)
-    f = smooth(1.5, 6, folga)
+    f = smooth(.6, 3.4, folga)
     R.h[jz, ix] = antes[jz, ix] * (1 - f) + R.h[jz, ix] * f
     R.h = np.where(R.solo, np.maximum(R.h, .3), R.h)
     for nome, meia, fundo, c, y, livre, _ in aguas:
@@ -282,7 +317,7 @@ def escavar_arroios(R, vias):
                 if k - ini >= 3:
                     a = max(0, ini - 1)
                     b = min(len(c), k + 1)
-                    saida.append([nome, round(meia * .9, 1), [round(float(v), 1) for p, h in zip(c[a:b:2], y[a:b:2]) for v in (*p, h - fundo + .55)]])
+                    saida.append([nome, round(meia * .9, 1), [round(float(v), 1) for p, h, fu in zip(c[a:b:2], y[a:b:2], fundo[a:b:2]) for v in (*p, h - fu + .55)]])
                 ini = None
     log(f'arroios: {len(saida)} trechos a céu aberto, {sum(len(q[2]) / 3 * 8 for q in saida) / 1000:.0f} km')
     return saida
@@ -681,7 +716,7 @@ def cadastro(b):
 def separar_contornos(blocos):
     """Divide ms.pkl por bloco, já em metros do jogo e com os cantos acertados."""
     pasta = PROC.parent / 'ms'
-    if pasta.exists():
+    if pasta.exists() and all((pasta / f'{b[0]}_{b[1]}.pkl').exists() for b in blocos):
         return
     g = shapely.from_wkb(np.array([q[0] for q in pickle.loads((FONTE / 'ms.pkl').read_bytes())], dtype=object))
     g = shapely.transform(g, lambda c: (lambda e, n: np.c_[e - E0, N0 - n])(*fontes.UTM.transform(c[:, 0], c[:, 1])))
@@ -691,7 +726,7 @@ def separar_contornos(blocos):
     g = np.where(shapely.area(g) / np.maximum(shapely.area(ret), 1) > .8, ret, g)
     c = shapely.centroid(g)
     ch = np.c_[np.floor(shapely.get_x(c) / BLOCO), np.floor(shapely.get_y(c) / BLOCO)].astype(int)
-    pasta.mkdir()
+    pasta.mkdir(exist_ok=True)
     for b in blocos:
         (pasta / f'{b[0]}_{b[1]}.pkl').write_bytes(pickle.dumps(shapely.to_wkb(g[(ch == b).all(1)])))
     log(f'{len(g)} contornos separados por bloco')
@@ -1114,7 +1149,7 @@ def bloco(b, destino=NOVOS):
 
 
 def relatorio(relato, extras):
-    linhas = ['# Qualidade dos dados de Novo Hamburgo', '', 'Gerado por `gerar_cidade.py`. Ruas contam só as de carro (principal, coletora e de bairro).', '',
+    linhas = ['# Qualidade dos dados do Vale dos Sinos', '', 'Gerado por `gerar_cidade.py`. Ruas contam só as de carro (principal, coletora e de bairro).', '',
               '| Ladrilhos | Ruas | Sem nome | Prédios | Altura estimada | A mais de 60 m de uma rua |', '|---|---|---|---|---|---|']
     pct = lambda a, b: f'{100 * a / b:.0f}%' if b else '–'
     km, sem, casas, est, longe = np.array(relato)[:, 2:].sum(0)
@@ -1157,6 +1192,7 @@ def main():
         if tipo:
             areas[tipo] += [(q.get('name', ''), solto(g)) for g in poligonos(e)]
     vias, nomes = ler_vias(dominio)
+    esticar_ponte(vias)
     separar_contornos(blocos)
     pols = [g for e in ler_osm('edificios') for g in poligonos(e)] + [g for b in blocos for g in cadastro(b)]
     pols = [g for g in pols if g.area > 20]
@@ -1235,7 +1271,7 @@ def main():
     k = GERAL // PASSO
     grosso = R.h[::k, ::k]
     geral = {'versao': 3, 'lado': LADO, 'passo': PASSO, 'unid': UNID, 'ladrilhos': sorted(lista), 'nomes': nomes, 'nos': nos, 'trechos': trechos, 'marcos': pontos,
-             'regioes': [{'nome': 'Novo Hamburgo', 'x0': R.x0, 'z0': R.z0, 'x1': R.x0 + (grosso.shape[1] - 1) * GERAL, 'z1': R.z0 + (grosso.shape[0] - 1) * GERAL, 'destinos': destinos,
+             'regioes': [{'nome': 'Vale dos Sinos', 'x0': R.x0, 'z0': R.z0, 'x1': R.x0 + (grosso.shape[1] - 1) * GERAL, 'z1': R.z0 + (grosso.shape[0] - 1) * GERAL, 'destinos': destinos,
                           'grosso': [grosso.shape[1], grosso.shape[0], GERAL, np.rint(grosso * 5).astype(int).ravel().tolist()]}]}
     txt = json.dumps(geral, ensure_ascii=False, separators=(',', ':'))
     (OUT / 'grafo.js').write_text('/* © OpenStreetMap contributors (ODbL), Microsoft, Google Open Buildings, Copernicus. */\n'

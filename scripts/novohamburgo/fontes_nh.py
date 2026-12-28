@@ -1,4 +1,4 @@
-"""Fontes públicas do mapa de Novo Hamburgo, São Leopoldo e Estância Velha (~/mgta-fontes/nh).
+"""Fontes públicas do mapa do Vale dos Sinos: Novo Hamburgo, São Leopoldo, Campo Bom, Estância Velha e Ivoti (~/mgta-fontes/nh).
 
 Uso: python scripts/novohamburgo/fontes_nh.py [osm|relevo|predios|alturas|foto]     (cada etapa é independente e pode rodar em paralelo)
 
@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 import csv
 import gzip
 import io
+from itertools import product
 import json
 import math
 from pathlib import Path
@@ -30,7 +31,9 @@ import shapely
 from shapely.geometry import box, shape as forma
 
 RAIZ = Path.home() / 'mgta-fontes/nh'
-BBOX = (-29.795, -51.205, -29.620, -51.055)            # sul, oeste, norte, leste
+BBOX = (-29.795, -51.205, -29.565, -51.010)            # sul, oeste, norte, leste
+# Pedaços baixados do OSM: o miolo (Novo Hamburgo, São Leopoldo, Estância Velha), o norte (Ivoti) e o leste (Campo Bom).
+PARTES = {'': (-29.795, -51.205, -29.620, -51.055), 'n': (-29.620, -51.205, -29.565, -51.010), 'l': (-29.795, -51.055, -29.620, -51.010)}
 UTM = Transformer.from_crs(4326, 32722, always_xy=True)
 E0, N0 = 487000.0, 6716000.0                            # origem do jogo, no Centro de Novo Hamburgo
 BLOCO = 2500
@@ -70,12 +73,14 @@ def ler_url(url, prazo=180, cabecalho=None):
 def osm():
     """Uma consulta por servidor de cada vez, os servidores em paralelo."""
     (RAIZ / 'osm').mkdir(parents=True, exist_ok=True)
-    s, o, n, l = BBOX
-    fila = []
-    for nome, (faixas, seletores) in CAMADAS.items():
+    fila, todos = [], []
+    for (parte, (s, o, n, l)), (nome, (faixas, seletores)) in product(PARTES.items(), CAMADAS.items()):
+        if parte:
+            faixas = 1
         for f in range(faixas):
             a, b = s + (n - s) * f / faixas, s + (n - s) * (f + 1) / faixas
-            destino = RAIZ / f'osm/{nome}-{f}.json'
+            destino = RAIZ / f'osm/{nome}-{parte}{f}.json'
+            todos.append(destino)
             if not destino.exists():
                 fila.append((destino, '[out:json][timeout:120];(' + ''.join(f'{x}({a:.5f},{o},{b:.5f},{l});' for x in seletores) + ');out geom;', [0]))
     livre = threading.Lock()
@@ -107,7 +112,7 @@ def osm():
 
     with ThreadPoolExecutor(len(OVERPASS)) as g:
         list(g.map(servidor, OVERPASS))
-    faltam = [f'{k}-{f}' for k, (m, _) in CAMADAS.items() for f in range(m) if not (RAIZ / f'osm/{k}-{f}.json').exists()]
+    faltam = [p.stem for p in todos if not p.exists()]
     log('OSM pronto; faltam', faltam)
     return len(faltam)
 
@@ -265,7 +270,7 @@ def alturas():
             return q[0], src.descriptions, src.overviews(banda), src.crs.to_epsg(), saida
 
     total = np.zeros((h, w), np.float32)
-    with ThreadPoolExecutor(12) as g:
+    with ThreadPoolExecutor(3) as g:
         for r in g.map(cobre, nomes):
             if r:
                 log(r[0], r[1], r[2], r[3], f'máx {np.nanmax(r[4]):.0f}')

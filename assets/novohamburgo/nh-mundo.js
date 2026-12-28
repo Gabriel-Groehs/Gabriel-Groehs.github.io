@@ -155,7 +155,7 @@ window.MTAIlhaMundo = (() => {
     const some = id => document.getElementById(id)?.style.setProperty("display", "none", "important");
     some("news"); some("tain");
     const regiao = document.getElementById("map-menu-region");
-    if (regiao) regiao.textContent = "Novo Hamburgo · São Leopoldo · Estância Velha · ruas reais em tamanho real";
+    if (regiao) regiao.textContent = "Novo Hamburgo · São Leopoldo · Campo Bom · Estância Velha · Ivoti · ruas reais em tamanho real";
     hud = h;
     hud.mapCanvas = document.createElement("canvas");
     trocar(LM, AM, noMapa, doMapa);
@@ -397,7 +397,7 @@ window.MTAIlhaMundo = (() => {
     est.chegadaMs = Math.round(performance.now() - t0);
   }
   // bases: helicópteros militares lado a lado; e, na cidade toda, um a cada quilômetro (um em três é militar)
-  const BASES = [["Hospital Regina", 1820, -869], ["Hospital Geral", 209, -1208], ["Hospital Centenário", -1366, 9971], ["Prefeitura de Novo Hamburgo", 1787, 972], ["Fenac", -330, 1900]];
+  const BASES = [["Hospital Regina", 1820, -869], ["Hospital Geral", 209, -1208], ["Hospital Centenário", -1366, 9971], ["Prefeitura de Novo Hamburgo", 1787, 972], ["Fenac", -330, 1900], ["Largo Irmãos Vetter", 7338, -842], ["Praça Emancipação de Ivoti", -2589, -10317], ["Ponte do Imperador", -2235, -11360]];
   const semHeli = new Set(), feitos = new Set();
   function espalharHelis(p) {
     if (!window.MTAHelicopteros) return;
@@ -447,7 +447,7 @@ window.MTAIlhaMundo = (() => {
   }
   let solto = 0, caido = false;
   function quadro(dbg) {
-    if (ctx) window.MTACidadeNH?.quadro(dbg);
+    if (ctx) { window.MTACidadeNH?.quadro(dbg); window.VSMissoes?.quadro(dbg); }
     if (!ctx || dbg.state === "title" || dbg.state === "loading") return;
     const p = dbg.player, preso = ctx.mundo.locations.city.jail?.detained;
     if (dbg.state !== "map") mapaAberto = false;

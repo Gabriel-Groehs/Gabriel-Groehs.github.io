@@ -303,7 +303,7 @@ window.MTAIlhaLugares = (() => {
     pontos.length = 0;
     if (dentro) { pontos.push(...dentro.pontos); return; }
     const p = window.__mtaDebug.player.pos;
-    pontos.push(...window.MTACidadeNH?.pontos(p) ?? []);
+    pontos.push(...window.MTACidadeNH?.pontos(p) ?? [], ...window.VSMissoes?.pontos(p) ?? []);
     if (window.MTACidadeNH?.viagem) return;
     for (const q of perto(p.x, p.z, 45)) {
       const f = frente(q, 1.3), l = Math.hypot(p.x - f.x, p.z - f.z);

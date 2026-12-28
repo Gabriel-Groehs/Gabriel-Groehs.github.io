@@ -1,4 +1,4 @@
-/* Novo Hamburgo GTA — jeito de falar do Vale do Sinos: dicas da abertura e frases dos moradores. */
+/* Vale dos Sinos GTA — jeito de falar do Vale do Sinos: dicas da abertura e frases dos moradores. */
 window.NHFalas = Object.freeze({
   dicas: [
     "<b>Novo Hamburgo</b> é a Capital Nacional do Calçado, e o Vale do Sinos nasceu com a imigração alemã de 1824",
@@ -8,6 +8,12 @@ window.NHFalas = Object.freeze({
     "Em <b>Hamburgo Velho</b> ficam a Casa Schmitt-Presser, de enxaimel, e a Fundação Scheffel",
     "Entre no <b>McDonald's</b>, no <b>Burger King</b>, na <b>Unicred</b>, nos bancos e nas academias: chegue na porta e aperte <b>E</b>",
     "A <b>BR-116</b> corta a região de norte a sul. A <b>RS-239</b> leva a Estância Velha e a Campo Bom",
+    "O mapa tem cinco cidades: <b>Novo Hamburgo</b>, <b>São Leopoldo</b>, <b>Campo Bom</b>, <b>Estância Velha</b> e <b>Ivoti</b>",
+    "A <b>Ponte do Imperador</b>, em Ivoti, tem três arcos de pedra e fica ao lado das casas enxaimel do Buraco do Diabo",
+    "O mirante de <b>Campo Bom</b> era a chaminé da fábrica de calçados Vetter e Irmãos",
+    "A <b>Ponte 25 de Julho</b>, em São Leopoldo, é de 1876 e leva direto à Igreja Matriz",
+    "Procure as <b>colunas verdes</b>: cada uma começa uma <b>missão</b>. No mapa, elas são as estrelas",
+    "Passe pelos <b>32 pontos turísticos</b> do Vale para completar o álbum de cartões-postais",
     "Correu na praça? As <b>pombas</b> levantam voo",
     "Pare no <b>posto</b> e aperte <b>E</b> para encher o tanque e revisar o carro",
     "Troque de personagem com <b>T</b>: o <b>homem comum</b> ou o <b>Dudunews</b>",

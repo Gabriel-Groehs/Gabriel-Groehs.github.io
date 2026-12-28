@@ -142,7 +142,7 @@ window.MTAIlha = (() => {
       if (d < melhor) { melhor = d; nome = n; }
       if (bairro && d * (bairro > 1 ? .55 : 1) < perto) { perto = d * (bairro > 1 ? .55 : 1); vila = n; }
     }
-    return (soBairro ? null : nome) ?? vila ?? regiaoDe(X - OX, z)?.nome ?? "Novo Hamburgo";
+    return (soBairro ? null : nome) ?? vila ?? regiaoDe(X - OX, z)?.nome ?? "Vale dos Sinos";
   }
 
   // radar em metros ao redor do jogador (contexto já centrado e girado)
@@ -723,6 +723,7 @@ window.MTAIlha = (() => {
       // na areia e em parte dos jardins, coqueiro; no resto, árvore de copa
       const a = r.arvores, sorte = [[], []], lc = LADO / CLASSE;
       for (let k = 0; k < a.length; k += 5) {
+        if (a[k + 2] * D.unid < .9) continue; // dentro do Rio dos Sinos
         if (window.MTACidadeNH?.semArvore(t.x - OX + a[k] * .05, t.z + a[k + 1] * .05)) continue;
         let praia = false;
         const i = a[k] * .05 / CLASSE | 0, j = a[k + 1] * .05 / CLASSE | 0;
@@ -938,6 +939,19 @@ window.MTAIlha = (() => {
       if (dona.velha) { dona.velha.dispose(); dona.velha = null; }
     } });
   }
+  /** Rio dos Sinos: água barrenta e quase parada no lugar do mar de Floripa. */
+  function barrento(m) {
+    let f = m.fragmentShader; const n0 = f;
+    for (const [a, b] of [
+      ["uDeep * vec3(.82, .92, 1.0), uShallow * vec3(.9, 1.08, 1.02), exp(-depth * 0.2)", "vec3(.105, .083, .046), vec3(.215, .17, .095), exp(-depth * 0.45)"],
+      ["base += vec3(.04, .30, .26) * back * crest", "base += vec3(.05, .04, .02) * back * crest"],
+      ["vec3 bottom = vec3(.80, .74, .58)", "vec3 bottom = vec3(.36, .29, .18)"],
+      ["mix(vec3(1.0), uShallow * 1.9, .42)", "vec3(1.0)"],
+      ["foam * .5 + caps * .55", "foam * .08"],
+    ]) f = f.replace(a, b);
+    if (f === n0) return;
+    m.fragmentShader = f; m.uniforms.uSwell.value = .22; m.needsUpdate = true;
+  }
   function mar(naIlha) {
     if (!agua) dbg.scene.traverse(o => { if (!agua && o.isMesh && o.material?.uniforms?.uBounds) agua = { m: o, tex: o.material.uniforms.uHeight.value, b: o.material.uniforms.uBounds.value.clone(), v: o.material.uniforms.uBounds.value }; });
     if (!agua) return;
@@ -945,6 +959,7 @@ window.MTAIlha = (() => {
       if (janela) { agua.m.material.uniforms.uHeight.value = agua.tex; agua.v.copy(agua.b); agua.m.position.x = agua.m.position.z = 0; janela.tex?.dispose(); janela = null; }
       return;
     }
+    if (!agua.rio && agua.m.material.uniforms.uSwell) { agua.rio = true; barrento(agua.m.material); }
     // agua.js já faz o mar seguir a câmera (uSwell); só o plano original precisa ser levado
     if (!agua.m.material.uniforms.uSwell) { agua.m.position.x = Math.round(foco.x / 50) * 50; agua.m.position.z = Math.round(foco.z / 50) * 50; }
     const x0 = Math.round(foco.x / 1024) * 1024 - JANELA / 2, z0 = Math.round(foco.z / 1024) * 1024 - JANELA / 2;

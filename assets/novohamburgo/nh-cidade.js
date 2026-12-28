@@ -194,7 +194,7 @@ window.MTACidadeNH = (() => {
 
   // ---------------------------------------------------------------- praças: coreto, bancos e pombas
   // "Praça das Pombas" é nome popular que o mapa não traz: as pombas ficam nas três praças antigas do Centro
-  const COM_POMBAS = [["Praça do Imigrante", 417, -53], ["Praça Vinte de Setembro", 587, -377], ["Calçadão Osvaldo Cruz", 546, -36], ["Praça da Matriz", 2117, -1068], ["Parcão", 2353, 273], ["Praça do Imigrante de São Leopoldo", -1288, 8217]];
+  const COM_POMBAS = [["Praça do Imigrante", 417, -53], ["Praça Vinte de Setembro", 587, -377], ["Calçadão Osvaldo Cruz", 546, -36], ["Praça da Matriz", 2117, -1068], ["Parcão", 2353, 273], ["Praça do Imigrante de São Leopoldo", -1288, 8217], ["Largo Irmãos Vetter", 7352, -836], ["Praça Emancipação de Ivoti", -2589, -10317]];
   function coreto(x, z) {
     return k => {
       const o = obra(k), y = k.solo(x, z), n = 8, r = 3.6, p = (a, R, h) => [x + Math.cos(a) * R, y + h, z + Math.sin(a) * R], VERDE = lin(0x2f5d4a);
@@ -300,7 +300,7 @@ window.MTACidadeNH = (() => {
   for (const [, x, z] of D.postos) limpar(x, z, 10);
   for (const q of D.pracas) for (const [x, z] of q[5] ?? []) limpar(x, z, 5);
   { const h = D.obras.havan; if (h) for (let u = -h.w / 2 - 16; u <= h.w / 2 + 16; u += 4) for (let v = -h.d / 2; v <= h.d / 2 + 20; v += 4) limpar(h.c[0] - h.n[1] * u + h.n[0] * v, h.c[1] + h.n[0] * u + h.n[1] * v, 2); }
-  const semArvore = (x, z) => LIMPO.has(Math.floor(x / CEL) * 100003 + Math.floor(z / CEL));
+  const semArvore = (x, z) => (R.limpos ?? []).some(q => (x - q[0]) ** 2 + (z - q[1]) ** 2 < q[2] ** 2) || LIMPO.has(Math.floor(x / CEL) * 100003 + Math.floor(z / CEL));
 
   // ---------------------------------------------------------------- horizonte: morros em volta do mapa, com a serra ao norte
   const REG = window.MTAIlhaDados.regioes[0], CELH = 250, FORA = 7000, HX = (REG.x1 - REG.x0 + 2 * FORA) / CELH + 1, HZ = (REG.z1 - REG.z0 + 2 * FORA) / CELH + 1, X0 = REG.x0 - FORA, Z0 = REG.z0 - FORA;

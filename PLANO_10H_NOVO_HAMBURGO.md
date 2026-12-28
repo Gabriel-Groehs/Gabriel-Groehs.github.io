@@ -1,29 +1,50 @@
-# Novo Hamburgo GTA: plano de 10 horas em lotes
+# Vale dos Sinos GTA: plano de 10 horas em lotes
 
-Jogo: `novo_hamburgo_gta.html`. Motor, carros, armas, pessoas e texturas vêm de `floripa_gta.html`. Ruas, relevo, prédios e endereços são de Novo Hamburgo, São Leopoldo e Estância Velha.
+Jogo: `vale_dos_sinos_gta.html` (o endereço antigo, `novo_hamburgo_gta.html`, leva para ele). Motor, carros, armas, pessoas e texturas vêm de `floripa_gta.html`. Ruas, relevo, prédios e endereços são de Novo Hamburgo, São Leopoldo, Campo Bom, Estância Velha e Ivoti.
 
 | Lote | Entrega | Situação |
 |---|---|---|
-| N1 | Ruas reais, relevo, 1.064 ladrilhos, marcos, trem, homem comum e Dudunews | pronto, commit local |
+| N1 | Ruas reais, relevo, marcos, trem, homem comum e Dudunews | pronto |
 | N2 | Lotes separados no Centro, calçadão aberto, horizonte de morros | pronto |
 | N3 | McDonald's, Burger King e Unicred por dentro; Havan | pronto |
-| N4 | Teste do trem, estações, postos, arroio e BR-116 | pronto: trem, água do arroio e painéis da BR-116 testados |
-| N5 | Teste de direção, armas, polícia, hospital e helicóptero | pronto: carro, pistola, polícia, hospital e helicóptero testados |
-| N6 | Parcão, praças, academias e Banco do Brasil | praças prontas; academias e bancos com interior |
-| N7 | Campi da Feevale, São Leopoldo e Estância Velha | ruas, totens e praças prontos; faltam prédios próprios dos campi |
-| N8 | Mapa, textos, missões e falas sem restos de Floripa | menus, mapa e falas prontos; missões próprias a fazer |
-| N9 | Desempenho, memória e noite | 50 a 96 quadros por segundo no computador de teste; noite conferida |
-| N10 | Revisão geral e entrega na pasta principal | cópia na pasta principal |
+| N4 | Trem, estações, postos, arroio e BR-116 | pronto |
+| N5 | Direção, armas, polícia, hospital e helicóptero | pronto |
+| N6 | Parcão, praças, academias e Banco do Brasil | pronto |
+| V1 | Novo nome e mapa com cinco cidades (1.850 ladrilhos, 3.387 km de ruas, 205 mil prédios) | pronto |
+| V2 | Pontos turísticos modelados a partir de fotos | pronto; lista abaixo |
+| V3 | Ponte do Imperador com os três arcos livres, Rio dos Sinos barrento | pronto |
+| V4 | Oito missões em lugares reais e álbum com 32 cartões-postais | pronto |
+| V5 | Câmpus II da Feevale (12 prédios nas cores reais) e Teatro Feevale | pronto |
+| V6 | Unisinos (o mapa termina logo antes do campus) e Câmpus I da Feevale | a fazer |
+
+## Pontos turísticos modelados a partir de fotos
+
+- **Novo Hamburgo:** Catedral São Luiz Gonzaga, Santuário das Mães, Três Reis Magos, Ascensão, Nossa Senhora da Piedade, Fundação Scheffel, Casa Schmitt-Presser, Casa das Artes, Centro Municipal de Cultura, Swan Tower, Monumento ao Sapateiro, Câmpus II da Feevale, Teatro Feevale.
+- **São Leopoldo:** Matriz Nossa Senhora da Conceição, Museu do Trem, Casa do Imigrante, Museu Visconde de São Leopoldo, Monumento do Centenário da Imigração, Antiga Sede da Unisinos, Faculdades EST, Ponte 25 de Julho.
+- **Campo Bom:** Largo Irmãos Vetter (fachada e colunata), Mirante, Palco, Cinema Imperial, Villa Ella.
+- **Ivoti:** Igreja São Pedro Apóstolo, seis casas do Núcleo Enxaimel, Ponte do Imperador, Belvedere.
+- **Estância Velha:** Monumento ao Curtidor.
 
 ## Como refazer
 
-1. `python -X utf8 scripts/novohamburgo/gerar_cidade.py` gera os ladrilhos. Com nomes de blocos como argumento, refaz só esses blocos.
+1. `python -X utf8 scripts/novohamburgo/gerar_cidade.py` gera os ladrilhos (cerca de 15 min). Com nomes de blocos como argumento, refaz só esses blocos.
 2. `python -X utf8 scripts/novohamburgo/marcos_nh.py` gera marcos, lojas, trem e postos. Rodar sempre depois do passo 1.
 3. `python -X utf8 scripts/novohamburgo/montar_jogo.py` monta o HTML. Rodar sempre que um módulo mudar.
 
-## O que é interpretação
+Os modelos feitos por foto ficam em `assets/novohamburgo/vs-modelos.js`. As fotos do Wikimedia Commons serviram só de referência e não vão no jogo.
 
-- As fachadas da Catedral, do Santuário das Mães e da igreja dos Três Reis Magos foram desenhadas sem descrição publicada.
-- A Havan aparece no mapa só como um ponto; tamanho e posição exata da loja são aproximados.
-- Nenhuma fonte consultada identifica a "Praça das Pombas". Há pombas em seis praças até isso ser confirmado.
+## O que é aproximação
+
+- Os marcos seguem fotos na forma, nas cores e nas aberturas. As medidas vêm do contorno no mapa; as alturas foram estimadas.
+- Lado da torre da Piedade e frente do Santuário das Mães: estimados.
+- Campo Bom: prédio do Cinema Imperial e posições do letreiro de pedra, do mosaico e da bicicleta são aproximados.
+- Feevale: número de andares e ordem das cores conferidos em fotos gerais do câmpus; os prédios Cinza, Marrom, Arenito e Convivência foram estimados.
+- Padre Reus foi desenhado sem foto de referência.
+- A Havan aparece no mapa só como um ponto; tamanho e posição são aproximados.
 - Só uma agência da Unicred consta no OpenStreetMap.
+- O Arroio Feitoria foi aprofundado cerca de 4 m perto da Ponte do Imperador, porque o relevo de satélite não mostra o vale sob os arcos.
+- Nenhuma fonte consultada identifica a "Praça das Pombas". Há pombas em oito praças até isso ser confirmado.
+
+## Ficaram de fora por falta de posição ou foto confirmada
+
+Clube Oriente, segunda chaminé da fábrica Vetter, Igreja Evangélica de Campo Bom, monumento de 2025 em São Leopoldo, casas rosa e bordô de Hamburgo Velho e Monumento ao Expedicionário.

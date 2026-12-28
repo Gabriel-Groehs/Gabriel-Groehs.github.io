@@ -2,7 +2,7 @@
    Usado por ilha-motor.js e ilha-marcos.js. Texturas de asfalto, calçada e grama: Tevy, CC0 (ruas-texturas.js). */
 window.MTAIlhaVisual = (() => {
   "use strict";
-  const CEL = 256, GRADE = 8, LINHAS = 12;   // atlas 2048×3072: linhas = tipo de fachada (8 a 11: marcos), colunas = variações
+  const CEL = 256, GRADE = 8, LINHAS = 13;   // atlas 2048×3328: linhas = tipo de fachada (8 a 12: marcos), colunas = variações
   const noite = { value: 0 };
 
   // ---------------------------------------------------------------- atlas de fachadas
@@ -156,6 +156,12 @@ window.MTAIlhaVisual = (() => {
       "11,5": () => { R(0, 0, CEL, CEL, "#fdfdfb"); Q(0, 0, CEL, CEL, "#00f"); vidro(0, 96, CEL, 74, { a: "#40637c", b: "#1d3446" }); for (const x of [60, 124, 188, 252]) solido(x, 96, 5, 74, "#f2f3f1"); solido(0, 214, CEL, 12, "#1c4f7d"); },     // casco e cabine de barco
       "11,6": () => { reboco(.5); },                                                    // parede caiada, sem juntas
       "11,7": () => { R(0, 0, CEL, CEL, "#f2f2f2"); Q(0, 0, CEL, CEL, "#00f"); for (const x of [10, 134]) for (const [y, h] of [[14, 96], [124, 60], [198, 48]]) { R(x, y, 112, h, "rgba(0,0,0,.30)"); R(x + 7, y + 7, 98, h - 14, "rgba(255,255,255,.55)"); R(x + 7, y + 7, 98, 5, "rgba(0,0,0,.22)"); } solido(125, 0, 6, CEL, "#1c1c1c"); solido(112, 128, 9, 16, "#b9a15a"); },     // porta almofadada, na cor da peça
+      // 12 marcos do Vale dos Sinos (vs-modelos.js): tijolo, vitral em ogiva, venezianas, telha metálica, tábua
+      "12,0": () => { R(0, 0, CEL, CEL, "#cfc3b4"); Q(0, 0, CEL, CEL, "#00f"); for (let y = 0, l = 0; y < CEL; y += 16, l++) for (let x = -(l & 1) * 32; x < CEL; x += 64) { const v = .82 + rnd() * .3; R(x + 2, y + 2, 60, 12, `rgb(${Math.min(255, 238 * v) | 0},${Math.min(255, 226 * v) | 0},${Math.min(255, 216 * v) | 0})`); R(x + 2, y + 12, 60, 2, "rgba(0,0,0,.25)"); } },
+      "12,1": () => { R(0, 0, CEL, CEL, "#2a3a4c"); Q(0, 0, CEL, CEL, "#ff0"); const cs = ["#3f6d8e", "#5d8aa0", "#8c5a3c", "#9d8a4a", "#4a6a55", "#30506e"]; for (let y = 0; y < CEL; y += 32) for (let x = 0; x < CEL; x += 32) R(x + 2, y + 2, 28, 28, cs[rnd() * 6 | 0]); for (const x of [0, 122, 246]) solido(x, 0, 12, CEL, "#efece2"); for (const x of [62, 186]) solido(x, 0, 5, CEL, "#dcd8cc"); for (const y of [80, 150, 220]) solido(0, y, CEL, 6, "#dcd8cc"); },
+      ...Object.fromEntries([["12,2", "#1f5a43", "#17462f"], ["12,3", "#8d5a2e", "#6d4320"]].map(([ch, f, e]) => [ch, () => { solido(0, 0, CEL, CEL, e); for (const x of [10, 132]) { R(x, 10, 114, CEL - 20, f); for (let y = 24; y < CEL - 26; y += 13) { R(x + 12, y, 90, 9, "rgba(255,255,255,.10)"); R(x + 12, y + 8, 90, 4, "rgba(0,0,0,.38)"); } } R(124, 0, 8, CEL, "rgba(0,0,0,.55)"); }])),
+      "12,4": () => { R(0, 0, CEL, CEL, "#f0f0ee"); Q(0, 0, CEL, CEL, "#00f"); for (let x = 0; x < CEL; x += 32) { R(x, 0, 4, CEL, "rgba(0,0,0,.30)"); R(x + 4, 0, 4, CEL, "rgba(255,255,255,.85)"); } for (let k = 0; k < 160; k++) R(rnd() * CEL, rnd() * CEL, 2 + rnd() * 6, 10 + rnd() * 50, `rgba(70,60,50,${rnd() * .08})`); },
+      "12,6": () => { R(0, 0, CEL, CEL, "#f6f3ea"); Q(0, 0, CEL, CEL, "#00f"); for (let x = 0; x < CEL; x += 32) { R(x, 0, 32, CEL, `rgba(90,76,50,${rnd() * .07})`); R(x, 0, 3, CEL, "rgba(40,32,20,.42)"); R(x + 3, 0, 2, CEL, "rgba(255,255,255,.8)"); } },
       "7,4": () => { for (let x = 0; x < 8; x++) { R(x * 32, 0, 32, CEL, x & 1 ? "#f3efe5" : "#fff"); Q(x * 32, 0, 32, CEL, x & 1 ? "#000" : "#00f"); } },
     };
     for (let l = 0; l < LINHAS; l++) for (let k = 0; k < GRADE; k++) {
@@ -201,7 +207,7 @@ window.MTAIlhaVisual = (() => {
           else if (b.y < .5) cel = a.z > .5 ? vec2(floor(mtaH(vec2(floor(b.x / 3.), a.y * 1.9)) * 7.99), 6.) : a.x < .5 ? vec2(h < .22 ? 0. : h < .34 ? 1. : 2. + floor(h2 * 3.99), 0.) : vec2(floor(h * 1.99), a.x);
           else cel = vec2(2. + floor((a.x > .5 && a.x < 1.5 ? mtaH(vec2(b.x, a.y)) : h) * 3.99), a.x);
           if (a.x > 7.5) { cel = vec2(a.z, a.y); mtaSorte = .8; }
-          vec2 o = vec2(cel.x, 11. - cel.y), esc = vec2(.125, 1. / 12.), dx = dFdx(vBaia) * esc, dy = dFdy(vBaia) * esc, q = (o + f) * esc;
+          vec2 o = vec2(cel.x, 12. - cel.y), esc = vec2(.125, 1. / 13.), dx = dFdx(vBaia) * esc, dy = dFdy(vBaia) * esc, q = (o + f) * esc;
           vec3 t = textureGrad(uCor, q, dx, dy).rgb; mtaMasc = textureGrad(uMasc, q, dx, dy).rgb;
           float suja = mtaN(vLoc.xz * .35 + vLoc.y * .22) * .6 + mtaN(vec2(vLoc.x + vLoc.z, vLoc.y * .3) * 1.7) * .4;
           t *= mix(vec3(1.), vColor.rgb, mtaMasc.b) * mix(1., .80 + .28 * suja, mtaMasc.b);

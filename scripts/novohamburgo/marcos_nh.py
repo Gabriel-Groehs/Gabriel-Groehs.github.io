@@ -1,4 +1,4 @@
-"""Prepara os marcos e os endereços de Novo Hamburgo (novo_hamburgo_gta.html).
+"""Prepara os marcos e os endereços do Vale dos Sinos (vale_dos_sinos_gta.html).
 
 Uso: python scripts/novohamburgo/marcos_nh.py     (depois de gerar_cidade.py)
 
@@ -11,6 +11,8 @@ Escreve assets/novohamburgo/dados/marcos.js:
   trem        {eixo: [x, z, y, ...] a cada 10 m, pilares: [x, z, ...], estacoes: [[nome, x, z, y, ângulo]], troca}
   arroios     [nome, [x esquerda, z, x direita, z, y, ...]]
   paineis     [destinos, x, z, sentido, largura da pista]
+  pontes      {chave: {eixo: [x, z, ...], vao: [início, fim] em metros ao longo do eixo}}: pontes históricas com modelo próprio
+  soltos      {chave: [x, z, nx, nz]}: monumentos sem contorno no mapa
   pracas      [nome, x, z, raio, contorno, clareiras [x, z, folga]]
 """
 import json
@@ -22,6 +24,7 @@ import sys
 
 import numpy as np
 import shapely
+import shapely.ops
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import linemerge
 
@@ -33,29 +36,39 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'manezinho/ilha'))
 import marcos as base  # noqa: E402
 
 from fontes_nh import ler_osm, xz  # noqa: E402
-from gerar_cidade import OUT, PROC, poligonos  # noqa: E402
+from gerar_cidade import IMPERADOR, OUT, PROC, poligonos  # noqa: E402
 
 # igrejas: feitio (0 colonial, 1 neogótica, 2 moderna), torres, cor dos frisos, cor da porta, volutas, histórica
-IGREJAS = {313827145: (1, 0, 0xE9DDC4, 0x5A3A22, 0, 1), 107385246: (0, 2, 0xD8B25E, 0x5A3A22, 0, 1), 92293462: (1, 0, 0xD9CDB8, 0x4A2F22, 0, 1), 92189380: (0, 1, 0xC9A45C, 0x5A3A22, 0, 1),
+IGREJAS = {92293462: (1, 0, 0xD9CDB8, 0x4A2F22, 0, 1), 92189380: (0, 1, 0xC9A45C, 0x5A3A22, 0, 1),
            88974555: (1, 0, 0xCFC9BC, 0x3A3632, 0, 1)}
 # id do OSM ou, onde o mapa só tem o terreno, um ponto dentro do prédio
 NOVAS = {'havan': ((-711, -1861), 84, 52)}  # ponto do mapa e tamanho aproximado
-ESPECIAIS = {'catedral': (184, -173), 'ascensao': 104066882, 'reis': 440103549, 'maes': 485442128, 'reus': (-964, 10851), 'bourbon': 39027467, 'bourbonsl': 82002872, 'teatro': 1031898349, 'fenac': (-388, 1846), 'outlet': 485442114}
-HISTORICOS = {313834618: ('Fundação Scheffel', 0xE9DFC8, 0x8A5A3C, 2, 1, 0, 1), 553524586: ('Casa da Lira', 0xD9B07A, 0xFBFAF4, 1, 1, 1, 0), 87652998: ('Museu Visconde de São Leopoldo', 0xE3DCC8, 0x6E523D, 2, 1, 0, 0),
-              97334190: ('Casa do Imigrante', 0xF3F0E8, 0x4C6B8C, 1, 1, 0, 1)}
+ESPECIAIS = {'catedral': 104060062, 'ascensao': 104066882, 'reis': 440103549, 'maes': 485442128, 'reus': (-964, 10851), 'bourbon': 39027467, 'bourbonsl': 82002872, 'teatro': 1031898349, 'fenac': (-388, 1846), 'outlet': 485442114}
+HISTORICOS = {553524586: ('Casa da Lira', 0xD9B07A, 0xFBFAF4, 1, 1, 1, 0)}
 # marcos que são igreja: nome, feitio (3 = duas torres), torres, friso, porta, volutas, histórica, altura da torre (m)
-TEMPLOS = {'catedral': ('Catedral São Luiz Gonzaga', 3, 2, 0xD9C9A6, 0x5A3A22, 0, 1, 42), 'ascensao': ('Igreja da Ascensão', 1, 0, 0xC9B79A, 0x4A2F22, 0, 1, 58), 'reis': ('Igreja dos Três Reis Magos', 1, 0, 0xF1ECDD, 0x3A4A3C, 0, 1, 31),
-           'maes': ('Santuário das Mães', 2, 1, 0x9FB4C8, 0x4A3A2A, 0, 1, 26), 'reus': ('Santuário Padre Reus', 2, -1, 0xB98A5E, 0x4A3A2A, 0, 1, 34)}
+TEMPLOS = {'reus': ('Santuário Padre Reus', 2, -1, 0xB98A5E, 0x4A3A2A, 0, 1, 34)}
 # marcos em que se entra pela fachada: nome, categoria
 PORTAS = {'bourbon': ('Bourbon Shopping', 'shopping'), 'bourbonsl': ('Bourbon Shopping São Leopoldo', 'shopping'), 'outlet': ('I Fashion Outlet', 'shopping'), 'teatro': ('Teatro Feevale', 'cultura'), 'fenac': ('Fenac', 'cultura'), 'havan': ('Havan', 'loja')}
 # lanchonetes com prédio só delas: modelo próprio, com totem
 LANCHES = {'mc1': 95180797, 'mc2': 88143032, 'bk1': 1009225386}
-ENXAIMEL = {313834619: 'Casa Schmitt-Presser'}
+ENXAIMEL = {}
+# prédios refeitos a partir de fotografias (modelos em vs-modelos.js): id do OSM ou ponto dentro do prédio
+FOTOS = {'schmitt': 313834619, 'scheffel': 313834618, 'piedade': 313827145, 'casaartes': 785264233, 'cultura': (661, -373), 'swan': 107503456,
+         'matrizsl': 107385246, 'antigasede': 92427731, 'museutrem': (-626, 9110), 'visconde': 87652998, 'casaimigrante': (2594, 7867), 'est': (-492, 9853),
+         'cinema': (7440, -780), 'villaella': (7562, -720), 'colunata': (7351, -811), 'palco': 625691434,
+         'ivotisp': 95469321, 'enx1': 480760095, 'enx2': 480760096, 'enx3': 480760097, 'enx4': 480760098, 'enx5': 480760099, 'enx6': 480760100,
+         'fv_lilas': 823265211, 'fv_conv': 823265226, 'fv_rosa': 823265227, 'fv_bicolor': 823265228, 'fv_verde': 1040873971, 'fv_amarelo': 1040873972, 'fv_azul': 1040873973, 'fv_cinza': 1040876685,
+         'fv_marrom': 1040876686, 'fv_arenito': 1040876687, 'fv_vermelho': 1040876688, 'fv_branco': 1040876689}
+FRENTES = {'reis': (0, -1), 'catedral': (.2, -1), 'cinema': (0, 1), 'colunata': (0, 1)}      # lado da fachada, conferido nas fotos (x para leste, z para sul)
+IGREJA_CURTA = ('catedral', 'ascensao', 'reis', 'reus', 'piedade', 'matrizsl', 'ivotisp')      # abrem no lado curto
+# monumentos e construções que o mapa registra só como ponto
+SOLTOS = {'mirante': (7403, -902), 'largo': (7323, -859), 'curtidor': (-3675, -3775), 'imigrante1924': (-1288, 8217), 'sapateiro': (28, -283), 'belvedere': (-2504, -10645)}
+PONTES = {'julho25': (107499002, 0), 'imperador': (184141207, 56)}      # via do OSM e quantos metros de muro seguem além de cada cabeceira
 PRACAS = r'Praça|Parc[ãa]o|Parque Henrique'
 SEM_NOME = {'fuel': 'Posto de combustíveis', 'bank': 'Banco'}
 
 
-def enderecos(pols, alt, arvore, ruas):
+def enderecos(pols, alt, arvore, ruas, fora_de=()):
     """Cada comércio do mapa vai para a parede do prédio mais próximo que dá para a rua."""
     cand, vistos, fora = [], set(), 0
     for e in ler_osm('comercio'):
@@ -65,7 +78,7 @@ def enderecos(pols, alt, arvore, ruas):
             continue
         nome = nome.replace('McDonalds', "McDonald's")
         geo = [e] if 'lon' in e else e.get('geometry') or [q for m in e.get('members', []) for q in m.get('geometry') or []]
-        if not nome or not cat or not any(geo) or len(nome) > 60 or e['id'] in ESPECIAIS.values():
+        if not nome or not cat or not any(geo) or len(nome) > 60 or e['id'] in ESPECIAIS.values() or e['id'] in FOTOS.values():
             continue
         x, z = xz(geo).mean(0)
         if (ch := (nome, round(x / 40), round(z / 40))) not in vistos:
@@ -75,6 +88,8 @@ def enderecos(pols, alt, arvore, ruas):
     for nome, cat, x, z in cand:
         p = Point(x, z)
         k = arvore.query_nearest(p, max_distance=30, all_matches=False)
+        if len(k) and int(k[0]) in fora_de:      # marco refeito por foto: a fachada é a do modelo
+            continue
         f = fachada(pols[k[0]], p, arvore, ruas) if len(k) else None
         if f is None:
             fora += 1
@@ -140,7 +155,7 @@ def lidos():
 
 def obras(pols, alt, arvore, ruas):
     s = {}
-    for k, id_ in {**ESPECIAIS, **{v: q for q, v in ENXAIMEL.items()}, **LANCHES}.items():
+    for k, id_ in {**ESPECIAIS, **{v: q for q, v in ENXAIMEL.items()}, **LANCHES, **FOTOS}.items():
         pol = maior_em(id_, pols, arvore) if isinstance(id_, tuple) else elemento(id_)
         if pol is None:
             print('  sem contorno:', k)
@@ -154,9 +169,12 @@ def obras(pols, alt, arvore, ruas):
                 f = Point(m + l * eixos[i] * (tam[i] / 2 + 3))
                 d = ruas.query_nearest(f, return_distance=True, all_matches=False)[1]
                 # igreja abre no lado curto
-                frentes.append(((d[0] if len(d) else 200) + 40 * len(arvore.query(f, predicate='intersects')) + (60 if tam[i] < tam[1 - i] and k in ('catedral', 'ascensao', 'reis', 'reus') else 0), i, l))
+                frentes.append(((d[0] if len(d) else 200) + 40 * len(arvore.query(f, predicate='intersects')) + (60 if tam[i] < tam[1 - i] and k in IGREJA_CURTA else 0), i, l))
         _, i, l = min(frentes)
         n = eixos[i] * l
+        if k in FRENTES:
+            i, l = max(((a, b) for a in (0, 1) for b in (1, -1)), key=lambda q: float(np.dot(eixos[q[0]] * q[1], FRENTES[k])))
+            n = eixos[i] * l
         s[k] = {'m': base.malha(shapely.geometry.polygon.orient(pol.simplify(.3))), 'c': [round(float(v), 1) for v in m], 'n': [round(float(v), 4) for v in n], 'w': round(float(tam[1 - i]), 1), 'd': round(float(tam[i]), 1), 'troca': dono(pol, pols, arvore)}
         print(f"  {k}: centro {s[k]['c']}, frente {s[k]['n']}, {s[k]['w']} x {s[k]['d']} m, {len(s[k]['troca'])} prédios trocados")
     return s
@@ -268,6 +286,45 @@ def trem(R, pols, arvore, vias):
     vao = np.diff([q[2] for q in pilares]).max() * 10
     print(f'trem: {s[-1] / 1000:.1f} km, {len(pilares)} pilares (maior vão {vao} m), altura sobre o chão {np.min(y - solo):.1f} a {np.max(y - solo):.1f} m, {len(troca)} prédios trocados')
     return {'eixo': np.round(np.c_[p, y], 2).ravel().tolist(), 'pilares': pilares, 'estacoes': est, 'troca': troca}
+
+
+def pontes():
+    """Eixo das pontes históricas, prolongado pelas ruas que chegam nelas."""
+    vias = {e['id']: xz(e['geometry']) for e in ler_osm('vias') if 'geometry' in e and e['tags'].get('highway') not in ('footway', 'path', 'cycleway', 'steps')}
+    s = {}
+    for k, (id_, extra) in PONTES.items():
+        p = vias[id_]
+        vao = LineString(p).length
+
+        def segue(q, falta, usados):
+            for i, r in vias.items():
+                if i in usados:
+                    continue
+                for g in (r, r[::-1]):
+                    if math.dist(g[0], q) < .5:
+                        l = LineString(g)
+                        c = shapely.get_coordinates(shapely.ops.substring(l, 0, min(falta, l.length)))[1:]
+                        return np.r_[c, segue(g[-1], falta - l.length, usados | {i})] if falta > l.length + 1 else c
+            return np.zeros((0, 2))
+        antes, depois = (segue(q, extra, {id_}) if extra else np.zeros((0, 2)) for q in (p[0], p[-1]))
+        eixo = np.r_[antes[::-1], p, depois]
+        ini = LineString(np.r_[antes[::-1], p[:1]]).length if len(antes) else 0.
+        if k == 'imperador':     # o gerador estica o vão até os arcos de fora (esticar_ponte)
+            ini, vao = ini - IMPERADOR[2], vao + 2 * IMPERADOR[2]
+        s[k] = {'eixo': eixo.round(1).ravel().tolist(), 'vao': [round(ini, 1), round(ini + vao, 1)]}
+        print(f"  ponte {k}: eixo de {LineString(eixo).length:.0f} m, vão de {vao:.0f} m")
+    return s
+
+
+def soltos(ruas):
+    """Monumentos virados para a rua mais próxima: [x, z, nx, nz]."""
+    s = {}
+    for k, (x, z) in SOLTOS.items():
+        r = ruas.geometries[ruas.query_nearest(Point(x, z), all_matches=False)[0]]
+        q = r.interpolate(r.project(Point(x, z)))
+        d = max(.1, math.hypot(q.x - x, q.y - z))
+        s[k] = [x, z, round((q.x - x) / d, 4), round((q.y - z) / d, 4)]
+    return s
 
 
 def paineis(vias):
@@ -393,7 +450,7 @@ def main():
     for k, (nome, feitio, torres, friso, porta, voluta, hist, alto) in TEMPLOS.items():
         q = saida['obras'].pop(k)
         saida['igrejas'].append([nome, *q['c'], q['w'], q['d'], *q['n'], feitio, torres, friso, porta, voluta, hist, [t[:2] for t in q['troca']], alto])
-    lugares, usados = enderecos(pols, alt, arvore, ruas)
+    lugares, usados = enderecos(pols, alt, arvore, ruas, {int(arvore.query(Point(t[:2]), predicate='intersects')[0]) for q in FOTOS for t in saida['obras'].get(q, {}).get('troca', [])})
     for k, (nome, cat) in PORTAS.items():
         q = saida['obras'].get(k)
         if not q:
@@ -414,7 +471,7 @@ def main():
             altos.append([*(round(float(v), 1) for v in a + u * L / 2), *(round(float(v), 3) for v in n), round(float(alt[k]), 1)])
     print(len(altos), 'portarias de prédios altos;', len(donos), 'marcos com modelo')
     saida.update(predios=altos, calcadoes=base.calcadoes(), categorias=base.CATEGORIAS, lugares=lugares, postos=postos(pols, arvore, vias), trem=trem(R, pols, arvore, vias),
-                 arroios=agua_dos_arroios(R), pracas=pracas(pols, arvore, vias), paineis=paineis(vias))
+                 arroios=agua_dos_arroios(R), pracas=pracas(pols, arvore, vias), paineis=paineis(vias), pontes=pontes(), soltos=soltos(ruas))
     (OUT / 'marcos.js').write_text('/* Gerado por scripts/novohamburgo/marcos_nh.py. © OpenStreetMap contributors (ODbL). */\nwindow.MTAIlhaMarcosDados='
                                    + json.dumps(saida, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
     print((OUT / 'marcos.js').stat().st_size // 1000, 'KB')

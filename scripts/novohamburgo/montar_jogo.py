@@ -1,9 +1,9 @@
-"""Gera novo_hamburgo_gta.html a partir de floripa_gta.html.
+"""Gera vale_dos_sinos_gta.html a partir de floripa_gta.html.
 
 Uso: python scripts/novohamburgo/montar_jogo.py
 
 O motor (three.js, personagens, veículos, armas, polícia) é o mesmo da Floripa Completa e não é editado aqui: esta página
-troca os textos, os scripts da cidade e os protagonistas. O que é de Novo Hamburgo mora em assets/novohamburgo/.
+troca os textos, os scripts da cidade e os protagonistas. O que é do Vale dos Sinos mora em assets/novohamburgo/.
 """
 import hashlib
 from pathlib import Path
@@ -14,7 +14,7 @@ NOSSOS = RAIZ / 'assets/novohamburgo'
 # módulos de Floripa que não têm papel aqui
 FORA = ['entrada', 'mansao-acores', 'ilha-banhistas', 'ilha-mar', 'ilha/mar', 'ilha-obras']
 TROCAS = {'ilha/grafo': 'dados/grafo', 'ilha/marcos': 'dados/marcos', 'ilha-visual': 'nh-visual', 'ilha-marcos': 'nh-marcos', 'ilha-lugares': 'nh-lugares', 'ilha-motor': 'nh-motor', 'ilha-mundo': 'nh-mundo', 'helicopteros': 'nh-helicopteros'}
-DEPOIS = {'nh-marcos': ['nh-cidade'], 'expansao': ['nh-personagens', 'nh-falas']}
+DEPOIS = {'nh-marcos': ['vs-modelos', 'nh-cidade'], 'nh-mundo': ['vs-missoes'], 'expansao': ['nh-personagens', 'nh-falas']}
 
 TEXTOS = [
     ('Ó-lhó-lhó, que malandro!', 'Bah, que malandro!'), ('Paraquedas aberto, manezinho!', 'Paraquedas aberto, tchê!'), ('Pôr do sol na Ilha!', 'Pôr do sol no Vale!'),
@@ -63,14 +63,14 @@ def main():
     s = re.sub(r'<script src="assets/manezinho/([\w/-]+)\.js(?:\?v=\w+)?"></script>', script, s)
     s = troca(s, 'dataset.jogo="floripa"', 'dataset.jogo="novohamburgo"')
     # ---- título, menus e textos fixos
-    s = troca(s, '<title>Floripa TA</title>', '<title>Novo Hamburgo TA</title>')
-    s = regex(s, r'<meta name="description" content="[^"]*">', '<meta name="description" content="Jogo 3D de mundo aberto com as ruas reais de Novo Hamburgo, São Leopoldo e Estância Velha: Trensurb, BR-116, Hamburgo Velho, Fenac e Feevale.">')
-    s = troca(s, 'aria-label="Manezinho TA"', 'aria-label="Novo Hamburgo TA"')
-    s = troca(s, '<span class="m">Floripa</span>', '<span class="m">Novo Hamburgo</span>')
-    s = troca(s, '<span class="m">Manezinho</span>', '<span class="m">Novo Hamburgo</span>')
+    s = troca(s, '<title>Floripa TA</title>', '<title>Vale dos Sinos GTA</title>')
+    s = regex(s, r'<meta name="description" content="[^"]*">', '<meta name="description" content="Jogo 3D de mundo aberto com as ruas reais de Novo Hamburgo, São Leopoldo, Campo Bom, Estância Velha e Ivoti: Trensurb, BR-116, Hamburgo Velho, Fenac e Feevale.">')
+    s = troca(s, 'aria-label="Manezinho TA"', 'aria-label="Vale dos Sinos GTA"')
+    s = troca(s, '<span class="m">Floripa</span><span class="ta">TA</span>', '<span class="m">Vale dos Sinos</span><span class="ta">GTA</span>')
+    s = troca(s, '<span class="m">Manezinho</span><span class="ta">TA</span>', '<span class="m">Vale dos Sinos</span><span class="ta">GTA</span>')
     s = troca(s, 'Ilha da Magia · Florianópolis', 'Vale do Sinos · Rio Grande do Sul')
-    s = troca(s, 'Construindo a Ilha…', 'Abrindo as ruas de Novo Hamburgo…')
-    s = regex(s, r'(?<=id="map-menu-region">)[^<]*', 'Centro · Hamburgo Velho · Canudos · São Leopoldo · Estância Velha')
+    s = troca(s, 'Construindo a Ilha…', 'Abrindo as ruas do Vale dos Sinos…')
+    s = regex(s, r'(?<=id="map-menu-region">)[^<]*', 'Novo Hamburgo · São Leopoldo · Campo Bom · Estância Velha · Ivoti')
     s = regex(s, r'<details class="news" id="news" open>.*?</details>', '')
     chips = '<button class="chip char" data-c="mane" type="button"><i class="c-mane"></i>Homem comum</button><button class="chip char" data-c="dudunews" type="button"><i class="c-surfista"></i>Dudunews</button>'
     s, n = re.subn(r'<button class="chip char" data-c="mane".*?Vó Rendeira</button>', lambda m: chips, s, flags=re.S)
@@ -103,8 +103,10 @@ def main():
             s = s.replace(q, w)
     # ---- progresso próprio: não mistura com o de Floripa
     s = regex(s, r'\boh=window\.MTACentroIntegrado\?[^,;]*', 'oh="novo-hamburgo-ta-v1"')
-    (RAIZ / 'novo_hamburgo_gta.html').write_bytes(s.encode('utf-8'))
-    print(f'novo_hamburgo_gta.html: {len(s) / 1e6:.1f} MB')
+    (RAIZ / 'vale_dos_sinos_gta.html').write_bytes(s.encode('utf-8'))
+    # o nome antigo só encaminha para o novo
+    (RAIZ / 'novo_hamburgo_gta.html').write_text('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Vale dos Sinos GTA</title><meta http-equiv="refresh" content="0;url=vale_dos_sinos_gta.html"><p>O jogo mudou de nome: <a href="vale_dos_sinos_gta.html">Vale dos Sinos GTA</a>.</p></html>\n', encoding='utf-8')
+    print(f'vale_dos_sinos_gta.html: {len(s) / 1e6:.1f} MB')
 
 
 if __name__ == '__main__':
