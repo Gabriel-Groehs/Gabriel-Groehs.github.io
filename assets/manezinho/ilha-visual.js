@@ -401,6 +401,31 @@ window.MTAIlhaVisual = (() => {
     };
     return m;
   }
+  /** Copa contínua da mata vista de longe: coroas de árvore por ruído celular. Perto da câmera some e dá lugar às árvores de verdade. */
+  let matMata = null;
+  function mata(T) {
+    if (matMata) return matMata;
+    const m = matMata = new T.StandardMaterial({ color: 0xffffff, roughness: .95, metalness: 0, side: 2 });
+    m.onBeforeCompile = p => {
+      comRebate(p);
+      p.vertexShader = troca("varying vec2 vMata;\n" + p.vertexShader, [["#include <begin_vertex>", "#include <begin_vertex>\nvMata = (modelMatrix * vec4(position, 1.)).xz;"]]);
+      p.fragmentShader = troca(`varying vec2 vMata; ${RUIDO}vec2 mtaCoroa; float mtaFundo;\n` + p.fragmentShader, [
+        ["#include <color_fragment>", `{
+        float d = length(vViewPosition), corte = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+        if (smoothstep(66., 92., d) <= corte) discard;
+        vec2 pm = mod(vMata, 4096.), torto = vec2(mtaN(pm * .55), mtaN(pm * .55 + 31.)) + .5 * vec2(mtaN(pm * 1.7), mtaN(pm * 1.7 + 17.)) - .75; vec2 w = pm / 5.2 + torto * .55, g = floor(w); float a = 9., b = 9., id = 0.; vec2 v = vec2(0.);
+        for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 c = g + vec2(i, j); vec2 q = w - c - .5 - .72 * (vec2(mtaH(c), mtaH(c + 37.)) - .5); float r = .82 + .4 * mtaH(c + 11.), l = dot(q, q) / (r * r); if (l < a) { b = a; a = l; v = q / r; id = mtaH(c + 71.); } else b = min(b, l); }
+        float longe = smoothstep(500., 1800., d), folha = mtaN(vMata * 1.9) * .6 + mtaN(vMata * 5.3) * .4, mancha = mtaN(vMata / 46.) * .6 + mtaN(vMata / 170.) * .4;
+        mtaFundo = mix(1., smoothstep(-.12, .62, b - a), .62 * (1. - longe)); mtaCoroa = v * .62 * (1. - longe * .7);
+        // tufos de folha dentro de cada coroa, só até onde dá para ver
+        float perto = 1. - smoothstep(170., 420., d), tufo = .55;
+        if (perto > 0.) { vec2 u = pm / 1.35 + torto * .9, h = floor(u); float e = 9.; vec2 r = vec2(0.); for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 c = h + vec2(i, j), q = u - c - vec2(mtaH(c + 5.), mtaH(c + 53.)); float l = dot(q, q); if (l < e) { e = l; r = q; } } tufo = mix(.55, 1. - min(1., e * 1.15), perto); mtaCoroa += r * .55 * perto; }
+        vec3 c = mix(vec3(.030,.066,.017), vec3(.088,.135,.034), clamp(id * .65 + mancha * .5 - .08, 0., 1.)); c = mix(c, vec3(.115,.125,.045), step(.93, id) * .6); c = mix(c, vec3(.20,.13,.17), step(.988, id) * .5);
+        diffuseColor.rgb = c * (.5 + .7 * folha) * (.6 + .85 * tufo) * (.42 + .58 * mtaFundo) * (1.12 - .3 * min(a, 1.)); }`],
+        ["#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n{ vec3 n = normalize((vec4(normal, 0.) * viewMatrix).xyz); if (n.y < 0.) n = -n; n = normalize(n + vec3(mtaCoroa.x, .15, mtaCoroa.y) * 1.05); normal = normalize((viewMatrix * vec4(n, 0.)).xyz); }"]]);
+    };
+    return m;
+  }
   /** Árvore: x e z em raios da copa, y em alturas. */
   function geoArvore(T) {
     const P = [], N = [], C = [], U = [], I = [];
@@ -537,5 +562,5 @@ window.MTAIlhaVisual = (() => {
     if (painel.sub.textContent !== info.sub) painel.sub.textContent = info.sub;
   }
 
-  return Object.freeze({ noite, rebate, predio, rua, tinta, calcada, chao, planta, geoArvore, geoPalmeira, geoCapim, imagens, placas, soltarPlacas, mostrarRua });
+  return Object.freeze({ noite, rebate, predio, rua, tinta, calcada, chao, planta, mata, geoArvore, geoPalmeira, geoCapim, imagens, placas, soltarPlacas, mostrarRua });
 })();
