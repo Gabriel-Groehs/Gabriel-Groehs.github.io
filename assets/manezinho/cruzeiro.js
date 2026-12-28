@@ -39,12 +39,13 @@ window.MTACruzeiro = (() => {
     return {points:result,length:distance};
   }
 
-  function buildPier(world,{title,placeBox,draw},{z,start,label,id,shore=1}){
+  function buildPier(world,{title,placeBox,draw},{z,start,label,id,shore=1,cais=null}){
     const {Builder,cylinder,matrix,tint,ground,cityGround,colliders,surface,scene,mapPoints}=world;
     const pier=new Builder();
     let end=start+shore*35;
-    for(let step=2;step<235;step+=.75){const x=start+shore*step;if(cityGround(x,z)>.66){end=x+shore*1;break;}}
-    const height=Math.min(5.1,Math.max(2.45,ground(end,z,12)+.35));
+    if(cais)end=cais[0];   // Ilha real: fim, altura e chão já medidos por mar.py
+    else for(let step=2;step<235;step+=.75){const x=start+shore*step;if(cityGround(x,z)>.66){end=x+shore*1;break;}}
+    const height=cais?.[1]??Math.min(5.1,Math.max(2.45,ground(end,z,12)+.35));
     const length=Math.abs(end-start),mid=(end+start)/2;
     placeBox(pier,mid,height-.23,z,length,.46,4.95,teak);
     surface({name:label,cx:mid,cz:z,ang:0,hl:length/2,hw:2.48,h:()=>height,tol:.44,deck:true});
@@ -57,7 +58,7 @@ window.MTACruzeiro = (() => {
       placeBox(pier,mid,height+.98,z+s*2.3,length,.11,.12,trim);
       colliders.addBox(mid,z+s*2.32,length/2,.072,0,height,height+1.05,"cais");
     }
-    const ramp=9,shoreY=ground(end+shore*ramp,z,9),rise=shoreY-height;
+    const ramp=9,shoreY=cais?.[2]??ground(end+shore*ramp,z,9),rise=shoreY-height;
     placeBox(pier,end+shore*ramp/2,(height+shoreY)/2-.10,z,Math.hypot(ramp,rise),.20,4.73,teak,0,0,Math.atan(shore*rise/ramp));
     surface({name:label+" · rampa",cx:end+shore*ramp/2,cz:z,ang:0,hl:ramp/2,hw:2.35,
       h:(_,x)=>height+shore*(x-end)*rise/ramp,tol:.5});
@@ -430,7 +431,7 @@ window.MTACruzeiro = (() => {
 
     // Cais, passarela de embarque e apoio enquanto o navio está em viagem.
     const berth=buildPier(world,{title,placeBox,draw},{z:dock.z,start:dock.x+10.7*scale+1.55,
-      label:moored?"Embarque permanente · "+name:"Cais · "+name,id:"cais-"+id});
+      label:moored?"Embarque permanente · "+name:"Cais · "+name,id:"cais-"+id,cais:options.cais});
     const {x:guestX,y:dockY,z:walkwayZ,start:pierStart}=berth;
     const lobby=levels[0];
     const gangway=new Mesh(box,new Material({color:0x9f9f97,metalness:.31,roughness:.65}));
@@ -478,7 +479,7 @@ window.MTACruzeiro = (() => {
     signAt("RECEPÇÃO",0,lobby+2.53,-3.68,3.6);
     action(-8.76,lobby,0,"Desembarcar no cais",leave,1.35);
     signAt("EMBARQUE / DESEMBARQUE",-8.97,lobby+2.46,0,4.5,Math.PI/2);
-    action(6.68,lobby,0,"Consultar o itinerário",()=>notify(moored?"Atracado na Beira-Mar Norte. A visita pode ser feita a qualquer momento.":navigation==="helm"?"Navegação manual em andamento.":navigation==="anchor"?"O cruzeiro aguarda na posição atual.":sailing?
+    action(6.68,lobby,0,"Consultar o itinerário",()=>notify(moored?"Atracado "+(options.local??"na Beira-Mar Norte")+". A visita pode ser feita a qualquer momento.":navigation==="helm"?"Navegação manual em andamento.":navigation==="anchor"?"O cruzeiro aguarda na posição atual.":sailing?
       `Em navegação · ${itinerary==="baia"?"travessia da Baía Norte":"volta oceânica pela costa"}.`:
       `Atracado na Beira-Mar Norte · saída em ${Math.ceil(hold)} s.`,3.6),1.60);
     block(8.12,lobby+.54,0,1,1.08,4.63,trim);

@@ -59,7 +59,10 @@ T0 = time.time()
 # pontos de chegada do menu de pausa: (nome, lugar do OSM ou x, z)
 DESTINOS = [('Beira-Mar Norte', -212, -1230), ('Praça XV', -119, 3), ('UFSC / Trindade', 'Trindade'), ('Lagoa da Conceição', 'Lagoa da Conceição'), ('Barra da Lagoa', 'Barra da Lagoa'),
             ('Joaquina', 'Joaquina'), ('Campeche', 'Campeche'), ('Ribeirão da Ilha', 'Freguesia do Ribeirão'), ('Armação', 'Armação'), ('Açores', 1622, 21000), ('Pântano do Sul', 3636, 20310),
-            ('Santo Antônio de Lisboa', 'Santo Antônio de Lisboa'), ('Jurerê Internacional', 4838, -17320), ('Canasvieiras', 9066, -18420), ('Ingleses', 'Ingleses Centro'), ('Santinho', 'Santinho'), ('Rio Vermelho', 'Rio Vermelho')]
+            ('Santo Antônio de Lisboa', 'Santo Antônio de Lisboa'), ('Jurerê Internacional', 4838, -17320), ('Canasvieiras', 9066, -18420), ('Ingleses', 'Ingleses Centro'), ('Santinho', 'Santinho'), ('Rio Vermelho', 'Rio Vermelho'),
+            ('Jurerê Tradicional', 6840, -17184), ('Daniela', 'Daniela'), ('Praia Brava', 13531.8, -21871.4), ('Ponta das Canas', 'Ponta das Canas'), ('Sambaqui', 1952, -11947), ('Cacupé', 'Cacupé'),
+            ('Itacorubi', 'Itacorubi'), ('Agronômica', 'Agronômica'), ('Praia Mole', 10964.9, 896.6), ('Rio Tavares', 'Rio Tavares'), ('Morro das Pedras', 4196.5, 12676.8), ('Tapera', 'Tapera da Base'),
+            ('Vargem Grande', 'Vargem Grande'), ('Estreito', 'Estreito'), ('Coqueiros', 'Coqueiros')]
 espec = importlib.util.spec_from_file_location('piloto', ROOT / 'scripts/manezinho/gerar_piloto_geografico.py')
 piloto = importlib.util.module_from_spec(espec)
 espec.loader.exec_module(piloto)
@@ -533,8 +536,21 @@ def eixo_do_trecho(a, b, linha):
     return [round(float(v), 1) for c in pontos[1:-1] for v in c]
 
 
+def achar_destinos(pontos):
+    destinos = []
+    for nome, *onde in DESTINOS:
+        if isinstance(onde[0], str):
+            achado = next((q for q in pontos if q[0] == onde[0]), None)
+            if not achado:
+                log('destino sem lugar no OSM:', nome)
+                continue
+            onde = achado[1:3]
+        destinos.append([nome, *onde])
+    return destinos
+
+
 def refazer_grafo():
-    """Refaz só nós e trechos em grafo.js, com as ruas da última geração (~20 s)."""
+    """Refaz só nós, trechos e destinos em grafo.js, com as ruas da última geração (~20 s)."""
     preparar_processo()
     R, vias, nomes = CTX['R'], CTX['vias'], CTX['nomes']
     arq = OUT / 'grafo.js'
@@ -543,6 +559,7 @@ def refazer_grafo():
     velhos = len(dados['nos']), len(dados['trechos'])
     dados['nos'], dados['trechos'] = grafo(R, vias, nomes, perfil_pontes(R, vias))
     dados['nomes'] = nomes
+    dados['regioes'][0]['destinos'] = achar_destinos(dados['marcos'])
     arq.write_text(antes + 'window.MTAIlhaDados=' + json.dumps(dados, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
     log(f"grafo: {velhos} -> {(len(dados['nos']), len(dados['trechos']))}, {sum(len(t) > 8 for t in dados['trechos'])} trechos em curva, {arq.stat().st_size // 1000} KB")
 
@@ -1127,15 +1144,7 @@ def main():
             velho.unlink()
     log('ladrilhos trocados')
     pontos = lugares()
-    destinos = []
-    for nome, *onde in DESTINOS:
-        if isinstance(onde[0], str):
-            achado = next((q for q in pontos if q[0] == onde[0]), None)
-            if not achado:
-                log('destino sem lugar no OSM:', nome)
-                continue
-            onde = achado[1:3]
-        destinos.append([nome, *onde])
+    destinos = achar_destinos(pontos)
     k = GERAL // PASSO
     grosso = R.h[::k, ::k]
     geral = {'versao': 3, 'lado': LADO, 'passo': PASSO, 'unid': UNID, 'ladrilhos': sorted(lista), 'nomes': nomes, 'nos': nos, 'trechos': trechos, 'marcos': pontos,

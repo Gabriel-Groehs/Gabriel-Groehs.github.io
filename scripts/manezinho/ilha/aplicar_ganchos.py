@@ -74,6 +74,19 @@ TROCAS = [
     # helicóptero: 350 km/h de ponta (97,3 m/s), sem derrapar nas curvas; na ilha sobe acima dos morros
     ('if(g&&o)i.vx+=(r*a*s.accel-i.vx*.5)*A,i.vz+=(B*a*s.accel-i.vz*.5)*A;',
      'if(g&&o){let F=Math.max(s.accel,27),h=i.vx*r+i.vz*B,l=(i.vx*B-i.vz*r)*Math.exp(-A*1.1);h+=((a<0?a*.4:a)*F-h*(a?F/97.3:.55))*A;i.vx=r*h+B*l;i.vz=B*h-r*l}'),
+    # 450 km/h (125 m/s): o acelerador abre aos poucos (22% ao tocar, 100% em ~7 s de tecla presa); toques curtos dão ajuste fino
+    ('h+=((a<0?a*.4:a)*F-h*(a?F/97.3:.55))*A;',
+     'let G=i.gas=a?Math.min(1,Math.max(i.gas||.22,Math.abs(h)/125)+A/8):.22,C=a*h<0;F*=.3+.7*G;h=Math.min(125,h+((a<0?a*.4:a)*F-h*(a&&!C?F/(140*G):.55))*A);'),
+    # população do mar e do ar: rotas da ilha, mais barcos nos dois jogos, sem patrulha militar na ilha
+    ('[600,1470]]}];', '[600,1470]]}];window.MTARotasIlha&&n8.splice(0,1/0,...window.MTARotasIlha);'),
+    ('for(let r of n8)for(let B=0;B<r.pts.length;B++){let E=Math.hypot(r.pts[B][0]-s,r.pts[B][1]-n);E<w', 'for(let r of n8)for(let q=.6+this.rng()*.8,B=0;B<r.pts.length;B++){let E=q*Math.hypot(r.pts[B][0]-s,r.pts[B][1]-n);E<w'),
+    ('.length<this.opt.boats)', '.length<this.opt.boats*(window.MTAIlhaMundo?2.4:1.8))'),
+    ('this.boatT=1.5', 'this.boatT=.8'),
+    ('if(a&&w<520){', 'if(a&&w<(window.MTAIlhaMundo?760:520)){'),
+    ('if(w>700&&!this.visible(o.pos.x,0', 'if(w>(window.MTAIlhaMundo?950:700)&&!this.visible(o.pos.x,0'),
+    ('.length<this.opt.cars&&', '.length<this.opt.cars*(window.MTAIlhaMundo?1.25:1)&&'),
+    ('updateMilitaryPatrol(dt,player,camera){', 'updateMilitaryPatrol(dt,player,camera){if(window.MTAIlhaMundo)return;'),
+    (',KM=25;window.MTAIlhaMundo', ',KM=25;window.MTAParadas={lista:zh,beira:gP,estacionar:v=>spawnParked(v,!0)};window.MTAIlhaMundo'),
     ('i.pos.y>260&&(i.pos.y=260,', 'i.pos.y>(i.pos.x>1e4?750:260)&&(i.pos.y=i.pos.x>1e4?750:260,'),
 ]
 
@@ -88,16 +101,31 @@ def main():
                            r'<script src="assets/manezinho/ilha/marcos.js?v=0"><\\/script><script src="assets/manezinho/ilha-marcos.js?v=0"><\\/script><script src="assets/manezinho/ilha-lugares.js?v=0"><\\/script>\1', texto)
         if n != 1:
             raise SystemExit('carregador da ilha não encontrado')
+    # navios, barcos e praias (rotas antes do jogo; guarda-sóis depois do motor)
+    if 'ilha/mar.js' not in texto:
+        texto, n = re.subn(r'(<script src="assets/manezinho/ilha-motor\.js\?v=\w+"><\\/script>)',
+                           r'<script src="assets/manezinho/ilha/mar.js?v=0"><\\/script>\1<script src="assets/manezinho/ilha-mar.js?v=0"><\\/script>', texto)
+        if n != 1:
+            raise SystemExit('carregador da ilha não encontrado')
+    # helicópteros e lugar de nascer, nos dois jogos
+    if 'helicopteros.js' not in texto:
+        texto, n = re.subn(r'(<script src="assets/manezinho/casario\.js\?v=\w+"></script>)', r'\1<script src="assets/manezinho/helicopteros.js?v=0"></script>', texto)
+        if n != 1:
+            raise SystemExit('lugar de helicopteros.js não encontrado')
     # módulo do L04, depois do motor
     if 'ilha-mundo.js' not in texto:
         texto, n = re.subn(r'(<script src="assets/manezinho/ilha-motor\.js\?v=\w+"><\\/script>)',
                            r'\1<script src="assets/manezinho/ilha-mundo.js?v=0"><\\/script>', texto)
         if n != 1:
             raise SystemExit('carregador da ilha não encontrado')
-    for velho, novo in TROCAS:
+    for k, (velho, novo) in enumerate(TROCAS):
+        # como o trecho fica depois das trocas seguintes, para não aplicar duas vezes
+        final = novo
+        for v, n in TROCAS[k + 1:]:
+            final = final.replace(v, n)
         if crlf:
-            velho, novo = velho.replace('\n', '\r\n'), novo.replace('\n', '\r\n')
-        if novo in texto or ('has("ilha")' in novo and 'has("ilha")' in texto):
+            velho, novo, final = (q.replace('\n', '\r\n') for q in (velho, novo, final))
+        if novo in texto or final in texto or ('has("ilha")' in novo and 'has("ilha")' in texto) or ('entrada.js' in novo and 'entrada.js' in texto):
             continue
         n = texto.count(velho)
         if n != 1:

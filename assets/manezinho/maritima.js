@@ -76,14 +76,22 @@ window.MTAMaritima=(()=>{
     };
     style={...style,pad:(...args)=>pad(world,style,...args)};
     const {chart,buildPier}=window.MTACruzeiro;
-    const main=window.MTACruzeiro.mount(world,style,fleet);
-    const resort=window.MTACruzeiro.mount(world,style,fleet,{id:"costa-esmeralda",name:"Costa Esmeralda",scale:1.13,
-      moored:true,dock:{x:-108,z:-755,yaw:Math.PI}});
+    // Ilha real: os mesmos navios, com cais e rotas de ilha/mar.js
+    const ilha=window.MTAIlhaMar?.navios,antes=world.scene.children.length;
+    const daqui=config=>{
+      const n=ilha?.[config.id];
+      return n?{...config,name:n.nome??config.name,dock:{x:n.x,z:n.z,yaw:Math.PI,shore:1},moored:!n.rota,route:n.rota,
+        paths:{baia:n.rota},cais:n.cais??null,local:n.cais?"neste cais":"ao largo"}:config;
+    };
+    const mountCargo=config=>window.MTACargueiro.mount(world,style,kits,daqui(config));
+    const main=window.MTACruzeiro.mount(world,style,fleet,daqui({id:"floripa-atlantico"}));
+    const resort=window.MTACruzeiro.mount(world,style,fleet,daqui({id:"costa-esmeralda",name:"Costa Esmeralda",scale:1.13,
+      moored:true,dock:{x:-108,z:-755,yaw:Math.PI}}));
     const kits={chart,buildPier,fleet};
-    const cargo=window.MTACargueiro.mount(world,style,kits);
-    const dockCargo=window.MTACargueiro.mount(world,style,kits,{id:"cargueiro-beiramar",name:"Cargueiro da Beira-Mar",
+    const cargo=mountCargo({id:"cargueiro-ilha-sul"});
+    const dockCargo=mountCargo({id:"cargueiro-beiramar",name:"Cargueiro da Beira-Mar",
       moored:true,dock:{x:-92,z:-648,yaw:Math.PI,shore:1}});
-    const south=window.MTACargueiro.mount(world,style,kits,{id:"cargueiro-sao-jose",name:"Cargueiro São José",scale:1.10,
+    const south=mountCargo({id:"cargueiro-sao-jose",name:"Cargueiro São José",scale:1.10,
       dock:{x:-395,z:429,yaw:0,shore:-1},route:[[-395,429],[-395,498],[-356,653],[-322,825],[-264,1060],
         [-195,1265],[-117,1253],[-167,952],[-184,681],[-219,453],[-286,340],[-357,327],[-395,372]]});
     const ferries=[
@@ -92,7 +100,8 @@ window.MTAMaritima=(()=>{
         route:[[-365,-232],[-365,-316],[-388,-523],[-427,-708],[-580,-945],[-574,-1100],[-421,-1122],[-282,-925],[-207,-693],[-238,-456],[-271,-307],[-319,-174],[-353,-164]]},
       {id:"catamara-baia-sul",name:"Catamarã Baía Sul",cat:true,dock:{x:-102,z:257,yaw:0,shore:1},
         route:[[-102,257],[-101,340],[-137,571],[-179,803],[-284,868],[-355,756],[-375,555],[-331,375],[-286,282],[-193,233],[-127,222]]},
-    ].map(config=>window.MTACargueiro.mount(world,style,kits,config));
+      ...ilha?[{id:"catamara-lagoa",cat:true},{id:"catamara-ingleses",cat:true}]:[],
+    ].map(mountCargo);
     const patrols=[
       {id:"guarda-da-baia",name:"Patrulha Guarda da Baía",naval:true,moored:true,
         dock:{x:-142,z:-217,yaw:Math.PI,shore:1}},
@@ -100,7 +109,8 @@ window.MTAMaritima=(()=>{
         route:[[-269,-412],[-273,-492],[-299,-660],[-325,-915],[-435,-1091],[-462,-1180],[-396,-1243],[-311,-1130],[-192,-843],[-176,-579],[-182,-383],[-230,-343],[-260,-355]]},
       {id:"corveta-baia-sul",name:"Corveta Baía Sul",naval:true,dock:{x:-360,z:281,yaw:0,shore:-1},
         route:[[-360,281],[-366,365],[-334,523],[-290,774],[-218,887],[-156,757],[-150,560],[-190,381],[-256,278],[-309,239]]},
-    ].map(config=>window.MTACargueiro.mount(world,style,kits,config));
+    ].map(mountCargo);
+    if(ilha)for(const o of world.scene.children.slice(antes))o.userData.ilhaMar=true;   // ilha-mundo.js mantém em cena
     const vessels=[main,resort,cargo,dockCargo,south,...ferries,...patrols];
     const get=()=>vessels.find(v=>v.id===aboard);
     const first=method=>{

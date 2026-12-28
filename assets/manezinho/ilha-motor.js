@@ -638,7 +638,7 @@ window.MTAIlha = (() => {
       const h = Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1, h2 = h * 97 % 1, x = (a + h - .5) * VAO, y = (b + h2 - .5) * VAO, d = Math.hypot(x - X, y - z);
       if (d > RAIO_CAPIM || k >= CAPIM) continue;
       const t = tiles.get(Math.floor((x - OX) / LADO) + "_" + Math.floor(y / LADO)), c = t?.classe?.[((y - t.z) / CLASSE | 0) * (LADO / CLASSE) + ((x - t.x) / CLASSE | 0)];
-      if (c !== 2 && c !== 5 || c === 2 && h2 > .72 || t.calcada?.[(y - t.z | 0) * LADO + (x - t.x | 0)]) continue;
+      if (c !== 2 && c !== 5 || c === 2 && h2 > .72 || height(x, y) < .75 || t.calcada?.[(y - t.z | 0) * LADO + (x - t.x | 0)]) continue;
       const some = Math.min(1, (RAIO_CAPIM - d) / 9), alt = (c === 2 ? .09 + .10 * h : .24 + .42 * h) * some, l = (c === 2 ? .5 : .8) * (.7 + .6 * h2) * (.5 + .5 * some), g = h * 6.28, co = Math.cos(g) * l, si = Math.sin(g) * l;
       e.set([co, 0, -si, 0, 0, alt, 0, 0, si, 0, co, 0, x, height(x, y) - SOLO - .01, y, 1], k++ * 16);
     }
@@ -1058,7 +1058,7 @@ window.MTAIlha = (() => {
       V.noite.value = dbg.hours > 18.2 || dbg.hours < 5.8 ? 1 : 0; V.rebate.value = V.noite.value ? .02 : .1;
       V.mostrarRua(naIlha && dbg.state === "play" ? painelDaRua(p.x, p.z) : null);
       for (const t of [...tiles.values()]) dist(t) > SOLTA ? soltar(t) : detalhe(t);
-      if (naIlha || viagem) pedirPerto(3, 3);
+      if (naIlha || viagem || dbg.state === "title") pedirPerto(3, 3);
       if (naIlha && jogando) plantarCapim(foco.x, foco.z);
     }
     // montagem com orçamento: o mais perto primeiro

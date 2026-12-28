@@ -21,7 +21,7 @@ window.MTAIlhaMundo = (() => {
     const { cena, corte, mundo, predios } = ctx, cidade = mundo.locations.city;
     // a cadeia fica: é um interior fechado, usado quando o jogador é preso
     const cadeia = cidade.places.find(p => p.id === "cadeia");
-    for (const o of velhos) if (o !== cadeia?.group && o.parent === cena) { cena.remove(o); est.fora++; }
+    for (const o of velhos) if (o !== cadeia?.group && !o.userData.ilhaMar && o.parent === cena) { cena.remove(o); est.fora++; }
     velhos.length = 0;
     cidade.places.splice(0, Infinity, ...(cadeia ? [cadeia] : []));
     const ligado = o => { while (o.parent) o = o.parent; return o === cena; };
@@ -31,7 +31,7 @@ window.MTAIlhaMundo = (() => {
     const salas = window.__mtaDebug.INTERIORS;
     salas.splice(0, salas.length, ...salas.filter(r => cadeia && Math.hypot(r.x - cadeia.x, r.z - cadeia.z) < 45));
     mundo.cityObjs = [];
-    const col = mundo.col, ficam = cadeia ? col.all.filter(b => Math.hypot(b.x - cadeia.x, b.z - cadeia.z) < 45) : [];
+    const col = mundo.col, ficam = col.all.filter(b => b.x > LIMITE || cadeia && Math.hypot(b.x - cadeia.x, b.z - cadeia.z) < 45);
     est.colisores = col.all.length - ficam.length;
     col.map.clear();
     col.all = [];
@@ -293,15 +293,17 @@ window.MTAIlhaMundo = (() => {
   }
 
   // ---------------------------------------------------------------- vagas: a frota inteira espalhada pela ilha
-  const CARROS = ["berbigao", "anchova", "garoupa", "robalo", "marlim", "moreia", "golfinho", "vinish_sport_sedan", "cruze_ltz_2014", "taxi", "blue-sedan-car", "brown-sedan-car", "1990s-luxury-sedan",
-    "all-terrain-station-wagon", "1970s-two-door-suv", "electric-pickup-truck", "jipe", "grand_tourer", "tubarao", "muscle_coupe", "jdm-tuner-sports-car", "four-door-soft-top-4x4", "electric-convertible", "camaro_ss"];
-  const DUAS = ["bigua", "gaivota", "cafe-racer-motorcycle", "chopper-motorcycle", "street-motorcycle", "sport-motorcycle", "bicicleta", "bicicleta_urbana", "skate", "patinete"];
-  // o que cada destino oferece, do mais perto para o mais longe
-  const NO_INICIO = [["ferrari_458", 0xad151c], ["cruze_ltz_2014", 0xf6f4f1], ["grand_tourer", 0x6e2439], ["muscle_coupe", 0xe46624], ["vinish_supercar", 0xf3c329], ["sport-motorcycle"], ["bigua"], ["bicicleta_urbana"], ["beijaflor"], ["viatura"]];
-  const EXTRAS = [[["viatura_classica"], ["armored-security-van"], ["onibus"]], [["electric-convertible"], ["patinete"], ["taxi"]], [["ferrari_458"], ["chopper-motorcycle"], ["beijaflor_militar"]], [["jipe"], ["skate"]], [["four-door-soft-top-4x4"], ["cafe-racer-motorcycle"]],
-    [["gt-race-car"], ["street-motorcycle"], ["tecoteco"]], [["caminhao"], ["bicicleta"]], [["jipe"], ["gaivota"]], [["green-utility-atv"], ["berbigao"]], [["fire-chief-suv"], ["robalo"]], [["vinish_sport_sedan"], ["bigua"]],
-    [["ferrari_458", 0xf2c230], ["vinish_supercar"], ["beijaflor"]], [["camaro_ss"], ["cafe-racer-motorcycle"], ["bernuncia"]], [["tanque"], ["beijaflor_militar"], ["army-cargo-truck"]], [["formula_ferrari"], ["skate"]], [["armored-personnel-carrier"], ["jipe"]]];
-  const NA_AGUA = { "Beira-Mar Norte": ["lancha", "jetski", "iate"], "Lagoa da Conceição": ["canoa", "jetski"], "Barra da Lagoa": ["traineira", "baleeira"], "Ribeirão da Ilha": ["baleeira", "canoa"], "Santo Antônio de Lisboa": ["baleeira", "lancha"], "Jurerê Internacional": ["luxury-motor-yacht", "jetski"], "Canasvieiras": ["lancha", "catamara"], "Pântano do Sul": ["traineira"] };
+  // a mesma frota e as mesmas proporções do trânsito (frota.js, preferredTraffic); nada de blindados, caminhões ou ônibus parados
+  const PESOS = Object.entries(window.MTAFleet?.preferredTraffic ?? { ferrari_458: 1 }), TOTAL = PESOS.reduce((v, q) => v + q[1], 0);
+  const sorteia = v => { for (const [key, peso] of PESOS) if ((v -= peso / TOTAL) <= 0) return key; return "ferrari_458"; };
+  const DUAS = ["sport-motorcycle", "bigua", "gaivota", "bicicleta_urbana", "patinete"];
+  // o que cada destino oferece, do mais perto para o mais longe (o helicóptero vem de helicopteros.js)
+  const NO_INICIO = [["ferrari_458", 0xad151c], ["cruze_ltz_2014", 0xf6f4f1], ["grand_tourer", 0x6e2439], ["muscle_coupe", 0xe46624], ["vinish_supercar", 0xf3c329], ["sport-motorcycle"], ["bigua"], ["bicicleta_urbana"], ["viatura"]];
+  const EXTRAS = [[["ferrari_458", 0xad151c], ["vinish_supercar"], ["sport-motorcycle"]], [["ferrari_458", 0xf2c230], ["muscle_coupe"]], [["ferrari_458", 0xad151c], ["grand_tourer"], ["bicicleta_urbana"]], [["mint_muscle"], ["ferrari_458"]]];
+  const NA_AGUA = { "Beira-Mar Norte": ["lancha", "jetski", "iate", "pirata_escuna"], "Lagoa da Conceição": ["canoa", "jetski", "lancha"], "Barra da Lagoa": ["traineira", "baleeira", "jetski"], "Ribeirão da Ilha": ["baleeira", "canoa"], "Santo Antônio de Lisboa": ["baleeira", "lancha", "pirata_escuna"],
+    "Jurerê Internacional": ["luxury-motor-yacht", "jetski", "lancha", "catamara"], "Canasvieiras": ["pirata_brigue", "lancha", "catamara", "jetski"], "Jurerê Tradicional": ["catamara", "jetski"], "Ingleses": ["traineira", "jetski", "lancha"], "Pântano do Sul": ["traineira", "baleeira"], "Armação": ["traineira", "pirata_escuna"],
+    "Ponta das Canas": ["traineira", "jetski"], "Sambaqui": ["baleeira", "lancha"], "Cacupé": ["iate", "jetski"], "Coqueiros": ["lancha", "jetski"], "Daniela": ["jetski", "lancha"] };
+  const NA_PRAIA = ["jetski", "jetski", "lancha", "jetski", "catamara", "jetski", "baleeira", "passeio"];   // fundeados diante dos guarda-sóis
   const pedidos = new Map();               // ladrilho → veículos especiais que ele deve receber
   I.destinos.forEach((q, k) => {
     const i = Math.floor((q.x - OX) / LADO), j = Math.floor(q.z / LADO), lista = q.x === I.partida.x && q.z === I.partida.z ? NO_INICIO : EXTRAS[k % EXTRAS.length];
@@ -350,9 +352,20 @@ window.MTAIlhaMundo = (() => {
         if (criar(lista, p.agua[achados], undefined, x, z, a, { near: 520, y: 0 })) achados++; else p.agua.splice(achados, 1);
       }
     }
+    // praias: jet skis e barcos na água rasa mais próxima dos guarda-sóis
+    const sois = window.MTAIlhaPraia?.sois[t.chave] ?? [];
+    for (let n = 0, k = 0; sois.length > 14 && k < 8 && n < 4; k++) {
+      const q = 2 * (r() * sois.length / 2 | 0), x0 = t.x + sois[q], z0 = t.z + sois[q + 1], a0 = r() * 6.283;
+      busca: for (let d = 24; d < 190; d += 9) for (let a = 0; a < 16; a++) {
+        const x = x0 + Math.sin(a0 + a * .3927) * d, z = z0 + Math.cos(a0 + a * .3927) * d;
+        if ([0, 1, 2, 3, 4, 5].some(o => I.height(x + Math.cos(o * 1.047) * 6, z + Math.sin(o * 1.047) * 6) > -1.1)) continue;
+        if (!ctx.vagas.some(v => Math.hypot(v.x - x, v.z - z) < 16) && criar(lista, NA_PRAIA[(t.i + t.j + n) % NA_PRAIA.length], undefined, x, z, r() * 6.283, { y: 0, near: 300 })) n++;
+        break busca;
+      }
+    }
     for (let n = 0, k = 0; k < 16 && n < 5 && es.length; k++) {
-      const e = es[r() * es.length | 0], duas = r() < .22, fonte = duas ? DUAS : CARROS;
-      if (tenta(e, fonte[r() * fonte.length | 0], undefined)) n++;
+      const e = es[r() * es.length | 0], duas = r() < .16;
+      if (tenta(e, duas ? DUAS[r() * DUAS.length | 0] : sorteia(r()), undefined)) n++;
     }
   }
   /** Tira de cena o que ficou longe, para a frota não crescer durante uma viagem comprida. */
@@ -366,15 +379,26 @@ window.MTAIlhaMundo = (() => {
     v.v = null;
     return true;
   }
+  /** Um helicóptero à espera em todo lugar em que se chega. A vaga pertence ao ladrilho em que o jogador está. */
+  function heliAqui(x, z, nome) {
+    const q = nome ? null : I.destinos.find(q => Math.hypot(q.x - x, q.z - z) < 260), v = window.MTAHelicopteros?.garantir(x, z, nome ?? q?.nome ?? I.zone(x, z));
+    if (!v || v.ilha) return;
+    v.ilha = true;
+    const k = Math.floor((v.x - OX) / LADO) + "_" + Math.floor(v.z / LADO);
+    if (!vagasDe.has(k) && I.tiles.get(k)?.montado) criarVagas(I.tiles.get(k));
+    if (!vagasDe.has(k)) vagasDe.set(k, []);
+    vagasDe.get(k).push(v);
+  }
   /** O jogador acabou de chegar a um lugar: os carros em volta já devem estar lá. */
   function chegou() {
     const t0 = performance.now(), p = window.__mtaDebug.player.pos;
     for (const t of I.tiles.values()) if (t.montado && t.col && !vagasDe.has(t.chave) && Math.hypot(t.cx - p.x, t.cz - p.z) < 520) criarVagas(t);
+    heliAqui(p.x, p.z);
     est.vagasMs = Math.round(performance.now() - t0);
     ctx.estacionar();
     est.chegadaMs = Math.round(performance.now() - t0);
   }
-  let varre = 0;
+  let varre = 0, heliEm = null;
   function cuidarDasVagas(dbg) {
     const agora = performance.now();
     if (agora < varre) return;
@@ -382,14 +406,18 @@ window.MTAIlhaMundo = (() => {
     for (const v of ctx.vagas) if (v.ilha) recolher(v, dbg.player, dbg.traffic);
     for (const [k, lista] of vagasDe) if (!I.tiles.has(k)) {
       const presas = lista.filter(v => !recolher(v, dbg.player, dbg.traffic));
-      for (const v of lista) if (!presas.includes(v)) ctx.vagas.splice(ctx.vagas.indexOf(v), 1);
+      for (const v of lista) if (!presas.includes(v)) { ctx.vagas.splice(ctx.vagas.indexOf(v), 1); if (v.blip) window.MTAHelicopteros.esquecer(v); }
       if (presas.length) vagasDe.set(k, presas); else vagasDe.delete(k);
     }
     // um ladrilho por vez, já com os colisores no lugar
     if (I.fila) return;
     let perto = null, md = 1e9;
     for (const t of I.tiles.values()) if (t.montado && t.col && !vagasDe.has(t.chave)) { const q = Math.hypot(t.cx - dbg.player.pos.x, t.cz - dbg.player.pos.z); if (q < md) { md = q; perto = t; } }
-    if (perto) criarVagas(perto);
+    if (perto) return criarVagas(perto);
+    // quem chega dirigindo a um bairro também encontra o helicóptero dele
+    const p = dbg.player.pos, q = I.destinos.find(q => q !== heliEm && Math.hypot(q.x - p.x, q.z - p.z) < 300);
+    if (q && dbg.player.mode !== "dead") { heliEm = q; { const c = I.chegadaEm(q, false); heliAqui(c[0], c[1], q.nome); }; }
+    else if (heliEm && Math.hypot(heliEm.x - p.x, heliEm.z - p.z) > 900) heliEm = null;
   }
 
   // ---------------------------------------------------------------- hospital e cadeia
@@ -399,8 +427,9 @@ window.MTAIlhaMundo = (() => {
     leito = null;
     return { name: h.nome, recovery: { x: p[0], y: I.height(p[0], p[1]), z: p[1], yaw: p[2] } };
   }
-  let solto = 0;
+  let solto = 0, caido = false;
   function quadro(dbg) {
+    if (ctx) window.MTAIlhaPraia?.quadro(dbg);
     if (!ctx || dbg.state === "title" || dbg.state === "loading") return;
     const p = dbg.player, preso = ctx.mundo.locations.city.jail?.detained;
     if (dbg.state !== "map") mapaAberto = false;
@@ -411,6 +440,8 @@ window.MTAIlhaMundo = (() => {
     if (p.pos.x < LIMITE && !preso && dbg.state === "play" && p.mode === "foot") {
       if (++solto > 20) { solto = 0; const q = I.chegadaEm({ x: foco.x, z: foco.z }, false); dbg.teleport(q[0], q[1], q[2]); chegou(); dbg.hud()?.msg(`Você está de volta à rua, em <b>${I.zone(q[0], q[1])}</b>.`, 4); }
     } else solto = 0;
+    if (caido && p.mode === "foot" && p.pos.x > LIMITE) chegou();     // acordou no hospital
+    caido = p.mode === "dead";
     if (dbg.state === "play") cuidarDasVagas(dbg);
   }
 
@@ -420,13 +451,31 @@ window.MTAIlhaMundo = (() => {
     if (I.viajar(q)) m.textContent = `Indo para ${q.nome}…`;
     else m.textContent = I.viagem ? `Já estamos indo para ${I.viagem}…` : "Para viajar, fique em terra: a pé ou de carro.";
   }
-  const ola = quem => `Bem-vindo a <b>${I.partida.nome}</b>, ${quem}! Esta é a Ilha em tamanho real. Aperte <b>M</b> para o mapa e o GPS, ou <b>Esc</b> para viajar.`;
+  const ola = quem => `Bem-vindo a <b>${onde}</b>, ${quem}! Esta é a Ilha em tamanho real. Há um <b>helicóptero</b> 🚁 por perto. Aperte <b>M</b> para o mapa e o GPS, ou <b>Esc</b> para viajar.`;
+
+  // ---------------------------------------------------------------- escolher o bairro na tela de título
+  let nascendo = 0, onde = I.partida.nome;
+  /** Leva o ponto de partida para o destino q, ainda no título; o botão fica à espera das ruas de lá. */
+  async function nascer(q, botao) {
+    const vez = ++nascendo, dbg = window.__mtaDebug, p = I.chegadaEm(q, false);
+    [inicio.x, inicio.z, inicio.yaw] = p;
+    onde = q.nome;
+    I.foco.x = p[0]; I.foco.z = p[1];
+    if (botao) { botao.dataset.texto ??= botao.textContent; botao.disabled = true; botao.textContent = "CARREGANDO…"; }
+    const t0 = performance.now();
+    while (vez === nascendo && performance.now() - t0 < 15000 && !(performance.now() - t0 > 400 && I.cercado(p[0], p[1]))) await new Promise(r => setTimeout(r, 60));
+    if (vez !== nascendo) return;
+    dbg.teleport(p[0], p[1], p[2]);
+    chegou();
+    if (botao) { botao.disabled = false; botao.textContent = botao.dataset.texto; }
+  }
 
   // ---------------------------------------------------------------- abertura (chamada pelo jogo antes de compilar os materiais)
   async function abrir(c) {
     const t0 = performance.now();
     ctx = c;
     limpar();
+    lugares.push(...ctx.mundo.placeBlips.filter(b => b.x > LIMITE));   // navios e cais
     ctx.mundo.placeBlips.splice(0, Infinity, ...lugares);
     ctx.mundo.locations.city.nearestHospital = acordar;
     ctx.vagas.length = 0;
@@ -439,5 +488,5 @@ window.MTAIlhaMundo = (() => {
     est.aberturaMs = Math.round(performance.now() - t0);
   }
 
-  return Object.freeze({ inicio, est, vista, lugares, hospitais, marcar, fechar, abrir, mapa, abrindoMapa, rota, cruzamento, chegou, onibus, ola, quadro, get vagas() { return ctx?.vagas; } });
+  return Object.freeze({ inicio, est, vista, lugares, hospitais, marcar, fechar, abrir, mapa, abrindoMapa, nascer, rota, cruzamento, chegou, onibus, ola, quadro, get vagas() { return ctx?.vagas; } });
 })();
