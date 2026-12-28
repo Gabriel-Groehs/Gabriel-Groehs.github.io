@@ -81,3 +81,16 @@ Clube Oriente, segunda chaminé da fábrica Vetter, Igreja Evangélica de Campo 
 - Rio dos Sinos sem os riscos brancos; parque eólico de Osório visível da estrada.
 - Medição (mesma máquina, mesma hora): 10,9/12,4 ms por quadro antes e 11,7/12,0 ms depois, no Centro.
 - Números das linhas e empresas nos ônibus são do jogo; onde o mapa não tem ponto por mais de 600 m, a parada foi criada no meio da quadra.
+
+## Lote de 28/12/2026 (madrugada): aulas na Feevale, apartamentos, térreos abertos e ruas cheias de carros
+
+- **Feevale** (`vs-plantas.js`): 12 prédios com hall, duas salas de aula, laboratório próprio, biblioteca e cantina. `E` senta na carteira; o professor explica em quatro passos, faz uma pergunta e a resposta certa rende bolsa. São 24 aulas e um diploma.
+- **Rua Cinco de Abril, 200**: as seis escadas levam ao primeiro andar; apartamento de três quartos de cada lado, com piso de taco, cozinha, serviço e banheiro.
+- **Faccentro** (nº 287), **West Coast / Grupo Priority** (Ivoti) e **três casas geminadas** da Av. Rubem Berta: fachada própria (`vs-fachadas.js`) e interior.
+- **Portarias**: os edifícios sem loja têm saguão, escada e apartamento no primeiro andar.
+- **Térreos comuns** (`vs-terreos.js`): cada loja pintada na fachada virou uma loja em que se entra, com o mesmo nome na porta. O worker mede as fachadas; oito ramos com mobília, atendente e algo para fazer. São uns 13 mil endereços carregados em volta do Centro.
+- **Carros estacionados** (`vs-estacionados.js`): centenas de vagas junto ao meio-fio, desenhadas como instâncias; perto do jogador entra o carro de verdade, que se pode levar. O trânsito desvia para o outro lado da rua (`e.vsLado` em `faixa`). `?estacionados=0` desliga. Trânsito em movimento 25% maior.
+- Falas de Floripa que vinham dos módulos compartilhados são trocadas no balão (`nh-falas.js`).
+- Desenhar os carros parados não mudou o tempo de quadro na comparação alternada (27 a 31 ms com e sem, máquina ocupada). Os poucos carros de verdade ao lado do jogador custam alguns milissegundos.
+
+Aproximações deste lote: divisão interna do apartamento deduzida das escadas, das janelas e de fotos de anúncio; fachadas e interiores do Faccentro, da West Coast e das casas geminadas sem foto de referência; posição das casas geminadas provisória, falta o número; aulas, professores e curso de cada prédio em parte inventados; nomes das lojas comuns inventados.

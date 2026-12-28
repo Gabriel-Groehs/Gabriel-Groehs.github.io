@@ -77,3 +77,8 @@ window.NHFalas = Object.freeze({
   // os menus nascem enquanto o jogo carrega: três passadas depois do título bastam
   const espera = setInterval(() => { if (window.__mtaDebug?.state !== "title" && window.__mtaDebug?.state !== "play") return; clearInterval(espera); troca(); setTimeout(troca, 2500); setTimeout(troca, 9000); }, 500);
 })();
+/* Falas de Floripa que ainda vêm dos módulos compartilhados: trocadas na hora em que aparecem no balão. */
+(() => {
+  const TROCA = [[/Ó-lhó-lhó/gi, "Bah, guri"], [/Ixtepô/gi, "Bah"], [/manezinho/gi, "vizinho"], [/dazumbanda/gi, "tri legal"], [/\bTás\b/g, "Tu tá"], [/\btás\b/g, "tu tá"], [/,? querido\b/gi, ", tchê"]];
+  const t = setInterval(() => { const h = window.__mtaDebug?.hud?.(); if (!h?.say) return; clearInterval(t); const say = h.say; h.say = function (p, texto, ...r) { if (typeof texto === "string") for (const [a, b] of TROCA) texto = texto.replace(a, b); return say.call(this, p, texto, ...r); }; }, 500);
+})();

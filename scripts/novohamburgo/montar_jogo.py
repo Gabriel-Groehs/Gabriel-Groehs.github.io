@@ -14,12 +14,12 @@ NOSSOS = RAIZ / 'assets/novohamburgo'
 # módulos de Floripa que não têm papel aqui
 FORA = ['entrada', 'mansao-acores', 'ilha-banhistas', 'ilha-mar', 'ilha/mar', 'ilha-obras']
 TROCAS = {'ilha/grafo': 'dados/grafo', 'ilha/marcos': 'dados/marcos', 'ilha-visual': 'nh-visual', 'ilha-marcos': 'nh-marcos', 'ilha-lugares': 'nh-lugares', 'ilha-motor': 'nh-motor', 'ilha-mundo': 'nh-mundo', 'helicopteros': 'nh-helicopteros', 'cidade-visitavel': 'nh-visitavel'}
-DEPOIS = {'dados/grafo': ['vs-graficos'], 'nh-marcos': ['vs-modelos', 'vs-abril', 'vs-centro', 'vs-outlet', 'vs-tunel', 'vs-litoral', 'dados/bourbon', 'vs-bourbon', 'nh-cidade'], 'nh-mundo': ['vs-missoes', 'vs-fluidez', 'vs-oclusao', 'vs-portas', 'vs-dudu', 'dados/paradas', 'vs-onibus'], 'expansao': ['nh-personagens', 'nh-falas']}
+DEPOIS = {'dados/grafo': ['vs-graficos', 'vs-terreos'], 'nh-marcos': ['vs-modelos', 'vs-abril', 'vs-fachadas', 'vs-centro', 'vs-outlet', 'vs-tunel', 'vs-litoral', 'dados/bourbon', 'vs-bourbon', 'nh-cidade', 'vs-plantas'], 'nh-mundo': ['vs-missoes', 'vs-fluidez', 'vs-oclusao', 'vs-portas', 'vs-dudu', 'dados/paradas', 'vs-onibus', 'vs-estacionados'], 'expansao': ['nh-personagens', 'nh-falas']}
 
 TEXTOS = [
     ('Ó-lhó-lhó, que malandro!', 'Bah, que malandro!'), ('Paraquedas aberto, manezinho!', 'Paraquedas aberto, tchê!'), ('Pôr do sol na Ilha!', 'Pôr do sol no Vale!'),
     ('Rajadas de vento sul na Ilha.', 'Rajadas de minuano no Vale.'), ('<b>Vento sul chegando!</b> Ó, vai chover, querido!', '<b>Minuano chegando!</b> Vai chover, tchê!'),
-    ('<b>Vento sul!</b> Chuva na Ilha.', '<b>Minuano!</b> Chuva no Vale do Sinos.'), ('Reforços máximos na Ilha.', 'Reforços máximos na cidade.'), ('Acendendo os postes da Beira-Mar…', 'Acendendo os postes da Nações Unidas…'),
+    ('<b>Vento sul!</b> Chuva na Ilha.', '<b>Minuano!</b> Chuva no Vale do Sinos.'), ('Reforços máximos na Ilha.', 'Reforços máximos na cidade.'), ('Acendendo os postes da Beira-Mar…', 'Acendendo os postes da Nações Unidas…'), ('Plantando coqueiros no Campeche', 'Plantando ipês e plátanos'),
     ('Aqui é o Exército, manezinho!', 'Aqui é o Exército, tchê!'), ('Bom proveito, querido!', 'Bom proveito, tchê!'), ('Cuidado com o buraco, querido!', 'Cuidado com o buraco, tchê!'), ('Dazumbanda, aproveita!', 'Aproveita, tchê!'),
     ('Encosta, manezinho!', 'Brigada Militar, encosta!'), ('Foge, manezinho!', 'Foge, tchê!'), ('Ixtepô! Sai de perto!', 'Bah! Sai de perto!'), ('Tás liso! A passagem custa R$', 'Tu tá liso! A passagem custa R$'),
     ('Tás liso, querido? Volta com dinheiro, ó!', 'Tá liso, tchê? Volta com dinheiro!'), ('Tás tolo, carro?', 'Tá louco, carro?'), ('Tás tolo, que pressa!', 'Bah, que pressa!'), ('Ó-lhó-lhó, que motorista!', 'Bah, que motorista!'),

@@ -58,10 +58,11 @@ FOTOS = {'schmitt': 313834619, 'scheffel': 313834618, 'piedade': 313827145, 'cas
          'cinema': (7440, -780), 'villaella': (7562, -720), 'colunata': (7351, -811), 'palco': 625691434,
          'ivotisp': 95469321, 'enx1': 480760095, 'enx2': 480760096, 'enx3': 480760097, 'enx4': 480760098, 'enx5': 480760099, 'enx6': 480760100,
          'fv_lilas': 823265211, 'fv_conv': 823265226, 'fv_rosa': 823265227, 'fv_bicolor': 823265228, 'fv_verde': 1040873971, 'fv_amarelo': 1040873972, 'fv_azul': 1040873973, 'fv_cinza': 1040876685,
-         'fv_marrom': 1040876686, 'fv_arenito': 1040876687, 'fv_vermelho': 1040876688, 'fv_branco': 1040876689}
+         'westcoast': 562522006, 'fv_marrom': 1040876686, 'fv_arenito': 1040876687, 'fv_vermelho': 1040876688, 'fv_branco': 1040876689}
 # prédios que o mapa junta com o vizinho: contorno medido na vista aérea (cantos da frente primeiro)
-CONTORNOS = {'abril200': [(-126.8, 155.6), (-102.0, 145.2), (-123.4, 94.2), (-148.2, 104.6)]}
-FRENTES = {'abril200': (.4, 1), 'reis': (0, -1), 'catedral': (.2, -1), 'cinema': (0, 1), 'colunata': (0, 1)}      # lado da fachada, conferido nas fotos (x para leste, z para sul)
+CONTORNOS = {'abril200': [(-126.8, 155.6), (-102.0, 145.2), (-123.4, 94.2), (-148.2, 104.6)],
+             'faccentro': [(-34.6, 130.0), (-20.3, 124.5), (-11.7, 146.9), (-26.0, 152.4)]}      # Rua Cinco de Abril, 287
+FRENTES = {'abril200': (.4, 1), 'faccentro': (-.36, -.93), 'westcoast': (-1, -.13), 'rubem': (.577, -.816), 'reis': (0, -1), 'catedral': (.2, -1), 'cinema': (0, 1), 'colunata': (0, 1)}      # lado da fachada, conferido nas fotos (x para leste, z para sul)
 IGREJA_CURTA = ('catedral', 'ascensao', 'reis', 'reus', 'piedade', 'matrizsl', 'ivotisp')      # abrem no lado curto
 # monumentos e construções que o mapa registra só como ponto
 SOLTOS = {'mirante': (7403, -902), 'largo': (7323, -859), 'curtidor': (-3675, -3775), 'imigrante1924': (-1288, 8217), 'sapateiro': (28, -283), 'belvedere': (-2504, -10645)}
@@ -69,6 +70,7 @@ PONTES = {'julho25': (107499002, 0), 'imperador': (184141207, 56)}      # via do
 PRACAS = r'Praça|Parc[ãa]o|Parque Henrique'
 if fontes_nh.MAR:          # Tramandaí e Imbé: os marcos da orla têm modelo próprio em vs-litoral.js
     IGREJAS, HISTORICOS, TEMPLOS, PORTAS, NOVAS, LANCHES, ESPECIAIS, CONTORNOS, PONTES = {372592340: (2, 1, 0x4C86B8, 0x5A3A22, 0, 0)}, {}, {}, {}, {}, {}, {}, {}, {}
+    CONTORNOS = {'rubem': [(3967.8, 20058.5), (3980.5, 20067.5), (3973.6, 20077.3), (3960.9, 20068.3)]}      # três casas geminadas da Av. Rubem Berta: posição provisória, falta o número
     FOTOS = {'ceclimar': 270761055, 'osorio': 386700882}
     SOLTOS = {'plataforma': (4938, 21615), 'farol': (4145, 21931), 'iemanja': (4328, 21976), 'peixe': (4300, 19239), 'portico': (-907, 20176), 'letreiro': (5026, 20219), 'janela': (4977, 20341), 'amar': (4858, 20673),
               'letreiroimbe': (5794, 18164), 'castelinho': (5638, 17154), 'abrilina': (4368, 19140), 'obelisco': (5075, 19957)}
@@ -134,7 +136,7 @@ def fachada(pol, p, arvore, ruas, minimo=2.6, longe=200):
     return melhor and melhor[1:]
 
 
-def dono(pol, pols, arvore, parte=.4):
+def dono(pol, pols, arvore, parte=.4):      # parte: quanto do prédio antigo precisa cair no contorno novo para ele sair
     q = [k for k in arvore.query(pol, predicate='intersects') if pols[k].intersection(pol).area > parte * pols[k].area]
     return [[round(p.x, 1), round(p.y, 1), 0] for p in (pols[k].representative_point() for k in q)]
 
@@ -184,7 +186,7 @@ def obras(pols, alt, arvore, ruas):
         if k in FRENTES:
             i, l = max(((a, b) for a in (0, 1) for b in (1, -1)), key=lambda q: float(np.dot(eixos[q[0]] * q[1], FRENTES[k])))
             n = eixos[i] * l
-        s[k] = {'m': base.malha(shapely.geometry.polygon.orient(pol.simplify(.3))), 'c': [round(float(v), 1) for v in m], 'n': [round(float(v), 4) for v in n], 'w': round(float(tam[1 - i]), 1), 'd': round(float(tam[i]), 1), 'troca': dono(pol, pols, arvore)}
+        s[k] = {'m': base.malha(shapely.geometry.polygon.orient(pol.simplify(.3))), 'c': [round(float(v), 1) for v in m], 'n': [round(float(v), 4) for v in n], 'w': round(float(tam[1 - i]), 1), 'd': round(float(tam[i]), 1), 'troca': dono(pol, pols, arvore, .05 if k in ('faccentro', 'rubem') else .4)}
         print(f"  {k}: centro {s[k]['c']}, frente {s[k]['n']}, {s[k]['w']} x {s[k]['d']} m, {len(s[k]['troca'])} prédios trocados")
     return s
 

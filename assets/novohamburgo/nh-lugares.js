@@ -28,12 +28,22 @@ window.MTAIlhaLugares = (() => {
   for (const [k, q] of (D.igrejas ?? []).entries()) lista.push({ k: 2e5 + k, nome: q[0].replace(/^Paróquia (de )?/, "Igreja "), cat: "igreja", x: q[1] + q[5] * (q[4] / 2 + .4) + OX, z: q[2] + q[6] * (q[4] / 2 + .4), nx: q[5], nz: q[6], w: 4, alt: 8, semPlaca: true, historica: !!q[12], friso: q[9] });
   // lojas que o mapa põe dentro do Bourbon não ganham porta na rua: elas estão lá dentro (vs-bourbon.js)
   if (window.VSBourbon) for (let i = lista.length; i--;) if (lista[i].nome !== "Bourbon Shopping" && window.VSBourbon.contem(lista[i].x - OX, lista[i].z)) lista.splice(i, 1);
+  // lugares com planta própria (vs-plantas.js): salas da Feevale, apartamentos da 5 de Abril, Faccentro, West Coast e casas da Rubem Berta
+  for (const [k, q] of (window.VSPlantas?.lugares ?? []).entries()) { for (let i = lista.length; i--;) if (q.apaga?.test(lista[i].nome) && Math.hypot(lista[i].x - OX - q.x, lista[i].z - q.z) < 140) lista.splice(i, 1); lista.push({ k: 3e5 + k, w: 4, alt: 8, semPlaca: true, ...q, x: q.x + OX }); }
   const referencias = lista.filter(q => q.historica);
   for (const q of lista) if (q.cat === "shopping") q.grande = /bourbon/i.test(q.nome);
   // o Bourbon de Novo Hamburgo tem o interior de verdade no lugar (vs-bourbon.js): entra-se andando
   const noLugar = q => q.nome === "Bourbon Shopping" && !!window.VSBourbon;
   const CEL = 120, grade = new Map(), chave = (x, z) => Math.floor(x / CEL) + "_" + Math.floor(z / CEL);
-  for (const q of lista) { const c = chave(q.x, q.z); (grade.get(c) ?? grade.set(c, []).get(c)).push(q); }
+  const naGrade = q => { const c = chave(q.x, q.z); (grade.get(c) ?? grade.set(c, []).get(c)).push(q); };
+  lista.forEach(naGrade);
+  // térreos comuns: cada loja pintada na fachada vira um endereço em que se entra (nh-motor.js avisa quando o ladrilho chega e quando sai)
+  const terreos = new Map(); let kTerreo = 1e6;
+  function chegaram(ch, l) {
+    if (terreos.has(ch)) foram(ch);
+    terreos.set(ch, l.filter(q => !perto(q.x, q.z, q.w * .5 + 3).some(o => o.nx * q.nx + o.nz * q.nz > .7)).map(q => { Object.assign(q, { k: kTerreo++, semPlaca: true, terreo: true }); naGrade(q); return q; }));
+  }
+  function foram(ch) { for (const q of terreos.get(ch) ?? []) { const l = grade.get(chave(q.x, q.z)), i = l?.indexOf(q) ?? -1; if (i >= 0) l.splice(i, 1); } terreos.delete(ch); }
   function perto(x, z, r) {
     const s = [];
     for (let i = Math.floor((x - r) / CEL); i <= Math.floor((x + r) / CEL); i++) for (let j = Math.floor((z - r) / CEL); j <= Math.floor((z + r) / CEL); j++)
@@ -172,11 +182,14 @@ window.MTAIlhaLugares = (() => {
     return colher(K, q, () => sala(q, K, em));
   }
   /** O mesmo interior, na altura da calçada e atrás da fachada real: entra-se andando (vs-portas.js cuida do vão, da colisão e do carregamento). */
-  const continuo = q => q.cat !== "predio" && !noLugar(q);
+  const continuo = q => !noLugar(q);
   function montarRua(q) {
-    const K = kit(), igreja = q.cat === "igreja", rec = igreja ? .7 : .3, y = ctx.altura(q.x + q.nx * .9, q.z + q.nz * .9) + .03, tam = {};
-    const vao = q.semPlaca ? 3 : Math.min(4.25, Math.max(3, q.alt - .3)) - altPlaca(q) - .08;
-    const rua = { q, y, rec, igreja, presente: false, OW: igreja ? 1.35 : Math.max(1.5, Math.min(q.cat === "shopping" ? 12 : 7, q.w / 2 - .25)), OH: Math.max(2.3, Math.min(2.95, vao)), dw: 1.15, fila: [], etapas: [] };
+    const K = kit(), igreja = q.cat === "igreja", rec = igreja ? .7 : .3, y = q.terreo ? q.pe + .01 : ctx.altura(q.x + q.nx * .9, q.z + q.nz * .9) + .03, tam = {};
+    if (q.terreo) q.planta ??= q.faz();
+    const vao = q.semPlaca && !q.terreo ? 3 : q.terreo ? 2.75 + altPlaca(q) : Math.min(4.25, Math.max(3, q.alt - .3)) - altPlaca(q) - .08;
+    const rua = { q, y, rec, igreja, presente: false, OW: igreja ? 1.35 : Math.max(1.5, Math.min(q.cat === "shopping" ? 12 : 7, q.w / 2 - .25)), OH: Math.max(2.3, Math.min(2.95, vao)), dw: 1.15, fila: [], etapas: [], giro: igreja || !!q.planta?.giro, piso2: q.planta?.piso2 ?? 0, tabua: q.planta?.piso };
+    if (q.cat === "predio" && !q.planta) { q.planta = window.VSPlantas?.portaria?.(q); if (q.planta) { rua.giro = !!q.planta.giro; rua.piso2 = q.planta.piso2 ?? 0; rua.tabua = q.planta.piso; } }
+    if (q.planta) { rua.OW = q.planta.OW ?? q.planta.dw ?? 1.15; rua.dw = q.planta.dw ?? 1.15; rua.OH = q.planta.OH ?? 2.5; }
     const base = { id: "vs-rua-" + q.k, name: q.nome, street: "", yaw: Math.atan2(q.nx, q.nz), interno: true, rua: true, fora: () => !rua.presente, y };
     const em = (w, d) => (tam.w = w, tam.d = d, { ...base, x: q.x - q.nx * (d / 2 + rec), z: q.z - q.nz * (d / 2 + rec), w, d });
     const col = K.world.colliders, c0 = col.all.length, r0 = K.world.rooms.length;
@@ -185,8 +198,8 @@ window.MTAIlhaLugares = (() => {
       else if (q.cat === "hospital") { rua.dw = 2.4; K.hospital(em(38, 25)); rua.etapas.push(() => enfeitar(q, K, em, "hospital", 0)); }
       else sala(q, K, em, rua);
     });
-    rua.OW = Math.max(rua.OW, rua.dw + .1); rua.OW = Math.min(rua.OW, tam.w / 2 - .5);
-    s.colisores = col.all.slice(c0); s.salas = K.world.rooms.splice(r0); for (const r of s.salas) r.lightPower = 2.6;
+    rua.OW = Math.max(rua.OW, rua.dw + (rua.giro ? 0 : .1)); rua.OW = Math.min(rua.OW, tam.w / 2 - .5);
+    s.colisores = col.all.slice(c0); s.salas = K.world.rooms.splice(r0); for (const r of s.salas) r.lightPower = q.planta?.luz ?? 2.6;
     s.pontos = s.pontos.filter(p => !/^Sair/.test(p.label));
     // a mobília pesada vem depois, uma etapa por vez (um andar do shopping, por exemplo)
     s.etapas = rua.etapas.map(f => () => { const n = col.all.length, e = colher(K, q, f); e.colisores = col.all.slice(n); return e; }); delete rua.etapas;
@@ -228,12 +241,12 @@ window.MTAIlhaLugares = (() => {
   function sala(q, K, em, rua) {
     const W2 = { banco: [15, 13], mercado: [24, 18], loja: [18, 15], hotel: [18, 14], policia: [18, 14], academia: [18, 14], escola: [16, 13], predio: [12, 11], igreja: [11, 21] }[q.cat] ?? [14, 13];
     const lanche = /mcdonald|burger king|subway/i.test(q.nome), unicred = /unicred/i.test(q.nome);
-    const grande = /havan|koerich|milium|atacad|bistek|angeloni/i.test(q.nome), [w, d] = grande ? [36, 26] : lanche ? [20, 17] : unicred ? [18, 15] : W2, H = grande ? 5.4 : q.cat === "igreja" ? 7 : lanche ? 4.2 : 3.7;
+    const pl = q.planta, grande = /havan|koerich|milium|atacad|bistek|angeloni/i.test(q.nome), [w, d] = pl ? pl.tam : grande ? [36, 26] : lanche ? [20, 17] : unicred ? [18, 15] : W2, H = pl ? pl.H : grande ? 5.4 : q.cat === "igreja" ? 7 : lanche ? 4.2 : 3.7;
     const site = em(w, d), b = K.place(site), { box, slab, shape, label, pos, room, W, D } = b, { world, points } = K;
     const marca = MARCAS.find(m => m[0].test(q.nome)), cor = parseInt((marca?.[1] ?? (CORES[q.cat] ?? CORES.loja)[0]).slice(1), 16), CLARO = 0xe9e4d8, MAD = 0x8a6242, MET = 0x4b5660, PRETO = 0x24282d;
     const piso = { banco: 0xaeb0ac, bar: 0x6b4a33, restaurante: 0x9a7452, cafe: 0xa9835e, hospital: 0xe1e8e3, academia: 0x3b3f44, predio: 0xa89c86, igreja: 0x8f5f3e, hotel: 0xc9b99c }[q.cat] ?? 0xb9b5aa;
-    K.frame(b, 0, H, CLARO);
-    slab(0, 0, W * 2, D * 2, 0, piso);
+    K.frame(b, 0, H, pl?.parede ?? CLARO);
+    slab(0, 0, W * 2, D * 2, 0, pl?.chao ?? piso);
     box(0, H - .08, 0, W * 2, .16, D * 2, 0xf1efe8);
     if (rua) {
       // frente aberta para a rua: porta no meio, vitrine de vidro dos lados, parede no resto
@@ -247,20 +260,25 @@ window.MTAIlhaLugares = (() => {
         box(cx, .2, D, v, .4, .16, cor, true); box(cx, (OH + .4) / 2, D, v, OH - .4, .05, null, true); box(l * dw, OH / 2, D, .09, OH, .14, MET);
         for (let k = 1; k < v / 1.6; k++) box(l * (dw + k * 1.6), OH / 2, D, .06, OH, .1, MET);
       }
-      label("SAÍDA", 0, Math.min(H - .3, OH + .32), D - .13, 1.5, .28, Math.PI);
+      if (!pl?.semSaida) label("SAÍDA", 0, Math.min(H - .3, OH + .32), D - .13, 1.5, .28, Math.PI);
     } else {
       // frente: vitrine opaca clara (a rua de verdade está lá embaixo) e porta no meio
       for (const l of [-1, 1]) { box(l * (W / 2 + .75), H / 2, D, W - 1.5, H, .22, CLARO, true); box(l * (W / 2 + .75), 1.75, D - .13, W - 2.3, 2.1, .05, 0xbfd9e6); for (const t of [-.5, 0, .5]) box(l * (W / 2 + .75) + t * (W - 2.3), 1.75, D - .17, .07, 2.2, .06, MET); }
       box(0, H / 2, D, 3, H, .2, 0x9fb4c0, true); box(0, 1.25, D - .13, .06, 2.5, .05, MET); for (const l of [-1, 1]) box(l * 1.45, 1.35, D - .13, .1, 2.7, .08, MET);
       label("SAÍDA", 0, 2.95, D - .2, 1.7, .32, Math.PI);
     }
+    const ponto = (lx, lz, texto, use, nivel = 0, range = 1.9) => points.push({ ...pos(lx, lz, nivel), range, label: texto, use });
+    const planta = (lx, lz, y = 0) => { box(lx, y + .3, lz, .46, .6, .46, 0xd9d4c8, true); box(lx, y + .61, lz, .4, .03, .4, 0x4a3526); for (let k = 0; k < 11; k++) { const g = k * 2.4, r = .1 + (k % 4) * .06, h = y + .75 + (k * .37 % 1) * .75; shape("cone", lx + Math.cos(g) * r, h, lz + Math.sin(g) * r, .2, .75, .2, [0x3f6b39, 0x4d7f42, 0x35592f][k % 3], g, Math.cos(g) * .5, Math.sin(g) * .5); } };
+    if (pl) {
+      pl.monta({ q, b, K, world, points, box, slab, ramp: b.ramp, shape, label, pos, room, W, D, H, rua, ponto, planta, site, subir: () => subir(q) });
+      points.push({ ...pos(0, D - 1.3), yaw: site.yaw + Math.PI, range: 1.5, label: "Sair · " + q.nome, use() { } });
+      b.finish(); return;
+    }
     box(0, .06, -D + .2, W * 2, .12, .06, cor); box(0, H - .55, -D + .2, W * 2 - .4, .7, .06, cor);
     label(q.nome.toUpperCase().slice(0, 34), 0, H - .55, -D + .27, Math.min(W * 1.5, 1 + q.nome.length * .3), .5);
     for (let x = -W + 2.2; x < W - 1; x += 3.4) for (let z = -D + 2; z < D - 1; z += 3.6) box(x, H - .19, z, 1.1, .05, .3, 0xfffbe8);
     room(0, 0, W * 2, D * 2, 0, H);
-    const ponto = (lx, lz, texto, use) => points.push({ ...pos(lx, lz), range: 1.9, label: texto, use });
     const gente = (seed, lx, lz, giro = 0, o = {}) => { const criar = () => { const a = world.makePerson(seed, { prop: true, ...o }), p = pos(lx, lz); a.root.position.set(p.x, p.y, p.z); a.root.rotation.y = site.yaw + giro; a.pose(.016, { mode: "idle", speed: 0 }); b.group.add(a.root); return a.root; }; if (rua) rua.fila.push(criar); else criar(); };
-    const planta = (lx, lz) => { box(lx, .3, lz, .46, .6, .46, 0xd9d4c8, true); box(lx, .61, lz, .4, .03, .4, 0x4a3526); for (let k = 0; k < 11; k++) { const g = k * 2.4, r = .1 + (k % 4) * .06, h = .75 + (k * .37 % 1) * .75; shape("cone", lx + Math.cos(g) * r, h, lz + Math.sin(g) * r, .2, .75, .2, [0x3f6b39, 0x4d7f42, 0x35592f][k % 3], g, Math.cos(g) * .5, Math.sin(g) * .5); } };
     const balcao = (lx, lz, larg, c = cor) => { box(lx, .52, lz, larg, 1.04, .75, c, true); box(lx, 1.07, lz, larg + .12, .07, .9, CLARO); };
     const mesa = (lx, lz) => { box(lx, .72, lz, .85, .06, .85, MAD, true); box(lx, .36, lz, .1, .7, .1, MET); for (const l of [-1, 1]) { box(lx + l * .85, .44, lz, .44, .06, .44, MAD); box(lx + l * .85, .22, lz, .08, .44, .08, MET); box(lx + l * 1.05, .72, lz, .06, .5, .44, MAD); } };
     const paga = (preco, vida, msg) => () => { const s = world.save; if (s.money < preco) { world.notify("Saldo insuficiente.", 2.2); return; } s.money -= preco; world.player.health = Math.min(100, world.player.health + vida); world.saveProfile(); world.notify(`${msg} · R$ ${preco}`, 2.6); };
@@ -403,9 +421,9 @@ window.MTAIlhaLugares = (() => {
     pontos.length = 0;
     const porta = window.VSPortas;
     if (dentro) { pontos.push(...dentro.pontos); return; }
-    if (porta?.dentro) { pontos.push(...porta.dentro.pontos); return; }
+    if (porta?.dentro) { if (!window.VSPlantas?.aluno) pontos.push(...porta.dentro.pontos); return; }
     const p = window.__mtaDebug.player.pos;
-    pontos.push(...window.MTACidadeNH?.pontos(p) ?? [], ...window.VSMissoes?.pontos(p) ?? [], ...window.VSBourbon?.pontos(p) ?? [], ...window.VSDudu?.pontos(p) ?? [], ...window.VSOnibus?.pontos(p) ?? [], ...window.VSCentro?.pontos(p) ?? []);
+    pontos.push(...window.MTACidadeNH?.pontos(p) ?? [], ...window.VSMissoes?.pontos(p) ?? [], ...window.VSBourbon?.pontos(p) ?? [], ...window.VSDudu?.pontos(p) ?? [], ...window.VSOnibus?.pontos(p) ?? [], ...window.VSCentro?.pontos(p) ?? [], ...window.VSPlantas?.pontos?.(p) ?? []);
     if (window.MTACidadeNH?.viagem) return;
     for (const q of perto(p.x, p.z, 45)) {
       if (noLugar(q)) continue;
@@ -429,5 +447,5 @@ window.MTAIlhaLugares = (() => {
   /** Ícones no mapa grande: só de perto, e primeiro os de serviço. */
   const LETRA = { banco: ["$", "#e8c468"], policia: ["P", "#8fb4ff"], bombeiros: ["B", "#ff9d7a"], hospital: ["H", "#ff8f86"], shopping: ["S", "#f3a6d0"], mercado: ["M", "#ffc78a"], bar: ["b", "#ffcf5a"], restaurante: ["r", "#ffb37c"], hotel: ["h", "#c7d3e6"], cultura: ["c", "#d8a8e8"], posto: ["g", "#8fe0a0"], igreja: ["✝", "#f6efd9"], feira: ["M", "#ffc78a"] };
   const icones = m => lista.filter(q => q.cat !== "predio" && LETRA[q.cat] && (m < 2 || m < 7 && ["banco", "policia", "bombeiros", "hospital", "shopping"].includes(q.cat) || q.cat === "shopping" || q.historica)).map(q => ({ nome: q.nome, x: q.x, z: q.z, letra: LETRA[q.cat][0], cor: LETRA[q.cat][1] }));
-  return Object.freeze({ lista, referencias, pontos, preparar, quadro, perto, entrar, sair, subir, icones, feitos, continuo, montarRua, visitou, get dentro() { return dentro; } });
+  return Object.freeze({ lista, referencias, pontos, preparar, quadro, perto, entrar, sair, subir, icones, feitos, continuo, montarRua, visitou, chegaram, foram, get dentro() { return dentro; } });
 })();

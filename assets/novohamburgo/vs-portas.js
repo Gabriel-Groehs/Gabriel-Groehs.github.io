@@ -54,7 +54,7 @@ window.VSPortas = (() => {
     r.onBeforeCompile = (p, ren) => {
       base?.call(m, p, ren); Object.assign(p.uniforms, U);
       p.vertexShader = "varying vec3 vPorta;\n" + p.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 vsP = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nvsP = instanceMatrix * vsP;\n#endif\nvPorta = (modelMatrix * vsP).xyz; }");
-      p.fragmentShader = "varying vec3 vPorta; uniform vec3 uPO, uPN, uPV, uPS; uniform float uSala, uPiso; float vsAO = 1.;\n" + p.fragmentShader.replace(/void main\(\)\s*\{/, `$&
+      p.fragmentShader = "varying vec3 vPorta; uniform vec3 uPO, uPN, uPV, uPS; uniform float uSala, uPiso, uAndar; float vsAO = 1.;\nvec4 vsTaco(vec2 p){ vec2 c = floor(p), t = fract(p); float m = mod(c.x - c.y, 8.); bool h = m < 4.; float ao = h ? m + t.x : 7. - m + t.y, tr = h ? t.y : t.x; return vec4(h ? vec2(c.x - m, c.y) : vec2(c.x, c.y - 7. + m), min(ao, 4. - ao), min(tr, 1. - tr)); }\n" + p.fragmentShader.replace(/void main\(\)\s*\{/, `$&
         vec3 r = vPorta - uPO; vec2 lado = vec2(uPN.y, -uPN.x), a = vec2(dot(r.xz, lado), r.y); float f = dot(r.xz, uPN.xy), larg = a.x;
         if (uPN.z < .5) {
           if (f < 0.) { vec3 c = cameraPosition - uPO; float cf = dot(c.xz, uPN.xy); a = mix(vec2(dot(c.xz, lado), c.y), a, cf / (cf - f)); }
@@ -65,7 +65,15 @@ window.VSPortas = (() => {
           // sombra de contato: a segunda menor distância até piso, teto e paredes (a menor é a da própria superfície)
           vec4 q = abs(vec4(uPS.x - abs(larg), uPV.z + f, r.y, uPS.y - r.y)); float m1 = min(min(q.x, q.y), min(q.z, q.w));
           vec4 k = q + step(q, vec4(m1 + 1e-4)) * 99.; vsAO = mix(.62, 1., smoothstep(0., 1.1, min(min(k.x, k.y), min(k.z, k.w))));
-          if (abs(r.y) < .02 && f < 0.) {                          // piso: porcelanato com juntas ou tábua corrida
+          float vsN = uAndar > .5 ? min(abs(r.y), abs(r.y - uAndar)) : abs(r.y);
+          if (uPiso > 1.5 && f < 0.) {
+            if (vsN < .02) {                                       // taco em escama de peixe
+              vec4 t4 = vsTaco(vec2(larg, f) / .075); vec2 w = fwidth(vec2(larg, f) / .075); float ww = max(w.x, w.y), s0 = fract(sin(dot(t4.xy, vec2(12.9, 78.2))) * 43758.5), v0 = fract(sin(dot(t4.xy, vec2(39.3, 11.1))) * 24634.6);
+              diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.62, .55, .5), vec3(1.45, 1.4, 1.3), s0) * (.94 + .12 * v0), clamp(1.6 - ww, 0., 1.)); diffuseColor.rgb *= 1. - .5 * (1. - smoothstep(0., .06 + ww, min(t4.z, t4.w))) * clamp(1.2 - ww, 0., 1.);
+            } else if (abs(vsN - .03) < .008) {                    // azulejo do piso da cozinha e do banheiro
+              vec2 g = vec2(larg, f) / .45, w = fwidth(g), l = abs(fract(g) - .5); diffuseColor.rgb *= 1. - .3 * max(smoothstep(.5 - w.x - .012, .5, l.x), smoothstep(.5 - w.y - .012, .5, l.y)) * (1. - smoothstep(.2, .8, max(w.x, w.y)));
+            }
+          } else if (abs(r.y) < .02 && f < 0.) {                          // piso: porcelanato com juntas ou tábua corrida
             vec2 g = uPiso > .5 ? vec2(larg, f) / .8 : vec2(larg / .16, f / 2.4 + floor(larg / .16) * .37), w = fwidth(g), l = abs(fract(g) - .5);
             float junta = max(smoothstep(.5 - w.x * 1.2 - .006, .5, l.x), smoothstep(.5 - w.y * 1.2 - .004, .5, l.y)) * (1. - smoothstep(.15, .7, max(w.x, w.y)));
             float s0 = fract(sin(dot(floor(g), vec2(12.9, 78.2))) * 43758.5); diffuseColor.rgb *= (uPiso > .5 ? .95 + .07 * s0 : .82 + .26 * s0) * (1. - .34 * junta);
@@ -86,14 +94,14 @@ window.VSPortas = (() => {
 
   // ---------------------------------------------------------------- montar
   function folhas(s) {
-    const g = new T.Group(), H = s.OH - .04, w = s.dw - .03, metal = new T.StandardMaterial({ color: s.igreja ? 0x5a3a22 : 0x39424a, roughness: .5, metalness: s.igreja ? 0 : .5 });
+    const g = new T.Group(), H = s.OH - .04, w = s.dw - .03, metal = new T.StandardMaterial({ color: s.giro ? 0x5a3a22 : 0x39424a, roughness: .5, metalness: s.giro ? 0 : .5 });
     const vidro = new T.StandardMaterial({ color: 0xa9cdd8, transparent: true, opacity: .26, roughness: .12, metalness: .1, depthWrite: false });
     const caixa = (pai, x, y, larg, alt, prof, m) => { const o = new T.Mesh(new T.Box(larg, alt, prof), m); o.position.set(x, y, 0); pai.add(o); return o; };
     g.position.set(s.q.x - s.q.nx * (s.rec - .16), s.y, s.q.z - s.q.nz * (s.rec - .16)); g.rotation.y = Math.atan2(s.q.nx, s.q.nz);
     g.userData.folhas = [-1, 1].map(lado => {
-      const f = new T.Group(); f.position.x = lado * (s.igreja ? s.dw : 0); g.add(f);
-      const cx = s.igreja ? -lado * w / 2 : lado * w / 2;
-      if (s.igreja) { caixa(f, cx, H / 2, w, H, .08, metal); for (const y of [.26, .72]) caixa(f, cx, H * y, w * .7, H * .32, .12, metal); }
+      const f = new T.Group(); f.position.x = lado * (s.giro ? s.dw : 0); g.add(f);
+      const cx = s.giro ? -lado * w / 2 : lado * w / 2;
+      if (s.giro) { caixa(f, cx, H / 2, w, H, .08, metal); for (const y of [.26, .72]) caixa(f, cx, H * y, w * .7, H * .32, .12, metal); }
       else { caixa(f, cx, H / 2, w - .1, H - .1, .03, vidro).renderOrder = 4; for (const e of [-1, 1]) { caixa(f, cx + e * (w / 2 - .04), H / 2, .08, H, .06, metal); caixa(f, cx, H / 2 + e * (H / 2 - .05), w, .1, .06, metal); } }
       return f;
     });
@@ -234,8 +242,9 @@ window.VSPortas = (() => {
   }
   function quadro(cam) {
     const s = ativa, agora = performance.now(), dt = Math.min(.1, (agora - tAnt) / 1000); tAnt = agora;
-    exposicao += ((dentro ? 1.24 : 1) - exposicao) * Math.min(1, dt * 1.5); luz += ((dentro ? .40 : .30) - luz) * Math.min(1, dt * 1.5);
-    if (R.toneMappingExposure !== exposta) R.toneMappingExposure = exposta = R.toneMappingExposure * exposicao;      // parado, o jogo não refaz a exposição U.uSala.value = luz;
+    exposicao += ((dentro ? 1.24 : 1) - exposicao) * Math.min(1, dt * 1.5); luz += ((dentro ? .33 : .30) - luz) * Math.min(1, dt * 1.5);
+    if (R.toneMappingExposure !== exposta) R.toneMappingExposure = exposta = R.toneMappingExposure * exposicao;      // parado, o jogo não refaz a exposição
+    U.uSala.value = luz;
     if (!s) { U.uPS.value.z = 0; return; }
     // onde está a pessoa
     const p = d.player.pos, [l, f] = local(s, p.x, p.z), altura = p.y > s.y - 1.2 && p.y < s.y + s.H + .5, pe = d.player.mode === "foot" || d.player.mode === "dead";
@@ -244,17 +253,18 @@ window.VSPortas = (() => {
     if (naDeDentro && !dentro) entrar(s); else if (!naDeDentro && dentro && (f > -s.rec + .1 || !s.presente)) sair();
     // porta: abre sozinha
     const querAbrir = pe && altura && Math.abs(l) < s.dw + 1.6 && Math.abs(f + s.rec) < 3.1 ? 1 : s.igreja && Math.hypot(l, f) < 18 ? 1 : 0;
-    if (querAbrir && s.abre < .02 && !s.igreja) d.audio?.door?.();
+    if (querAbrir && s.abre < .02 && !s.giro) d.audio?.door?.();
     s.abre += Math.sign(querAbrir - s.abre) * Math.min(Math.abs(querAbrir - s.abre), dt * 2.6);
     const e = s.abre * s.abre * (3 - 2 * s.abre);
-    s.portas.userData.folhas.forEach((o, k) => { const lado = k ? 1 : -1; if (s.igreja) o.rotation.y = lado * e * 1.65; else o.position.x = lado * e * (s.dw - .12); o.updateMatrix(); }); s.portas.updateMatrixWorld(true);
+    s.portas.userData.folhas.forEach((o, k) => { const lado = k ? 1 : -1; if (s.giro) o.rotation.y = lado * e * 1.65; else o.position.x = lado * e * (s.dw - .12); o.updateMatrix(); }); s.portas.updateMatrixWorld(true);
     // de que lado está o olho
     const c = cam.position, [cl, cf] = local(s, c.x, c.z), cy = c.y - s.y, olhoDentro = cf < .06 && cf > -s.prof - .5 && Math.abs(cl) < s.W + .4 && cy < s.H + .5 && cy > -1, visivel = olhoDentro || cf >= .06;
     s.grupos.forEach(g => { g.visible = visivel; });
-    U.uPiso.value = /igreja|bar|cafe|restaurante|escola|cultura|hotel/.test(s.q.cat) && !/mcdonald|burger|subway/i.test(s.q.nome) ? 0 : 1; U.uPO.value.set(s.q.x, s.y, s.q.z); U.uPN.value.set(s.q.nx, s.q.nz, olhoDentro ? 1 : 0); U.uPV.value.set(s.OW, s.OH, s.prof); U.uPS.value.set(s.W, s.H, visivel ? 1 : 0);
+    U.uAndar.value = s.piso2 || 0; U.uPiso.value = s.tabua ?? (/igreja|bar|cafe|restaurante|escola|cultura|hotel/.test(s.q.cat) && !/mcdonald|burger|subway/i.test(s.q.nome) ? 0 : 1); U.uPO.value.set(s.q.x, s.y, s.q.z); U.uPN.value.set(s.q.nx, s.q.nz, olhoDentro ? 1 : 0); U.uPV.value.set(s.OW, s.OH, s.prof); U.uPS.value.set(s.W, s.H, visivel ? 1 : 0);
     // pessoas da sala não passam pelo corte: só aparecem se o olhar até elas cruza o vão
     for (const o of s.pessoas) {
       if (olhoDentro) { o.visible = true; continue; }
+      if (o.userData.soDentro) { o.visible = false; continue; }
       const [ol, of] = local(s, o.position.x, o.position.z), k = cf / (cf - of), a = cl + (ol - cl) * k, y = cy + (1.1 - cy) * k;
       o.visible = visivel && Math.hypot(cl, cf) < 22 && Math.abs(a) < s.OW - .25 && y < s.OH - .3 && y > .1;
     }
@@ -275,7 +285,7 @@ window.VSPortas = (() => {
   }
   function instalar(dbg) {
     d = dbg; T = d.T3; R = d.renderer; const vet = () => ({ value: new T.Vector3() });
-    U = { uPO: vet(), uPN: vet(), uPV: vet(), uPS: vet(), uSala: { value: luz }, uPiso: { value: 1 } };
+    U = { uPO: vet(), uPN: vet(), uPV: vet(), uPS: vet(), uSala: { value: luz }, uPiso: { value: 1 }, uAndar: { value: 0 } };
     colisao();
     const antes = d.scene.onBeforeRender;
     d.scene.onBeforeRender = function (r, cena, cam, alvo) {

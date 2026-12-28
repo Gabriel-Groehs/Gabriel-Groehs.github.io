@@ -175,5 +175,5 @@ window.VSDudu = (() => {
     addEventListener("keydown", e => { if (e.code === "KeyN" && !e.repeat && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) plantao(); });
     const antes = g.scene.onBeforeRender; let visto = -1; g.scene.onBeforeRender = function (r, s, cam) { antes?.apply(this, arguments); if (cam !== d.camera || visto === r.info.render.frame) return; visto = r.info.render.frame; try { quadro(); } catch (e) { est.erro = String(e.stack ?? e).slice(0, 500); } };
   }, 300);
-  return Object.freeze({ est, pontos, plantao, elenco: () => elenco, chamar: () => chamarFas(), get pauta() { return pauta; } });
+  return Object.freeze({ est, pontos, plantao, elenco: () => elenco, chamar: () => chamarFas(), braco, ossos: g => bracos({ g }), get pauta() { return pauta; } });
 })();

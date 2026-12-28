@@ -201,10 +201,7 @@ window.MTAIlhaVisual = (() => {
   /** Letreiros das lojas comuns: 64 nomes inventados, 1024 × 64 cada, em 2 colunas × 32 linhas. O resto da divisão por 8 é o ramo (coluna da vitrine). */
   function letreiros() {
     const L = document.createElement("canvas"); L.width = L.height = 2048; const g = L.getContext("2d");
-    const N = [["BELLA MODA", "CALÇADOS DO VALE", "PADARIA KOLONIE", "CHAVEIRO 24 H", "DROGARIA SAÚDE", "SALÃO DA CLÁU", "IMOBILIÁRIA VALE", "AUTO PEÇAS"], ["ATELIÊ DA OMA", "SAPATARIA IMIGRANTE", "CAFÉ COM CUCA", "ELETRÔNICA SINOS", "ÓTICA VISÃO", "BARBEARIA DO ALEMÃO", "CONTABILIDADE", "OFICINA DO JUCA"],
-      ["VESTE BEM", "PÉ QUENTE CALÇADOS", "CONFEITARIA DA VÓ", "VIDRAÇARIA LUZ", "PERFUMARIA FLOR", "STUDIO DE UNHAS", "ADVOCACIA", "BORRACHARIA"], ["MALHAS & TRICÔ", "CASA DO SAPATO", "PASTELARIA CENTRAL", "ESTOFARIA CONFORTO", "PAPELARIA ARCO-ÍRIS", "ESPAÇO BELEZA", "DENTISTA", "FERRAGEM CENTRAL"],
-      ["LOJA DA ESQUINA", "BOLSAS & COUROS", "XIS DO GAÚCHO", "GRÁFICA RÁPIDA", "BAZAR TEM TUDO", "ESTÉTICA E SPA", "DESPACHANTE", "MADEIREIRA"], ["JEANS & CIA", "PONTA DE CALÇADO", "MERCADO BOM PREÇO", "BICICLETARIA PEDAL", "CASA DAS TINTAS", "CABELEIREIRO", "SEGUROS", "ALUGA-SE"],
-      ["MODA INFANTIL KINDER", "TÊNIS MANIA", "FRUTEIRA DA PRAÇA", "CONSERTO DE CELULAR", "PET AMIGO", "TATTOO & ARTE", "INFORMÁTICA", "DISTRIBUIDORA"], ["BRECHÓ CHIQUE", "COURO & ARTE", "SORVETERIA GELATTO", "CONSERTO DE CALÇADO", "FLORICULTURA ROSA", "PILATES E SAÚDE", "AUTOESCOLA", "ELÉTRICA E LUZ"]];
+    const N = window.VSTerreos?.N ?? [];     // os mesmos nomes das portas (vs-terreos.js)
     const PAR = [["#f4f1ea", "#1f2328"], ["#7a1f2b", "#fff4e0"], ["#f0c23c", "#3a1d10"], ["#1f4e79", "#ffffff"], ["#ffffff", "#0f7a43"], ["#2a2a2e", "#e7c27a"], ["#17324f", "#f2f4f6"], ["#c4571f", "#ffffff"], ["#2f6b46", "#fdf7e3"], ["#a3322c", "#ffffff"], ["#efe6d2", "#7a4320"], ["#d9dcde", "#a3221c"], ["#ffffff", "#1d5fa8"], ["#e9d7e0", "#7a2f5a"], ["#e8ecef", "#22384c"], ["#f6d23a", "#1c1c1c"]];
     const TIPO = ["700 # Georgia, serif", "700 # Arial, sans-serif", "italic 700 # Georgia, serif", "900 # Impact, 'Arial Black', sans-serif", "700 # Verdana, sans-serif", "600 # 'Trebuchet MS', sans-serif"];
     N.flat().forEach((t, i) => {
@@ -233,7 +230,7 @@ window.MTAIlhaVisual = (() => {
           float h = mtaH(b + a.y * 1.37), h2 = mtaH(b.yx * 1.7 + a.y * 2.11); mtaSorte = h2;
           vec2 cel;                                             // coluna, linha
           // lojas do térreo: a.z = vãos da fachada, repartidos em lojas de uns três vãos; cada uma com o seu letreiro
-          float vz = max(1., a.z), lq = max(1., floor(vz / 3. + .5)), lk = floor((b.x + .5) * lq / vz), l0 = ceil(lk * vz / lq - .5), lw = max(1., ceil((lk + 1.) * vz / lq - .5) - l0), nome = floor(mtaH(vec2(lk, a.y * 1.9 + 3.)) * 63.99);
+          float vz = max(1., a.z), lq = max(1., floor(vz / 3. + .5)), lk = floor((b.x + .5) * lq / vz), l0 = ceil(lk * vz / lq - .5), lw = max(1., ceil((lk + 1.) * vz / lq - .5) - l0), nome = mod(lk * 29. + a.y * 13. + floor(a.y * .25) * 7., 64.);   // inteiros: a mesma conta de nh-motor.js, sem arredondamento
           if (a.x > 6.5) cel = vec2(a.z, 7.);
           else if (b.y > a.w - .5) cel = vec2(6. + step(.7, h), a.x);
           else if (b.y < .5) cel = a.z > .5 ? vec2(mod(nome, 8.), 6.) : a.x < .5 ? vec2(h < .22 ? 0. : h < .34 ? 1. : 2. + floor(h2 * 3.99), 0.) : vec2(floor(h * 1.99), a.x);

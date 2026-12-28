@@ -92,7 +92,7 @@ window.VSGraficos = (() => {
   let nivel = 0, alcance = 1, ruins = 0, bons = 0, mudou = 0, carros0 = 0, peds0 = 0, lod0 = 1;
   function adaptar(agora) {
     const t = d.traffic, livre = op.adaptar !== false && d.state === "play" && document.hasFocus();
-    if (!carros0) { carros0 = t.opt.cars; peds0 = t.opt.peds; lod0 = t.lodK || 1; }
+    if (!carros0) { carros0 = t.opt.cars = Math.round(t.opt.cars * 1.25); peds0 = t.opt.peds; lod0 = t.lodK || 1; }
     if (livre && n > 200) {
       const { p95 } = resumo(150);
       if (p95 > 34) { ruins++; bons = 0; } else { ruins = 0; bons = p95 < 21 ? bons + 1 : 0; }

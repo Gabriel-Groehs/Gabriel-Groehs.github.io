@@ -113,7 +113,10 @@ window.MTAIlha = (() => {
   }
   /** Posição na faixa, no sentido `dir`, a `s` metros do começo e `lado` do eixo (o jogo chama no lugar da conta em linha reta). */
   function faixa(e, dir, s, lado) {
-    const [x, z, dx, dz] = noEixo(e, dir > 0 ? s : e.len - s), l = dir > 0 ? lado : -lado;
+    const [x, z, dx, dz] = noEixo(e, dir > 0 ? s : e.len - s); let l = dir > 0 ? lado : -lado;
+    if (e.vsLado) {            // rua com carros parados de um lado (vs-estacionados.js): o trânsito abre para o outro, menos perto das esquinas
+      const k = Math.max(0, Math.min(1, (Math.min(s, e.len - s) - 4) / 9)), novo = e.oneway ? -e.vsLado * 1.2 : -e.vsLado * 1.12 + Math.sign(l) * 1.2; l += (novo - l) * k;
+    }
     return { x: x - dz * l, z: z + dx * l };
   }
   /** Ponto do eixo mais perto de (X, z): { d, s, x, z, dx, dz }. */
@@ -376,7 +379,7 @@ window.MTAIlha = (() => {
 
     const dentro = (x, z, bp, v, n) => { let d = false; for (let k = 0, q = n - 1; k < n; q = k++) { const zk = bp[(v + k) * 2 + 1] * .05, zq = bp[(v + q) * 2 + 1] * .05; if (zk > z !== zq > z && x < (bp[(v + q) * 2] - bp[(v + k) * 2]) * .05 * (z - zk) / (zq - zk) + bp[(v + k) * 2] * .05) d = !d; } return d; };
     /** marcos: [x, z, topo] dos prédios que têm modelo próprio (ilha-marcos.js); aqui só a colisão fica. */
-    function casas(bi, bp, bt, bc, det, marcos, topos, calcadao, noLote, altura) {
+    function casas(bi, bp, bt, bc, det, marcos, topos, calcadao, noLote, altura, terreo) {
       const PAREDE = [0xf4eee0, 0xeadfc6, 0xf1efe9, 0xe3cfa8, 0xdcd9d0, 0xecc9a0, 0xc6d4d2, 0xf7f5ef, 0xe0b48e, 0xc9d6bd, 0xe9d38f, 0xd99f86, 0xb9cad8, 0xf0e3d0, 0xf6f4ee, 0xefece4, 0xf8f6f0].map(lin);
       const TORRE = [0xeeebe4, 0xd8d2c6, 0xc3c6c8, 0xe2d5bf, 0xb5bec4, 0xefe4d2, 0xcdb99f, 0xf5f3ee, 0xa9a49a, 0xd9c6b2].map(lin);
       const TELHA = [0xb0603f, 0xa2512f, 0xc0764f, 0x8f5a45, 0xb56a4a].map(lin), LAJE = [0xa7a49c, 0x94948f, 0xb8b4aa].map(lin), FIBRO = lin(0x9d9d98), VIDRO = [1, 1, 1], PASSEIO = .12;
@@ -433,6 +436,12 @@ window.MTAIlha = (() => {
             }
             // de perto: sacadas nos prédios residenciais e toldos nas lojas
             if (a || !m) continue;
+            // cada loja pintada no térreo, com a mesma conta do sombreador (nh-visual.js): vira um endereço em que se entra (vs-terreos.js)
+            if (loja) for (let vz = Math.min(255, m), lq = Math.max(1, Math.floor(vz / 3 + .5)), lk = 0; lk < lq; lk++) {
+              const l0 = Math.ceil(lk * vz / lq - .5), lw = Math.max(1, Math.ceil((lk + 1) * vz / lq - .5) - l0), w = lw * L / m, d = (l0 + lw / 2) * L / m, X = x0 + tx * d, Z = z0 + tz * d, p0 = Math.min(...pes.slice(l0, l0 + lw + 1)), p1 = Math.max(...pes.slice(l0, l0 + lw + 1));
+              if (w < 2.7 || p1 - p0 > .3 || pe - p1 > .45) continue;
+              terreo.push(X, Z, nx, nz, w, pe, porAndar, (lk * 29 + sem % 251 * 13 + Math.floor(sem % 251 * .25) * 7) % 64);
+            }
             const pt = (d, f, y) => [x0 + tx * d + nx * f, y, z0 + tz * d + nz * f], vao = L / m;
             if (est === 1 && m > 1) for (let b = sem & 1; b < m; b += 2) for (let f = 1; f < andares; f++) {
               const d0 = b * vao + .15, d1 = (b + 1) * vao - .15, y = pe + f * porAndar, F = 1.25, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], fora = [nx, 0, nz], gv = [7, 0, 3, 0], pl = [1, 0, 0, 0];
@@ -529,9 +538,12 @@ window.MTAIlha = (() => {
         const res = { chave, h: h.slice(), solo: relevo(h, N, passo), arvores: plantas, caixas: null };
         const altura = (x, z) => { const u = Math.max(0, Math.min(N - 1.001, x / passo)), v = Math.max(0, Math.min(N - 1.001, z / passo)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * N + i, h0 = h[k], h1 = h[k + 1], h2 = h[k + N], h3 = h[k + N + 1]; return (a + b <= 1 ? h0 + (h1 - h0) * a + (h2 - h0) * b : h3 + (h2 - h3) * (1 - a) + (h1 - h3) * (1 - b)) * HU + .07; };
         if (s("vi") || s("e")) Object.assign(res, vias(s("vi") ?? [], s("vs"), s("vy"), s("vf"), (N - 1) * passo, altura, livres, s("e")));
-        const det = conta(), out = [], topos = [];
+        const det = conta(), out = [], topos = [], terreo = [];
         if (s("bi")) {
-          res.predio = casas(s("bi"), s("bp"), s("bt"), s("bc"), det, marcos, topos, calcadao, obras.length ? noLote : null, altura);
+          res.predio = casas(s("bi"), s("bp"), s("bt"), s("bc"), det, marcos, topos, calcadao, obras.length ? noLote : null, altura, terreo);
+          // porta que daria para dentro de outro prédio não abre
+          { const bi = s("bi"), bp = s("bp"), cx = []; for (let r = 0, v = 0; r < bi.length;) { const na = bi[r] & 255, n = bi[r + 6]; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let k = 0; k < n; k++) { const x = bp[(v + k) * 2] * .05, z = bp[(v + k) * 2 + 1] * .05; a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, z); d = Math.max(d, z); } cx.push([a, b, c, d, v, n]); r += 6; for (let q = 0; q < na; q++, r += 6) v += bi[r]; }
+            const ok = []; for (let k = 0; k < terreo.length; k += 8) { const x = terreo[k] + terreo[k + 2] * 1.6, z = terreo[k + 1] + terreo[k + 3] * 1.6; if (!cx.some(q => x > q[0] && x < q[1] && z > q[2] && z < q[3] && dentro(x, z, bp, q[4], q[5]))) for (let q = 0; q < 8; q++) ok.push(terreo[k + q]); } if (ok.length) res.terreo = new Float32Array(ok); }
           // caixas de colisão: x, z, meia-largura, meia-profundidade, cos, sen, tipo, base, topo
           const bi = s("bi"), bc = s("bc");
           for (let r = 0, c = 0, e = 0; r < bi.length; e++) {
@@ -767,6 +779,7 @@ window.MTAIlha = (() => {
       }));
     }
     for (const q of marcosDe(t.chave)) passo(() => q.erguer({ T, V, textura, material: M.predio, recorte: M.detalhe, grupo: t.grupo, ox: t.x - OX, oz: t.z, solo: (x, z) => height(x + OX, z) - SOLO }));
+    if (r.terreo && window.VSTerreos) passo(() => { window.MTAIlhaLugares?.chegaram?.(t.chave, window.VSTerreos.chegou(r.terreo, t.x, t.z)); });
     passo(() => { t.montado = true; est.montados++; detalhe(t); });
   }
 
@@ -796,6 +809,7 @@ window.MTAIlha = (() => {
   }
   function soltar(t) {
     descolidir(t);
+    window.MTAIlhaLugares?.foram?.(t.chave);
     tiles.delete(t.chave);
     ultI = NaN;
     for (let k = fila.length - 1; k >= 0; k--) if (fila[k].t === t) fila.splice(k, 1);
