@@ -22,6 +22,8 @@ window.MTAHelicopteros = (() => {
   function livre(x, z, raio, desnivel) {
     const y = chao(x, z), col = dbg().col;
     if (y < .55) return false;
+    // debaixo de mata fechada não se pousa (só na cidade completa)
+    if (ilha()) for (const [a, b] of ANEL) if (window.MTAIlha.copaEm(x + a * (raio + 5), z + b * (raio + 5))) return false;
     for (const [a, b] of ANEL) {
       const px = x + a * raio, pz = z + b * raio, h = chao(px, pz);
       if (Math.abs(h - y) > desnivel || naRua(px, pz, .4)) return false;
@@ -46,7 +48,7 @@ window.MTAHelicopteros = (() => {
   function garantir(x, z, nome, key = "beijaflor") {
     const d = dbg(), ja = d.spots.find(v => ehHeli(v) && Math.hypot(v.x - x, v.z - z) < 150);
     if (ja) return ja;
-    const p = pouso(x, z);
+    const p = pouso(x, z) ?? (ilha() ? pouso(x, z, 420) : null);
     if (!p) { est.semLugar.push(nome ?? [Math.round(x), Math.round(z)]); return null; }
     const v = { key, x: p[0], z: p[1], yaw: Math.atan2(x - p[0], z - p[1]) + Math.PI / 2, color: CORES[est.pousados % CORES.length], near: 480, v: null };
     d.spots.push(v);

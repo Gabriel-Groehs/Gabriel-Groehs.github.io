@@ -169,11 +169,12 @@ window.MTAIlhaTerreos = (() => {
     const pontos = [], ponto = (lx, lz, texto, use) => pontos.push({ ...pos(lx, lz), range: 1.6, rise: 1.2, label: texto, use });
     const gente = (k, lx, lz, giro = 0, o = {}) => { m.gente.push([q.k * 7 + k, lx, lz, giro, o]); };
     const solidos = m.mesas = [];
-    const semCasca = m.igreja && q.cat !== "igreja" && q.cat !== "feira" && !q.museu;
+    const semCasca = m.igreja && q.cat !== "igreja" && q.cat !== "feira" && !q.museu && !q.tema;
     if (m.igreja) {
-      const g = m.igreja, H = m.alt, CAL = g.fundos ? 0xf1e3bd : g.parede !== undefined && q.cat !== "igreja" ? 0xf3ecdc : 0xf6f1e6, IG = q.cat === "igreja", PISO = IG ? 0x9a6a46 : g.fundos ? 0xb9b2a2 : 0xa9794f, P2 = g.pw / 2, TU = m.tunel, FC = g.face - g.dentro - .04, LB = g.bloco ? g.bloco / 2 : W;
+      const g = m.igreja, H = m.alt, CAL = g.fundos ? 0xf1e3bd : g.parede !== undefined && q.cat !== "igreja" ? 0xf3ecdc : 0xf6f1e6, IG = q.cat === "igreja", PEDRA = g.fundos || /^(galeria|evento|reparticao)$/.test(q.tema), PISO = IG ? 0x9a6a46 : g.fundos ? 0xb9b2a2 : PEDRA ? 0xc6c1b5 : 0xa9794f, P2 = g.pw / 2, TU = m.tunel, FC = g.face - g.dentro - .04, LB = g.bloco ? g.bloco / 2 : W;
       slab(0, 0, W * 2, D * 2, 0, PISO, .3); slab(0, D + TU / 2, g.pw, TU + .2, .005, 0xb9b0a0, .3);
-      for (let z = -D + .5; z < D; z += g.fundos ? 1.2 : .5) box(0, .003, z, W * 2, .006, .014, g.fundos ? 0x8f897b : MADE);
+      for (let z = -D + .5; z < D; z += PEDRA ? 1.2 : .5) box(0, .003, z, W * 2, .006, .014, PEDRA ? 0x8f897b : MADE);
+      if (PEDRA && !g.fundos) for (let x = -W + 1.2; x < W; x += 1.2) box(x, .003, 0, .014, .006, D * 2, 0x8f897b);
       for (const l of [-1, 1]) { box(l * (W - .05), H / 2, 0, .1, H, D * 2, CAL, true); const a = LB - P2; if (a > .05) box(l * (P2 + a / 2), H / 2, D + FC / 2, a, H, FC, CAL, true); if (LB < W) box(l * (LB + W) / 2, H / 2, D - .05, W - LB, H, .1, CAL, true); box(l * (P2 + .1), g.ph / 2, D - .04, .22, g.ph, .1, g.friso); box(l * (P2 - .05), g.ph / 2, D - g.pw / 4, .07, g.ph - .1, g.pw / 2 - .1, MADE); }
       box(0, (H + g.ph) / 2, D + FC / 2, g.pw, H - g.ph, FC, CAL); box(0, g.ph + .1, D - .04, g.pw + .5, .22, .1, g.friso);
       if (g.fundos) { for (const l of [-1, 1]) { box(l * (P2 + (W - P2) / 2), H / 2, -D + .05, W - P2, H, .1, CAL, true); box(l * (P2 + .1), g.ph / 2, -D + .12, .22, g.ph, .1, g.friso); } box(0, (H + g.ph) / 2, -D + .05, g.pw, H - g.ph, .1, CAL); slab(0, -D - .5, g.pw, 1.1, .005, 0xb9b0a0, .3); } else box(0, H / 2, -D + .05, W * 2, H, .1, CAL, true);
@@ -181,6 +182,7 @@ window.MTAIlhaTerreos = (() => {
       room(0, 0, W * 2, D * 2, 0, H);
       if (IG) altar({ box, slab, gente, ponto, world, W, D, H, friso: g.friso, coro: H > 5.6 && W > 2.6 });
       else if (g.fundos) alaDoMercado({ q, box, label, gente, ponto, world, W, D, H, foto, vao: g.pw, patio: g.patio2, slab });
+      else if (q.tema) TEMAS[q.tema]({ q, box, shape, label, gente, ponto, world, W, D, H, foto, sorte });
       else if (q.museu) museu({ q, box, shape, label, gente, ponto, world, W, D, H, foto, sorte, friso: g.friso });
       else { box(0, H - .2, 0, .2, .2, D * 2, MADE); }
     }
@@ -388,6 +390,71 @@ window.MTAIlhaTerreos = (() => {
     gente(2, W > 3 ? -.9 : .5, 0, Math.PI / 2); gente(3, .6, -D + 1.7, 0, {});
     ponto(0, -D + 1.9, renda ? "Comprar renda de bilro · R$ 35" : "Ver a exposição", () => { const v = world.save; if (renda) { if (v.money < 35) { world.notify("Saldo insuficiente.", 2.2); return; } v.money -= 35; } const c = (v.ilhaMuseus ??= {}), novo = !renda && !c[q.nome]; if (novo) { c[q.nome] = 1; v.money += 50; } world.saveProfile(); world.notify(renda ? "Renda de bilro feita à mão, da Ilha · R$ 35" : novo ? q.nome + " visitado · R$ 50" : "Exposição vista.", 2.8); });
   }
+  // ---------------------------------------------------------------- saguões dos prédios visitados (q.tema)
+  const paga = (world, preco, texto) => { const v = world.save; if (v.money < preco) { world.notify("Saldo insuficiente.", 2.2); return false; } v.money -= preco; world.player.health = 100; world.saveProfile(); world.notify(texto, 2.8); return true; };
+  /** Forro com luminárias, rodapé, passadeira e o nome da casa ao fundo. */
+  function base({ q, box, label, W, D, H }, tapete, nome = q.nome) {
+    for (const l of [-1, 1]) box(l * (W - .12), .08, 0, .05, .16, D * 2, 0x59636b);
+    for (let z = -D + 2; z < D - .5; z += 3.4) for (const x of W > 5 ? [-W * .55, 0, W * .55] : [0]) box(x, H - .1, z, 1.5, .05, .3, 0xfffbe8);
+    if (tapete) box(0, .012, 0, 1.5, .012, D * 2 - .6, tapete);
+    label(nome.toUpperCase().slice(0, 40), 0, Math.min(H - .7, 3.4), -D + .14, Math.min(W * 1.5, .8 + nome.length * .19), .36);
+  }
+  const mastros = ({ box, shape }, x, z) => [[0x2f7d4a, 0xe8c53a], [0xb3171d, 0xf6f4ee], [0xf6f4ee, 0x1f3f6b]].forEach(([a, c], i) => { const e = x + i * .5; shape("cylinder", e, 1.25, z, .04, 2.5, .04, MET); shape("cylinder", e, .04, z, .3, .08, .3, PRETO); box(e + .13, 1.85, z, .24, 1.05, .05, a); box(e + .13, 1.85, z + .03, .14, .34, .02, c); });
+  const elevadores = ({ box, label, W, D }, x) => { for (const e of [x - .85, x + .85]) { box(e, 1.12, -D + .13, 1.25, 2.24, .06, 0x8d969c); box(e, 1.08, -D + .17, 1.02, 2.1, .03, 0xc3cace); box(e, 1.08, -D + .19, .02, 2.1, .01, PRETO); } label("ELEVADORES", x, 2.5, -D + .15, 1.9, .22); };
+  const recepcao = ({ box, gente }, x, z, cor = MAD) => { box(x, .52, z, 2.6, 1.04, .6, cor, true); box(x, 1.06, z, 2.75, .05, .7, 0xe9e4d6); box(x + .5, 1.24, z, .46, .32, .05, PRETO); gente(1, x - .4, z - .6, 0, { shirt: 0x31415c }); };
+  const TEMAS = {
+    biblioteca(a) {
+      const { box, gente, ponto, world, W, D, foto } = a; base(a, 0x2f4f5f);
+      recepcao(a, Math.max(2, W - 1.9), D - 2.4);
+      // estantes dos dois lados, em fileiras, com livros nas duas faces
+      const L0 = 1.3, la = Math.min(5.5, W - .5 - L0); let n = 0;
+      for (let z = -D + 1.7; z < D - 7.6; z += 2.3, n++) for (const l of [-1, 1]) { const x = l * (L0 + la / 2); box(x, 1, z, la, 2, .5, MADE, true); foto("livros", x, 1.02, z + .27, la - .1, 1.86, 0, Math.max(1, Math.round(la / 1.8))); foto("livros", x, 1.02, z - .27, la - .1, 1.86, 2, Math.max(1, Math.round(la / 1.8))); if (n % 3 === 1) gente(20 + n * 2 + l, x + l * .4, z + .95, Math.PI); }
+      // mesas de leitura na frente
+      for (let z = D - 6.4, k = 0; z < D - 3.6; z += 2.4) for (const l of [-1, 1]) for (let x = 2.1; x < W - 1; x += 2.9, k++) { if (l > 0 && z > D - 4.4) continue; box(l * x, .72, z, 1.9, .06, .9, 0xc89a62, true); for (const e of [-.8, .8]) box(l * x + e, .35, z, .06, .7, .7, MET); box(l * x, .98, z, .06, .4, .06, MET); box(l * x, 1.18, z, .5, .08, .18, 0x2f7d4a); box(l * x - .4, .77, z + .15, .34, .04, .26, BRANCO); for (const e of [-.45, .45]) { box(l * x + e, .42, z + .85, .44, .06, .44, 0x31415c); box(l * x + e, .7, z + 1.05, .44, .5, .05, 0x31415c); } if (k % 2 === 0) gente(60 + k, l * x - .45, z + .85, Math.PI, { sentado: true }); }
+      ponto(0, D - 5, "Ler um livro", () => { world.player.health = 100; world.notify("Uma hora de leitura. Vida cheia.", 2.4); });
+    },
+    plenario(a) {
+      const { q, box, gente, ponto, world, W, D, label } = a; base(a, 0x1f3f6b, "Plenário");
+      box(0, .15, -D + 1.7, W * 1.7, .3, 3, MADE, true); box(0, .8, -D + 1.7, Math.min(6, W * 1.3), 1, .7, MAD, true); box(0, 1.33, -D + 1.7, Math.min(6.2, W * 1.35), .06, .85, 0xe9dcc0); for (const e of [-1, 0, 1]) gente(3 + e, e * 1.5, -D + 1, 0, { shirt: 0x26324a });
+      mastros(a, -W + .8, -D + .9);
+      // bancadas dos vereadores, em dois lados, e cadeiras do público
+      let k = 0; for (let z = -D + 4.6; z < 0; z += 1.9) for (const l of [-1, 1]) { const larg = Math.min(3.2, W - 1.6), x = l * (1.1 + larg / 2); box(x, .42, z, larg, .84, .5, MAD, true); box(x, .87, z, larg + .1, .05, .6, 0xe9dcc0); for (const e of [-.25, .25]) { box(x + e * larg, .98, z, .3, .2, .03, PRETO); if (k++ % 3 !== 2) gente(20 + k, x + e * larg, z + .75, Math.PI, { sentado: true, shirt: 0x26324a }); } }
+      box(0, .45, .6, W * 2 - 3, .9, .08, 0x9c7650); for (let z = 1.9; z < D - 2.4; z += 1.15) for (const l of [-1, 1]) for (let x = 1.15; x < W - .5; x += .66) { box(l * x, .44, z, .54, .08, .48, 0x1f3f6b, true); box(l * x, .76, z + .24, .54, .6, .06, 0x28508a); if ((k++ * 5) % 13 === 0) gente(80 + k, l * x, z, Math.PI, { sentado: true }); }
+      ponto(0, 1.4, "Acompanhar a sessão", () => { const v = world.save, c = (v.ilhaMuseus ??= {}), novo = !c[q.nome]; if (novo) { c[q.nome] = 1; v.money += 50; world.saveProfile(); } world.notify(novo ? "Primeira sessão acompanhada · R$ 50" : "A sessão segue em debate.", 2.6); });
+    },
+    galeria(a) {
+      const { box, gente, ponto, world, W, D, H, label, foto } = a; base(a, 0);
+      const LJ = [["CAFÉ", 0x4a3223, "padaria"], ["LIVRARIA", 0x31415c, "livros"], ["MODA", 0x7a2a4a, "roupa"], ["CALÇADOS", 0x5a4632, "calcado"], ["ELETRÔNICOS", 0x22262b, "tv"], ["FARMÁCIA", 0x0f7a4d, "farmacia"], ["LANCHES", 0xa8431f, "menu"], ["PRESENTES", 0x2f5f7a, "bebidas"]], pf = Math.min(2.6, W * .4), xv = W - pf; let n = 0;
+      for (let z = -D + 3.4; z < D - 2.4; z += 4.4) for (const l of [-1, 1]) {       // lojas dos dois lados do corredor
+        const [nome, cor, f] = LJ[n++ % LJ.length], x = l * (xv + pf / 2);
+        box(x, 1.45, z - 2.2, pf, 2.9, .1, BRANCO, true); if (z + 4.4 >= D - 2.4) box(x, 1.45, z + 2.2, pf, 2.9, .1, BRANCO, true);
+        box(l * xv, 2.75, z, .14, .6, 4.3, cor); label(nome, l * (xv - .09), 2.75, z, 2.6, .4, -l * Math.PI / 2); foto(f, l * (W - .14), 1.45, z, 4.1, 2.2, l > 0 ? 3 : 1, 2);
+        box(l * (xv + .5), .5, z - 1.1, .6, 1, 1.5, cor, true); box(l * (xv + .5), 1.03, z - 1.1, .7, .05, 1.6, 0xe9e4d6); gente(10 + n, l * (xv + 1.25), z - 1, l > 0 ? -Math.PI / 2 : Math.PI / 2, { shirt: cor });
+        if (n % 3 === 0) gente(40 + n, l * (xv - 1), z + .6, l > 0 ? Math.PI / 2 : -Math.PI / 2);
+        box(l * xv, 3.05, z, .2, .08, 4.3, 0xfff3d0);
+      }
+      elevadores(a, 0); for (let z = -D + 5; z < D - 4; z += 7) { box(0, .3, z, 1.5, .6, .7, 0x8f897b, true); box(0, .78, z, 1.2, .4, .5, VERDE); }
+      gente(2, -.9, -D + 2.4, Math.PI); ponto(0, D - 4, "Tomar um café · R$ 8", () => paga(world, 8, "Café coado na hora. Vida cheia · R$ 8"));
+    },
+    evento(a) {
+      const { box, gente, ponto, world, W, D, H, label } = a; base(a, 0x1f3f6b);
+      recepcao(a, Math.max(2.4, W * .5), D - 2.6, 0x1f3f6b); label("CREDENCIAMENTO", Math.max(2.4, W * .5), 1.5, D - 2.62, 1.9, .22);
+      const C = [0x1f5f8b, 0xc98a2b, 0x2f7f5f, 0xb5392b, 0x5a4a8a, 0x20314a], NM = ["TURISMO", "TECNOLOGIA", "GASTRONOMIA", "SURFE", "CULTURA", "MARICULTURA"]; let n = 0;
+      for (let z = -D + 2.6; z < D - 5.4; z += 3.9) for (const l of [-1, 1]) {        // estandes
+        const x = l * (W - 1.5), c = C[n % 6]; box(l * (W - .3), 1.25, z, .1, 2.5, 3, c); for (const e of [-1.5, 1.5]) box(x, 1.25, z + e, 2.4, 2.5, .08, BRANCO, true); box(l * (W - 2.7), 2.35, z, .08, .4, 3.1, c); label(NM[n % 6], l * (W - 2.75), 2.35, z, 2, .3, -l * Math.PI / 2);
+        box(l * (W - 2.1), .5, z, .5, 1, 1.6, c, true); box(l * (W - 2.1), 1.03, z, .62, .05, 1.7, 0xf6f4ee); gente(10 + n, l * (W - 1.2), z, l > 0 ? -Math.PI / 2 : Math.PI / 2, { shirt: c }); if (n % 2) gente(40 + n, l * (W - 3.4), z + .3, l > 0 ? Math.PI / 2 : -Math.PI / 2); n++;
+      }
+      if (H > 4) for (let z = -D + 3; z < D - 3; z += 4) box(0, H - .9, z, 1.4, 1.1, .04, C[Math.abs(Math.round(z)) % 6]);
+      gente(4, -.8, 0, .4); gente(5, .2, .5, Math.PI + .4); ponto(0, D - 4.6, "Participar do evento · R$ 40", () => paga(world, 40, "Palestras, café e bons contatos. Vida cheia · R$ 40"));
+    },
+    reparticao(a) {
+      const { box, gente, ponto, world, W, D, label } = a; base(a, 0x4a5563); mastros(a, -W + .8, -D + .8); elevadores(a, Math.min(W - 2, 4));
+      // guichês de um lado, espera do outro
+      let n = 0; for (let z = -D + 3.2; z < D - 3; z += 2.1, n++) { const x = -W + 1.7; box(x, .5, z, .6, 1, 1.7, MAD, true); box(x, 1.03, z, .72, .05, 1.8, 0xe9e4d6); box(x, 1.4, z + .92, .6, .8, .04, 0xb9ccd2); box(-W + 1.55, 1.2, z - .3, .05, .32, .46, PRETO); box(-W + .13, 2.2, z, .04, .34, .5, 0x1f3f6b); label(String(n + 1), -W + .16, 2.2, z, .3, .26, Math.PI / 2); gente(10 + n, -W + .95, z, Math.PI / 2, { shirt: 0x31415c }); if (n % 2 === 0) gente(30 + n, x + .95, z, -Math.PI / 2); }
+      for (let z = -D + 4; z < D - 3.4; z += 1.5) for (let x = 1.6; x < W - .6; x += .7) { box(x, .44, z, .56, .07, .5, 0x31415c, true); box(x, .74, z + .25, .56, .52, .05, 0x3f5578); if ((n++ * 7) % 11 < 3) gente(60 + n, x, z, Math.PI, { sentado: true }); }
+      recepcao(a, Math.max(2, W * .5), D - 2.1); ponto(0, D - 3, "Pedir informação", () => world.notify("Retire a senha e aguarde nos guichês.", 2.4));
+    },
+  };
   /** Uma ala do Mercado Público: boxes dos dois lados do corredor, com passagem da rua ao vão central. */
   function alaDoMercado({ q, box, label, gente, ponto, world, W, D, H, vao, patio, slab }) {
     // metade do vão central, com piso, mesas e gente

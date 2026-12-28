@@ -9,7 +9,7 @@ window.MTAIlhaReferencias = (() => {
   const { obra, contorno, afasta, por, no, materiais, texto, noturnos } = P, TAU = Math.PI * 2, UV = [[0, 0], [1, 0], [1, 1], [0, 1]];
   const BRANCO = 0xf1efe8, CONC = 0xa9a49a, CONCE = 0x7d7970, VID = 0x2c6476, VIDE = 0x1b4350, ESC = 0x2b2d31, TELHA = 0xa8512f, CHAO = 0xb4afa4;
   const eixo = q => { const t = [Math.cos(q.ang), Math.sin(q.ang)]; return [[q.x, q.z], t, [-t[1], t[0]]]; };
-  const lista = dados.map(([id, x, z, hl, hw, ang, y, desnivel, c]) => ({ id, x, z, hl, hw, ang, y, desnivel, c: c[0], furo: c[1], furos: c.slice(1) }));
+  const lista = dados.map(([id, x, z, hl, hw, ang, y, desnivel, c, alto]) => ({ id, x, z, hl, hw, ang, y, desnivel, alto, c: c[0], furo: c[1], furos: c.slice(1) }));
   const caixa = (q, s0, s1, f0, f1, y0, y1) => { const [O, t, n] = eixo(q); return [...no(O, t, n, (s0 + s1) / 2, (f0 + f1) / 2), Math.abs(s1 - s0) / 2, Math.abs(f1 - f0) / 2, q.ang, q.y + y0, q.y + y1]; };
   const arestas = (c, f) => c.forEach((a, i) => { const b = c[(i + 1) % c.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > .3) f(a, [(b[0] - a[0]) / L, (b[1] - a[1]) / L], [(b[1] - a[1]) / L, (a[0] - b[0]) / L], L, i); });
   /** Placa vertical sobre uma aresta: de d0 a d1 ao longo dela, afastada `e`. */
@@ -148,7 +148,7 @@ window.MTAIlhaReferencias = (() => {
       for (const f of [-W, W]) o.caixa(M.chapa, -L, L, g + 4.3, g + 4.75, f - .06, f + .06, 0x274b73);
       for (let s = -L + 3; s < L; s += 8) { for (const f of [-W * .42, W * .42]) { cano(o, M.chapa, [s, g, f], [s, g + 5.6, f], .13, .13, 0x274b73, 8); cano(o, M.chapa, [s, g + 3.9, f], [s, g + 4.65, f * 2.1], .07, .07, 0x274b73, 5); } if (Math.round(s / 8) % 2) { o.caixa(M.massa, s + 1.4, s + 5, g + .55, g + .65, -.3, .3, 0x6f747a); o.caixa(M.massa, s + 1.6, s + 1.8, g + .2, g + .55, -.2, .2, ESC); o.caixa(M.massa, s + 4.6, s + 4.8, g + .2, g + .55, -.2, .2, ESC); } else o.face(M.luz, [[s + 2, g + 5.9, -.12], [s + 5, g + 5.9, -.12], [s + 5, g + 5.9, .12], [s + 2, g + 5.9, .12]], [0, -1, 0], 0xffffff); }
       bus.forEach(([s, f], i) => onibus(o, M, g, s, f, true, i % 3 ? 0xf0f1ee : 0x2a62a8));
-      const m = texto(k, ["PLATAFORMA " + letra], "#274b73", "#ffffff", 1024, 160, "Arial,sans-serif"); for (const s of [-L * .5, L * .5]) for (const d of [1, -1]) { const a = d > 0 ? [s - 3, s + 3] : [s + 3, s - 3]; o.face(m, [[a[0], g + 3.3, d * .06], [a[1], g + 3.3, d * .06], [a[1], g + 4.2, d * .06], [a[0], g + 4.2, d * .06]], [0, 0, d], 0xffffff, UV); }
+      const m = texto(k, [letra.length > 1 ? letra : "PLATAFORMA " + letra], "#274b73", "#ffffff", 1024, 160, "Arial,sans-serif"); for (const s of [-L * .5, L * .5]) for (const d of [1, -1]) { const a = d > 0 ? [s - 3, s + 3] : [s + 3, s - 3]; o.face(m, [[a[0], g + 3.3, d * .06], [a[1], g + 3.3, d * .06], [a[1], g + 4.2, d * .06], [a[0], g + 4.2, d * .06]], [0, 0, d], 0xffffff, UV); }
       acende(o.fim());
     } };
   }
@@ -294,10 +294,10 @@ window.MTAIlhaReferencias = (() => {
       default: return q.id.startsWith("ticen") ? plataforma(q, q.id.slice(-1).toUpperCase()) : havan(q, q.id !== "havan-3");
     }
   };
-  for (const q of lista) { if (/^(sj|ic|sh|vi)-/.test(q.id)) continue; const m = feito(q);     // esses ficam em ilha-sao-jose.js
+  for (const q of lista) { if (/^(sj|ic|sh|vi|tt)-/.test(q.id)) continue; const m = feito(q);     // esses ficam em ilha-sao-jose.js
     por({ nome: NOMES[q.id] ?? (q.id.startsWith("havan") ? "Havan" : q.id), x: q.x, z: q.z, erguer: m.erguer, pontos: [], caixas: m.caixas }); }
   // estes endereços já têm fachada própria: a placa genérica de loja não entra por cima
-  const TEM = /^(Havan|Terminal Rodoviário Rita Maria|Assembleia Legislativa de Santa Catarina|Estádio (Orlando|Aderbal)|Imperial Hospital de Caridade|Fortaleza de São José)/;
+  const TEM = /^(Havan|Terminal de Integração da (Trindade|Lagoa)|Terminal de Integração de Canasvieiras|Terminal Rodoviário Rita Maria|Assembleia Legislativa de Santa Catarina|Estádio (Orlando|Aderbal)|Imperial Hospital de Caridade|Fortaleza de São José)/;
   const t = setInterval(() => { const l = window.MTAIlhaLugares?.lista; if (!l?.length) return; clearInterval(t); for (const q of l) if (TEM.test(q.nome) && lista.some(r => Math.hypot(r.x + window.MTAIlha.OX - q.x, r.z - q.z) < 150)) q.fachada = true; }, 400);
-  return Object.freeze({ lista, eixo, caixa, arestas, placa, barra, cano, letreiro, acende, casarao });
+  return Object.freeze({ lista, eixo, caixa, arestas, placa, barra, cano, letreiro, acende, casarao, plataforma });
 })();

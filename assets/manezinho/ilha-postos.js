@@ -48,8 +48,8 @@ window.MTAIlhaPostos = (() => {
   function letreiro(p, [fundo, dois, letra, filete]) {
     const c = document.createElement("canvas"); c.width = 1024; c.height = 1024; const g = c.getContext("2d");
     g.fillStyle = fundo; g.fillRect(0, 0, 1024, 128); g.fillStyle = filete; g.fillRect(0, 108, 1024, 10);
-    g.fillStyle = letra; g.textAlign = "center"; g.textBaseline = "middle"; const nome = p.nome.toUpperCase(); let t = 78;
-    do g.font = `800 ${t}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`; while (g.measureText(nome).width > 960 && --t > 30);
+    g.fillStyle = letra; g.textAlign = "center"; g.textBaseline = "middle"; const nome = p.nome.toUpperCase(); const fonte = t => g.font = `800 ${t}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`; fonte(78);
+    { const w = g.measureText(nome).width; if (w > 960) fonte(Math.max(30, Math.floor(78 * 960 / w))); }
     g.fillText(nome, 512, 58);
     g.translate(0, 128); g.fillStyle = "#f3f3ef"; g.fillRect(0, 0, 448, 896); g.fillStyle = fundo; g.fillRect(0, 0, 448, 250); g.fillStyle = dois; g.fillRect(0, 250, 448, 14);
     g.fillStyle = letra; const l = nome.split(" "), partes = l.length > 1 ? [l[0], l.slice(1).join(" ")] : [nome];

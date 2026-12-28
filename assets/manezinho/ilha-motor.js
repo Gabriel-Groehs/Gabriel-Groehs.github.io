@@ -1270,6 +1270,6 @@ window.MTAIlha = (() => {
     if (fila.length) bombear(MS_QUADRO);
   }
 
-  return Object.freeze({ unid: D.unid, OX, LIMITE, LADO, foco, partida, preparar, bombear, cercado, chegadaEm, noEixo, faixa, projetar, height, inside, near, zone, cidade, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, irPara, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
+  return Object.freeze({ unid: D.unid, OX, LIMITE, LADO, foco, partida, preparar, bombear, cercado, chegadaEm, noEixo, faixa, projetar, height, copaEm, inside, near, zone, cidade, radar, chegou, frame, est, tiles, ruas, nos, marcos, destinos, irPara, viajar, spawn, get viagem() { return viagem?.nome ?? null; }, get fila() { return fila.length; }, get baixando() { return baixando; },
     road: (X, z) => { let m = 0; for (const e of near(X, z)) if (projetar(e, X, z).d < e.w / 2 + 1) return 1; return m; } });
 })();

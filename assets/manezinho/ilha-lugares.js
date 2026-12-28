@@ -75,9 +75,10 @@ window.MTAIlhaLugares = (() => {
     g.fillStyle = tinta; g.textAlign = "center"; g.textBaseline = "middle";
     // a tela do letreiro tem 512 px para q.w metros: a letra é comprimida na mesma proporção da placa
     const prop = (q.w / altPlaca(q)) / 8, nome = q.nome;
-    let t = 44;
-    do g.font = `700 ${t}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`; while (g.measureText(nome).width / prop > 486 && --t > 15);
-    g.translate(X + 256, Y + 33); g.scale(Math.min(1 / prop, 486 / g.measureText(nome).width), 1);
+    // mede uma vez e calcula o corpo: medir a cada ponto travava o quadro quando várias placas chegavam juntas
+    const fonte = t => g.font = `700 ${t}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`; fonte(44);
+    const w44 = g.measureText(nome).width, t = Math.max(15, Math.min(44, Math.floor(44 * 486 * prop / w44))); if (t !== 44) fonte(t);
+    g.translate(X + 256, Y + 33); g.scale(Math.min(1 / prop, 486 * 44 / (w44 * t)), 1);
     g.fillText(nome, 0, 0);
     g.restore();
   }

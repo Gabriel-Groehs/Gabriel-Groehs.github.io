@@ -83,20 +83,84 @@ window.MTAIlhaVisitados = (() => {
       acende(o.fim());
     } };
   }
-  const FEITOS = { "vi-cic": ["Centro Integrado de Cultura", cic], "vi-reitoria": ["Reitoria da UFSC", reitoria] };
+  // ---------------------------------------------------------------- prédio urbano: térreo envidraçado, andares pela altura medida e fachada em quatro feitios
+  /** estilo: "faixa" (janelas corridas), "grade" (pilares e lajes), "brise" (lâminas verticais) ou "pele" (vidro do chão ao topo). */
+  function urbano(q, { H = q.alto || 16, T0 = 4.6, pe = 3.2, estilo = "faixa", cor = BRANCO, tom = CONC, vidro = VID, nome, base = 0, beiral = .3, casa = true, funda = 2.6, fundo = "#2b2d31", tinta = "#f1efe8" }) {
+    const porta = !!nome, n0 = Math.max(1, Math.round((H - T0 - .8) / pe)), alt = (H - T0 - .8) / n0, pecas = base ? fatias(q, base - .5, H) : fatias(q, -3 - q.desnivel, H);
+    return { caixas: pecas, erguer(k) {
+      const M = materiais(k), [O, t, n] = eixo(q), o = obra(k, O, t, n), g = q.y, pele = estilo === "pele", acesas = [], topo = g + H - .8, y1 = g + (base || T0);
+      const andares = base ? Math.round((H - .8 - base) / pe) : n0, h = (topo - y1) / andares;
+      for (const c of [q.c, ...(q.furos ?? [])]) arestas(c, (a, u, nn, L, i) => {
+        const pt = porta && c === q.c && q.porta.i === i, m0 = q.porta.d - PV, m1 = q.porta.d + PV, pecasDe = (d0, d1) => pt ? [[d0, m0], [m1, d1]].filter(([a, b]) => b - a > .3) : [[d0, d1]];
+        if (!base) {
+          for (const [d0, d1] of pecasDe(0, L)) { placa(o, M.clara, a, u, nn, d0, d1, g - 3 - q.desnivel, y1, 0, cor); placa(o, M.massa, a, u, nn, d0, d1, g - 3 - q.desnivel, g + .45, .08, 0x7d7970); }
+          if (pt) placa(o, M.clara, a, u, nn, m0, m1, g + PH, y1, 0, cor);
+          if (L > 3) for (const [d0, d1] of pecasDe(.5, L - .5)) { placa(o, M.vidro, a, u, nn, d0, d1, g + .5, y1 - .9, .06, vidro); const m = Math.max(1, Math.round((d1 - d0) / 2.2)); for (let j = 0; j <= m; j++) barra(o, M.chapa, a, u, nn, d0 + (d1 - d0) * j / m, .045, g + .45, y1 - .9, .12, ESC); for (let j = 0; j < m; j++) if ((j * 3 + i) % 4) acesas.push(() => placa(o, M.luz, a, u, nn, d0 + (d1 - d0) * j / m + .1, d0 + (d1 - d0) * (j + 1) / m - .1, g + .6, y1 - 1, .075, 0xffffff)); }
+        }
+        placa(o, M.clara, a, u, nn, 0, L, y1, topo + .8, 0, pele ? tom : cor);
+        const acende1 = (w, d0, d1, b0, b1) => { const j = Math.round(d0 * 1.7); if ((j * 7 + w * 5 + i * 3) % 11 < 4) acesas.push(() => placa(o, M.luz, a, u, nn, d0 + .08, d1 - .08, b0, b1, .08, 0xffffff)); };
+        if (L < 2) return;
+        const passo = estilo === "grade" ? 3.4 : 1.7, m = Math.max(1, Math.round((L - .8) / passo)), D = j => .4 + (L - .8) * j / m;
+        if (pele) placa(o, M.vidro, a, u, nn, .3, L - .3, y1 + .2, topo, .06, vidro);
+        for (let w = 0; w < andares; w++) {
+          const y = y1 + w * h, b0 = y + (pele ? .35 : estilo === "faixa" ? 1 : .8), b1 = y + h - (pele ? .15 : .35);
+          if (!pele) placa(o, M.vidro, a, u, nn, .4, L - .4, b0, b1, .06, vidro);
+          if (pele) placa(o, M.chapa, a, u, nn, .3, L - .3, y + h - .08, y + h + .06, .1, ESC); else if (estilo === "grade") { placa(o, M.massa, a, u, nn, 0, L, b1, b0 + h, .3, tom); o.face(M.massa, [[a[0], b1, a[1]], [a[0] + u[0] * L, b1, a[1] + u[1] * L], [a[0] + u[0] * L + nn[0] * .3, b1, a[1] + u[1] * L + nn[1] * .3], [a[0] + nn[0] * .3, b1, a[1] + nn[1] * .3]], [0, -1, 0], tom); } else if (estilo === "faixa") placa(o, M.massa, a, u, nn, 0, L, b1, b1 + .16, .1, tom);
+          for (let j = 0; j < m; j++) { if (estilo === "faixa" && j) placa(o, M.chapa, a, u, nn, D(j) - .04, D(j) + .04, b0, b1, .09, ESC); acende1(w, D(j), D(j + 1), b0, b1); }
+        }
+        if (estilo === "grade") for (let j = 0; j <= m; j++) barra(o, M.massa, a, u, nn, D(j), .24, y1 - .3, topo + .8, .45, tom);
+        if (estilo === "brise") for (let j = 0, f = Math.max(2, Math.round((L - .8) / .95)); j <= f; j++) barra(o, M.massa, a, u, nn, .4 + (L - .8) * j / f, .05, y1, topo, .55, tom);
+        if (pele) for (let j = 0; j <= m; j++) barra(o, M.chapa, a, u, nn, D(j), .035, y1, topo, .11, ESC);
+      });
+      if (!base) o.friso(M.massa, q.c, y1 - .7, y1 - .1, .28, tom);
+      o.friso(M.clara, q.c, topo, topo + .8, beiral, cor, undefined, -.3); laje(o, M, q, topo + .15);
+      // casa de máquinas, caixa-d'água e aparelhos de ar no telhado
+      if (casa) for (const [s, f, a, b, e] of [[0, 0, 3.6, 2.8, 3.2], [-q.hl * .45, q.hw * .3, 1.4, 1.1, 1.3], [q.hl * .4, -q.hw * .4, 1.6, 1, 1.2], [q.hl * .45, q.hw * .45, 1.2, 1.2, 1.4], [-q.hl * .4, -q.hw * .45, 1.2, 1, 1.2]]) if ([-1, 1].every(i => [-1, 1].every(j => dentro(q, s + a * i * 1.2, f + b * j * 1.2)))) o.caixa(M.clara, s - a, s + a, topo + .1, topo + .8 + e, f - b, f + b, e > 2 ? cor : 0xc9cbc8);
+      acesas.forEach(f => f());
+      if (porta) {
+        const F = q.porta, U = F.u, N = F.nn, P = (d, e) => [F.s + U[0] * d + N[0] * e, F.f + U[1] * d + N[1] * e], lm = Math.min(F.L / 2 - .3, Math.max(4.5, nome.length * .24)), bloco = (d0, d1, b0, b1, e0, e1, c) => { const p = [P(d0, e0), P(d1, e0), P(d1, e1), P(d0, e1)], cima = (y, v) => o.face(M.massa, p.map(w => [w[0], y, w[1]]), [0, v, 0], c); cima(b0, -1); cima(b1, 1); for (const [i, j, x] of [[0, 3, [-U[0], -U[1]]], [1, 2, U], [3, 2, N]]) o.face(M.massa, [[p[i][0], b0, p[i][1]], [p[j][0], b0, p[j][1]], [p[j][0], b1, p[j][1]], [p[i][0], b1, p[i][1]]], [x[0], 0, x[1]], c); };
+        bloco(-lm, lm, g + 3.5, g + 3.85, 0, funda, tom); bloco(-PV - 1, PV + 1, g - 1.4, g + .07, 0, Math.min(1.6, funda), 0xbdb7a9);
+        if (funda > 4) for (const d of [-lm + .5, -lm / 3, lm / 3, lm - .5]) bloco(d - .2, d + .2, g - 1, g + 3.5, funda - .9, funda - .5, tom);
+        const larg = lm * 1.86, alto = Math.min(1.05, larg / nome.length * 1.7), tx = P2letras(k, nome, fundo, tinta, larg, alto), a = P(-larg / 2, funda + .03), b = P(larg / 2, funda + .03);
+        // de quem olha da rua, a leitura corre no sentido em que a aresta anda ao contrário do relógio
+        const ab = U[0] * N[1] - U[1] * N[0] > 0 ? [a, b] : [b, a];
+        o.face(tx, [[ab[0][0], g + 3.87, ab[0][1]], [ab[1][0], g + 3.87, ab[1][1]], [ab[1][0], g + 3.87 + alto, ab[1][1]], [ab[0][0], g + 3.87 + alto, ab[0][1]]], [N[0], 0, N[1]], 0xffffff, [[0, 0], [1, 0], [1, 1], [0, 1]]);
+      }
+      acende(o.fim());
+    } };
+  }
+  const P2letras = (k, nome, fundo, tinta, larg, alto) => P.texto(k, [nome], fundo, tinta, 2048, Math.max(64, Math.round(2048 * alto / larg / 8) * 8), "Arial,sans-serif");
+
+  const U = o => q => urbano(q, o), FEITOS = {
+    "vi-ceisa": ["Ceisa Center", U({ estilo: "faixa", cor: 0xe3d8c2, tom: 0xb9a98c, nome: "CEISA CENTER", fundo: "#4a3a28", tinta: "#f3e3b4" })],
+    "vi-camara": ["Câmara Municipal de Florianópolis", U({ estilo: "grade", cor: 0xe6e2d8, tom: 0xcfc8b8, nome: "CÂMARA MUNICIPAL DE FLORIANÓPOLIS", fundo: "#1f3f6b" })],
+    "vi-biblioteca": ["Biblioteca Pública de Santa Catarina", U({ estilo: "brise", cor: 0xddd8cc, tom: 0xb4afa4, nome: "BIBLIOTECA PÚBLICA DE SANTA CATARINA" })],
+    "vi-prefeitura": ["Prefeitura de Florianópolis", U({ estilo: "faixa", cor: 0xf1efe8, tom: 0x8fa5b8, nome: "PREFEITURA DE FLORIANÓPOLIS", fundo: "#1f3f6b" })],
+    "vi-tcontas": ["Tribunal de Contas", U({ estilo: "pele", cor: 0xe9e6dc, tom: 0xb4afa4, nome: "TRIBUNAL DE CONTAS DO ESTADO", casa: false })],
+    "vi-tcontas-torre": ["Tribunal de Contas · torre", U({ estilo: "pele", tom: 0xc9c5ba })],
+    "vi-tj1": ["Tribunal de Justiça", U({ estilo: "grade", cor: 0xd9d2c2, tom: 0xc2b8a2, nome: "TRIBUNAL DE JUSTIÇA", funda: 5.5 })],
+    "vi-tj2": ["Tribunal de Justiça · torre 2", U({ estilo: "grade", cor: 0xd9d2c2, tom: 0xc2b8a2 })],
+    "vi-eventos": ["Centro de Eventos de Canasvieiras", U({ H: 16, T0: 6, pe: 4.6, estilo: "pele", cor: 0xf1f1ee, tom: 0xdfe1e0, beiral: 1.6, nome: "CENTRO DE EVENTOS", funda: 8, fundo: "#1f3f6b" })],
+    "vi-ufsc-eventos": ["Centro de Cultura e Eventos da UFSC", U({ H: 13, T0: 5, pe: 3.8, estilo: "grade", cor: 0xb5653f, tom: 0xc4beb2, nome: "CENTRO DE CULTURA E EVENTOS", funda: 5 })],
+    "vi-bu": ["Biblioteca Universitária da UFSC", U({ T0: 4.2, estilo: "brise", cor: 0xc9c3b6, tom: 0x9c968a, nome: "BIBLIOTECA UNIVERSITÁRIA", funda: 4.6 })],
+    "vi-marque": ["Museu de Arqueologia e Etnologia da UFSC", U({ T0: 4.2, estilo: "faixa", cor: 0xefeae0, tom: 0xa8512f, nome: "MUSEU DE ARQUEOLOGIA E ETNOLOGIA", fundo: "#5a2230" })],
+ "vi-cic": ["Centro Integrado de Cultura", cic], "vi-reitoria": ["Reitoria da UFSC", reitoria] };
+  const TERMINAIS = { "tt-titri": "TITRI · TRINDADE", "tt-tican": "TICAN · CANASVIEIRAS", "tt-tilag": "TILAG · LAGOA" };
   /** Saguão visitável: porta no meio da fachada, medida pela planta; ilha-terreos.js mobília como museu ou repartição. */
-  function saguao(q, nome, cat) {
+  function saguao(q, nome, cat, tema) {
     const L = window.MTAIlhaLugares, N = window.MTAIlhaMarcos?.naves, OX = 32000, F = q.porta, [O, t, n] = eixo(q);
     if (!L?.incluir || !N) return;
     const cabe = (w, d) => [-1, 0, 1].every(l => [.6, d * .5, d].every(f => dentro(q, F.s + F.u[0] * l * w - F.nn[0] * f, F.f + F.u[1] * l * w - F.nn[1] * f)));
-    let W = 9, D = 15; while (D > 6 && !cabe(3, D)) D -= .5; while (W > 3 && !cabe(W + .3, D)) W -= .3;
+    let W = tema ? 10 : 9, D = tema ? 19 : 15; while (D > 6 && !cabe(3, D)) D -= .5; while (W > 3 && !cabe(W + .3, D)) W -= .3;
     const [x, z] = no(O, t, n, F.s, F.f), nx = t[0] * F.nn[0] + n[0] * F.nn[1], nz = t[1] * F.nn[0] + n[1] * F.nn[1];
-    for (const l of L.lista) { const a = l.x - OX - q.x, b = l.z - q.z, s = a * t[0] + b * t[1], f = a * n[0] + b * n[1]; if (Math.abs(s) < q.hl + 3 && Math.abs(f) < q.hw + 3) l.noShopping = true; }      // os endereços de dentro ficam por conta do saguão
+    for (const l of L.lista) { const a = l.x - OX - q.x, b = l.z - q.z, v = (tema ? 2.5 : 0), s = (a - l.nx * v) * t[0] + (b - l.nz * v) * t[1], f = (a - l.nx * v) * n[0] + (b - l.nz * v) * n[1]; if (tema ? dentro(q, s, f) : Math.abs(s) < q.hl + 3 && Math.abs(f) < q.hw + 3) l.noShopping = true; }      // os endereços de dentro ficam por conta do saguão
     N.set("h" + q.id, { x, z, n: [nx, nz], t: [nz, -nx], y: q.y + .08, W, tras: -D, dentro: -.3, fora: .16, face: 0, bloco: 0, pw: PV * 2, ph: PH, H: 5.2, degraus: 0, rampa: 4, friso: 0x8a7a5a, parede: 0xf1efe8, chave: Math.floor(q.x / 500) + "_" + Math.floor(q.z / 500) });
-    L.incluir({ k: 4.2e5 + lista.indexOf(q), nome, cat, x: x + nx * .3 + OX, z: z + nz * .3, nx, nz, w: 4, alt: 5, semPlaca: true, casarao: q.id, criado: true, museu: cat === "cultura" });
+    L.incluir({ k: 4.2e5 + lista.indexOf(q), nome, cat, x: x + nx * .3 + OX, z: z + nz * .3, nx, nz, w: 4, alt: 5, semPlaca: true, casarao: q.id, criado: true, museu: cat === "cultura" && !tema, tema });
   }
-  for (const q of lista) q.porta = frente(q);
+  for (const q of lista) { q.porta = frente(q); q.porta.d = q.porta.L / 2; }
   saguao(lista.find(q => q.id === "vi-cic"), "Centro Integrado de Cultura", "cultura"); saguao(lista.find(q => q.id === "vi-reitoria"), "Reitoria da UFSC", "publico");
+  for (const [id, cat, tema] of [["ceisa", "loja", "galeria"], ["camara", "publico", "plenario"], ["biblioteca", "cultura", "biblioteca"], ["prefeitura", "publico", "reparticao"], ["tcontas", "publico", "reparticao"], ["tj1", "publico", "reparticao"], ["eventos", "cultura", "evento"], ["ufsc-eventos", "cultura", "evento"], ["bu", "cultura", "biblioteca"], ["marque", "cultura"]]) { const q = lista.find(q => q.id === "vi-" + id); if (q) saguao(q, FEITOS[q.id][0], cat, tema); }
+  for (const q of R.lista) if (q.id.startsWith("tt-")) { const m = R.plataforma(q, TERMINAIS[q.id]); por({ nome: TERMINAIS[q.id], x: q.x, z: q.z, erguer: m.erguer, pontos: [], caixas: m.caixas }); }
   for (const q of lista) { const m = FEITOS[q.id][1](q); por({ nome: FEITOS[q.id][0], x: q.x, z: q.z, erguer: m.erguer, pontos: [], caixas: m.caixas }); }
 
   // ---------------------------------------------------------------- Figueira da Praça XV: copa de quase 30 m, galhos longos apoiados em escoras de ferro e canteiro com bancos

@@ -60,7 +60,7 @@ window.MTAIlhaVisual = (() => {
     function letreiro(linha, coluna, texto, fundo, tinta) {
       return Object.fromEntries([0, 1, 2, 3].map(k => [`${linha},${coluna + k}`, () => {
         R(0, 0, CEL, CEL, fundo); Q(0, 0, CEL, CEL, "#000");
-        for (const [g, f] of [[c, tinta], [m, "#0f0"]]) { g.save(); g.translate(-k * CEL, 0); g.fillStyle = f; g.textAlign = "center"; g.textBaseline = "middle"; let t = 200; do g.font = `700 ${t}px Georgia, "Times New Roman", serif`; while (g.measureText(texto).width > CEL * 4 - 40 && --t); g.fillText(texto, CEL * 2, CEL / 2 + 6); g.restore(); }
+        for (const [g, f] of [[c, tinta], [m, "#0f0"]]) { g.save(); g.translate(-k * CEL, 0); g.fillStyle = f; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `700 200px Georgia, "Times New Roman", serif`; const w = g.measureText(texto).width, x = CEL * 4 - 40; if (w > x) g.font = `700 ${Math.floor(200 * x / w)}px Georgia, "Times New Roman", serif`; g.fillText(texto, CEL * 2, CEL / 2 + 6); g.restore(); }
       }]));
     }
     const des = {
@@ -510,8 +510,8 @@ window.MTAIlhaVisual = (() => {
       g.fillStyle = "#fff"; g.textAlign = "center";
       if (p) { g.font = "600 15px Arial, sans-serif"; g.fillText(p[1].toUpperCase(), x + W / 2, y + 16); }
       const txt = p ? p[2] : nome;
-      let t = p ? 32 : 36;
-      do g.font = `700 ${t}px "Arial Narrow", Arial, sans-serif`; while (g.measureText(txt).width > W - 24 && --t > 11);
+      const t = p ? 32 : 36; g.font = `700 ${t}px "Arial Narrow", Arial, sans-serif`; const larg = g.measureText(txt).width;
+      if (larg > W - 24) g.font = `700 ${Math.max(11, Math.floor(t * (W - 24) / larg))}px "Arial Narrow", Arial, sans-serif`;
       g.fillText(txt, x + W / 2, y + (p ? 40 : 32));
     });
     const P = [], N = [], U = [], I = [];

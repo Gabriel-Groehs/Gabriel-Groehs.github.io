@@ -42,6 +42,9 @@ VISITADOS = {
     'Parque do Córrego Grande': (3726, 27, 3800, 60), 'Lagoa do Peri': (3230, 15560, 2500, 15600), 'Centro Integrado de Cultura': (2170.6, -2196.3, 2184.3, -2199.4), 'UFSC · Reitoria': (2768.4, 507.6, 2782.3, 508.8), 'Teatro Álvaro de Carvalho': 'Teatro Álvaro de Carvalho', 'Casa da Alfândega': 'Casa da Alfândega',
     'Aeroporto': None, 'Rodoviária Rita Maria': None, 'Estádio da Ressacada': None, 'Estádio Orlando Scarpelli': None, 'Centro Histórico de São José': (-7893, 1901, -7938, 1873),
 }
+# prédios de ilha-visitados.js: diante da porta, no meio do maior trecho da fachada
+PORTAS = {'Ceisa Center': 'vi-ceisa', 'Câmara Municipal': 'vi-camara', 'Biblioteca Pública': 'vi-biblioteca', 'Prefeitura': 'vi-prefeitura', 'Tribunal de Justiça': 'vi-tj1', 'Centro de Eventos · Canasvieiras': 'vi-eventos',
+          'UFSC · Centro de Eventos': 'vi-ufsc-eventos', 'UFSC · Biblioteca': 'vi-bu', 'UFSC · Museu de Arqueologia': 'vi-marque'}
 PLANTA = {'Aeroporto': 'aeroporto', 'Rodoviária Rita Maria': 'rodoviaria', 'Estádio da Ressacada': 'ressacada', 'Estádio Orlando Scarpelli': 'scarpelli'}
 
 
@@ -98,6 +101,13 @@ def main():
             saida.append(['Mais visitados', nome, *porta(lugares[onde], 9)])
         else:
             saida.append(['Mais visitados', nome, *onde[:2], rumo(*onde)])
+    for nome, k in PORTAS.items():
+        q = plantas[k]
+        t, n, c = (math.cos(q[5]), math.sin(q[5])), (-math.sin(q[5]), math.cos(q[5])), q[8][0]
+        L = [(math.dist(a, b), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(c, c[1:] + c[:1]) if a[0] - b[0] > .8 * math.dist(a, b)]
+        _, s, f = max(L)
+        p = lambda d: (q[1] + t[0] * s + n[0] * (f + d), q[2] + t[1] * s + n[1] * (f + d))
+        saida.append(['Mais visitados', nome, *(round(v, 1) for v in p(7)), rumo(*p(7), *p(0))])
     for q in saida:
         if altura(q[2], q[3]) is None:
             print('fora do mapa:', q)

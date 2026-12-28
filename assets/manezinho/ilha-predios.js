@@ -94,7 +94,7 @@ window.MTAIlhaPredios = (() => {
     const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
     if (fundo) { g.fillStyle = fundo; g.fillRect(0, 0, w, h); }
     g.fillStyle = tinta; g.textAlign = "center"; g.textBaseline = "middle";
-    linhas.forEach((t, i) => { let q = h / linhas.length * .74; do g.font = `600 ${q}px ${fonte}`; while (g.measureText(t).width > w * .94 && --q > 10); g.fillText(t, w / 2, h * (i + .52) / linhas.length); });
+    linhas.forEach((t, i) => { const q = h / linhas.length * .74; g.font = `600 ${q}px ${fonte}`; const l = g.measureText(t).width; if (l > w * .94) g.font = `600 ${Math.max(10, q * w * .94 / l)}px ${fonte}`; g.fillText(t, w / 2, h * (i + .52) / linhas.length); });
     const tex = k.textura(c, { mapa: true });
     return new k.T.StandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: .55, roughness: .5, alphaTest: fundo ? 0 : .4 });
   }

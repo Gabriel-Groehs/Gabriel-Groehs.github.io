@@ -12,8 +12,8 @@ window.MTAIlhaLeve = (() => {
   let ligado = !new URLSearchParams(location.search).has("inteiros"), d = null, T = null, rodada = 0;
   const modelos = new Map(), juntos = new Map(), mats = new Map(), pessoas = new Map();
 
-  function material(transp, side, ref) {
-    const k = +transp + "|" + side + "|" + (ref.envMap?.uuid ?? "") + "|" + (ref.envMapIntensity ?? 1).toFixed(1);
+  function material(transp, side, ref, dono = "") {      // dono: pessoas têm o seu, para o programa com esqueleto ser preparado antes de aparecer
+    const k = dono + +transp + "|" + side + "|" + (ref.envMap?.uuid ?? "") + "|" + (ref.envMapIntensity ?? 1).toFixed(1);
     if (mats.has(k)) return mats.get(k);
     const m = new T.StandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 1, side, transparent: transp, depthWrite: !transp });
     m.name = "carro junto"; if (ref.envMap) m.envMap = ref.envMap; m.envMapIntensity = ref.envMapIntensity ?? 1;
@@ -172,7 +172,7 @@ window.MTAIlhaLeve = (() => {
     }
     const G = new T.BufferGeometry(), at = (x, s, y) => new T.BufferAttribute(x, s, y);
     G.setAttribute("position", at(P, 3)); G.setAttribute("normal", at(N, 4, true)); G.setAttribute("color", at(C, 4, true)); G.setAttribute("brilho", at(B, 2)); G.setAttribute("skinIndex", at(SI, 4)); G.setAttribute("skinWeight", at(SW, 4)); G.setIndex(at(I, 1));
-    return [G, material(false, dois ? 2 : 0, l[0].material)];
+    return [G, material(false, dois ? 2 : 0, l[0].material, "g")];
   }
   function trabalhaG() {
     if (!obraG) return;

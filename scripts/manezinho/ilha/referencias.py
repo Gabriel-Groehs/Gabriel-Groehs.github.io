@@ -2,17 +2,19 @@
 
 Uso: python scripts/manezinho/ilha/referencias.py     (depois de gerar_ladrilhos.py; ~40 s)
 
-Cada item: [id, x, z, meio-comprimento, meia-largura, ângulo, chão, desnível, [contorno (s, f) ...]]
+Cada item: [id, x, z, meio-comprimento, meia-largura, ângulo, chão, desnível, [contorno (s, f) ...], altura medida (só nos "vi-" novos)]
 s corre no comprimento (ângulo a partir de +x) e f na largura; f positivo olha para `frente` (a rua ou o pátio de entrada).
 """
 import json
 import math
 
 import numpy as np
+import rasterio
 import shapely
+from rasterio.warp import transform
 
 from baixar_fontes import ler_osm
-from gerar_ladrilhos import OUT, poligonos
+from gerar_ladrilhos import BLOCO, E0, FONTE, N0, OUT, poligonos
 from postos import altura
 
 # id: (ids do OSM, frente: direção aproximada para onde o lado f+ olha)
@@ -29,12 +31,35 @@ ITENS = {
     'sh-villa': ([72944851], (.899, -.439)), 'sh-floripa': ([78063512], (.754, .656)), 'sh-trindade': ([129453067], (-.961, .276)),
     # os mais visitados com feitio próprio (ilha-visitados.js)
     'vi-cic': ([2998122], None), 'vi-reitoria': ([43231321], (-1, -.1)),
+    'vi-ceisa': ([233660328], (0, -1)), 'vi-camara': ([223216077], (-.36, .93)), 'vi-biblioteca': ([173199450], (.56, -.83)), 'vi-prefeitura': ([239697712], (-.51, .86)),
+    'vi-tcontas': ([130560296], (-.67, .74)), 'vi-tcontas-torre': ([312105187], (-.67, .74)), 'vi-tj1': ([135576053], (-.74, -.67)), 'vi-tj2': ([135576050], (-.73, -.68)),
+    'vi-eventos': ([311192205], (-1, 0)), 'vi-ufsc-eventos': ([43231293], (.14, -.99)), 'vi-bu': ([2323969], (-.99, -.11)), 'vi-marque': ([43231233], (.68, -.73)),
+    # terminais de bairro, com a mesma cobertura do TICEN
+    'tt-titri': ([177318246], None), 'tt-tican': ([(9417, -15864.4), (9444.2, -15975.9), (9455, -15973.3), (9427.4, -15861.9)], None), 'tt-tilag': ([141901556], None),
     # Ilha do Campeche: os dois restaurantes e a casa de apoio, de frente para a praia
     'ic-restaurante-1': ([555573866], (-1, -.2)), 'ic-restaurante-2': ([555573867], (-1, 0)), 'ic-apoio': ([555573865], (-1, 0)),
 }
 
 # nível da entrada; o levantamento é anterior ao Continente Shopping, cujo morro foi cortado num platô
 COTA = {'sj-continente': 24., 'sj-leroy': 24., 'sj-itaguacu': 14.1, 'sj-unimed': 6.7}
+
+
+def medida(p):
+    """Altura do levantamento (MDS - MDT) dentro da planta: quantil 65%, como nos prédios comuns."""
+    g, x0, z0, x1, z1 = p.buffer(-1), *p.bounds
+    X, Z = (v.ravel() for v in np.meshgrid(np.arange(x0, x1, 2.), np.arange(z0, z1, 2.)))
+    k = shapely.contains_xy(g, X, Z)
+    X, Z, q = X[k], Z[k], []
+    for i, j in {(int(a), int(b)) for a, b in zip(X // BLOCO, Z // BLOCO)}:
+        m = (X // BLOCO == i) & (Z // BLOCO == j)
+        v = []
+        for camada in ('mds', 'mdt'):
+            with rasterio.open(FONTE / f'{camada}/{i}_{j}.tif') as src:
+                a, b = transform('EPSG:32722', src.crs, list(E0 + X[m]), list(N0 - Z[m]))
+                v.append(np.array([w[0] for w in src.sample(zip(a, b))]))
+        q.append((v[0] - v[1])[v[1] > .01])
+    q = np.concatenate(q)
+    return round(float(np.quantile(q, .65)), 1) if len(q) else 0
 
 
 def main():
@@ -70,13 +95,29 @@ def main():
         if np.dot(n, frente) < 0:
             t, n = -t, -n
         hl, hw = np.hypot(*L) / 2, np.hypot(*W) / 2
+        proprio = nome.startswith('vi-') and nome not in ('vi-cic', 'vi-reitoria')
+        if proprio:       # eixos pela aresta que olha para `frente`; caixa medida nesses eixos
+            v = np.array(shapely.geometry.polygon.orient(p.simplify(.6)).exterior.coords)
+            d = np.diff(v, axis=0)
+            c = np.hypot(*d.T)
+            m = np.c_[d[:, 1], -d[:, 0]] / c[:, None]
+            n = m[np.argmax((m @ np.array(frente)) * 40 + np.minimum(c, 30))]
+            t = np.array([n[1], -n[0]])
+            a, b = (v - o) @ t, (v - o) @ n
+            o = o + t * (a.max() + a.min()) / 2 + n * (b.max() + b.min()) / 2
+            hl, hw = (a.max() - a.min()) / 2, (b.max() - b.min()) / 2
         hs = [altura(*(o + t * a + n * b)) for a in np.linspace(-hl, hl, 11) for b in np.linspace(-hw, hw, 9)]
         if None in hs:
             print(nome, 'fora do mapa')
             continue
+        if proprio:       # o piso é o da calçada, em frente ao maior trecho de fachada
+            k = [i for i in range(len(c)) if m[i] @ n > .95 and ((v[i] + v[i + 1]) / 2 - o) @ n > hw - 12]
+            k = max(k, key=lambda i: c[i])
+            w = (v[k] + v[k + 1]) / 2 + n * 2.5
+            COTA[nome] = altura(*w)
         r = lambda g: [[round(float(np.dot(q - o, t)), 1), round(float(np.dot(q - o, n)), 1)] for q in np.array(g.coords)[:-1]]
         s = shapely.orient_polygons(p.simplify(.6)) if hasattr(shapely, 'orient_polygons') else shapely.geometry.polygon.orient(p.simplify(.6))
-        saida.append([nome, round(float(o[0]), 1), round(float(o[1]), 1), round(float(hl), 1), round(float(hw), 1), round(math.atan2(t[1], t[0]), 4), round(COTA.get(nome, float(np.median(hs))), 2), round(float(max(hs) - min(hs)), 1), [r(s.exterior), *(r(i) for i in s.interiors)]])
+        saida.append([nome, round(float(o[0]), 1), round(float(o[1]), 1), round(float(hl), 1), round(float(hw), 1), round(math.atan2(t[1], t[0]), 4), round(COTA.get(nome, float(np.median(hs))), 2), round(float(max(hs) - min(hs)), 1), [r(s.exterior), *(r(i) for i in s.interiors)], *([medida(p)] if proprio else [])])
         print(nome, saida[-1][1:8], [len(k) for k in saida[-1][8]])
     alvo = OUT / 'referencias.js'
     alvo.write_text('/* Gerado por scripts/manezinho/ilha/referencias.py. © OpenStreetMap contributors (ODbL), Prefeitura de Florianópolis. */\nwindow.MTAIlhaReferenciasDados=' + json.dumps(saida, separators=(',', ':')) + ';\n', encoding='utf-8')

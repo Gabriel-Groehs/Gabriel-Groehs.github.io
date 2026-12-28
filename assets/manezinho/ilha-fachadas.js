@@ -13,7 +13,7 @@ window.MTAIlhaFachadas = (() => {
     if (telas.has(chave)) return telas.get(chave);
     const c = document.createElement("canvas"); c.width = 1024; c.height = 512; const g = c.getContext("2d"), nome = q.nome.toUpperCase();
     g.fillStyle = fundo; g.fillRect(0, 0, 1024, 512);
-    const escreve = (t, x, y, larg, alto) => { let k = alto; do g.font = `800 ${k}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`; while (g.measureText(t).width > larg && --k > 16); g.textAlign = "center"; g.textBaseline = "middle"; if (y > 200) { g.fillStyle = "rgba(0,0,0,.38)"; g.fillText(t, x + 4, y + 6); } g.fillStyle = letra; g.fillText(t, x, y); return k; };
+    const escreve = (t, x, y, larg, alto) => { const fonte = k => g.font = `800 ${k}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`; fonte(alto); const w = g.measureText(t).width, k = w > larg ? Math.max(16, Math.floor(alto * larg / w)) : alto; if (k !== alto) fonte(k); g.textAlign = "center"; g.textBaseline = "middle"; if (y > 200) { g.fillStyle = "rgba(0,0,0,.38)"; g.fillText(t, x + 4, y + 6); } g.fillStyle = letra; g.fillText(t, x, y); return k; };
     g.clearRect(0, 0, 1024, 200);                      // só as letras: a chapa é a da testeira
     escreve(nome, 512, 98, 970, 150);
     const curto = nome.replace(/^(LOJAS?|ACADEMIA|SUPERMERCADOS?|BANCO|CAIXA ECON[OÔ]MICA) /, m => /CAIXA/.test(m) ? "CAIXA " : "").split(" ")[0];
