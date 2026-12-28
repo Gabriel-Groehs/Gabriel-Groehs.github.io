@@ -261,14 +261,15 @@ window.VSPortas = (() => {
   }
   /** Ainda na tela de carregamento: os dois tipos de shader do portal, com um desenho de ensaio, para a primeira porta não esperar. */
   async function aquecer() {
-    tentar(); if (!d) return; const t0 = performance.now();
+    tentar(); if (!d) return; const t0 = performance.now(); alvoCena = window.MTAPrecompile?.alvo?.() ?? null;
     const raiz = d.scene.getObjectByName("ilha-real"), vistos = new Set(), l = [];
     raiz?.traverse(o => { if (!o.isMesh || o.name === "letreiros" || ![o.material].flat()[0]?.isMeshStandardMaterial) return; for (const m of [o.material].flat()) { const k = (m.customProgramCacheKey?.() ?? "") + !!m.map + !!m.normalMap + m.side + !!o.isInstancedMesh; if (!vistos.has(k)) { vistos.add(k); l.push([o, recortado(m)]); } } });
     const sala = window.MTACidadeKit.places[0]?.group; sala?.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && !vistos.has(o.material)) { vistos.add(o.material); l.push([o, adaptado(o.material)]); } });
     if (l.length) await compilar(l);
     // o driver só termina o shader no primeiro desenho: troca, desenha escondido e desfaz
     const era = l.map(([o]) => [o, o.material]); for (const [o, m] of l) o.material = m;
-    try { R.render(d.scene, d.camera); } finally { for (const [o, m] of era) o.material = m; }
+    const a0 = R.getRenderTarget();
+    try { R.setRenderTarget(alvoCena); R.render(d.scene, d.camera); } finally { R.setRenderTarget(a0); for (const [o, m] of era) o.material = m; }
     for (const [, m] of l) prontos.add(m);
     est.aquecidos = l.length; est.aquecerMs = Math.round(performance.now() - t0);
   }

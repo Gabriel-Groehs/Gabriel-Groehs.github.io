@@ -15,6 +15,9 @@ Jogo: `vale_dos_sinos_gta.html` (o endereço antigo, `novo_hamburgo_gta.html`, l
 | V3 | Ponte do Imperador com os três arcos livres, Rio dos Sinos barrento | pronto |
 | V4 | Oito missões em lugares reais e álbum com 32 cartões-postais | pronto |
 | V5 | Câmpus II da Feevale (12 prédios nas cores reais) e Teatro Feevale | pronto |
+| V7 | Entrar andando nas lojas, igrejas, bancos, hospitais e shoppings, sem tecla e sem teletransporte | pronto |
+| V8 | Fluidez: shaders em paralelo, oclusão por prédios, cortina de chegada | pronto |
+| V9 | Perfil Ultra, ajustes finos dos gráficos, controle automático e painel de diagnóstico (F4) | pronto |
 | V6 | Unisinos (o mapa termina logo antes do campus) e Câmpus I da Feevale | a fazer |
 
 ## Pontos turísticos modelados a partir de fotos
@@ -33,8 +36,18 @@ Jogo: `vale_dos_sinos_gta.html` (o endereço antigo, `novo_hamburgo_gta.html`, l
 
 Os modelos feitos por foto ficam em `assets/novohamburgo/vs-modelos.js`. As fotos do Wikimedia Commons serviram só de referência e não vão no jogo.
 
+## Módulos de desempenho e interiores
+
+- `vs-fluidez.js`: nenhum material novo é desenhado antes de o shader ficar pronto; cortina de até 4,5 s na chegada.
+- `vs-portas.js`: a sala é montada a 26 m da porta e vista por ela; a colisão troca conforme a posição.
+- `vs-oclusao.js`: carros e pedestres atrás de prédios não são desenhados.
+- `vs-graficos.js`: perfis, ajustes finos, controle automático e painel F4.
+- Para comparar: `?fluidez=0`, `?portas=0` e `?oclusao=0` desligam cada um.
+- A situação das 70 técnicas das diretrizes está em `TECNICAS_VALE_DOS_SINOS.md`.
+
 ## O que é aproximação
 
+- O interior de lojas, igrejas, bancos, hospitais e shoppings é inventado de forma plausível; não é a planta real.
 - Os marcos seguem fotos na forma, nas cores e nas aberturas. As medidas vêm do contorno no mapa; as alturas foram estimadas.
 - Lado da torre da Piedade e frente do Santuário das Mães: estimados.
 - Campo Bom: prédio do Cinema Imperial e posições do letreiro de pedra, do mosaico e da bicicleta são aproximados.

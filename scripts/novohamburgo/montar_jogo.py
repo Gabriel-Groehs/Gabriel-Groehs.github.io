@@ -120,7 +120,7 @@ def main():
     # ---- perfis de gráficos (vs-graficos.js)
     s = troca(s, 'Nt=ah[_t];', 'Nt=window.VSGraficos?.aplicar(ah[_t],_t)??ah[_t];')
     # ---- os shaders das sombras e dos interiores ficam prontos ainda na tela de carregamento
-    s = troca(s, 'await MTAPrecompile(Se,xe);', 'await MTAPrecompile(Se,xe);await window.VSFluidez?.aquecer?.();await window.VSPortas?.aquecer?.();')
+    s = troca(s, 'await MTAPrecompile(Se,xe);', 'MTAPrecompile.alvo=()=>ys&&(ys.readBuffer||ys.renderTarget1)||null;await MTAPrecompile(Se,xe);await window.VSFluidez?.aquecer?.();await window.VSPortas?.aquecer?.();')
     # ---- progresso próprio: não mistura com o de Floripa
     s = regex(s, r'\boh=window\.MTACentroIntegrado\?[^,;]*', 'oh="novo-hamburgo-ta-v1"')
     (RAIZ / 'vale_dos_sinos_gta.html').write_bytes(s.encode('utf-8'))
