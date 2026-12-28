@@ -666,9 +666,8 @@ window.MTAIlha = (() => {
       pintura: V.tinta(T, desvio(3)), predio: V.predio(T, textura), detalhe: V.predio(T, textura, true), solo: V.chao(T, textura, fotos), planta: V.planta(T, textura), mata: V.mata(T), poste: mat({ roughness: .85 }), fios: new T.BasicMaterial({ color: 0x15171a, side: 2 }),
     };
     // variantes que somem dentro dos térreos abertos; o ladrilho troca de material enquanto tiver uma sala
-    let furados = null;
+    const furados = new Map([[M.predio, V.predio(T, textura, false, true)], [M.detalhe, V.predio(T, textura, true, true)]]);
     window.MTAIlhaRecorte = { furar(t, liga) {
-      furados ??= new Map([[M.predio, V.predio(T, textura, false, true)], [M.detalhe, V.predio(T, textura, true, true)]]);
       t.furado = liga;
       t.grupo.traverse(o => { if (!o.isMesh) return; for (const [a, b] of furados) if (o.material === (liga ? a : b)) { o.material = liga ? b : a; return; } });
       if (t.mat) { t.mat.userData.furado = liga; t.mat.needsUpdate = true; }
@@ -676,6 +675,7 @@ window.MTAIlha = (() => {
     raiz = new T.Group();
     raiz.name = "ilha-real";
     dbg.scene.add(raiz);
+    aquecer([...furados.values()]);
     prepararIndices();
     prepararArvore();
     prepararPoste();
@@ -683,6 +683,21 @@ window.MTAIlha = (() => {
     prepararPainel();
     window.MTAIlhaLugares?.preparar({ T, V, textura, material: M.predio, raiz, altura: height, pronto: (x, z) => tiles.get(Math.floor((x - OX) / LADO) + "_" + Math.floor(z / LADO))?.montado });
     for (const [t, r] of espera.splice(0)) if (tiles.get(t.chave) === t) montar(t, r);
+  }
+
+  /** Âncoras: um triângulo sem área por material da ilha. O programa da placa de vídeo é feito já na abertura e, como a âncora do chão
+      nunca é descartada, não se perde quando os ladrilhos antigos saem da memória (antes: 0,6 s de tela parada a cada chegada). */
+  function aquecer(outros) {
+    const c = document.createElement("canvas"); c.width = c.height = 4;
+    const g = new T.BufferGeometry(), at = (n, v) => new T.BufferAttribute(new Float32Array(3 * n).fill(v), n), ancoras = new T.Group();
+    for (const [nome, n, v] of [["position", 3, 0], ["normal", 3, .577], ["color", 3, 1], ["uv", 2, 0], ["aux", 4, 0]]) g.setAttribute(nome, at(n, v));
+    const chao = furado => { const m = M.solo(textura(c, { mapa: true }), textura(c, { mapa: true, linear: true })); m.userData.furado = furado; return m; };
+    for (const m of [...Object.values(M).filter(m => m?.isMaterial), ...outros, chao(false), chao(true)]) {
+      const o = new T.Mesh(g, m); o.frustumCulled = false; o.receiveShadow = m !== M.fios; o.matrixAutoUpdate = false; ancoras.add(o);
+    }
+    ancoras.name = "ancoras"; raiz.add(ancoras);
+    // depois de desenhadas algumas vezes já cumpriram o papel: ficam guardadas, sem custo por quadro
+    const fim = setInterval(() => { if (dbg.state === "play" && est.montados > 4) { clearInterval(fim); setTimeout(() => { ancoras.visible = false; }, 4000); } }, 500);
   }
 
   let indices = null;
@@ -965,7 +980,12 @@ window.MTAIlha = (() => {
   }
   worker.onmessage = ({ data: r }) => {
     const t = tiles.get(r.chave);
-    if (r.erro) { est.falhas++; console.error("Ilha: ladrilho", r.chave, r.erro); return; }
+    if (r.erro) {       // ex.: imagem não decodificada por falta de memória: tenta de novo, com espera crescente
+      est.falhas++; console.warn("Ilha: ladrilho", r.chave, r.erro);
+      const t = tiles.get(r.chave), n = tentativas.get(r.chave) ?? 0; tentativas.set(r.chave, n + 1);
+      setTimeout(() => { if (t && tiles.get(r.chave) === t && !t.h) tiles.delete(r.chave); }, Math.min(30000, 1500 * 2 ** n));
+      return;
+    }
     if (!t || t.h) { r.foto?.close?.(); r.tipo?.close?.(); return; }
     est.workerMs = Math.max(est.workerMs, r.ms);
     if (T) montar(t, r); else espera.push([t, r]);

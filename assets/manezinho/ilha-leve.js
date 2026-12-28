@@ -21,7 +21,15 @@ window.MTAIlhaLeve = (() => {
       p.vertexShader = "attribute vec2 brilho; attribute vec3 acesa; varying vec2 vBrilho; varying vec3 vAcesa;\n" + p.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvBrilho = brilho; vAcesa = acesa;");
       p.fragmentShader = "varying vec2 vBrilho; varying vec3 vAcesa;\n" + p.fragmentShader.replace("#include <roughnessmap_fragment>", "float roughnessFactor = vBrilho.x;").replace("#include <metalnessmap_fragment>", "float metalnessFactor = vBrilho.y;").replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += vAcesa;");
     };
-    mats.set(k, m); return m;
+    mats.set(k, m); if (!aquecido && ref.envMap) aquecer(ref); return m;
+  }
+  /** As três variantes do carro junto são compiladas de uma vez, com um triângulo sem área cada. */
+  let aquecido = false;
+  function aquecer(ref) {
+    aquecido = true;
+    const g = new T.BufferGeometry(); for (const [n, k] of [["position", 3], ["normal", 3], ["color", 4], ["brilho", 2], ["acesa", 3]]) g.setAttribute(n, new T.BufferAttribute(new Float32Array(3 * k), k));
+    const l = [[true, 2], [true, 0], [false, 2], [false, 0]].map(([t, s]) => { const o = new T.Mesh(g, material(t, s, ref)); o.frustumCulled = false; o.receiveShadow = !t; d.scene.add(o); return o; });
+    setTimeout(() => { for (const o of l) d.scene.remove(o); }, 6000);
   }
   const visivel = (o, ate) => { for (let q = o; q && q !== ate; q = q.parent) if (!q.visible) return false; return true; };
   /** Peças que podem entrar na malha única: visíveis, sem textura, sem animação própria. */
@@ -220,6 +228,8 @@ window.MTAIlhaLeve = (() => {
   }
   function varre() {
     if (!d?.traffic?.cars || d.state === "title") return;
+    // programa de placa de vídeo já compilado fica até o fim da sessão: refazê-lo parava a tela por até 0,7 s
+    for (const p of d.renderer.info.programs) if (!p.preso) { p.preso = true; p.usedTimes++; }
     const t = performance.now(); rodada++;
     try { const c = d.camera.position; if (ligado) { carros(c); gente(c); } } catch (e) { if (est.erros++ < 3) console.warn("Leve:", e.message); }
     est.msMax = Math.max(est.msMax, performance.now() - t);
