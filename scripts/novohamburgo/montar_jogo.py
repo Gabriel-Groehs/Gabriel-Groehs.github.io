@@ -14,7 +14,7 @@ NOSSOS = RAIZ / 'assets/novohamburgo'
 # módulos de Floripa que não têm papel aqui
 FORA = ['entrada', 'mansao-acores', 'ilha-banhistas', 'ilha-mar', 'ilha/mar', 'ilha-obras']
 TROCAS = {'ilha/grafo': 'dados/grafo', 'ilha/marcos': 'dados/marcos', 'ilha-visual': 'nh-visual', 'ilha-marcos': 'nh-marcos', 'ilha-lugares': 'nh-lugares', 'ilha-motor': 'nh-motor', 'ilha-mundo': 'nh-mundo', 'helicopteros': 'nh-helicopteros', 'cidade-visitavel': 'nh-visitavel'}
-DEPOIS = {'dados/grafo': ['vs-graficos', 'vs-terreos', 'dados/falsos'], 'nh-marcos': ['vs-modelos', 'vs-abril', 'vs-fachadas', 'vs-centro', 'vs-praca', 'vs-calcadao', 'vs-outlet', 'vs-tunel', 'vs-litoral', 'dados/bourbon', 'vs-bourbon', 'nh-cidade', 'dados/canteiro', 'vs-mauricio', 'dados/avenidas', 'vs-avenidas', 'dados/zoo', 'vs-zoo', 'vs-sapucaia', 'vs-marcos-sul', 'vs-campus1', 'vs-marcos-vale', 'vs-detalhes-nh', 'vs-gente', 'vs-plantas'], 'nh-mundo': ['vs-missoes', 'vs-fluidez', 'vs-oclusao', 'vs-portas', 'vs-dudu', 'dados/paradas', 'vs-onibus', 'vs-estacionados'], 'expansao': ['nh-personagens', 'nh-falas']}
+DEPOIS = {'dados/grafo': ['vs-graficos', 'vs-terreos', 'dados/falsos', 'dados/cidades'], 'nh-marcos': ['vs-modelos', 'vs-abril', 'vs-fachadas', 'vs-centro', 'vs-praca', 'vs-calcadao', 'vs-outlet', 'vs-tunel', 'vs-litoral', 'dados/bourbon', 'vs-bourbon', 'nh-cidade', 'dados/canteiro', 'vs-mauricio', 'dados/avenidas', 'vs-avenidas', 'dados/zoo', 'vs-zoo', 'vs-sapucaia', 'vs-marcos-sul', 'vs-campus1', 'vs-marcos-vale', 'vs-detalhes-nh', 'vs-gente', 'vs-plantas'], 'nh-mundo': ['vs-missoes', 'vs-viagem', 'vs-fluidez', 'vs-oclusao', 'vs-portas', 'vs-dudu', 'dados/paradas', 'vs-onibus', 'vs-estacionados'], 'expansao': ['nh-personagens', 'nh-falas']}
 
 TEXTOS = [
     ('Ó-lhó-lhó, que malandro!', 'Bah, que malandro!'), ('Paraquedas aberto, manezinho!', 'Paraquedas aberto, tchê!'), ('Pôr do sol na Ilha!', 'Pôr do sol no Vale!'),
@@ -33,7 +33,8 @@ def versao(p):
 
 
 def tag(nome):
-    return f'<script src="assets/novohamburgo/{nome}.js?v={versao(NOSSOS / (nome + ".js"))}"></script>'
+    extra = f'<script>window.VSEnderecosVersao="{versao(NOSSOS / "dados/enderecos.js")}"</script>' if nome == 'dados/cidades' else ''      # a lista de ruas só carrega na primeira busca
+    return f'<script src="assets/novohamburgo/{nome}.js?v={versao(NOSSOS / (nome + ".js"))}"></script>' + extra
 
 
 def troca(s, a, b, n=1):
@@ -73,18 +74,21 @@ def main():
         if nome in TROCAS:
             novo = TROCAS[nome]
             return '\n'.join(tag(q) for q in [novo, *DEPOIS.get(novo, [])])
+        if nome.startswith('ilha'):       # módulo próprio de Florianópolis que entrou depois: aqui não tem papel
+            return ''
         return '\n'.join([m.group(0), *(tag(q) for q in DEPOIS.get(nome, []))])
     s = re.sub(r'<script src="assets/manezinho/([\w/-]+)\.js(?:\?v=\w+)?"></script>', script, s)
+    s = troca(s, '(U&&a.x>1e4?window.MTAIlhaSocorro.trilha(U,l.pos):U)', 'U')      # rota da ambulância de Floripa
     s = troca(s, 'dataset.jogo="floripa"', 'dataset.jogo="novohamburgo"')
     # ---- título, menus e textos fixos
     s = troca(s, '<title>Floripa TA</title>', '<title>Vale dos Sinos GTA</title>')
-    s = regex(s, r'<meta name="description" content="[^"]*">', '<meta name="description" content="Jogo 3D de mundo aberto com as ruas reais de Novo Hamburgo, São Leopoldo, Campo Bom, Estância Velha e Ivoti: Trensurb, BR-116, Hamburgo Velho, Fenac e Feevale.">')
+    s = regex(s, r'<meta name="description" content="[^"]*">', '<meta name="description" content="Jogo 3D de mundo aberto com as ruas reais de Novo Hamburgo, São Leopoldo, Sapucaia do Sul, Esteio, Campo Bom, Estância Velha, Ivoti, Tramandaí e Imbé: Trensurb, BR-116, Hamburgo Velho, Fenac e Feevale.">')
     s = troca(s, 'aria-label="Manezinho TA"', 'aria-label="Vale dos Sinos GTA"')
     s = troca(s, '<span class="m">Floripa</span><span class="ta">TA</span>', '<span class="m">Vale dos Sinos</span><span class="ta">GTA</span>')
     s = troca(s, '<span class="m">Manezinho</span><span class="ta">TA</span>', '<span class="m">Vale dos Sinos</span><span class="ta">GTA</span>')
     s = troca(s, 'Ilha da Magia · Florianópolis', 'Vale do Sinos · Rio Grande do Sul')
     s = troca(s, 'Construindo a Ilha…', 'Abrindo as ruas do Vale dos Sinos…')
-    s = regex(s, r'(?<=id="map-menu-region">)[^<]*', 'Novo Hamburgo · São Leopoldo · Campo Bom · Estância Velha · Ivoti')
+    s = regex(s, r'(?<=id="map-menu-region">)[^<]*', 'Novo Hamburgo · São Leopoldo · Sapucaia · Esteio · Campo Bom · Estância Velha · Ivoti · Tramandaí · Imbé')
     s = regex(s, r'<details class="news" id="news" open>.*?</details>', '')
     chips = '<button class="chip char" data-c="mane" type="button"><i class="c-mane"></i>Homem comum</button><button class="chip char" data-c="dudunews" type="button"><i class="c-surfista"></i>Dudunews</button>'
     s, n = re.subn(r'<button class="chip char" data-c="mane".*?Vó Rendeira</button>', lambda m: chips, s, flags=re.S)
@@ -126,6 +130,15 @@ def main():
     par = re.compile(r'(<button class="chip char" data-c="mane"[^>]*>.*?</button>)(<button class="chip char" data-c="dudunews"[^>]*>.*?</button>)')
     assert len(par.findall(s)) == 2
     s = par.sub(lambda m: m.group(2).replace('Dudunews', 'Dudu News') + m.group(1), s)
+    s = troca(s, r'[Ie("T"),"trocar personagem"],[Ie("M"),"mapa \xB7 "', r'[Ie("T"),"trocar personagem"],[Ie("L"),"ir para rua, CEP, cidade"],[Ie("M"),"mapa \xB7 "')
+    # ---- Frederico Groehs Neto: o senhor de terno e gravata (nh-personagens.js veste o modelo)
+    s = troca(s, 'dudunews:{name:"Dudu News",make:i=>Mg(i),', 'frederico:{name:"Frederico Groehs Neto",make:i=>Mg(i),weapons:["punho","espada","revolver","pistola","escopeta","rifle","metralhadora","bazuca","katana","sabre"]},dudunews:{name:"Dudu News",make:i=>Mg(i),')
+    s = troca(s, 'var Rl=["dudunews","mane"];', 'var Rl=["dudunews","frederico","mane"];')
+    s = troca(s, 'mane:"vizinho",dudunews:"Dudu"}', 'mane:"vizinho",dudunews:"Dudu",frederico:"seu Frederico"}')
+    fred = '<button class="chip char" data-c="frederico" type="button"><i class="c-frederico"></i>Frederico Groehs Neto</button>'
+    s, n = re.subn(r'(?=<button class="chip char" data-c="mane")', lambda m: fred, s)
+    assert n == 2, n
+    s = troca(s, '.c-terno {', '.chip.char .c-frederico { background: radial-gradient(circle at 50% 41%, #e0b090 29%, transparent 30%), linear-gradient(#e9e9e6 0 34%, #1c2740 34%); }\n.c-terno {')
     s = troca(s, 'this.stationId="rancho"', 'this.stationId=null')
     s = troca(s, 'acceptsFiles(id){return id==="rock80-local"||id==="daza-local"||id==="custom"}', 'acceptsFiles(id){return false}')
     s = troca(s, 'WA.radio(_A.nextStation());UA.station=_A.stationId', '0')

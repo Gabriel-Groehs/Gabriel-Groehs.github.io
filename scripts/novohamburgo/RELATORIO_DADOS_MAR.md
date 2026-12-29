@@ -4,7 +4,7 @@ Gerado por `gerar_cidade.py`. Ruas contam só as de carro (principal, coletora e
 
 | Ladrilhos | Ruas | Sem nome | Prédios | Altura estimada | A mais de 60 m de uma rua |
 |---|---|---|---|---|---|
-| 419 | 525 km | 41.3 km (8%) | 35440 | 4254 (12%) | 1345 (4%) |
+| 419 | 525 km | 41.3 km (8%) | 35401 | 4219 (12%) | 1345 (4%) |
 
 419 ladrilhos, 10 MB gzip, 497 km no grafo, 310756 árvores, grafo 1147 KB com gzip.
 

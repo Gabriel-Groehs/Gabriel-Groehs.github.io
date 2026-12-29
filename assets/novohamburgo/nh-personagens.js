@@ -1,11 +1,13 @@
-/* Novo Hamburgo GTA — os dois protagonistas: um homem comum e o Dudunews.
+/* Vale dos Sinos GTA — os três protagonistas: o Dudu News, o Frederico Groehs Neto e um homem comum.
    Partem do modelo "realistic-young-man" (Mint, CC0), já com braços e pernas articulados por expansao.js.
-   O Dudunews é o mesmo corpo com barriga, rosto mais cheio e uma camisa própria, com o nome no peito e nas costas. */
+   O Dudunews é o mesmo corpo com barriga, rosto mais cheio e uma camisa própria, com o nome no peito e nas costas.
+   O Frederico é o "Homem de terno" (Mint, CC0) com a cabeça grisalha do modelo "elderly-man-character" (Mint, CC0): um senhor de terno e gravata.
+   O rosto é o do modelo pronto, não um retrato. */
 (() => {
   "use strict";
   const E = window.MTAExpansion;
   if (!E) return;
-  const BASE = "realistic-young-man", ESTILO = { mane: null, dudunews: { camisa: "#d3202a", faixa: "#ffffff", texto: "DUDU NEWS" } };
+  const BASE = "realistic-young-man", ESTILO = { mane: null, dudunews: { camisa: "#d3202a", faixa: "#ffffff", texto: "DUDU NEWS" }, frederico: { base: "man-in-business-suit", cabeca: "elderly-man-character" } };
   let tela = null;
   function desenharCamisa(c) {
     if (tela) return tela;
@@ -80,17 +82,48 @@
       s.material = mat; s.name = "camisa"; s.customDepthMaterial = m.customDepthMaterial; m.parent.add(s);
     }
   }
+  // ---------------------------------------------------------------- Frederico: corpo de terno, cabeça de senhor
+  /** Triângulos soltos (sem índice) do modelo, em fração da altura: { p, n, uv } com x e z a partir do centro. */
+  function soltar(m) {
+    const g = m.geometry, p = g.attributes.position, N = g.attributes.normal, u = g.attributes.uv, idx = g.index?.array ?? Uint32Array.from({ length: p.count }, (_, k) => k);
+    let a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; for (let k = 0; k < p.count; k++) [p.getX(k), p.getY(k), p.getZ(k)].forEach((v, i) => { a[i] = Math.min(a[i], v); b[i] = Math.max(b[i], v); });
+    const alt = b[1] - a[1], o = [(a[0] + b[0]) / 2, a[1], (a[2] + b[2]) / 2], v = k => ({ p: [(p.getX(k) - o[0]) / alt, (p.getY(k) - o[1]) / alt, (p.getZ(k) - o[2]) / alt], n: [N.getX(k), N.getY(k), N.getZ(k)], u: [u.getX(k), u.getY(k)] }), t = [];
+    for (let k = 0; k < idx.length; k += 3) t.push([v(idx[k]), v(idx[k + 1]), v(idx[k + 2])]); return { t, alt, o, cor: lerCor([m.material].flat()[0], { getX: q => q[0], getY: q => q[1] }) };
+  }
+  const meioDe = (t, h0, h1) => { let x = 0, z = 0, n = 0; for (const f of t) for (const v of f) if (v.p[1] > h0 && v.p[1] < h1) { x += v.p[0]; z += v.p[2]; n++; } return [x / (n || 1), z / (n || 1)]; };
+  /** Corta os triângulos no plano x = corte e devolve só o lado s. */
+  function metade(t, corte, s) {
+    const r = [], mix = (a, b, f) => ({ p: a.p.map((q, i) => q + (b.p[i] - q) * f), n: a.n.map((q, i) => q + (b.n[i] - q) * f), u: a.u.map((q, i) => q + (b.u[i] - q) * f) });
+    for (const f of t) { const l = []; for (let k = 0; k < 3; k++) { const a = f[k], b = f[(k + 1) % 3], da = (a.p[0] - corte) * s, db = (b.p[0] - corte) * s; if (da >= 0) l.push(a); if (da * db < 0) l.push(mix(a, b, da / (da - db))); } for (let k = 2; k < l.length; k++) r.push([l[0], l[k - 1], l[k]]); } return r;
+  }
+  function senhor(raiz, cabeca, tools) {
+    let m = null, c = null; raiz.traverse(o => { if (o.isMesh && !m) m = o; }); cabeca.traverse(o => { if (o.isMesh && !c) c = o; }); if (!m || !c) return;
+    const A = soltar(m), B = soltar(c), e = meioDe(A.t, .9, 1), f = meioDe(B.t, .9, 1), eixo = meioDe(A.t, .82, .87)[0], pele = q => q[0] - q[2] > 24 && q[0] > 70;
+    // a mão no bolso não acompanha o passo: o lado do braço solto é espelhado para o outro
+    const bracoLivre = s => { let y = 1; for (const t of A.t) for (const v of t) if ((v.p[0] - eixo) * s > .125 && v.p[1] < y && v.p[1] > .3) y = v.p[1]; return y; }, s = bracoLivre(1) <= bracoLivre(-1) ? 1 : -1;
+    const corte = .868, lado = metade(A.t.filter(t => !(t.every(v => v.p[1] > corte - .03) && t.some(v => v.p[1] > corte || pele(A.cor?.(v.u) ?? [0, 0, 0])))), eixo, s), outro = lado.map(t => [t[0], t[2], t[1]].map(v => ({ p: [2 * eixo - v.p[0], v.p[1], v.p[2]], n: [-v.n[0], v.n[1], v.n[2]], u: v.u })));
+    const camisa = v => { const q = B.cor?.(v.u) ?? [0, 0, 0]; return v.p[1] < .846 && !pele(q); }, topo = B.t.filter(t => t.every(v => v.p[1] > .835) && !t.some(camisa)).map(t => t.map(v => ({ ...v, p: [(v.p[0] - f[0]) * .98 + e[0], v.p[1], (v.p[2] - f[1]) * .98 + e[1]] })));
+    const P = m.geometry.attributes.position.constructor, malha = t => { const g = m.geometry.clone(); g.setIndex(null); for (const k of Object.keys(g.attributes)) g.deleteAttribute(k); const p = new Float32Array(t.length * 9), n = new Float32Array(t.length * 9), u = new Float32Array(t.length * 6); t.forEach((q, i) => q.forEach((v, j) => { const k = i * 3 + j; for (let a = 0; a < 3; a++) { p[k * 3 + a] = v.p[a] * A.alt + A.o[a]; n[k * 3 + a] = v.n[a]; } u[k * 2] = v.u[0]; u[k * 2 + 1] = v.u[1]; })); g.setAttribute("position", new P(p, 3)); g.setAttribute("normal", new P(n, 3)); g.setAttribute("uv", new P(u, 2)); g.computeBoundingSphere(); return g; };
+    const base = [m.material].flat()[0], mat = [c.material].flat()[0].clone(); mat.onBeforeCompile = base.onBeforeCompile; mat.customProgramCacheKey = base.customProgramCacheKey; mat.needsUpdate = true;
+    m.geometry = malha([...lado, ...outro]); const h = m.clone(); h.geometry = malha(topo); h.material = mat; h.name = "cabeça"; h.customDepthMaterial = m.customDepthMaterial; m.parent.add(h);
+  }
+  /** Quem não é o Dudu também é chamado pelo nome: as falas do jogo dizem "Dudu" em muitos lugares. */
+  const TRATO = { frederico: ["seu Frederico", "Frederico"], mane: ["vizinho", "vizinho"] };
+  { let vezes = 0; const espera = setInterval(() => { const d = window.__mtaDebug, h = d?.hud?.(); if (++vezes > 1200) clearInterval(espera); if (!h?.say || !h.msg) return; clearInterval(espera);
+    const troca = t => { const q = TRATO[(window.MTACidadeKit?.world?.save ?? d.save)?.char]; return q && typeof t === "string" ? t.replace(/Dudu News(?=[!?.,])/g, q[0]).replace(/(^|, |Oi, |Ai, |Calma, )Dudu(?=[!?.,])/g, (a, b) => b + (b ? q[0] : q[0][0].toUpperCase() + q[0].slice(1))) : t; };
+    const say = h.say.bind(h), msg = h.msg.bind(h); h.say = (p, t, ...r) => say(p, troca(t), ...r); h.msg = (t, ...r) => msg(troca(t), ...r); }, 100); }
   window.MTAExpansion = Object.freeze({
     ...E,
     avatar(actor, id, tools) {
       if (!(id in ESTILO)) return E.avatar(actor, id, tools);
-      E.avatar(actor, BASE, tools);
-      const estilo = ESTILO[id];
+      const estilo = ESTILO[id], base = estilo?.base ?? BASE;
+      E.avatar(actor, base, tools);
       if (!estilo) return undefined;
+      let cabeca = null; if (estilo.cabeca) E.load(estilo.cabeca)?.then(r => { cabeca = r?.scene ?? r; });
       let vezes = 0;
       const espera = setInterval(() => {
-        const r = actor.root.children.find(o => o.name === "personagem:" + BASE);
-        if (r) { clearInterval(espera); try { encorpar(r, estilo, tools); } catch (e) { console.error("Dudunews:", e); } } else if (++vezes > 600) clearInterval(espera);
+        const r = actor.root.children.find(o => o.name === "personagem:" + base);
+        if (r && !(estilo.cabeca && !cabeca)) { clearInterval(espera); try { if (estilo.cabeca) senhor(r, cabeca, tools); else encorpar(r, estilo, tools); } catch (e) { console.error("Dudunews:", e); } } else if (++vezes > 600) clearInterval(espera);
       }, 50);
       return undefined;
     },

@@ -587,8 +587,16 @@ window.MTAIlha = (() => {
         const cl = s("k")?.slice(), lc = (N - 1) * passo / 2, [ti, tj] = chave.split("_").map(q => q * (N - 1) * passo);
         // miolo do Centro de Novo Hamburgo: quintal entre prédios é piso, não areia
         if (cl) for (let k = 0; k < cl.length; k++) if (cl[k] < 2) { const x = ti + k % lc * 2, z = tj + (k / lc | 0) * 2; if (x > 180 && x < 760 && z > -480 && z < 420 && !(x > 540 && x < 600 && z > 60 && z < 160)) cl[k] = 3; }
+        // fora do Centro: areia só existe no litoral; quintal todo cimentado ganha manchas de jardim; terreno vazio é mato ralo com falhas de terra
+        const vale = tj < 19000, sorte = (i, j) => { const q = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return q - Math.floor(q); };
+        const mancha = (x, z) => { const i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return (sorte(i, j) * (1 - u) + sorte(i + 1, j) * u) * (1 - v) + (sorte(i, j + 1) * (1 - u) + sorte(i + 1, j + 1) * u) * v; };
+        if (cl) for (let k = 0; k < cl.length; k++) {
+          const lx = k % lc * 2, lz = (k / lc | 0) * 2, x = ti + lx, z = tj + lz;
+          if (cl[k] === 1 && vale) cl[k] = 0;
+          else if (cl[k] === 3 && !(x > -200 && x < 800 && z > -480 && z < 420) && mancha(x / 17, z / 17) > .6 && !(obras.length && noLote(lx, lz))) cl[k] = 2;
+        }
         const px = new Uint8ClampedArray(lc * lc * 4);
-        for (let k = 0; k < lc * lc; k++) { const c = cl ? cl[k] : 0; px[k * 4] = c === 1 || c === 7 ? 255 : 0; px[k * 4 + 1] = c === 2 || c === 5 || c === 6 ? 255 : 0; px[k * 4 + 2] = c === 3 || c === 7 ? 255 : 0; px[k * 4 + 3] = 255; }
+        for (let k = 0; k < lc * lc; k++) { const c = cl ? cl[k] : 0; px[k * 4] = c === 1 || c === 7 ? 255 : 0; px[k * 4 + 1] = c === 2 || c === 5 || c === 6 ? 255 : c === 0 ? (vale ? 122 : 84) : 0; px[k * 4 + 2] = c === 3 || c === 7 ? 255 : 0; px[k * 4 + 3] = 255; }
         res.classe = cl ? cl.slice() : null;
         res.tipo = await createImageBitmap(new ImageData(px, lc, lc));
         const f = s("f");
@@ -1017,7 +1025,7 @@ window.MTAIlha = (() => {
       const d = Math.max(0, projetar(q, X, z).d - q.w / 2) - (q.name === ruaAtual ? 5 : 0);
       if (d < md) { md = d; e = q; }
     }
-    const local = zone(X, z, true), pe = passeioEm(X - OX, z, 4);
+    const bairro = zone(X, z, true), vv = window.VSViagem, cidade = vv ? vv.nomeCidade(vv.cidadeEm(X - OX, z)) : "", local = cidade && !bairro.includes(cidade) ? bairro + ", " + cidade : bairro, pe = passeioEm(X - OX, z, 4);
     if (pe && pe[1] < md) { ruaAtual = pe[0]; return { nome: pe[0], sub: "Calçadão · " + local }; }
     ruaAtual = e?.name ?? null;
     if (!e) return { nome: local, sub: z > 19950 ? "Litoral Norte" : "Vale do Sinos" };
@@ -1105,22 +1113,42 @@ window.MTAIlha = (() => {
 
   // ---------------------------------------------------------------- viagens entre as regiões (menu de pausa)
   let viagem = null, painel = null;
+  /** Endereço escolhido na busca (vs-viagem.js): a calçada em frente, do lado certo da rua, de cara para a porta. */
+  // a divisa z = 19000 separa o Vale do litoral: a rua mais próxima tem de estar do mesmo lado
+  const mesmoLado = (e, q) => e.a.z > 19000 === q.z > 19000;
+  function naPorta(q, carro) {
+    let m = null, md = 1e9;
+    for (const e of ruas) {
+      if (e.bridge || !mesmoLado(e, q) || Math.min(Math.abs(e.a.x - q.x), Math.abs(e.b.x - q.x)) > 900 || e.tipo > 2 && carro) continue;
+      const p = projetar(e, q.x, q.z), perto = p.d + (e.tipo > 2 ? 12 : 0); if (perto > md) continue;
+      const d = perto + (q.mesmaRua && !q.mesmaRua(e.name) ? 28 : 0);
+      if (d < md) { md = d; m = { e, p }; }
+    }
+    if (!m) return null;
+    const { e, p } = m, s = Math.max(Math.min(4, e.len / 2), Math.min(e.len - Math.min(4, e.len / 2), p.s)), [x, z, dx, dz] = noEixo(e, s);
+    if (carro) { const l = e.oneway ? 0 : e.w / 4; return [x - dz * l, z + dx * l, Math.atan2(dx, dz)]; }
+    const lado = (q.x - x) * -dz + (q.z - z) * dx >= 0 ? 1 : -1, l = lado * (e.w / 2 + (e.tipo > 2 ? .3 : 1)), a = x - dz * l, b = z + dx * l;
+    return [a, b, p.d > e.w / 2 + 2 ? Math.atan2(q.x - a, q.z - b) : Math.atan2(-dz * lado, dx * lado)];
+  }
   function chegadaEm(q, carro) {
+    if (q.porta) { const p = naPorta(q, carro); if (p) return p; }
     const c = !carro && window.MTAIlhaObras?.chegadas[q.nome];
     if (c) return [c[0] + OX, c[1], c[2]];
     let m = null, md = 1e9;
     for (const e of ruas) {
-      if (e.tipo > 2 || e.bridge) continue;
+      if (e.tipo > 2 || e.bridge || !mesmoLado(e, q)) continue;
       const [x, z, dx, dz] = noEixo(e, e.len / 2), d = Math.hypot(x - q.x, z - q.z), lado = carro ? e.w / 4 : e.w / 2 + 1;
       if (d < md) { md = d; m = [x - dz * lado, z + dx * lado, Math.atan2(dx, dz)]; }
     }
+    // parque grande: o meio da rua mais próxima pode ficar longe; aí vale o ponto mais perto, também pelos caminhos internos
+    if (md > 55 && !carro) { const p = naPorta(q, carro); if (p && Math.hypot(p[0] - q.x, p[1] - q.z) < md - 15) return p; }
     return m;
   }
   /** Carrega o destino com o jogo em pausa e só então leva o jogador (e o carro) para lá. */
   function viajar(q) {
     if (viagem || !["foot", "car"].includes(dbg.player.mode)) return false;
     const c = dbg.player.mode === "car" ? dbg.player.car : null, carro = c && !c.isBoat && !c.isJet && !c.isPlane ? c : null;   // carro, moto e helicóptero vão junto
-    viagem = { nome: q.nome, carro, p: chegadaEm(q, carro), t0: performance.now() };
+    viagem = { nome: q.nome, carro, p: chegadaEm(q, carro), t0: performance.now(), aoChegar: q.aoChegar };
     if (painel) painel.titulo.textContent = `Carregando ${q.nome}…`;
     return true;
   }
@@ -1142,6 +1170,7 @@ window.MTAIlha = (() => {
     } else dbg.teleport(x, z, yaw);
     window.MTAIlhaMundo?.chegou();
     if (painel) painel.titulo.textContent = "Ir para";
+    v.aoChegar?.();
   }
   function prepararPainel() {
     const topo = document.querySelector("#pause h2");

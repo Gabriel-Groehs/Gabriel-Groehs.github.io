@@ -377,10 +377,10 @@ window.MTAIlhaVisual = (() => {
         float d = length(vViewPosition), perto = 1. - smoothstep(70., 420., d), colado = 1. - smoothstep(10., 55., d);
         float n = mtaN(vChao * .16) * .6 + mtaN(vChao * .9) * .4, n2 = mtaN(vChao * 4.3), n3 = mtaN(vChao * 23.);
         float borda = (n - .5) * .55 + (n2 - .5) * .35;
-        float vaga = smoothstep(.45, .55, min(k.r, k.b)), areia = smoothstep(.44, .56, k.r + borda) * (1. - vaga), verde = smoothstep(.44, .56, k.g + borda + (n3 - .5) * .25 * colado) * (1. - areia), piso = smoothstep(.47, .53, k.b + borda * .25) * (1. - areia) * (1. - verde);
+        float vaga = smoothstep(.45, .55, min(k.r, k.b)), areia = smoothstep(.44, .56, k.r - k.b + borda) * (1. - vaga), verde = smoothstep(.44, .56, k.g + borda + (n3 - .5) * .25 * colado) * (1. - areia), piso = smoothstep(.47, .53, k.b + borda * .25) * (1. - areia) * (1. - verde);
         float lum = dot(borrada, vec3(.3,.5,.2));
         vec3 t = texture2D(uTerra, vChao * .37).rgb / .088, g = texture2D(uGrama, vChao * .42).rgb, g2 = texture2D(uGrama, mat2(.8,.6,-.6,.8) * vChao * .11).rgb;
-        vec3 terra = mix(vec3(.150,.108,.066), vec3(.25,.19,.125), n) * (.45 + .55 * dot(t, vec3(.33))) * (.8 + .4 * n3);
+        vec3 terra = mix(vec3(.128,.080,.050), vec3(.205,.140,.092), n) * (.45 + .55 * dot(t, vec3(.33))) * (.8 + .4 * n3);
         float seca = smoothstep(.42, .75, mtaN(vChao * .055 + 5.));
         vec3 grama = pow(mix(g, g2, .35) / vec3(.075,.115,.031), vec3(1.35)) * mix(vec3(.052,.092,.020), vec3(.120,.125,.042), seca * .75) * (.62 + .72 * n) * (.75 + .5 * n3);
         float onda = sin((vChao.x * .8 + vChao.y * .6 + 1.7 * mtaN(vChao * .5)) * 14.) * .5 + .5, molhada = 1. - smoothstep(.10, .42, vAlto.x + (n - .5) * .16);

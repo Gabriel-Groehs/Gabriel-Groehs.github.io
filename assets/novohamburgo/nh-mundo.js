@@ -155,7 +155,7 @@ window.MTAIlhaMundo = (() => {
     const some = id => document.getElementById(id)?.style.setProperty("display", "none", "important");
     some("news"); some("tain");
     const regiao = document.getElementById("map-menu-region");
-    if (regiao) regiao.textContent = "Novo Hamburgo · São Leopoldo · Campo Bom · Estância Velha · Ivoti · ruas reais em tamanho real";
+    if (regiao) regiao.textContent = "Novo Hamburgo · São Leopoldo · Sapucaia · Esteio · Campo Bom · Estância Velha · Ivoti · Tramandaí · Imbé";
     hud = h;
     hud.mapCanvas = document.createElement("canvas");
     trocar(LM, AM, noMapa, doMapa);
@@ -469,7 +469,7 @@ window.MTAIlhaMundo = (() => {
     if (I.viajar(q)) m.textContent = `Indo para ${q.nome}…`;
     else m.textContent = I.viagem ? `Já estamos indo para ${I.viagem}…` : "Para viajar, fique em terra: a pé ou de carro.";
   }
-  const ola = quem => `Bem-vindo a <b>${onde}</b>, ${quem}! <b>M</b> abre o mapa e o GPS, <b>N</b> põe o plantão no ar.`;
+  const ola = quem => `Bem-vindo a <b>${onde}</b>, ${quem}! <b>M</b> abre o mapa e <b>L</b> leva a qualquer endereço${quem === "Dudu" ? ", <b>N</b> põe o plantão no ar" : ""}.`;
 
   // ---------------------------------------------------------------- escolher o bairro na tela de título
   let nascendo = 0, onde = I.partida.nome;

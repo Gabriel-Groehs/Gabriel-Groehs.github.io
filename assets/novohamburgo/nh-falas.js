@@ -22,7 +22,8 @@ window.NHFalas = Object.freeze({
     "O <b>Dudu News</b> é famoso: as fãs correm atrás dele. Aperte <b>E</b> para dar autógrafo",
     "Aperte <b>N</b> para entrar no ar com o <b>Plantão Dudu News</b>. No lugar da pauta, a reportagem é paga",
     "No <b>Bourbon</b>, entre pela <b>Nações Unidas</b> e suba pelas escadas rolantes: são três andares",
-    "Troque de personagem com <b>T</b>: o <b>Dudu News</b> ou o <b>homem comum</b>",
+    "Troque de personagem com <b>T</b>: o <b>Dudu News</b>, o <b>Frederico Groehs Neto</b> ou o <b>homem comum</b>",
+    "Aperte <b>L</b> para ir a qualquer endereço: digite a <b>rua e o número</b>, o <b>CEP</b>, o bairro ou o lugar",
     "<b>\"Bah, tchê!\"</b> serve para tudo: susto, alegria, dó e elogio",
     "Tem <b>helicóptero</b> 🚁 perto de todo lugar em que você chega. Procure no mapa",
     "Aperte <b>M</b> para ver o mapa. Clique no nome de um bairro para ir até lá",
@@ -31,10 +32,12 @@ window.NHFalas = Object.freeze({
   falas: {
     idle: ["Bah, tchê!", "Tudo bem contigo?", "Bom dia, vizinho!", "Que frio de renguear cusco!", "Vai dar geada amanhã.", "Barbaridade!", "Mas bah, que calorão!", "Tri legal!", "Capaz!", "Vou ali tomar um mate.", "Olha o temporal vindo de Estância!", "Domingo tem churrasco lá em casa!", "Me vê um cacetinho aí!", "Que baita movimento hoje!", "Bah, perdi o trem!", "O trem tá passando cheio.", "Tu viu o jogo ontem?", "Hoje tem cuca com linguiça!", "A BR tá parada de novo!", "Vou no Bourbon e já volto.", "Te liga, guri!", "Tá louco, que trânsito!", "Bora na lancheria comer um xis!", "Um xis coração, por favor!", "Aqui se faz sapato bom, tchê!", "Pega o casaco, guria!", "Tá um bafo de quente hoje!", "Deu pra ti!", "Guten Morgen, vizinho!", "Ach, mein Gott, que calor!", "Alles gut contigo?", "Wie geht's, tchê?", "Schnell, que o trem já vem!", "Ja, ja, mas bah!", "Hoje tem Strudel na vó!", "Um Schmier no pão e tá feito!", "Mein Lieber, que lomba!", "Auf Wiedersehen, vizinha!", "Prost! Quer dizer, saúde!", "A Oma mandou levar o casaco!"],
     toChar: {
+      frederico: ["Bom dia, seu Frederico!", "Que elegância, seu Frederico!", "Seu Frederico, como vai a família?", "Guten Tag, Herr Groehs!", "Olha a gravata do seu Frederico!", "O senhor está cada dia mais moço!"],
       mane: ["E aí, tchê!", "Tu não é daqui, né?", "Bah, que pressa!", "Tudo certo, vizinho?", "Vai com calma, guri!", "Me vê as horas?"],
       dudunews: ["Olha o Dudu News!", "Dudu, tira uma foto comigo!", "Qual é a notícia de hoje, Dudu?", "Bah, é o Dudu News mesmo!", "Dudu, bora num xis?", "Põe minha rua no Dudu News!", "Dudu, manda um abraço pra minha mãe!", "Tri fã, Dudu!", "Oi, Dudu! Tem uma reportagem pra ti!", "Me dá um autógrafo, Dudu News!", "Dudu, põe isso no Dudu News!", "Guten Tag, Herr Dudu!", "Dudu, tu viu o buraco na minha rua?", "Olha ele, gente! O Dudu News!", "Dudu, me entrevista!"],
     },
     self: {
+      frederico: ["Um bom dia para uma caminhada.", "Gravata alinhada, sapato engraxado.", "No meu tempo o trem era a vapor.", "Vou tomar um café no Centro.", "Cumprimentar não custa nada.", "Essa cidade cresceu bonita."],
       mane: ["Bah, que dia bonito!", "Preciso de um mate.", "Vou dar uma volta no Centro.", "Será que o trem já passou?", "Que fome de um xis!", "Tri!"],
       dudunews: ["Dudu News no ar!", "Tem notícia quente aí?", "Exclusivo: tô com fome!", "Um xis tudo, e capricha!", "Plantão Dudu News!", "Isso aqui vai dar manchete!", "Bah, essa eu vou contar!"],
     },
@@ -55,6 +58,7 @@ window.NHFalas = Object.freeze({
     morador: ["Quem é tu? Sai da minha casa!", "Tá perdido, vivente?", "Fecha a porta que entra frio!", "Quer um mate, já que entrou?", "Vou chamar a Brigada, hein!"],
     surfer: ["Bah, que tri!", "Bora!", "Demais, tchê!"],
     talk: {
+      frederico: ["Bom dia! Como tem passado?", "Com licença, um minuto da sua atenção?", "A família vai bem?", "Aceita um cafezinho?"],
       mane: ["E aí, tudo certo?", "Bah, que calor, né?", "Sabe onde fica a estação?", "Qual é a boa hoje?"],
       dudunews: ["Aqui é do Dudu News! Alguma novidade?", "Me conta uma fofoca do bairro!", "Uma palavrinha pro Dudu News?", "Tu viu o que aconteceu ali?"],
     },

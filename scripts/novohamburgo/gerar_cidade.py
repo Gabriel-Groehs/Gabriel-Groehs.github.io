@@ -1008,7 +1008,8 @@ def predios(b, osm, terra, vias, R, alto):
                 medido[k] = val[a + int((n - 1) * .65)]
     quadro = box(x0 - 60, z0 - 60, x0 + BLOCO + 60, z0 + BLOCO + 60)
     perto = [v for v in vias if v['linha'].intersects(quadro)]
-    ruas = [v['linha'].buffer(v['w'] / 2 + .3, cap_style='flat') for v in perto if (v['tipo'] <= 2 or v['rotulo'].startswith('Calçadão')) and not v['ponte']]
+    # a parede para na beira da calçada (2 m): quem anda a pé, ou chega de viagem, nunca fica dentro de um prédio
+    ruas = [v['linha'].buffer(v['w'] / 2 + (2.05 if v['tipo'] <= 2 else .3), cap_style='flat') for v in perto if (v['tipo'] <= 2 or v['rotulo'].startswith('Calçadão')) and not v['ponte']]
     arv = shapely.STRtree(ruas)
     movimento = shapely.STRtree([v['linha'].buffer(v['w'] / 2 + 9) for v in perto if v['tipo'] <= 1 and not v['ponte']])
     saida = {}
