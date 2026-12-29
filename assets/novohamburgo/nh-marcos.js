@@ -13,7 +13,7 @@ window.MTAIlhaMarcos = (() => {
 
   /** Peças montadas em coordenadas da ilha; o resultado sai relativo ao grupo. */
   function obra(k) {
-    const P = [], N = [], K = [], U = [], A = [], I = [];
+    let P = [], N = [], K = [], U = [], A = [], I = [];
     let v = 0;
     const o = {
       // polígono convexo; "fora" diz para que lado olha; cel = [linha, coluna]
@@ -75,6 +75,17 @@ window.MTAIlhaMarcos = (() => {
       tampa(m, y, sobe, cor, cel, esc) {
         for (let t = 0; t < m.t.length; t += 3) { const q = [0, 1, 2].map(i => [m.p[m.t[t + i] * 2], y, m.p[m.t[t + i] * 2 + 1]]); o.face(q, [0, sobe, 0], cor, cel, q.map(p => [p[0] / esc, p[2] / esc])); }
       },
+      cheio: () => I.length > 0,
+      /** Divide o que já foi desenhado em pedaços de até "max" vértices (a face nunca é cortada), para subir à placa aos poucos. */
+      reparte(max) {
+        const r = []; let i0 = 0;
+        while (i0 < I.length) {
+          const v0 = I[i0]; let i1 = i0, v1 = v0; while (i1 < I.length && I[i1] - v0 < max) i1 += 3; v1 = i1 < I.length ? I[i1] : v;
+          const q = obra(k); q.poe(P.slice(v0 * 3, v1 * 3), N.slice(v0 * 3, v1 * 3), K.slice(v0 * 3, v1 * 3), U.slice(v0 * 2, v1 * 2), A.slice(v0 * 4, v1 * 4), I.slice(i0, i1).map(x => x - v0)); r.push(q); i0 = i1;
+        }
+        return r;
+      },
+      poe(p, n, c, u, a, i) { P = p; N = n; K = c; U = u; A = a; I = i; v = p.length / 3; },
       malha(material, sombra = true) {
         const g = new k.T.BufferGeometry(), at = (n, V, a, q, norm) => g.setAttribute(n, new k.T.BufferAttribute(new V(a), q, norm));
         at("position", Float32Array, P, 3); at("normal", Int8Array, N.map(q => Math.round(q * 127)), 3, true); at("color", Uint8Array, K.map(q => Math.min(255, Math.round(q * 255))), 3, true); at("uv", Float32Array, U, 2); at("aux", Uint8Array, A, 4);

@@ -25,6 +25,7 @@ window.VSAvenidas = (() => {
       for (const c of i.caixas ?? []) { if (c[2] < .6 && c[3] < .6) continue; const s = Math.cos(c[4]), t = Math.sin(c[4]); for (const a of [-1, -.5, 0, .5, 1]) for (const b of [-1, -.5, 0, .5, 1]) { if (nas(q, c[0] + s * a * c[2] - t * b * c[3], c[1] + t * a * c[2] + s * b * c[3])) return true; const p = mundo(q, a * q.w / 2, b * q.d / 2), x = p[0] - c[0], z = p[1] - c[1]; if (Math.abs(x * s + z * t) < c[2] && Math.abs(z * s - x * t) < c[3]) return true; } }
     }
     for (const g of D.igrejas ?? []) if (nas(q, g[1], g[2], 6)) return true;
+    for (const o of Object.values(D.obras ?? {})) for (const p of o.troca ?? []) if (nas(q, p[0], p[1], .5)) return true;      // marcos dos módulos que carregam depois deste
     return false;
   }
   function plano(k, [ax, az, bx, bz, d, h, px, pz, rua, nomes]) {
@@ -73,13 +74,19 @@ window.VSAvenidas = (() => {
   }
 
   // ---------------------------------------------------------------- letreiros sorteados: uma folha só para a cidade toda
-  let folha = null;
+  let folha = null, tela = null;
+  /** Pinta mais n letreiros; feito um por quadro, porque a folha inteira de uma vez travava o jogo por mais de um décimo de segundo. */
+  function pinta(n) {
+    if (!tela) { const c = document.createElement("canvas"); c.width = 2048; c.height = 2048; tela = { c, g: c.getContext("2d"), i: 0 }; tela.g.textAlign = "center"; tela.g.textBaseline = "middle"; }
+    for (const g = tela.g; n-- > 0 && tela.i < TR.N.length; tela.i++) { const i = tela.i, t = TR.N[i], x = i % 4 * 512, y = (i >> 2) * 128, [f, tinta] = LETRAS[i % 11]; g.fillStyle = f; g.fillRect(x, y, 512, 128); g.fillStyle = tinta; fonte(g, 92, 800); const w = g.measureText(t).width; if (w > 470) fonte(g, Math.floor(92 * 470 / w), 800); g.fillText(t, x + 256, y + 68); }
+    return tela.i >= TR.N.length;
+  }
   function letreiros(k, l) {
-    folha ??= (() => { const c = document.createElement("canvas"); c.width = 2048; c.height = 2048; const g = c.getContext("2d"); TR.N.forEach((t, i) => { const x = i % 4 * 512, y = (i >> 2) * 128, [f, tinta] = LETRAS[i % 11]; g.fillStyle = f; g.fillRect(x, y, 512, 128); g.fillStyle = tinta; g.textAlign = "center"; g.textBaseline = "middle"; let s = 92; do fonte(g, s, 800); while (g.measureText(t).width > 470 && --s); g.fillText(t, x + 256, y + 68); }); const t = k.textura(c); t.anisotropy = 4; return new k.T.BasicMaterial({ map: t }); })();
+    folha ??= (() => { pinta(99); const c = tela.c; const t = k.textura(c); t.anisotropy = 4; return new k.T.BasicMaterial({ map: t }); })();
     const P = [], N = [], U = [], X = []; for (const q of l) { const i = TR.N.indexOf(q.txt); if (i < 0) continue; const o = P.length / 3, x = i % 4 / 4, y = 1 - (i >> 2) / 16, e = .0015; for (const p of q.pts) { P.push(p[0] - k.ox, p[1], p[2] - k.oz); N.push(...q.n); } U.push(x + e, y - 1 / 16 + e, x + .25 - e, y - 1 / 16 + e, x + .25 - e, y - e, x + e, y - e); X.push(o, o + 1, o + 2, o, o + 2, o + 3); }
     if (!X.length) return null; const g = new k.T.BufferGeometry(), at = (n, a, d) => g.setAttribute(n, new k.T.BufferAttribute(new Float32Array(a), d)); at("position", P, 3); at("normal", N, 3); at("uv", U, 2); g.setIndex(X); g.computeBoundingSphere(); const m = new k.T.Mesh(g, folha); m.matrixAutoUpdate = false; k.grupo.add(m); return m;
   }
-  const malhar = (k, o) => { const n = k.grupo.children.length; o.malha(k.material); return k.grupo.children.slice(n); };
+  const malhar = (k, o) => { const n = k.grupo.children.length; if (o.cheio()) o.malha(k.material); return k.grupo.children.slice(n); };
 
   // ================================================================ registro
   const porQuadra = new Map(), donos = new Map();
@@ -108,13 +115,16 @@ window.VSAvenidas = (() => {
   let d = null, atual = null, passo = 0;
   const some = (Q, l) => { for (const m of l) { Q.k.grupo.remove(m); m.geometry.dispose(); } };
   function quadro() {
-    if (!d.player || d.player.pos.x < 10000) return; const x = d.player.pos.x - OX(), z = d.player.pos.z, t0 = performance.now();
-    if (atual && (!vivo(atual) || dist(atual, x, z) > SOLTA)) { atual.fazendo = null; atual = null; }
-    if (!atual) { if (passo++ % 6) return; let m = PERTO; for (let i = quadras.length; i--;) { const Q = quadras[i]; if (!vivo(Q)) { quadras.splice(i, 1); continue; } const e = dist(Q, x, z); if (Q.perto && e > SOLTA) { some(Q, Q.perto); Q.perto = null; for (const q of Q.longe) q.visible = true; est.detalhadas--; } else if (!Q.perto && e < m) { m = e; atual = Q; } } if (!atual) return; atual.fazendo = { i: 0, o: obra(atual.k), placas: [] }; return; }
-    const Q = atual, f = Q.fazendo; if (f.i < Q.l.length) { const P = Q.l[f.i++], B = montar(Q.k, f.o, P.q); (P.tipo === "casa" ? casa : P.tipo === "torre" ? edificio : comercial)(P, B); f.placas.push(...B.placas); }
-    else { Q.perto = malhar(Q.k, f.o); const s = letreiros(Q.k, f.placas); if (s) Q.perto.push(s); for (const q of Q.longe) q.visible = false; Q.fazendo = null; atual = null; est.detalhadas++; }
+    if (!d.player || d.player.pos.x < 10000) return; const x = d.player.pos.x - OX(), z = d.player.pos.z, t0 = performance.now(); if (!folha && !(tela?.i >= TR.N.length)) { pinta(1); conta("folha", t0); return; }
+    if (atual && (!vivo(atual) || dist(atual, x, z) > SOLTA)) { if (atual.fazendo) some(atual, atual.fazendo.malhas); atual.fazendo = null; atual = null; }
+    if (!atual) { if (passo++ % 6) return; let m = PERTO; for (let i = quadras.length; i--;) { const Q = quadras[i]; if (!vivo(Q)) { quadras.splice(i, 1); continue; } const e = dist(Q, x, z); if (Q.perto && e > SOLTA) { some(Q, Q.perto); Q.perto = null; for (const q of Q.longe) q.visible = true; est.detalhadas--; } else if (!Q.perto && e < m) { m = e; atual = Q; } } if (!atual) return; atual.fazendo = { i: 0, o: obra(atual.k), placas: [], malhas: [] }; return; }
+    const Q = atual, f = Q.fazendo; if (f.i < Q.l.length) { const P = Q.l[f.i++], B = montar(Q.k, f.o, P.q); (P.tipo === "casa" ? casa : P.tipo === "torre" ? edificio : comercial)(P, B); f.placas.push(...B.placas); conta("predio", t0); }
+    // malha em pedaços: juntar a quadra inteira num quadro só dava um tranco de até 0,1 s
+    else if (f.partes === undefined || f.partes.length) { f.partes ??= f.o.reparte(9000); const o = f.partes.shift(); if (o) for (const m of malhar(Q.k, o)) { m.visible = false; f.malhas.push(m); } conta("malha", t0); }
+    else { Q.perto = f.malhas; const s = letreiros(Q.k, f.placas); if (s) Q.perto.push(s); for (const q of Q.perto) q.visible = true; for (const q of Q.longe) q.visible = false; conta("fim", t0); Q.fazendo = null; atual = null; est.detalhadas++; }
     est.msMax = Math.max(est.msMax, performance.now() - t0);
   }
+  const conta = (n, t0) => { const m = performance.now() - t0; if (m > (est["ms_" + n] ?? 0)) est["ms_" + n] = Math.round(m); };
   const vivo = Q => !!Q.k.grupo.parent, dist = (Q, x, z) => Math.hypot(Q.x - x, Q.z - z) - Q.r;
   const espera = setInterval(() => {
     const g = window.__mtaDebug; if (!g?.scene || !g.camera) return; clearInterval(espera); d = g; const antes = g.scene.onBeforeRender; let visto = -1;

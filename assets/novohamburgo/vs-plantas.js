@@ -186,11 +186,14 @@ window.VSPlantas = (() => {
     un_e11: ["Setor E · E11", 0x3a5f8f, "Economia", "Sala de dados", [
       { t: "Inflação no carrinho", l: ["Inflação é a alta geral dos preços, não de um só.", "O IPCA acompanha uma cesta de consumo.", "Cada item pesa conforme o gasto das famílias.", "Tomate caro sozinho não é inflação."], p: "O IPCA mede…", o: ["o preço do tomate", "a variação de uma cesta de preços", "o salário mínimo"], c: 1 },
       { t: "Média engana, mediana ajuda", l: ["A média soma tudo e divide.", "Um valor gigante puxa a média para cima.", "A mediana é o do meio, com todos em fila.", "Salário se descreve melhor pela mediana."], p: "Entra um milionário no ônibus. O que muda mais?", o: ["A média", "A mediana", "As duas igual"], c: 0 }]],
+    campus1: ["Feevale Câmpus I", 0x009139, "Escola de Aplicação", "Sala de Música e Teatro", [
+      { t: "A história deste prédio", l: ["Em 1914 a comunidade juntou dinheiro para um colégio.", "Em 1915 abriu aqui o Colégio São Jacó, dos irmãos maristas.", "Em 1954 veio o fogo; o prédio foi reerguido.", "Em 1970 a Feevale deu aqui as suas primeiras aulas."], p: "Que colégio funcionava aqui antes da Feevale?", o: ["Colégio São Jacó", "Colégio Pio XII", "Oswaldo Cruz"], c: 0 },
+      { t: "Compasso de bandinha", l: ["Compasso é o jeito de agrupar as batidas.", "A valsa conta três: UM, dois, três.", "A marchinha conta dois: UM, dois.", "O tempo forte é sempre o primeiro."], p: "Quantos tempos tem o compasso da valsa?", o: ["Dois", "Três", "Quatro"], c: 1 }]],
     faccentro: ["Faccentro", 0xf2a51f, "Curso técnico", "Laboratório de ciências", [
       { t: "Regra de três na vida real", l: ["Regra de três compara grandezas proporcionais.", "Se 3 pares levam 6 metros de cadarço…", "…5 pares levam 10 metros.", "Multiplica cruzado e divide pelo que sobrou."], p: "Se 2 cucas levam 6 ovos, 5 cucas levam…", o: ["10 ovos", "15 ovos", "30 ovos"], c: 1 },
       { t: "Currículo que abre porta", l: ["Uma página basta para começar.", "Primeiro o contato, depois o que você sabe fazer.", "Ponha resultado, não só tarefa.", "E confira o português duas vezes."], p: "O que valoriza um currículo?", o: ["Resultados do que você fez", "Dez páginas", "Foto de óculos escuros"], c: 0 }]]
   };
-  const PROPRIAS = ["faccentro", "oswaldo", "un_a02", "un_b09", "un_e03", "un_e11"];      // escolas fora do câmpus: não contam para o diploma da Feevale
+  const PROPRIAS = ["campus1", "faccentro", "oswaldo", "un_a02", "un_b09", "un_e03", "un_e11"];      // escolas fora do câmpus: não contam para o diploma da Feevale
   const chaves = Object.keys(CURSOS), feitas = () => (window.MTACidadeKit.world.save.vsAulas ??= {});
   const vivas = new Map();                 // endereço → salas de aula montadas
   function quadro(s) {
@@ -311,7 +314,7 @@ window.VSPlantas = (() => {
     }
   });
   function laboratorio(c, m, chave, x0, x1, z0, z1) {
-    const { box, shape, H, ponto, world, label } = c, L = z1 - z0, C = x1 - x0, xm = (x0 + x1) / 2, cor = CURSOS[chave][1], tipo = { fv_branco: "pc", fv_bicolor: "pc", fv_azul: "quim", fv_verde: "quim", faccentro: "quim", oswaldo: "quim", un_a02: "pc", un_b09: "quim", un_e03: "pc", un_e11: "pc", fv_vermelho: "corpo", fv_amarelo: "moda", fv_rosa: "tv", fv_lilas: "juri", fv_arenito: "maq", fv_cinza: "brinq", fv_marrom: "obs", fv_conv: "coz" }[chave];
+    const { box, shape, H, ponto, world, label } = c, L = z1 - z0, C = x1 - x0, xm = (x0 + x1) / 2, cor = CURSOS[chave][1], tipo = { fv_branco: "pc", fv_bicolor: "pc", fv_azul: "quim", fv_verde: "quim", faccentro: "quim", oswaldo: "quim", un_a02: "pc", un_b09: "quim", un_e03: "pc", un_e11: "pc", fv_vermelho: "corpo", fv_amarelo: "moda", fv_rosa: "tv", campus1: "tv", fv_lilas: "juri", fv_arenito: "maq", fv_cinza: "brinq", fv_marrom: "obs", fv_conv: "coz" }[chave];
     for (const z of [z0 + L * .3, z0 + L * .72]) for (const x of [xm - C * .25, xm + C * .25]) m.luz(x, z, H - .1, 1.4, .3);
     const n = Math.max(2, Math.floor(C / 2.1)), px = i => x0 + (i + .5) * C / n; let msg = "";
     if (tipo === "pc") { const al = []; for (let i = 0; i < n; i++) for (const z of [z0 + 1.6, z0 + 4.2, z0 + 6.8]) if (z < z1 - 1.8) { m.mesaEscritorio(px(i), z, 0, 0, 0xe7e2d6, 1); if ((i + z | 0) % 2) al.push([px(i), z + .72, 2]); } turma(c, al); msg = chave === "fv_bicolor" ? "Carteira simulada subiu 1,2%. Aula prática concluída." : "Programa compilou de primeira. Milagre!"; }
@@ -454,7 +457,7 @@ window.VSPlantas = (() => {
   for (const k of chaves) { const q = OB[k]; if (!q || !k.startsWith("un_")) continue; const p = porta(q); lugares.push({ nome: "Unisinos · " + CURSOS[k][0], cat: "escola", x: p.x + p.nx * .3, z: p.z + p.nz * .3, nx: p.nx, nz: p.nz, w: 6, alt: 12, planta: bloco(k, k === "un_a02" ? 34 : 30, 19), apaga: /^$/ }); }
   for (const k of chaves) { const q = OB[k]; if (!q || PROPRIAS.includes(k)) continue; const p = porta(q); lugares.push({ nome: "Feevale · " + CURSOS[k][0], cat: "escola", x: p.x + p.nx * .3, z: p.z + p.nz * .3, nx: p.nx, nz: p.nz, w: 6, alt: 12, planta: bloco(k, 34, 21), apaga: /^$/ }); }
   if (OB.faccentro) { const q = OB.faccentro, p = naFrente(q, 0, .12); lugares.push({ nome: "Faccentro", cat: "escola", x: p[0], z: p[1], nx: q.n[0], nz: q.n[1], w: 6, alt: 11, planta: bloco("faccentro", 30, 19) }); }
-  for (const q of [...window.VSCalcadao?.portas ?? [], ...window.VSAvenidas?.portas ?? [], ...window.VSMarcosSul?.portas ?? []]) lugares.push({ ...q, planta: q.planta === "oswaldo" ? bloco("oswaldo", 30, 19) : q.planta });
+  for (const q of [...window.VSCalcadao?.portas ?? [], ...window.VSAvenidas?.portas ?? [], ...window.VSMarcosSul?.portas ?? []]) lugares.push({ ...q, planta: typeof q.planta === "string" ? bloco(q.planta, 30, 19) : q.planta });
   if (OB.westcoast) { const q = OB.westcoast, p = naFrente(q, 0, .12); lugares.push({ nome: "West Coast · Grupo Priority", cat: "escritorio", x: p[0], z: p[1], nx: q.n[0], nz: q.n[1], w: 10, alt: 9, planta: westcoast, apaga: /west coast/i }); }
   if (OB.rubem) for (let i = 0; i < 3; i++) { const q = OB.rubem, p = naFrente(q, (i - 1) * 5.2 + .0, .04 - 1.5); lugares.push({ nome: `Casa geminada ${i + 1} · Av. Rubem Berta`, cat: "predio", x: p[0], z: p[1], nx: q.n[0], nz: q.n[1], w: 1.2, alt: 3, planta: geminada(i) }); }
   if (OB.abril200) { // seis escadas: três portas para cada lado do corredor, nos pontos do modelo (vs-abril.js)

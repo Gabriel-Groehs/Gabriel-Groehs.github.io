@@ -138,5 +138,5 @@ window.VSMarcosSul = (() => {
     }, [cx(q, -66.5, 66.5, -8.5, 8.4), ...alas.map(([a, b, c, e]) => cx(q, a, b, 8.5 + c, 8.5 + e)), cx(q, -3.1, 3.1, 8.4, 12.8), cx(q, -11, -3.1, 10.2, 12.8), cx(q, 3.1, 11, 10.2, 12.8), cx(q, 4, 12.4, 19.3, 20.5)], { piso: "rua", alto: -.36 });
     poe("Colégio São José · São Leopoldo", "escola", q, 0, q.d / 2 + PV + .14, 2.1, 2.4); M.limpos.push([...mundo(q, 6, 24), 11]);
   }
-  return Object.freeze({ est, portas });
+  return Object.freeze({ est, portas, util: { feito, cx, poe, grade, moita, mundo } });
 })();
