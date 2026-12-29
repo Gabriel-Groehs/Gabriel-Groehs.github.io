@@ -73,8 +73,8 @@ window.VSBourbon = (() => {
       const vp = pt ? [s(pt.a), s(pt.b)].sort((a, b) => a - b) : null, principal = i < 2 || i === 6;       // ruas principais: tratamento completo
       // térreo: pedra escura e tijolo amarelado, recuado do pano de cima
       const cheio = (a, b, h0, h1, f) => { if (vp && h0 < pt.h && b > vp[0] && a < vp[1]) { if (a < vp[0]) f(a, vp[0], h0, h1); if (b > vp[1]) f(vp[1], b, h0, h1); if (h1 > pt.h) f(Math.max(a, vp[0]), Math.min(b, vp[1]), pt.h, h1); } else f(a, b, h0, h1); };
-      cheio(0, l.l, y0 - BASE, 2.7, (a, b, h0, h1) => painel(l, a, b, -.55, h0, h1, principal ? cor.pedra : cor.painel, principal ? PEDRA : LISO, 2.4, 2.4));
-      cheio(0, l.l, 2.7, 4.7, (a, b, h0, h1) => painel(l, a, b, -.55, h0, h1, principal ? cor.tijolo : cor.painel, principal ? TIJOLO : LISO, 2.4, 2.4));
+      cheio(0, l.l, y0 - BASE, 2.7, (a, b, h0, h1) => painel(l, a, b, -.55, h0, h1, cor.pedra, PEDRA, 2.4, 2.4));
+      cheio(0, l.l, 2.7, 4.7, (a, b, h0, h1) => painel(l, a, b, -.55, h0, h1, principal ? cor.tijolo : cor.brise, principal ? TIJOLO : LISO, 2.4, 2.4));
       // corpo: laje de sombra, painéis lisos, brises em cima, vinho entre os módulos
       const H1 = 4.7, H2 = 9.6, H3 = 16.7, mod = l.l > 40 ? 24.5 : l.l, n = Math.max(1, Math.round(l.l / mod)), w = l.l / n;
       const q = (sv, r) => [l.a[0] + l.d[0] * sv + l.n[0] * r, l.a[1] + l.d[1] * sv + l.n[1] * r];
@@ -88,7 +88,12 @@ window.VSBourbon = (() => {
           for (const e of [a, b - vw]) volume(l, e - (e > a ? .16 : 0), e + (e > a ? 0 : .16), -.35, .15, H2, H3, cor.brise, LISO);
           painel(l, b - vw, b, -.14, H1, H3, cor.vinho, METAL, 1.2, 0); for (let g = 0; g <= 13; g++) painel(l, b - vw + vw * g / 13 - .035, b - vw + vw * g / 13 + .035, -.06, H1, H3, cor.vinho2, LISO); for (const h of [H1 + 4, H1 + 8]) painel(l, b - vw, b, -.05, h, h + .05, cor.vinho2, LISO);
           for (const e of [b - vw, b]) o.face([P(...q(e, -.36), H1), P(...q(e, 0), H1), P(...q(e, 0), H3), P(...q(e, -.36), H3)], [dir(l.d)[0] * (e < b ? 1 : -1), 0, dir(l.d)[1] * (e < b ? 1 : -1)], cor.painel, LISO);
-        } else painel(l, a, b, 0, H2, H3, cor.painel, LISO);
+        } else { // ruas de trás: mesmo desenho, mais simples (pano vinho estreito, faixa de brises e juntas)
+          painel(l, a, b, 0, H2, H3, cor.painel, LISO); if (b - a < 4) continue; const f0 = a + .6, f1 = b - 2.6;
+          painel(l, b - 2, b - .1, .05, H1, H3, cor.vinho, METAL, 1.2, 0); for (let g = 0; g <= 4; g++) painel(l, b - 2 + g * .475 - .03, b - 2 + g * .475 + .03, .1, H1, H3, cor.vinho2, LISO);
+          painel(l, f0, f1, .04, H2 + 1.2, H3 - 1, cor.brise2, LISO); for (let g = 0; g < 12; g++) { const h = H2 + 1.3 + (H3 - H2 - 2.3) * g / 12; painel(l, f0, f1, .1, h, h + .3, cor.brise, LISO); } for (const e of [f0, f1]) volume(l, e - .12, e + .12, 0, .22, H2 + 1.1, H3 - .9, cor.brise, LISO); for (const h of [H2 + 1.1, H3 - 1]) volume(l, f0, f1, 0, .22, h, h + .14, cor.brise, LISO);
+          for (const h of [H1 + 2.4, H2]) painel(l, a, b - 2, .02, h, h + .06, cor.cinza, LISO);
+        }
       }
       // cornija em degraus
       const corte = i === 0 ? [57, 83] : i === 1 ? [23.5, 42.5] : null;
