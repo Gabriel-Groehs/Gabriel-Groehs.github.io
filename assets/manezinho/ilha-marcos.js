@@ -483,7 +483,7 @@ window.MTAIlhaMarcos = (() => {
         faixa(y + .55, .22, .1); faixa(topo, .5, .38); for (let i = 1; i < andares; i++) faixa(y + i * AL - .1, .34, .18);
         const nv = Math.floor(L / (nobre ? 3 : 2.8));
         for (let i = 0; i < nv; i++) for (let j = 0; j < andares; j++) {
-          const e = (i + .5) * L / nv, h = y + j * AL + (j ? .55 : 0), terreo = j === 0, visita = terreo && pt && pt.i === ia && pt.v === i, w = visita ? (nobre ? 1.7 : 1.5) : nobre ? 1.5 : 1.25, ab = visita || terreo && (i % 3 === 1 || nv < 3), hj = AL - (terreo ? 1.1 : 1.5), h0 = ab ? h : h + (terreo ? 1 : .1), h1 = h + hj;
+          const e = (i + .5) * L / nv, h = y + j * AL + (j ? .55 : 0), terreo = j === 0, visita = terreo && pt && pt.i === ia && pt.v === i, w = visita ? (nobre ? 1.7 : 1.5) : nobre ? 1.5 : 1.25, ab = visita || terreo && (i % 3 === 1 || nv < 3) && y - k.solo(...P(e, 1.3)) < .9, hj = AL - (terreo ? 1.1 : 1.5), h0 = ab ? h : h + (terreo ? 1 : .1), h1 = h + hj;
           o.parede(P(e - w / 2, .05), P(e + w / 2, .05), h0, h1, n, ab ? porta : arco ? cor : C.branco, ab ? [11, 7] : arco ? [9, 0] : [9, 2]);
           for (const s of [-1, 1]) { const [x, z] = P(e + s * (w / 2 + .1), .06); o.caixa(x, h0, z, .2, h1 - h0, .2, ang, friso, LISO, 4); }
           const [x, z] = P(e, .1); o.caixa(x, h1, z, w + .6, .24, .32, ang, friso, LISO, 4); if (!ab) o.caixa(x, h0 - .2, z, w + .5, .2, .34, ang, friso, LISO, 4);

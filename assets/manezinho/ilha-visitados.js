@@ -9,7 +9,7 @@ window.MTAIlhaVisitados = (() => {
   const PV = 1.8, PH = 3.3;       // vão da porta: meia-largura e altura
   const lista = R.lista.filter(q => q.id.startsWith("vi-"));
   /** Colisão em faixas ao longo da planta, com os furos dos pátios. */
-  function fatias(q, y0, y1, passo = 5) {
+  function fatias(q, y0, y1, passo = 2.4) {
     const l = [], aneis = [q.c, ...(q.furos ?? [])], s0 = Math.min(...q.c.map(p => p[0])), s1 = Math.max(...q.c.map(p => p[0])), n = Math.ceil((s1 - s0) / passo);
     for (let i = 0; i < n; i++) {
       const a = s0 + (s1 - s0) * i / n, b = s0 + (s1 - s0) * (i + 1) / n, m = (a + b) / 2, x = [];

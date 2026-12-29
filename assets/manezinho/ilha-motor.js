@@ -380,6 +380,7 @@ window.MTAIlha = (() => {
     function casas(bi, bp, bt, bc, det, marcos, topos, calcadao, noLote, marcas = [], moderno = false, lares = [], altura = null, ateRua = null, projetos = [], torres = [], antigo = null) {
       const PAREDE = [0xf4eee0, 0xeadfc6, 0xf1efe9, 0xe3cfa8, 0xdcd9d0, 0xecc9a0, 0xc6d4d2, 0xf7f5ef, 0xe0b48e, 0xc9d6bd, 0xe9d38f, 0xd99f86, 0xb9cad8, 0xf0e3d0, 0xf6f4ee, 0xefece4, 0xf8f6f0].map(lin);
       const fr = x => x - Math.floor(x), h2 = (x, y) => { let a = fr(x * .1031), b = fr(y * .1031), c = fr(x * .1031); const q = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33); a += q; b += q; c += q; return fr((a + b) * c); };      // o mesmo sorteio do sombreador
+    let CONT = false; const FITA = [0x9c4a38, 0x7d3a2c, 0x6b4a38, 0xc98a6a, 0x51657a, 0x8a8f92, 0x4f6b5a, 0xb5653f].map(lin), CLARA = [0xf7f6f2, 0xefebe1, 0xe9eaea].map(lin);      // São José, da foto do Kobrasol
     const ESCR = /^(fitas|prumada|brise)$/;      // frentes de prédio comercial
     const SOBRADO = [0xefe4c8, 0xe6c56a, 0xb7a0c0, 0xd08a72, 0xa8543c, 0xd3e4cc, 0xf3efe4, 0x8fb0c8, 0xdca0aa, 0xcf9a48, 0xd8d2c4, 0x9db896, 0xf0dcb0, 0xc46a58, 0xe9e3d3].map(lin);      // cores vistas nas fotos do Centro Histórico
       const TORRE = [0xf6f5f0, 0xefe9dc, 0xe3e5e5, 0xf0e5cd, 0xd2d8db, 0xf6eee0, 0xdfcaac, 0xfaf9f5, 0xcfc9bd, 0xebd6bd].map(lin);
@@ -423,9 +424,9 @@ window.MTAIlha = (() => {
         const curto = caixa ? Math.min(caixa.a, caixa.b) : 0, longo = caixa ? Math.max(caixa.a, caixa.b) : 0, cai = telhado ? Math.min(2.4, curto * .5) : 0;
         const parede = telhado ? Math.max(y0 + 2.7, y1 - cai * .5) : y1, plati = telhado || est === 5 ? 0 : alt > 8 ? .95 : .45;
         // projeto da torre: o de ilha-projetos.js, ou um sorteado pelo número do prédio
-        const pj = projetos.find(q => dentro(q.x, q.z, bp, v, bi[r])) ?? (alt > 19 && est > 0 && est < 4 ? { t: est === 3 ? ["fitas", "prumada", "", "brise", "fitas", "prumada", ""][s1 % 7] : ["sacada", "sacada", "faixa", "sacada", "bow", "sacada", "janela"][sem % 7], topo: ["caixa", "coroa", "caixa", "pergola", "coroa", "caixa", "telhado", "frontao", "caixa"][s2 % 9], g: sem % 5 } : null);
+        const pj = projetos.find(q => dentro(q.x, q.z, bp, v, bi[r])) ?? (alt > 19 && est > 0 && est < 4 ? { t: est === 3 ? ["fitas", "prumada", "", "brise", "fitas", "prumada", ""][s1 % 7] : ["sacada", "sacada", "faixa", "sacada", "bow", "sacada", "janela"][sem % 7], topo: ["caixa", "coroa", "caixa", "pergola", "coroa", "caixa", "telhado", "frontao", "caixa"][s2 % 9], g: sem % 5, ...CONT && est < 3 ? { fita: s1 % 4 ? FITA[(s1 + sem) % FITA.length] : null, clara: sem % 5 > 0 } : {} } : null);
         if (pj?.c !== undefined) { est = pj.t === "sobrado" ? 6 : pj.t === "vidro" ? 4 : pj.t === "faixa" || ESCR.test(pj.t) ? 3 : 1; }
-        const id = pj?.t === "sobrado" ? Array.from({ length: 60 }, (_, k) => (sem + k) % 251).find(k => 4 + Math.floor(h2(k, 8.3) * 3.99) === pj.jan) ?? sem % 251 : pj?.c !== undefined ? 40 + sem % 8 + sem % 5 * 48 : sem % 251, corP = pj?.c !== undefined ? lin(pj.c) : cor, corE = pj?.e !== undefined ? lin(pj.e) : corP, dois = pj?.d !== undefined ? lin(pj.d) : DOIS[id % 8];
+        const id = pj?.t === "sobrado" ? Array.from({ length: 60 }, (_, k) => (sem + k) % 251).find(k => 4 + Math.floor(h2(k, 8.3) * 3.99) === pj.jan) ?? sem % 251 : pj?.c !== undefined ? 40 + sem % 8 + sem % 5 * 48 : sem % 251, corP = pj?.c !== undefined ? lin(pj.c) : pj?.clara ? CLARA[s2 % 3] : cor, corE = pj?.e !== undefined ? lin(pj.e) : corP, dois = pj?.d !== undefined ? lin(pj.d) : DOIS[id % 8];
         let face = null;
         const inicio = g.v, corTeto = est === 5 ? FIBRO : LAJE[sem % 3], auxTeto = [7, 0, est === 5 ? 2 : 1, 0], plano = [est, sem % 251, 0, 0];
         for (let a = 0; a < aneis; a++, r += 6) {
@@ -450,7 +451,8 @@ window.MTAIlha = (() => {
             const andares = Math.max(1, Math.round((parede - pe) / 3.05)), porAndar = (parede - pe) / andares, vt = andares + plati / porAndar, vb = (y0 - pe) / porAndar;
             const olha = face ? nx * face[0] + nz * face[1] : 0, frontal = olha > .55, tipo = frontal || pj?.todos && L > 5 ? pj?.t : "", lado = !pj || !face || frontal ? -1 : pj.l ?? (pj.t === "sacada" || !pj.t || ESCR.test(pj.t) ? -1 : 2), pintado = pj?.mural && L > 8 && nx * pj.mural[0] + nz * pj.mural[1] > .8;
             const aqui = tipo === "faixa" || ESCR.test(tipo ?? "") ? 3 : tipo === "vidro" ? 4 : tipo === "janela" ? 2 : tipo ? 1 : lado >= 0 ? (lado || 2) : est, corA = frontal ? corE : corP;
-            const aux = [nova ? 2 : aqui, id, loja, pintado || lado === 0 && !(k & 1) && L > 9 ? 1 : andares];
+            const calcada = w => Math.min(...[.6, 2, 3.4].map(e => altura ? altura(x0 + (x1 - x0) * w + nx * e, z0 + (z1 - z0) * w + nz * e) : y0)), suspenso = est === 6 && pe - Math.max(calcada(.15), calcada(.5), calcada(.85)) > .75 && !marcas.some(([x, z]) => Math.abs((x - x0) * nx + (z - z0) * nz) < .7);      // sobrado em ladeira: sem porta acima da calçada
+            const aux = [nova ? 2 : aqui, id, suspenso ? 2 : loja, pintado || lado === 0 && !(k & 1) && L > 9 ? 1 : andares];
             if (lances < 2) g.quad([x0, y0, z0], [x0, topo, z0], [x1, topo, z1], [x1, y0, z1], [nx, 0, nz], corA, [[0, vb], [0, vt], [u1, vt], [u1, vb]], m ? aux : plano);
             else for (let l = 0; l < lances; l++) {
               const ua = Math.round(m * l / lances), ub = Math.round(m * (l + 1) / lances), a = ua / m, b = ub / m, q = peDe(a, b), n = Math.max(1, Math.round((parede - q) / 3.05)), h = (parede - q) / n, xa = x0 + (x1 - x0) * a, za = z0 + (z1 - z0) * a, xb = x0 + (x1 - x0) * b, zb = z0 + (z1 - z0) * b, va = (y0 - q) / h, vc = n + plati / h;
@@ -474,6 +476,8 @@ window.MTAIlha = (() => {
               const y = pe + f * porAndar, F = L > 6 ? 1.25 : .7; if (y < pe + 5.7 && letreiros.length) continue;
               caixote(0, L, y - .22, y + .86, F, dois); caixote(.05, L - .05, y + 1.02, y + 1.08, F - .04, [.16, .16, .17], pl, F - .12);
             }
+            // torre do Kobrasol, Campinas e Barreiros: faixas verticais de cor da base ao topo, com a caixa-d'água na mesma cor
+            if (pj?.fita && m > 2) for (const b of olha > .55 || olha < -.55 ? m > 5 ? [1, m - 1] : [m >> 1] : m > 3 ? [m >> 1] : []) caixote(b * vao - .5, b * vao + .5, pe + 3.3, topo + .7, .12, pj.fita);
             // comerciais do Centro: peitoris corridos, pilares verticais ou quebra-sol de concreto
             const base2 = pe + (letreiros.length ? 5.7 : 3.4);
             if (tipo === "fitas" && L > 3) for (let f = 1; f <= andares; f++) { const y = pe + f * porAndar; if (y < base2 - .5) continue; caixote(0, L, y - .3, Math.min(topo, y + .62), .26, dois); }
@@ -602,7 +606,7 @@ window.MTAIlha = (() => {
           if (caixa && alt > 13 && curto > 3.6 && pj?.topo !== "telhado") {
             const h = 2.7 + s1 % 3 * .5, a = Math.min(3.2, longo * .4), b = Math.min(2.4, curto * .45), px = caixa.x + caixa.c * longo * .2 * (s1 % 3 - 1) * (caixa.a >= caixa.b ? 1 : 0), pz = caixa.z + caixa.s * longo * .2 * (s1 % 3 - 1) * (caixa.a >= caixa.b ? 1 : 0);
             const q = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([i, j]) => [px + caixa.c * i - caixa.s * j, pz + caixa.s * i + caixa.c * j]), uv = [[0, 0], [1, 0], [1, .9], [0, .9]];
-            for (let k = 0; k < 4; k++) { const [i, j] = [q[k], q[(k + 1) % 4]]; g.face([[i[0], y1, i[1]], [j[0], y1, j[1]], [j[0], y1 + h, j[1]], [i[0], y1 + h, i[1]]], [(i[0] + j[0]) / 2 - px, 0, (i[1] + j[1]) / 2 - pz], corP, uv, plano); }
+            for (let k = 0; k < 4; k++) { const [i, j] = [q[k], q[(k + 1) % 4]]; g.face([[i[0], y1, i[1]], [j[0], y1, j[1]], [j[0], y1 + h, j[1]], [i[0], y1 + h, i[1]]], [(i[0] + j[0]) / 2 - px, 0, (i[1] + j[1]) / 2 - pz], pj?.fita ?? corP, uv, plano); }
             g.face(q.map(([i, j]) => [i, y1 + h, j]), [0, 1, 0], corTeto, [[0, 0], [1, 0], [1, 1], [0, 1]], [7, 0, 1, 0]);
           }
         }
@@ -706,7 +710,7 @@ window.MTAIlha = (() => {
       }
     }
 
-    self.onmessage = async ({ data: { chave, b64, N, passo, marcos, livres, calcadao = [], obras = [], semMuro = [], marcas = [], abertas = [], moderno = false, copa = null, projetos = [], antigos = [] } }) => {
+    self.onmessage = async ({ data: { continente = false, chave, b64, N, passo, marcos, livres, calcadao = [], obras = [], semMuro = [], marcas = [], abertas = [], moderno = false, copa = null, projetos = [], antigos = [] } }) => { CONT = continente;
       const t0 = performance.now();
       try {
         const bin = atob(b64), z = new Uint8Array(bin.length);
@@ -883,6 +887,17 @@ window.MTAIlha = (() => {
       [new T.Box(.62, .1, .24), [.75, .76, .74], (x, y, z) => [x + 1.9, y + 7.0, z]],
     ]);
   }
+  /** Luz do poste à noite: clarão na luminária e poça de luz quente no chão. Usa as mesmas posições dos postes. */
+  let geoClarao = null, fatorLuz = 1, luzPropria = false;
+  function prepararClarao() {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 128; const g = cv.getContext("2d"), q = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    for (const [p, a] of [[0, 1], [.12, .78], [.35, .36], [.65, .10], [1, 0]]) q.addColorStop(p, `rgba(${255 * a | 0},${205 * a | 0},${138 * a | 0},1)`); g.fillStyle = q; g.fillRect(0, 0, 128, 128);
+    const mapa = textura(cv, { mapa: true }), P = [], U = [], C = [], I = [], face = (pts, c) => { const o = P.length / 3; pts.forEach((p, i) => { P.push(...p); U.push([0, 1, 1, 0][i], [0, 0, 1, 1][i]); C.push(c, c, c); }); I.push(o, o + 1, o + 2, o, o + 2, o + 3); };
+    const x = 2.6, r = 8.5, l = 1.9, y = 6.95, h = .8;
+    face([[x - r, .22, -r], [x + r, .22, -r], [x + r, .22, r], [x - r, .22, r]], .34); face([[l - h, y - h, 0], [l + h, y - h, 0], [l + h, y + h, 0], [l - h, y + h, 0]], 1); face([[l, y - h, -h], [l, y - h, h], [l, y + h, h], [l, y + h, -h]], 1);
+    geoClarao = new T.BufferGeometry(); geoClarao.setAttribute("position", new T.BufferAttribute(new Float32Array(P), 3)); geoClarao.setAttribute("uv", new T.BufferAttribute(new Float32Array(U), 2)); geoClarao.setAttribute("color", new T.BufferAttribute(new Float32Array(C), 3)); geoClarao.setIndex(I);
+    M.clarao = new T.BasicMaterial({ map: mapa, vertexColors: true, transparent: true, depthWrite: false, side: 2, blending: 2, fog: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
+  }
   let geoPalmeira = null, capim = null;
   function prepararArvore() {
     geoArvore = V.geoArvore(T);
@@ -1019,6 +1034,8 @@ window.MTAIlha = (() => {
       m.matrixAutoUpdate = false;
       t.grupo.add(m);
       t.postes = m;
+      if (!geoClarao) prepararClarao();
+      const c = new Inst(geoClarao, M.clarao, n); c.instanceMatrix = m.instanceMatrix; c.computeBoundingSphere(); c.matrixAutoUpdate = false; c.visible = false; c.renderOrder = 4; t.grupo.add(c); t.clarao = c;
     });
     if (r.mata) { t.copa = r.copa; passo(() => { const g = r.mata, m = malha({ e: g.e, p: g.p, n: g.n, i: g.i }, M.mata, t, false), q = m.geometry.index, l = g.longe.length ? new T.BufferAttribute(g.longe, 1) : q; m.name = "mata"; t.mata = m; t.mataNivel = [q, l]; }); }
     if (r.arvores) {
@@ -1127,7 +1144,7 @@ window.MTAIlha = (() => {
     est.baixados++;
     const { x, z } = tiles.get(chave);
     worker.postMessage({ chave, b64, N, passo: PASSO, marcos: marcosDe(chave).flatMap(q => q.pontos.map(p => [p[0] + OX - x, p[1] - z, p[2]])) , calcadao: trechosDeCalcadao(x - OX, z), livres: (window.MTAIlhaMarcos?.semPilar ?? []).map(q => [q[0] + OX - x, q[1] - z, q[2] + OX - x, q[3] - z]), obras: (window.MTAIlhaObras?.perto(x - OX, z, LADO) ?? []).map(o => [o.x + OX - x, o.z - z, o.hl, o.hw, o.ang, o.y, o.borda]), semMuro: window.MTAIlhaPassagens?.[chave]?.[1], marcas: (window.MTAIlhaLugares?.lista ?? []).filter(q => q.cat !== "predio" && q.cat !== "igreja" && q.x > x - 1 && q.x < x + LADO + 1 && q.z > z - 1 && q.z < z + LADO + 1).map(q => [q.x - x, q.z - z, Math.max(q.w, 11) / 2]),
-      abertas: (window.MTAIlhaCasas?.perto(x + LADO / 2, z + LADO / 2, LADO * .75) ?? []).map(q => [q.x - x, q.z - z]), copa: window.MTAIlhaMata?.[chave] ?? null, projetos: window.MTAIlhaProjetos?.no(x - OX, z) ?? [], antigos: (window.MTAIlhaProjetos?.antigos ?? []).map(q => [q[0] + OX - x, q[1] - z, q[2]]).filter(q => q[0] > -q[2] && q[0] < LADO + q[2] && q[1] > -q[2] && q[1] < LADO + q[2]), moderno: Math.hypot(x - OX + LADO / 2 - 4900, z + LADO / 2 + 17300) < 1500 });
+      continente: x - OX < -3400, abertas: (window.MTAIlhaCasas?.perto(x + LADO / 2, z + LADO / 2, LADO * .75) ?? []).map(q => [q.x - x, q.z - z]), copa: window.MTAIlhaMata?.[chave] ?? null, projetos: window.MTAIlhaProjetos?.no(x - OX, z) ?? [], antigos: (window.MTAIlhaProjetos?.antigos ?? []).map(q => [q[0] + OX - x, q[1] - z, q[2]]).filter(q => q[0] > -q[2] && q[0] < LADO + q[2] && q[1] > -q[2] && q[1] < LADO + q[2]), moderno: Math.hypot(x - OX + LADO / 2 - 4900, z + LADO / 2 + 17300) < 1500 });
   }
   worker.onmessage = ({ data: r }) => {
     const t = tiles.get(r.chave);
@@ -1219,6 +1236,7 @@ window.MTAIlha = (() => {
     t.solo[1].visible = !perto;
     for (const k of ["arvores", "palmeiras"]) if (t[k]) t[k].visible = d < ARVORES;
     for (const k of ["pintura", "passeio", "postes"]) if (t[k]) t[k].visible = d < PINTURA;
+    if (t.clarao) t.clarao.visible = d < PINTURA && V.noite.value > .3;
     if (t.detalhe) t.detalhe.visible = d < DETALHE;
     if (t.mata) { const q = t.mataNivel[+(d > 800)]; if (t.mata.geometry.index !== q) t.mata.geometry.setIndex(q); }
     if (t.fios) t.fios.visible = d < DETALHE * .6;
@@ -1398,7 +1416,8 @@ window.MTAIlha = (() => {
     if (raiz) raiz.visible = Boolean(naIlha) || !jogando;
     if (agora > varre) {
       varre = agora + 250;
-      V.noite.value = dbg.hours > 18.2 || dbg.hours < 5.8 ? 1 : 0; V.rebate.value = V.noite.value ? .02 : .1;
+      { const h = dbg.hours, q = Math.min(1, Math.max(0, h > 12 ? (h - 17.9) / 1.1 : (6.3 - h) / 1.1)); V.noite.value = q; fatorLuz = naIlha ? 1 - .5 * q : 1; if (!luzPropria && dbg.renderer) { luzPropria = true; let v = dbg.renderer.toneMappingExposure; Object.defineProperty(dbg.renderer, "toneMappingExposure", { get: () => v * fatorLuz, set: e => { v = e; }, configurable: true }); } }      // o céu do jogo clareia a noite; na ilha ela cai aos poucos e fica escura, para as luzes aparecerem
+      V.rebate.value = V.noite.value ? .02 : .1;
       V.mostrarRua(naIlha && dbg.state === "play" ? painelDaRua(p.x, p.z) : null);
       for (const t of [...tiles.values()]) dist(t) > SOLTA ? soltar(t) : detalhe(t);
       if (naIlha || viagem || dbg.state === "title") pedirPerto(3, 3);

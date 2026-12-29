@@ -126,6 +126,9 @@ window.MTAIlhaAtlantis = (() => {
     for (let w = 0; w < 14; w++) {
       const y = g + w * PV; fila(M.vidro, arco(14, .03, -L + .4, L - .4), y + .9, y + 2.4, VERDE);
       if (w) for (const [a, b] of [[-11.4, -6.4], [-3.6, 3.6], [6.4, 11.4]]) { const p = arco(6, 1.15, a, b), q = arco(6, .05, a, b); fila(M.clara, p, y - .15, y + .95, BR); fila(M.clara, p.map(([s, f]) => [s, f - .1]), y - .1, y + .95, BR, -1); for (let i = 1; i < p.length; i++) for (const [h, s] of [[y - .15, -1], [y, 1]]) o.face(M.clara, [[q[i - 1][0], h, q[i - 1][1]], [q[i][0], h, q[i][1]], [p[i][0], h, p[i][1]], [p[i - 1][0], h, p[i - 1][1]]], [0, s, 0], BR); }
+      // fundos: janelas, sacada de serviço e friso por andar
+      for (const s of [-10, -7.2, -1.3, 1.3, 7.2, 10]) { const m = Math.abs(s) < 2 ? .4 : .75, b = Math.abs(s) < 2 ? 1.5 : 1; o.face(M.vidro, [[s - m, y + b, -F - .03], [s + m, y + b, -F - .03], [s + m, y + 2.3, -F - .03], [s - m, y + 2.3, -F - .03]], [0, 0, -1], VERDE); o.caixa(M.clara, s - m - .1, s + m + .1, y + b - .1, y + b, -F - .12, -F, BR); }
+      if (w) { o.caixa(M.clara, -L, L, y - .1, y + .06, -F - .05, -F, BR); for (const s of [-4.3, 4.3]) { o.caixa(M.clara, s - 1.5, s + 1.5, y - .1, y + .95, -F - 1.1, -F, BR); o.face(M.vidro, [[s - 1.2, y + .95, -F - .03], [s + 1.2, y + .95, -F - .03], [s + 1.2, y + 2.4, -F - .03], [s - 1.2, y + 2.4, -F - .03]], [0, 0, -1], VERDE); } }
       for (const l of [-1, 1]) for (const f of [-17, -13, -9, -5]) { o.face(M.vidro, [[l * (L + .03), y + 1, f - .6], [l * (L + .03), y + 1, f + .6], [l * (L + .03), y + 2.2, f + .6], [l * (L + .03), y + 2.2, f - .6]], [l, 0, 0], VERDE); if (f === -9 && w) o.caixa(M.clara, l > 0 ? L : -L - 1, l > 0 ? L + 1 : -L, y - .1, y + .9, f - 1.3, f + 1.3, BR); }
     }
     for (const s of [-5, 5]) fila(M.clara, arco(2, .35, s - 1, s + 1), g, g + H + 1.5, 0x7da05a);

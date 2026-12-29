@@ -247,7 +247,7 @@ window.MTAIlhaVisual = (() => {
           if (a.x > 6.5) cel = vec2(a.z, 7.);
           else if (a.x > 5.5) {                                  // sobrado: portas alternadas embaixo, um só tipo de janela em cima
             float s1 = mtaH(vec2(a.y, 3.7)), s2 = mtaH(vec2(a.y, 8.3)), par = mod(b.x, 2.);
-            cel = b.y > a.w - .5 ? vec2(6., 2.) : b.y < .5 ? vec2(a.z > .5 ? (par < .5 ? 1. : s1 < .6 ? 0. : 2.) : (mod(b.x + floor(s1 * 3.), 3.) < .5 ? (s2 < .5 ? 0. : 2.) : 3.), 14.) : vec2(4. + floor(s2 * 3.99), 14.);
+            cel = b.y > a.w - .5 ? vec2(6., 2.) : b.y < .5 ? vec2(a.z > 1.5 ? 3. : a.z > .5 ? (par < .5 ? 1. : s1 < .6 ? 0. : 2.) : (mod(b.x + floor(s1 * 3.), 3.) < .5 ? (s2 < .5 ? 0. : 2.) : 3.), 14.) : vec2(4. + floor(s2 * 3.99), 14.);
           }
           else if (b.y > a.w - .5) cel = vec2(6. + step(.7, h), a.x);
           else if (b.y < .5) { float lj = floor(mtaH(vec2(floor(b.x / 2.), a.y * 1.9)) * 15.99); cel = a.z > .5 ? vec2(mod(lj, 8.), lj < 7.5 ? 6. : 13.) : a.x < .5 ? vec2(h < .22 ? 0. : h < .34 ? 1. : 2. + floor(h2 * 3.99), 0.) : a.x < 1.5 && h > .5 ? vec2(2., 12.) : vec2(h < .5 ? 0. : 1., a.x);
@@ -288,7 +288,7 @@ window.MTAIlhaVisual = (() => {
             float nuvem = mtaN(r.xz / (abs(r.y) + .25) * 2.3 + vLoc.xz * .01);
             vec3 sky = mix(vec3(.60,.64,.66), vec3(.24,.42,.68), ceu) + .22 * nuvem * ceu; if (r.y < 0.) sky = vec3(.16,.17,.17);
             totalEmissiveRadiance += mtaMasc.r * fr * sky * (1. - uNoite) * .9;
-            totalEmissiveRadiance += mtaMasc.g * step(.60, mtaSorte) * uNoite * mix(vec3(1.,.66,.32), vec3(.85,.9,1.), step(.9, mtaSorte)) * diffuseColor.rgb * 5.5; }`],
+            float acesa = fract(mtaSorte * 7.31); totalEmissiveRadiance += mtaMasc.g * step(.64, mtaSorte) * uNoite * mix(mix(vec3(1.,.55,.22), vec3(1.,.74,.42), acesa), vec3(.78,.88,1.), step(.93, mtaSorte)) * (.55 + .75 * acesa) * mix(diffuseColor.rgb, vec3(.42), .5) * 4.2; }`],
       ]);
     };
     m.customProgramCacheKey = () => "ilha-predio" + recorta + furado;
@@ -461,7 +461,9 @@ window.MTAIlhaVisual = (() => {
       comRebate(p);
       p.vertexShader = troca("varying float vSorte;\n" + p.vertexShader, [["#include <begin_vertex>", "#include <begin_vertex>\nvSorte = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);"]]);
       // a normal vem da copa inteira: os dois lados do cartão recebem a mesma luz
-      p.fragmentShader = troca("varying float vSorte;\n" + p.fragmentShader, [["#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(.80,.86,.80), vec3(1.22,1.10,.86), vSorte);"], ["#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;"]]);
+      p.uniforms.uNoite = noite;
+      // folha deixa passar luz: a sombra da copa não fica preta e o lado do sol não estoura
+      p.fragmentShader = troca("varying float vSorte; uniform float uNoite;\n" + p.fragmentShader, [["#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(.17,.19,.11) * (1. - uNoite);"], ["#include <lights_fragment_end>", "#include <lights_fragment_end>\nreflectedLight.directSpecular *= .12;"], ["#include <opaque_fragment>", "{ float L = dot(outgoingLight, vec3(.3,.6,.1)); if (L > .16) outgoingLight *= (.16 + (L - .16) * .5) / L; }\n#include <opaque_fragment>"], ["#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(.80,.86,.80), vec3(1.22,1.10,.86), vSorte);"], ["#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;"]]);
     };
     return m;
   }
