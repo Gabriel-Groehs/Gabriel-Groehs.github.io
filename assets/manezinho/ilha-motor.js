@@ -377,7 +377,7 @@ window.MTAIlha = (() => {
 
     const dentro = (x, z, bp, v, n) => { let d = false; for (let k = 0, q = n - 1; k < n; q = k++) { const zk = bp[(v + k) * 2 + 1] * .05, zq = bp[(v + q) * 2 + 1] * .05; if (zk > z !== zq > z && x < (bp[(v + q) * 2] - bp[(v + k) * 2]) * .05 * (z - zk) / (zq - zk) + bp[(v + k) * 2] * .05) d = !d; } return d; };
     /** marcos: [x, z, topo] dos prédios que têm modelo próprio (ilha-marcos.js); aqui só a colisão fica. */
-    function casas(bi, bp, bt, bc, det, marcos, topos, calcadao, noLote, marcas = [], moderno = false, lares = [], altura = null, ateRua = null, projetos = []) {
+    function casas(bi, bp, bt, bc, det, marcos, topos, calcadao, noLote, marcas = [], moderno = false, lares = [], altura = null, ateRua = null, projetos = [], torres = []) {
       const PAREDE = [0xf4eee0, 0xeadfc6, 0xf1efe9, 0xe3cfa8, 0xdcd9d0, 0xecc9a0, 0xc6d4d2, 0xf7f5ef, 0xe0b48e, 0xc9d6bd, 0xe9d38f, 0xd99f86, 0xb9cad8, 0xf0e3d0, 0xf6f4ee, 0xefece4, 0xf8f6f0].map(lin);
       const TORRE = [0xf3f1eb, 0xe4ddcf, 0xd3d6d8, 0xecdfc6, 0xc3ccd2, 0xf4ead9, 0xd9c3a3, 0xf8f6f1, 0xbdb7ab, 0xe6cfb6].map(lin);
       const TELHA = [0xb0603f, 0xa2512f, 0xc0764f, 0x8f5a45, 0xb56a4a].map(lin), LAJE = [0xa7a49c, 0x94948f, 0xb8b4aa].map(lin), FIBRO = lin(0x9d9d98), VIDRO = [1, 1, 1];
@@ -496,6 +496,13 @@ window.MTAIlha = (() => {
                 caixote(d0 - .03, d1 + .03, y + 1.04, y + 1.1, F, [.42, .43, .44], pl, F - .1);                                        // corrimão
               }
             } else if (aqui === 3 && tipo !== "faixa" && alt > 11 && L > 4) for (let f = 1; f <= andares; f++) if (id % 3) caixote(0, L, pe + f * porAndar - .16, pe + f * porAndar + .04, id % 3 === 1 ? .38 : .16, id % 3 === 1 ? BEIRA : dois);
+            // o que ilha-torres.js precisa para abrir a portaria e os andares: meio da porta, frente, fundura, pavimentos e acabamento
+            if (k === portaria) {
+              const cp = Math.max(2.9, Math.min(L - 2.9, (Math.floor(m / 2) + .5) * vao)); let fundo = 40;
+              for (const e of [-3.4, 0, 3.4]) { const d = Math.max(.6, Math.min(L - .6, cp + e)), px = x0 + tx * d - nx * .2, pz = z0 + tz * d - nz * .2; for (let j = 0, vj = v; j < aneis; vj += bi[r + 6 * j], j++) for (let i = 0, nj = bi[r + 6 * j]; i < nj; i++) { const h = (i + 1) % nj, ax = bp[(vj + i) * 2] * .05, az = bp[(vj + i) * 2 + 1] * .05, ex = bp[(vj + h) * 2] * .05 - ax, ez = bp[(vj + h) * 2 + 1] * .05 - az, q = -nx * ez + nz * ex; if (Math.abs(q) < 1e-6) continue; const w = ((ax - px) * ez - (az - pz) * ex) / q, u = ((ax - px) * -nz - (az - pz) * -nx) / q; if (u >= 0 && u <= 1 && w > .1) fundo = Math.min(fundo, w); } }
+              const hex = c => c.reduce((s, q) => s * 256 + Math.round(255 * Math.min(1, q <= .0031308 ? q * 12.92 : 1.055 * q ** (1 / 2.4) - .055)), 0);
+              torres.push([x0 + tx * cp, z0 + tz * cp, nx, nz, L, cp, pe, parede, andares, !loja && (est < 3 || pj?.c !== undefined) && !letreiros.length ? 1 : 0, fundo, tipo ?? "", pj?.g ?? id % 5, hex(corA), pj?.d !== undefined || pj ? hex(dois) : 0xd9d6cc, pj?.v ?? null, pj?.nome ?? ""]);
+            }
             // portaria da torre, na parede que olha para a rua
             if (k === portaria && !loja && (est < 3 || pj?.c !== undefined) && !letreiros.length) {
               const c0 = Math.max(2.9, Math.min(L - 2.9, (Math.floor(m / 2) + .5) * vao)), w = Math.min(2.6, L / 2 - .35), PEDRA = [8, 12, 0, 0], NEU = [1, 1, 1], q = pe;
@@ -697,7 +704,7 @@ window.MTAIlha = (() => {
           return m;
         };
         if (s("bi")) {
-          res.predio = casas(s("bi"), s("bp"), s("bt"), s("bc"), det, marcos, topos, calcadao, obras.length ? noLote : null, marcas, moderno, lares, altura, ateRua, projetos);
+          res.predio = casas(s("bi"), s("bp"), s("bt"), s("bc"), det, marcos, topos, calcadao, obras.length ? noLote : null, marcas, moderno, lares, altura, ateRua, projetos, res.torres = []);
           // caixas de colisão: x, z, meia-largura, meia-profundidade, cos, sen, tipo, base, topo
           const bi = s("bi"), bc = s("bc");
           for (let r = 0, c = 0, e = 0; r < bi.length; e++) {
@@ -954,7 +961,7 @@ window.MTAIlha = (() => {
     t.grupo.position.set(t.x, 0, t.z);
     t.grupo.updateMatrix();
     t.grupo.matrixAutoUpdate = false;
-    t.caixas = r.caixas;
+    t.caixas = r.caixas; t.torres = r.torres;
     t.calcada = r.calcada ?? null;
     t.classe = r.classe;
     // poste plantado no meio da pista (encontro de duas ruas) não entra
@@ -1008,7 +1015,7 @@ window.MTAIlha = (() => {
       }));
     }
     for (const q of marcosDe(t.chave)) passo(() => q.erguer({ T, V, textura, geoArvore, planta: M.planta, Inst, material: M.predio, recorte: M.detalhe, grupo: t.grupo, ox: t.x - OX, oz: t.z, solo: (x, z) => height(x + OX, z) - SOLO }));
-    passo(() => { t.montado = true; est.montados++; detalhe(t); });
+    passo(() => { t.montado = true; est.montados++; detalhe(t); window.MTAIlhaTorres?.chegou(t); });
   }
 
   function colidir(t) {

@@ -101,18 +101,22 @@ window.MTAIlhaPredios = (() => {
 
   // ---------------------------------------------------------------- Hotel Majestic Palace
   const HA = [426.9, -1534.6], HT = [-.6281, -.7773], HN = [-.7773, .6281];
+  // o que o interior (ilha-majestic.js) precisa saber: eixos, altura do primeiro andar da torre, pé-direito, número de andares
+  const G0 = 2.602, MAJ = { HA, HT, HN, T0: 15.3, PE: 3.12, N: 15, g: null, piso: q => G0 + 15.3 + q * 3.12 };
+  const PRETAS = [[43.6, 20.2], [43.4, 22.8], [40.6, 25.6], [38, 26.4]];
+  const naPorta = (i, a, b) => { const s = (a[0] + b[0]) / 2 - 36.4, f = (a[1] + b[1]) / 2 - 18.6; return s > 0 && f > 0 && Math.abs(Math.atan2(f, s) - Math.PI / 4) < .24; };      // porta aberta no meio da rotunda
   function majestic(k) {
-    const { massa, vidro, chapa, luz, vitrine } = materiais(k), o = obra(k, HA, HT, HN), g = k.solo(402, -1544) + .05;
+    const { massa, vidro, chapa, luz, vitrine } = materiais(k), o = obra(k, HA, HT, HN), g = k.solo(402, -1544) + .05; MAJ.g = g;
     const OCRE = 0xdcb067, OCREC = 0xe6c07c, VID = 0x2c7580, VIDE = 0x1d5561, ESC = 0x2b2a2e, PRETO = 0x17181b, PEDRA = 0xb7ab97;
     const base = contorno(0, 45, 0, 27.6, [.6, 2.5, 8, 2.5]), Y = q => g + q;
     const naRua = (i, a, b) => (a[0] + b[0]) / 2 > .3, curva = (i, a, b) => { const s = (a[0] + b[0]) / 2, f = (a[1] + b[1]) / 2; return s > 37.1 && f > 19.7; };
     // térreo recuado de vidro, com colunas; o lado da rua Frei Caneca fica na linha da calçada
     const recuo = contorno(.02, 43.4, 1.2, 25.6, [0, 2, 7, 0]);
     o.tampa(massa, base, Y(.03), 1, PEDRA);
-    o.faixa(vidro, recuo, Y(0), Y(4.7), 0, VID, naRua);
+    o.faixa(vidro, recuo, Y(0), Y(4.7), 0, VID, (i, a, b) => naRua(i, a, b) && !naPorta(i, a, b)); o.faixa(vidro, recuo, Y(2.7), Y(4.7), 0, VID, naPorta); o.friso(chapa, recuo, Y(2.62), Y(2.74), .06, 0xc9a24a, naPorta);
     for (let s = 2.5; s < 38; s += 3.9) { o.tubo(massa, s, 26.9, .32, Y(0), Y(4.7), OCREC); o.caixa(chapa, s - .03, s + .03, Y(0), Y(4.7), 25.6, 25.68, ESC); }
-    for (const [s, f] of [[43.6, 20.5], [41.9, 24.4], [38, 26.4]]) { o.tubo(chapa, s, f, .62, Y(0), Y(4.7), PRETO, 18); o.tubo(chapa, s, f, .74, Y(0), Y(.3), PRETO, 18); }
-    for (const y of [1.6, 3.1]) o.faixa(chapa, recuo, Y(y), Y(y + .07), .04, 0xa9b4b6, naRua);
+    for (const [s, f] of PRETAS) { o.tubo(chapa, s, f, .62, Y(0), Y(4.7), PRETO, 18); o.tubo(chapa, s, f, .74, Y(0), Y(.3), PRETO, 18); }
+    for (const y of [1.6, 3.1]) o.faixa(chapa, recuo, Y(y), Y(y + .07), .04, 0xa9b4b6, (i, a, b) => naRua(i, a, b) && (y > 3 || !naPorta(i, a, b)));
     // lado da rua: parede com o vão da recepção (a sala aberta entra aqui)
     const P0 = 8.4, P1 = 20.6;                                    // f do vão
     o.face(massa, [[0, Y(-1), 0], [0, Y(-1), P0], [0, Y(4.7), P0], [0, Y(4.7), 0]], [-1, 0, 0], OCRE); o.face(massa, [[0, Y(-1), P1], [0, Y(-1), 27.6], [0, Y(4.7), 27.6], [0, Y(4.7), P1]], [-1, 0, 0], OCRE);
@@ -152,7 +156,7 @@ window.MTAIlhaPredios = (() => {
       }
       for (const f of [4.6, 9.6]) o.face(vidro, [[4.48, Y(y + 1), f], [4.48, Y(y + 1), f + 2.4], [4.48, Y(y + 2.4), f + 2.4], [4.48, Y(y + 2.4), f]], [-1, 0, 0], VID);
     }
-    o.caixa(vidro, 19.2, 24.6, Y(T0 - .3), Y(TOPO + 1.2), 15.2, 16.3, VIDE); for (let q = 0; q <= N; q++) o.caixa(chapa, 19.1, 24.7, Y(T0 + q * PE - .1), Y(T0 + q * PE + .06), 15.2, 16.4, 0x86a4a8); for (let s = 19.2; s < 24.8; s += 1.35) o.caixa(chapa, s - .04, s + .04, Y(T0), Y(TOPO), 16.3, 16.38, 0x86a4a8);
+    { const a = Y(T0 - .3), b = Y(TOPO + 1.2); o.face(vidro, [[19.2, a, 16.3], [24.6, a, 16.3], [24.6, b, 16.3], [19.2, b, 16.3]], [0, 0, 1], VIDE); for (const [s, d] of [[19.2, -1], [24.6, 1]]) o.face(vidro, [[s, a, 15.2], [s, a, 16.3], [s, b, 16.3], [s, b, 15.2]], [d, 0, 0], VIDE); o.face(vidro, [[19.2, b, 15.2], [24.6, b, 15.2], [24.6, b, 16.3], [19.2, b, 16.3]], [0, 1, 0], VIDE); } for (let q = 0; q <= N; q++) o.caixa(chapa, 19.1, 24.7, Y(T0 + q * PE - .1), Y(T0 + q * PE + .06), 15.2, 16.4, 0x86a4a8); for (let s = 19.2; s < 24.8; s += 1.35) o.caixa(chapa, s - .04, s + .04, Y(T0), Y(TOPO), 16.3, 16.38, 0x86a4a8);
     // coroamento
     o.friso(massa, torre, Y(TOPO), Y(TOPO + .7), .3, OCREC); o.friso(chapa, torre, Y(TOPO + .7), Y(TOPO + 2.1), 1, ESC); o.tampa(chapa, torre, Y(TOPO + 2.1), 1, 0x8d8a83, 1);
     o.caixa(vidro, 10, 33, Y(TOPO + 2.1), Y(TOPO + 4.6), 4, 12.6, VIDE); o.caixa(chapa, 9.4, 33.6, Y(TOPO + 4.6), Y(TOPO + 5), 3.4, 13.2, ESC);
@@ -180,12 +184,16 @@ window.MTAIlhaPredios = (() => {
     const G = o.fim(), lampadas = G.children.filter(q => q.name === "luz"); for (const l of lampadas) { l.castShadow = false; l.visible = false; } noturnos.push(h => { for (const l of lampadas) l.visible = h > .35; });
     // vidro da recepção, que sai quando a sala abre
     const pv = obra(k, HA, HT, HN); pv.face(vidro, [[.0, Y(-.6), P0], [.0, Y(-.6), P1], [.0, Y(3), P1], [.0, Y(3), P0]], [-1, 0, 0], VID); for (let f = P0; f <= P1; f += 1.74) pv.caixa(chapa, -.06, .02, Y(-.6), Y(3), f - .04, f + .04, 0x39474b);
-    const [qx, qz] = no(HA, HT, HN, 0, (P0 + P1) / 2);
-    portas.push({ G: pv.fim(), nome: /^Majestic Palace$/, x: qx + OX, z: qz, nx: -HT[0], nz: -HT[1] });
+    const [qx, qz] = no(HA, HT, HN, 41.35, 23.55);
+    portas.push({ G: pv.fim(), nome: /^Majestic Palace$/, x: qx + OX, z: qz, nx: HT[0] + HN[0], nz: HT[1] + HN[1] });
   }
   function por(q) { const c = Math.floor(q.x / LADO) + "_" + Math.floor(q.z / LADO); if (!reg.porLadrilho.has(c)) reg.porLadrilho.set(c, []); reg.porLadrilho.get(c).push(q); }
   const no = (O, t, n, s, f) => [O[0] + t[0] * s + n[0] * f, O[1] + t[1] * s + n[1] * f];
-  { const ang = Math.atan2(HT[1], HT[0]), cx = (s0, s1, f0, f1, y0, y1) => [...no(HA, HT, HN, (s0 + s1) / 2, (f0 + f1) / 2), (s1 - s0) / 2, (f1 - f0) / 2, ang, y0, y1]; por({ nome: "Hotel Majestic Palace", x: 402, z: -1544, erguer: majestic, pontos: [[402, -1544, 15.4]], caixas: [cx(0, 37, 0, 27.6, 0, 18.4), cx(37, 45, 0, 19.6, 0, 18.4), cx(37, 42.4, 19.6, 25, 0, 18.4), cx(4.5, 41.5, 1.4, 15.4, 18.4, 65), cx(17.6, 26.2, 7.4, 16.9, 65, 74)] }); }
+  { const ang = Math.atan2(HT[1], HT[0]), cx = (s0, s1, f0, f1, y0, y1) => [...no(HA, HT, HN, (s0 + s1) / 2, (f0 + f1) / 2), (s1 - s0) / 2, (f1 - f0) / 2, ang, y0, y1];
+    // vidro curvo da rotunda em pedaços, menos os três da porta
+    const arco = []; for (let i = 0; i < 11; i++) if (i < 4 || i > 6) { const m = (i + .5) * Math.PI / 22, [x, z] = no(HA, HT, HN, 36.4 + Math.cos(m) * 6.98, 18.6 + Math.sin(m) * 6.98); arco.push([x, z, .08, .53, ang - m, 0, 7.7]); }
+    por({ nome: "Hotel Majestic Palace", x: 402, z: -1544, erguer: majestic, pontos: [[402, -1544, 15.4]], caixas: [cx(0, 24, 0, 25.6, 0, 7.7), cx(24, 43.4, 1, 1.3, 0, 7.7), cx(43.35, 43.5, 1.2, 18.6, 0, 7.7), cx(24, 36.4, 25.52, 25.67, 0, 7.7), ...arco, ...PRETAS.map(([s, f]) => cx(s - .5, s + .5, f - .5, f + .5, 0, 7.7)), ...Array.from({ length: 10 }, (_, i) => cx(2.25 + i * 3.9, 2.75 + i * 3.9, 26.65, 27.15, 0, 7.7)),
+    cx(0, 37, 0, 27.6, 7.75, G0 + 15.3), cx(37, 45, 0, 19.6, 7.75, G0 + 15.3), cx(37, 42.4, 19.6, 25, 7.75, G0 + 15.3), ...Array.from({ length: MAJ.N }, (_, q) => cx(4.5, 41.5, 1.4, 15.4, MAJ.piso(q), MAJ.piso(q + 1))), cx(17.6, 26.2, 7.4, 16.9, 65.2, 74)] }); }
 
   setInterval(() => {
     const d = window.__mtaDebug; if (!d || d.player?.pos.x < 1e4) return;
@@ -193,7 +201,7 @@ window.MTAIlhaPredios = (() => {
     for (const n of noturnos) n(f);
     for (const p of portas) { let q = p.q;
       // a porta do cadastro vai para o meio do vão de vidro
-      if (!q && (q = p.q = window.MTAIlhaLugares?.lista.find(q => p.nome.test(q.nome)))) { const l = Math.hypot(p.nx, p.nz); Object.assign(q, { x: p.x, z: p.z, nx: p.nx / l, nz: p.nz / l, fachada: true }); window.MTAIlhaTerreos?.rever?.(q); } p.G.visible = !(q && window.MTAIlhaTerreos?.aberto(q)); }
+      if (!q && (q = p.q = window.MTAIlhaLugares?.lista.find(q => p.nome.test(q.nome)))) { const l = Math.hypot(p.nx, p.nz); Object.assign(q, { x: p.x, z: p.z, nx: p.nx / l, nz: p.nz / l, fachada: true, noShopping: true }); /* a porta é a da rotunda (ilha-majestic.js) */ window.MTAIlhaTerreos?.rever?.(q); } p.G.visible = !(q && window.MTAIlhaTerreos?.aberto(q)); }
   }, 700);
-  return Object.freeze({ obra, contorno, afasta, por, no, materiais, texto, noturnos, portas });
+  return Object.freeze({ obra, contorno, afasta, por, no, materiais, texto, noturnos, portas, majestic: MAJ });
 })();

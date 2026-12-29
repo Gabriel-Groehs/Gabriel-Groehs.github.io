@@ -14,7 +14,7 @@ window.MTAIlhaTerreos = (() => {
   function medir(q) {
     const nega = m => { est.negados[m] = (est.negados[m] ?? 0) + 1; return null; };
     if (q.cat === "igreja" || q.cat === "feira" && q.k >= 3e5 || q.casarao !== undefined) return medirNave(q) ?? nega("sem nave");
-    if (FORA.has(q.cat) || q.semPlaca || q.noShopping || q.beiramar) return nega("tipo");
+    if (FORA.has(q.cat) || q.semPlaca && !q.torre || q.noShopping || q.beiramar) return nega("tipo");
     const rx = q.nz, rz = -q.nx, y = I.height(q.x + q.nx * 1.3, q.z + q.nz * 1.3) + .03, em = (l, f) => [q.x + rx * l + q.nx * f, q.z + rz * l + q.nz * f];
     if (y < .4 || Math.abs(I.height(...em(-2, 1.3)) - I.height(...em(2, 1.3))) > .75) return nega("rua inclinada");
     const perto = [];
@@ -40,14 +40,14 @@ window.MTAIlhaTerreos = (() => {
       if (fundo >= 18) { if (q.alt < 4) return nega("aberto atrás"); fundo = 14; }      // prédio grande é oco: só as paredes de fora têm colisão
     }
     // o vizinho de porta divide a fachada ao meio
-    for (const v of L.perto(q.x, q.z, 14)) if (v !== q && !v.semPlaca && v.nx * q.nx + v.nz * q.nz > .9) { const a = (v.x - q.x) * rx + (v.z - q.z) * rz; if (Math.abs((v.x - q.x) * q.nx + (v.z - q.z) * q.nz) > 3) continue; if (Math.abs(a) < .8) { if (v.k < q.k) return nega("mesma porta"); } else if (a > 0) dir = Math.min(dir, a / 2 + .2); else esq = Math.max(esq, a / 2 - .2); }
+    for (const v of L.perto(q.x, q.z, 14)) if (v !== q && (!v.semPlaca || v.torre) && v.nx * q.nx + v.nz * q.nz > .9) { const a = (v.x - q.x) * rx + (v.z - q.z) * rz; if (Math.abs((v.x - q.x) * q.nx + (v.z - q.z) * q.nz) > 3) continue; if (Math.abs(a) < .8) { if (v.k < q.k) return nega("mesma porta"); } else if (a > 0) dir = Math.min(dir, a / 2 + .2); else esq = Math.max(esq, a / 2 - .2); }
     const [tw, td] = TAM[q.cat] ?? [9, 8], w = 2 * Math.min(-esq - .3, dir - .3, tw / 2), prof = Math.min(fundo - .35, td);
     if (w < 3.6 || prof < 3.4) return nega("estreito");
     // outro prédio dentro da sala?
     for (const b of perto) if (b !== cheio && b.hx > 1.4 && b.hz > 1.4) for (const [l, f] of [[0, -prof / 2], [-w * .4, -prof * .85], [w * .4, -prof * .85]]) { const [u, v] = local(b, ...em(l, f)); if (Math.abs(u) < b.hx && Math.abs(v) < b.hz && !alinhado(b)) return nega("prédio cruzado"); }
     if (q.alt < 2.9) return nega("baixo");
     const [cx, cz] = em(0, -prof / 2);
-    return { q, x: cx, z: cz, y, w, prof, c: q.nz, s: q.nx, cos: rx, sen: rz, tile: Math.floor((q.x - I.OX) / I.LADO) + "_" + Math.floor(q.z / I.LADO) };
+    return { q, x: cx, z: cz, y, w, prof, c: q.nz, s: q.nx, cos: rx, sen: rz, tile: q.torre?.tile ?? Math.floor((q.x - I.OX) / I.LADO) + "_" + Math.floor(q.z / I.LADO) };
   }
 
   /** Igreja: a sala é a nave do modelo (ilha-marcos.js), com porta estreita na fachada e escadaria em que se sobe. */
@@ -305,7 +305,7 @@ window.MTAIlhaTerreos = (() => {
       const bx = W > 2.6 ? W * .3 : 0, larg = Math.min(2.6, W * 1.05);
       balcao(bx, T0 + .55, larg, .6, q.cat === "predio" || q.cat === "hotel" ? MADE : cor); caixa(bx + .3, T0 + .5); gente(1, bx, T0 - .05, 0, { shirt: 0x31415c });
       box(bx, 1.6, -D + .12, larg + .5, 1.7, .04, 0x9c7650); for (let i = 0; i < 9; i++) box(bx - larg / 2 + i * (larg / 8), 1.6, -D + .16, .03, 1.7, .04, MADE);
-      if (W > 2.6) { const ex = -W + 1.05; box(ex, 1.12, -D + .13, 1.25, 2.24, .06, 0x8d969c); box(ex, 1.08, -D + .17, 1.02, 2.1, .03, 0xc3cace); box(ex, 1.08, -D + .19, .02, 2.1, .01, PRETO); box(ex + .8, 1.15, -D + .13, .12, .22, .04, 0xf0c766); box(ex, 2.36, -D + .13, .4, .12, .04, 0xc8402a); if (q.alt >= 15) { label("ELEVADOR", ex, 2.56, -D + .15, 1.2, .2); ponto(ex, T0 - .2, "Subir ao terraço", () => L.subir(q)); } }
+      if (W > 2.6) { const ex = -W + 1.05; box(ex, 1.12, -D + .13, 1.25, 2.24, .06, 0x8d969c); box(ex, 1.08, -D + .17, 1.02, 2.1, .03, 0xc3cace); box(ex, 1.08, -D + .19, .02, 2.1, .01, PRETO); box(ex + .8, 1.15, -D + .13, .12, .22, .04, 0xf0c766); box(ex, 2.36, -D + .13, .4, .12, .04, 0xc8402a); if (q.alt >= 15 || q.torre) { m.elevador = pos(ex, -D + 1.3); label("ELEVADOR", ex, 2.56, -D + .15, 1.2, .2); ponto(ex, T0 - .2, q.torre ? "Elevador · escolher andar" : "Subir ao terraço", () => q.torre ? window.MTAIlhaTorres.chamar(q.torre) : L.subir(q)); } }
       for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { box(W - .16, 1 + j * .3, -.2 + i * .36, .12, .27, .33, 0xb9bfc3); box(W - .225, 1.06 + j * .3, -.2 + i * .36, .01, .03, .2, PRETO); }
       if (W > 2.4) { poltrona(-W + .65, D - 1.5, -1); if (D > 2.6) poltrona(-W + .65, D - 2.5, -1); box(-W + 1.5, .2, D - 1.95, .5, .05, .8, MAD); }
       vaso(W - .45, D - .75); box(0, .008, .3, Math.min(1.8, W), .012, D * 1.1, 0x7a2a2e);
@@ -501,14 +501,14 @@ window.MTAIlhaTerreos = (() => {
     const o = O.value, p = d.player.pos;
     o[0] = Math.round(p.x); o[1] = 0; o[2] = Math.round(p.z);
     est.trocas++;
-    const cortes = [];
+    const cortes = [...extras];
     for (const m of [...abertos].sort((a, b) => dist(a) - dist(b))) {
       if (m.corte) cortes.push([m.x, m.z, m.w / 2, m.prof / 2, m.y - .02, m.y + m.alt, m], [...m.corte, m], ...m.corte2 ? [[...m.corte2, m]] : []);      // nave por dentro e só o vão da porta na fachada
       else cortes.push([m.x + m.s * .15, m.z + m.c * .15, m.w / 2, m.prof / 2 + .15, m.y - 1.2, m.y + ALT, m]);
     }
     cortes.length = Math.min(cortes.length, CORTES); N.value = cortes.length;
     cortes.forEach(([x, z, a, b, y0, y1, m], k) => { A.value.set([x - o[0], z - o[2], m.c, m.s], k * 4); B.value.set([a, b, y0, y1], k * 4); });
-    const donos = new Set(abertos.map(m => m.tile));
+    const donos = new Set([...abertos.map(m => m.tile), ...extras.map(e => e[7])]);
     for (const t of I.tiles.values()) if (t.montado && Boolean(t.furado) !== donos.has(t.chave)) V.furar(t, donos.has(t.chave));
   }
   function abrir(m) {
@@ -526,6 +526,10 @@ window.MTAIlhaTerreos = (() => {
     for (const b of m.bases) { bases.get(b)?.salas.delete(m); if (bases.has(b)) refazer(b); }
     est.abertos = abertos.length; uniformes(); L.redesenhar();
   }
+  // ilha-torres.js: recorte do andar em que se está, elevadores das portarias abertas e a reabertura de quem desce
+  let extras = []; const porDono = new Map();
+  const recortar = (l, dono = "torre") => { if (!l.length && !porDono.get(dono)?.length) return; porDono.set(dono, l); extras = [...porDono.values()].flat(); uniformes(); }, elevsAbertos = () => abertos.filter(m => m.q.torre && m.elevador).map(m => ({ ...m.elevador, r: m.q.torre }));
+  const elevDe = q => { const m = salas.get(q.k); return m?.elevador ? { ...m.elevador, yaw: Math.atan2(q.nx, q.nz) } : null; }, garantir = q => { const m = salas.get(q.k); if (m && !m.aberto) abrir(m); };
   const dist = m => Math.hypot(m.q.x - d.player.pos.x, m.q.z - d.player.pos.z);
   let t = 0;
   /** Chamado por ilha-lugares.js a cada varredura (0,3 s). */
@@ -542,7 +546,7 @@ window.MTAIlhaTerreos = (() => {
       const s = salas.get(q.k);
       if (s?.aberto) continue;
       if (negado.get(q.k) === true) continue;
-      const tile = I.tiles.get(Math.floor((q.x - I.OX) / I.LADO) + "_" + Math.floor(q.z / I.LADO));
+      const tile = I.tiles.get(q.torre?.tile ?? Math.floor((q.x - I.OX) / I.LADO) + "_" + Math.floor(q.z / I.LADO));
       if (!tile?.montado || !tile.col) continue;
       const m = s ?? medir(q);
       if (!m) { negado.set(q.k, true); continue; }
@@ -556,5 +560,5 @@ window.MTAIlhaTerreos = (() => {
     for (const m of abertos) { const a = x - m.x, b = z - m.z; if (Math.abs(a * m.cos + b * m.sen) < m.w / 2 && Math.abs(a * m.s + b * m.c) < m.prof / 2) return m.y - .02; }
     return null;
   }
-  return Object.freeze({ material: () => { T ??= window.__mtaDebug.T3; L ??= window.MTAIlhaLugares; materiais(); return matSala; }, altar, rever: q => { negado.delete(q.k); }, quadro, piso, abertos, est, medir, uniformes: { uAbN: N, uAbA: A, uAbB: B, uAbO: O }, aberto: q => salas.get(q.k)?.aberto === true, pontos: () => abertos.flatMap(m => m.pontos) });
+  return Object.freeze({ material: () => { T ??= window.__mtaDebug.T3; L ??= window.MTAIlhaLugares; materiais(); return matSala; }, altar, recortar, elevadores: elevsAbertos, elevador: elevDe, garantir, rever: q => { negado.delete(q.k); }, quadro, piso, abertos, est, medir, uniformes: { uAbN: N, uAbA: A, uAbB: B, uAbO: O }, aberto: q => salas.get(q.k)?.aberto === true, pontos: () => abertos.flatMap(m => m.pontos) });
 })();

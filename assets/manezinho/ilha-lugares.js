@@ -337,7 +337,7 @@ window.MTAIlhaLugares = (() => {
     pontos.length = 0;
     if (dentro) { pontos.push(...dentro.pontos); return; }
     const p = window.__mtaDebug.player.pos;
-    pontos.push(...terreo()?.pontos() ?? [], ...window.MTAIlhaAtlantis?.pontos() ?? [], ...window.MTAIlhaSaoJose?.pontos() ?? []);
+    pontos.push(...terreo()?.pontos() ?? [], ...window.MTAIlhaAtlantis?.pontos() ?? [], ...window.MTAIlhaSaoJose?.pontos() ?? [], ...window.MTAIlhaTorres?.pontos() ?? [], ...window.MTAIlhaMajestic?.pontos() ?? []);
     for (const q of perto(p.x, p.z, 45)) {
       if (q.noShopping || terreo()?.aberto(q)) continue;
       const f = frente(q, 1.3), l = Math.hypot(p.x - f.x, p.z - f.z);
@@ -371,7 +371,7 @@ window.MTAIlhaLugares = (() => {
       return;
     }
     for (const q of perto(p.x, p.z, 7)) {
-      if (q.noShopping || q.semPlaca && q.cat !== "feira" || terreo()?.aberto(q) || q.cat === "posto") continue;
+      if (q.noShopping || q.semPlaca && !q.torre && q.cat !== "feira" || terreo()?.aberto(q) || q.cat === "posto") continue;
       const a = p.x - q.x, b = p.z - q.z, f = a * q.nx + b * q.nz, l = Math.abs(a * q.nz - b * q.nx);
       if (f > -.6 && f < .95 && l < (q.beiramar ? 4 : 1.1) && vx * q.nx + vz * q.nz < 0 && Math.abs(p.y - ctx.altura(q.x + q.nx * 1.2, q.z + q.nz * 1.2)) < 2) { trava = agora + 1500; entrar(q); return; }
     }
