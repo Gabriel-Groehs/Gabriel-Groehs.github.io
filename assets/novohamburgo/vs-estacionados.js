@@ -5,20 +5,21 @@ window.VSEstacionados = (() => {
   "use strict";
   const est = { vagas: 0, visiveis: 0, reais: 0, modelos: 0, desenhos: 0, vertices: 0, erro: "" }, RAIO = 210,  MAX = 110, DETALHE = 58;
   const MODELOS = [["cruze_ltz_2014", 4], ["vinish_sport_sedan", 5], ["mint_muscle", 2], ["grand_tourer", 2], ["muscle_coupe", 1]], CORES = [0xcfd1cf, 0xcfd1cf, 0xb0b4b7, 0xb9bdc0, 0x8b9095, 0x55595d, 0x1b1d1f, 0x1b1d1f, 0x7a1a1c, 0xa3161b, 0x1f3a63, 0x2c5b84, 0x6a5a48, 0x3c4b3a];
+  const SENHA = 0xfe20fd;      // cor que nenhum carro usa: o material que a recebe é a lataria
   const I = window.MTAIlha; if (!I || new URLSearchParams(location.search).get("estacionados") === "0") return Object.freeze({ est });
   let d = null, T = null, Inst = null, modelos = [], pronto = false, grupo = null; const porLadrilho = new Map(), reais = new Map();
   const acaso = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
 
   /** Congela o carro no nível de detalhe médio: junta as malhas por material e guarda qual delas é a lataria. */
   function congelar(key) {
-    const c = d.traffic.addCar(key, d.player.pos.x, d.player.pos.z, 0, { color: 0xffffff }), r = [];
+    const c = d.traffic.addCar(key, d.player.pos.x, d.player.pos.z, 0, { color: SENHA }), r = [];
     try {
       c.setDetailed?.(false); c.setLOD?.(true); c.setFar2?.(false); c.group.position.set(0, 0, 0); c.group.rotation.set(0, 0, 0); c.group.updateMatrixWorld(true);
       const inv = c.group.matrixWorld.clone().invert(), por = new Map(), v = new T.Vector3();
       c.group.traverse(o => {
         if (!o.isMesh || o.isInstancedMesh || !o.geometry.attributes.position) return; for (let a = o; a && a !== c.group.parent; a = a.parent) if (!a.visible) return;
         const mats = [o.material].flat(), m = mats[0]; if (!m || m.transparent && m.blending !== 1 || m.opacity < .15) return;
-        const tinta = c.special?.paint && [c.special.paint].flat().includes(m), k = m.uuid, e = por.get(k) ?? por.set(k, { m, tinta, p: [], n: [], u: [], c: [], i: [] }).get(k), g = o.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, K = g.attributes.color, M = inv.clone().multiply(o.matrixWorld), b = e.p.length / 3, q = M.elements;
+        const tinta = m.color?.getHex() === SENHA || Boolean(c.special?.paint && [c.special.paint].flat().includes(m)), k = m.uuid, e = por.get(k) ?? por.set(k, { m, tinta, p: [], n: [], u: [], c: [], i: [] }).get(k), g = o.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, K = g.attributes.color, M = inv.clone().multiply(o.matrixWorld), b = e.p.length / 3, q = M.elements;
         for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); e.p.push(v.x, v.y, v.z); if (N) { const x = N.getX(i), y = N.getY(i), z = N.getZ(i), X = q[0] * x + q[4] * y + q[8] * z, Y = q[1] * x + q[5] * y + q[9] * z, Z = q[2] * x + q[6] * y + q[10] * z, L = Math.hypot(X, Y, Z); if (L > 1e-4) e.n.push(X / L, Y / L, Z / L); else e.n.push(0, 1, 0); } else e.n.push(0, 1, 0); e.u.push(U ? U.getX(i) : 0, U ? U.getY(i) : 0); e.c.push(...K ? [K.getX(i), K.getY(i), K.getZ(i)] : [1, 1, 1]); }
         if (g.index) for (let i = 0; i < g.index.count; i++) e.i.push(b + g.index.getX(i)); else for (let i = 0; i < P.count; i++) e.i.push(b + i);
       });

@@ -159,4 +159,4 @@ Medição: com outra sessão usando o computador e pouca memória livre, os quad
 - **Pedaços de prédio na rua**: `falsos_nh.py` retira contornos falsos (entre pistas, sobre o asfalto e lascas na calçada): 141 na região das cidades e 20 no litoral.
 - **Canteiro central**: `canteiro_nh.py` + `vs-mauricio.js`: 744 m com grama, passeio contínuo e 52 árvores, sem construções. A calçada das pistas não invade mais o meio.
 - **17 torres** refeitas pela foto aérea (Esri, só referência). Supostos: portarias, faces que a foto não mostra, tons exatos e espécies das árvores.
-- Ordem de geração: … zoo_nh.py → falsos_nh.py → canteiro_nh.py → montar_jogo.py.
+- Ordem de geração: … zoo_nh.py → falsos_nh.py → canteiro_nh.py → enderecos_nh.py → montar_jogo.py.
