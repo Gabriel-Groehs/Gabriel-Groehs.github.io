@@ -100,5 +100,43 @@ window.VSMarcosSul = (() => {
     }, [cx(q, -q.w / 2, q.w / 2, -q.d / 2, q.d / 2 - .1), cx(q, -4, 4, q.d / 2 - .2, q.d / 2 + 1)], { piso: "rua", alto: -.36 });
     poe("Colégio Santa Catarina", "escola", q, 0, q.d / 2 + 1.14, 2.4, 3);
   }
+  // ================================================================ Colégio São José (Monte Alverne, São Leopoldo): creme, venezianas verdes, alpendre em arco com sacada, escadaria dupla e o letreiro ♥CSJ.
+  // Cores, alpendre, balaústres e letreiro são da foto; o contorno é o do mapa; número de pisos, telhado e posição do alpendre na fachada são reconstrução.
+  if (OB.saojose) {
+    const q = { ...OB.saojose, n: [-.98016, -.1982], c: [-369.27, 8873.7], w: 133, d: 17 }, B = 2.9, A = 4.1, H = B + A * 3 + .4, PV = 4.4;
+    const alas = [[-66.6, -53.3, -84.6, -18], [12.8, 29.4, -50, -18], [51, 66.5, -51, -18], [66.4, 80.6, -51, 17.3]];
+    feito("Colégio São José · São Leopoldo", q, (L, w, d, k, o, y0) => {
+      const F = d / 2, W = w / 2, cr = lin(0xefdfb8), br = lin(0xf7f3e8), ve = lin(0x2f5d3a), T = lin(0x9d4f32), pe = lin(0xc9bb97), es = lin(0x2a2320), fundo = y0 - 5;
+      const janela = (u, v, l, h, simples) => { if (!simples) vao(L, { l, u, v, h0: h - .14, w: 1.66, h: 2.6, cor: br, cel: LISO, off: .03 }); vao(L, { l, u, v, h0: h, w: 1.36, h: 2.3, cor: ve, cel: LISO, off: .045 }); vao(L, { l, u, v, h0: h + .04, w: .78, h: 2.22, off: .06 }); };
+      const corpo = (u0, u1, v0, v1, dv) => { const u = (u0 + u1) / 2, v = (v0 + v1) / 2, a = u1 - u0, b = v1 - v0; L.bloco(u, v, fundo, a, H - fundo, b, cr, REBOCO, 3); L.bloco(u, v, fundo, a + .16, B - .35 - fundo, b + .16, pe, REBOCO, 3); for (const h of [B - .35, B + A - .2, B + A * 2 - .2]) L.bloco(u, v, h, a + .24, .2, b + .24, br); L.bloco(u, v, H - .3, a + .8, .34, b + .8, br); aguas4(L, u0, u1, v0, v1, H, Math.min(a, b) * .24, T, TELHA, .7); };
+      corpo(-W, W, -F, F); for (const [a, b, c, e] of alas) corpo(a, b, F + c, F + e);
+      for (let p = 0; p < 3; p++) { const h = B + p * A + .75;
+        serie(38, -W + .8, W - .8, u => { if (Math.abs(u) > 3.3 || p === 2) janela(u, F, 0, h); }); serie(28, -W + 14, W - 16, u => { if (u < 12 || u > 30.4) janela(u, -F, 2, h, 1); }); serie(4, -F + 1, F - 1, v => janela(-W, v, -1, h));
+        for (const [a, b, c, e] of alas) { const n = Math.round((e - c) / 4.2); serie(n, F + c + 1, F + e - 1, v => { if (b < 60) janela(b, v, 1, h, 1); if (a < 60) janela(a, v, -1, h, a > -60); if (b > 70) { janela(b, v, 1, h); if (v > F + 1) janela(a, v, -1, h); } }); serie(3, a + 1, b - 1, u => { janela(u, F + c, 2, h, 1); if (b > 70) janela(u, F + e, 0, h); }); }
+      }
+      serie(38, -W + .8, W - .8, u => { if (Math.abs(u) > 12.5) { vao(L, { u, v: F + .08, h0: 1, w: 1.2, h: .95, cor: br, cel: LISO, off: .03 }); vao(L, { u, v: F + .08, h0: 1.08, w: 1.04, h: .79, off: .05 }); } });
+      for (const u of [-40, -14, 14, 40]) L.bloco(u, F + .1, 0, .14, H - .3, .14, br);
+      // alpendre: arcos na frente e nos lados, sacada com balaústres em cima
+      const P = 3.1, r = 1.95, S = B + 1.75, topo = B + A, fv = F + PV;
+      L.bloco(0, F + PV / 2, fundo, P * 2, B - fundo, PV, cr, REBOCO, 3); L.bloco(0, F + PV / 2, B - .12, P * 2 + .24, .16, PV + .2, br); L.bloco(0, F + PV / 2, topo - .3, P * 2 + .3, .34, PV + .3, br);
+      const arco = (pt, N, lado) => { let a = [-r, S]; for (let j = 1; j <= 12; j++) { const g = Math.PI * (1 - j / 12), b = [Math.cos(g) * r, S + Math.sin(g) * r], R = 1.16, x = q => [q[0] * R, S + (q[1] - S) * R]; for (const [e, s] of [[0, 1], [-.4, -1]]) L.o.face([pt(a[0], a[1], e), pt(b[0], b[1], e), pt(b[0], topo - .3, e), pt(a[0], topo - .3, e)], N.map(v => v * s), cr, LISO); L.o.face([pt(...a, .05), pt(...b, .05), pt(...x(b), .05), pt(...x(a), .05)], N, br, LISO); const T2 = lado ? L.n : L.t; L.o.face([pt(...a, .05), pt(...b, .05), pt(...b, -.4), pt(...a, -.4)], [-T2[0] * Math.cos(g), -Math.sin(g), -T2[1] * Math.cos(g)], br, LISO); a = b; } };
+      arco((u, h, e) => L.P(u, fv + e, h), [L.n[0], 0, L.n[1]], 0); for (const l of [-1, 1]) arco((v, h, e) => L.P(l * (P + e), F + PV / 2 + v, h), [L.t[0] * l, 0, L.t[1] * l], 1);
+      for (const l of [-1, 1]) { L.bloco(l * (P + r) / 2, fv - .2, S, P - r, topo - .3 - S, .4, cr); L.gomo(l * (P - .42), fv - .42, .3, B, .25, S - .2, br, LISO, 12); L.bloco(l * (P - .42), fv - .42, S - .22, .78, .24, .78, br); L.gomo(l * (P - .42), F + .4, .3, B, .25, S - .2, br, LISO, 12); L.bloco(l * (P - .42), F + .4, S - .22, .78, .24, .78, br); for (const v of [F + .13, fv - .13]) L.bloco(l * (P - .2), v, S, .4, topo - .3 - S, .27, cr); }
+      L.placa(-1.1, 1.1, F + .05, B, B + 3.1, es, PORTA); for (const u of [-1.2, 1.2]) L.bloco(u, F + .08, B, .2, 3.2, .14, br); L.bloco(0, F + .08, B + 3.1, 2.6, .2, .14, br); L.bloco(0, F + PV / 2, topo - 1, .05, .7, .05, es); L.gomo(0, F + PV / 2, .1, topo - 1.35, .26, topo - 1, lin(0xe9c96a), LISO, 8);
+      const bal = (u0, v0, h0, u1, v1, h1, capa) => { const n = Math.round(Math.hypot(u1 - u0, v1 - v0) / .32); for (let i = 0; i <= n; i++) { const t = i / n, h = h0 + (h1 - h0) * t, gr = i % 12 === 0 || i === n; L.bloco(u0 + (u1 - u0) * t, v0 + (v1 - v0) * t, h, gr ? .3 : .12, .86, gr ? .3 : .12, br); } L.o.viga(L.P(u0, v0, h0 + .92), L.P(u1, v1, h1 + .92), .26, capa); L.o.viga(L.P(u0, v0, h0 + .06), L.P(u1, v1, h1 + .06), .2, br); };
+      bal(-P, fv, topo, P, fv, topo, br); for (const l of [-1, 1]) bal(l * P, F + .2, topo, l * P, fv, topo, br); bal(-r, fv - .1, B, r, fv - .1, B, ve); L.placa(-.9, .9, F + .05, topo + .05, topo + 2.7, ve, LISO); L.placa(-.6, .6, F + .07, topo + .15, topo + 2.5, C.um, VIDRO);
+      // escadaria dupla encostada na fachada, com o corrimão verde
+      const N = 16, C0 = P, C1 = P + 8; for (const l of [-1, 1]) { for (let i = 0; i < N; i++) L.bloco(l * (C0 + (i + .5) * (C1 - C0) / N), F + PV - 1.4, fundo, (C1 - C0) / N + .02, B * (1 - i / N) - fundo, 2.4, i & 1 ? pe : lin(0xd5c8a6), LISO); bal(l * C0, fv - .25, B, l * C1, fv - .25, .1, ve); bal(l * C0, fv - 2.55, B, l * C1, fv - 2.55, .1, ve); }
+      // passagem do térreo, embaixo do alpendre
+      vao(L, { u: 0, v: fv, h0: 0, w: 2.5, h: 2.5, tipo: "arco", cor: br, cel: LISO, off: .03 }); vao(L, { u: 0, v: fv, h0: 0, w: 2.1, h: 2.3, tipo: "arco", cor: es, cel: LISO, off: .05 }); dizer(k, L, "COLÉGIO SÃO JOSÉ", 0, fv + .1, topo - .85 + .3, 3.4, .42, "#efdfb8", "#2f5d3a");
+      for (const l of [-1, 1]) for (let i = 0; i < 14; i++) moita(L, l * (3.4 + i * .85), fv + .9, .42, i);
+      // letreiro: coração vermelho e as letras brancas sobre a faixa verde
+      const sv = fv + 7, s0 = 8, sol = k.solo(L.P(s0, sv)[0], L.P(s0, sv)[2]) - L.y, traco = (p, e, c) => { const m = p.length - 1; for (let i = 1; i <= m; i++) { const a = p[i - 1], b = p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = Math.min(.045, l * .3) / l, x0 = i > 1 ? x : 0, x1 = i < m ? x : 0; L.o.viga(L.P(a[0] - (b[0] - a[0]) * x0, sv, sol + .45 + a[1] - (b[1] - a[1]) * x0), L.P(b[0] + (b[0] - a[0]) * x1, sv, sol + .45 + b[1] + (b[1] - a[1]) * x1), e, c); } };
+      L.bloco(s0 + .2, sv, sol - .8, 8.6, 1.2, 1.3, lin(0x3f8a3c)); const cor = []; for (let i = 0; i <= 28; i++) { const t = i / 28 * Math.PI * 2; cor.push([s0 - 2.7 + 1.02 * Math.sin(t) ** 3, 1.24 + (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * .066]); } traco(cor, .36, lin(0xc3122c));
+      const arc = (u, h, r1, r2, a, b, n = 18) => Array.from({ length: n + 1 }, (_, i) => { const g = (a + (b - a) * i / n) * Math.PI / 180; return [u + Math.cos(g) * r1, h + Math.sin(g) * r2]; });
+      traco(arc(s0 - .35, 1.12, .72, .95, 50, 310, 24), .4, C.branco); traco([...arc(s0 + 1.5, 1.6, .55, .47, 30, 270), ...arc(s0 + 1.5, .65, .58, .48, 90, -150)], .4, C.branco); traco([[s0 + 3.5, 2.07], [s0 + 3.5, .75], ...arc(s0 + 2.95, .72, .55, .55, 0, -165, 8)], .4, C.branco);
+    }, [cx(q, -66.5, 66.5, -8.5, 8.4), ...alas.map(([a, b, c, e]) => cx(q, a, b, 8.5 + c, 8.5 + e)), cx(q, -3.1, 3.1, 8.4, 12.8), cx(q, -11, -3.1, 10.2, 12.8), cx(q, 3.1, 11, 10.2, 12.8), cx(q, 4, 12.4, 19.3, 20.5)], { piso: "rua", alto: -.36 });
+    poe("Colégio São José · São Leopoldo", "escola", q, 0, q.d / 2 + PV + .14, 2.1, 2.4); M.limpos.push([...mundo(q, 6, 24), 11]);
+  }
   return Object.freeze({ est, portas });
 })();

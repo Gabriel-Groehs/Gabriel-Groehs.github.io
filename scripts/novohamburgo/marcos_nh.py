@@ -63,11 +63,12 @@ FOTOS = {'schmitt': 313834619, 'scheffel': 313834618, 'piedade': 313827145, 'cas
          'prefsapucaia': (-2101, 15602), 'prefesteio': (-4283, 18539),
          'igrejasap': (-1316, 15415), 'bbsap': (-1485, 15511), 'santacatarina': (1793, -1064)}
 # prédios que o mapa junta com o vizinho: contorno medido na vista aérea (cantos da frente primeiro)
-CONTORNOS = {'abril200': [(-126.8, 155.6), (-102.0, 145.2), (-123.4, 94.2), (-148.2, 104.6)],
+CONTORNOS = {'saojose': [(-364.4, 8806.8), (-281.4, 8823.2), (-284.0, 8836.4), (-349.2, 8823.4), (-362.0, 8888.2), (-331.2, 8894.4), (-334.4, 8910.0), (-366.0, 8905.8), (-369.8, 8925.4), (-337.8, 8932.6), (-343.2, 8961.2), (-410.6, 8947.8), (-407.8, 8934.0), (-390.8, 8937.2)],      # o mapa corta o colégio em pedaços
+             'abril200': [(-126.8, 155.6), (-102.0, 145.2), (-123.4, 94.2), (-148.2, 104.6)],
              'faccentro': [(-34.6, 130.0), (-20.3, 124.5), (-11.7, 146.9), (-26.0, 152.4)],      # Rua Cinco de Abril, 287
              'banrisulsap': [(-1455.5, 15465.0), (-1461.5, 15496.2), (-1498.0, 15489.2), (-1492.0, 15458.6)],
              'regina': [(1856.7, -851.2), (1828.0, -823.2), (1816.8, -834.6), (1845.5, -862.6)]}      # bloco que dá para a Av. Maurício Cardoso, 711
-FRENTES = {'igrejasap': (-.96, .27), 'bbsap': (.98, .2), 'banrisulsap': (.98, .19), 'regina': (.7, .714), 'santacatarina': (-.72, -.7), 'abril200': (.4, 1), 'faccentro': (-.36, -.93), 'westcoast': (-1, -.13), 'rubem': (.577, -.816), 'reis': (0, -1), 'catedral': (.2, -1), 'cinema': (0, 1), 'colunata': (0, 1)}      # lado da fachada, conferido nas fotos (x para leste, z para sul)
+FRENTES = {'saojose': (-.98, -.2), 'igrejasap': (-.96, .27), 'bbsap': (.98, .2), 'banrisulsap': (.98, .19), 'regina': (.7, .714), 'santacatarina': (-.72, -.7), 'abril200': (.4, 1), 'faccentro': (-.36, -.93), 'westcoast': (-1, -.13), 'rubem': (.577, -.816), 'reis': (0, -1), 'catedral': (.2, -1), 'cinema': (0, 1), 'colunata': (0, 1)}      # lado da fachada, conferido nas fotos (x para leste, z para sul)
 IGREJA_CURTA = ('catedral', 'ascensao', 'reis', 'reus', 'piedade', 'matrizsl', 'ivotisp')      # abrem no lado curto
 # monumentos e construções que o mapa registra só como ponto
 SOLTOS = {'mirante': (7403, -902), 'largo': (7323, -859), 'curtidor': (-3675, -3775), 'imigrante1924': (-1288, 8217), 'sapateiro': (28, -283), 'belvedere': (-2504, -10645), 'baleia': (-2185, 12193)}
@@ -505,6 +506,8 @@ def main():
     for k, (nome, feitio, torres, friso, porta, voluta, hist, alto) in TEMPLOS.items():
         q = saida['obras'].pop(k)
         saida['igrejas'].append([nome, *q['c'], q['w'], q['d'], *q['n'], feitio, torres, friso, porta, voluta, hist, [t[:2] for t in q['troca']], alto])
+    # prédio de contorno próprio já tem a porta do modelo: sem portaria genérica na fachada
+    refeitos = {int(i) for q in CONTORNOS for t in saida['obras'].get(q, {}).get('troca', []) for i in arvore.query(Point(t[:2]), predicate='intersects')}
     lugares, usados = enderecos(pols, alt, arvore, ruas, {int(arvore.query(Point(t[:2]), predicate='intersects')[0]) for q in [*FOTOS, *CONTORNOS] for t in saida['obras'].get(q, {}).get('troca', [])})
     for k, (nome, cat) in PORTAS.items():
         q = saida['obras'].get(k)
@@ -518,7 +521,7 @@ def main():
         lugares.append([nome, base.CATEGORIAS.index(cat), round(float(c[0]), 1), round(float(c[1]), 1), round(float(n[0]), 3), round(float(n[1]), 3), 9, 12])
     altos = []
     for k in np.flatnonzero(alt >= 20):
-        if k in usados or pols[k].area < 120:
+        if k in usados or k in refeitos or pols[k].area < 120:
             continue
         f = fachada(pols[k], None, arvore, ruas, 4)
         if f:

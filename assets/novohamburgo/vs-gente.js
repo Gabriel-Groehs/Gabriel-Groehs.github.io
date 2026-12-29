@@ -21,6 +21,7 @@ window.VSGente = (() => {
     ["matrizsl", 7, 9, 5, 0, ["São Leopoldo é o berço da colonização.", "E Novo Hamburgo é o quê?", "É o irmão mais novo que ficou rico com sapato."]],
     ["antigasede", 6, 8, 4, 0, ["Meu avô estudou aqui.", "E passou?", "Passou na frente todo dia."]],
     ["museutrem", 6, 8, 5, 1, ["Esse trem ainda anda?", "Anda nada, tá aposentado. Igual a nós.", "Então senta aí e toma um mate com ele."]],
+    ["saojose", 6, -14, 6, 0, ["Esse colégio tem quantas janelas?", "A gente contou na aula de matemática. Desistiu na terceira ala.", "E o coração ali na frente?", "É pra foto, tchê. Vai lá!"]],
     ["un_a02", 9, -9, 6, 0, ["Quantos livros tem aí dentro?", "Mais do que tu vai abrir na vida.", "Eu vim pelo ar-condicionado.", "Sinceridade é tudo na vida acadêmica."]],
     ["un_e03", 7, 10, 4, 0, ["Meu jogo tem três bugs.", "Só três?", "Três que eu contei. Depois parei de contar."]],
     ["baleia", 6, 0, 4, 0, ["Uma baleia em São Leopoldo. Como é que ela veio parar aqui?", "Pegou o Trensurb errado.", "Desceu na Estação Unisinos e se matriculou."]],
