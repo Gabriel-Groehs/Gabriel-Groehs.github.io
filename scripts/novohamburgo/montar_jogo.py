@@ -14,7 +14,7 @@ NOSSOS = RAIZ / 'assets/novohamburgo'
 # módulos de Floripa que não têm papel aqui
 FORA = ['entrada', 'mansao-acores', 'ilha-banhistas', 'ilha-mar', 'ilha/mar', 'ilha-obras']
 TROCAS = {'ilha/grafo': 'dados/grafo', 'ilha/marcos': 'dados/marcos', 'ilha-visual': 'nh-visual', 'ilha-marcos': 'nh-marcos', 'ilha-lugares': 'nh-lugares', 'ilha-motor': 'nh-motor', 'ilha-mundo': 'nh-mundo', 'helicopteros': 'nh-helicopteros', 'cidade-visitavel': 'nh-visitavel'}
-DEPOIS = {'dados/grafo': ['vs-graficos', 'vs-terreos'], 'nh-marcos': ['vs-modelos', 'vs-abril', 'vs-fachadas', 'vs-centro', 'vs-praca', 'vs-calcadao', 'vs-outlet', 'vs-tunel', 'vs-litoral', 'dados/bourbon', 'vs-bourbon', 'nh-cidade', 'dados/avenidas', 'vs-avenidas', 'dados/zoo', 'vs-zoo', 'vs-sapucaia', 'vs-plantas'], 'nh-mundo': ['vs-missoes', 'vs-fluidez', 'vs-oclusao', 'vs-portas', 'vs-dudu', 'dados/paradas', 'vs-onibus', 'vs-estacionados'], 'expansao': ['nh-personagens', 'nh-falas']}
+DEPOIS = {'dados/grafo': ['vs-graficos', 'vs-terreos'], 'nh-marcos': ['vs-modelos', 'vs-abril', 'vs-fachadas', 'vs-centro', 'vs-praca', 'vs-calcadao', 'vs-outlet', 'vs-tunel', 'vs-litoral', 'dados/bourbon', 'vs-bourbon', 'nh-cidade', 'dados/avenidas', 'vs-avenidas', 'dados/zoo', 'vs-zoo', 'vs-sapucaia', 'vs-marcos-sul', 'vs-plantas'], 'nh-mundo': ['vs-missoes', 'vs-fluidez', 'vs-oclusao', 'vs-portas', 'vs-dudu', 'dados/paradas', 'vs-onibus', 'vs-estacionados'], 'expansao': ['nh-personagens', 'nh-falas']}
 
 TEXTOS = [
     ('Ó-lhó-lhó, que malandro!', 'Bah, que malandro!'), ('Paraquedas aberto, manezinho!', 'Paraquedas aberto, tchê!'), ('Pôr do sol na Ilha!', 'Pôr do sol no Vale!'),

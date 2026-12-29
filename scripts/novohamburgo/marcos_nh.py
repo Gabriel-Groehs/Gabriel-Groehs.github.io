@@ -61,12 +61,13 @@ FOTOS = {'schmitt': 313834619, 'scheffel': 313834618, 'piedade': 313827145, 'cas
          'westcoast': 562522006, 'fv_marrom': 1040876686, 'fv_arenito': 1040876687, 'fv_vermelho': 1040876688, 'fv_branco': 1040876689,
          'un_a02': 77501668, 'un_b01': 82470593, 'un_b02': 82470586, 'un_b03': 82470620, 'un_b04': 82470633, 'un_b05': 82470617, 'un_b06': 82470631, 'un_b07': 82470641, 'un_b08': 82470628, 'un_b09': 82470603, 'un_b10': 82470640, 'un_b11': 82470645, 'un_b12': 82470588, 'un_b13': 82470634, 'un_b14': 82470609, 'un_b15': 82470607, 'un_b16': 82644515, 'un_b17': 82470594, 'un_c01': 77501669, 'un_d1': 82470627, 'un_d2': 82470625, 'un_d3': 82470629, 'un_d4': 82470630, 'un_d5': 82470619, 'un_e01': 82470622, 'un_e02': 82470598, 'un_e03': 82470596, 'un_e04': 82470614, 'un_e05': 82470635, 'un_e06': 82470626, 'un_e07': 82470611, 'un_e08': 82470591, 'un_e09': 82470612, 'un_e10': 82470643, 'un_e11': 82470604, 'un_e12': 82470624, 'un_e13': 82470595, 'un_e14': 82470618, 'un_e15': 82470605, 'un_e16': 82470642,
          'prefsapucaia': (-2101, 15602), 'prefesteio': (-4283, 18539),
-         'igrejasap': (-1316, 15415), 'bbsap': (-1485, 15511), 'regina': (1821, -877), 'santacatarina': (1793, -1064)}
+         'igrejasap': (-1316, 15415), 'bbsap': (-1485, 15511), 'santacatarina': (1793, -1064)}
 # prédios que o mapa junta com o vizinho: contorno medido na vista aérea (cantos da frente primeiro)
 CONTORNOS = {'abril200': [(-126.8, 155.6), (-102.0, 145.2), (-123.4, 94.2), (-148.2, 104.6)],
              'faccentro': [(-34.6, 130.0), (-20.3, 124.5), (-11.7, 146.9), (-26.0, 152.4)],      # Rua Cinco de Abril, 287
-             'banrisulsap': [(-1455.5, 15465.0), (-1461.5, 15496.2), (-1498.0, 15489.2), (-1492.0, 15458.6)]}
-FRENTES = {'igrejasap': (-.96, .27), 'bbsap': (.98, .2), 'banrisulsap': (.98, .19), 'regina': (-.71, .7), 'santacatarina': (-.72, -.7), 'abril200': (.4, 1), 'faccentro': (-.36, -.93), 'westcoast': (-1, -.13), 'rubem': (.577, -.816), 'reis': (0, -1), 'catedral': (.2, -1), 'cinema': (0, 1), 'colunata': (0, 1)}      # lado da fachada, conferido nas fotos (x para leste, z para sul)
+             'banrisulsap': [(-1455.5, 15465.0), (-1461.5, 15496.2), (-1498.0, 15489.2), (-1492.0, 15458.6)],
+             'regina': [(1856.7, -851.2), (1828.0, -823.2), (1816.8, -834.6), (1845.5, -862.6)]}      # bloco que dá para a Av. Maurício Cardoso, 711
+FRENTES = {'igrejasap': (-.96, .27), 'bbsap': (.98, .2), 'banrisulsap': (.98, .19), 'regina': (.7, .714), 'santacatarina': (-.72, -.7), 'abril200': (.4, 1), 'faccentro': (-.36, -.93), 'westcoast': (-1, -.13), 'rubem': (.577, -.816), 'reis': (0, -1), 'catedral': (.2, -1), 'cinema': (0, 1), 'colunata': (0, 1)}      # lado da fachada, conferido nas fotos (x para leste, z para sul)
 IGREJA_CURTA = ('catedral', 'ascensao', 'reis', 'reus', 'piedade', 'matrizsl', 'ivotisp')      # abrem no lado curto
 # monumentos e construções que o mapa registra só como ponto
 SOLTOS = {'mirante': (7403, -902), 'largo': (7323, -859), 'curtidor': (-3675, -3775), 'imigrante1924': (-1288, 8217), 'sapateiro': (28, -283), 'belvedere': (-2504, -10645), 'baleia': (-2185, 12193)}
@@ -533,4 +534,12 @@ def main():
         for k, z in (('lugares', 3), ('postos', 2), ('igrejas', 2), ('predios', 1), ('pracas', 2)):
             saida[k] = [q for q in saida[k] if q[z] > fim]
     else:       # o que passa da divisa cairia no terreno do litoral
-        for k, z in (('lugares', 3), ('postos', 2), ('igrej
+        for k, z in (('lugares', 3), ('postos', 2), ('igrejas', 2), ('predios', 1), ('pracas', 2)):
+            saida[k] = [q for q in saida[k] if q[z] < fontes_nh.DIVISA]
+    (PROC / 'marcos.json').write_text(json.dumps(saida, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    juntar()
+    print((OUT / 'marcos.js').stat().st_size // 1000, 'KB')
+
+
+if __name__ == '__main__':
+    sys.exit(main())
