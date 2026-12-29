@@ -7,7 +7,9 @@ window.MTAMansao = (() => {
   "use strict";
 
   // Lote no platô de areia dos Açores, de frente para o mar (leste e sul).
-  const C = { x: 672, z: 1398, y: 5.2, W: 13, D: 15 };
+  // Em floripa_gta.html o prédio fica na praia de verdade; o terreno vem de ilha-obras.js.
+  const ILHA = document.documentElement.dataset.jogo === "floripa";
+  const C = ILHA ? { x: 21636, z: 20925, y: 6.6, W: 13, D: 15 } : { x: 672, z: 1398, y: 5.2, W: 13, D: 15 };
   const LEVELS = [
     { name: "Térreo · Garagem e recepção", y: 0, h: 5.0 },
     { name: "1º · Biblioteca", y: 5.35, h: 6.65 },
@@ -17,11 +19,12 @@ window.MTAMansao = (() => {
     { name: "5º · Spa e academia", y: 26.75, h: 4.45 },
   ];
   const ROOF = 31.55, SLAB = .35;
-  const PIER = { x0: 692, x1: 812, z: 1436, y: 2.0, hw: 1.7, head: 12 };
+  const PIER = ILHA ? { x0: 21690, x1: 21852, z: 20963, y: 2.0, hw: 1.7, head: 12 } : { x0: 692, x1: 812, z: 1436, y: 2.0, hw: 1.7, head: 12 };
   const lerp = (a, b, t) => a + (b - a) * t;
   const near = (p, q, range, rise = 2) => Math.hypot(p.x - q.x, p.z - q.z) <= range && Math.abs(p.y - q.y) <= rise;
 
   function prepare(flatten, circles, rects) {
+    if (ILHA) return;
     // platô do prédio e do terraço; a borda desce em rampa natural até a areia
     flatten({ name: "mansão dos Açores", cx: C.x + 5, cz: C.z, hl: C.W + 10, hw: C.D + 3, h: C.y - .05, blend: 16 });
     circles.push([C.x + 4, C.z, 27], [PIER.x0 - 2, (C.z + C.D + PIER.z) / 2, 9]);
@@ -85,7 +88,7 @@ window.MTAMansao = (() => {
     const sphere = world.sphere ?? box, cylinder = world.cylinder ?? box;
     const { placeBox, title } = style;
     const X = C.x, Z = C.z, Y0 = C.y, W = C.W, D = C.D;
-    const root = new Group(); root.name = "Mansão dos Açores"; scene.add(root);
+    const root = new Group(); root.name = "Mansão dos Açores"; root.userData.ilhaMar = ILHA; scene.add(root);
     const parts = { shell: new Builder(), solid: new Builder(), gold: new Builder(), glass: new Builder(), glow: new Builder(), books: new Builder(), wine: new Builder(), water: new Builder(), leaf: new Builder() };
     const cameraBoxes = [], footPoints = [];
 
@@ -437,6 +440,7 @@ window.MTAMansao = (() => {
 
     // ---------------------------------------------------------------- acesso, jardim e trapiche
     const lane = new Builder();
+    function jardim() {
     const strip = (points, width, color, lift = .05) => {
       for (let i = 0; i + 1 < points.length; i++) {
         const [ax, az] = points[i], [bx, bz] = points[i + 1];
@@ -445,12 +449,17 @@ window.MTAMansao = (() => {
         lane.quad([ax + nx, ya, az + nz], [bx + nx, yb, bz + nz], [bx - nx, yb, bz - nz], [ax - nx, ya, az - nz], tint(color), undefined, [0, 1, 0]);
       }
     };
-    const drive = []; for (let x = 586; x <= 660; x += 3) drive.push([x, 1392]);
-    strip(drive, 8, 0x8e8f8c);
-    const walk = []; for (let z = Z + D + .6; z <= PIER.z - PIER.hw; z += 2) walk.push([X + 19.5, z]);
+    const drive = [];
+    /** Linha quebrada em passos de 2 m, para acompanhar o relevo. */
+    const passos = (cantos, l = []) => { cantos.forEach(([x, z], i) => { const [u, v] = cantos[i - 1] ?? [x, z], n = Math.ceil(Math.hypot(x - u, z - v) / 2); for (let k = 1; k <= n; k++) l.push([u + (x - u) * k / n, v + (z - v) * k / n]); if (!n) l.push([x, z]); }); return l; };
+    if (ILHA) drive.push(...passos([[21634, 20806], [21629, 20835], [21621, 20870], [21617, 20890], [21617, 20909]]));
+    else for (let x = 586; x <= 660; x += 3) drive.push([x, 1392]);
+    strip(drive, ILHA ? 6.4 : 8, 0x8e8f8c);
+    const walk = ILHA ? passos([[X + 19.5, Z + D + .4], [X + 19.5, Z + D + 6], [PIER.x0 - 8, PIER.z], [PIER.x0 + 1, PIER.z]]) : []; if (!ILHA) for (let z = Z + D + .6; z <= PIER.z - PIER.hw; z += 2) walk.push([X + 19.5, z]);
     strip(walk, 2.6, 0xd9cdb6, .06);
-    for (let x = 590; x <= 656; x += 9) for (const s of [-1, 1]) {
-      const pz = 1392 + s * 5.2, py = ground(x, pz, Y0 + 2);
+    const luzes = []; if (ILHA) for (let k = 3; k < drive.length; k += 6) luzes.push([drive[k][0] - 4.2, drive[k][1]], [drive[k][0] + 4.2, drive[k][1]]); else for (let x = 590; x <= 656; x += 9) for (const s of [-1, 1]) luzes.push([x, 1392 + s * 5.2]);
+    for (const [x, pz] of luzes) {
+      const py = ground(x, pz, Y0 + 2);
       lane.add(cylinder, matrix(x, py + 1.6, pz, 0, .12, 3.2, .12), tint(charcoal));
       lane.add(sphere, matrix(x, py + 3.25, pz, 0, .34, .34, .34), tint(0xfff0cc));
     }
@@ -463,6 +472,8 @@ window.MTAMansao = (() => {
       }
     }
 
+    }
+    if (!ILHA) jardim();
     const pier = new Builder();
     const pierBox = (x, y, z, w, h, d, color, yaw = 0) => placeBox(pier, x, y, z, w, h, d, color, yaw);
     const len = PIER.x1 - PIER.x0, mid = (PIER.x0 + PIER.x1) / 2;
@@ -486,9 +497,9 @@ window.MTAMansao = (() => {
     pierBox(PIER.x0 + 1, PIER.y + 3.0, PIER.z, .2, .65, 3.8, oak);
     surface({ name: "trapiche da mansão", cx: mid, cz: PIER.z, ang: 0, hl: len / 2, hw: PIER.hw, h: () => PIER.y, tol: .6 });
     surface({ name: "cabeça do trapiche", cx: PIER.x1 - 6, cz: PIER.z, ang: 0, hl: 6, hw: PIER.head, h: () => PIER.y, tol: .6 });
-    for (const [key, x, z] of [["jetski", 742, 1441.5], ["lancha", 764, 1443.5], ["luxury-motor-yacht", 792, 1447],
-      ["red-speedboat", 760, 1429.5], ["iate", 788, 1427]]) {
-      if (catalog[key]) parked.push({ key, x, z, yaw: Math.PI / 2, near: 260, v: null });
+    for (const [key, x, z] of [["jetski", -70, 5.5], ["lancha", -48, 7.5], ["luxury-motor-yacht", -20, 11],
+      ["red-speedboat", -52, -6.5], ["iate", -24, -9]]) {
+      if (catalog[key]) parked.push({ key, x: PIER.x1 + x, z: PIER.z + z, yaw: Math.PI / 2, near: 260, v: null });
     }
 
     // ---------------------------------------------------------------- malhas
@@ -520,7 +531,7 @@ window.MTAMansao = (() => {
       root.add(mesh); meshes.push(mesh); return mesh;
     };
     for (const [key, builder] of Object.entries(parts)) emit(builder, mats[key], "Mansão · " + key, key === "shell" || key === "gold");
-    emit(lane, mats.shell, "Mansão · acesso e jardim", false);
+    if (!ILHA) emit(lane, mats.shell, "Mansão · acesso e jardim", false);
     emit(pier, mats.shell, "Mansão · trapiche", true);
     const glowMesh = meshes.find(m => m.name === "Mansão · glow");
 
@@ -584,7 +595,7 @@ window.MTAMansao = (() => {
     garage.append(gTitle, select, row, feedback); document.body.append(garage);
     close.onclick = () => garage.close();
     garage.addEventListener("close", () => world.focusGame());
-    const bay = { x: X - 18, z: 1392 };
+    const bay = { x: X - 18, z: Z - 6 };
     let issued = null;
     pull.onclick = () => {
       const key = select.value;
@@ -711,6 +722,8 @@ window.MTAMansao = (() => {
     function update(dt) {
       const dx = player.pos.x - X, dz = player.pos.z - Z, distance = Math.hypot(dx, dz);
       root.visible = distance < 1700;
+      // na ilha o jardim espera o relevo fino da praia carregar
+      if (ILHA && !lane.pronto && distance < 260 && window.MTAIlha.cercado(X, Z)) { lane.pronto = true; jardim(); emit(lane, mats.shell, "Mansão · acesso e jardim", false); }
       if (distance < 230) { spawnDeise(); spawnDogs(); }
       if (!welcomed && distance < 40 && player.mode === "foot") { welcomed = true; notify("Mansão dos Açores · bem-vindo em casa!", 3); }
       if (distance > 90) welcomed = false;

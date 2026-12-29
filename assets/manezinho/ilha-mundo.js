@@ -380,8 +380,8 @@ window.MTAIlhaMundo = (() => {
     return true;
   }
   /** Um helicóptero à espera em todo lugar em que se chega. A vaga pertence ao ladrilho em que o jogador está. */
-  function heliAqui(x, z, nome) {
-    const q = nome ? null : I.destinos.find(q => Math.hypot(q.x - x, q.z - z) < 260), v = window.MTAHelicopteros?.garantir(x, z, nome ?? q?.nome ?? I.zone(x, z));
+  function heliAqui(x, z, nome, key) {
+    const q = nome ? null : I.destinos.find(q => Math.hypot(q.x - x, q.z - z) < 260), v = window.MTAHelicopteros?.garantir(x, z, nome ?? q?.nome ?? I.zone(x, z), key);
     if (!v || v.ilha) return;
     v.ilha = true;
     const k = Math.floor((v.x - OX) / LADO) + "_" + Math.floor(v.z / LADO);
@@ -398,6 +398,24 @@ window.MTAIlhaMundo = (() => {
     ctx.estacionar();
     est.chegadaMs = Math.round(performance.now() - t0);
   }
+  // bases: helicópteros militares lado a lado; e, na cidade toda, um a cada quilômetro (um em três é militar)
+  const BASES = [["Base Aérea", -2114, 8719], ["Comando da Polícia Militar", 94, -529], ["Fortaleza de São José da Ponta Grossa", 3356, -18320], ["Forte Santana", -1517, -493], ["Fortaleza da Barra da Lagoa", 11498, -1058], ["Hospital Universitário", 3080, 260], ["Hospital Governador Celso Ramos", 760, -930]];
+  const semHeli = new Set(), feitos = new Set();
+  function espalharHelis(p) {
+    if (!window.MTAHelicopteros) return;
+    for (const [nome, x, z] of BASES) {
+      const X = x + OX, d = Math.hypot(X - p.x, z - p.z), militar = !/Hospital/.test(nome);
+      if (d > 700) feitos.delete(nome);
+      else if (d < 460 && !feitos.has(nome) && I.tiles.get(Math.floor(x / LADO) + "_" + Math.floor(z / LADO))?.col) { feitos.add(nome); for (const [a, b] of nome === "Base Aérea" ? [[0, 0], [170, 0], [0, 170], [170, 170]] : [[0, 0]]) heliAqui(X + a, z + b, nome, militar ? "beijaflor_militar" : "beijaflor"); return; }
+    }
+    for (const t of I.tiles.values()) {
+      if ((t.i + t.j) & 1 || !t.montado || !t.col || t.comHeli || semHeli.has(t.chave) || Math.hypot(t.cx - p.x, t.cz - p.z) > 620) continue;
+      t.comHeli = true;
+      if (I.height(t.cx, t.cz) < .5) { semHeli.add(t.chave); continue; }
+      heliAqui(t.cx, t.cz, I.zone(t.cx, t.cz), (t.i * 7 + t.j * 5) % 3 ? "beijaflor" : "beijaflor_militar");
+      return;                                   // um por vez, para não pesar no quadro
+    }
+  }
   let varre = 0, heliEm = null;
   function cuidarDasVagas(dbg) {
     const agora = performance.now();
@@ -413,6 +431,8 @@ window.MTAIlhaMundo = (() => {
     if (I.fila) return;
     let perto = null, md = 1e9;
     for (const t of I.tiles.values()) if (t.montado && t.col && !vagasDe.has(t.chave)) { const q = Math.hypot(t.cx - dbg.player.pos.x, t.cz - dbg.player.pos.z); if (q < md) { md = q; perto = t; } }
+    if (perto && md < 420) return criarVagas(perto);
+    espalharHelis(dbg.player.pos);
     if (perto) return criarVagas(perto);
     // quem chega dirigindo a um bairro também encontra o helicóptero dele
     const p = dbg.player.pos, q = I.destinos.find(q => q !== heliEm && Math.hypot(q.x - p.x, q.z - p.z) < 300);
@@ -478,7 +498,7 @@ window.MTAIlhaMundo = (() => {
     lugares.push(...ctx.mundo.placeBlips.filter(b => b.x > LIMITE));   // navios e cais
     ctx.mundo.placeBlips.splice(0, Infinity, ...lugares);
     ctx.mundo.locations.city.nearestHospital = acordar;
-    ctx.vagas.length = 0;
+    ctx.vagas.splice(0, Infinity, ...ctx.vagas.filter(v => v.x > LIMITE));   // garagem, heliponto e barcos da mansão
     await I.preparar();
     // a cidade em volta do ponto de partida já entra montada, e os materiais dela compilam junto
     for (let k = 0; k < 160; k++) { I.bombear(30); if (I.cercado(foco.x, foco.z)) break; await new Promise(r => setTimeout(r, 40)); }
