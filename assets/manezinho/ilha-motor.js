@@ -3,7 +3,7 @@
    Dados: assets/manezinho/ilha/ (scripts/manezinho/ilha/gerar_ladrilhos.py).
    A ilha fica em x > 10000. O bundle consulta este módulo só quando x passa desse limite, então
    sem ?ilha nada muda. O que o mapa antigo fazia pelo jogo (GPS, hospital, vagas) está em ilha-mundo.js.
-   © OpenStreetMap contributors (ODbL), Prefeitura de Florianópolis, SIGSC, Copernicus. */
+   © OpenStreetMap contributors (ODbL), Prefeitura de Florianópolis, SIGSC, Copernicus, Google Open Buildings 2.5D Temporal (CC BY 4.0, alterado). */
 window.MTAIlha = (() => {
   "use strict";
   const D = window.MTAIlhaDados, V = window.MTAIlhaVisual;
@@ -376,10 +376,12 @@ window.MTAIlha = (() => {
 
     const dentro = (x, z, bp, v, n) => { let d = false; for (let k = 0, q = n - 1; k < n; q = k++) { const zk = bp[(v + k) * 2 + 1] * .05, zq = bp[(v + q) * 2 + 1] * .05; if (zk > z !== zq > z && x < (bp[(v + q) * 2] - bp[(v + k) * 2]) * .05 * (z - zk) / (zq - zk) + bp[(v + k) * 2] * .05) d = !d; } return d; };
     /** marcos: [x, z, topo] dos prédios que têm modelo próprio (ilha-marcos.js); aqui só a colisão fica. */
-    function casas(bi, bp, bt, bc, det, marcos, topos, calcadao, noLote, marcas = [], moderno = false, lares = [], altura = null) {
+    function casas(bi, bp, bt, bc, det, marcos, topos, calcadao, noLote, marcas = [], moderno = false, lares = [], altura = null, ateRua = null) {
       const PAREDE = [0xf4eee0, 0xeadfc6, 0xf1efe9, 0xe3cfa8, 0xdcd9d0, 0xecc9a0, 0xc6d4d2, 0xf7f5ef, 0xe0b48e, 0xc9d6bd, 0xe9d38f, 0xd99f86, 0xb9cad8, 0xf0e3d0, 0xf6f4ee, 0xefece4, 0xf8f6f0].map(lin);
-      const TORRE = [0xeeebe4, 0xd8d2c6, 0xc3c6c8, 0xe2d5bf, 0xb5bec4, 0xefe4d2, 0xcdb99f, 0xf5f3ee, 0xa9a49a, 0xd9c6b2].map(lin);
+      const TORRE = [0xf3f1eb, 0xe4ddcf, 0xd3d6d8, 0xecdfc6, 0xc3ccd2, 0xf4ead9, 0xd9c3a3, 0xf8f6f1, 0xbdb7ab, 0xe6cfb6].map(lin);
       const TELHA = [0xb0603f, 0xa2512f, 0xc0764f, 0x8f5a45, 0xb56a4a].map(lin), LAJE = [0xa7a49c, 0x94948f, 0xb8b4aa].map(lin), FIBRO = lin(0x9d9d98), VIDRO = [1, 1, 1];
+      // as mesmas cores de mtaCorDois (ilha-visual.js)
+      const DOIS = [[.30, .11, .06], [.62, .47, .28], [.10, .17, .25], [.23, .25, .27], [.55, .30, .17], [.80, .77, .70], [.28, .35, .30], [.42, .36, .30]], BEIRA = [.62, .61, .58];
       const TOLDO = [0x2d6a8a, 0xb3392f, 0x3e7a4d, 0xd99a2b, 0x5b5f66].map(lin);
       const g = conta();
       let r = 0, v = 0, t = 0, cb = 0;
@@ -417,6 +419,11 @@ window.MTAIlha = (() => {
         const inicio = g.v, corTeto = est === 5 ? FIBRO : LAJE[sem % 3], auxTeto = [7, 0, est === 5 ? 2 : 1, 0], plano = [est, sem % 251, 0, 0];
         for (let a = 0; a < aneis; a++, r += 6) {
           const n = bi[r];
+          let portaria = -1;
+          if (!a && alt > 13 && (est === 1 || est === 2) && !loja && ateRua) {
+            let m = 1e9; for (let k = 0; k < n; k++) { const q = (k + 1) % n, x0 = bp[(v + k) * 2] * .05, z0 = bp[(v + k) * 2 + 1] * .05, dx = bp[(v + q) * 2] * .05 - x0, dz = bp[(v + q) * 2 + 1] * .05 - z0, L = Math.hypot(dx, dz); if (L < 6.4) continue; const d = ateRua(x0 + dx / 2 + dz / L * 2, z0 + dz / 2 - dx / L * 2) - Math.min(L, 16) * .15; if (d < m) { m = d; portaria = k; } }
+            if (m > 40) portaria = -1;
+          }
           for (let k = 0; k < n; k++) {
             const q = (k + 1) % n, x0 = bp[(v + k) * 2] * .05, z0 = bp[(v + k) * 2 + 1] * .05, x1 = bp[(v + q) * 2] * .05, z1 = bp[(v + q) * 2 + 1] * .05, L = Math.hypot(x1 - x0, z1 - z0);
             if (L < .05) continue;
@@ -436,16 +443,41 @@ window.MTAIlha = (() => {
             const tx = (x1 - x0) / L, tz = (z1 - z0) / L, pt = (d, f, y) => [x0 + tx * d + nx * f, y, z0 + tz * d + nz * f], vao = L / m;
             // fachada de marca (ilha-fachadas.js): nem toldo nem sacada baixa por cima do letreiro
             const letreiros = marcas.map(([x, z, w]) => Math.abs((x - x0) * nx + (z - z0) * nz) < .7 ? [(x - x0) * tx + (z - z0) * tz, w] : null).filter(q => q && q[0] > 0 && q[0] < L);
-            if (est === 1 && m > 1) for (let b = sem & 1; b < m; b += 2) for (let f = 1; f < andares; f++) {
-              const d0 = b * vao + .15, d1 = (b + 1) * vao - .15, y = pe + f * porAndar;
-              if (y < pe + 5.7 && letreiros.some(([d, w]) => d1 > d - w - .2 && d0 < d + w + 1.2)) continue;
-              const F = 1.25, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], fora = [nx, 0, nz], gv = [7, 0, 3, 0], pl = [1, 0, 0, 0];
-              det.face([pt(d0, F, y - .12), pt(d1, F, y - .12), pt(d1, F, y + .06), pt(d0, F, y + .06)], fora, cor, uv, pl);
-              det.face([pt(d0, 0, y - .12), pt(d1, 0, y - .12), pt(d1, F, y - .12), pt(d0, F, y - .12)], [0, -1, 0], cor, uv, pl);
-              det.face([pt(d0, 0, y + .06), pt(d1, 0, y + .06), pt(d1, F, y + .06), pt(d0, F, y + .06)], [0, 1, 0], cor, uv, pl);
-              det.face([pt(d0, F, y + .06), pt(d1, F, y + .06), pt(d1, F, y + 1.05), pt(d0, F, y + 1.05)], fora, VIDRO, uv, gv);
-              det.face([pt(d0, 0, y - .12), pt(d0, F, y - .12), pt(d0, F, y + 1.05), pt(d0, 0, y + 1.05)], [-tx, 0, -tz], cor, uv, pl);
-              det.face([pt(d1, 0, y - .12), pt(d1, F, y - .12), pt(d1, F, y + 1.05), pt(d1, 0, y + 1.05)], [tx, 0, tz], cor, uv, pl);
+            const id = sem % 251, dois = DOIS[id % 8], fora = [nx, 0, nz], Q = [[0, 0], [1, 0], [1, 1], [0, 1]], pl = [1, 0, 0, 0];
+            // caixa encostada na parede: d0 a d1 ao longo dela, y0 a y1, saindo F; sem o lado de trás
+            const caixote = (d0, d1, ya, yb, F, cor, aux = pl, f0 = 0) => {
+              det.face([pt(d0, F, ya), pt(d1, F, ya), pt(d1, F, yb), pt(d0, F, yb)], fora, cor, Q, aux);
+              det.face([pt(d0, f0, yb), pt(d1, f0, yb), pt(d1, F, yb), pt(d0, F, yb)], [0, 1, 0], cor, Q, pl);
+              det.face([pt(d0, f0, ya), pt(d1, f0, ya), pt(d1, F, ya), pt(d0, F, ya)], [0, -1, 0], cor, Q, pl);
+              for (const [d, l] of [[d0, -1], [d1, 1]]) det.face([pt(d, f0, ya), pt(d, F, ya), pt(d, F, yb), pt(d, f0, yb)], [tx * l, 0, tz * l], cor, Q, aux);
+            };
+            if (est > 0 && est < 5 && alt > 8.6 && L > 1.5) caixote(-.12, L + .12, topo - .1, topo + .06, .14, BEIRA);                      // pingadeira da platibanda
+            if (est === 1 && m > 1) {
+              const jeito = id % 5, larga = jeito === 3 && m > 3, F = larga ? 1.55 : 1.3;                                             // 0 e 3 vidro, 1 mureta na cor de destaque, 2 grade, 4 mureta e vidro
+              for (let b = id & 1; b < m; b += 2) for (let f = 1; f < andares; f++) {
+                const d0 = b * vao + .12, d1 = Math.min(L - .1, (b + 1) * vao - .12 + (larga && b + 2 < m ? vao * .5 : 0)), y = pe + f * porAndar;
+                if (y < pe + 5.7 && letreiros.some(([d, w]) => d1 > d - w - .2 && d0 < d + w + 1.2)) continue;
+                caixote(d0, d1, y - .14, y + .05, F, jeito === 2 ? dois : BEIRA);
+                const guarda = (ya, yb, cor, aux) => {
+                  det.face([pt(d0, F - .05, ya), pt(d1, F - .05, ya), pt(d1, F - .05, yb), pt(d0, F - .05, yb)], fora, cor, [[0, 0], [jeito === 2 ? 2 : 1, 0], [jeito === 2 ? 2 : 1, 1], [0, 1]], aux);
+                  for (const [d, l] of [[d0, -1], [d1, 1]]) det.face([pt(d, 0, ya), pt(d, F - .05, ya), pt(d, F - .05, yb), pt(d, 0, yb)], [tx * l, 0, tz * l], cor, Q, aux);
+                };
+                if (jeito === 1) guarda(y + .05, y + 1.02, dois, pl);
+                else if (jeito === 4) { guarda(y + .05, y + .5, cor, pl); guarda(y + .5, y + 1.08, VIDRO, [7, 0, 3, 0]); }
+                else if (jeito === 2) guarda(y + .05, y + 1.05, [.10, .11, .12], [7, 0, 5, 0]);
+                else guarda(y + .05, y + 1.08, VIDRO, [7, 0, 3, 0]);
+                caixote(d0 - .03, d1 + .03, y + 1.04, y + 1.1, F, [.42, .43, .44], pl, F - .1);                                        // corrimão
+              }
+            } else if (est === 3 && alt > 11 && L > 4) for (let f = 1; f <= andares; f++) if (id % 3) caixote(0, L, pe + f * porAndar - .16, pe + f * porAndar + .04, id % 3 === 1 ? .38 : .16, id % 3 === 1 ? BEIRA : dois);
+            // portaria da torre, na parede que olha para a rua
+            if (k === portaria && !letreiros.length) {
+              const c0 = Math.max(2.9, Math.min(L - 2.9, (Math.floor(m / 2) + .5) * vao)), w = Math.min(2.6, L / 2 - .35), PEDRA = [8, 12, 0, 0], NEU = [1, 1, 1], q = pe;
+              det.face([pt(c0 - w + .5, .06, q), pt(c0 + w - .5, .06, q), pt(c0 + w - .5, .06, q + 2.75), pt(c0 - w + .5, .06, q + 2.75)], fora, NEU, Q, [8, 12, 1, 0]);
+              for (const l of [-1, 1]) caixote(Math.min(c0 + l * w, c0 + l * (w - .5)), Math.max(c0 + l * w, c0 + l * (w - .5)), q - .3, q + 3.05, .42, NEU, PEDRA);
+              caixote(c0 - w - .35, c0 + w + .35, q + 2.95, q + 3.3, 1.7, dois);                                                       // marquise
+              det.face([pt(c0 - w * .8, .3, q + 2.94), pt(c0 + w * .8, .3, q + 2.94), pt(c0 + w * .8, 1.3, q + 2.94), pt(c0 - w * .8, 1.3, q + 2.94)], [0, -1, 0], NEU, Q, [8, 10, 7, 0]);
+              for (const l of [-1, 1]) { const a = c0 + l * (w + .3), b = c0 + l * Math.min(w + 2.6, l < 0 ? c0 - .2 : L - c0 - .2), d0 = Math.min(a, b), d1 = Math.max(a, b); if (d1 - d0 > .7) { caixote(d0, d1, q - .3, q + .45, .55, NEU, PEDRA); caixote(d0 + .05, d1 - .05, q + .45, q + .95, .5, NEU, [8, 7, 6, 0]); } }   // floreiras
+              const g0 = c0 + w + 3.1; if (L - g0 > 2.9) { det.face([pt(g0, .05, q), pt(g0 + 2.7, .05, q), pt(g0 + 2.7, .05, q + 2.5), pt(g0, .05, q + 2.5)], fora, NEU, Q, [8, 12, 2, 0]); caixote(g0 - .1, g0 + 2.8, q + 2.5, q + 2.68, .22, BEIRA); }   // garagem
             }
             if (loja && L > 5 && (sem + k) % 3 === 0 && !letreiros.length) det.face([pt(.3, 0, pe + 3), pt(L - .3, 0, pe + 3), pt(L - .3, 1.3, pe + 2.55), pt(.3, 1.3, pe + 2.55)], [0, 1, 0], TOLDO[s1 % 5], [[0, 1], [m, 1], [m, 0], [0, 0]], [7, 0, 4, 0]);
           }
@@ -598,8 +630,15 @@ window.MTAIlha = (() => {
         const altura = (x, z) => { const u = Math.max(0, Math.min(N - 1.001, x / passo)), v = Math.max(0, Math.min(N - 1.001, z / passo)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * N + i, h0 = h[k], h1 = h[k + 1], h2 = h[k + N], h3 = h[k + N + 1]; return (a + b <= 1 ? h0 + (h1 - h0) * a + (h2 - h0) * b : h3 + (h2 - h3) * (1 - a) + (h1 - h3) * (1 - b)) * HU + .07; };
         if (s("vi") || s("e")) Object.assign(res, vias(s("vi") ?? [], s("vs"), s("vy"), s("vf"), (N - 1) * passo, altura, livres, s("e")));
         const det = conta(), out = [], topos = [], lares = [];
+        // distância até a beira da rua de carro mais próxima: diz qual é a frente de cada torre
+        let eixos = null;
+        const ateRua = (x, z) => {
+          if (!eixos) { eixos = []; const vi = s("vi") ?? [], vs = s("vs"); for (let r = 0, k = 0; r < vi.length; r += 7) { const n = vi[r]; if (vi[r + 1] < 3 && !vi[r + 4]) for (let q = 0; q + 1 < n; q++) { const e = (k + q) * 4; eixos.push([vs[e] * .05, vs[e + 1] * .05, vs[e + 4] * .05, vs[e + 5] * .05, vi[r + 5] / 20]); } k += n; } }
+          let m = 1e9; for (const [a, b, c, d, w] of eixos) { const ux = c - a, uz = d - b, q = Math.max(0, Math.min(1, ((x - a) * ux + (z - b) * uz) / (ux * ux + uz * uz || 1))); m = Math.min(m, Math.hypot(x - a - ux * q, z - b - uz * q) - w); }
+          return m;
+        };
         if (s("bi")) {
-          res.predio = casas(s("bi"), s("bp"), s("bt"), s("bc"), det, marcos, topos, calcadao, obras.length ? noLote : null, marcas, moderno, lares, altura);
+          res.predio = casas(s("bi"), s("bp"), s("bt"), s("bc"), det, marcos, topos, calcadao, obras.length ? noLote : null, marcas, moderno, lares, altura, ateRua);
           // caixas de colisão: x, z, meia-largura, meia-profundidade, cos, sen, tipo, base, topo
           const bi = s("bi"), bc = s("bc");
           for (let r = 0, c = 0, e = 0; r < bi.length; e++) {

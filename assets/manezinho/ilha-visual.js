@@ -2,8 +2,8 @@
    Usado por ilha-motor.js e ilha-marcos.js. Texturas de asfalto, calçada e grama: Tevy, CC0 (ruas-texturas.js). */
 window.MTAIlhaVisual = (() => {
   "use strict";
-  const CEL = 256, GRADE = 8, LINHAS = 12;   // atlas 2048×3072: linhas = tipo de fachada (8 a 11: marcos), colunas = variações
-  const noite = { value: 0 };
+  const CEL = 256, GRADE = 8, LINHAS = 14;   // atlas 2048×3584: linhas = tipo de fachada (8 a 11: marcos; 12 torres; 13 mais lojas), colunas = variações
+  const noite = { value: 0 }, relevo = { value: 1 };
 
   // ---------------------------------------------------------------- atlas de fachadas
   // cor: pintura em claro (a cor da parede entra depois); máscara: R vidro, G pode acender, B recebe a cor da parede
@@ -107,18 +107,31 @@ window.MTAIlhaVisual = (() => {
         if (k === 0) portao(20, 216, 226, "#7b8488", 18); else if (k === 1) porta(80, 84, 176, "#59636a"); else if (k & 1) janela(0, 40, CEL, 56, { folhas: 4, apaga: 1 });
         calda();
       }])),
-      // 6 lojas no térreo
-      ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map(k => ["6," + k, () => {
-        const f = ["#1f4e79", "#a3322c", "#e0a526", "#2f6b46", "#32363a", "#7a3f7d", "#d9d4c7", "#c4571f"][k];
-        reboco(.7); solido(0, 26, CEL, 50, f); grad(0, 26, CEL, 50, "rgba(255,255,255,.18)", "rgba(0,0,0,.18)"); R(0, 76, CEL, 8, "rgba(0,0,0,.45)");
-        // letreiro: barras claras no lugar de letras, sem marca
-        for (let x = 44 + k * 4; x < 200; ) { const w = 7 + rnd() * 15; R(x, 42, w, 18, k === 2 || k === 6 ? "rgba(40,40,40,.8)" : "rgba(255,255,255,.88)"); x += w + 5; }
-        if (k === 3 || k === 7) { portao(12, 232, 170, "#b9bdbd", 8); return; }
-        vidro(12, 86, 232, 150, { a: "#8fa0a8", b: "#59666c", c: "#3b454a" });
-        for (let q = 0; q < 9; q++) R(22 + q * 24, 170 + rnd() * 30, 15, 40, `hsla(${rnd() * 360},40%,52%,.6)`);
-        solido(12, 236, 232, 20, "#6d6a63"); for (const x of [10, 128, 240]) solido(x, 84, 6, 172, "#d5d6d3");
-        solido(134, 92, 50, 164, "#9fb0b7"); vidro(138, 96, 42, 156);
+      // 6 e 13 lojas no térreo: dezesseis ramos, cada um com a sua vitrine
+      ...Object.fromEntries([["PADARIA", "#7a4a1f", "#fff3d6", 0], ["MODAS", "#1c1c1f", "#f4ead8", 1], ["FARMÁCIA", "#b3231f", "#fff", 2], ["PAPELARIA", "#1f4e79", "#fff", 3], ["ÓTICA", "#e9e6dd", "#1d3b52", 1], ["CAFÉ", "#3b2a20", "#f0d9a8", 0], ["CALÇADOS", "#8a2f45", "#fff", 1], ["CHAVEIRO", "#e0a526", "#2a2118", 4],
+        ["PET SHOP", "#2f7f79", "#fff", 3], ["BARBEARIA", "#22262b", "#d9b46a", 1], ["CELULARES", "#263a7a", "#fff", 2], ["LANCHES", "#c4571f", "#fff6dc", 0], ["PRESENTES", "#7a3f7d", "#fff", 3], ["CONFEITARIA", "#f0dfe2", "#7a2f45", 0], ["IMÓVEIS", "#2f6b46", "#fff", 5], ["ALUGA-SE", "#b9b6ad", "#3a3a38", 4]].map(([nome, f, letra, vit], k) => [(k < 8 ? "6," : "13,") + k % 8, () => {
+        reboco(.7); solido(0, 22, CEL, 56, f); grad(0, 22, CEL, 56, "rgba(255,255,255,.14)", "rgba(0,0,0,.20)"); R(0, 78, CEL, 8, "rgba(0,0,0,.45)");
+        for (const [g, q] of [[c, letra], [m, "#0f0"]]) { g.fillStyle = q; g.textAlign = "center"; g.textBaseline = "middle"; g.font = '700 38px "Barlow Condensed","Arial Narrow",Arial,sans-serif'; g.fillText(nome, 128, 51, 216); }
+        if (vit === 4) { portao(12, 232, 170, k === 15 ? "#a9adad" : "#8d9496", 8); if (k === 15) { R(84, 130, 88, 58, "#f6f1e2"); R(94, 142, 68, 8, "#a3322c"); R(94, 158, 68, 5, "#555"); R(94, 170, 50, 5, "#555"); } return; }
+        vidro(12, 86, 232, 150, { a: "#8c8f86", b: "#5f5d55", c: "#3b3a36" });
+        R(14, 92, 116, 5, "rgba(255,243,210,.85)"); R(190, 92, 50, 5, "rgba(255,243,210,.85)");
+        const x0 = 20, larg = 104;
+        if (vit === 0) { for (let q = 0; q < 3; q++) { R(x0, 126 + q * 34, larg, 4, "#c9b48c"); for (let w = 0; w < 7; w++) { c.fillStyle = `hsl(${24 + rnd() * 20},${50 + rnd() * 20}%,${38 + rnd() * 26}%)`; c.beginPath(); c.ellipse(x0 + 9 + w * 14.4, 121 + q * 34, 6.5, 5, 0, 0, 7); c.fill(); } } }
+        else if (vit === 1) for (let q = 0; q < 4; q++) { const x = x0 + 6 + q * 26, h = rnd() * 360; c.fillStyle = "#d9c2a8"; c.beginPath(); c.arc(x + 8, 118, 5, 0, 7); c.fill(); c.fillStyle = `hsl(${h},${20 + rnd() * 40}%,${24 + rnd() * 45}%)`; c.beginPath(); c.moveTo(x, 126); c.lineTo(x + 16, 126); c.lineTo(x + 19, 184); c.lineTo(x - 3, 184); c.fill(); R(x + 3, 184, 3, 40, "#2b2b2b"); R(x + 10, 184, 3, 40, "#2b2b2b"); }
+        else if (vit === 5) for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) { R(x0 + 4 + x * 34, 108 + y * 38, 28, 30, "#f4f2ea"); R(x0 + 6 + x * 34, 110 + y * 38, 24, 15, `hsl(${190 + rnd() * 60},35%,${50 + rnd() * 20}%)`); R(x0 + 7 + x * 34, 129 + y * 38, 18, 3, "#777"); }
+        else for (let q = 0; q < 4; q++) { R(x0, 124 + q * 30, larg, 3, "#d5d6d3"); for (let x = x0 + 2; x < x0 + larg - 8;) { const w = 5 + rnd() * 9, a = 11 + rnd() * 12; R(x, 124 + q * 30 - a, w, a, vit === 2 ? `hsl(${rnd() * 360},${10 + rnd() * 40}%,${60 + rnd() * 30}%)` : `hsl(${rnd() * 360},48%,${36 + rnd() * 26}%)`); x += w + 2; } }
+        solido(12, 236, 120, 20, "#6d6a63"); for (const x of [10, 130, 240]) solido(x, 84, 6, 172, "#d5d6d3");
+        solido(136, 90, 52, 166, "#9fb0b7"); vidro(140, 94, 44, 158, { a: "#7e7a6a", b: "#4d4a40", c: "#2e2d29" }); solido(178, 164, 3, 30, "#eee"); vidro(188, 98, 52, 138, { a: "#8c8f86", b: "#5f5d55", c: "#3b3a36" }); solido(188, 236, 52, 20, "#6d6a63");
       }])),
+      // 12 torres: portaria, garagem, porta de sacada, janelas de dormitório, basculante e pedra
+      "12,0": () => { solido(0, 0, CEL, CEL, "#5a5148"); for (let y = 0; y < CEL; y += 64) for (let x = 0; x < CEL; x += 64) { const v = 74 + rnd() * 26; R(x + 1, y + 1, 62, 62, `rgb(${v | 0},${v * .92 | 0},${v * .84 | 0})`); for (let k = 0; k < 16; k++) R(x + rnd() * 60, y + rnd() * 60, 1 + rnd() * 3, 1 + rnd() * 2, `rgba(${rnd() < .5 ? "210,200,190" : "20,18,16"},.35)`); } },
+      "12,1": () => { solido(0, 0, CEL, CEL, "#2b2f32"); vidro(8, 6, 240, 250, { a: "#cbb68a", b: "#8f7850", c: "#4c4335" }); R(20, 20, 60, 8, "rgba(255,246,220,.95)"); R(170, 20, 60, 8, "rgba(255,246,220,.95)"); R(150, 150, 74, 8, "#d9c7a0"); R(154, 158, 66, 60, "#6e4f33"); c.fillStyle = "#2f5a2c"; c.beginPath(); c.ellipse(40, 176, 20, 34, 0, 0, 7); c.fill(); R(30, 206, 20, 26, "#c9c3b5"); for (const x of [0, 62, 125, 188, 250]) solido(x, 0, 6, CEL, "#c9cdce"); for (const x of [112, 138]) solido(x, 110, 4, 60, "#eceeee"); solido(0, 60, CEL, 5, "#c9cdce"); },
+      "12,2": () => { solido(0, 0, CEL, CEL, "#6b7074"); for (let y = 0; y < CEL; y += 32) { R(0, y, CEL, 3, "rgba(0,0,0,.4)"); R(0, y + 3, CEL, 2, "rgba(255,255,255,.16)"); } for (let x = 0; x < CEL; x += 85) R(x, 0, 3, CEL, "rgba(0,0,0,.22)"); grad(0, 0, CEL, 60, "rgba(0,0,0,.45)", "rgba(0,0,0,0)"); },
+      "12,3": () => { reboco(); solido(10, 34, 236, 222, "#3b4247"); vidro(16, 40, 226, 216, { cortina: 1, a: "#7d929c", b: "#34444e", c: "#1c252b" }); for (const x of [72, 128, 184]) solido(x, 40, 5, 216, "#3b4247"); grad(10, 34, 236, 46, "rgba(0,0,0,.6)", "rgba(0,0,0,0)"); },
+      "12,4": () => { reboco(); solido(10, 34, 236, 222, "#eceae4"); vidro(17, 41, 222, 215, { persiana: 1, a: "#8b9ca2", b: "#46555d", c: "#252e33" }); for (const x of [90, 162]) solido(x, 41, 5, 215, "#eceae4"); grad(10, 34, 236, 46, "rgba(0,0,0,.55)", "rgba(0,0,0,0)"); },
+      "12,5": () => { reboco(); janela(52, 70, 152, 118, { folhas: 3, persiana: 1, moldura: "#d8d8d4" }); },
+      "12,6": () => { reboco(); janela(24, 74, 118, 112, { cortina: 1, moldura: "#3f464b" }); janela(184, 74, 44, 44, { folhas: 1, moldura: "#3f464b" }); ar(180, 176); },
+      "12,7": () => { reboco(); janela(88, 74, 80, 60, { folhas: 1, travessa: 1 }); janela(88, 158, 80, 40, { folhas: 2, apaga: 1 }); },
       // 7 coberturas e detalhes
       "7,0": () => { R(0, 0, CEL, CEL, "#e6ddd6"); Q(0, 0, CEL, CEL, "#00f"); for (let y = 0; y < 8; y++) for (let x = 0; x < 16; x++) { const g = c.createLinearGradient(x * 16, 0, x * 16 + 16, 0), v = .86 + rnd() * .14; g.addColorStop(0, `rgba(0,0,0,.42)`); g.addColorStop(.45, `rgba(255,255,255,${.35 * v})`); g.addColorStop(1, "rgba(0,0,0,.38)"); R(x * 16, y * 32, 16, 32, `rgba(${rnd() < .12 ? "60,50,44" : "255,240,230"},${.10 + rnd() * .16})`); R(x * 16, y * 32, 16, 32, g); R(x * 16, y * 32 + 28, 16, 4, "rgba(0,0,0,.40)"); } },
       "7,1": () => { R(0, 0, CEL, CEL, "#dcdad5"); Q(0, 0, CEL, CEL, "#00f"); for (let k = 0; k < 1400; k++) R(rnd() * CEL, rnd() * CEL, 1 + rnd() * 5, 1 + rnd() * 4, `rgba(${rnd() < .5 ? "255,255,255" : "50,48,44"},${rnd() * .10})`); R(0, 0, CEL, 3, "rgba(0,0,0,.2)"); R(0, 0, 3, CEL, "rgba(0,0,0,.2)"); },
@@ -190,6 +203,18 @@ window.MTAIlhaVisual = (() => {
     p.fragmentShader = troca("uniform int uAbN; uniform vec4 uAbA[12], uAbB[12]; varying vec3 vAb;\n" + p.fragmentShader, [["#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
       for (int i = 0; i < 12; i++) { if (i >= uAbN) break; vec2 q = vAb.xz - uAbA[i].xy; float a = q.x * uAbA[i].z - q.y * uAbA[i].w, b = q.x * uAbA[i].w + q.y * uAbA[i].z; if (abs(a) < uAbB[i].x && abs(b) < uAbB[i].y && vAb.y > uAbB[i].z && vAb.y < uAbB[i].w) discard; }`]]);
   };
+  /** Cor de destaque de cada torre: prumadas, peitoris, coroamento ou pilares, sorteados pelo número do prédio (o motor usa a mesma conta). */
+  const DESTAQUE = `
+    vec3 mtaCorDois(float id){ float k = mod(id, 8.); return k < 1. ? vec3(.30,.11,.06) : k < 2. ? vec3(.62,.47,.28) : k < 3. ? vec3(.10,.17,.25) : k < 4. ? vec3(.23,.25,.27) : k < 5. ? vec3(.55,.30,.17) : k < 6. ? vec3(.80,.77,.70) : k < 7. ? vec3(.28,.35,.30) : vec3(.42,.36,.30); }
+    vec3 mtaDestaque(vec3 cor, float id, float n, vec2 b, vec2 f, float tipo){
+      float m = mod(floor(id / 8.), 6.), s = 0.; if (tipo > 2.5 && (m < 1. || m > 2.5 && m < 4.)) m = 1.;
+      if (m < 1.) s = step(mod(b.x + id, 3.), .5);
+      else if (m < 2.) s = step(f.y, .27);
+      else if (m < 3.) s = step(n - 2.5, b.y);
+      else if (m < 4.) s = max(step(f.x, .10), step(.90, f.x));
+      else if (m < 5.) s = max(step(.93, f.y), step(f.y, .05));
+      return mix(cor, mtaCorDois(id), s);
+    }`;
   let folhas = null;
   /** recorta: malha de detalhes, em que o vão das grades é furado. */
   function predio(T, tex, recorta = false, furado = false) {
@@ -199,22 +224,41 @@ window.MTAIlhaVisual = (() => {
     m.onBeforeCompile = p => {
       comRebate(p);
       if (furado) furos(p);
-      Object.assign(p.uniforms, { uCor, uMasc, uNoite: noite });
+      Object.assign(p.uniforms, { uCor, uMasc, uNoite: noite, uRelevo: relevo });
       p.vertexShader = troca("attribute vec4 aux; varying vec4 vAux; varying vec2 vBaia; varying vec3 vLoc;\n" + p.vertexShader, [["#include <begin_vertex>", "#include <begin_vertex>\nvAux = aux; vBaia = uv; vLoc = position;"]]);
-      p.fragmentShader = troca(`varying vec4 vAux; varying vec2 vBaia; varying vec3 vLoc; uniform sampler2D uCor, uMasc; uniform float uNoite;${RUIDO}\nvec3 mtaMasc; float mtaSorte;\n` + p.fragmentShader, [
+      p.fragmentShader = troca(`varying vec4 vAux; varying vec2 vBaia; varying vec3 vLoc; uniform sampler2D uCor, uMasc; uniform float uNoite, uRelevo;${RUIDO}${DESTAQUE}\nvec3 mtaMasc; float mtaSorte;\n` + p.fragmentShader, [
         ["#include <color_fragment>", `{
           vec4 a = floor(vAux + .5); vec2 b = floor(vBaia), f = clamp(fract(vBaia), .006, .994);
           float h = mtaH(b + a.y * 1.37), h2 = mtaH(b.yx * 1.7 + a.y * 2.11); mtaSorte = h2;
-          vec2 cel;                                             // coluna, linha
+          vec2 cel; float vira = 1.;                            // coluna, linha
           if (a.x > 6.5) cel = vec2(a.z, 7.);
           else if (b.y > a.w - .5) cel = vec2(6. + step(.7, h), a.x);
-          else if (b.y < .5) cel = a.z > .5 ? vec2(floor(mtaH(vec2(floor(b.x / 3.), a.y * 1.9)) * 7.99), 6.) : a.x < .5 ? vec2(h < .22 ? 0. : h < .34 ? 1. : 2. + floor(h2 * 3.99), 0.) : vec2(floor(h * 1.99), a.x);
-          else cel = vec2(2. + floor((a.x > .5 && a.x < 1.5 ? mtaH(vec2(b.x, a.y)) : h) * 3.99), a.x);
+          else if (b.y < .5) { float lj = floor(mtaH(vec2(floor(b.x / 2.), a.y * 1.9)) * 15.99); cel = a.z > .5 ? vec2(mod(lj, 8.), lj < 7.5 ? 6. : 13.) : a.x < .5 ? vec2(h < .22 ? 0. : h < .34 ? 1. : 2. + floor(h2 * 3.99), 0.) : a.x < 1.5 && h > .5 ? vec2(2., 12.) : vec2(h < .5 ? 0. : 1., a.x);
+            if (a.z > .5) { f.x = 1. - f.x; vira = -1.; if (mod(b.x, 2.) > .5 && f.y > .69 && f.y < .92) f.x = .03; } }     // a parede corre da direita para a esquerda de quem olha; um letreiro por loja de dois vãos
+          else if (a.x > .5 && a.x < 1.5) {                     // torre: coluna de sacada e coluna de dormitório, sempre alinhadas de cima a baixo
+            float col = mtaH(vec2(b.x, a.y * 1.31)), par = mod(b.x + a.y, 2.), t1 = mod(a.y, 4.);
+            cel = par < .5 ? (t1 < 2. ? vec2(3. + t1, 12.) : vec2(t1, 1.)) : col < .34 ? vec2(5., 12.) : col < .62 ? vec2(6., 12.) : col < .78 ? vec2(7., 12.) : vec2(4. + step(.9, col), 1.);
+          }
+          else { float t1 = floor(mtaH(vec2(a.y, 5.3)) * 3.99), t2 = floor(mtaH(vec2(a.y, 9.1)) * 3.99); cel = a.x < .5 ? vec2(2. + floor(h * 3.99), 0.) : vec2(2. + (mtaH(vec2(b.x, a.y)) < .6 ? t1 : t2), a.x); }
           if (a.x > 7.5) { cel = vec2(a.z, a.y); mtaSorte = .8; }
-          vec2 o = vec2(cel.x, 11. - cel.y), esc = vec2(.125, 1. / 12.), dx = dFdx(vBaia) * esc, dy = dFdy(vBaia) * esc, q = (o + f) * esc;
-          vec3 t = textureGrad(uCor, q, dx, dy).rgb; mtaMasc = textureGrad(uMasc, q, dx, dy).rgb;
+          vec2 esc = vec2(.125, 1. / ${LINHAS}.), dx = dFdx(vBaia) * esc * vec2(vira, 1.), dy = dFdy(vBaia) * esc * vec2(vira, 1.), o = vec2(cel.x, ${LINHAS - 1}. - cel.y);
+          vec3 tinta = vColor.rgb;
+          if (a.x > .5 && a.x < 3.5 && a.w > 3.5 && vBaia.y > 1.) tinta = mtaDestaque(tinta, a.y, a.w, b, f, a.x);
+          mtaMasc = textureGrad(uMasc, (o + f) * esc, dx, dy).rgb;
+          // esquadria recuada: o vidro fica atrás do plano da parede e a quina do vão aparece de lado
+          float perto = 1. - smoothstep(45., 75., length(vViewPosition)); bool quina = false;
+          if (uRelevo > .5 && perto > 0. && a.x < 6.5 && vBaia.y > 0. && mtaMasc.b < .5) {
+            vec3 N = normalize(vNormal) * (gl_FrontFacing ? 1. : -1.), V = normalize(vViewPosition), U = (viewMatrix * vec4(0., 1., 0., 0.)).xyz, H = normalize(cross(U, N));
+            float lado = dFdx(vBaia.x) * dot(dFdx(vViewPosition), H) + dFdy(vBaia.x) * dot(dFdy(vViewPosition), H);
+            float fundo = (b.y < .5 && a.z > .5 ? .30 : .20) * perto / max(.28, dot(V, N));
+            vec2 g = f + clamp(vec2(dot(V, H) * sign(lado) * vira / 3.2, -dot(V, U) / 3.05) * fundo, -.22, .22);
+            vec3 k = textureGrad(uMasc, (o + clamp(g, .006, .994)) * esc, dx, dy).rgb;
+            if (k.b > .5) quina = true; else { f = clamp(g, .006, .994); mtaMasc = k; }
+          }
+          vec3 t = textureGrad(uCor, (o + f) * esc, dx, dy).rgb;
           float suja = mtaN(vLoc.xz * .35 + vLoc.y * .22) * .6 + mtaN(vec2(vLoc.x + vLoc.z, vLoc.y * .3) * 1.7) * .4;
-          t *= mix(vec3(1.), vColor.rgb, mtaMasc.b) * mix(1., .80 + .28 * suja, mtaMasc.b);
+          if (quina) { t = tinta * .46; mtaMasc = vec3(0.); }
+          else t *= mix(vec3(1.), tinta, mtaMasc.b) * mix(1., .80 + .28 * suja, mtaMasc.b);
           if (a.x < 6.5 && vBaia.y < 0.) { t = mix(vec3(.46, .44, .41), vColor.rgb * .62, .35) * (.8 + .4 * suja); mtaMasc = vec3(0., 0., 1.); mtaSorte = 0.; }     // embasamento
           else if (a.x < 6.5) t *= .66 + .34 * smoothstep(0., .22, vBaia.y);   // sombra de contato e respingo no pé da parede
           ${recorta ? "if (a.x > 6.5 && a.z > 4.5 && a.z < 5.5 && mtaMasc.b < .4) discard;" : ""}
@@ -565,5 +609,5 @@ window.MTAIlhaVisual = (() => {
     if (painel.sub.textContent !== info.sub) painel.sub.textContent = info.sub;
   }
 
-  return Object.freeze({ noite, rebate, predio, rua, tinta, calcada, chao, planta, mata, geoArvore, geoPalmeira, geoCapim, imagens, placas, soltarPlacas, mostrarRua });
+  return Object.freeze({ noite, relevo, rebate, predio, rua, tinta, calcada, chao, planta, mata, geoArvore, geoPalmeira, geoCapim, imagens, placas, soltarPlacas, mostrarRua });
 })();

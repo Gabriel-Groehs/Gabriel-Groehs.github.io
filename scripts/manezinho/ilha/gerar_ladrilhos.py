@@ -43,6 +43,7 @@ import shapely.affinity
 from shapely.geometry import LineString, Point, Polygon, box, shape as forma
 
 import baixar_fontes as fontes
+import alturas23
 import quadras
 from baixar_fontes import BLOCO, CENTRO, E0, N0, ler_osm, xz
 
@@ -1109,6 +1110,11 @@ def copas_e_telhados(b, em):
     return q[0] - q[1]
 
 
+def nomeados():
+    """Prédios com nome no mapa (marcos, igrejas, shoppings): a planta deles não se corta."""
+    return [limpa for e in ler_osm('edificios') if e['tags'].get('name') or e['tags'].get('historic') or e['tags'].get('heritage') for g in poligonos(e) if (limpa := g if g.is_valid else g.buffer(0)).area > 20]
+
+
 def predios(b, osm, terra, vias, R, alto):
     x0, z0 = b[0] * BLOCO, b[1] * BLOCO
     casa = lambda g: (c := g.representative_point()).x // BLOCO == b[0] and c.y // BLOCO == b[1]
@@ -1146,6 +1152,11 @@ def predios(b, osm, terra, vias, R, alto):
         for k, a, n in zip(quem, ini, conta):
             if n >= 4 and val[a + n // 2] >= 2.25:
                 medido[k] = val[a + int((n - 1) * .65)]
+    if b in alturas23.AREAS:                            # contornos e alturas de 2023
+        novo = alturas23.Bloco(b, nomeados())
+        pols, dados = novo.refinar(pols, dados, medido[1:], refeita)
+        medido = np.zeros(len(pols) + 1)
+        log(b, novo.conta, len(pols), 'prédios')
     quadro = box(x0 - 60, z0 - 60, x0 + BLOCO + 60, z0 + BLOCO + 60)
     perto = [v for v in vias if v['linha'].intersects(quadro)]
     ruas = [v['linha'].buffer(v['w'] / 2 + .3, cap_style='flat') for v in perto if v['tipo'] <= 2 and not v['ponte']]
