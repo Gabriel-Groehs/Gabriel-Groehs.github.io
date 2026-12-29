@@ -441,7 +441,7 @@ window.VSPlantas = (() => {
   }
   for (const k of chaves) { const q = OB[k]; if (!q || PROPRIAS.includes(k)) continue; const p = porta(q); lugares.push({ nome: "Feevale · " + CURSOS[k][0], cat: "escola", x: p.x + p.nx * .3, z: p.z + p.nz * .3, nx: p.nx, nz: p.nz, w: 6, alt: 12, planta: bloco(k, 34, 21), apaga: /^$/ }); }
   if (OB.faccentro) { const q = OB.faccentro, p = naFrente(q, 0, .12); lugares.push({ nome: "Faccentro", cat: "escola", x: p[0], z: p[1], nx: q.n[0], nz: q.n[1], w: 6, alt: 11, planta: bloco("faccentro", 30, 19) }); }
-  for (const q of window.VSCalcadao?.portas ?? []) lugares.push({ ...q, planta: q.planta === "oswaldo" ? bloco("oswaldo", 30, 19) : q.planta });
+  for (const q of [...window.VSCalcadao?.portas ?? [], ...window.VSAvenidas?.portas ?? []]) lugares.push({ ...q, planta: q.planta === "oswaldo" ? bloco("oswaldo", 30, 19) : q.planta });
   if (OB.westcoast) { const q = OB.westcoast, p = naFrente(q, 0, .12); lugares.push({ nome: "West Coast · Grupo Priority", cat: "escritorio", x: p[0], z: p[1], nx: q.n[0], nz: q.n[1], w: 10, alt: 9, planta: westcoast, apaga: /west coast/i }); }
   if (OB.rubem) for (let i = 0; i < 3; i++) { const q = OB.rubem, p = naFrente(q, (i - 1) * 5.2 + .0, .04 - 1.5); lugares.push({ nome: `Casa geminada ${i + 1} · Av. Rubem Berta`, cat: "predio", x: p[0], z: p[1], nx: q.n[0], nz: q.n[1], w: 1.2, alt: 3, planta: geminada(i) }); }
   if (OB.abril200) { // seis escadas: três portas para cada lado do corredor, nos pontos do modelo (vs-abril.js)

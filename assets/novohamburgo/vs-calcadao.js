@@ -19,13 +19,17 @@ window.VSCalcadao = (() => {
     const q = deFrente(a, b, d, troca), W = q.w / 2, F = d / 2; q.lojas = lojas;
     for (const s of lojas) if (!s.fecha) { const p = mundo(q, s.ud ?? (s.u0 + s.u1) / 2, F + (s.v ?? -.3)), l = TR.lugar(p[0], p[1], q.n[0], q.n[1], Math.min(8, s.u1 - s.u0 - .7), 0, 3.4, s.i ?? 0); s.t ??= TR.N[s.i]; const t = s.nome ?? s.t.toLowerCase().replace(/(^|\s|')(\S)/g, (m, x, y) => x + y.toUpperCase()).replace(/\s(Do|Da|De|E|Com)\s/g, m => m.toLowerCase()); portas.push({ nome: t, cat: s.cat ?? l.cat, x: p[0], z: p[1], nx: q.n[0], nz: q.n[1], w: l.w, alt: 3.2, planta: s.planta ?? l.faz(), apaga: s.apaga }); est.lojas++; }
     novo(nome, q, k => {
-      const o = obra(k), so = (u, v) => { const p = mundo(q, u, v); return k.solo(p[0], p[1]); }, us = [-1, -.5, 0, .5, 1].map(s => s * W);
-      const y = Math.max(...us.map(u => so(u, F + .8))) + .1, y0 = Math.min(...us.flatMap(u => [so(u, F + .8), so(u, -F), so(u, 0)])) - y - 1.2, L = local(o, q.c[0], q.c[1], q.n, y); L.o = o; L.y = y;
-      const B = { k, o, L, q, W, F, d, y0, y, placas: [], solo: u => so(u, F + .8) + .1 - y };
+      const o = obra(k), B = montar(k, o, q);
       f(B); for (let i = 0; i < B.placas.length; i += 48) S.kit.estampar(k, "calc" + nome + i, B.placas.slice(i, i + 48));
       o.malha(k.material); est.predios++;
     }, 0, caixas ? caixas(q) : [cx(q, -W, W, -F, F, 900)]);
     return q;
+  }
+  /** Base de um prédio: piso na cota mais alta da calçada, embasamento até o ponto mais baixo do lote. */
+  function montar(k, o, q) {
+      const W = q.w / 2, F = q.d / 2, d = q.d, so = (u, v) => { const p = mundo(q, u, v); return k.solo(p[0], p[1]); }, us = [-1, -.5, 0, .5, 1].map(s => s * W);
+      const y = Math.max(...us.map(u => so(u, F + .8))) + .1, y0 = Math.min(...us.flatMap(u => [so(u, F + .8), so(u, -F), so(u, 0)])) - y - 1.2, L = local(o, q.c[0], q.c[1], q.n, y); L.o = o; L.y = y;
+      return { k, o, L, q, W, F, d, y0, y, placas: [], solo: u => so(u, F + .8) + .1 - y };
   }
   const letra = (B, txt, u, v, h, w, a, fundo, tinta) => B.placas.push({ txt, fundo, tinta, peso: 800, pts: [B.L.P(u - w / 2, v, h), B.L.P(u + w / 2, v, h), B.L.P(u + w / 2, v, h + a), B.L.P(u - w / 2, v, h + a)], n: [B.L.n[0], 0, B.L.n[1]] });
   /** Letreiro de canto, preso na parede e lido por quem vem andando pela calçada. */
@@ -54,12 +58,13 @@ window.VSCalcadao = (() => {
       L.placa(ud - dw / 2, ud + dw / 2, v + .02, h, h + 2.3, C.um, VIDRO); L.bloco(ud, v + .06, h, .05, 2.3, .08, cor); for (const e of [-.12, .12]) L.bloco(ud + e, v + .1, h + .85, .035, .5, .05, lin(0xc9ced1)); L.bloco(ud, v + .06, h + 2.3, dw, .08, .1, cor); L.placa(ud - dw / 2, ud + dw / 2, v + .02, h + 2.38, topo, lin(0x59666c), VIDRO); L.bloco(ud, F + .1, h - .2, dw + .2, .2, .7, lin(0x77726a));
     }
     L.bloco(u, v + .1, topo, w - .4, .1, .26, cor);
-    if (fh > .3) { const fw = Math.min(w - .5, s.fw ?? 99); L.bloco(s.uf ?? u, F - .12, topo + .1, fw, fh, .3, lin(parseInt((s.f ?? "#2c3140").slice(1), 16))); letra(B, s.t, s.uf ?? u, F + .045, topo + .14, fw - .1, fh - .08, s.f ?? "#2c3140", s.c ?? "#f7f3e8"); }
+    if (fh > .3 && !s.real) { const fw = Math.min(w - .5, s.fw ?? 99); L.bloco(s.uf ?? u, F - .12, topo + .1, fw, fh, .3, lin(parseInt((s.f ?? "#2c3140").slice(1), 16))); letra(B, s.t, s.uf ?? u, F + .045, topo + .14, fw - .1, fh - .08, s.f ?? "#2c3140", s.c ?? "#f7f3e8"); }
     if (s.tol) { const a = lin(s.tol), n = Math.max(3, Math.round(w / .5)), h1 = topo + .06; for (let i = 0; i < n; i++) { const x0 = s.u0 + .25 + i * (w - .5) / n, x1 = x0 + (w - .5) / n, c = i & 1 && s.tol2 !== 0 ? lin(s.tol2 ?? 0xf3efe4) : a; L.o.face([L.P(x0, F + 1.15, h1 - .5), L.P(x1, F + 1.15, h1 - .5), L.P(x1, F, h1), L.P(x0, F, h1)], [L.n[0] * .4, 1, L.n[1] * .4], c, LISO); L.o.face([L.P(x0, F + 1.15, h1 - .5), L.P(x1, F + 1.15, h1 - .5), L.P(x1, F, h1), L.P(x0, F, h1)], [0, -1, 0], c, LISO); L.placa(x0, x1, F + 1.15, h1 - .72, h1 - .5, c, LISO); } }
     if (s.lado) bandeira(B, s.lado === true ? s.t : s.lado, s.u1 - .3, F + .55, topo + .35, .9, .55, s.f ?? "#2c3140", s.c ?? "#f7f3e8");
   }
   /** Janela com caixilho, peitoril e montantes. */
   function janela(L, u, v, h, w, a, cor, mont = 2, sombra = 0) {
+    if (mont === 0) { L.placa(u - w / 2 - .09, u + w / 2 + .09, v + .02, h - .16, h + a + .09, cor, LISO); L.placa(u - w / 2, u + w / 2, v + .04, h, h + a, C.um, VIDRO); return; }
     L.placa(u - w / 2 - .09, u + w / 2 + .09, v + .02, h - .09, h + a + .09, cor, LISO); L.placa(u - w / 2, u + w / 2, v + .035, h, h + a, C.um, VIDRO); for (let i = 1; i < mont; i++) L.bloco(u - w / 2 + i * w / mont, v + .05, h, .05, a, .05, cor); L.bloco(u, v + .07, h - .15, w + .3, .08, .22, cor); if (sombra) L.placa(u - w / 2, u + w / 2, v + .045, h + a * (1 - sombra), h + a, lin(0xd9d4c6), LISO);
   }
   const ar = (L, u, v, h) => { L.bloco(u, v + .18, h, .78, .52, .34, lin(0xe4e4de)); L.placa(u - .3, u + .3, v + .355, h + .06, h + .46, lin(0x8d9294), METAL); };
@@ -73,7 +78,7 @@ window.VSCalcadao = (() => {
     else L.bloco(u, F + .06, A - .12, w, .2, .24, friso);
     for (let f = 1; f < and; f++) {
       const h = A + (f - 1) * p, n = s.n ?? Math.max(1, Math.round(w / 2.6)), jw = s.jw ?? Math.min(1.6, w / n * .62), ja = s.ja ?? 1.5, hj = h + (s.pe ?? .95);
-      if (tipo === "jan") serie(n, u0 + .3, u1 - .3, (x, i) => { janela(L, x, F, hj, jw, ja, friso, s.mont ?? 2, sorte(x, f) < .35 ? .3 + sorte(f, x) * .5 : 0); if (sorte(x * 3, f + 2) < (s.ar ?? .22)) ar(L, x + jw * .1, F, h + .22); });
+      if (tipo === "jan") serie(n, u0 + .3, u1 - .3, (x, i) => { janela(L, x, F, hj, jw, ja, friso, s.leve && f > 3 ? 0 : s.mont ?? 2, sorte(x, f) < .35 ? .3 + sorte(f, x) * .5 : 0); if (sorte(x * 3, f + 2) < (s.ar ?? .22)) ar(L, x + jw * .1, F, h + .22); });
       else if (tipo === "faixa" || tipo === "grade") { L.placa(u0 + .3, u1 - .3, F + .03, hj, hj + ja, C.um, VIDRO); const m = Math.round((w - .6) / 1.2); for (let i = 0; i <= m; i++) L.bloco(u0 + .3 + i * (w - .6) / m, F + .05, hj, .06, ja, .08, friso); L.bloco(u, F + .06, hj - .12, w - .4, .12, .22, friso); L.bloco(u, F + .06, hj + ja, w - .4, .12, .22, friso);
         if (tipo === "grade") { L.bloco(u, F + .3, hj - .4, w, .16, .7, lin(0xb9b5aa)); const g = Math.round(w / .19); for (let i = 0; i <= g; i++) L.bloco(u0 + .3 + i * (w - .6) / g, F + .32, hj - .2, .022, ja + .35, .022, s.ferro ?? PT); for (const e of [0, .5, 1]) L.bloco(u, F + .32, hj - .2 + e * (ja + .33), w - .5, .035, .03, s.ferro ?? PT); } }
       else if (tipo === "pele") { L.placa(u0 + .2, u1 - .2, F + .04, h + .1, h + p, lin(s.vidro ?? 0xbfd6e2), VIDRO); const m = Math.round(w / 1.5); for (let i = 0; i <= m; i++) L.bloco(u0 + .2 + i * (w - .4) / m, F + .07, h, .06, p, .08, PT); for (const e of [.1, p * .4]) L.bloco(u, F + .07, h + e, w - .3, .05, .08, PT); }
@@ -302,5 +307,5 @@ window.VSCalcadao = (() => {
   predio("Lojas da Pedro Adams, frente às Bancas", [463.1, .5], [469.5, 49], 32, [], [{ u0: -24.4, u1: -18.2, i: 0, f: "#f3f3ee", c: "#26282b" }, { u0: -18.2, u1: -12.4, i: 5, f: "#7a3f5f", c: "#ffffff", lado: true }, { u0: -12.4, u1: -2.9, i: 1, f: "#8c1c24", c: "#ffffff" }, { u0: -2.9, u1: 4, i: 2, f: "#f0b429", c: "#7a1c12", tol: 0xc8161d }, { u0: 4, u1: 11.1, i: 4, f: "#0f5fa8", c: "#ffffff" }, { u0: 11.1, u1: 24.4, i: 36, t: "COLOMBO", m: "eletro", nome: "Lojas Colombo", f: "#e8a200", c: "#1c2f6b", lado: true, apaga: /^colombo$/i }],
     B => { const s = B.q.lojas, W = B.W; trecho(B, { u0: -W, u1: -12.4, and: 3, A: 4.3, p: 3.2, cor: lin(0xefe6d2), friso: lin(0xb99a66), lojas: s.slice(0, 2), marquise: 1.5 }); trecho(B, { u0: -12.4, u1: -2.9, and: 5, A: 4.4, p: 3, cor: lin(0xa9b7bd), friso: lin(0xf1f1ec), lojas: s.slice(2, 3), tipo: "faixa" }); trecho(B, { u0: -2.9, u1: 11.1, and: 2, A: 4.2, p: 3.5, cor: lin(0xf1d9a6), friso: lin(0xffffff), lojas: s.slice(3, 5), n: 5, ja: 1.8, plat: 1.2, marquise: 1.4 }); const t = trecho(B, { u0: 11.1, u1: W, and: 3, A: 4.6, p: 3.5, cor: BR, friso: lin(0x1c2f6b), lojas: s.slice(5), tipo: "cega", placa: 0xf2f1ea }); letra(B, "COLOMBO", (11.1 + W) / 2, B.F + .07, 6.4, 9, 2.6, "#1c2f6b", "#f5b81c"); });
 
-  return Object.freeze({ est, portas, semPiso: /osvaldo cruz/i });
+  return Object.freeze({ est, portas, pecas: { montar, trecho, torre, loja, janela, ar, letra, deFrente }, semPiso: /osvaldo cruz/i });
 })();
