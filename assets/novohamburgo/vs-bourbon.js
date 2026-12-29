@@ -476,7 +476,7 @@ window.VSBourbon = (() => {
     PISO.forEach((y, a) => d.INTERIORS.push({ bourbon: true, x: ce[0] + OX, z: ce[1], c: Math.cos(ANG), s: Math.sin(ANG), hx: 94, hz: 49, y0: y - .7, y1: y + 4.8, gf: y + ALTO, name: "Bourbon Shopping · " + (a + 1) + "º andar", big: true, camera(pos) { const [X, Y] = em(pos.x, pos.z); if (!dentroPoli(FORA, X, Y)) return null; const v = [VAZIOS2, VAZIO3][a]?.some(r => X > r[0] - 1.2 && X < r[2] + 1.2 && Y > r[1] - 1.8 && Y < r[3] + 1.8), r = !!naRampa || pos.y > y + .4; return { floor: r || v ? Math.max(PISO[0], Math.min(y, pos.y)) : y, ceiling: v || r ? y + ALTO + 5 : y + ALTO, stairs: r }; } }));
     // compila os quatro materiais antes de mostrar
     B.grupo.visible = true; try { d.renderer.compileAsync?.(B.grupo, d.camera, d.scene); } catch { /* compila no primeiro desenho */ } B.grupo.visible = false;
-    fila = [...B.balcoes.filter((_, i) => i % 2 === 0).map(b => ({ t: "atende", a: b[0], x: b[1], y: b[2], n: b[3] })), ...B.mesas.filter((_, i) => i % 5 === 1).map((m, i) => ({ t: "senta", a: 1, x: m[0], y: m[1] + (i & 1 ? .72 : -.72), n: [0, i & 1 ? -1 : 1] })), ...ROTAS.flatMap((r, k) => [0, .37, .7].map(f => ({ t: "anda", a: r.a, rota: k, s: f, v: .9 + sorte(k, f) * .5 })))];
+    fila = [...B.balcoes.filter((_, i) => i % 2 === 0).map(b => ({ t: "atende", a: b[0], x: b[1], y: b[2], n: b[3] })), ...B.mesas.filter((_, i) => i % 5 === 1).map((m, i) => ({ t: "senta", a: 1, x: m[0], y: m[1] + (i & 1 ? .72 : -.72), n: [0, i & 1 ? -1 : 1] })), ...ROTAS.flatMap((r, k) => [0, .2, .37, .55, .7, .87].map(f => ({ t: "anda", a: r.a, rota: k, s: f, v: .9 + sorte(k, f) * .5 })))];
     est.pronto = true; est.tri = B.tri; est.montarMs = Math.round(performance.now() - t0);
   }
   /** Voltas que as pessoas fazem pelos corredores: [andar, pontos]. */
@@ -487,7 +487,7 @@ window.VSBourbon = (() => {
   const naRota = (r, s) => { r.c ??= (() => { const l = [0]; r.p.forEach((p, i) => { const q2 = r.p[(i + 1) % r.p.length]; l.push(l[i] + Math.hypot(q2[0] - p[0], q2[1] - p[1])); }); return l; })(); const L = r.c[r.c.length - 1]; s = (s % L + L) % L; let i = 0; while (r.c[i + 1] < s) i++; const p = r.p[i], q2 = r.p[(i + 1) % r.p.length], t = (s - r.c[i]) / (r.c[i + 1] - r.c[i]); return [p[0] + (q2[0] - p[0]) * t, p[1] + (q2[1] - p[1]) * t, (q2[0] - p[0]), (q2[1] - p[1]), L]; };
   /** Gente perto de quem joga: cria aos poucos e recicla quem ficou longe. */
   function pessoas(X, Y, a) {
-    const MAX = 14, dist = f => { const p = f.t === "anda" ? naRota(ROTAS[f.rota], f.s * naRota(ROTAS[f.rota], 0)[4]) : [f.x, f.y]; return f.a !== a ? 1e3 : Math.hypot(p[0] - X, p[1] - Y); };
+    const MAX = 22, dist = f => { const p = f.t === "anda" ? naRota(ROTAS[f.rota], f.s * naRota(ROTAS[f.rota], 0)[4]) : [f.x, f.y]; return f.a !== a ? 1e3 : Math.hypot(p[0] - X, p[1] - Y); };
     if (gente.length < MAX) { const livres = fila.filter(f => !f.usa && dist(f) < 34).sort((p, q2) => dist(p) - dist(q2))[0]; if (livres && relogio > (pessoas.prox ?? 0)) { pessoas.prox = relogio + .25; const k = gente.length + 1, g = window.MTACidadeKit?.world?.makePerson?.(7100 + k * 37, { prop: true, female: k % 2 === 0, shirt: [0x3f6f8f, 0xb5472a, 0xe8e2d6, 0x5d6b4a, 0x7a4e8a, 0x22303f, 0xd8b7b0][k % 7] }); if (g) { d.scene.add(g.root); gente.push({ g, f: livres }); livres.usa = true; } } }
     for (const p of gente) {
       if (!p.f || dist(p.f) > 44) { if (p.f) p.f.usa = false; p.f = fila.filter(f => !f.usa && dist(f) < 34).sort((u, v) => dist(u) - dist(v))[0] ?? null; if (p.f) p.f.usa = true; }

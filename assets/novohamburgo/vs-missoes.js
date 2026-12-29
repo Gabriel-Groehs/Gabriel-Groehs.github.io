@@ -15,11 +15,11 @@ window.VSMissoes = (() => {
   const ZP = window.VSZoo?.pavilhao, ZR = t => { const r = window.VSZoo?.recintos.find(q => q.tipo === t); return r && [r.ver[0], r.ver[1]]; };
   const CARTOES = [
     ["catedral", "Catedral São Luiz Gonzaga", NH], ["maes", "Santuário das Mães", NH], ["reis", "Igreja dos Três Reis Magos", NH], ["ascensao", "Igreja da Ascensão", NH], ["piedade", "Igreja Nossa Senhora da Piedade", NH], ["scheffel", "Fundação Scheffel", NH],
-    ["schmitt", "Casa Schmitt-Presser", NH], ["casaartes", "Casa das Artes", NH], ["cultura", "Centro Municipal de Cultura", NH], ["swan", "Swan Tower", NH], ["sapateiro", "Monumento ao Sapateiro", NH], ["fenac", "Fenac", NH], ["fv_lilas", "Universidade Feevale", NH], ["teatro", "Teatro Feevale", NH],
+    ["schmitt", "Casa Schmitt-Presser", NH], ["casaartes", "Casa das Artes", NH], ["cultura", "Centro Municipal de Cultura", NH], ["swan", "Swan Tower", NH], ["sapateiro", "Monumento ao Sapateiro", NH], ["fenac", "Fenac", NH], ["fv_lilas", "Universidade Feevale", NH], ["santacatarina", "Colégio Santa Catarina", NH], ["teatro", "Teatro Feevale", NH],
     ["matrizsl", "Igreja Matriz Nossa Senhora da Conceição", SL], ["museutrem", "Museu do Trem", SL], ["visconde", "Museu Visconde de São Leopoldo", SL], ["casaimigrante", "Casa do Imigrante", SL], ["imigrante1924", "Monumento do Centenário da Imigração", SL], ["antigasede", "Antiga Sede da Unisinos", SL], ["est", "Faculdades EST", SL], ["un_a02", "Biblioteca da Unisinos", SL], ["baleia", "Baleia da Unisinos", SL], ["julho25", "Ponte 25 de Julho", SL],
     ["largo", "Largo Irmãos Vetter", CB], ["mirante", "Mirante João Arlindo Hilgert", CB], ["cinema", "Cinema Imperial", CB], ["villaella", "Villa Ella", CB],
     ["imperador", "Ponte do Imperador", IV], ["enx1", "Museu Cláudio Oscar Becker", IV], ["enx2", "Casa Amarela", IV], ["ivotisp", "Igreja São Pedro Apóstolo", IV], ["belvedere", "Belvedere de Ivoti", IV],
-    ["zoo", "Parque Zoológico", SP, ZP && [ZP.c[0], ZP.c[1]]], ["prefsapucaia", "Prefeitura de Sapucaia do Sul", SP],
+    ["zoo", "Parque Zoológico", SP, ZP && [ZP.c[0], ZP.c[1]]], ["prefsapucaia", "Prefeitura de Sapucaia do Sul", SP], ["igrejasap", "Igreja Nossa Senhora da Conceição", SP],
     ["curtidor", "Monumento ao Curtidor", EV],
     ["portico", "Pórtico de Tramandaí", TR], ["letreiro", "Letreiro Eu ♥ Tramandaí", TR], ["plataforma", "Plataforma Marítima", TR], ["farol", "Farol de Tramandaí", TR], ["iemanja", "Monumento a Iemanjá", TR], ["peixe", "Monumento ao Peixe", TR], ["janela", "Uma Janela para o Futuro", TR],
     ["letreiroimbe", "Letreiro de Imbé", IM], ["ceclimar", "Museu de Ciências Naturais", IM],
@@ -42,6 +42,7 @@ window.VSMissoes = (() => {
   // ---------------------------------------------------------------- missões
   // passo: { p: [x, z], r, t: texto } chegar · { trem } andar de trem · { estrelas } · { fuga } · { voo: [x, z] } passar por cima voando
   const ir = (ch, t, f) => ({ p: meio(ch) ?? frente(ch, f), t, r: 13 });
+  const OC = (q => q ? [q.x + q.nx * 5, q.z + q.nz * 5] : [404, -66])(window.VSCalcadao?.portas.find(q => /Unidade Oswaldo Cruz/.test(q.nome)));
   const MISSOES = [
     { k: "plantao", nome: "Plantão Dudu News", p: [404, -66], paga: 500, folga: 1.5, fala: "Três notícias, um repórter só. Corre que o jornal fecha daqui a pouco!", fim: "Manchete garantida!",
       passos: [ir("catedral", "Cubra a missa na <b>Catedral São Luiz</b>"), ir("ascensao", "Dizem que tem um gato na torre da <b>Ascensão</b>. Confira"), ir("scheffel", "Entreviste os visitantes da <b>Fundação Scheffel</b>")] },
@@ -63,6 +64,12 @@ window.VSMissoes = (() => {
       passos: [ir("iemanja", "Peça a bênção de <b>Iemanjá</b>"), ir("plataforma", "Ande até a ponta da <b>Plataforma Marítima</b> e fale com os pescadores", 6), ir("janela", "Feche a reportagem na <b>Janela para o Futuro</b>")] },
     ...(ZP ? [{ k: "bicho", nome: "Plantão animal", p: frente("un_a02", 9), paga: 900, folga: 1.6, fala: "Dudu, dizem que o leão do zoológico aprendeu a dar entrevista. Vai lá e me traz a exclusiva!", fim: "O leão não falou nada, mas a foto ficou linda!",
       passos: [{ p: [ZP.c[0] + ZP.n[0] * 9, ZP.c[1] + ZP.n[1] * 9], t: "Vá ao <b>Parque Zoológico</b>, em Sapucaia do Sul", r: 14 }, { p: ZR("felinos"), t: "Chegue perto do recinto dos <b>leões</b>", r: 9 }, { p: ZR("elefantes"), t: "Ouça o outro lado: os <b>elefantes</b>", r: 9 }] }] : []),
+    { k: "pombas", nome: "A greve das pombas", p: [430, -20], paga: 700, folga: 1.6, fala: "As pombas da praça pararam de comer pipoca. Descobre o que houve antes que vire crise!", fim: "Era só regime. As pombas voltaram ao pastel!",
+      passos: [{ p: [404, -66], t: "Pergunte nas <b>bancas da Praça do Imigrante</b>", r: 13 }, { p: OC, t: "Ouça a turma na frente da <b>Escola Oswaldo Cruz</b>", r: 13 }, ir("abril200", "Uma vizinha viu tudo da <b>Rua Cinco de Abril, 200</b>"), ir("catedral", "Olhe a escadaria da <b>Catedral</b>")] },
+    { k: "aula", nome: "Merenda atrasada", p: frente("faccentro", 8), paga: 900, folga: 1.45, fala: "Quatro escolas sem merenda e um porta-malas cheio de cuca. Vai, Dudu!", fim: "Ninguém ficou sem cuca. Nota dez!",
+      passos: [ir("santacatarina", "Entregue no <b>Colégio Santa Catarina</b>, em Hamburgo Velho"), ir("fv_lilas", "Entregue na <b>Feevale</b>"), ir("un_a02", "Última caixa: <b>Biblioteca da Unisinos</b>, em São Leopoldo")] },
+    { k: "doutor", nome: "O doutor perdeu o trem", p: frente("regina", 16), paga: 800, folga: 1.35, fala: "O doutor tem plantão em Sapucaia e perdeu o Trensurb. Leva ele, e sem balançar!", fim: "Plantão garantido. O doutor só ficou meio verde!",
+      passos: [ir("bourbon", "Passe no <b>Bourbon</b>: o doutor esqueceu o café"), ir("igrejasap", "Leve o doutor até a praça de <b>Sapucaia do Sul</b>")] },
     { k: "cinco", nome: "Volta das seis cidades", p: [2352, -300], paga: 5000, folga: 1, fala: "Seis cidades, um tanque só. De carro ou de helicóptero, quem faz no tempo vira lenda.", fim: "Lenda do Vale!",
       passos: [ir("mirante", "<b>Campo Bom</b>: passe pelo mirante"), ir("ivotisp", "<b>Ivoti</b>: passe pela Igreja São Pedro"), ir("curtidor", "<b>Estância Velha</b>: passe pelo Monumento ao Curtidor"), ir("prefsapucaia", "<b>Sapucaia do Sul</b>: passe pela Prefeitura"), ir("matrizsl", "<b>São Leopoldo</b>: passe pela Igreja Matriz"), ir("catedral", "<b>Novo Hamburgo</b>: chegue à Catedral")] },
   ];

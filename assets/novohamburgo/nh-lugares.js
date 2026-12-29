@@ -423,7 +423,7 @@ window.MTAIlhaLugares = (() => {
     if (dentro) { pontos.push(...dentro.pontos); return; }
     if (porta?.dentro) { if (!window.VSPlantas?.aluno) pontos.push(...porta.dentro.pontos); return; }
     const p = window.__mtaDebug.player.pos;
-    pontos.push(...window.MTACidadeNH?.pontos(p) ?? [], ...window.VSMissoes?.pontos(p) ?? [], ...window.VSBourbon?.pontos(p) ?? [], ...window.VSZoo?.pontos(p) ?? [], ...window.VSDudu?.pontos(p) ?? [], ...window.VSOnibus?.pontos(p) ?? [], ...window.VSCentro?.pontos(p) ?? [], ...window.VSPlantas?.pontos?.(p) ?? [], ...window.VSPraca?.pontos(p) ?? []);
+    pontos.push(...window.MTACidadeNH?.pontos(p) ?? [], ...window.VSMissoes?.pontos(p) ?? [], ...window.VSBourbon?.pontos(p) ?? [], ...window.VSZoo?.pontos(p) ?? [], ...window.VSDudu?.pontos(p) ?? [], ...window.VSGente?.pontos(p) ?? [], ...window.VSOnibus?.pontos(p) ?? [], ...window.VSCentro?.pontos(p) ?? [], ...window.VSPlantas?.pontos?.(p) ?? [], ...window.VSPraca?.pontos(p) ?? []);
     if (window.MTACidadeNH?.viagem) return;
     for (const q of perto(p.x, p.z, 45)) {
       if (noLugar(q)) continue;
