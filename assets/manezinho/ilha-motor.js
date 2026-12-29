@@ -380,8 +380,9 @@ window.MTAIlha = (() => {
     function casas(bi, bp, bt, bc, det, marcos, topos, calcadao, noLote, marcas = [], moderno = false, lares = [], altura = null, ateRua = null, projetos = [], torres = [], antigo = null) {
       const PAREDE = [0xf4eee0, 0xeadfc6, 0xf1efe9, 0xe3cfa8, 0xdcd9d0, 0xecc9a0, 0xc6d4d2, 0xf7f5ef, 0xe0b48e, 0xc9d6bd, 0xe9d38f, 0xd99f86, 0xb9cad8, 0xf0e3d0, 0xf6f4ee, 0xefece4, 0xf8f6f0].map(lin);
       const fr = x => x - Math.floor(x), h2 = (x, y) => { let a = fr(x * .1031), b = fr(y * .1031), c = fr(x * .1031); const q = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33); a += q; b += q; c += q; return fr((a + b) * c); };      // o mesmo sorteio do sombreador
-      const SOBRADO = [0xefe4c8, 0xe6c56a, 0xb7a0c0, 0xd08a72, 0xa8543c, 0xd3e4cc, 0xf3efe4, 0x8fb0c8, 0xdca0aa, 0xcf9a48, 0xd8d2c4, 0x9db896, 0xf0dcb0, 0xc46a58, 0xe9e3d3].map(lin);      // cores vistas nas fotos do Centro Histórico
-      const TORRE = [0xf3f1eb, 0xe4ddcf, 0xd3d6d8, 0xecdfc6, 0xc3ccd2, 0xf4ead9, 0xd9c3a3, 0xf8f6f1, 0xbdb7ab, 0xe6cfb6].map(lin);
+    const ESCR = /^(fitas|prumada|brise)$/;      // frentes de prédio comercial
+    const SOBRADO = [0xefe4c8, 0xe6c56a, 0xb7a0c0, 0xd08a72, 0xa8543c, 0xd3e4cc, 0xf3efe4, 0x8fb0c8, 0xdca0aa, 0xcf9a48, 0xd8d2c4, 0x9db896, 0xf0dcb0, 0xc46a58, 0xe9e3d3].map(lin);      // cores vistas nas fotos do Centro Histórico
+      const TORRE = [0xf6f5f0, 0xefe9dc, 0xe3e5e5, 0xf0e5cd, 0xd2d8db, 0xf6eee0, 0xdfcaac, 0xfaf9f5, 0xcfc9bd, 0xebd6bd].map(lin);
       const TELHA = [0xb0603f, 0xa2512f, 0xc0764f, 0x8f5a45, 0xb56a4a].map(lin), LAJE = [0xa7a49c, 0x94948f, 0xb8b4aa].map(lin), FIBRO = lin(0x9d9d98), VIDRO = [1, 1, 1];
       // as mesmas cores de mtaCorDois (ilha-visual.js)
       const DOIS = [[.30, .11, .06], [.62, .47, .28], [.10, .17, .25], [.23, .25, .27], [.55, .30, .17], [.80, .77, .70], [.28, .35, .30], [.42, .36, .30]], BEIRA = [.62, .61, .58];
@@ -422,8 +423,8 @@ window.MTAIlha = (() => {
         const curto = caixa ? Math.min(caixa.a, caixa.b) : 0, longo = caixa ? Math.max(caixa.a, caixa.b) : 0, cai = telhado ? Math.min(2.4, curto * .5) : 0;
         const parede = telhado ? Math.max(y0 + 2.7, y1 - cai * .5) : y1, plati = telhado || est === 5 ? 0 : alt > 8 ? .95 : .45;
         // projeto da torre: o de ilha-projetos.js, ou um sorteado pelo número do prédio
-        const pj = projetos.find(q => dentro(q.x, q.z, bp, v, bi[r])) ?? (alt > 19 && est > 0 && est < 4 ? { t: est === 3 ? "" : ["sacada", "sacada", "faixa", "sacada", "bow", "sacada", "janela"][sem % 7], topo: ["caixa", "coroa", "caixa", "pergola", "coroa", "caixa", "telhado", "frontao", "caixa"][s2 % 9], g: sem % 5 } : null);
-        if (pj?.c !== undefined) { est = pj.t === "sobrado" ? 6 : pj.t === "vidro" ? 4 : pj.t === "faixa" ? 3 : 1; }
+        const pj = projetos.find(q => dentro(q.x, q.z, bp, v, bi[r])) ?? (alt > 19 && est > 0 && est < 4 ? { t: est === 3 ? ["fitas", "prumada", "", "brise", "fitas", "prumada", ""][s1 % 7] : ["sacada", "sacada", "faixa", "sacada", "bow", "sacada", "janela"][sem % 7], topo: ["caixa", "coroa", "caixa", "pergola", "coroa", "caixa", "telhado", "frontao", "caixa"][s2 % 9], g: sem % 5 } : null);
+        if (pj?.c !== undefined) { est = pj.t === "sobrado" ? 6 : pj.t === "vidro" ? 4 : pj.t === "faixa" || ESCR.test(pj.t) ? 3 : 1; }
         const id = pj?.t === "sobrado" ? Array.from({ length: 60 }, (_, k) => (sem + k) % 251).find(k => 4 + Math.floor(h2(k, 8.3) * 3.99) === pj.jan) ?? sem % 251 : pj?.c !== undefined ? 40 + sem % 8 + sem % 5 * 48 : sem % 251, corP = pj?.c !== undefined ? lin(pj.c) : cor, corE = pj?.e !== undefined ? lin(pj.e) : corP, dois = pj?.d !== undefined ? lin(pj.d) : DOIS[id % 8];
         let face = null;
         const inicio = g.v, corTeto = est === 5 ? FIBRO : LAJE[sem % 3], auxTeto = [7, 0, est === 5 ? 2 : 1, 0], plano = [est, sem % 251, 0, 0];
@@ -447,9 +448,9 @@ window.MTAIlha = (() => {
             // casa comprida em ladeira: o térreo desce em degraus com a rua, em vez de ficar suspenso numa ponta
             const queda = m > 1 && alt < 11 ? Math.abs(chaoEm(0) - chaoEm(1)) : 0, lances = queda > .9 ? Math.min(4, m, Math.ceil(queda / .8)) : 1;
             const andares = Math.max(1, Math.round((parede - pe) / 3.05)), porAndar = (parede - pe) / andares, vt = andares + plati / porAndar, vb = (y0 - pe) / porAndar;
-            const olha = face ? nx * face[0] + nz * face[1] : 0, frontal = olha > .55, tipo = frontal ? pj?.t : "", lado = !pj || !face || frontal ? -1 : pj.l ?? (pj.t === "sacada" || !pj.t ? -1 : 2);
-            const aqui = tipo === "faixa" ? 3 : tipo === "vidro" ? 4 : tipo === "janela" ? 2 : tipo ? 1 : lado >= 0 ? (lado || 2) : est, corA = frontal ? corE : corP;
-            const aux = [nova ? 2 : aqui, id, loja, lado === 0 && !(k & 1) && L > 9 ? 1 : andares];
+            const olha = face ? nx * face[0] + nz * face[1] : 0, frontal = olha > .55, tipo = frontal || pj?.todos && L > 5 ? pj?.t : "", lado = !pj || !face || frontal ? -1 : pj.l ?? (pj.t === "sacada" || !pj.t || ESCR.test(pj.t) ? -1 : 2), pintado = pj?.mural && L > 8 && nx * pj.mural[0] + nz * pj.mural[1] > .8;
+            const aqui = tipo === "faixa" || ESCR.test(tipo ?? "") ? 3 : tipo === "vidro" ? 4 : tipo === "janela" ? 2 : tipo ? 1 : lado >= 0 ? (lado || 2) : est, corA = frontal ? corE : corP;
+            const aux = [nova ? 2 : aqui, id, loja, pintado || lado === 0 && !(k & 1) && L > 9 ? 1 : andares];
             if (lances < 2) g.quad([x0, y0, z0], [x0, topo, z0], [x1, topo, z1], [x1, y0, z1], [nx, 0, nz], corA, [[0, vb], [0, vt], [u1, vt], [u1, vb]], m ? aux : plano);
             else for (let l = 0; l < lances; l++) {
               const ua = Math.round(m * l / lances), ub = Math.round(m * (l + 1) / lances), a = ua / m, b = ub / m, q = peDe(a, b), n = Math.max(1, Math.round((parede - q) / 3.05)), h = (parede - q) / n, xa = x0 + (x1 - x0) * a, za = z0 + (z1 - z0) * a, xb = x0 + (x1 - x0) * b, zb = z0 + (z1 - z0) * b, va = (y0 - q) / h, vc = n + plati / h;
@@ -472,6 +473,18 @@ window.MTAIlha = (() => {
             if (tipo === "faixa" && L > 2.5) for (let f = 1; f < andares; f++) {                                     // sacada corrida: mureta clara e sombra funda atrás
               const y = pe + f * porAndar, F = L > 6 ? 1.25 : .7; if (y < pe + 5.7 && letreiros.length) continue;
               caixote(0, L, y - .22, y + .86, F, dois); caixote(.05, L - .05, y + 1.02, y + 1.08, F - .04, [.16, .16, .17], pl, F - .12);
+            }
+            // comerciais do Centro: peitoris corridos, pilares verticais ou quebra-sol de concreto
+            const base2 = pe + (letreiros.length ? 5.7 : 3.4);
+            if (tipo === "fitas" && L > 3) for (let f = 1; f <= andares; f++) { const y = pe + f * porAndar; if (y < base2 - .5) continue; caixote(0, L, y - .3, Math.min(topo, y + .62), .26, dois); }
+            if (tipo === "prumada" && L > 3) { const passo = m > 9 ? 2 : 1; for (let b = 0; b <= m; b += passo) { const c = Math.min(L - .2, Math.max(.2, b * vao)); caixote(c - .2, c + .2, base2, topo + .1, .5, dois); } caixote(0, L, base2 - .25, base2, .55, dois); }
+            if (tipo === "brise" && L > 3) { for (let y = base2; y < parede - .2; y += .62) caixote(.1, L - .1, y, y + .2, .62, dois, pl, .4); for (const d of [0, L - .22]) caixote(d, d + .22, base2 - .2, topo, .66, dois); for (let b = 2; b < m; b += 2) caixote(b * vao - .06, b * vao + .06, base2 - .2, parede, .5, dois); }
+            if (pintado) {                                                                                           // mural próprio: lua, morro e mar em tons de cinza
+              const h0 = pe + 3.2, H = parede - h0 - .4, tons = [[.62, .66, .70], [.46, .50, .55], [.32, .36, .41], [.20, .23, .27], [.11, .13, .16]], F = .05, onda = (p, y) => y + Math.sin(p * 9 + y) * H * .014 + Math.sin(p * 21 + y * 2) * H * .008, N = 14;
+              det.face([pt(.3, F, h0), pt(L - .3, F, h0), pt(L - .3, F, h0 + H), pt(.3, F, h0 + H)], fora, [.80, .82, .84], Q, pl);
+              const R = Math.min(L * .2, 3.2), cx = L * .64, cy = h0 + H * .74; for (let q = 0; q < 20; q++) { const a = q * Math.PI / 10, b = a + Math.PI / 10; det.face([pt(cx, F + .02, cy), pt(cx + Math.cos(a) * R, F + .02, cy + Math.sin(a) * R), pt(cx + Math.cos(b) * R, F + .02, cy + Math.sin(b) * R)], fora, [.97, .97, .95], Q.slice(0, 3), pl); }
+              for (let q = 0; q < N; q++) { const a = q / N, b = (q + 1) / N, g = p => h0 + H * (.42 + .16 * Math.sin(p * 3.4 + .4) + .05 * Math.sin(p * 11)); det.face([pt(.3 + a * (L - .6), F + .03, h0), pt(.3 + b * (L - .6), F + .03, h0), pt(.3 + b * (L - .6), F + .03, g(b)), pt(.3 + a * (L - .6), F + .03, g(a))], fora, [.27, .30, .33], Q, pl); }
+              tons.forEach((cor, i) => { const y = h0 + H * (.36 - i * .07); for (let q = 0; q < N; q++) { const a = q / N, b = (q + 1) / N, X = p => .3 + p * (L - .6); det.face([pt(X(a), F + .04 + i * .01, h0), pt(X(b), F + .04 + i * .01, h0), pt(X(b), F + .04 + i * .01, onda(b, y)), pt(X(a), F + .04 + i * .01, onda(a, y))], fora, cor, Q, pl); } });
             }
             if (tipo === "bow" && L > 6.5) {                                                                         // sacada curva no meio da frente
               const W = Math.min(L - .8, 10.5) / 2, c0 = L / 2, K = 8, P = F => Array.from({ length: K + 1 }, (_, q) => { const w = (q / K - .5) * Math.PI; return [c0 + Math.sin(w) * W, .05 + Math.cos(w) * F]; });
@@ -499,7 +512,7 @@ window.MTAIlha = (() => {
                 else guarda(y + .05, y + 1.08, VIDRO, [7, 0, 3, 0]);
                 caixote(d0 - .03, d1 + .03, y + 1.04, y + 1.1, F, [.42, .43, .44], pl, F - .1);                                        // corrimão
               }
-            } else if (aqui === 3 && tipo !== "faixa" && alt > 11 && L > 4) for (let f = 1; f <= andares; f++) if (id % 3) caixote(0, L, pe + f * porAndar - .16, pe + f * porAndar + .04, id % 3 === 1 ? .38 : .16, id % 3 === 1 ? BEIRA : dois);
+            } else if (aqui === 3 && tipo !== "faixa" && !ESCR.test(tipo ?? "") && alt > 11 && L > 4) for (let f = 1; f <= andares; f++) if (id % 3) caixote(0, L, pe + f * porAndar - .16, pe + f * porAndar + .04, id % 3 === 1 ? .38 : .16, id % 3 === 1 ? BEIRA : dois);
             // sobrado: cunhais, cinta entre os andares, cornija, platibanda com balaústres e balcão de ferro nas portas de cima
             if (est === 6 && L > 1.6) {
               const BC = [.86, .84, .78], FE = [.035, .035, .04], s2f = h2(id, 8.3), jan = 4 + Math.floor(s2f * 3.99);
@@ -518,10 +531,10 @@ window.MTAIlha = (() => {
               const cp = Math.max(2.9, Math.min(L - 2.9, (Math.floor(m / 2) + .5) * vao)); let fundo = 40;
               for (const e of [-3.4, 0, 3.4]) { const d = Math.max(.6, Math.min(L - .6, cp + e)), px = x0 + tx * d - nx * .2, pz = z0 + tz * d - nz * .2; for (let j = 0, vj = v; j < aneis; vj += bi[r + 6 * j], j++) for (let i = 0, nj = bi[r + 6 * j]; i < nj; i++) { const h = (i + 1) % nj, ax = bp[(vj + i) * 2] * .05, az = bp[(vj + i) * 2 + 1] * .05, ex = bp[(vj + h) * 2] * .05 - ax, ez = bp[(vj + h) * 2 + 1] * .05 - az, q = -nx * ez + nz * ex; if (Math.abs(q) < 1e-6) continue; const w = ((ax - px) * ez - (az - pz) * ex) / q, u = ((ax - px) * -nz - (az - pz) * -nx) / q; if (u >= 0 && u <= 1 && w > .1) fundo = Math.min(fundo, w); } }
               const hex = c => c.reduce((s, q) => s * 256 + Math.round(255 * Math.min(1, q <= .0031308 ? q * 12.92 : 1.055 * q ** (1 / 2.4) - .055)), 0);
-              torres.push([x0 + tx * cp, z0 + tz * cp, nx, nz, L, cp, pe, parede, andares, !loja && (est < 3 || pj?.c !== undefined) && !letreiros.length ? 1 : 0, fundo, tipo ?? "", pj?.g ?? id % 5, hex(corA), pj?.d !== undefined || pj ? hex(dois) : 0xd9d6cc, pj?.v ?? null, pj?.nome ?? ""]);
+              torres.push([x0 + tx * cp, z0 + tz * cp, nx, nz, L, cp, pe, parede, andares, !loja && est < 5 && !letreiros.length ? 1 : 0, fundo, tipo ?? "", pj?.g ?? id % 5, hex(corA), pj?.d !== undefined || pj ? hex(dois) : 0xd9d6cc, pj?.v ?? null, pj?.nome ?? ""]);
             }
             // portaria da torre, na parede que olha para a rua
-            if (k === portaria && !loja && (est < 3 || pj?.c !== undefined) && !letreiros.length) {
+            if (k === portaria && !loja && est < 5 && !letreiros.length) {
               const c0 = Math.max(2.9, Math.min(L - 2.9, (Math.floor(m / 2) + .5) * vao)), w = Math.min(2.6, L / 2 - .35), PEDRA = [8, 12, 0, 0], NEU = [1, 1, 1], q = pe;
               det.face([pt(c0 - w + .5, .06, q), pt(c0 + w - .5, .06, q), pt(c0 + w - .5, .06, q + 2.75), pt(c0 - w + .5, .06, q + 2.75)], fora, NEU, Q, [8, 12, 1, 0]);
               for (const l of [-1, 1]) caixote(Math.min(c0 + l * w, c0 + l * (w - .5)), Math.max(c0 + l * w, c0 + l * (w - .5)), q - .3, q + 3.05, .42, NEU, PEDRA);

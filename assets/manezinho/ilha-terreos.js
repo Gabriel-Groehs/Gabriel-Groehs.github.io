@@ -20,7 +20,7 @@ window.MTAIlhaTerreos = (() => {
     const perto = [];
     col.query(...em(0, -4), 14, b => { if (b.t === 0 && !b.recorte && (b.tag === "bld" || b.tag === "parede") && (b._y0 ?? b.y0) < y + 2.4 && b.y1 > y + .4) perto.push(b); });
     const local = (b, x, z) => { const a = x - b.x, c = z - b.z; return [a * b.c + c * b.s_, -a * b.s_ + c * b.c]; };
-    const alinhado = b => { const p = Math.abs(b.c * rx + b.s_ * rz); return p > .998 ? 1 : p < .063 ? 2 : 0; };
+    const alinhado = b => { const p = Math.abs(b.c * rx + b.s_ * rz); return p > .97 ? 1 : p < .242 ? 2 : 0; };
     const p1 = em(0, -1), cheio = perto.find(b => b.hx > 1.4 && b.hz > 1.4 && (([u, v]) => Math.abs(u) < b.hx && Math.abs(v) < b.hz)(local(b, ...p1)));
     let esq, dir, fundo;
     if (cheio) {
@@ -42,7 +42,7 @@ window.MTAIlhaTerreos = (() => {
     // o vizinho de porta divide a fachada ao meio
     for (const v of L.perto(q.x, q.z, 14)) if (v !== q && (!v.semPlaca || v.torre) && v.nx * q.nx + v.nz * q.nz > .9) { const a = (v.x - q.x) * rx + (v.z - q.z) * rz; if (Math.abs((v.x - q.x) * q.nx + (v.z - q.z) * q.nz) > 3) continue; if (Math.abs(a) < .8) { if (v.k < q.k) return nega("mesma porta"); } else if (a > 0) dir = Math.min(dir, a / 2 + .2); else esq = Math.max(esq, a / 2 - .2); }
     const [tw, td] = TAM[q.cat] ?? [9, 8], w = 2 * Math.min(-esq - .3, dir - .3, tw / 2), prof = Math.min(fundo - .35, td);
-    if (w < 3.6 || prof < 3.4) return nega("estreito");
+    if (w < 3.1 || prof < 3.4) return nega("estreito");
     // outro prédio dentro da sala?
     for (const b of perto) if (b !== cheio && b.hx > 1.4 && b.hz > 1.4) for (const [l, f] of [[0, -prof / 2], [-w * .4, -prof * .85], [w * .4, -prof * .85]]) { const [u, v] = local(b, ...em(l, f)); if (Math.abs(u) < b.hx && Math.abs(v) < b.hz && !alinhado(b)) return nega("prédio cruzado"); }
     if (q.alt < 2.9) return nega("baixo");
@@ -85,8 +85,8 @@ window.MTAIlhaTerreos = (() => {
       topo = Math.max(topo, m.y + (m.alt ?? ALT));
       const at = m.atras ?? 0, fora = ((m.fora ?? .7) - at) / 2, meia = ((m.fora ?? .7) + at) / 2;
       // a sala avança 70 cm para fora, para abrir a porta e a vitrine
-      const a = m.x + m.s * fora - b.x, c = m.z + m.c * fora - b.z, u = a * b.c + c * b.s_, v = -a * b.s_ + c * b.c, reto = Math.abs(b.c * m.cos + b.s_ * m.sen) > .7, hu = reto ? m.w / 2 : m.prof / 2 + meia, hv = reto ? m.prof / 2 + meia : m.w / 2;
-      const [u0, u1, v0, v1] = [u - hu, u + hu, v - hv, v + hv], novo = [];
+      const a = m.x + m.s * fora - b.x, c = m.z + m.c * fora - b.z, u = a * b.c + c * b.s_, v = -a * b.s_ + c * b.c, reto = Math.abs(b.c * m.cos + b.s_ * m.sen) > .7, hu = reto ? m.w / 2 : m.prof / 2 + meia, hv = reto ? m.prof / 2 + meia : m.w / 2, vies = Math.abs(reto ? b.c * m.sen - b.s_ * m.cos : b.c * m.cos + b.s_ * m.sen), folga = vies > .063 ? vies : 0;      // parede um pouco torta: o corte cresce até caber a sala
+      const [u0, u1, v0, v1] = [u - hu - folga * hv, u + hu + folga * hv, v - hv - folga * hu, v + hv + folga * hu], novo = [];
       for (const [a0, a1, c0, c1] of ret) {
         if (a1 <= u0 || a0 >= u1 || c1 <= v0 || c0 >= v1) { novo.push([a0, a1, c0, c1]); continue; }
         if (a0 < u0) novo.push([a0, u0, c0, c1]);
@@ -554,7 +554,8 @@ window.MTAIlhaTerreos = (() => {
     for (const m of abertos) if (!m.povoado && m.gente.length && dist(m) < 26) { povoar(m); break; }
     for (const m of abertos) if (m.igreja && m.q.historica && !c && Math.hypot(p.x - m.x, p.z - m.z) < Math.max(m.w, m.prof) / 2 && piso(p.x, p.z) !== null) L.carimbar(m.q, window.MTACidadeKit.world);
     if (rapido || alto || I.fila > 3) return;
-    for (const q of [...L.perto(p.x, p.z, ABRE), ...window.MTAIlhaCasas?.perto(p.x, p.z, 48) ?? []]) {
+    const longeDe = q => (q.x - p.x) ** 2 + (q.z - p.z) ** 2;
+    for (const q of [...L.perto(p.x, p.z, ABRE), ...window.MTAIlhaCasas?.perto(p.x, p.z, 48) ?? []].filter(q => negado.get(q.k) !== true && !salas.get(q.k)?.aberto).sort((a, b) => longeDe(a) - longeDe(b))) {      // a porta mais próxima abre primeiro
       const s = salas.get(q.k);
       if (s?.aberto) continue;
       if (negado.get(q.k) === true) continue;

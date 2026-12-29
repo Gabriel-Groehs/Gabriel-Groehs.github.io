@@ -71,6 +71,21 @@ window.MTAIlhaProjetos = (() => {
   // núcleos históricos, onde prédio baixo é sobrado: Praça XV e João Pinto, Conselheiro Mafra e Felipe Schmidt, Hercílio Luz, São José, Santo Antônio de Lisboa, Ribeirão, Lagoa, Sambaqui
   const antigos = [[-90, 40, 150], [-330, -40, 150], [-470, -120, 130], [40, 10, 120], [-215, -150, 90], [-7872, 1905, 260], [3044, -9925, 220], [-1700, 13500, 230], [-1853, 13558, 160]];
   const antigo = (x, z) => antigos.some(q => Math.hypot(x - q[0], z - q[1]) < q[2]);
+  // comerciais e públicos do Centro. Nome, lugar, planta e número de andares vêm do mapa; t: fitas (peitoril corrido), prumada (pilares), brise (quebra-sol)
+  const c = (x, z, nivel, nome, t, cor, d, q) => lista.push({ x, z, nivel, nome, t, c: cor, d, topo: "caixa", ...q });
+  c(-437, -241, "A", "Biblioteca Pública de Santa Catarina", "fitas", 0x9fb0a8, 0xe3e6e3, { todos: 1, topo: null });      // foto 37299917
+  c(-413, -265, "A", "Edifício Carlos Taulois", "vidro", 0x4b5459, 0x3b4347, { e: 0x2c6ba6, l: 3 });      // ao fundo na foto 37299917
+  c(-74, -84, "A", "Banco do Brasil", "brise", 0x6f6259, 0x9a8f86, { l: 2, todos: 1 });      // foto 97292401
+  c(-176, -105, "A", "Secretaria da Fazenda", "janela", 0xcdb887, 0xbda673, { l: 2, topo: null });      // fotos 58652235 e 58652202
+  c(-214, -15, "A", "Prédio do mural", "fitas", 0xe9e8e4, 0xf3f2ee, { mural: [.54, -.84], topo: null });      // foto 128548220; o desenho da empena é próprio
+  c(-247, -31, "A", "Edifício art déco amarelo", "bow", 0xe9cf86, 0xe6cc84, { g: 1, topo: null, l: 2 });      // foto 149566796
+  c(-474, -132, "B", "", "prumada", 0xe6e8e6, 0x3568b0); c(-464, -147, "B", "", "prumada", 0xeceeec, 0x3568b0);      // foto 64209433: pilares azuis na Felipe Schmidt
+  c(-215, -145, "B", "Comercial Constância Nandi", "fitas", 0xd9d6cc, 0xe9e3cd); c(-218, -129, "B", "Edifício Schweidson", "fitas", 0xe4dcc0, 0xf0ead6);      // foto 168519893
+  c(-647, -306, "B", "Hotel Valerim Center", "prumada", 0x4a3b34, 0xe9e2d4); c(-115, -170, "B", "Cecomtur", "janela", 0xe9e6dd, 0xd3cec2); c(24, -196, "B", "Florianópolis Palace Hotel", "janela", 0xe2d8c4, 0xcabd9f);
+  c(5, 28, "B", "BRDE", "prumada", 0x6b757b, 0xd9d8d2); c(-77, -641, "B", "Tribunal Regional do Trabalho", "fitas", 0x7f8a90, 0xe4e4df); c(-388, -403, "B", "Tribunal Regional Eleitoral", "vidro", 0xd4d6d4, 0xb7bcbd, { e: 0x4f7488 });
+  c(-268, -174, "B", "Edifício das Diretorias", "brise", 0xa9a294, 0xc9c2b2); c(-366, -188, "B", "Edifício Hércules", "fitas", 0xa7a6a0, 0xdcd9cf); c(-340, -328, "B", "Ceisa Center", "fitas", 0x8b8378, 0xd2c6b0); c(-511, -227, "B", "Edifício Florêncio Costa", "fitas", 0x8f959a, 0xe6e5e0);
+  c(-267, -458, "B", "Royal Business Center", "vidro", 0xc9cdce, 0x9aa3a7, { e: 0x3f6a86 }); c(-372, -378, "B", "Top Tower", "vidro", 0xdadcda, 0xa9b0b3, { e: 0x4a6f7c }); c(-381, -548, "B", "Comercial Dom Jaime Câmara", "fitas", 0x7a8287, 0xe0ddd4); c(-409, -470, "B", "Secretaria de Estado da Saúde", "brise", 0xb7b2a6, 0xd8d3c6, { topo: null });
+  c(-10, -71, "B", "Edifício Aplub", "prumada", 0x7d776d, 0xded8ca); c(-140, -126, "B", "Edifício Praça XV", "fitas", 0x9b958a, 0xe2dccd); c(-178, -656, "B", "Centro Comercial Alexandre Carioni", "fitas", 0x6f7b83, 0xe8e6e0); c(105, -139, "B", "Centro Executivo Velloso", "prumada", 0x707a80, 0xe5e1d6);
   const caixa = 520;
   /** Projetos que caem no ladrilho de canto (x, z), já nas coordenadas dele. */
   const no = (x, z, lado = 500) => lista.filter(q => q.x > x - caixa + lado && q.x < x + caixa && q.z > z - caixa + lado && q.z < z + caixa).map(q => ({ ...q, x: q.x - x, z: q.z - z }));

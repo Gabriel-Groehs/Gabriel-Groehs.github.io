@@ -85,7 +85,7 @@ window.MTAIlhaTorres = (() => {
     for (const l of [-1, 1]) if (W > 3.6) { box(l * (W - 1), 1.05, -D + .14, .9, 2.1, .05, BR); for (const e of [-.49, .49]) box(l * (W - 1) + e, 1.07, -D + .15, .08, 2.16, .1, E.mad); box(l * (W - 1) + .32, 1.02, -D + .19, .12, .03, .04, INOX); label(String(num + (l < 0 ? 1 : 2)), l * (W - 1), 1.6, -D + .175, .34, .16); }
     for (let x = -W + 1.2; x < W - .5; x += 2.4) box(x, H - .08, -D + PORTA_Z / 2, .4, .04, .4, 0xfffdf2); box(s * (W - .5), .9, Zc - .12, .2, .46, .12, 0xc8322a);
     // apartamento: a sala abre para a baía; do outro lado, quarto e banheiro
-    const largo = W > 4.1, X1 = largo ? s * W * .22 : s * (W - .06), XS = -s * (W - .12), [sa, sc] = faixa(XS, X1), SL = sc - sa, SM = (sa + sc) / 2, porta = -s * Math.min(1.7, W * .45), Vb = Math.min(2.5, A * .32);
+    const COM = /^(fitas|prumada|brise)$/.test(r.tipo), largo = !COM && W > 4.1, X1 = largo ? s * W * .22 : s * (W - .06), XS = -s * (W - .12), [sa, sc] = faixa(XS, X1), SL = sc - sa, SM = (sa + sc) / 2, porta = -s * Math.min(1.7, W * .45), Vb = Math.min(2.5, A * .32);
     parede("x", Zc, -W + .1, W - .1, [[porta - .48, porta + .48, 0, 2.12]], E.par); for (const e of [-.52, .52]) box(porta + e, 1.07, Zc, .08, 2.16, .2, E.mad); box(porta, 2.17, Zc, 1.12, .08, .2, E.mad); box(porta + s * .5, 1.05, Zc + .5, .05, 2.06, .86, BR); label(String(num), porta - s * .78, 1.6, Zc - .075, .36, .17, Math.PI); box(porta, .02, Zc - .42, .8, .02, .46, 0x5a4632);
     const VJ = [];      // vãos da fachada: [de, até, y0, y1, aberto]
     if (BAL) { const pe = Math.min(1.15, SL * .3), m0 = Math.max(sa + .2, SM - 2), m1 = Math.min(sc - .2, SM + 2); VJ.push([m0, m1, 0, 2.3, SM - pe / 2, SM + pe / 2]); } else VJ.push([sa + .25, sc - .25, .12, H - .15]);
@@ -104,6 +104,17 @@ window.MTAIlhaTorres = (() => {
       const cx = sa + .6; box(cx, .4, D + .7, .55, .06, .5, E.mad, true); box(cx, .72, D + .48, .55, .6, .05, E.mad); for (const [e, h] of [[-.22, -.2], [.22, -.2], [-.22, .2], [.22, .2]]) box(cx + e, .2, D + .7 + h, .05, .4, .05, E.mad); shape("cylinder", sc - .5, .22, D + .55, .4, .44, .4, 0xe9e4da); shape("sphere", sc - .5, .75, D + .55, .7, .8, .7, 0x3f6b39);
       ponto(SM, Z - .55, "Olhar a vista", () => { world.player.health = 100; world.notify(f + "º andar, de frente para a baía. Vida cheia.", 2.6); }, 1);
     }
+    const sz = D - 1.95;
+    if (COM) {      // sala comercial: recepção, mesas dos dois lados do corredor, reunião junto à janela
+      const cx = SM - s * 1.05, C2 = [0x2f5d86, 0x7a2f36, 0x3d6b52, 0x8a6a2f, 0x3b3f58][(f + Math.round(Math.abs(r.x))) % 5];
+      const mesa = (x, z, v) => { box(x, .74, z, 1.3, .04, .66, E.mad, true); for (const e of [-.6, .6]) box(x + e, .37, z, .04, .72, .6, 0x6e757a); box(x, 1.08, z + v * .16, .54, .32, .03, PRETO); box(x, 1.08, z + v * .14, .5, .28, .01, 0x3f6f8f); box(x, .84, z + v * .18, .06, .16, .05, PRETO); box(x, .775, z - v * .1, .42, .02, .14, 0xd9dcde); box(x + .48, .78, z - v * .02, .2, .03, .28, 0xf6f4ee); box(x, .45, z - v * .62, .48, .07, .46, C2); box(x, .82, z - v * .84, .46, .56, .06, C2); box(x, .22, z - v * .62, .07, .42, .07, PRETO); };
+      box(SM, .012, (Zc + D) / 2, SL - .1, .016, A - .2, 0x8d9296); box(cx, .02, (Zc + D) / 2, 1.05, .016, A - .2, 0x6d747a);
+      for (const l of [-1, 1]) { const borda = l < 0 ? sa : sc, larg = Math.abs(borda - cx) - .62, n = Math.floor(larg / 1.45); for (let z = Zc + 3, i = 0; z < D - 1.2; z += 2, i++) for (let q = 0; q < n; q++) mesa(borda - l * (.78 + q * 1.45), z, i & 1 ? -1 : 1); if (larg > .5) { box(borda - l * .24, .65, Zc + .9, .42, 1.3, 1.1, 0xb9bfc3, true); for (let i = 0; i < 3; i++) box(borda - l * .46, .3 + i * .4, Zc + .9, .012, .02, .5, PRETO); } }
+      const bx = porta + s * 1.75; if (Math.abs(bx) < W - 1) { box(bx, .54, Zc + 1.25, 1.5, 1.08, .5, BR, true); box(bx, 1.1, Zc + 1.25, 1.6, .05, .6, E.mad); box(bx, .6, Zc + 1.51, 1.3, .1, .02, C2); label(r.nome || "RECEPÇÃO", bx, 2.05, Zc + .08, 1.5, .24); ponto(bx, Zc + 2, "Recepção", () => { world.player.health = Math.min(100, world.player.health + 25); world.notify("Café e água na recepção. Vida +25.", 2.4); }, 1.1); }
+      for (let z = Zc + 1.4; z < D - .4; z += 1.9) for (let x = sa + 1; x < sc - .4; x += 2.2) box(x, H - .06, z, 1.1, .03, .28, 0xfffdf4);
+      for (let z = Zc + .6; z < D; z += .62) box(SM, H - .035, z, SL, .004, .012, 0xc9c9c4); shape("cylinder", sc - .35, .25, D - .5, .4, .5, .4, 0xe9e4da); shape("sphere", sc - .35, .95, D - .5, .6, .9, .6, 0x3f6b39);
+      ponto(SM, D - .75, "Olhar a cidade", () => { world.player.health = 100; world.notify(f + "º andar, com o Centro lá embaixo. Vida cheia.", 2.6); }, 1);
+    } else {
     // cozinha na parede do lado, perto da entrada
     const kx = XS + s * .34, k0 = Zc + .25, kl = Math.min(2.9, A * .36), kz = k0 + kl / 2, granito = [0x3a3d42, 0xd9d4c8, 0x6b5a4a][f % 3];
     box(kx, .44, kz, .58, .88, kl, BR, true); box(kx + s * .01, .905, kz, .64, .05, kl + .04, granito); box(kx - s * .11, 1.85, kz + .35, .36, .7, kl - .75, E.mad); box(kx - s * .28, 1.2, kz, .02, .5, kl, 0xf1f1ec); box(kx + s * .02, 1, k0 + .36, .68, 2, .7, INOX, true); box(kx + s * .37, 1.3, k0 + .36, .01, .015, .66, PRETO); box(kx + s * .38, 1, k0 + .62, .03, .5, .03, 0x59636b);
@@ -112,7 +123,7 @@ window.MTAIlhaTorres = (() => {
     // jantar e sala: mesa, sofá, tapete, televisão, quadros
     const mz = Math.min(k0 + kl + .55, D - 4.1), mx = SM + s * .35;
     if (A > 7.6 && SL > 3.6) { shape("cylinder", mx, .74, mz, 1.15, .04, 1.15, E.mad); shape("cylinder", mx, .37, mz, .12, .72, .12, PRETO); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .78, x = mx + Math.cos(a) * .82, z = mz + Math.sin(a) * .82; box(x, .45, z, .42, .06, .42, E.tec); box(x + Math.cos(a) * .2, .72, z + Math.sin(a) * .2, .3, .5, .3, E.tec); box(x, .22, z, .05, .42, .05, PRETO); } const p = pos(mx, mz); col.addBox(p.x, p.z, .5, .5, 0, y, y + .8, "móvel"); shape("cylinder", mx, 2.0, mz, .5, .2, .5, 0xffeec2); box(mx, H - .3, mz, .02, .5, .02, PRETO); shape("sphere", mx, .84, mz, .3, .16, .3, 0xe0a52a); }
-    const sz = D - 1.95, sx = XS + s * .55, tx = X1 - s * .1; box(SM, .012, sz, Math.min(2.6, SL - 1), .02, 2, E.tom); box(sx, .24, sz, .85, .3, 2, E.tec, true); box(sx - s * .34, .58, sz, .2, .62, 2, E.tec); for (const e of [-1, 1]) { box(sx, .42, sz + e * 1, .85, .5, .16, E.tec); box(sx - s * .18, .56, sz + e * .55, .16, .38, .42, e > 0 ? E.tom : BR); }
+    const sx = XS + s * .55, tx = X1 - s * .1; box(SM, .012, sz, Math.min(2.6, SL - 1), .02, 2, E.tom); box(sx, .24, sz, .85, .3, 2, E.tec, true); box(sx - s * .34, .58, sz, .2, .62, 2, E.tec); for (const e of [-1, 1]) { box(sx, .42, sz + e * 1, .85, .5, .16, E.tec); box(sx - s * .18, .56, sz + e * .55, .16, .38, .42, e > 0 ? E.tom : BR); }
     box(SM, .34, sz, .6, .05, 1, E.mad, true); box(SM, .17, sz, .4, .3, .7, PRETO); box(tx - s * .12, .3, sz, .36, .5, 1.9, E.mad, true); box(tx - s * .03, 1.35, sz, .05, .78, 1.36, PRETO); box(tx - s * .06, 1.35, sz, .01, .7, 1.28, 0x24435a);
     box(XS + s * .03, 1.6, sz, .03, .7, 1.1, E.tom); box(XS + s * .05, 1.6, sz, .02, .5, .9, BR); shape("cylinder", XS + s * .4, .2, D - .55, .36, .4, .36, 0x8a5f3a); shape("sphere", XS + s * .4, .8, D - .55, .6, .9, .6, 0x3f6b39);
     for (const [x, z] of [[SM, sz], [SM, Zc + 1.4], [SM, mz]]) box(x, H - .07, z, .34, .04, .34, 0xfffdf0); if (E.piso !== PEDRA) for (let z = Zc + .3; z < D; z += .32) box(SM, .013, z, SL, .003, .01, 0x5e4029);
@@ -124,9 +135,10 @@ window.MTAIlhaTorres = (() => {
       box(QM, .008, (Zc + zq) / 2, QL - .1, .014, Vb - .1, 0xdfe3e2); box(s * (W - .5), .42, Zc + .42, .62, .84, .5, E.mad, true); box(s * (W - .5), .86, Zc + .42, .66, .05, .54, BR); box(s * (W - .5), 1.6, Zc + .1, .7, .9, .03, 0xc7d6da); shape("cylinder", s * (W - 1.35), .2, Zc + .42, .4, .4, .5, 0xfafafa); box(s * (W - 1.35), .6, Zc + .2, .42, .4, .2, 0xfafafa); box(QM, 1, zq - .85, QL - .3, 2, .02, null, true);
       ponto(s * (W - 2.4), bz, "Descansar", () => { world.player.health = 100; world.notify("Um cochilo com a janela aberta. Vida cheia.", 2.4); }, 1.1);
     }
+    }
     b.finish(); for (const q of K.world.rooms.slice(r0)) q.lightPower = 2.5; K.places.splice(n);
     const c = b.group.children.find(o => o.isMesh && o.name === nome); if (c) { c.material = TE.material(); c.castShadow = c.receiveShadow = false; }
-    const casa = { r, f, y, b, pontos, rota: [[porta, Zc - .7], [porta, Zc + .9], [SM - s * 1.05, Zc + 2.2], [SM - s * 1.05, D - 1.1], [SM, D - .7], ...BAL ? [[SM, D + .65]] : []].map(([a, c]) => pos(a, c)), chegada: { ...pos(0, -D + 1.15), y, yaw: Math.atan2(r.nx, r.nz) }, gente: (f + Math.round(r.x)) % 3 ? pos(SM + s * .2, sz - 1.45) : null };
+    const casa = { r, f, y, b, pontos, rota: [[porta, Zc - .7], [porta, Zc + .9], [SM - s * 1.05, Zc + 2.2], [SM - s * 1.05, D - 1.1], [SM, D - .7], ...BAL ? [[SM, D + .65]] : []].map(([a, c]) => pos(a, c)), chegada: { ...pos(0, -D + 1.15), y, yaw: Math.atan2(r.nx, r.nz) }, gente: (f + Math.round(r.x)) % 3 ? COM ? pos(porta + s * .75, Zc + 2.1) : pos(SM + s * .2, sz - 1.45) : null };
     andares.set(ch, casa); est.andares = andares.size; est.ms = Math.max(est.ms, Math.round(performance.now() - t0));
     return casa;
   }
