@@ -248,7 +248,7 @@ window.MTAIlhaVisual = (() => {
           // esquadria recuada: o vidro fica atrás do plano da parede e a quina do vão aparece de lado
           float perto = 1. - smoothstep(45., 75., length(vViewPosition)); bool quina = false;
           if (uRelevo > .5 && perto > 0. && a.x < 6.5 && vBaia.y > 0. && mtaMasc.b < .5) {
-            vec3 N = normalize(vNormal) * (gl_FrontFacing ? 1. : -1.), V = normalize(vViewPosition), U = (viewMatrix * vec4(0., 1., 0., 0.)).xyz, H = normalize(cross(U, N));
+            vec3 N = normalize(vNormal) * (gl_FrontFacing ? 1. : -1.), V = normalize(vViewPosition), U = (viewMatrix * vec4(0., 1., 0., 0.)).xyz, H = cross(U, N); H /= max(.05, length(H));     // face deitada não tem lado
             float lado = dFdx(vBaia.x) * dot(dFdx(vViewPosition), H) + dFdy(vBaia.x) * dot(dFdy(vViewPosition), H);
             float fundo = (b.y < .5 && a.z > .5 ? .30 : .20) * perto / max(.28, dot(V, N));
             vec2 g = f + clamp(vec2(dot(V, H) * sign(lado) * vira / 3.2, -dot(V, U) / 3.05) * fundo, -.22, .22);
