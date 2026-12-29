@@ -244,7 +244,7 @@ window.VSOnibus = (() => {
     else mostrar("");
   }
   function opcoes() {
-    const p = d.player.pos, mar = p.z > 14000, l = I.destinos.filter(q => !/túnel|Núcleo|Rua Grande|Parque do CEI/.test(q.nome)).map(q => ({ ...q, e: hyp(q.x - p.x, q.z - p.z) })).filter(q => q.e > 500), aqui = l.filter(q => q.z > 14000 === mar).sort((a, b) => a.e - b.e), fora = mar ? l.find(q => /Praça do Imigrante/.test(q.nome)) : l.find(q => /Tramandaí · Centro/.test(q.nome));
+    const p = d.player.pos, mar = p.z > 19000, l = I.destinos.filter(q => !/túnel|Núcleo|Rua Grande|Parque do CEI/.test(q.nome)).map(q => ({ ...q, e: hyp(q.x - p.x, q.z - p.z) })).filter(q => q.e > 500), aqui = l.filter(q => q.z > 19000 === mar).sort((a, b) => a.e - b.e), fora = mar ? l.find(q => /Praça do Imigrante/.test(q.nome)) : l.find(q => /Tramandaí · Centro/.test(q.nome));
     const longe = ["São Leopoldo · Centro", "Campo Bom · Largo Irmãos Vetter", "Ivoti · Centro", "Estância Velha"].map(n => aqui.find(q => q.nome === n)).filter(Boolean), r = []; for (const q of [...aqui.slice(0, mar ? 6 : 4), ...longe, ...aqui.slice(4)]) if (!r.includes(q) && r.length < 8) r.push(q); if (fora) r.push(fora); return r;
   }
   function escolher(titulo, usar) {

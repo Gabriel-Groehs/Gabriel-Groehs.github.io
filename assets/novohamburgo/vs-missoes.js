@@ -11,17 +11,19 @@ window.VSMissoes = (() => {
   const meio = ch => { const p = D.pontes?.[ch]; if (!p) return null; const e = p.eixo, k = Math.floor(e.length / 4) * 2; return [e[k], e[k + 1]]; };
 
   // ---------------------------------------------------------------- álbum: um cartão-postal por ponto turístico
-  const NH = "Novo Hamburgo", SL = "São Leopoldo", CB = "Campo Bom", IV = "Ivoti", EV = "Estância Velha", TR = "Tramandaí", IM = "Imbé";
+  const NH = "Novo Hamburgo", SL = "São Leopoldo", CB = "Campo Bom", IV = "Ivoti", EV = "Estância Velha", TR = "Tramandaí", IM = "Imbé", SP = "Sapucaia do Sul";
+  const ZP = window.VSZoo?.pavilhao, ZR = t => { const r = window.VSZoo?.recintos.find(q => q.tipo === t); return r && [r.ver[0], r.ver[1]]; };
   const CARTOES = [
     ["catedral", "Catedral São Luiz Gonzaga", NH], ["maes", "Santuário das Mães", NH], ["reis", "Igreja dos Três Reis Magos", NH], ["ascensao", "Igreja da Ascensão", NH], ["piedade", "Igreja Nossa Senhora da Piedade", NH], ["scheffel", "Fundação Scheffel", NH],
     ["schmitt", "Casa Schmitt-Presser", NH], ["casaartes", "Casa das Artes", NH], ["cultura", "Centro Municipal de Cultura", NH], ["swan", "Swan Tower", NH], ["sapateiro", "Monumento ao Sapateiro", NH], ["fenac", "Fenac", NH], ["fv_lilas", "Universidade Feevale", NH], ["teatro", "Teatro Feevale", NH],
-    ["matrizsl", "Igreja Matriz Nossa Senhora da Conceição", SL], ["museutrem", "Museu do Trem", SL], ["visconde", "Museu Visconde de São Leopoldo", SL], ["casaimigrante", "Casa do Imigrante", SL], ["imigrante1924", "Monumento do Centenário da Imigração", SL], ["antigasede", "Antiga Sede da Unisinos", SL], ["est", "Faculdades EST", SL], ["julho25", "Ponte 25 de Julho", SL],
+    ["matrizsl", "Igreja Matriz Nossa Senhora da Conceição", SL], ["museutrem", "Museu do Trem", SL], ["visconde", "Museu Visconde de São Leopoldo", SL], ["casaimigrante", "Casa do Imigrante", SL], ["imigrante1924", "Monumento do Centenário da Imigração", SL], ["antigasede", "Antiga Sede da Unisinos", SL], ["est", "Faculdades EST", SL], ["un_a02", "Biblioteca da Unisinos", SL], ["baleia", "Baleia da Unisinos", SL], ["julho25", "Ponte 25 de Julho", SL],
     ["largo", "Largo Irmãos Vetter", CB], ["mirante", "Mirante João Arlindo Hilgert", CB], ["cinema", "Cinema Imperial", CB], ["villaella", "Villa Ella", CB],
     ["imperador", "Ponte do Imperador", IV], ["enx1", "Museu Cláudio Oscar Becker", IV], ["enx2", "Casa Amarela", IV], ["ivotisp", "Igreja São Pedro Apóstolo", IV], ["belvedere", "Belvedere de Ivoti", IV],
+    ["zoo", "Parque Zoológico", SP, ZP && [ZP.c[0], ZP.c[1]]], ["prefsapucaia", "Prefeitura de Sapucaia do Sul", SP],
     ["curtidor", "Monumento ao Curtidor", EV],
     ["portico", "Pórtico de Tramandaí", TR], ["letreiro", "Letreiro Eu ♥ Tramandaí", TR], ["plataforma", "Plataforma Marítima", TR], ["farol", "Farol de Tramandaí", TR], ["iemanja", "Monumento a Iemanjá", TR], ["peixe", "Monumento ao Peixe", TR], ["janela", "Uma Janela para o Futuro", TR],
     ["letreiroimbe", "Letreiro de Imbé", IM], ["ceclimar", "Museu de Ciências Naturais", IM],
-  ].map(([k, nome, cidade]) => { const p = meio(k) ?? frente(k, 0), q = O[k]; return p && { k, nome, cidade, x: p[0], z: p[1], r: q ? 26 + Math.min(18, q.w / 3) : 34 }; }).filter(Boolean);
+  ].map(([k, nome, cidade, pos]) => { const p = pos ?? meio(k) ?? frente(k, 0), q = O[k]; return p && { k, nome, cidade, x: p[0], z: p[1], r: q ? 26 + Math.min(18, q.w / 3) : 34 }; }).filter(Boolean);
   const album = () => { const s = dbg().save; return Array.isArray(s.vsAlbum) ? s.vsAlbum : s.vsAlbum = []; };
   const paga = n => { dbg().world?.addMoney?.(n); dbg().world?.persist?.(); };
   function postal(p) {
@@ -59,8 +61,10 @@ window.VSMissoes = (() => {
       passos: [ir("portico", "Atravesse o <b>Túnel do Litoral</b> e passe pelo <b>Pórtico de Tramandaí</b>"), ir("letreiro", "Tire a foto no letreiro <b>Eu ♥ Tramandaí</b>"), ir("letreiroimbe", "Cruze a ponte e dê um alô em <b>Imbé</b>")] },
     { k: "tainha", nome: "O boto avisou", p: frente("peixe", 9), paga: 900, folga: 1.6, fala: "O boto mostrou a tainha e eu quero isso no jornal antes do almoço!", fim: "Tainha na brasa e manchete na capa!",
       passos: [ir("iemanja", "Peça a bênção de <b>Iemanjá</b>"), ir("plataforma", "Ande até a ponta da <b>Plataforma Marítima</b> e fale com os pescadores", 6), ir("janela", "Feche a reportagem na <b>Janela para o Futuro</b>")] },
-    { k: "cinco", nome: "Volta das cinco cidades", p: [2352, -300], paga: 5000, folga: 1, fala: "Cinco cidades, um tanque só. De carro ou de helicóptero, quem faz no tempo vira lenda.", fim: "Lenda do Vale!",
-      passos: [ir("mirante", "<b>Campo Bom</b>: passe pelo mirante"), ir("ivotisp", "<b>Ivoti</b>: passe pela Igreja São Pedro"), ir("curtidor", "<b>Estância Velha</b>: passe pelo Monumento ao Curtidor"), ir("matrizsl", "<b>São Leopoldo</b>: passe pela Igreja Matriz"), ir("catedral", "<b>Novo Hamburgo</b>: chegue à Catedral")] },
+    ...(ZP ? [{ k: "bicho", nome: "Plantão animal", p: frente("un_a02", 9), paga: 900, folga: 1.6, fala: "Dudu, dizem que o leão do zoológico aprendeu a dar entrevista. Vai lá e me traz a exclusiva!", fim: "O leão não falou nada, mas a foto ficou linda!",
+      passos: [{ p: [ZP.c[0] + ZP.n[0] * 9, ZP.c[1] + ZP.n[1] * 9], t: "Vá ao <b>Parque Zoológico</b>, em Sapucaia do Sul", r: 14 }, { p: ZR("felinos"), t: "Chegue perto do recinto dos <b>leões</b>", r: 9 }, { p: ZR("elefantes"), t: "Ouça o outro lado: os <b>elefantes</b>", r: 9 }] }] : []),
+    { k: "cinco", nome: "Volta das seis cidades", p: [2352, -300], paga: 5000, folga: 1, fala: "Seis cidades, um tanque só. De carro ou de helicóptero, quem faz no tempo vira lenda.", fim: "Lenda do Vale!",
+      passos: [ir("mirante", "<b>Campo Bom</b>: passe pelo mirante"), ir("ivotisp", "<b>Ivoti</b>: passe pela Igreja São Pedro"), ir("curtidor", "<b>Estância Velha</b>: passe pelo Monumento ao Curtidor"), ir("prefsapucaia", "<b>Sapucaia do Sul</b>: passe pela Prefeitura"), ir("matrizsl", "<b>São Leopoldo</b>: passe pela Igreja Matriz"), ir("catedral", "<b>Novo Hamburgo</b>: chegue à Catedral")] },
   ];
   { const e = window.MTACidadeNH?.ESTACOES?.find(q => /Novo Hamburgo/i.test(q.nome)), t = MISSOES.find(m => m.k === "trem"); if (e) { const c = window.MTACidadeNH.noTrilho(e.s, 18); t.p = [c.x, c.z]; } }
   const lista = MISSOES.filter(m => m.p && m.passos.every(s => !("p" in s) && !("voo" in s) || (s.p ?? s.voo)));

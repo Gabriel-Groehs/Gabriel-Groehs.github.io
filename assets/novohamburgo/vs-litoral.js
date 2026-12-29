@@ -8,7 +8,7 @@ window.VSLitoral = (() => {
   const { obra, lin, C, LISO } = M.pecas, local = (o, ...a) => Object.assign({}, M.pecas.local(o, ...a), { o }), { novo, dizer, aguas4 } = X, { sorte, registrar, cx } = W0.kit, S = D.soltos;
   const LADO = 500, PEDRA = [11, 4], TELHA = [7, 0], BR = lin(0xf4f1ea), VM = lin(0xc4261d), AM = lin(0xf0bc28), AZ = lin(0x2a6fb0), MAD = lin(0xb99a6c);
   const c = Q.costa, NC = c.length / 4, costa = k => [c[k * 4], c[k * 4 + 1], c[k * 4 + 2], c[k * 4 + 3]], terra = (k, d) => { const q = costa(k); return [q[0] - q[2] * d, q[1] - q[3] * d]; };
-  const urbana = z => z > 17150 && z < 18200 || z > 19750 && z < 22300;
+  const urbana = z => z > 22150 && z < 23200 || z > 24750 && z < 27300;
 
   // ---------------------------------------------------------------- letras de bloco, 5 × 7
   const F = { A: "01110100011000111111100011000110001", B: "11110100011000111110100011000111110", D: "11110100011000110001100011000111110", E: "11111100001000011110100001000011111", I: "11111001000010000100001000010011111", M: "10001110111010110101100011000110001", N: "10001110011010110011100011000110001", R: "11110100011000111110101001001010001", T: "11111001000010000100001000010000100", U: "10001100011000110001100011000101110", "♥": "00000010101111111111111110111000100" };
@@ -44,11 +44,11 @@ window.VSLitoral = (() => {
     const PX = lin(0x9fb2b8), PC = lin(0xd9e2e2); L.gomo(0, 0, 3, -.6, 2.8, .35, lin(0x2f7fb0), LISO, 16); L.gomo(0, 0, 1.2, .35, .8, 1.4, C.pedra, PEDRA, 10); const R = [[1.4, .15, -.3], [2.2, .55, 0], [3.2, .85, .18], [4.3, .8, .1], [5.2, .5, -.15], [5.8, .22, -.35]];
     for (let j = 0; j < R.length - 1; j++) for (let i = 0; i < 10; i++) { const a = i * .6283, b = a + .6283, p = (q, g) => L.P(q[2] + Math.cos(g) * q[1], Math.sin(g) * q[1] * .5, q[0]), m = (a + b) / 2, t = L.t, n = L.n, u = Math.cos(m) * .5, v = Math.sin(m); L.o.face([p(R[j], a), p(R[j], b), p(R[j + 1], b), p(R[j + 1], a)], [t[0] * u + n[0] * v, .1, t[1] * u + n[1] * v], Math.cos(m) < -.2 ? PC : PX, LISO); }
     for (const f of [1, -1]) for (const [q, s] of [[[[-.35, 5.7], [-1.3, 6.8], [-.35, 6.4]], 0], [[[-.35, 5.7], [.7, 6.9], [-.35, 6.4]], 0], [[[1, 3.2], [1.75, 3.9], [.85, 4.5]], 0]]) L.o.face(q.map(([u, h]) => L.P(u, .02 * f, h)), [L.n[0] * f, 0, L.n[1] * f], PX, LISO); for (const s of [-1, 1]) L.bloco(.12, s * .26, 1.95, .14, .14, .06, C.escuro); }, "Monumento ao Peixe"); }
-  { const n = [-.79, -.613], x = -905.2, z = 20171.6; solto(x, z, n, 27, 2, (L, k) => {
+  { const n = [-.79, -.613], x = -905.2, z = 25171.6; solto(x, z, n, 27, 2, (L, k) => {
     const TE = lin(0xa9573a); for (const s of [-1, 1]) { L.bloco(s * 12.2, 0, -1.5, 2.6, 9, 2.6, BR); L.bloco(s * 12.2, 0, -1.5, 3, 2.3, 3, C.pedra, PEDRA, 2); aguas4(L, s * 12.2 - 1.6, s * 12.2 + 1.6, -1.6, 1.6, 7.5, 1.5, TE, TELHA, .3); } L.bloco(0, 0, 5.6, 22, 1.7, 1.2, BR); L.bloco(0, 0, 7.3, 23, .25, 1.7, TE); for (const [m, t] of [[1, "BEM-VINDO A TRAMANDAÍ"], [-1, "BOA VIAGEM · VOLTE SEMPRE"]]) { const L2 = m > 0 ? L : local(L.o, x, z, [-n[0], -n[1]], L.P(0, 0, 0)[1]); dizer(k, L2, t, 0, .63, 5.75, 15, 1.4, "#2a6fb0", "#ffffff"); } }, "Pórtico de Tramandaí", [-1, 1].map(s => cx({ c: [x, z], n }, s * 12.2 - 1.3, s * 12.2 + 1.3, -1.3, 1.3))); }
 
   // ---------------------------------------------------------------- Plataforma Marítima: 346 m de passarela e o T na ponta
-  { const [ax, az, bx, bz] = Q.pieres.find(p => Math.abs(p[0] - 4622) < 4) ?? [4622, 21488, 4943, 21616], l = Math.hypot(bx - ax, bz - az), n = [(ax - bx) / l, (az - bz) / l], q = { c: [(ax + bx) / 2, (az + bz) / 2], n, w: 60, d: l + 20 }, V = l / 2, W = 2.6, r = { nome: "Plataforma Marítima de Tramandaí", q, y: 0, piso: [-W, W, -V - 1, V], rampas: [{ u: 0, v: V, w: 4.6, dif: 2 }], gente: [], pontos: [], tol: .9 };
+  { const [ax, az, bx, bz] = Q.pieres.find(p => Math.abs(p[0] - 4622) < 4) ?? [4622, 26488, 4943, 26616], l = Math.hypot(bx - ax, bz - az), n = [(ax - bx) / l, (az - bz) / l], q = { c: [(ax + bx) / 2, (az + bz) / 2], n, w: 60, d: l + 20 }, V = l / 2, W = 2.6, r = { nome: "Plataforma Marítima de Tramandaí", q, y: 0, piso: [-W, W, -V - 1, V], rampas: [{ u: 0, v: V, w: 4.6, dif: 2 }], gente: [], pontos: [], tol: .9 };
     const t = { nome: "Ponta da plataforma", q: { c: W0.mundo(q, 0, -V - 3), n, w: 50, d: 7 }, y: 0, piso: [-24, 24, -3.4, 3.4], rampas: [], gente: [], pontos: [], tol: .9 };
     for (let i = 0; i < 26; i++) { const s = i & 1 ? 1 : -1; r.gente.push([s * 2.1, 40 - i * 8, s, 0, i % 5 === 4 ? "sit" : "idle"]); } r.gente.push([0, V - 8, 0, -1, "walk", 0, [0, 0, 1.1]], [.8, 0, 0, 1, "walk", 0, [.8, -V + 6, .9]]);
     for (let i = 0; i < 12; i++) t.gente.push([-22 + i * 4, -2.7, 0, -1, "idle"]); for (const u of [-18, -6, 6, 18]) t.pontos.push({ u, v: -2.4, t: "Pescar com caniço alugado", p: 20, vida: 25 }); r.pontos.push({ u: 1.6, v: V - 9, t: "Milho verde", p: 12, vida: 25 }, { u: -1.6, v: V - 9, t: "Água de coco", p: 14, vida: 20 });
@@ -74,7 +74,7 @@ window.VSLitoral = (() => {
   // ---------------------------------------------------------------- orla: guaritas, guarda-sóis, cadeiras, quiosques e gente
   const CORES = [0xd8352b, 0xf2c230, 0x2f8fd0, 0x3fa65a, 0xf07f2c, 0xffffff, 0xd9487a, 0x35b5b0].map(lin), COR2 = CORES.map(v => v.map(q => Math.min(1, q * .55 + .4))), porCasa = new Map();
   const junta = (x, z, f) => { const h = Math.floor(x / LADO) + "_" + Math.floor(z / LADO); (porCasa.get(h) ?? porCasa.set(h, []).get(h)).push([x, z, f]); };
-  const longeDoPier = (x, z) => { const a = [4622, 21488], n = [.929, .37], u = (x - a[0]) * n[0] + (z - a[1]) * n[1]; return Math.abs((x - a[0]) * -n[1] + (z - a[1]) * n[0]) > 9 || u > 350; };
+  const longeDoPier = (x, z) => { const a = [4622, 26488], n = [.929, .37], u = (x - a[0]) * n[0] + (z - a[1]) * n[1]; return Math.abs((x - a[0]) * -n[1] + (z - a[1]) * n[0]) > 9 || u > 350; };
   const guarita = (num, e) => (L, k) => {
     for (const u of [-1.2, 1.2]) for (const v of [-1.1, 1.1]) L.o.viga(L.P(u * 1.15, v * 1.15, -.8), L.P(u, v, 2.9), .16, AM); for (const v of [-1.15, 1.15]) { L.o.viga(L.P(-1.3, v, .4), L.P(1.2, v, 2.7), .09, AM); L.o.viga(L.P(1.3, v, .4), L.P(-1.2, v, 2.7), .09, AM); }
     L.bloco(0, .3, 2.9, 3.7, .16, 3.9, VM); L.bloco(0, -.2, 3.05, 2.4, 2.3, 2.3, VM); L.bloco(0, 0, 5.35, 3.2, .16, 3.4, AM); L.bloco(0, 1.9, 5.2, 3.4, .1, 1.1, VM); L.placa(-.95, .95, .97, 3.9, 5, C.um, [8, 3]);
@@ -90,12 +90,12 @@ window.VSLitoral = (() => {
   const ITENS = [["Milho verde", 12, 25], ["Pastel de camarão", 18, 35], ["Água de coco", 14, 20], ["Picolé de uva", 8, 12], ["Casquinha de siri", 22, 35]];
   let nG = 0, nS = 0, nQ = 0; const colG = new Map();
   for (let k = 6; k < NC - 4; k++) {
-    const [x, z, nx, nz] = costa(k), n = [nx, nz], cidade = urbana(z); if (z > 18150 && z < 19700 || nx < .75) continue;
+    const [x, z, nx, nz] = costa(k), n = [nx, nz], cidade = urbana(z); if (z > 23150 && z < 24700 || nx < .75) continue;
     if (k % (cidade ? 15 : 40) === 0) { const p = terra(k, 30); if (longeDoPier(...p)) { nG++; const L0 = guarita(100 + nG, nG % 3); junta(...p, (o, kk) => { L0(local(o, p[0], p[1], n, kk.solo(...p)), kk); }); const h = Math.floor(p[0] / LADO) + "_" + Math.floor(p[1] / LADO); (colG.get(h) ?? colG.set(h, []).get(h)).push(cx({ c: p, n }, -1.4, 1.4, -1.3, 1.3)); } }
     if (cidade && k % 14 === 7) { const p = terra(k, 58), i = nQ++, it = ITENS[i % 5], it2 = ITENS[(i + 2) % 5]; if (longeDoPier(...p)) { const f = quiosque(i), q = { c: p, n, w: 9, d: 8 }, r = { nome: "Quiosque " + i, q, y: 0, piso: [-4.5, 4.5, -3.5, 3.5], rampas: [{ u: 0, v: 3.5, w: 8, dif: .3 }], gente: [[0, -.2, 0, 1, "idle"], [1.6, 2, 0, -1, "idle"], [-1.9, 1.8, 1, .3, "idle"]], pontos: [{ u: -1.4, v: 1.6, t: it[0], p: it[1], vida: it[2] }, { u: 1.4, v: 1.6, t: it2[0], p: it2[1], vida: it2[2] }], tol: .8 };
       W0.lugares.push(r); junta(...p, (o, kk) => { const e = W0.mundo(q, 0, 5), y = kk.solo(...p); r.y = y + .16; r.rampas[0].dif = Math.max(.1, r.y - kk.solo(...e)); f(local(o, p[0], p[1], n, y), kk); registrar(r); }); const h = Math.floor(p[0] / LADO) + "_" + Math.floor(p[1] / LADO); (colG.get(h) ?? colG.set(h, []).get(h)).push(cx(q, -3, 3, -2.9, .5)); } }
     if (!cidade) continue;
-    const dens = z > 19750 && z < 21300 ? 4 : 2; let r = null;
+    const dens = z > 24750 && z < 26300 ? 4 : 2; let r = null;
     for (let j = 0; j < dens; j++) { const i = nS++, d = 13 + sorte(k, j) * 32, a = (sorte(k, j + 7) - .5) * 19, b = terra(k, d), p = [b[0] - nz * a, b[1] + nx * a]; if (!longeDoPier(...p) || k % 15 < 1 && Math.abs(d - 30) < 5) continue; const f = sol(i), g = (sorte(i, 3) - .5) * .7, m = [nx * Math.cos(g) - nz * Math.sin(g), nx * Math.sin(g) + nz * Math.cos(g)]; junta(...p, (o, kk) => f(local(o, p[0], p[1], m, kk.solo(...p))));
       if (!j && k % 2 === 0) { r = { nome: "", q: { c: p, n: m, w: 6, d: 6 }, y: 0, piso: [0, 0, 0, 0], rampas: [], gente: [[-.75, .42, 0, 1, "sit"], ...(i % 4 ? [[.75, .47, 0, 1, "sit"]] : []), [2.6, 2.2, -.4, 1, "idle"], [-3, 5, 0, 1, "walk", 0, [6, 5.6, 1]]], pontos: [] }; W0.lugares.push(r); const r0 = r; junta(...p, (o, kk) => { r0.y = kk.solo(...p) + .02; }); } }
   }
@@ -119,12 +119,12 @@ window.VSLitoral = (() => {
   }
   /** Os botos que ajudam na pesca da tainha, na barra do Rio Tramandaí. */
   function montarBotos() {
-    const mt = new T.StandardMaterial({ color: 0x5d6a72, roughness: .35 }); botos = { g: new T.Group(), l: [] }; const c0 = [5235, 18640];
+    const mt = new T.StandardMaterial({ color: 0x5d6a72, roughness: .35 }); botos = { g: new T.Group(), l: [] }; const c0 = [5235, 23640];
     for (let i = 0; i < 4; i++) { const b = new T.Group(), c1 = new T.Mesh(new T.Sphere(1, 14, 10), mt); c1.scale.set(.34, .36, 1.35); b.add(c1); const f = new T.Mesh(new T.Cylinder(.02, .2, .42, 4), mt); f.scale.z = 1.6; f.position.set(0, .42, -.15); f.rotation.x = -.5; b.add(f); const r = new T.Mesh(new T.Sphere(.16, 8, 6), mt); r.scale.z = 2.2; r.position.set(0, -.04, 1.4); b.add(r); const a = new T.Mesh(new T.Box(.9, .05, .32), mt); a.position.set(0, 0, -1.4); b.add(a); botos.g.add(b); botos.l.push({ b, f: i * 1.7, r: 9 + i * 5, w: (i & 1 ? -1 : 1) * (.16 - i * .015) }); }
     botos.c = c0; d.scene.add(botos.g); est.botos = 4;
   }
   function quadro() {
-    const t = performance.now() / 1000, dt = Math.min(.1, t - tAnt); tAnt = t; const p = d.player.pos, aqui = p.z > 14000 && p.x > 1e4; tempo += dt;
+    const t = performance.now() / 1000, dt = Math.min(.1, t - tAnt); tAnt = t; const p = d.player.pos, aqui = p.z > 19000 && p.x > 1e4; tempo += dt;
     if (!aqui) { if (vento) vento.g.visible = botos.g.visible = false; return; }
     if (!vento) { montarVento(); montarBotos(); } vento.g.visible = true; vento.gira(tempo);
     const c0 = botos.c, perto = Math.hypot(p.x - OX - c0[0], p.z - c0[1]) < 260; botos.g.visible = perto; if (perto) for (const b of botos.l) { const a = tempo * b.w + b.f, s = Math.sin(tempo * .9 + b.f * 2), x = c0[0] + Math.cos(a) * b.r * 1.5 + OX, z = c0[1] + Math.sin(a) * b.r, g = Math.sign(b.w); b.b.position.set(x, -.45 + Math.max(-.8, s) * .75, z); b.b.rotation.set(-Math.cos(tempo * .9 + b.f * 2) * .5, Math.atan2(-Math.sin(a) * 1.5 * g, Math.cos(a) * g), 0); }

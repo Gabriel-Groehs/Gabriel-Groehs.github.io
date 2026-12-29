@@ -58,22 +58,26 @@ FOTOS = {'schmitt': 313834619, 'scheffel': 313834618, 'piedade': 313827145, 'cas
          'cinema': (7440, -780), 'villaella': (7562, -720), 'colunata': (7351, -811), 'palco': 625691434,
          'ivotisp': 95469321, 'enx1': 480760095, 'enx2': 480760096, 'enx3': 480760097, 'enx4': 480760098, 'enx5': 480760099, 'enx6': 480760100,
          'fv_lilas': 823265211, 'fv_conv': 823265226, 'fv_rosa': 823265227, 'fv_bicolor': 823265228, 'fv_verde': 1040873971, 'fv_amarelo': 1040873972, 'fv_azul': 1040873973, 'fv_cinza': 1040876685,
-         'westcoast': 562522006, 'fv_marrom': 1040876686, 'fv_arenito': 1040876687, 'fv_vermelho': 1040876688, 'fv_branco': 1040876689}
+         'westcoast': 562522006, 'fv_marrom': 1040876686, 'fv_arenito': 1040876687, 'fv_vermelho': 1040876688, 'fv_branco': 1040876689,
+         'un_a02': 77501668, 'un_b01': 82470593, 'un_b02': 82470586, 'un_b03': 82470620, 'un_b04': 82470633, 'un_b05': 82470617, 'un_b06': 82470631, 'un_b07': 82470641, 'un_b08': 82470628, 'un_b09': 82470603, 'un_b10': 82470640, 'un_b11': 82470645, 'un_b12': 82470588, 'un_b13': 82470634, 'un_b14': 82470609, 'un_b15': 82470607, 'un_b16': 82644515, 'un_b17': 82470594, 'un_c01': 77501669, 'un_d1': 82470627, 'un_d2': 82470625, 'un_d3': 82470629, 'un_d4': 82470630, 'un_d5': 82470619, 'un_e01': 82470622, 'un_e02': 82470598, 'un_e03': 82470596, 'un_e04': 82470614, 'un_e05': 82470635, 'un_e06': 82470626, 'un_e07': 82470611, 'un_e08': 82470591, 'un_e09': 82470612, 'un_e10': 82470643, 'un_e11': 82470604, 'un_e12': 82470624, 'un_e13': 82470595, 'un_e14': 82470618, 'un_e15': 82470605, 'un_e16': 82470642,
+         'prefsapucaia': (-2101, 15602), 'prefesteio': (-4283, 18539),
+         'igrejasap': (-1316, 15415), 'bbsap': (-1485, 15511), 'regina': (1821, -877), 'santacatarina': (1793, -1064)}
 # prédios que o mapa junta com o vizinho: contorno medido na vista aérea (cantos da frente primeiro)
 CONTORNOS = {'abril200': [(-126.8, 155.6), (-102.0, 145.2), (-123.4, 94.2), (-148.2, 104.6)],
-             'faccentro': [(-34.6, 130.0), (-20.3, 124.5), (-11.7, 146.9), (-26.0, 152.4)]}      # Rua Cinco de Abril, 287
-FRENTES = {'abril200': (.4, 1), 'faccentro': (-.36, -.93), 'westcoast': (-1, -.13), 'rubem': (.577, -.816), 'reis': (0, -1), 'catedral': (.2, -1), 'cinema': (0, 1), 'colunata': (0, 1)}      # lado da fachada, conferido nas fotos (x para leste, z para sul)
+             'faccentro': [(-34.6, 130.0), (-20.3, 124.5), (-11.7, 146.9), (-26.0, 152.4)],      # Rua Cinco de Abril, 287
+             'banrisulsap': [(-1455.5, 15465.0), (-1461.5, 15496.2), (-1498.0, 15489.2), (-1492.0, 15458.6)]}
+FRENTES = {'igrejasap': (-.96, .27), 'bbsap': (.98, .2), 'banrisulsap': (.98, .19), 'regina': (-.71, .7), 'santacatarina': (-.72, -.7), 'abril200': (.4, 1), 'faccentro': (-.36, -.93), 'westcoast': (-1, -.13), 'rubem': (.577, -.816), 'reis': (0, -1), 'catedral': (.2, -1), 'cinema': (0, 1), 'colunata': (0, 1)}      # lado da fachada, conferido nas fotos (x para leste, z para sul)
 IGREJA_CURTA = ('catedral', 'ascensao', 'reis', 'reus', 'piedade', 'matrizsl', 'ivotisp')      # abrem no lado curto
 # monumentos e construções que o mapa registra só como ponto
-SOLTOS = {'mirante': (7403, -902), 'largo': (7323, -859), 'curtidor': (-3675, -3775), 'imigrante1924': (-1288, 8217), 'sapateiro': (28, -283), 'belvedere': (-2504, -10645)}
+SOLTOS = {'mirante': (7403, -902), 'largo': (7323, -859), 'curtidor': (-3675, -3775), 'imigrante1924': (-1288, 8217), 'sapateiro': (28, -283), 'belvedere': (-2504, -10645), 'baleia': (-2185, 12193)}
 PONTES = {'julho25': (107499002, 0), 'imperador': (184141207, 56)}      # via do OSM e quantos metros de muro seguem além de cada cabeceira
 PRACAS = r'Praça|Parc[ãa]o|Parque Henrique'
 if fontes_nh.MAR:          # Tramandaí e Imbé: os marcos da orla têm modelo próprio em vs-litoral.js
     IGREJAS, HISTORICOS, TEMPLOS, PORTAS, NOVAS, LANCHES, ESPECIAIS, CONTORNOS, PONTES = {372592340: (2, 1, 0x4C86B8, 0x5A3A22, 0, 0)}, {}, {}, {}, {}, {}, {}, {}, {}
-    CONTORNOS = {'rubem': [(3967.8, 20058.5), (3980.5, 20067.5), (3973.6, 20077.3), (3960.9, 20068.3)]}      # três casas geminadas da Av. Rubem Berta: posição provisória, falta o número
+    CONTORNOS = {'rubem': [(3967.8, 25058.5), (3980.5, 25067.5), (3973.6, 25077.3), (3960.9, 25068.3)]}      # três casas geminadas da Av. Rubem Berta: posição provisória, falta o número
     FOTOS = {'ceclimar': 270761055, 'osorio': 386700882}
-    SOLTOS = {'plataforma': (4938, 21615), 'farol': (4145, 21931), 'iemanja': (4328, 21976), 'peixe': (4300, 19239), 'portico': (-907, 20176), 'letreiro': (5026, 20219), 'janela': (4977, 20341), 'amar': (4858, 20673),
-              'letreiroimbe': (5794, 18164), 'castelinho': (5638, 17154), 'abrilina': (4368, 19140), 'obelisco': (5075, 19957)}
+    SOLTOS = {'plataforma': (4938, 26615), 'farol': (4145, 26931), 'iemanja': (4328, 26976), 'peixe': (4300, 24239), 'portico': (-907, 25176), 'letreiro': (5026, 25219), 'janela': (4977, 25341), 'amar': (4858, 25673),
+              'letreiroimbe': (5794, 23164), 'castelinho': (5638, 22154), 'abrilina': (4368, 24140), 'obelisco': (5075, 24957)}
 SEM_NOME = {'fuel': 'Posto de combustíveis', 'bank': 'Banco'}
 
 
@@ -267,7 +271,7 @@ def trem(R, pols, arvore, vias):
         A = shapely.reverse(A)
     p = shapely.get_coordinates(shapely.line_interpolate_point(A, np.arange(0, A.length, 10.)))
     p = np.array([(q + np.array(B.interpolate(B.project(Point(q))).coords[0])) / 2 for q in p])
-    p = p[(p[:, 1] > -170) & (p[:, 1] < 11950)]
+    p = p[(p[:, 1] > -170) & (p[:, 1] < 18620)]
     for _ in range(3):
         p[1:-1] = (p[:-2] + 2 * p[1:-1] + p[2:]) / 4
     solo = np.maximum(R.em(p[:, 0], p[:, 1]), 1.5)
@@ -290,7 +294,7 @@ def trem(R, pols, arvore, vias):
                 pilares.append([round(float(p[k, 0]), 1), round(float(p[k, 1]), 1), k])
                 ultimo = s[k]
     est, L = [], LineString(p)
-    for nome, x, z in (('Novo Hamburgo', 142, 84), ('Fenac', -57, 1656), ('Industrial / Tintas Killing', -54, 3313), ('Santo Afonso', -574, 4846), ('Rio dos Sinos', -1035, 6986), ('São Leopoldo', -641, 9188), ('Unisinos', -580, 11182)):
+    for nome, x, z in (('Novo Hamburgo', 142, 84), ('Fenac', -57, 1656), ('Industrial / Tintas Killing', -54, 3313), ('Santo Afonso', -574, 4846), ('Rio dos Sinos', -1035, 6986), ('São Leopoldo', -641, 9188), ('Unisinos', -580, 11182), ('Sapucaia', -1403, 15203), ('Luiz Pasteur', -2990, 16270), ('Esteio', -4323, 18401)):
         k = int(np.argmin(np.hypot(p[:, 0] - x, p[:, 1] - z)))
         est.append([nome, k])
     troca = [[round(o.x, 1), round(o.y, 1), 0] for o in (pols[k].representative_point() for k in arvore.query(corredor, predicate='intersects'))]
@@ -449,7 +453,7 @@ def litoral():
     pontos = json.loads((fontes_nh.RAIZ / 'sonda_marcos.json').read_text(encoding='utf-8'))['elements']
     pieres = [xz(e['geometry']).round(1).ravel().tolist() for e in pontos if e.get('tags', {}).get('man_made') == 'pier' and 'geometry' in e]
     eolicas = [xz([e])[0].round().tolist() for e in pontos if e.get('tags', {}).get('generator:source') == 'wind' and 'lon' in e]
-    eolicas = [q for q in eolicas if q[0] > -13000 and 15500 < q[1] < 27500]
+    eolicas = [q for q in eolicas if q[0] > -13000 and 20500 < q[1] < 32500]
     print(f'  costa de {c.length / 1000:.1f} km, {len(pieres)} trechos de píer, {len(eolicas)} aerogeradores')
     return {'costa': np.c_[p.round(1), n.round(3)].ravel().tolist(), 'pieres': pieres, 'eolicas': eolicas}
 
@@ -528,10 +532,5 @@ def main():
         fim = gerar_cidade.SERRA[1] + 60
         for k, z in (('lugares', 3), ('postos', 2), ('igrejas', 2), ('predios', 1), ('pracas', 2)):
             saida[k] = [q for q in saida[k] if q[z] > fim]
-    (PROC / 'marcos.json').write_text(json.dumps(saida, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
-    juntar()
-    print((OUT / 'marcos.js').stat().st_size // 1000, 'KB')
-
-
-if __name__ == '__main__':
-    sys.exit(main())
+    else:       # o que passa da divisa cairia no terreno do litoral
+        for k, z in (('lugares', 3), ('postos', 2), ('igrej

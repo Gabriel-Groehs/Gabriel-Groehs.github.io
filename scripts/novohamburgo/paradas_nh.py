@@ -11,7 +11,7 @@ from pyproj import Transformer
 
 AQUI = Path(__file__).resolve().parents[2] / 'assets/novohamburgo/dados'
 UTM = Transformer.from_crs(4326, 32722, always_xy=True)
-REGIOES = [('nh', 487000.0, 6716000.0), ('mar', 579200.0, 6701900.0)]
+REGIOES = [('nh', 487000.0, 6716000.0), ('mar', 579200.0, 6706900.0)]
 
 
 def main():

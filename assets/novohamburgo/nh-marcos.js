@@ -17,7 +17,7 @@ window.MTAIlhaMarcos = (() => {
     let v = 0;
     const o = {
       // polígono convexo; "fora" diz para que lado olha; cel = [linha, coluna]
-      face(pts, fora, cor, cel, uv) {
+      face(pts, fora, cor, cel = LISO, uv) {
         // normal somada em todo o leque: três pontos em linha não estragam a face
         const a = pts[0]; let n = [0, 0, 0];
         for (let i = 1; i < pts.length - 1; i++) { const u = [0, 1, 2].map(q => pts[i][q] - a[q]), w = [0, 1, 2].map(q => pts[i + 1][q] - a[q]); n[0] += u[1] * w[2] - u[2] * w[1]; n[1] += u[2] * w[0] - u[0] * w[2]; n[2] += u[0] * w[1] - u[1] * w[0]; }

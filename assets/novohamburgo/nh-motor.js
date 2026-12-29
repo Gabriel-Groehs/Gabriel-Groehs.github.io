@@ -146,6 +146,7 @@ window.MTAIlha = (() => {
   const marcos = D.marcos.map(([n, x, z, bairro]) => [n, x + OX, z, bairro]);
   function zone(X, z, soBairro) {
     if (X < LIMITE) return null;
+    const parque = window.VSSapucaia?.zona(X - OX, z); if (parque) return parque;
     let nome = null, melhor = 130, vila = null, perto = 2500;
     for (const [n, x, y, bairro] of marcos) {
       const d = Math.hypot(X - x, z - y);
@@ -165,7 +166,7 @@ window.MTAIlha = (() => {
       ctx.fillRect(t.x - px - .5, t.z - pz - .5, LADO + 1, LADO + 1);
     }
     // o mar, no litoral: da linha da costa para fora
-    const costa = pz > 14600 && window.MTAIlhaMarcosDados?.litoral?.costa;
+    const costa = pz > 19600 && window.MTAIlhaMarcosDados?.litoral?.costa;
     if (costa) {
       ctx.fillStyle = "#4d86a8"; ctx.beginPath(); let n = 0, u = 0;
       for (let k = 0; k < costa.length; k += 4) { const x = costa[k] + OX - px, z = costa[k + 1] - pz; if (Math.hypot(x, z) > 900) continue; if (!n++) ctx.moveTo(x + 1500, z); ctx.lineTo(x, z); u = z; }
@@ -676,13 +677,13 @@ window.MTAIlha = (() => {
   function plantarCapim(X, z) {
     if (Math.hypot(X - capimX, z - capimZ) < 3 && capimEm === est.montados) return;
     capimX = X; capimZ = z; capimEm = est.montados;
-    const e = capim.instanceMatrix.array, a0 = Math.round(X / VAO), b0 = Math.round(z / VAO), n = Math.ceil(RAIO_CAPIM / VAO), tunel = z > 14070 && z < 14950 ? window.VSTunel : null;
+    const e = capim.instanceMatrix.array, a0 = Math.round(X / VAO), b0 = Math.round(z / VAO), n = Math.ceil(RAIO_CAPIM / VAO), tunel = z > 19070 && z < 19950 ? window.VSTunel : null;
     let k = 0;
     for (let b = b0 - n; b <= b0 + n; b++) for (let a = a0 - n; a <= a0 + n; a++) {
       const h = Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1, h2 = h * 97 % 1, x = (a + h - .5) * VAO, y = (b + h2 - .5) * VAO, d = Math.hypot(x - X, y - z);
       if (d > RAIO_CAPIM || k >= CAPIM || tunel?.dentro(x - OX, y)) continue;
       const t = tiles.get(Math.floor((x - OX) / LADO) + "_" + Math.floor(y / LADO)), c = t?.classe?.[((y - t.z) / CLASSE | 0) * (LADO / CLASSE) + ((x - t.x) / CLASSE | 0)];
-      if (c !== 2 && c !== 5 || c === 2 && h2 > .72 || height(x, y) < .75 || window.VSPraca?.limpo(x - OX, y) || t.calcada?.[(y - t.z | 0) * LADO + (x - t.x | 0)]) continue;
+      if (c !== 2 && c !== 5 || c === 2 && h2 > .72 || height(x, y) < .75 || window.VSPraca?.limpo(x - OX, y) || window.VSZoo?.limpo(x - OX, y) || t.calcada?.[(y - t.z | 0) * LADO + (x - t.x | 0)]) continue;
       const some = Math.min(1, (RAIO_CAPIM - d) / 9), alt = (c === 2 ? .09 + .10 * h : .24 + .42 * h) * some, l = (c === 2 ? .5 : .8) * (.7 + .6 * h2) * (.5 + .5 * some), g = h * 6.28, co = Math.cos(g) * l, si = Math.sin(g) * l;
       e.set([co, 0, -si, 0, 0, alt, 0, 0, si, 0, co, 0, x, height(x, y) - SOLO - .01, y, 1], k++ * 16);
     }
@@ -767,7 +768,7 @@ window.MTAIlha = (() => {
         const i = a[k] * .05 / CLASSE | 0, j = a[k + 1] * .05 / CLASSE | 0;
         for (let q = -8; q <= 8 && !praia; q += 4) for (let p = -8; p <= 8; p += 4) if (t.classe?.[Math.max(0, Math.min(lc - 1, j + q)) * lc + Math.max(0, Math.min(lc - 1, i + p))] === 1) praia = true;
         const c = t.classe?.[Math.min(lc - 1, j) * lc + Math.min(lc - 1, i)], h = (a[k] * 7 + a[k + 1] * 13 & 1023) / 1023;
-        sorte[+(praia && t.z >= 14000 ? h < .75 : (c === 2 || c === 3) && h < .05 && !window.VSPraca?.naPraca(t.x - OX + a[k] * .05, t.z + a[k + 1] * .05))].push(k);
+        sorte[+(praia && t.z >= 19000 ? h < .75 : (c === 2 || c === 3) && h < .05 && !window.VSPraca?.naPraca(t.x - OX + a[k] * .05, t.z + a[k + 1] * .05))].push(k);
       }
       sorte.forEach((lista, palma) => lista.length && passo(() => {
         const m = new Inst(palma ? geoPalmeira : geoArvore, M.planta, lista.length), e = m.instanceMatrix.array;
@@ -929,7 +930,7 @@ window.MTAIlha = (() => {
     const local = zone(X, z, true), pe = passeioEm(X - OX, z, 4);
     if (pe && pe[1] < md) { ruaAtual = pe[0]; return { nome: pe[0], sub: "Calçadão · " + local }; }
     ruaAtual = e?.name ?? null;
-    if (!e) return { nome: local, sub: z > 14950 ? "Litoral Norte" : "Vale do Sinos" };
+    if (!e) return { nome: local, sub: z > 19950 ? "Litoral Norte" : "Vale do Sinos" };
     // próxima esquina no sentido em que o jogador olha
     const yaw = dbg.player.mode === "car" ? dbg.player.car?.yaw : dbg.player.yaw, fx = Math.sin(yaw ?? 0), fz = Math.cos(yaw ?? 0);
     let no = e.dx * fx + e.dz * fz > 0 ? e.b : e.a, veio = e, cruza = null;
@@ -1004,7 +1005,7 @@ window.MTAIlha = (() => {
       return;
     }
     if (!agua.rio && agua.m.material.uniforms.uSwell) { agua.rio = true; barrento(agua.m.material); }
-    if (agua.m.material.uniforms.uBarro) { const b = foco.z > 14500 ? 0 : 1, u = agua.m.material.uniforms; if (u.uBarro.value !== b) { u.uBarro.value = b; u.uSwell.value = b ? .22 : agua.onda; } }
+    if (agua.m.material.uniforms.uBarro) { const b = foco.z > 19500 ? 0 : 1, u = agua.m.material.uniforms; if (u.uBarro.value !== b) { u.uBarro.value = b; u.uSwell.value = b ? .22 : agua.onda; } }
     // agua.js já faz o mar seguir a câmera (uSwell); só o plano original precisa ser levado
     if (!agua.m.material.uniforms.uSwell) { agua.m.position.x = Math.round(foco.x / 50) * 50; agua.m.position.z = Math.round(foco.z / 50) * 50; }
     const x0 = Math.round(foco.x / 1024) * 1024 - JANELA / 2, z0 = Math.round(foco.z / 1024) * 1024 - JANELA / 2;

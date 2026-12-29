@@ -315,8 +315,8 @@ window.MTACidadeNH = (() => {
       const serra = lim((VALE.z0 + 6000 - z) / 9000), leste = lim((x - VALE.x1 + 2000) / 8000), vale = 16 + 210 * serra + 60 * leste + ruido(x, z) * (14 + 90 * serra + 26 * leste);
       if (!k) { HOR[j * HX + i] = Math.max(d ? 1.5 : e, e * (1 - f) + vale * f); continue; }
       // litoral: onde a borda já é mar, segue mar; o resto é campo baixo, com o morro da divisa continuando para os lados
-      const morro = 70 * lim((z - 14000) / 330) * (1 - lim((z - 14560) / 520));
-      HOR[j * HX + i] = e < .2 && z > 15000 ? -9 : Math.max(d ? 1.5 : e, e * (1 - f) + (5 + ruido(x, z) * 2.2 + morro) * f);
+      const morro = 70 * lim((z - 19000) / 330) * (1 - lim((z - 19560) / 520));
+      HOR[j * HX + i] = e < .2 && z > 20000 ? -9 : Math.max(d ? 1.5 : e, e * (1 - f) + (5 + ruido(x, z) * 2.2 + morro) * f);
     } }
   const dentro = (x, z) => REGS.some(r => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
   /** Altura do lado de fora do mapa, nos mesmos triângulos do desenho. */

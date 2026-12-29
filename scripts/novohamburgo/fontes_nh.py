@@ -35,11 +35,11 @@ from shapely.geometry import box, shape as forma
 REGIAO = os.environ.get('REGIAO', 'vale')
 MAR = REGIAO == 'mar'
 RAIZ = Path.home() / ('mgta-fontes/mar' if MAR else 'mgta-fontes/nh')
-BBOX = (-30.036, -50.228, -29.943, -50.078) if MAR else (-29.8135, -51.205, -29.565, -51.010)            # sul, oeste, norte, leste
-# Pedaços baixados do OSM: o miolo (Novo Hamburgo, São Leopoldo, Estância Velha), o norte (Ivoti) e o leste (Campo Bom).
-PARTES = {'': BBOX} if MAR else {'': (-29.795, -51.205, -29.620, -51.055), 'n': (-29.620, -51.205, -29.565, -51.010), 'l': (-29.795, -51.055, -29.620, -51.010), 's': (-29.8135, -51.205, -29.795, -51.010)}
+BBOX = (-30.036, -50.228, -29.943, -50.078) if MAR else (-29.8586, -51.205, -29.565, -51.010)            # sul, oeste, norte, leste
+# Pedaços baixados do OSM: o miolo (Novo Hamburgo, São Leopoldo, Estância Velha), o norte (Ivoti) o leste (Campo Bom) e o sul (Unisinos e Sapucaia do Sul).
+PARTES = {'': BBOX} if MAR else {'': (-29.795, -51.205, -29.620, -51.055), 'n': (-29.620, -51.205, -29.565, -51.010), 'l': (-29.795, -51.055, -29.620, -51.010), 's': (-29.8135, -51.205, -29.795, -51.010), 'p': (-29.8586, -51.205, -29.8135, -51.010)}
 UTM = Transformer.from_crs(4326, 32722, always_xy=True)
-DIVISA = 14000                                         # z onde o Vale acaba e o litoral começa
+DIVISA = 19000                                         # z onde o Vale acaba e o litoral começa
 E0, N0 = 487000.0, 6716000.0                            # origem do jogo, no Centro de Novo Hamburgo
 BLOCO = 2500
 OVERPASS = ('https://overpass-api.de/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass.private.coffee/api/interpreter')
@@ -47,9 +47,9 @@ AGENTE = {'User-Agent': 'mapa-3d-geodata/1.0'}
 T0 = time.time()
 trava = threading.Lock()
 if MAR:       # o litoral é levado para baixo do Vale: a RS-030 entra no mapa a sul da ponta da BR-116
-    E0, N0 = 579200.0, 6701900.0
+    E0, N0 = 579200.0, 6706900.0
 LIMITES_VALE_X0 = -6500
-LIMITES_MAR = (-4500, DIVISA, 8500, 25000)
+LIMITES_MAR = (-5000, DIVISA, 8500, 30000)
 
 AREAS = ('natural~"^(sand|beach|dune|wood|scrub|grassland|water|wetland|bare_rock)$"',
          'landuse~"^(grass|forest|meadow|recreation_ground|reservoir|basin|industrial|commercial|retail|cemetery|village_green|farmland)$"',

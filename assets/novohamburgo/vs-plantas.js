@@ -174,11 +174,23 @@ window.VSPlantas = (() => {
     oswaldo: ["Escola Oswaldo Cruz", 0xe9c23a, "Ensino Fundamental", "Laboratório de ciências", [
       { t: "Frações na cuca", l: ["Uma cuca inteira cortada em 8 pedaços iguais.", "Cada pedaço é um oitavo da cuca.", "Comeu 2 pedaços? Foram 2/8, que é o mesmo que 1/4.", "Dividir em cima e embaixo por 2 não muda o valor."], p: "Se você come 4 dos 8 pedaços, comeu…", o: ["um quarto da cuca", "metade da cuca", "a cuca inteira"], c: 1 },
       { t: "Quem foi Oswaldo Cruz", l: ["Médico e sanitarista brasileiro, viveu de 1872 a 1917.", "Combateu a febre amarela, a peste e a varíola no Rio.", "Mandou caçar o mosquito e os ratos, não o doente.", "Em 1904 a vacina obrigatória virou revolta na rua."], p: "Quem transmite a febre amarela na cidade?", o: ["O rato", "A água da chuva", "O mosquito"], c: 2 }]],
+    un_a02: ["Biblioteca Unisinos", 0x17607a, "Acervo e pesquisa", "Sala de estudos", [
+      { t: "Como citar sem copiar", l: ["Ideia dos outros tem dono: cite o autor.", "Copiou igual? Aspas, autor, ano e página.", "Disse com as tuas palavras? Autor e ano.", "No fim, a lista de referências em ordem."], p: "Copiou o trecho igualzinho. O que não pode faltar?", o: ["Aspas e a fonte", "Letra maior", "Um desenho"], c: 0 },
+      { t: "Pergunta boa de pesquisa", l: ["Tema não é pergunta: tema é assunto.", "Pergunta boa cabe numa frase.", "E dá para responder com dados.", "Se a resposta é óbvia, pergunte outra coisa."], p: "Qual destas é uma pergunta de pesquisa?", o: ["Trânsito", "O trem reduz o tempo de viagem no Vale?", "Gosto de trem"], c: 1 }]],
+    un_b09: ["Setor B", 0x5f8f4a, "Biologia", "Laboratório de microscopia", [
+      { t: "Bichos do Rio dos Sinos", l: ["O Sinos nasce em Caraá e deságua no Delta do Jacuí.", "O banhado segura a cheia e limpa a água.", "Ali vivem capivara, jacaré-de-papo-amarelo e garça.", "Sem banhado, a enchente chega mais forte."], p: "O que o banhado faz numa cheia?", o: ["Segura parte da água", "Acelera o rio", "Nada"], c: 0 },
+      { t: "Cadeia alimentar", l: ["A planta produz; quem come planta consome.", "Predador come consumidor.", "Fungo e bactéria devolvem tudo ao solo.", "Tirou um elo, a cadeia inteira sente."], p: "Quem devolve os nutrientes ao solo?", o: ["Os predadores", "Fungos e bactérias", "As plantas"], c: 1 }]],
+    un_e03: ["Setor E · E03", 0xb58a4a, "Jogos Digitais", "Laboratório de jogos", [
+      { t: "Quadros por segundo", l: ["O jogo desenha uma imagem de cada vez.", "Sessenta por segundo dá dezesseis milissegundos cada.", "Longe do jogador, desenhe menos detalhe.", "É assim que cabe uma cidade inteira na tela."], p: "A 60 quadros por segundo, cada quadro tem cerca de…", o: ["16 ms", "60 ms", "1 segundo"], c: 0 },
+      { t: "Diversão se projeta", l: ["Todo jogo tem regra, objetivo e retorno.", "Fácil demais entedia; difícil demais irrita.", "O desafio cresce junto com quem joga.", "E teste com gente de verdade, sempre."], p: "O que acontece com um jogo fácil demais?", o: ["Entedia", "Vicia", "Trava"], c: 0 }]],
+    un_e11: ["Setor E · E11", 0x3a5f8f, "Economia", "Sala de dados", [
+      { t: "Inflação no carrinho", l: ["Inflação é a alta geral dos preços, não de um só.", "O IPCA acompanha uma cesta de consumo.", "Cada item pesa conforme o gasto das famílias.", "Tomate caro sozinho não é inflação."], p: "O IPCA mede…", o: ["o preço do tomate", "a variação de uma cesta de preços", "o salário mínimo"], c: 1 },
+      { t: "Média engana, mediana ajuda", l: ["A média soma tudo e divide.", "Um valor gigante puxa a média para cima.", "A mediana é o do meio, com todos em fila.", "Salário se descreve melhor pela mediana."], p: "Entra um milionário no ônibus. O que muda mais?", o: ["A média", "A mediana", "As duas igual"], c: 0 }]],
     faccentro: ["Faccentro", 0xf2a51f, "Curso técnico", "Laboratório de ciências", [
       { t: "Regra de três na vida real", l: ["Regra de três compara grandezas proporcionais.", "Se 3 pares levam 6 metros de cadarço…", "…5 pares levam 10 metros.", "Multiplica cruzado e divide pelo que sobrou."], p: "Se 2 cucas levam 6 ovos, 5 cucas levam…", o: ["10 ovos", "15 ovos", "30 ovos"], c: 1 },
       { t: "Currículo que abre porta", l: ["Uma página basta para começar.", "Primeiro o contato, depois o que você sabe fazer.", "Ponha resultado, não só tarefa.", "E confira o português duas vezes."], p: "O que valoriza um currículo?", o: ["Resultados do que você fez", "Dez páginas", "Foto de óculos escuros"], c: 0 }]]
   };
-  const PROPRIAS = ["faccentro", "oswaldo"];      // escolas fora do câmpus: não contam para o diploma da Feevale
+  const PROPRIAS = ["faccentro", "oswaldo", "un_a02", "un_b09", "un_e03", "un_e11"];      // escolas fora do câmpus: não contam para o diploma da Feevale
   const chaves = Object.keys(CURSOS), feitas = () => (window.MTACidadeKit.world.save.vsAulas ??= {});
   const vivas = new Map();                 // endereço → salas de aula montadas
   function quadro(s) {
@@ -299,7 +311,7 @@ window.VSPlantas = (() => {
     }
   });
   function laboratorio(c, m, chave, x0, x1, z0, z1) {
-    const { box, shape, H, ponto, world, label } = c, L = z1 - z0, C = x1 - x0, xm = (x0 + x1) / 2, cor = CURSOS[chave][1], tipo = { fv_branco: "pc", fv_bicolor: "pc", fv_azul: "quim", fv_verde: "quim", faccentro: "quim", oswaldo: "quim", fv_vermelho: "corpo", fv_amarelo: "moda", fv_rosa: "tv", fv_lilas: "juri", fv_arenito: "maq", fv_cinza: "brinq", fv_marrom: "obs", fv_conv: "coz" }[chave];
+    const { box, shape, H, ponto, world, label } = c, L = z1 - z0, C = x1 - x0, xm = (x0 + x1) / 2, cor = CURSOS[chave][1], tipo = { fv_branco: "pc", fv_bicolor: "pc", fv_azul: "quim", fv_verde: "quim", faccentro: "quim", oswaldo: "quim", un_a02: "pc", un_b09: "quim", un_e03: "pc", un_e11: "pc", fv_vermelho: "corpo", fv_amarelo: "moda", fv_rosa: "tv", fv_lilas: "juri", fv_arenito: "maq", fv_cinza: "brinq", fv_marrom: "obs", fv_conv: "coz" }[chave];
     for (const z of [z0 + L * .3, z0 + L * .72]) for (const x of [xm - C * .25, xm + C * .25]) m.luz(x, z, H - .1, 1.4, .3);
     const n = Math.max(2, Math.floor(C / 2.1)), px = i => x0 + (i + .5) * C / n; let msg = "";
     if (tipo === "pc") { const al = []; for (let i = 0; i < n; i++) for (const z of [z0 + 1.6, z0 + 4.2, z0 + 6.8]) if (z < z1 - 1.8) { m.mesaEscritorio(px(i), z, 0, 0, 0xe7e2d6, 1); if ((i + z | 0) % 2) al.push([px(i), z + .72, 2]); } turma(c, al); msg = chave === "fv_bicolor" ? "Carteira simulada subiu 1,2%. Aula prática concluída." : "Programa compilou de primeira. Milagre!"; }
@@ -439,6 +451,7 @@ window.VSPlantas = (() => {
     for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, v = l + 12 * Math.max(0, ((x - q.c[0]) * q.n[0] + (z - q.c[1]) * q.n[1]) / 10); if (v > ml) { ml = v; const s = Math.sign(area); r = { x, z, nx: (b[1] - a[1]) / l * s, nz: -(b[0] - a[0]) / l * s, L: l }; } }
     return r;
   }
+  for (const k of chaves) { const q = OB[k]; if (!q || !k.startsWith("un_")) continue; const p = porta(q); lugares.push({ nome: "Unisinos · " + CURSOS[k][0], cat: "escola", x: p.x + p.nx * .3, z: p.z + p.nz * .3, nx: p.nx, nz: p.nz, w: 6, alt: 12, planta: bloco(k, k === "un_a02" ? 34 : 30, 19), apaga: /^$/ }); }
   for (const k of chaves) { const q = OB[k]; if (!q || PROPRIAS.includes(k)) continue; const p = porta(q); lugares.push({ nome: "Feevale · " + CURSOS[k][0], cat: "escola", x: p.x + p.nx * .3, z: p.z + p.nz * .3, nx: p.nx, nz: p.nz, w: 6, alt: 12, planta: bloco(k, 34, 21), apaga: /^$/ }); }
   if (OB.faccentro) { const q = OB.faccentro, p = naFrente(q, 0, .12); lugares.push({ nome: "Faccentro", cat: "escola", x: p[0], z: p[1], nx: q.n[0], nz: q.n[1], w: 6, alt: 11, planta: bloco("faccentro", 30, 19) }); }
   for (const q of [...window.VSCalcadao?.portas ?? [], ...window.VSAvenidas?.portas ?? []]) lugares.push({ ...q, planta: q.planta === "oswaldo" ? bloco("oswaldo", 30, 19) : q.planta });

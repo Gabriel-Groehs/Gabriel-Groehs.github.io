@@ -58,11 +58,12 @@ T0 = time.time()
 DESTINOS = [('Centro · Praça do Imigrante', 417, -53), ('Bourbon Shopping', 25, -15), ('Av. Maurício Cardoso', 1221, 22), ('Catedral São Luiz', 153, -167), ('Hamburgo Velho', 2300, -1340), ('Parcão de Novo Hamburgo', 2352, -300),
             ('Feevale Campus II', 1500, -2300), ('Feevale Campus I', 2012, -816), ('Fenac', -300, 1700), ('Canudos', 'Canudos'), ('Rondônia', 'Rondônia'), ('Santo Afonso', 'Santo Afonso'),
             ('Boa Saúde', 'Boa Saúde'), ('Roselândia', 'Roselândia'), ('Santuário das Mães', -300, -3440), ('Estância Velha', -3806, -3867), ('Campo Bom · Largo Irmãos Vetter', 7323, -859), ('Campo Bom · Parcão', 7884, -1239), ('Campo Bom · Parque do CEI', 8140, -500), ('Ivoti · Centro', -2589, -10317), ('Ivoti · Ponte do Imperador', -2289, -11388), ('Ivoti · Núcleo Enxaimel', -2202, -11454), ('Scharlau', 'Scharlau'),
-            ('São Leopoldo · Centro', -1288, 8217), ('São Leopoldo · Rua Grande', -1130, 8700), ('Unisinos', -1900, 11950), ('Santuário Padre Reus', -993, 10813), ('Feitoria', 'Feitoria')]
-CENTROS = [(250, -150, 950), (-1150, 8700, 800), (-3700, -3900, 500), (2200, -1250, 350), (7380, -850, 550), (-2600, -10350, 550), (4550, -10950, 450)]      # comércio no térreo
+            ('São Leopoldo · Centro', -1288, 8217), ('São Leopoldo · Rua Grande', -1130, 8700), ('Unisinos', -1900, 11950), ('Santuário Padre Reus', -993, 10813), ('Feitoria', 'Feitoria'),
+            ('Sapucaia do Sul · Centro', -1430, 15440), ('Sapucaia do Sul · Zoológico', -3853, 12399), ('Esteio · Centro', -3880, 18190), ('Esteio · Parque Assis Brasil', -4640, 18560)]
+CENTROS = [(250, -150, 950), (-1150, 8700, 800), (-3700, -3900, 500), (2200, -1250, 350), (7380, -850, 550), (-2600, -10350, 550), (4550, -10950, 450), (-1350, 15450, 450), (-3850, 18150, 500)]      # comércio no térreo
 if MAR:
-    DESTINOS = [('Tramandaí · Centro', 4210, 19350), ('Tramandaí · Beira-mar', 5000, 20130), ('Plataforma de Pesca', 4790, 21650), ('Imbé · Centro', 5020, 18330), ('Barra do Rio Tramandaí', 5420, 18520), ('Saída do túnel', -3300, 15350)]
-    CENTROS = [(4200, 19400, 900), (4950, 18300, 500)]
+    DESTINOS = [('Tramandaí · Centro', 4210, 24350), ('Tramandaí · Beira-mar', 5000, 25130), ('Plataforma de Pesca', 4790, 26650), ('Imbé · Centro', 5020, 23330), ('Barra do Rio Tramandaí', 5420, 23520), ('Saída do túnel', -4431.7, 19945)]
+    CENTROS = [(4200, 24400, 900), (4950, 23300, 500)]
 espec = importlib.util.spec_from_file_location('piloto', ROOT / 'scripts/manezinho/gerar_piloto_geografico.py')
 piloto = importlib.util.module_from_spec(espec)
 espec.loader.exec_module(piloto)
@@ -115,9 +116,9 @@ def poligonos(e):
 
 
 # ---------------------------------------------------------------- só no litoral: mar, praia, serra e a estrada com o túnel
-SERRA = (14060, 15150)             # faixa de morro entre as duas regiões (z), por onde passa o túnel
+SERRA = (19060, 20150)             # faixa de morro entre as duas regiões (z), por onde passa o túnel
 MEIA_VALA = 27                     # meia largura do corte da estrada no morro (m); o túnel é tampado por cima no jogo (vs-tunel.js)
-TROCA_RS030 = (-3891, 18501)       # onde a estrada nova encontra a RS-030 de verdade
+TROCA_RS030 = (-3891, 23501)       # onde a estrada nova encontra a RS-030 de verdade
 
 
 def oceano(areas):
@@ -145,10 +146,10 @@ def ligacao():
     for v in vale:
         if v['hw'] in ('motorway', 'trunk'):
             for k in (0, -1):
-                if abs(v['p'][k][1] - DIVISA) < 1 and abs(v['p'][k][0] + 3290) < 250:
+                if abs(v['p'][k][1] - DIVISA) < 1 and abs(v['p'][k][0] + 4450) < 250:
                     pontas.append((tuple(v['p'][k]), k, v['mao'], v['w']))
     m = np.mean([q[0] for q in pontas], 0)
-    k = np.array([[m[0], DIVISA + 95], [m[0] - 5, DIVISA + 350], [m[0], 14900], [m[0] - 30, 15500], [m[0] - 160, 16300], [m[0] - 420, 17200], [TROCA_RS030[0] - 60, 18050], TROCA_RS030], float)
+    k = np.array([[m[0], DIVISA + 95], [m[0] + 5, DIVISA + 350], [m[0] + 10, DIVISA + 900], [m[0] + 60, DIVISA + 1500], [m[0] + 180, DIVISA + 2300], [m[0] + 340, DIVISA + 3200], [TROCA_RS030[0] - 60, DIVISA + 4050], TROCA_RS030], float)
     # curva suave: corta os cantos quatro vezes (Chaikin) e reparte a cada 20 m
     for _ in range(4):
         k = np.vstack([k[:1], np.stack([k[:-1] * .75 + k[1:] * .25, k[:-1] * .25 + k[1:] * .75], 1).reshape(-1, 2), k[-1:]])
@@ -220,7 +221,7 @@ def praia_e_serra(R, mar, eixo):
     vale = np.load(Path.home() / 'mgta-fontes/nh/proc/h.npy', mmap_mode='r')[-1]
     borda = np.interp(gx[0], fontes.LIMITES_VALE_X0 + np.arange(len(vale)) * PASSO, vale)
     z = gz - DIVISA
-    ruido = 15 * np.sin(gx * .0061 + 1.1) * np.cos(gz * .0083) + 9 * np.sin(gx * .017 - gz * .011) + 5 * np.sin(gx * .041 + gz * .037)
+    ruido = 15 * np.sin(gx * .0061 + 1.1) * np.cos((gz - 5000) * .0083) + 9 * np.sin(gx * .017 - (gz - 5000) * .011) + 5 * np.sin(gx * .041 + (gz - 5000) * .037)
     morro = (74 + 26 * np.sin(gx * .0021 + .6) + ruido) * smooth(20, 330, z) * (1 - smooth(560, 1080, z))
     base = borda[None, :] * (1 - smooth(0, 700, z)) + np.where(R.solo, R.h, .4) * smooth(0, 700, z)
     faixa = z < 1090
@@ -1037,7 +1038,7 @@ def arvores(b, alto, pols, perto, mata, foto, osm):
     x0, z0, n = b[0] * BLOCO, b[1] * BLOCO, BLOCO // 2
     aff = rasterio.Affine(2, 0, x0, 0, 2, z0)
     ocupa = [(q, 1) for q in shapely.buffer(pols, 2.6)] if pols else []
-    ocupa += [(v['linha'].buffer(MEIA_VALA + 20 if v['rotulo'].startswith('BR-290') and v['p'][0][1] < 14200 and v['w'] > 10 else v['w'] / 2 + 1.3), 1) for v in perto]
+    ocupa += [(v['linha'].buffer(MEIA_VALA + 20 if v['rotulo'].startswith('BR-290') and v['p'][0][1] < 19200 and v['w'] > 10 else v['w'] / 2 + 1.3), 1) for v in perto]
     livre = rasterize(ocupa, out_shape=(n, n), transform=aff, all_touched=True, dtype='uint8') == 0 if ocupa else np.ones((n, n), bool)
     floresta = rasterize([(q, 1) for q in mata], out_shape=(n, n), transform=aff, dtype='uint8') if mata else np.zeros((n, n), np.uint8)
     h = np.where(livre & (alto >= 3) & (alto <= 33), alto, 0)

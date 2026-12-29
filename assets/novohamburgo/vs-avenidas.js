@@ -1,4 +1,5 @@
 /* Vale dos Sinos GTA — fachadas das avenidas: Pedro Adams, Maurício Cardoso, Primeiro de Março, Bento Gonçalves, Independência (São Leopoldo),
+   Sapucaia e João Pereira de Vargas (Sapucaia do Sul), Presidente Vargas e Padre Claret (Esteio),
    Brasil (Campo Bom) e outras. Contorno, altura e nome das lojas vêm dos dados (dados/avenidas.js, scripts/novohamburgo/avenidas.py); a fachada em si
    é sorteada de um repertório de tipos comuns no Vale, sempre a mesma para o mesmo prédio: é reconstrução plausível, não cópia de foto.
    De longe cada quadra é uma malha simples; a menos de PERTO metros entra a detalhada, montada um prédio por quadro. Entra depois de nh-cidade.js. */
@@ -10,7 +11,7 @@ window.VSAvenidas = (() => {
   const METAL = [12, 4], VIDRO = [8, 3], REBOCO = [8, 0], TELHA = [7, 0], PORTA = [11, 7], TIJOLO = [12, 0], OX = () => window.MTAIlha.OX;
   const PERTO = 210, SOLTA = 290, QUADRA = 110, LADO = 500;
   const est = { predios: 0, pulados: 0, reais: 0, quadras: 0, detalhadas: 0, msMax: 0, erro: "" }, portas = [], quadras = [];
-  const COMERCIO = /Pedro Adams|Primeiro de Março|Independência|Lima e Silva|Cinco de Abril|Joaquim Nabuco|Brasil|David Canabarro/, FINA = /Maurício Cardoso|Nicolau Becker/;
+  const COMERCIO = /Pedro Adams|Primeiro de Março|Independência|Lima e Silva|Cinco de Abril|Joaquim Nabuco|Brasil|David Canabarro|Sapucaia|Lúcio Bittencourt|Nossa Senhora|Sete|7 de Setembro|Presidente Vargas|Padre Claret|24 de Agosto|Coronel Serafim/, FINA = /Maurício Cardoso|Nicolau Becker/;
   const PAREDES = [0xefe6d4, 0xe9d9b8, 0xd9d6cd, 0xc9d3d6, 0xe3c9a6, 0xd9b9a0, 0xf1efe8, 0xcfd6c4, 0xe6d3cf, 0xb9bfc2, 0xdcc48f, 0xc7a58a, 0xa9b4ba, 0xead9a0, 0xbfae9a, 0xe9e4da], FRISOS = [0xffffff, 0xf3efe4, 0x8a5a44, 0x6d7478, 0xb99a66, 0x7a3030, 0x3f4a52, 0xd9d4c8], TOLDOS = [0xa8322a, 0x1f6b45, 0x23365f, 0xd98a1c, 0x5a2a5f, 0x3a3f44];
   const LETRAS = [["#2c3140", "#f2e8d2"], ["#7a2c22", "#fff3d6"], ["#f3e6c8", "#6b3a1f"], ["#1c5f9f", "#ffffff"], ["#0f7a4d", "#ffffff"], ["#46306b", "#f3d9e8"], ["#e9e6dc", "#26282b"], ["#26282b", "#f0c12c"], ["#b5301f", "#ffffff"], ["#f0b429", "#3a1c12"], ["#ffffff", "#8c1c24"]];
 

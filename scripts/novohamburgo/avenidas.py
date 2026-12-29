@@ -24,12 +24,16 @@ DADOS = Path(__file__).resolve().parents[2] / 'assets/novohamburgo/dados'
 NH = [-900, -1700, 2700, 1500]
 SL = [-2300, 7200, 300, 9900]
 CB = [6600, -1800, 8600, 400]
+SA = [-2400, 14700, -500, 16300]      # Sapucaia do Sul
+ES = [-4300, 17400, -3000, 18950]     # Esteio
 RUAS = {
     'Avenida Pedro Adams Filho': NH, 'Avenida Doutor Maurício Cardoso': NH, 'Avenida Primeiro de Março': NH, 'Avenida Nações Unidas': NH, 'Avenida Nicolau Becker': NH,
     'Rua Bento Gonçalves': NH, 'Rua Joaquim Nabuco': NH, 'Rua Lima e Silva': NH, 'Rua Júlio de Castilhos': NH, 'Rua Cinco de Abril': NH, 'Rua Marcílio Dias': NH,
     'Rua Joaquim Pedro Soares': NH, 'Rua Gomes Portinho': NH, 'Rua David Canabarro': NH, 'Rua General Osório': NH,
-    'Rua Independência': SL, 'Rua Primeiro de Março': SL, 'Avenida João Corrêa': SL, 'Rua São Joaquim': SL, 'Avenida Dom João Becker': SL,
+    'Rua Independência': [SL, SA], 'Rua Primeiro de Março': SL, 'Avenida João Corrêa': SL, 'Rua São Joaquim': SL, 'Avenida Dom João Becker': SL,
     'Avenida Brasil': CB, 'Avenida Adriano Dias': CB, 'Avenida dos Estados': CB,
+    'Avenida Sapucaia': SA, 'Avenida João Pereira de Vargas': SA, 'Avenida Lúcio Bittencourt': SA, 'Rua Nossa Senhora da Conceição': SA, 'Rua 7 de Setembro': SA, 'Rua Manoel Serafim': SA, 'Rua Coronel Serafim Pereira': SA,
+    'Avenida Presidente Vargas': ES, 'Avenida Padre Claret': ES, 'Rua 24 de Agosto': ES, 'Rua Maurício Cardoso': ES, 'Rua Padre Felipe': ES, 'Avenida Independência': ES,
 }
 
 
@@ -49,7 +53,7 @@ def main():
         l = [nos[a][:2], *[meio[i:i + 2] for i in range(0, len(meio), 2)], nos[b][:2]]
         x, z = l[0]
         c = RUAS.get(n)
-        alvo = bool(c) and c[0] < x < c[2] and c[1] < z < c[3]
+        alvo = bool(c) and any(q[0] < x < q[2] and q[1] < z < q[3] for q in (c if isinstance(c[0], list) else [c]))
         if alvo:
             achadas[n] = achadas.get(n, 0) + LineString(l).length
         vias.append((LineString(l), w, n if alvo else '', tipo))
