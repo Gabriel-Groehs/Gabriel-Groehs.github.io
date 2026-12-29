@@ -1,6 +1,6 @@
 # Vale dos Sinos GTA: plano de 10 horas em lotes
 
-Jogo: `vale_dos_sinos_gta.html` (o endereço antigo, `novo_hamburgo_gta.html`, leva para ele). Motor, carros, armas, pessoas e texturas vêm de `floripa_gta.html`. Ruas, relevo, prédios e endereços são de Novo Hamburgo, São Leopoldo, Campo Bom, Estância Velha e Ivoti.
+Jogo: `vale_dos_sinos_gta.html`. Motor, carros, armas, pessoas e texturas vêm de `floripa_gta.html`. Ruas, relevo, prédios e endereços são de Novo Hamburgo, São Leopoldo, Campo Bom, Estância Velha e Ivoti.
 
 | Lote | Entrega | Situação |
 |---|---|---|
