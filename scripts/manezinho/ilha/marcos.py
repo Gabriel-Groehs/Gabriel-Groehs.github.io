@@ -81,16 +81,22 @@ def predios():
 IGREJAS = {552374453: (0, -1, 0xD9A23C, 0x7F9AA6, 1, 1), 213868262: (0, -1, 0xC2A878, 0x1E2F6B, 0, 1), 265515790: (0, -1, 0xEE9A2A, 0x5FA8C4, 1, 1), 263197521: (0, 1, 0xE0B04A, 0x2F6B52, 1, 1),
            601402567: (0, 2, 0xD8B25E, 0x5A3A22, 1, 1), 1037000720: (0, 1, 0xC9A45C, 0x4A6B3C, 0, 1), 243318915: (0, -1, 0x4C86B8, 0x2C5C8C, 0, 1), 661616737: (0, 1, 0x4C86B8, 0x2C5C8C, 0, 1),
            265943894: (0, -1, 0xD9A23C, 0x3F6E8C, 0, 1), 244964328: (0, -1, 0x4C86B8, 0x274E78, 0, 1), 292899793: (1, 0, 0xCFC9BC, 0x3A3632, 0, 1), 673414588: (1, 0, 0xC8A07A, 0x4A2F22, 0, 1), 226063140: (0, 1, 0xC9A45C, 0x5A3A22, 1, 1),
-           263222374: (2, 1, 0xB8B0A0, 0x4A3A2A, 0, 0), 471184281: (0, -1, 0x4C86B8, 0x2C5C8C, 0, 1), 265345459: (0, 1, 0xD9A23C, 0x2F6B52, 0, 1), 243333809: (0, -1, 0xC9A45C, 0x5A3A22, 0, 0)}
+           263222374: (2, 1, 0xB8B0A0, 0x4A3A2A, 0, 0), 471184281: (0, -1, 0x4C86B8, 0x2C5C8C, 0, 1), 265345459: (0, 1, 0xD9A23C, 0x2F6B52, 0, 1), 243333809: (0, -1, 0xC9A45C, 0x5A3A22, 0, 0),
+           257834073: (0, -1, 0xC98A22, 0x4A3222, 0, 1), 1062190289: (0, 1, 0x4C86B8, 0x2C5C8C, 0, 1)}
+# nave e torre sem as capelas laterais: centro, largura, profundidade e frente (a planta em cruz engordava a igreja)
+NAVE = {257834073: (-7935, 1875, 18.5, 37, .85, .527)}
 FORA_IGREJA = ('Últimos Dias', 'Espírita', 'Gruta', 'Presbiteriana', 'Ortodoxa')
 # prédios históricos: parede, friso, andares, telhado de telha, platibanda com balaústres, porta e janelas em arco
-HISTORICOS = {150819853: ('Palácio Cruz e Sousa', 0xD9A09A, 0xF5F0E6, 2, 0, 1, 1), 156314044: ('Casa da Alfândega', 0xE9D7A6, 0xFBFAF4, 1, 1, 1, 1), 367730846: ('Museu da Escola Catarinense', 0xE8C98A, 0xFBFAF4, 2, 0, 1, 0),
+HISTORICOS = {161570165: ('Teatro Álvaro de Carvalho', 0xE6C9A8, 0xFBFAF4, 2, 0, 1, 1), 150819853: ('Palácio Cruz e Sousa', 0xD9A09A, 0xF5F0E6, 2, 0, 1, 1), 156314044: ('Casa da Alfândega', 0xE9D7A6, 0xFBFAF4, 1, 1, 1, 1), 367730846: ('Museu da Escola Catarinense', 0xE8C98A, 0xFBFAF4, 2, 0, 1, 0),
               975845465: ('Museu Victor Meirelles', 0xF3F0E8, 0x6E8FA8, 2, 1, 0, 0), 600833130: ('Instituto Histórico e Geográfico', 0xD8B7A0, 0xFBFAF4, 2, 0, 1, 0), 660805558: ('Casarão Aéropostale', 0xF3F0E8, 0x4C86B8, 1, 1, 0, 0),
               663542199: ('Casarão e Engenho dos Andrades', 0xF3F0E8, 0x4C86B8, 1, 1, 0, 0), 480850447: ('Ecomuseu do Ribeirão', 0xF3F0E8, 0xD9A23C, 1, 1, 0, 0), 268051786: ('Quartel da Polícia Militar', 0xE6D3A2, 0xFBFAF4, 2, 1, 0, 1),
               268051793: ('Quartel dos Bombeiros', 0xC9574A, 0xFBFAF4, 2, 1, 0, 1), 518432038: ('Patrimônio da União', 0xE3DCC8, 0xFBFAF4, 2, 0, 1, 0), 518089101: ('Antiga Hospedaria dos Imigrantes', 0xEADBB6, 0xFBFAF4, 1, 1, 0, 1),
               531522374: ('Casario da Rua Vidal Ramos', 0x9FBFB0, 0xFBFAF4, 2, 1, 1, 1), 663272145: ('Casarão do Centro', 0xE7B98A, 0xFBFAF4, 2, 1, 1, 0), 673944663: ('Casarão da Rua Tiradentes', 0xA9BFD2, 0xFBFAF4, 2, 1, 0, 1), 676849142: ('Sobrado da Praça XV', 0xE9CF8E, 0xFBFAF4, 2, 1, 1, 0),
               312105190: ('Sobrado histórico', 0xC9B0C4, 0xFBFAF4, 2, 1, 1, 1), 313433236: ('Sobrado histórico', 0xE6C6A0, 0xFBFAF4, 2, 1, 0, 1), 668280056: ('Casarão histórico', 0xB9CBA6, 0xFBFAF4, 2, 1, 0, 0), 686958845: ('Casarão da Praça', 0xEBD9B0, 0x8A5A3C, 2, 1, 0, 0),
-              686958847: ('Casarão da Praça 312', 0xD9A58E, 0xFBFAF4, 2, 1, 0, 1), 1046999628: ('Casarão histórico', 0xE9DFC8, 0x6B8F71, 2, 1, 0, 0), 984542930: ('Museu Naval', 0xF3F0E8, 0x4C6B8C, 1, 1, 0, 1), 663542202: ('Museu de Armas Major Lara Ribas', 0xF3F0E8, 0x8A5A3C, 1, 1, 0, 1)}
+              686958847: ('Casarão da Praça 312', 0xD9A58E, 0xFBFAF4, 2, 1, 0, 1), 1046999628: ('Casarão histórico', 0xE9DFC8, 0x6B8F71, 2, 1, 0, 0), 984542930: ('Museu Naval', 0xF3F0E8, 0x4C6B8C, 1, 1, 0, 1), 663542202: ('Museu de Armas Major Lara Ribas', 0xF3F0E8, 0x8A5A3C, 1, 1, 0, 1),
+              1062190292: ('Theatro Adolpho Mello', 0xE2B84F, 0xFBFAF4, 1, 1, 1, 1), 602259204: ('Museu Histórico Gilberto Gerlach', 0xEDE3CB, 0x8A5A3C, 2, 1, 0, 0), 1062190293: ('Casarão da Família Gerlach', 0xD9A58E, 0xFBFAF4, 2, 1, 0, 1),
+              1062190312: ('Casa da Cultura Nésia Melo da Silveira', 0x9FBFB0, 0xFBFAF4, 2, 1, 0, 0), 1062190291: ('Sobrado do Centro Histórico', 0xE9CF8E, 0x4C86B8, 2, 1, 0, 0), 605056093: ('Casario do Centro Histórico', 0xF3F0E8, 0x2F6B52, 1, 1, 0, 0),
+              605056095: ('Casario da Praça Hercílio Luz', 0xC9B0C4, 0xFBFAF4, 2, 1, 0, 1), 257834074: ('Salão Paroquial', 0xF3F0E8, 0xC98A22, 1, 1, 0, 1)}
 
 
 def malha(pol):
@@ -147,11 +153,14 @@ def main():
             continue
         vistos.add(ch)
         cand.append((nome, cat, x, z))
+    # agências Unicred que o OSM não tem, no ponto do endereço público (Estreito e Campeche: rua certa, número aproximado)
+    extras = {(x, z) for x, z in ((-476.6, -289.7), (-6325.9, -1323.1), (-3312.2, -322.4), (3913.7, -6914.9), (3493.5, 10856.4))}
+    cand += [('Unicred', 'banco', x, z) for x, z in sorted(extras)]
     faces = {}
     fora = 0
     for nome, cat, x, z in cand:
         p = Point(x, z)
-        k = arvore.query_nearest(p, max_distance=30, all_matches=False)
+        k = arvore.query_nearest(p, max_distance=150 if (x, z) in extras else 30, all_matches=False)
         if not len(k):
             fora += 1
             continue
@@ -280,6 +289,8 @@ def historia(saida, pols, arvore, ruas):
             livre = [len(arvore.query(Point(m + s * n * (d / 2 + 3)), predicate='intersects')) for s in (1, -1)]
             nota = [(q[0] if len(q) else 200) + 60 * l for q, l in zip(perto, livre)]
             n = n if nota[0] <= nota[1] else -n
+            if id_ in NAVE:
+                m, w, d, n = np.array(NAVE[id_][:2]), *NAVE[id_][2:4], np.array(NAVE[id_][4:])
             semente = int(id_) % 97
             est = IGREJAS.get(id_) or (2 if pol.area > 560 else 0, (-1, 1)[semente % 2], (0xD9A23C, 0x4C86B8, 0xC2A878, 0x6B9E86)[semente % 4], (0x5A3A22, 0x2C5C8C, 0x2F6B52)[semente % 3], semente % 2, 0)
             igrejas.append([nome, *(round(float(v), 1) for v in (*m, w, d)), *(round(float(v), 4) for v in n), *est, troca])

@@ -2,8 +2,8 @@
    Usado por ilha-motor.js e ilha-marcos.js. Texturas de asfalto, calçada e grama: Tevy, CC0 (ruas-texturas.js). */
 window.MTAIlhaVisual = (() => {
   "use strict";
-  const CEL = 256, GRADE = 8, LINHAS = 12;   // atlas 2048×3072: linhas = tipo de fachada (8 a 11: marcos), colunas = variações
-  const noite = { value: 0 };
+  const CEL = 256, GRADE = 8, LINHAS = 15;   // atlas 2048×3840: linhas = tipo de fachada (8 a 11: marcos; 12 torres; 13 mais lojas; 14 sobrados), colunas = variações
+  const noite = { value: 0 }, relevo = { value: 1 };
 
   // ---------------------------------------------------------------- atlas de fachadas
   // cor: pintura em claro (a cor da parede entra depois); máscara: R vidro, G pode acender, B recebe a cor da parede
@@ -60,7 +60,7 @@ window.MTAIlhaVisual = (() => {
     function letreiro(linha, coluna, texto, fundo, tinta) {
       return Object.fromEntries([0, 1, 2, 3].map(k => [`${linha},${coluna + k}`, () => {
         R(0, 0, CEL, CEL, fundo); Q(0, 0, CEL, CEL, "#000");
-        for (const [g, f] of [[c, tinta], [m, "#0f0"]]) { g.save(); g.translate(-k * CEL, 0); g.fillStyle = f; g.textAlign = "center"; g.textBaseline = "middle"; let t = 200; do g.font = `700 ${t}px Georgia, "Times New Roman", serif`; while (g.measureText(texto).width > CEL * 4 - 40 && --t); g.fillText(texto, CEL * 2, CEL / 2 + 6); g.restore(); }
+        for (const [g, f] of [[c, tinta], [m, "#0f0"]]) { g.save(); g.translate(-k * CEL, 0); g.fillStyle = f; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `700 200px Georgia, "Times New Roman", serif`; const w = g.measureText(texto).width, x = CEL * 4 - 40; if (w > x) g.font = `700 ${Math.floor(200 * x / w)}px Georgia, "Times New Roman", serif`; g.fillText(texto, CEL * 2, CEL / 2 + 6); g.restore(); }
       }]));
     }
     const des = {
@@ -107,17 +107,43 @@ window.MTAIlhaVisual = (() => {
         if (k === 0) portao(20, 216, 226, "#7b8488", 18); else if (k === 1) porta(80, 84, 176, "#59636a"); else if (k & 1) janela(0, 40, CEL, 56, { folhas: 4, apaga: 1 });
         calda();
       }])),
-      // 6 lojas no térreo
-      ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map(k => ["6," + k, () => {
-        const f = ["#1f4e79", "#a3322c", "#e0a526", "#2f6b46", "#32363a", "#7a3f7d", "#d9d4c7", "#c4571f"][k];
-        reboco(.7); solido(0, 26, CEL, 50, f); grad(0, 26, CEL, 50, "rgba(255,255,255,.18)", "rgba(0,0,0,.18)"); R(0, 76, CEL, 8, "rgba(0,0,0,.45)");
-        // letreiro: barras claras no lugar de letras, sem marca
-        for (let x = 44 + k * 4; x < 200; ) { const w = 7 + rnd() * 15; R(x, 42, w, 18, k === 2 || k === 6 ? "rgba(40,40,40,.8)" : "rgba(255,255,255,.88)"); x += w + 5; }
-        if (k === 3 || k === 7) { portao(12, 232, 170, "#b9bdbd", 8); return; }
-        vidro(12, 86, 232, 150, { a: "#8fa0a8", b: "#59666c", c: "#3b454a" });
-        for (let q = 0; q < 9; q++) R(22 + q * 24, 170 + rnd() * 30, 15, 40, `hsla(${rnd() * 360},40%,52%,.6)`);
-        solido(12, 236, 232, 20, "#6d6a63"); for (const x of [10, 128, 240]) solido(x, 84, 6, 172, "#d5d6d3");
-        solido(134, 92, 50, 164, "#9fb0b7"); vidro(138, 96, 42, 156);
+      // 6 e 13 lojas no térreo: dezesseis ramos, cada um com a sua vitrine
+      ...Object.fromEntries([["PADARIA", "#7a4a1f", "#fff3d6", 0], ["MODAS", "#1c1c1f", "#f4ead8", 1], ["FARMÁCIA", "#b3231f", "#fff", 2], ["PAPELARIA", "#1f4e79", "#fff", 3], ["ÓTICA", "#e9e6dd", "#1d3b52", 1], ["CAFÉ", "#3b2a20", "#f0d9a8", 0], ["CALÇADOS", "#8a2f45", "#fff", 1], ["CHAVEIRO", "#e0a526", "#2a2118", 4],
+        ["PET SHOP", "#2f7f79", "#fff", 3], ["BARBEARIA", "#22262b", "#d9b46a", 1], ["CELULARES", "#263a7a", "#fff", 2], ["LANCHES", "#c4571f", "#fff6dc", 0], ["PRESENTES", "#7a3f7d", "#fff", 3], ["CONFEITARIA", "#f0dfe2", "#7a2f45", 0], ["IMÓVEIS", "#2f6b46", "#fff", 5], ["ALUGA-SE", "#b9b6ad", "#3a3a38", 4]].map(([nome, f, letra, vit], k) => [(k < 8 ? "6," : "13,") + k % 8, () => {
+        reboco(.7); solido(0, 22, CEL, 56, f); grad(0, 22, CEL, 56, "rgba(255,255,255,.14)", "rgba(0,0,0,.20)"); R(0, 78, CEL, 8, "rgba(0,0,0,.45)");
+        for (const [g, q] of [[c, letra], [m, "#0f0"]]) { g.fillStyle = q; g.textAlign = "center"; g.textBaseline = "middle"; g.font = '700 38px "Barlow Condensed","Arial Narrow",Arial,sans-serif'; g.fillText(nome, 128, 51, 216); }
+        if (vit === 4) { portao(12, 232, 170, k === 15 ? "#a9adad" : "#8d9496", 8); if (k === 15) { R(84, 130, 88, 58, "#f6f1e2"); R(94, 142, 68, 8, "#a3322c"); R(94, 158, 68, 5, "#555"); R(94, 170, 50, 5, "#555"); } return; }
+        vidro(12, 86, 232, 150, { a: "#8c8f86", b: "#5f5d55", c: "#3b3a36" });
+        R(14, 92, 116, 5, "rgba(255,243,210,.85)"); R(190, 92, 50, 5, "rgba(255,243,210,.85)");
+        const x0 = 20, larg = 104;
+        if (vit === 0) { for (let q = 0; q < 3; q++) { R(x0, 126 + q * 34, larg, 4, "#c9b48c"); for (let w = 0; w < 7; w++) { c.fillStyle = `hsl(${24 + rnd() * 20},${50 + rnd() * 20}%,${38 + rnd() * 26}%)`; c.beginPath(); c.ellipse(x0 + 9 + w * 14.4, 121 + q * 34, 6.5, 5, 0, 0, 7); c.fill(); } } }
+        else if (vit === 1) for (let q = 0; q < 4; q++) { const x = x0 + 6 + q * 26, h = rnd() * 360; c.fillStyle = "#d9c2a8"; c.beginPath(); c.arc(x + 8, 118, 5, 0, 7); c.fill(); c.fillStyle = `hsl(${h},${20 + rnd() * 40}%,${24 + rnd() * 45}%)`; c.beginPath(); c.moveTo(x, 126); c.lineTo(x + 16, 126); c.lineTo(x + 19, 184); c.lineTo(x - 3, 184); c.fill(); R(x + 3, 184, 3, 40, "#2b2b2b"); R(x + 10, 184, 3, 40, "#2b2b2b"); }
+        else if (vit === 5) for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) { R(x0 + 4 + x * 34, 108 + y * 38, 28, 30, "#f4f2ea"); R(x0 + 6 + x * 34, 110 + y * 38, 24, 15, `hsl(${190 + rnd() * 60},35%,${50 + rnd() * 20}%)`); R(x0 + 7 + x * 34, 129 + y * 38, 18, 3, "#777"); }
+        else for (let q = 0; q < 4; q++) { R(x0, 124 + q * 30, larg, 3, "#d5d6d3"); for (let x = x0 + 2; x < x0 + larg - 8;) { const w = 5 + rnd() * 9, a = 11 + rnd() * 12; R(x, 124 + q * 30 - a, w, a, vit === 2 ? `hsl(${rnd() * 360},${10 + rnd() * 40}%,${60 + rnd() * 30}%)` : `hsl(${rnd() * 360},48%,${36 + rnd() * 26}%)`); x += w + 2; } }
+        solido(12, 236, 120, 20, "#6d6a63"); for (const x of [10, 130, 240]) solido(x, 84, 6, 172, "#d5d6d3");
+        solido(136, 90, 52, 166, "#9fb0b7"); vidro(140, 94, 44, 158, { a: "#7e7a6a", b: "#4d4a40", c: "#2e2d29" }); solido(178, 164, 3, 30, "#eee"); vidro(188, 98, 52, 138, { a: "#8c8f86", b: "#5f5d55", c: "#3b3a36" }); solido(188, 236, 52, 20, "#6d6a63");
+      }])),
+      // 12 torres: portaria, garagem, porta de sacada, janelas de dormitório, basculante e pedra
+      "12,0": () => { solido(0, 0, CEL, CEL, "#5a5148"); for (let y = 0; y < CEL; y += 64) for (let x = 0; x < CEL; x += 64) { const v = 74 + rnd() * 26; R(x + 1, y + 1, 62, 62, `rgb(${v | 0},${v * .92 | 0},${v * .84 | 0})`); for (let k = 0; k < 16; k++) R(x + rnd() * 60, y + rnd() * 60, 1 + rnd() * 3, 1 + rnd() * 2, `rgba(${rnd() < .5 ? "210,200,190" : "20,18,16"},.35)`); } },
+      "12,1": () => { solido(0, 0, CEL, CEL, "#2b2f32"); vidro(8, 6, 240, 250, { a: "#cbb68a", b: "#8f7850", c: "#4c4335" }); R(20, 20, 60, 8, "rgba(255,246,220,.95)"); R(170, 20, 60, 8, "rgba(255,246,220,.95)"); R(150, 150, 74, 8, "#d9c7a0"); R(154, 158, 66, 60, "#6e4f33"); c.fillStyle = "#2f5a2c"; c.beginPath(); c.ellipse(40, 176, 20, 34, 0, 0, 7); c.fill(); R(30, 206, 20, 26, "#c9c3b5"); for (const x of [0, 62, 125, 188, 250]) solido(x, 0, 6, CEL, "#c9cdce"); for (const x of [112, 138]) solido(x, 110, 4, 60, "#eceeee"); solido(0, 60, CEL, 5, "#c9cdce"); },
+      "12,2": () => { solido(0, 0, CEL, CEL, "#6b7074"); for (let y = 0; y < CEL; y += 32) { R(0, y, CEL, 3, "rgba(0,0,0,.4)"); R(0, y + 3, CEL, 2, "rgba(255,255,255,.16)"); } for (let x = 0; x < CEL; x += 85) R(x, 0, 3, CEL, "rgba(0,0,0,.22)"); grad(0, 0, CEL, 60, "rgba(0,0,0,.45)", "rgba(0,0,0,0)"); },
+      "12,3": () => { reboco(); solido(10, 34, 236, 222, "#3b4247"); vidro(16, 40, 226, 216, { cortina: 1, a: "#7d929c", b: "#34444e", c: "#1c252b" }); for (const x of [72, 128, 184]) solido(x, 40, 5, 216, "#3b4247"); grad(10, 34, 236, 46, "rgba(0,0,0,.6)", "rgba(0,0,0,0)"); },
+      "12,4": () => { reboco(); solido(10, 34, 236, 222, "#eceae4"); vidro(17, 41, 222, 215, { persiana: 1, a: "#8b9ca2", b: "#46555d", c: "#252e33" }); for (const x of [90, 162]) solido(x, 41, 5, 215, "#eceae4"); grad(10, 34, 236, 46, "rgba(0,0,0,.55)", "rgba(0,0,0,0)"); },
+      "12,5": () => { reboco(); janela(52, 70, 152, 118, { folhas: 3, persiana: 1, moldura: "#d8d8d4" }); },
+      "12,6": () => { reboco(); janela(24, 74, 118, 112, { cortina: 1, moldura: "#3f464b" }); janela(184, 74, 44, 44, { folhas: 1, moldura: "#3f464b" }); ar(180, 176); },
+      "12,7": () => { reboco(); janela(88, 74, 80, 60, { folhas: 1, travessa: 1 }); janela(88, 158, 80, 40, { folhas: 2, apaga: 1 }); },
+      // 14 sobrados: porta em arco, loja em arco, porta de verga reta, janela térrea; em cima porta-balcão em arco e reta, guilhotina e janela em arco
+      ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map(k => ["14," + k, () => {
+        reboco(1.3); const M = "#f7f4ec", som = (x, y, w) => R(x, y, w, 6, "rgba(40,34,26,.34)"), folha = (x, y, w, h, f) => { solido(x, y, w, h, f); for (let q = 0; q < 3; q++) { R(x + 8, y + 10 + q * h / 3, w - 16, h / 3 - 18, "rgba(0,0,0,.20)"); R(x + 8, y + 10 + q * h / 3, w - 16, 3, "rgba(0,0,0,.35)"); } };
+        const caixilho = (x, y, w, h) => { solido(x + w / 2 - 3, y, 6, h, M); for (let q = 1; q < 4; q++) solido(x, y + h * q / 4 - 2, w, 4, M); };
+        if (k === 0) { arco(58, 18, 140, 238, M, 14); arco(74, 34, 108, 222, "#2b4a3a"); for (const x of [78, 131]) folha(x, 98, 47, 158, "#345a46"); solido(74, 90, 108, 7, M); for (let q = -3; q < 4; q++) { c.save(); c.translate(128, 90); c.rotate(q * .44); c.fillStyle = M; c.fillRect(-2, -54, 4, 54); c.restore(); } }
+        else if (k === 1) { arco(34, 10, 188, 246, M, 14); arco(50, 26, 156, 230, "#8d7a58", 0, 1); R(56, 112, 144, 5, "rgba(255,240,205,.9)"); for (let q = 0; q < 3; q++) { solido(58, 150 + q * 34, 54, 4, "#6b4a30"); for (let x = 0; x < 5; x++) R(61 + x * 10, 134 + q * 34, 8, 16, `hsl(${rnd() * 360},42%,${34 + rnd() * 26}%)`); } solido(122, 100, 5, 156, "#4b3322"); solido(50, 100, 156, 6, "#4b3322"); solido(128, 112, 74, 144, "#3b3026"); vidro(134, 118, 62, 130, { a: "#9a8c6c", b: "#5e5340", c: "#352e24" }); }
+        else if (k === 2) { solido(56, 40, 144, 216, M); som(56, 34, 144); solido(46, 26, 164, 12, M); solido(70, 54, 116, 202, "#4a2f1e"); for (const x of [72, 129]) folha(x, 92, 55, 164, "#6d4327"); vidro(74, 58, 108, 30, { a: "#8fa0a6" }); }
+        else if (k === 3) { solido(66, 62, 124, 132, M); vidro(78, 74, 100, 108, { cortina: 1 }); caixilho(78, 74, 100, 108); solido(56, 192, 144, 12, M); som(56, 204, 144); solido(60, 50, 136, 12, M); R(20, 224, 216, 3, "rgba(60,50,38,.25)"); }
+        else if (k === 4 || k === 5) { if (k === 4) { arco(62, 12, 132, 244, M, 12); arco(76, 26, 104, 230, "#26313a", 0, 1); solido(76, 78, 104, 6, M); for (const x of [94, 128, 162]) solido(x - 2, 34, 4, 46, M); } else { solido(60, 26, 136, 230, M); solido(48, 12, 160, 14, M); som(48, 26, 160); vidro(74, 40, 108, 216, { cortina: 1 }); solido(74, 74, 108, 6, M); }
+          for (const x of [78, 131]) { vidro(x, 84, 47, 104, { cortina: 1 }); solido(x + 21, 84, 4, 104, M); solido(x, 134, 47, 4, M); solido(x, 188, 47, 68, "#efe9da"); R(x + 8, 198, 31, 46, "rgba(0,0,0,.14)"); } solido(126, 84, 5, 172, M); }
+        else if (k === 6) { solido(62, 44, 132, 160, M); solido(52, 30, 152, 14, M); som(52, 44, 152); vidro(76, 56, 104, 136, { cortina: 1 }); caixilho(76, 56, 104, 136); solido(52, 200, 152, 12, M); som(52, 212, 152); }
+        else { arco(62, 30, 132, 178, M, 12); arco(76, 44, 104, 152, "#33434d", 0, 1); solido(76, 96, 104, 5, M); solido(125, 50, 5, 146, M); solido(76, 146, 104, 4, M); solido(52, 200, 152, 12, M); som(52, 212, 152); }
       }])),
       // 7 coberturas e detalhes
       "7,0": () => { R(0, 0, CEL, CEL, "#e6ddd6"); Q(0, 0, CEL, CEL, "#00f"); for (let y = 0; y < 8; y++) for (let x = 0; x < 16; x++) { const g = c.createLinearGradient(x * 16, 0, x * 16 + 16, 0), v = .86 + rnd() * .14; g.addColorStop(0, `rgba(0,0,0,.42)`); g.addColorStop(.45, `rgba(255,255,255,${.35 * v})`); g.addColorStop(1, "rgba(0,0,0,.38)"); R(x * 16, y * 32, 16, 32, `rgba(${rnd() < .12 ? "60,50,44" : "255,240,230"},${.10 + rnd() * .16})`); R(x * 16, y * 32, 16, 32, g); R(x * 16, y * 32 + 28, 16, 4, "rgba(0,0,0,.40)"); } },
@@ -181,31 +207,77 @@ window.MTAIlhaVisual = (() => {
   const comRebate = p => { p.uniforms.uRebate = rebate; p.fragmentShader = troca("uniform float uRebate;\n" + p.fragmentShader, [["#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + REBATE]]); };
   const troca = (codigo, pares) => pares.reduce((t, [a, b]) => { if (!t.includes(a)) console.warn("Ilha visual: trecho ausente", a); return t.replace(a, b); }, codigo);
 
+  /** Térreo aberto (ilha-terreos.js): some com a fachada e o chão dentro das salas abertas. Só nos ladrilhos que têm sala. */
+  const furos = p => {
+    const u = window.MTAIlhaTerreos?.uniformes;
+    if (!u) return;
+    Object.assign(p.uniforms, u);
+    p.vertexShader = troca("uniform vec3 uAbO; varying vec3 vAb;\n" + p.vertexShader, [["#include <project_vertex>", "vAb = (modelMatrix * vec4(transformed, 1.)).xyz - uAbO;\n#include <project_vertex>"]]);
+    p.fragmentShader = troca("uniform int uAbN; uniform vec4 uAbA[12], uAbB[12]; varying vec3 vAb;\n" + p.fragmentShader, [["#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
+      for (int i = 0; i < 12; i++) { if (i >= uAbN) break; vec2 q = vAb.xz - uAbA[i].xy; float a = q.x * uAbA[i].z - q.y * uAbA[i].w, b = q.x * uAbA[i].w + q.y * uAbA[i].z; if (abs(a) < uAbB[i].x && abs(b) < uAbB[i].y && vAb.y > uAbB[i].z && vAb.y < uAbB[i].w) discard; }`]]);
+  };
+  /** Cor de destaque de cada torre: prumadas, peitoris, coroamento ou pilares, sorteados pelo número do prédio (o motor usa a mesma conta). */
+  const DESTAQUE = `
+    vec3 mtaCorDois(float id){ float k = mod(id, 8.); return k < 1. ? vec3(.30,.11,.06) : k < 2. ? vec3(.62,.47,.28) : k < 3. ? vec3(.10,.17,.25) : k < 4. ? vec3(.23,.25,.27) : k < 5. ? vec3(.55,.30,.17) : k < 6. ? vec3(.80,.77,.70) : k < 7. ? vec3(.28,.35,.30) : vec3(.42,.36,.30); }
+    vec3 mtaDestaque(vec3 cor, float id, float n, vec2 b, vec2 f, float tipo){
+      float m = mod(floor(id / 8.), 6.), s = 0.; if (tipo > 2.5 && (m < 1. || m > 2.5 && m < 4.)) m = 1.;
+      if (m < 1.) s = step(mod(b.x + id, 3.), .5);
+      else if (m < 2.) s = step(f.y, .27);
+      else if (m < 3.) s = step(n - 2.5, b.y);
+      else if (m < 4.) s = max(step(f.x, .10), step(.90, f.x));
+      else if (m < 5.) s = max(step(.93, f.y), step(f.y, .05));
+      return mix(cor, mtaCorDois(id), s);
+    }`;
   let folhas = null;
   /** recorta: malha de detalhes, em que o vão das grades é furado. */
-  function predio(T, tex, recorta = false) {
+  function predio(T, tex, recorta = false, furado = false) {
     if (!folhas) { const [cor, masc] = atlas(); folhas = [{ value: tex(cor, { mapa: true }) }, { value: tex(masc, { mapa: true, linear: true }) }]; }
     const [uCor, uMasc] = folhas;
     const m = new T.StandardMaterial({ vertexColors: true, roughness: .88, metalness: 0, side: 2 });
     m.onBeforeCompile = p => {
       comRebate(p);
-      Object.assign(p.uniforms, { uCor, uMasc, uNoite: noite });
+      if (furado) furos(p);
+      Object.assign(p.uniforms, { uCor, uMasc, uNoite: noite, uRelevo: relevo });
       p.vertexShader = troca("attribute vec4 aux; varying vec4 vAux; varying vec2 vBaia; varying vec3 vLoc;\n" + p.vertexShader, [["#include <begin_vertex>", "#include <begin_vertex>\nvAux = aux; vBaia = uv; vLoc = position;"]]);
-      p.fragmentShader = troca(`varying vec4 vAux; varying vec2 vBaia; varying vec3 vLoc; uniform sampler2D uCor, uMasc; uniform float uNoite;${RUIDO}\nvec3 mtaMasc; float mtaSorte;\n` + p.fragmentShader, [
+      p.fragmentShader = troca(`varying vec4 vAux; varying vec2 vBaia; varying vec3 vLoc; uniform sampler2D uCor, uMasc; uniform float uNoite, uRelevo;${RUIDO}${DESTAQUE}\nvec3 mtaMasc; float mtaSorte;\n` + p.fragmentShader, [
         ["#include <color_fragment>", `{
           vec4 a = floor(vAux + .5); vec2 b = floor(vBaia), f = clamp(fract(vBaia), .006, .994);
           float h = mtaH(b + a.y * 1.37), h2 = mtaH(b.yx * 1.7 + a.y * 2.11); mtaSorte = h2;
-          vec2 cel;                                             // coluna, linha
+          vec2 cel; float vira = 1.;                            // coluna, linha
           if (a.x > 6.5) cel = vec2(a.z, 7.);
+          else if (a.x > 5.5) {                                  // sobrado: portas alternadas embaixo, um só tipo de janela em cima
+            float s1 = mtaH(vec2(a.y, 3.7)), s2 = mtaH(vec2(a.y, 8.3)), par = mod(b.x, 2.);
+            cel = b.y > a.w - .5 ? vec2(6., 2.) : b.y < .5 ? vec2(a.z > 1.5 ? 3. : a.z > .5 ? (par < .5 ? 1. : s1 < .6 ? 0. : 2.) : (mod(b.x + floor(s1 * 3.), 3.) < .5 ? (s2 < .5 ? 0. : 2.) : 3.), 14.) : vec2(4. + floor(s2 * 3.99), 14.);
+          }
           else if (b.y > a.w - .5) cel = vec2(6. + step(.7, h), a.x);
-          else if (b.y < .5) cel = a.z > .5 ? vec2(floor(mtaH(vec2(floor(b.x / 3.), a.y * 1.9)) * 7.99), 6.) : a.x < .5 ? vec2(h < .22 ? 0. : h < .34 ? 1. : 2. + floor(h2 * 3.99), 0.) : vec2(floor(h * 1.99), a.x);
-          else cel = vec2(2. + floor((a.x > .5 && a.x < 1.5 ? mtaH(vec2(b.x, a.y)) : h) * 3.99), a.x);
+          else if (b.y < .5) { float lj = floor(mtaH(vec2(floor(b.x / 2.), a.y * 1.9)) * 15.99); cel = a.z > .5 ? vec2(mod(lj, 8.), lj < 7.5 ? 6. : 13.) : a.x < .5 ? vec2(h < .22 ? 0. : h < .34 ? 1. : 2. + floor(h2 * 3.99), 0.) : a.x < 1.5 && h > .5 ? vec2(2., 12.) : vec2(h < .5 ? 0. : 1., a.x);
+            if (a.z > .5) { f.x = 1. - f.x; vira = -1.; if (mod(b.x, 2.) > .5 && f.y > .69 && f.y < .92) f.x = .03; } }     // a parede corre da direita para a esquerda de quem olha; um letreiro por loja de dois vãos
+          else if (a.x > .5 && a.x < 1.5) {                     // torre: coluna de sacada e coluna de dormitório, sempre alinhadas de cima a baixo
+            float col = mtaH(vec2(b.x, a.y * 1.31)), par = mod(b.x + a.y, 2.), t1 = mod(a.y, 4.);
+            cel = par < .5 ? (t1 < 2. ? vec2(3. + t1, 12.) : vec2(t1, 1.)) : col < .34 ? vec2(5., 12.) : col < .62 ? vec2(6., 12.) : col < .78 ? vec2(7., 12.) : vec2(4. + step(.9, col), 1.);
+          }
+          else { float t1 = floor(mtaH(vec2(a.y, 5.3)) * 3.99), t2 = floor(mtaH(vec2(a.y, 9.1)) * 3.99); cel = a.x < .5 ? vec2(2. + floor(h * 3.99), 0.) : vec2(2. + (mtaH(vec2(b.x, a.y)) < .6 ? t1 : t2), a.x); }
           if (a.x > 7.5) { cel = vec2(a.z, a.y); mtaSorte = .8; }
-          vec2 o = vec2(cel.x, 11. - cel.y), esc = vec2(.125, 1. / 12.), dx = dFdx(vBaia) * esc, dy = dFdy(vBaia) * esc, q = (o + f) * esc;
-          vec3 t = textureGrad(uCor, q, dx, dy).rgb; mtaMasc = textureGrad(uMasc, q, dx, dy).rgb;
+          vec2 esc = vec2(.125, 1. / ${LINHAS}.), dx = dFdx(vBaia) * esc * vec2(vira, 1.), dy = dFdy(vBaia) * esc * vec2(vira, 1.), o = vec2(cel.x, ${LINHAS - 1}. - cel.y);
+          vec3 tinta = vColor.rgb;
+          if (a.x > .5 && a.x < 3.5 && a.w > 3.5 && vBaia.y > 1.) tinta = mtaDestaque(tinta, a.y, a.w, b, f, a.x);
+          mtaMasc = textureGrad(uMasc, (o + f) * esc, dx, dy).rgb;
+          // esquadria recuada: o vidro fica atrás do plano da parede e a quina do vão aparece de lado
+          float perto = 1. - smoothstep(45., 75., length(vViewPosition)); bool quina = false;
+          if (uRelevo > .5 && perto > 0. && a.x < 6.5 && vBaia.y > 0. && mtaMasc.b < .5) {
+            vec3 N = normalize(vNormal) * (gl_FrontFacing ? 1. : -1.), V = normalize(vViewPosition), U = (viewMatrix * vec4(0., 1., 0., 0.)).xyz, H = cross(U, N); H /= max(.05, length(H));     // face deitada não tem lado
+            float lado = dFdx(vBaia.x) * dot(dFdx(vViewPosition), H) + dFdy(vBaia.x) * dot(dFdy(vViewPosition), H);
+            float fundo = (b.y < .5 && a.z > .5 ? .30 : .20) * perto / max(.28, dot(V, N));
+            vec2 g = f + clamp(vec2(dot(V, H) * sign(lado) * vira / 3.2, -dot(V, U) / 3.05) * fundo, -.22, .22);
+            vec3 k = textureGrad(uMasc, (o + clamp(g, .006, .994)) * esc, dx, dy).rgb;
+            if (k.b > .5) quina = true; else { f = clamp(g, .006, .994); mtaMasc = k; }
+          }
+          vec3 t = textureGrad(uCor, (o + f) * esc, dx, dy).rgb;
           float suja = mtaN(vLoc.xz * .35 + vLoc.y * .22) * .6 + mtaN(vec2(vLoc.x + vLoc.z, vLoc.y * .3) * 1.7) * .4;
-          t *= mix(vec3(1.), vColor.rgb, mtaMasc.b) * mix(1., .80 + .28 * suja, mtaMasc.b);
-          if (a.x < 6.5) t *= .66 + .34 * smoothstep(0., .22, vBaia.y);   // sombra de contato e respingo no pé da parede
+          if (quina) { t = tinta * .46; mtaMasc = vec3(0.); }
+          else t *= mix(vec3(1.), tinta, mtaMasc.b) * mix(1., .80 + .28 * suja, mtaMasc.b);
+          if (a.x < 6.5 && vBaia.y < 0.) { t = mix(vec3(.46, .44, .41), vColor.rgb * .62, .35) * (.8 + .4 * suja); mtaMasc = vec3(0., 0., 1.); mtaSorte = 0.; }     // embasamento
+          else if (a.x < 6.5) t *= .66 + .34 * smoothstep(0., .22, vBaia.y);   // sombra de contato e respingo no pé da parede
           ${recorta ? "if (a.x > 6.5 && a.z > 4.5 && a.z < 5.5 && mtaMasc.b < .4) discard;" : ""}
           diffuseColor.rgb *= t;
         }`],
@@ -216,10 +288,10 @@ window.MTAIlhaVisual = (() => {
             float nuvem = mtaN(r.xz / (abs(r.y) + .25) * 2.3 + vLoc.xz * .01);
             vec3 sky = mix(vec3(.60,.64,.66), vec3(.24,.42,.68), ceu) + .22 * nuvem * ceu; if (r.y < 0.) sky = vec3(.16,.17,.17);
             totalEmissiveRadiance += mtaMasc.r * fr * sky * (1. - uNoite) * .9;
-            totalEmissiveRadiance += mtaMasc.g * step(.60, mtaSorte) * uNoite * mix(vec3(1.,.66,.32), vec3(.85,.9,1.), step(.9, mtaSorte)) * diffuseColor.rgb * 5.5; }`],
+            float acesa = fract(mtaSorte * 7.31); totalEmissiveRadiance += mtaMasc.g * step(.64, mtaSorte) * uNoite * mix(mix(vec3(1.,.55,.22), vec3(1.,.74,.42), acesa), vec3(.78,.88,1.), step(.93, mtaSorte)) * (.55 + .75 * acesa) * mix(diffuseColor.rgb, vec3(.42), .5) * 4.2; }`],
       ]);
     };
-    m.customProgramCacheKey = () => "ilha-predio" + recorta;
+    m.customProgramCacheKey = () => "ilha-predio" + recorta + furado;
     return m;
   }
 
@@ -293,7 +365,8 @@ window.MTAIlhaVisual = (() => {
         float g = mtaN(vChao * .23) * .6 + mtaN(vChao * 1.3) * .4, fino = mix(.5, mtaN(vChao * 70.), perto);
         vec3 laje = texture2D(map, vMapUv).rgb / .375; vec3 c; float j = 0., h = .5; mtaAlt = 0.;
         float lote = floor(q.x / 11.5), s = A.x < 1.5 ? .30 : mtaH(vec2(lote, A.z + 3.));
-        if (A.y > 2.5 && A.y < 3.5 && A.x > 38.) {   // calçadão de orla: paver em espinha de peixe, com tarja clara nas bordas (como na Beira-Mar Norte)
+        if (A.y > 5.5) c = vec3(.72);          // banco, floreira, lixeira e poste baixo: a cor vem do vértice
+        else if (A.y > 2.5 && A.y < 3.5 && A.x > 38.) {   // calçadão de orla: paver em espinha de peixe, com tarja clara nas bordas (como na Beira-Mar Norte)
           vec2 r = mat2(.7071, -.7071, .7071, .7071) * q / .105, i = floor(r); float m = mod(i.x - i.y, 4.);
           vec2 o = m < .5 ? vec2(0.) : m < 1.5 ? vec2(1., 0.) : m < 2.5 ? vec2(0., 0.) : vec2(0., 1.), b = (m < 1.5) ? vec2(2., 1.) : vec2(1., 2.);
           vec2 u = m < 1.5 ? vec2(fract(r.x) + o.x, fract(r.y)) : vec2(fract(r.x), fract(r.y) + 1. - o.y);
@@ -325,8 +398,9 @@ window.MTAIlhaVisual = (() => {
   /** Chão: de longe manda a foto aérea; de perto, o tipo de chão (R areia, G grama, B piso; 2 m por ponto) com textura e borda nítida. */
   function chao(T, tex, img) {
     const uGrama = { value: tex(img["fairway-grass-color"]) }, uTerra = { value: tex(img["asphalt-color"]) }, uLaje = { value: tex(img["paving-slabs-color"]) };
-    const compila = (p, uTipo) => {
+    const compila = (p, uTipo, furado) => {
       comRebate(p);
+      if (furado) furos(p);
       Object.assign(p.uniforms, { uGrama, uTerra, uLaje, uTipo });
       p.vertexShader = troca("varying vec2 vChao; varying vec2 vAlto;\n" + p.vertexShader, [["#include <begin_vertex>", "#include <begin_vertex>\nvChao = position.xz; vAlto = vec2(position.y, normal.y);"]]);
       p.fragmentShader = troca(`varying vec2 vChao; varying vec2 vAlto; uniform sampler2D uGrama, uTerra, uLaje, uTipo;${RUIDO}float mtaAlt;\n` + p.fragmentShader, [
@@ -344,6 +418,8 @@ window.MTAIlhaVisual = (() => {
         vec3 grama = pow(mix(g, g2, .35) / vec3(.075,.115,.031), vec3(1.35)) * mix(vec3(.052,.092,.020), vec3(.120,.125,.042), seca * .75) * (.62 + .72 * n) * (.75 + .5 * n3);
         float onda = sin((vChao.x * .8 + vChao.y * .6 + 1.7 * mtaN(vChao * .5)) * 14.) * .5 + .5, molhada = 1. - smoothstep(.10, .42, vAlto.x + (n - .5) * .16);
         vec3 duna = vec3(.56,.475,.335) * (.80 + .22 * n + .12 * mix(.5, n3, colado)) * (1. - .07 * onda * colado); duna = mix(duna, vec3(.225,.175,.115), molhada * .85);
+        // planície do litoral: chão nu claro na foto é areia, não barro
+        float arenosa = smoothstep(.09, .26, lum + (n - .5) * .08) * smoothstep(1.0, 1.18, borrada.r / max(borrada.b, .01)) * (1. - smoothstep(16., 34., vAlto.x)); terra = mix(terra, duna * vec3(.86,.85,.82) * (.72 + .28 * smoothstep(.12, .4, lum)), arenosa * .88);
         float j = mtaJunta(vChao * mat2(.8,.6,-.6,.8), vec2(2.4), .009); vec3 cim = mix(vec3(.205,.20,.188), vec3(lum) * .8 + .055, .45) * dot(texture2D(uLaje, vChao * .5).rgb / .375, vec3(.333)) * (.62 + .66 * n) * (.88 + .24 * n3) * (1. - .5 * j);
         vec3 det = mix(mix(mix(terra, cim, piso), grama, verde), duna, areia);
         det = mix(det, vec3(.082,.081,.079) * pow(t, vec3(1.4)) * (.72 + .55 * n) * (.8 + .4 * n3), vaga); verde *= 1. - vaga;
@@ -354,7 +430,7 @@ window.MTAIlhaVisual = (() => {
       }`],
         ["#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = mtaRelevo(normal, mtaAlt);"]]);
     };
-    return (mapa, tipo) => { const m = new T.StandardMaterial({ roughness: 1, metalness: 0, map: mapa }), u = { value: tipo }; m.onBeforeCompile = p => compila(p, u); m.customProgramCacheKey = () => "ilha-chao"; m.color.setScalar(1.45); m.userData.tipo = tipo; return m; };
+    return (mapa, tipo) => { const m = new T.StandardMaterial({ roughness: 1, metalness: 0, map: mapa }), u = { value: tipo }; m.onBeforeCompile = p => compila(p, u, m.userData.furado); m.customProgramCacheKey = () => m.userData.furado ? "ilha-chao-furado" : "ilha-chao"; m.color.setScalar(1.45); m.userData.tipo = tipo; return m; };
   }
 
   // ---------------------------------------------------------------- plantas: cartões com folhas recortadas
@@ -385,7 +461,34 @@ window.MTAIlhaVisual = (() => {
       comRebate(p);
       p.vertexShader = troca("varying float vSorte;\n" + p.vertexShader, [["#include <begin_vertex>", "#include <begin_vertex>\nvSorte = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);"]]);
       // a normal vem da copa inteira: os dois lados do cartão recebem a mesma luz
-      p.fragmentShader = troca("varying float vSorte;\n" + p.fragmentShader, [["#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(.80,.86,.80), vec3(1.22,1.10,.86), vSorte);"], ["#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;"]]);
+      p.uniforms.uNoite = noite;
+      // folha deixa passar luz: a sombra da copa não fica preta e o lado do sol não estoura
+      p.fragmentShader = troca("varying float vSorte; uniform float uNoite;\n" + p.fragmentShader, [["#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(.17,.19,.11) * (1. - uNoite);"], ["#include <lights_fragment_end>", "#include <lights_fragment_end>\nreflectedLight.directSpecular *= .12;"], ["#include <opaque_fragment>", "{ float L = dot(outgoingLight, vec3(.3,.6,.1)); if (L > .16) outgoingLight *= (.16 + (L - .16) * .5) / L; }\n#include <opaque_fragment>"], ["#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(.80,.86,.80), vec3(1.22,1.10,.86), vSorte);"], ["#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;"]]);
+    };
+    return m;
+  }
+  /** Copa contínua da mata vista de longe: coroas de árvore por ruído celular. Perto da câmera some e dá lugar às árvores de verdade. */
+  let matMata = null;
+  function mata(T) {
+    if (matMata) return matMata;
+    const m = matMata = new T.StandardMaterial({ color: 0xffffff, roughness: .95, metalness: 0, side: 2 });
+    m.onBeforeCompile = p => {
+      comRebate(p);
+      p.vertexShader = troca("varying vec2 vMata;\n" + p.vertexShader, [["#include <begin_vertex>", "#include <begin_vertex>\nvMata = (modelMatrix * vec4(position, 1.)).xz;"]]);
+      p.fragmentShader = troca(`varying vec2 vMata; ${RUIDO}vec2 mtaCoroa; float mtaFundo;\n` + p.fragmentShader, [
+        ["#include <color_fragment>", `{
+        float d = length(vViewPosition), corte = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+        if (smoothstep(66., 92., d) <= corte) discard;
+        vec2 pm = mod(vMata, 4096.), torto = vec2(mtaN(pm * .55), mtaN(pm * .55 + 31.)) + .5 * vec2(mtaN(pm * 1.7), mtaN(pm * 1.7 + 17.)) - .75; vec2 w = pm / 5.2 + torto * .55, g = floor(w); float a = 9., b = 9., id = 0.; vec2 v = vec2(0.);
+        for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 c = g + vec2(i, j); vec2 q = w - c - .5 - .72 * (vec2(mtaH(c), mtaH(c + 37.)) - .5); float r = .82 + .4 * mtaH(c + 11.), l = dot(q, q) / (r * r); if (l < a) { b = a; a = l; v = q / r; id = mtaH(c + 71.); } else b = min(b, l); }
+        float longe = smoothstep(500., 1800., d), folha = mtaN(vMata * 1.9) * .6 + mtaN(vMata * 5.3) * .4, mancha = mtaN(vMata / 46.) * .6 + mtaN(vMata / 170.) * .4;
+        mtaFundo = mix(1., smoothstep(-.12, .62, b - a), .62 * (1. - longe)); mtaCoroa = v * .62 * (1. - longe * .7);
+        // tufos de folha dentro de cada coroa, só até onde dá para ver
+        float perto = 1. - smoothstep(170., 420., d), tufo = .55;
+        if (perto > 0.) { vec2 u = pm / 1.35 + torto * .9, h = floor(u); float e = 9.; vec2 r = vec2(0.); for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 c = h + vec2(i, j), q = u - c - vec2(mtaH(c + 5.), mtaH(c + 53.)); float l = dot(q, q); if (l < e) { e = l; r = q; } } tufo = mix(.55, 1. - min(1., e * 1.15), perto); mtaCoroa += r * .55 * perto; }
+        vec3 c = mix(vec3(.030,.066,.017), vec3(.088,.135,.034), clamp(id * .65 + mancha * .5 - .08, 0., 1.)); c = mix(c, vec3(.115,.125,.045), step(.93, id) * .6); c = mix(c, vec3(.20,.13,.17), step(.988, id) * .5);
+        diffuseColor.rgb = c * (.5 + .7 * folha) * (.6 + .85 * tufo) * (.42 + .58 * mtaFundo) * (1.12 - .3 * min(a, 1.)); }`],
+        ["#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n{ vec3 n = normalize((vec4(normal, 0.) * viewMatrix).xyz); if (n.y < 0.) n = -n; n = normalize(n + vec3(mtaCoroa.x, .15, mtaCoroa.y) * 1.05); normal = normalize((viewMatrix * vec4(n, 0.)).xyz); }"]]);
     };
     return m;
   }
@@ -470,8 +573,8 @@ window.MTAIlhaVisual = (() => {
       g.fillStyle = "#fff"; g.textAlign = "center";
       if (p) { g.font = "600 15px Arial, sans-serif"; g.fillText(p[1].toUpperCase(), x + W / 2, y + 16); }
       const txt = p ? p[2] : nome;
-      let t = p ? 32 : 36;
-      do g.font = `700 ${t}px "Arial Narrow", Arial, sans-serif`; while (g.measureText(txt).width > W - 24 && --t > 11);
+      const t = p ? 32 : 36; g.font = `700 ${t}px "Arial Narrow", Arial, sans-serif`; const larg = g.measureText(txt).width;
+      if (larg > W - 24) g.font = `700 ${Math.max(11, Math.floor(t * (W - 24) / larg))}px "Arial Narrow", Arial, sans-serif`;
       g.fillText(txt, x + W / 2, y + (p ? 40 : 32));
     });
     const P = [], N = [], U = [], I = [];
@@ -525,5 +628,5 @@ window.MTAIlhaVisual = (() => {
     if (painel.sub.textContent !== info.sub) painel.sub.textContent = info.sub;
   }
 
-  return Object.freeze({ noite, rebate, predio, rua, tinta, calcada, chao, planta, geoArvore, geoPalmeira, geoCapim, imagens, placas, soltarPlacas, mostrarRua });
+  return Object.freeze({ noite, relevo, rebate, predio, rua, tinta, calcada, chao, planta, mata, geoArvore, geoPalmeira, geoCapim, imagens, placas, soltarPlacas, mostrarRua });
 })();

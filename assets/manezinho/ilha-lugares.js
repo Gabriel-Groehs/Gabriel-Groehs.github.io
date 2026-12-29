@@ -6,18 +6,28 @@ window.MTAIlhaLugares = (() => {
   "use strict";
   const D = window.MTAIlhaMarcosDados, I0 = 900, LONGE = 190, VAGAS = 64;
   if (!D) return undefined;
-  const OX = 20000, CAT = D.categorias;
+  const OX = 32000, CAT = D.categorias;
   // [fundo, letra] por marca; só nome e cores predominantes, sem logotipo
   const MARCAS = [[/banco do brasil|^bb\b/i, "#f7dc1b", "#1f3c88"], [/caixa/i, "#1c60ab", "#ffffff"], [/bradesco/i, "#c4122f", "#ffffff"], [/ita[uú]/i, "#ec7000", "#1a2a6c"], [/santander/i, "#d8141c", "#ffffff"],
-    [/unicred/i, "#0b6b3a", "#ffffff"], [/sicoob/i, "#04474f", "#c9d200"], [/sicredi/i, "#3b8f2b", "#ffffff"], [/banrisul/i, "#1261a6", "#ffffff"], [/havan/i, "#0b3f96", "#ffffff"], [/koerich/i, "#e3131b", "#ffffff"],
-    [/milium/i, "#e2231a", "#ffe600"], [/angeloni/i, "#b7121f", "#ffffff"], [/bistek/i, "#c8102e", "#ffffff"], [/imperatriz/i, "#1f7a3a", "#ffffff"], [/fort atacad/i, "#f58220", "#ffffff"], [/unimed/i, "#00995d", "#ffffff"], [/amp[eé]/i, "#1a1a1a", "#ffffff"],
+    [/unicred/i, "#0d4d3c", "#e0bd6a"], [/pratique/i, "#e8442a", "#ffffff"], [/smart fit/i, "#ffd400", "#17181a"], [/casas bahia/i, "#0a4fa3", "#ffffff"], [/magazine|magalu/i, "#0086ff", "#ffffff"], [/bob.?s\b/i, "#e4002b", "#ffffff"], [/subway/i, "#008c45", "#ffc600"], [/drogaraia|droga raia/i, "#1c8a6b", "#ffffff"], [/panvel/i, "#1c3f94", "#ffffff"], [/sa[oõ] jo[aã]o/i, "#c8102e", "#ffffff"], [/catarinense/i, "#e8112d", "#ffffff"], [/safra/i, "#0c2340", "#c9a45c"], [/daycoval|banco pan/i, "#123a6b", "#ffffff"], [/sicoob/i, "#04474f", "#c9d200"], [/sicredi/i, "#3b8f2b", "#ffffff"], [/banrisul/i, "#1261a6", "#ffffff"], [/havan/i, "#0b3f96", "#ffffff"], [/koerich/i, "#d2232a", "#ffffff"],
+    [/milium/i, "#e2231a", "#ffe600"], [/angeloni/i, "#b7121f", "#ffffff"], [/bistek/i, "#c8102e", "#ffffff"], [/imperatriz/i, "#1f7a3a", "#ffffff"], [/fort atacad/i, "#f58220", "#ffffff"], [/unimed/i, "#00995d", "#ffffff"], [/^amp[eé]\b/i, "#1a1a1a", "#ffffff"],
     [/koxixo/i, "#e9b52b", "#3b1d10"], [/pol[ií]cia militar|pmsc/i, "#1f2a24", "#f4e6b0"], [/pol[ií]cia/i, "#16233b", "#f3f3f3"], [/bombeiro/i, "#b3171d", "#ffffff"]];
   const CORES = { banco: ["#173a63", "#fff"], policia: ["#16233b", "#fff"], bombeiros: ["#b3171d", "#fff"], hospital: ["#f3f6f5", "#b3202c"], farmacia: ["#0f7a4d", "#fff"], mercado: ["#b5301f", "#fff3d6"], loja: ["#2c3140", "#f2e8d2"], restaurante: ["#5a2a1c", "#ffe7bd"],
     bar: ["#1d1b22", "#ffc45c"], cafe: ["#4a3223", "#f7e6cc"], posto: ["#145c39", "#ffe14a"], hotel: ["#23314d", "#f0d48c"], escola: ["#2b5a86", "#fff"], shopping: ["#efe9da", "#7a2c22"], publico: ["#3a4654", "#fff"], cultura: ["#5b2f59", "#ffe9c9"], escritorio: ["#353c44", "#e9edf0"], academia: ["#191b1e", "#f5c518"], predio: ["#2a3340", "#e9d8a6"], igreja: ["#8a6242", "#f3e3b4"], feira: ["#b8860b", "#fff"] };
   const lista = D.lugares.map(([nome, c, x, z, nx, nz, w, alt], k) => ({ k, nome, cat: CAT[c], x: x + OX, z, nx, nz, w, alt }))
     .concat((D.predios ?? []).map(([x, z, nx, nz, alt], k) => ({ k: 1e5 + k, nome: "Edifício", cat: "predio", x: x + OX, z, nx, nz, w: 4, alt })));
   // igrejas: a porta é a do modelo, sem letreiro; as históricas formam o roteiro
-  for (const [k, q] of (D.igrejas ?? []).entries()) lista.push({ k: 2e5 + k, nome: q[0].replace(/^Paróquia (de )?/, "Igreja "), cat: "igreja", x: q[1] + q[5] * (q[4] / 2 + .4) + OX, z: q[2] + q[6] * (q[4] / 2 + .4), nx: q[5], nz: q[6], w: 4, alt: 8, semPlaca: true, historica: !!q[12], friso: q[9] });
+  for (const [k, q] of (D.igrejas ?? []).entries()) {
+    const [nome, x, z, w, d, nx, nz, feitio, torres] = q, u = feitio || torres === 2 ? 0 : -torres * Math.max(2.3, Math.min(3.8, w * .3)) / 2;      // com uma torre só, a porta fica no eixo da nave
+    lista.push({ k: 2e5 + k, nome: nome.replace(/^Paróquia (de )?/, "Igreja "), cat: "igreja", x: x + nx * (d / 2 + .4) + nz * u + OX, z: z + nz * (d / 2 + .4) - nx * u, nx, nz, w: 4, alt: 8, semPlaca: true, historica: !!q[12], friso: q[9] });
+  }
+  // Catedral Metropolitana: a porta fica sob o pórtico de colunas do modelo
+  lista.push({ k: 4e5, nome: "Catedral Metropolitana", cat: "igreja", x: -120.13 + OX, z: -78.26, nx: -.42827, nz: .90365, w: 5, alt: 12, semPlaca: true, historica: true, friso: 0xd9a23c });
+  for (const [i, h] of (D.historicos ?? []).entries()) {        // casarões: a porta fica no modelo (ilha-marcos.js)
+    const q = lista.find(q => q.k < 1e5 && q.casarao === undefined && Math.abs(q.x - OX - h[7][0][0]) < 60 && Math.abs(q.z - h[7][0][1]) < 60 && window.MTAIlhaMarcos.dentroDe(h[8], q.x - OX - q.nx * .8, q.z - q.nz * .8));
+    if (q) { q.casarao = i; q.museu = ["cultura", "publico", "escritorio"].includes(q.cat); }
+    else lista.push({ k: 4.1e5 + i, nome: h[0], cat: "cultura", x: h[7][0][0] + OX, z: h[7][0][1], nx: 0, nz: 1, w: 4, alt: 4, semPlaca: true, casarao: i, criado: true, museu: true });
+  }
   { // Mercado Público: entradas no meio das duas fachadas longas
     const m = D.mercado, n = m.n[0], pt = i => [m.p[(i % n) * 2], m.p[(i % n) * 2 + 1]]; let cx = 0, cz = 0; for (let i = 0; i < n; i++) { cx += pt(i)[0] / n; cz += pt(i)[1] / n; }
     const l = Array.from({ length: n }, (_, i) => { const a = pt(i), b = pt(i + 1); return { a, b, L: Math.hypot(b[0] - a[0], b[1] - a[1]) }; }).sort((a, b) => b.L - a.L).slice(0, 2);
@@ -30,8 +40,30 @@ window.MTAIlhaLugares = (() => {
     const p = D.shopping.base.p, n = p.length / 2, dentroDe = (x, z) => { let d = false; for (let k = 0, j = n - 1; k < n; j = k++) if (p[k * 2 + 1] > z !== p[j * 2 + 1] > z && x < (p[j * 2] - p[k * 2]) * (z - p[k * 2 + 1]) / (p[j * 2 + 1] - p[k * 2 + 1]) + p[k * 2]) d = !d; return d; };
     for (const q of lista) if (!q.beiramar && dentroDe(q.x - OX - q.nx, q.z - q.nz)) q.noShopping = true;
   }
+  { // agências Unicred de verdade: endereço público de cada uma (as que o OSM não tem entram por marcos.py)
+    const AG = [["Centro · Rua Tenente Silveira, 315", -476.6, -289.7], ["Centro · perto da Ponte", -1024.3, -361.5], ["Santa Mônica · Av. Madre Benvenuta, 1273", 3867.4, -794.8], ["Kobrasol · Av. Lédio João Martins, 125", -6619.7, 255.2], ["Campinas · Terra Firme", -6325.9, -1323.1], ["Estreito · Rua Santos Saraiva", -3312.2, -322.4], ["Saco Grande · SC-401, 5500", 3913.7, -6914.9], ["Campeche · Rod. Francisco Magno Vieira", 3493.5, 10856.4]];
+    for (const [agencia, x, z] of AG) {
+      let m = null;
+      for (const q of lista) { const l = Math.hypot(q.x - OX - x, q.z - z); if (/unicred/i.test(q.nome) && !q.agencia && l < 220 && (!m || l < m.l)) m = { q, l }; }
+      if (m) Object.assign(m.q, { nome: "Unicred", cat: "banco", w: Math.max(m.q.w, 7.6), agencia });
+    }
+  }
+  { // agências Unicred, academias Pratique e lojas Koerich a mais, a pedido: ocupam só térreos de prédio sem nome no mapa
+    const bairros = [["Centro", -119, 3], ["Beira-Mar", 100, -1150], ["Agronômica", 1150, -2050], ["Trindade", 2700, 100], ["Itacorubi", 4500, -900], ["Santa Mônica", 3600, -500], ["Coqueiros", -2900, 900], ["Estreito", -2800, -900], ["Capoeiras", -4400, -400], ["Jardim Atlântico", -4300, -2300], ["Ingleses", 15300, -17000], ["Canasvieiras", 9066, -18200], ["Jurerê", 5400, -17000], ["Campeche", 5500, 9300], ["Lagoa", 8000, 900], ["Saco dos Limões", 1600, 1300]];
+    const vagos = lista.filter(q => q.cat === "predio");
+    bairros.forEach(([bairro, x, z], i) => ["Unicred", "Pratique", "Koerich"].forEach((nome, r) => {
+      if (lista.some(q => q.nome.includes(nome) && Math.hypot(q.x - OX - x, q.z - z) < 900)) return;
+      let m = null;
+      for (const q of vagos) { const l = Math.hypot(q.x - OX - x, q.z - z) + (i * 37 + r * 61) % 90; if (q.cat === "predio" && l < 1100 && (!m || l < m.l)) m = { q, l }; }
+      if (m) Object.assign(m.q, { nome, cat: ["banco", "academia", "loja"][r], w: 7.6, ...r ? {} : { agencia: bairro } });
+    }));
+  }
+  const marcaDe = q => { if (["policia", "bombeiros", "igreja", "feira", "shopping", "posto", "publico", "cultura", "escola"].includes(q.cat)) return null; const m = MARCAS.find(b => b[0].test(q.nome)); return m && q.w >= 3.4 && q.alt >= 3.9 ? [m[1], m[2]] : null; };
+  if (window.MTAIlhaFachadas !== undefined || document.documentElement.dataset.jogo === "floripa") for (const q of lista) if (marcaDe(q) && !/empresarial|associa[cç][aã]o|edif[ií]cio/i.test(q.nome)) q.fachada = true;
   const CEL = 120, grade = new Map(), chave = (x, z) => Math.floor(x / CEL) + "_" + Math.floor(z / CEL);
   for (const q of lista) { const c = chave(q.x, q.z); (grade.get(c) ?? grade.set(c, []).get(c)).push(q); }
+  /** Endereço criado por outro módulo (ilha-visitados.js). */
+  function incluir(q) { lista.push(q); const c = chave(q.x, q.z); (grade.get(c) ?? grade.set(c, []).get(c)).push(q); return q; }
   function perto(x, z, r) {
     const s = [];
     for (let i = Math.floor((x - r) / CEL); i <= Math.floor((x + r) / CEL); i++) for (let j = Math.floor((z - r) / CEL); j <= Math.floor((z + r) / CEL); j++)
@@ -43,24 +75,30 @@ window.MTAIlhaLugares = (() => {
   let ctx = null, tela = null, g = null, tex = null, placas = null, portas = null, px = NaN, pz = NaN, assinatura = "";
   const vaga = new Map(), livres = Array.from({ length: VAGAS }, (_, k) => k);
   function preparar(c) { ctx = c; }        // { T, V, textura, material, raiz, altura, pronto }
+  const TABUA = ["#24352b", "#38281d", "#1d2838", "#45211f", "#2a2a2c"].map(c => [c, "#efe0b8"]);
   function pintar(q, v) {
-    const X = (v % 4) * 512, Y = (v / 4 | 0) * 64, m = MARCAS.find(b => b[0].test(q.nome)), [fundo, tinta] = m ? [m[1], m[2]] : CORES[q.cat] ?? CORES.loja;
+    const X = (v % 4) * 512, Y = (v / 4 | 0) * 64, m = MARCAS.find(b => b[0].test(q.nome)), [fundo, tinta] = m && q.cat !== "cultura" ? [m[1], m[2]] : antiga(q) ? TABUA[q.k % 5] : CORES[q.cat] ?? CORES.loja;
     g.save(); g.beginPath(); g.rect(X, Y, 512, 64); g.clip();
     g.fillStyle = fundo; g.fillRect(X, Y, 512, 64);
     g.fillStyle = "rgba(255,255,255,.10)"; g.fillRect(X, Y, 512, 3); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(X, Y + 60, 512, 4);
     g.fillStyle = tinta; g.textAlign = "center"; g.textBaseline = "middle";
     // a tela do letreiro tem 512 px para q.w metros: a letra é comprimida na mesma proporção da placa
-    const prop = (q.w / altPlaca(q)) / 8, nome = q.nome;
-    let t = 44;
-    do g.font = `700 ${t}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`; while (g.measureText(nome).width / prop > 486 && --t > 15);
-    g.translate(X + 256, Y + 33); g.scale(Math.min(1 / prop, 486 / g.measureText(nome).width), 1);
+    const prop = ((antiga(q) ? Math.min(q.w, 4.6) : q.w) / altPlaca(q)) / 8, nome = q.nome;
+    // mede uma vez e calcula o corpo: medir a cada ponto travava o quadro quando várias placas chegavam juntas
+    const fonte = t => g.font = `700 ${t}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`; fonte(44);
+    const w44 = g.measureText(nome).width, t = Math.max(15, Math.min(44, Math.floor(44 * 486 * prop / w44))); if (t !== 44) fonte(t);
+    g.translate(X + 256, Y + 33); g.scale(Math.min(1 / prop, 486 * 44 / (w44 * t)), 1);
     g.fillText(nome, 0, 0);
     g.restore();
   }
-  const altPlaca = q => q.cat === "predio" ? .5 : Math.min(1, Math.max(.6, q.w * .16));
+  const corDe = q => { const m = MARCAS.find(b => b[0].test(q.nome)); return m && q.cat !== "cultura" ? [m[1], m[2]] : antiga(q) ? TABUA[q.k % 5] : CORES[q.cat] ?? CORES.loja; };
+  const terreo = () => window.MTAIlhaTerreos;
+  /** Em sobrado do centro histórico a placa é menor, de madeira escura com letra creme. */
+  const antiga = q => q.antiga ??= q.alt < 12.6 && !!window.MTAIlhaProjetos?.antigo(q.x - OX, q.z);
+  const altPlaca = q => q.cat === "predio" ? .5 : antiga(q) ? .55 : Math.min(1, Math.max(.6, q.w * .16));
   function montarPlacas(x, z) {
     const { T, V, raiz, altura } = ctx;
-    const aqui = perto(x, z, LONGE).filter(q => !q.beiramar && !q.noShopping && !q.semPlaca).slice(0, VAGAS), ids = new Set(aqui.map(q => q.k)), sig = aqui.map(q => q.k).sort().join();
+    const aqui = perto(x, z, LONGE).filter(q => !q.beiramar && !q.noShopping && !q.semPlaca && !q.fachada).slice(0, VAGAS), ids = new Set(aqui.map(q => q.k)), sig = aqui.map(q => q.k + (terreo()?.aberto(q) ? "a" : "")).sort().join();
     if (sig === assinatura) return;
     assinatura = sig;
     if (!tela) {
@@ -79,7 +117,7 @@ window.MTAIlhaLugares = (() => {
     const P = [], U = [], N = [], X = [], PP = [], PN = [], PU = [], PA = [], PC = [], PX = [], bx = Math.round(x), bz = Math.round(z);
     for (const q of aqui) {
       const h = altura(q.x + q.nx * 1.2, q.z + q.nz * 1.2), rx = q.nz, rz = -q.nx, ap = altPlaca(q), v = vaga.get(q.k), u0 = (v % 4) / 4, v1 = 1 - (v / 4 | 0) / 16;
-      const y1 = h + (q.cat === "predio" ? 3.22 : Math.min(4.25, Math.max(3, q.alt - .3))), y0 = y1 - ap, W = (q.cat === "predio" ? 3.4 : q.w) / 2;
+      const y1 = h + (q.cat === "predio" ? 3.22 : Math.min(antiga(q) ? 3.45 : 4.25, Math.max(3, q.alt - .3))), y0 = y1 - ap, W = (q.cat === "predio" ? 3.4 : antiga(q) ? Math.min(q.w, 4.6) : q.w) / 2;
       const p = (l, y, f) => [q.x + rx * l + q.nx * f - bx, y, q.z + rz * l + q.nz * f - bz];
       const quad = (a, b, c, d, n, uv) => { const o = P.length / 3; P.push(...a, ...b, ...c, ...d); N.push(...n, ...n, ...n, ...n); U.push(...uv); X.push(o, o + 1, o + 2, o, o + 2, o + 3); };
       const e = .004, borda = [u0 + .002, v1 - .004, u0 + .002, v1 - .004, u0 + .002, v1 - .004, u0 + .002, v1 - .004];
@@ -89,6 +127,7 @@ window.MTAIlhaLugares = (() => {
       quad(p(-W, y0, 0), p(-W, y0, .24), p(-W, y1, .24), p(-W, y1, 0), [-rx, 0, -rz], borda);
       quad(p(W, y0, .24), p(W, y0, 0), p(W, y1, 0), p(W, y1, .24), [rx, 0, rz], borda);
       // porta de vidro de duas folhas, onde dá para entrar
+      if (terreo()?.aberto(q)) continue;
       const w = Math.min(1.5, q.w * .38), o = PP.length / 3, topo = Math.min(y0 - .06, h + 2.7);
       PP.push(...p(-w, h - .1, .09), ...p(w, h - .1, .09), ...p(w, topo, .09), ...p(-w, topo, .09));
       for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { PU.push(a, b); PN.push(q.nx, 0, q.nz); PC.push(1, 1, 1); PA.push(8, 8, 2, 0); }
@@ -301,8 +340,9 @@ window.MTAIlhaLugares = (() => {
     pontos.length = 0;
     if (dentro) { pontos.push(...dentro.pontos); return; }
     const p = window.__mtaDebug.player.pos;
+    pontos.push(...terreo()?.pontos() ?? [], ...window.MTAIlhaAtlantis?.pontos() ?? [], ...window.MTAIlhaSaoJose?.pontos() ?? [], ...window.MTAIlhaTorres?.pontos() ?? [], ...window.MTAIlhaMajestic?.pontos() ?? []);
     for (const q of perto(p.x, p.z, 45)) {
-      if (q.noShopping) continue;
+      if (q.noShopping || terreo()?.aberto(q)) continue;
       const f = frente(q, 1.3), l = Math.hypot(p.x - f.x, p.z - f.z);
       if (l < 30) pontos.push({ ...f, range: q.beiramar ? 5 : 2.4, rise: 3, label: "Entrar · " + (q.nome === "Edifício" ? "edifício" : q.nome), use: () => entrar(q) });
     }
@@ -316,11 +356,32 @@ window.MTAIlhaLugares = (() => {
     // saiu por outro caminho (viagem, hospital, prisão): desmonta a visita
     if (dentro && Math.hypot(p.x - dentro.q.x, p.z - dentro.q.z) + Math.max(0, Math.abs(p.y - dentro.chegada.y) - 22) > 90) { dentro.grupos.forEach(o => { o.visible = false; }); dentro = null; }
     if (dentro && !dentro.terraco) vista(false);
+    if (!dentro) terreo()?.quadro();
     atualizarPontos();
     if (!dentro && (Math.hypot(p.x - px, p.z - pz) > 22 || assinatura === "") && ctx.pronto(p.x, p.z)) { px = p.x; pz = p.z; montarPlacas(p.x, p.z); }
   }
+  /** Entra e sai andando, sem tecla, onde o térreo não pôde ser aberto no lugar: basta encostar na porta. */
+  let ax = 0, az = 0, trava = 0;
+  function encostar() {
+    const d = window.__mtaDebug, p = d?.player?.pos;
+    if (!ctx || !p || p.x < 1e4 || d.state !== "play" || d.player.mode !== "foot") return;
+    const vx = p.x - ax, vz = p.z - az; ax = p.x; az = p.z;
+    const agora = performance.now();
+    if (agora < trava || Math.hypot(vx, vz) < .008 || Math.hypot(vx, vz) > 2) return;
+    if (dentro) {
+      const s = !dentro.terraco && dentro.pontos.find(q => /^Sair/.test(q.label));
+      if (s && Math.hypot(p.x - s.x, p.z - s.z) < 1.15 && Math.abs(p.y - s.y) < 2 && vx * Math.sin(s.yaw) + vz * Math.cos(s.yaw) < 0) { trava = agora + 1500; s.use(); }
+      return;
+    }
+    for (const q of perto(p.x, p.z, 7)) {
+      if (q.noShopping || q.semPlaca && !q.torre && q.cat !== "feira" || terreo()?.aberto(q) || q.cat === "posto") continue;
+      const a = p.x - q.x, b = p.z - q.z, f = a * q.nx + b * q.nz, l = Math.abs(a * q.nz - b * q.nx);
+      if (f > -.6 && f < .95 && l < (q.beiramar ? 4 : 1.1) && vx * q.nx + vz * q.nz < 0 && Math.abs(p.y - ctx.altura(q.x + q.nx * 1.2, q.z + q.nz * 1.2)) < 2) { trava = agora + 1500; entrar(q); return; }
+    }
+  }
+  setInterval(encostar, 60);
   /** Ícones no mapa grande: só de perto, e primeiro os de serviço. */
-  const LETRA = { banco: ["$", "#e8c468"], policia: ["P", "#8fb4ff"], bombeiros: ["B", "#ff9d7a"], hospital: ["H", "#ff8f86"], shopping: ["S", "#f3a6d0"], mercado: ["M", "#ffc78a"], bar: ["b", "#ffcf5a"], restaurante: ["r", "#ffb37c"], hotel: ["h", "#c7d3e6"], cultura: ["c", "#d8a8e8"], posto: ["g", "#8fe0a0"], igreja: ["✝", "#f6efd9"], feira: ["M", "#ffc78a"] };
-  const icones = m => lista.filter(q => q.cat !== "predio" && LETRA[q.cat] && (m < 2 || m < 7 && ["banco", "policia", "bombeiros", "hospital", "shopping"].includes(q.cat) || q.cat === "shopping" || q.historica || q.k === 3e5)).map(q => ({ nome: q.nome, x: q.x, z: q.z, letra: LETRA[q.cat][0], cor: LETRA[q.cat][1] }));
-  return Object.freeze({ lista, referencias, pontos, preparar, quadro, perto, entrar, sair, subir, icones, feitos, get dentro() { return dentro; } });
+  const LETRA = { casa: ["c", "#b7d6a3"], banco: ["$", "#e8c468"], policia: ["P", "#8fb4ff"], bombeiros: ["B", "#ff9d7a"], hospital: ["H", "#ff8f86"], shopping: ["S", "#f3a6d0"], mercado: ["M", "#ffc78a"], bar: ["b", "#ffcf5a"], restaurante: ["r", "#ffb37c"], hotel: ["h", "#c7d3e6"], cultura: ["c", "#d8a8e8"], posto: ["g", "#8fe0a0"], igreja: ["✝", "#f6efd9"], feira: ["M", "#ffc78a"] };
+  const icones = m => [...lista, ...m < 1.2 ? window.MTAIlhaCasas?.lista ?? [] : []].filter(q => q.cat !== "predio" && LETRA[q.cat] && (q.agencia || m < 2 || m < 7 && ["banco", "policia", "bombeiros", "hospital", "shopping"].includes(q.cat) || q.cat === "shopping" || q.historica || q.k === 3e5)).map(q => ({ nome: q.nome, x: q.x, z: q.z, letra: q.agencia ? "U" : LETRA[q.cat][0], cor: q.agencia ? "#5fd0a4" : LETRA[q.cat][1] }));
+  return Object.freeze({ antiga, corDe, marcaDe, textura: (...a) => ctx.textura(...a), redesenhar: () => { assinatura = ""; }, lista, incluir, referencias, carimbar, pontos, preparar, quadro, perto, entrar, sair, subir, icones, feitos, get dentro() { return dentro; } });
 })();

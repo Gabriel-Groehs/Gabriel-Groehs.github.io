@@ -469,11 +469,13 @@ window.MTAVida = (() => {
     const lightMats = { r: null, b: null };
 
     function edgePoint(e, dir, s, off) {
+      if (e.eixo) return window.MTAIlha.faixa(e, dir, s, off);   // ruas com curva (Floripa)
       if (dir > 0) return { x: e.a.x + e.dx * s - e.dz * off, z: e.a.z + e.dz * s + e.dx * off };
       const r = e.len - s;
       return { x: e.a.x + e.dx * r + e.dz * off, z: e.a.z + e.dz * r - e.dx * off };
     }
     function nearestEdge(x, z, drivable = true) {
+      if (x > 1e4 && window.MTAIlhaSocorro) return window.MTAIlhaSocorro.rua(x, z);
       let best = null, bd = 1e18;
       for (const e of D.EDGES) {
         if (drivable && e.st === "calcadao") continue;
@@ -502,7 +504,7 @@ window.MTAVida = (() => {
       }
       return { dist, next };
     }
-    function lane(e) { return e.median ? 5.4 : e.w / 4; }
+    function lane(e) { if (e.eixo) return e.oneway ? 0 : Math.min(.8, e.w / 4); return e.median ? 5.4 : e.w / 4; }
     function buildPath(spawn, target, F) {
       const path = [];
       const add = (e, dir, s0, s1) => {
@@ -561,7 +563,7 @@ window.MTAVida = (() => {
       if (!target) return null;
       // ponto de partida: 110–280 m do incidente pela via, fora da vista
       const F = field(target);
-      const cands = D.EDGES.filter(e => e.st !== "calcadao" && e.len > 20 && (F.dist.has(e.a) || F.dist.has(e.b)));
+      const cands = (x > 1e4 && window.MTAIlhaSocorro ? window.MTAIlhaSocorro.trechos(x, z) : D.EDGES).filter(e => e.st !== "calcadao" && e.len > 20 && (F.dist.has(e.a) || F.dist.has(e.b)));
       let spawn = null;
       for (let i = 0; i < 120 && !spawn; i++) {
         const e = pick(cands); if (!e) break;
@@ -654,11 +656,12 @@ window.MTAVida = (() => {
             for (let k = 0; k < P0.length; k++) {
               const a = P0[Math.max(0, k - 1)], b = P0[Math.min(P0.length - 1, k + 1)];
               const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
-              P0[k].x += dz / l * 6.2; P0[k].z -= dx / l * 6.2;
+              const lado = u.tx > 1e4 ? 2.6 : 6.2;
+              P0[k].x += dz / l * lado; P0[k].z -= dx / l * lado;
             }
             car.ai.angry = 0; car.ai.wait = 0;
           }
-          if (d < 15 || dg < 9 || (u.stuckT > 2.5 && d < 120) || (u.t > 70 && d < 60)) {
+          if (d < 15 || dg < 9 || (u.stuckT > 2.5 && d < (u.tx > 1e4 ? 45 : 120)) || (u.t > 70 && d < 60)) {
             u.state = "work"; u.t = 0;
             car.ai = null; car.driver = null;
             deployCrew(u);
@@ -702,7 +705,8 @@ window.MTAVida = (() => {
             const ne = nearestEdge(car.pos.x, car.pos.z);
             if (ne) {
               car.driver = "npc";
-              car.ai = { e: ne.e, dir: 1, s: ne.s, off: lane(ne.e), path: [], cruise: 10, stuck: 0, rev: 0, honk: 0, wait: 0, angry: 0 };
+              const dir = !ne.e.eixo || ne.e.oneway === 1 || Math.sin(car.yaw) * ne.e.dx + Math.cos(car.yaw) * ne.e.dz >= 0 ? 1 : -1;
+              car.ai = { e: ne.e, dir, s: dir > 0 ? ne.s : ne.e.len - ne.s, off: ne.e.eixo ? ne.e.w / 4 : lane(ne.e), path: [], cruise: 10, stuck: 0, rev: 0, honk: 0, wait: 0, angry: 0 };
               try { D.traffic.extendPath(car.ai); } catch {}
             }
           }

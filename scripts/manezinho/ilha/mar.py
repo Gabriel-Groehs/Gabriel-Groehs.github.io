@@ -1,7 +1,7 @@
 """Vida no mar da Ilha real: cais e rotas dos navios, circuitos de barcos e jet skis, guarda-sóis.
 
 Uso: python scripts/manezinho/ilha/mar.py   (~1 min, depois de gerar_ladrilhos.py)
-Sai em assets/manezinho/ilha/mar.js (window.MTAIlhaMar), já em coordenadas do jogo (x + 20000).
+Sai em assets/manezinho/ilha/mar.js (window.MTAIlhaMar), já em coordenadas do jogo (x + 32000).
 """
 import json
 import math
@@ -15,7 +15,7 @@ from shapely.geometry import LineString, Point, shape
 import gerar_ladrilhos as g
 from mar_base import carregar
 
-OX = 20000
+OX = 32000
 # id: (perto de, lado da terra, folga do casco em x, comprimento)
 CAIS = {'floripa-atlantico': ((-950, -1950), 10.7 + 1.55, 58), 'costa-esmeralda': ((2900, -10000), 10.7 * 1.13 + 1.55, 64),
         'catamara-beiramar': ((-1000, -1450), 7.45 + 1.25, 20), 'cargueiro-sao-jose': ((-700, 1700), 9.1 * 1.1 + 1.25, 42),
@@ -102,6 +102,7 @@ def main():
     vias = shapely.STRtree([LineString(v['p']) for v in ctx['vias'] if v['tipo'] <= 2])
     aff = Affine(25, 0, R.x0, 0, 25, R.z0)
     solo = shapely.union_all([shape(s) for s, v in shapes(terra.astype('uint8'), mask=terra, transform=aff) if v and shape(s).area > 2e4]).simplify(20)
+    X1, Z1 = R.x0 + (R.nx - 1) * g.PASSO - 100, R.z0 + (R.nz - 1) * g.PASSO - 100      # beira do relevo
     circuitos = []
     margem = solo.buffer(120)
     for pol in shapely.get_parts(margem):
@@ -115,13 +116,14 @@ def main():
                 s = np.arange(a + 20, b - 20, 85.)
                 p = shapely.get_coordinates(shapely.line_interpolate_point(anel, s))
                 q = shapely.get_coordinates(shapely.line_interpolate_point(anel, s + 1))
-                if len(p) < 4 or not len(vias.query(Point(p[len(p) // 2]), predicate='dwithin', distance=420)):
+                campeche = len(p) and math.hypot(p[0][0] - 8000, p[0][1] - 11050) < 1200          # ilha sem ruas, mas cheia de barcos
+                if len(p) < 4 or not campeche and not len(vias.query(Point(p[len(p) // 2]), predicate='dwithin', distance=420)):
                     continue
                 d = q - p
                 nrm = np.c_[d[:, 1], -d[:, 0]]
-                fora = max((1, -1), key=lambda sg: sum(longe(*np.clip(c, [R.x0, R.z0], [R.x0 + 24400, R.z0 + 51900])) for c in p + nrm * sg * 70))
+                fora = max((1, -1), key=lambda sg: sum(longe(*np.clip(c, [R.x0, R.z0], [X1, Z1])) for c in p + nrm * sg * 70))
                 volta = (p + nrm * fora * 70)[::-1]
-                laco = [c for c in np.vstack([p, volta]) if R.x0 + 200 < c[0] < R.x0 + 24300 and R.z0 + 200 < c[1] < R.z0 + 51800 and longe(*c) >= 75]
+                laco = [c for c in np.vstack([p, volta]) if R.x0 + 200 < c[0] < X1 - 100 and R.z0 + 200 < c[1] < Z1 - 100 and longe(*c) >= 75]
                 if len(laco) < 7:
                     continue
                 cx, cz = np.mean(laco, 0)
@@ -144,6 +146,7 @@ def main():
                     p = shapely.line_interpolate_point(parte, s)
                     ok = np.zeros(len(p), bool)
                     ok[casas.query(p, predicate='dwithin', distance=170)[0]] = True
+                    ok |= math.hypot(pol.centroid.x - 7850, pol.centroid.y - 11000) < 400               # praia da Ilha do Campeche
                     ok[passeio.query(p, predicate='dwithin', distance=6.5)[0]] = False
                     for c in shapely.get_coordinates(p[ok]):
                         x, z = c

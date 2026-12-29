@@ -162,7 +162,7 @@ window.MTAIlhaMarcos = (() => {
 
   // ---------------------------------------------------------------- Ponte Hercílio Luz
   // eixo do tabuleiro (OSM): s em metros a partir da cabeceira insular
-  const H = { a: [-1330.8, -502.5, 23.69], b: [-2056.1, -347.6, 23.13] };
+  const H = { a: [-1330.8, -502.5, 23.74], b: [-2056.1, -347.6, 24.35] };
   H.L = Math.hypot(H.b[0] - H.a[0], H.b[1] - H.a[1]); H.t = [(H.b[0] - H.a[0]) / H.L, (H.b[1] - H.a[1]) / H.L]; H.n = [-H.t[1], H.t[0]];
   H.torre = [252, 591.5]; H.alto = 50;
   function hercilio(k) {
@@ -248,6 +248,7 @@ window.MTAIlhaMarcos = (() => {
     telhado(-8.6, 8.6, -7, -48, 10.8, 4.6);
     // bloco das torres
     const W = 17.6, F = 1.6;
+    { const [cx, cz] = P(0, 0); naves.set("cat", { x: cx, z: cz, n: f, t: [f[1], -f[0]], y, W: 7.7, tras: -45, dentro: F - .3, fora: F + 1.9, pw: 4.4, ph: 5.8, H: 9.6, face: F + 1.7, bloco: 0, patio: 9.8, degraus: 12, passo: .42, queda: .381, rampa: 24, friso: 0xd9a23c, chave: Math.floor(-108 / LADO) + "_" + Math.floor(-100 / LADO) }); }
     bloco(0, F - 4.6, 0, W, 27, 9.2, C.amarelo, [8, 0], 4);
     for (const l of [-1, 1]) { for (const x of [W / 2 - .7, W / 2 - 5.6]) frente(l * x - .7, l * x + .7, F + .16, 0, 27, C.branco, [9, 7]); frente(l * 5.6 - 1.5, l * 5.6 + 1.5, F + .1, 17, 24.6, C.amarelo, [9, 0]); frente(l * 5.6 - 1.1, l * 5.6 + 1.1, F + .1, 12, 16, C.amarelo, [9, 0]); }
     frente(-3.6, 3.6, F + .1, 15.2, 24, C.amarelo, [9, 5]); frente(-1.9, 1.9, F + .12, 23.4, 27, C.amarelo, [9, 4]);
@@ -292,6 +293,12 @@ window.MTAIlhaMarcos = (() => {
       const j = (i + 1) % 4, a = caixa[i], b = caixa[j], c = perto(dentro, a), d = perto(dentro, b), h = 2.9, ma = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], mb = [(b[0] + d[0]) / 2, (b[1] + d[1]) / 2], L = Math.hypot(b[0] - a[0], b[1] - a[1]) / 3.2, n = [(a[0] + b[0] - c[0] - d[0]), (a[1] + b[1] - c[1] - d[1])];
       o.face([[a[0], topo + .9, a[1]], [b[0], topo + .9, b[1]], [mb[0], topo + h, mb[1]], [ma[0], topo + h, ma[1]]], [n[0], 30, n[1]], C.telha, [7, 0], [[0, 0], [L, 0], [L, 2.2], [0, 2.2]]);
       o.face([[c[0], topo + .9, c[1]], [d[0], topo + .9, d[1]], [mb[0], topo + h, mb[1]], [ma[0], topo + h, ma[1]]], [-n[0], 30, -n[1]], C.telha, [7, 0], [[0, 0], [L, 0], [L, 2.2], [0, 2.2]]);
+    }
+    if (dentro) for (const q of window.MTAIlhaLugares?.lista ?? []) if (q.cat === "feira" && q.k >= 3e5 && q.k < 3e5 + 2) {
+      const px = q.x - (window.MTAIlha?.OX ?? 32000), pz = q.z; let f = .5; while (f < 30 && dentroDe(m, px - q.nx * f, pz - q.nz * f)) f += .1;
+      let vao = .5; while (vao < 40 && !dentroDe(m, px - q.nx * (f + vao), pz - q.nz * (f + vao))) vao += .1;
+      let meio = 0; while (meio < 34 && [-1, 1].every(l => !dentroDe(m, px - q.nx * (f + vao / 2) + q.nz * l * (meio + .3), pz - q.nz * (f + vao / 2) - q.nx * l * (meio + .3)))) meio += .3;
+      if (f > 6 && f < 30) naves.set("m" + (q.k - 3e5), { x: px, z: pz, n: [q.nx, q.nz], t: [q.nz, -q.nx], y, W: Math.max(12, meio), patio2: vao, tras: -f + .35, dentro: -.35, fora: .2, face: 0, bloco: 0, pw: 3.4, ph: 3.5, H: 5.2, degraus: Math.ceil(Math.max(0, y - k.solo(px + q.nx * 2, pz + q.nz * 2)) / .17), rampa: 5, friso: 0xf6f4ec, fundos: true, chave: Math.floor(-451 / LADO) + "_" + Math.floor(-12 / LADO) });
     }
     // torreões nos quatro cantos
     const g = Math.atan2(caixa[1][1] - caixa[0][1], caixa[1][0] - caixa[0][0]), [mx, mz] = meio(m);
@@ -357,12 +364,15 @@ window.MTAIlhaMarcos = (() => {
     L.bloco(u, v + .1, h0 - .3, w + .8, .24, .36, friso); L.bloco(u, v + .1, h0 + h, w + .7, .26, .34, friso);
     if (verga) for (const s of [-1, 1]) { /* frontãozinho triangular sobre a verga */ const a = L.P(u + s * (w / 2 + .4), v + .16, h0 + h + .3), b = L.P(u, v + .16, h0 + h + .3 + w * .42); L.o.viga(a, b, .2, friso); }
   }
-  function igreja(q) {
+  /** Nave visitável de cada igreja, na ordem de D.igrejas ("cat" é a Catedral): ilha-terreos.js abre a porta e mobília por estas medidas. */
+  const naves = new Map();
+  function igreja(q, indice) {
     const [nome, x, z, w, d, nx, nz, feitio, torres, cFriso, cPorta, voluta] = q;
     return k => {
       const o = obra(k), n = [nx, nz], t = [nz, -nx], canto = (a, b) => k.solo(x + t[0] * a * w / 2 + nx * b * d / 2, z + t[1] * a * w / 2 + nz * b * d / 2);
       const hs = [canto(-1, -1), canto(1, -1), canto(-1, 1), canto(1, 1), canto(0, 1)], y0 = Math.min(...hs), y = Math.max(...hs) + .25, L = local(o, x, z, n, y), F = d / 2, friso = lin(cFriso), porta = lin(cPorta), pared = C.branco;
       L.o = o;
+      const nave = (u, larg, tras, dentro, fora, pw, ph, alto, degraus, face, bloco = 0) => naves.set(indice, { face, bloco, x: x + t[0] * u, z: z + t[1] * u, n, t, y, W: larg / 2 - .3, tras: tras + .35, dentro, fora, pw, ph, H: alto, degraus, rampa: Math.min(w * .7, 7), friso: cFriso, chave: Math.floor(q[13][0][0] / LADO) + "_" + Math.floor(q[13][0][1] / LADO) });
       // escadaria da frente até o chão, pela diferença de nível
       const frente = k.solo(x + nx * (F + 4), z + nz * (F + 4)), degraus = Math.max(2, Math.min(16, Math.round((y - frente) / .17)));
       for (let i = 0; i < degraus; i++) L.bloco(0, F + .5 + i * .34, -.17 * (i + 1) - 1.2, Math.min(w * .7, 7) + i * .12, 1.2, .9, C.pedra, [11, 4], 3);
@@ -370,6 +380,7 @@ window.MTAIlhaMarcos = (() => {
       if (feitio === 1) {
         // neogótica: torre única no eixo, com flecha
         const c = lin(cFriso), H = Math.min(8.5, 4 + w * .4), tw = Math.min(4.4, w * .42);
+        nave(0, w, -F, F - 1.8, F + .55, 2.3, 3.7, H, degraus, F + .5, tw);
         L.bloco(0, -.8, 0, w, H, d - 1.6, c); L.telhado(-w / 2, w / 2, -F, F - 1.6, H, w * .62);
         o.face([L.P(-w / 2, F - 1.6, H), L.P(w / 2, F - 1.6, H), L.P(0, F - 1.6, H + w * .62)], [nx, 0, nz], c, LISO, [[0, 0], [2, 0], [1, 1]]); o.face([L.P(-w / 2, -F, H), L.P(w / 2, -F, H), L.P(0, -F, H + w * .62)], [-nx, 0, -nz], c, LISO, [[0, 0], [2, 0], [1, 1]]);
         for (let v = -F + 2.4; v < F - 3; v += 3.4) for (const l of [-1, 1]) { L.lado(l, l * (w / 2 + .04), v - 1, v + 1, 1.4, H - .8, c, [9, 0]); L.bloco(l * (w / 2 + .25), v + 1.7, 0, .7, H * .82, .5, c); }
@@ -384,6 +395,7 @@ window.MTAIlhaMarcos = (() => {
       if (feitio === 2) {
         // moderna: nave larga de duas águas, fachada com vitral e campanário solto
         const H = Math.min(8, 4 + w * .12), A = Math.min(7, w * .26), c = lin(0xe8e1d1), tu = torres * (w / 2 - 1.6);
+        nave(0, w, -F, F - .3, F + .12, 3.7, 3.2, H, degraus, F);
         L.bloco(0, 0, 0, w, H, d, c); L.telhado(-w / 2, w / 2, -F - .3, F + .9, H, A);
         for (const [v, s] of [[F, 1], [-F, -1]]) o.face([L.P(-w / 2, v, H), L.P(w / 2, v, H), L.P(0, v, H + A)], [nx * s, 0, nz * s], c, LISO, [[0, 0], [3, 0], [1.5, 1]]);
         for (let i = -2; i <= 2; i++) if (i) L.placa(i * w * .16 - .9, i * w * .16 + .9, F + .05, 1.2, H + A * (1 - Math.abs(i) * .34) - .8, C.um, [8, 3]);
@@ -406,7 +418,8 @@ window.MTAIlhaMarcos = (() => {
       for (const [h, e, a] of [[0, .85, .2], [H - .1, .42, .6]]) L.bloco(uc, F + .04, h, un + .3, e, a, friso);
       // óculo, porta e coro
       if (!voluta) { L.placa(uc - .95, uc + .95, F + .06, H - 2.3 + (H > 7.5 ? 2.2 : 1), H - .4 + (H > 7.5 ? 2.2 : 1), pared, [9, 6]); }
-      const pw = Math.min(2.2, un * .26), ph = Math.min(3.7, H * .46);
+      const pw = Math.min(2.2, Math.max(1.5, un * .26)), ph = Math.min(3.7, H * .46);
+      nave(uc, un, -F, F - .3, F + .14, pw, ph, H, degraus, F);
       L.placa(uc - pw / 2, uc + pw / 2, F + .07, 0, ph, porta, [11, 7]); for (const s of [-1, 1]) L.bloco(uc + s * (pw / 2 + .17), F + .12, 0, .36, ph + .1, .4, friso); L.bloco(uc, F + .16, ph, pw + 1.2, .36, .5, friso);
       for (const s of [-1, 1]) o.viga(L.P(uc + s * (pw / 2 + .5), F + .26, ph + .36), L.P(uc, F + .26, ph + .36 + pw * .4), .24, friso);
       const jh = H - ph - 1.9; if (jh > 1.1) for (const i of un > 7 ? [-1, 0, 1] : [-1, 1]) janela(L, uc + i * un * .3, F, ph + 1.25, 1.05, Math.min(1.9, jh), friso, [9, 2], voluta);
@@ -429,19 +442,48 @@ window.MTAIlhaMarcos = (() => {
   }
 
   // ---------------------------------------------------------------- casario e palácios históricos
-  function casarao(q) {
+  const dentroDe = (m, x, z) => { let d = false, ini = 0; for (const n of m.n) { for (let i = 0, j = n - 1; i < n; j = i++) { const a = (ini + i) * 2, b = (ini + j) * 2; if (m.p[a + 1] > z !== m.p[b + 1] > z && x < (m.p[b] - m.p[a]) * (z - m.p[a + 1]) / (m.p[b + 1] - m.p[a + 1]) + m.p[a]) d = !d; } ini += n; } return d; };
+  /** Porta visitável do casarão: o vão da fachada da rua com menos degraus e sala de bom tamanho atrás. */
+  function portaDoCasarao(m, y, larg, solo, lado, indice) {
+    const lugar = window.MTAIlhaLugares?.lista.find(l => l.casarao === indice && !l.criado), OX = window.MTAIlha?.OX ?? 32000;
+    let melhor = null;
+    for (let i = 0, n = m.n[0]; i < n; i++) {
+      const j = (i + 1) % n, a = [m.p[i * 2], m.p[i * 2 + 1]], b = [m.p[j * 2], m.p[j * 2 + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 5) continue;
+      const nn = [(b[1] - a[1]) / L * lado, -(b[0] - a[0]) / L * lado], t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], nv = Math.floor(L / larg);
+      let rua = 0;
+      if (lugar) rua = nn[0] * lugar.nx + nn[1] * lugar.nz > .9 ? Math.abs((lugar.x - OX - a[0]) * nn[0] + (lugar.z - a[1]) * nn[1]) : 60;
+      else { const c = [a[0] + t[0] * L / 2 + nn[0] * 5, a[1] + t[1] * L / 2 + nn[1] * 5], l = window.MTAIlha?.near?.(c[0] + OX, c[1]) ?? []; rua = Math.min(40, ...l.map(e => window.MTAIlha.projetar?.(e, c[0] + OX, c[1])?.d ?? 40)); }
+      for (let v = 0; v < nv; v++) {
+        const e = (v + .5) * L / nv, P = (s, f) => [a[0] + t[0] * (e + s) + nn[0] * f, a[1] + t[1] * (e + s) + nn[1] * f], fora = solo(...P(0, 1.3)), queda = y - fora;
+        if (queda > 2 || dentroDe(m, ...P(0, 1.2))) continue;
+        let sala = null;
+        for (let D = 5; D <= 12; D += 1) { let W = 0; while (W < 6.6 && [-.5, -D * .35, -D * .7, -D].every(f => dentroDe(m, ...P(W + .5, f)) && dentroDe(m, ...P(-W - .5, f)))) W += .25; if (W > 2.1 && (!sala || W * D > sala.W * sala.D)) sala = { W, D }; }
+        if (!sala) continue;
+        const nota = Math.min(sala.W * sala.D, 60) - rua * 2.5 - Math.max(0, queda - .35) * 14 - Math.abs(e - L / 2) * .6;
+        if (!melhor || nota > melhor.nota) melhor = { nota, i, v, n: nn, t, P: P(0, 0), queda, ...sala };
+      }
+    }
+    return melhor;
+  }
+  function casarao(q, indice) {
     const [nome, cParede, cFriso, andares, telha, balaustre, arco, , m] = q;
     return k => {
       const o = obra(k), [y0, y1] = chaoDe(m, k.solo), y = y1 + .1, cor = lin(cParede), friso = lin(cFriso), nobre = /Palácio/.test(nome), AL = nobre ? 5.2 : andares > 1 ? 4.1 : 4.6, topo = y + andares * AL, porta = lin([0x23583f, 0x2c5c8c, 0x5a3a22][nome.length % 3]);
       // de que lado do contorno fica o lado de fora
       let ar = 0; for (let i = 0, n = m.n[0]; i < n; i++) { const j = (i + 1) % n; ar += m.p[i * 2] * m.p[j * 2 + 1] - m.p[j * 2] * m.p[i * 2 + 1]; }
-      o.contorno(m, 0, 0, cor, LISO, 0, 0, (L, a, b, n) => {
+      const lado = ar > 0 ? 1 : -1, pt = portaDoCasarao(m, y, nobre ? 3 : 2.8, k.solo, lado, indice);
+      if (pt) {
+        const deg = pt.queda > .3 ? Math.ceil(pt.queda / .17) : 0, tt = [pt.n[1], -pt.n[0]], ag = Math.atan2(tt[1], tt[0]);
+        for (let i = 0; i < deg; i++) o.caixa(pt.P[0] + pt.n[0] * (.5 + i * .34), y - .17 * (i + 1) - 1, pt.P[1] + pt.n[1] * (.5 + i * .34), 2.6 + i * .1, 1, .9, ag, C.pedra, [11, 4], 3);
+        naves.set("h" + indice, { x: pt.P[0], z: pt.P[1], n: pt.n, t: tt, y, W: pt.W, tras: -pt.D, dentro: -.3, fora: .16, face: 0, bloco: 0, pw: nobre ? 1.7 : 1.5, ph: AL - 1.1, H: AL - .15, degraus: deg, rampa: 2.6, friso: cFriso, parede: cParede, chave: Math.floor(q[7][0][0] / LADO) + "_" + Math.floor(q[7][0][1] / LADO) });
+      }
+      o.contorno(m, 0, 0, cor, LISO, 0, 0, (L, a, b, n, ia) => {
         const t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], P = (e, f = 0) => [a[0] + t[0] * e + n[0] * f, a[1] + t[1] * e + n[1] * f], ang = Math.atan2(t[1], t[0]), faixa = (h, e, s, c = friso) => { const [x, z] = P(L / 2, 0); o.caixa(x, h, z, L + s, e, s * 2, ang, c, LISO, 4); };
         o.parede(a, b, y0 - 1, y + .7, n, C.pedra, [11, 4], 3, 3); o.parede(a, b, y + .7, topo + .4, n, cor, LISO, 4, 4);
         faixa(y + .55, .22, .1); faixa(topo, .5, .38); for (let i = 1; i < andares; i++) faixa(y + i * AL - .1, .34, .18);
         const nv = Math.floor(L / (nobre ? 3 : 2.8));
         for (let i = 0; i < nv; i++) for (let j = 0; j < andares; j++) {
-          const e = (i + .5) * L / nv, h = y + j * AL + (j ? .55 : 0), w = nobre ? 1.5 : 1.25, terreo = j === 0, ab = terreo && (i % 3 === 1 || nv < 3), hj = AL - (terreo ? 1.1 : 1.5), h0 = ab ? h : h + (terreo ? 1 : .1), h1 = h + hj;
+          const e = (i + .5) * L / nv, h = y + j * AL + (j ? .55 : 0), terreo = j === 0, visita = terreo && pt && pt.i === ia && pt.v === i, w = visita ? (nobre ? 1.7 : 1.5) : nobre ? 1.5 : 1.25, ab = visita || terreo && (i % 3 === 1 || nv < 3) && y - k.solo(...P(e, 1.3)) < .9, hj = AL - (terreo ? 1.1 : 1.5), h0 = ab ? h : h + (terreo ? 1 : .1), h1 = h + hj;
           o.parede(P(e - w / 2, .05), P(e + w / 2, .05), h0, h1, n, ab ? porta : arco ? cor : C.branco, ab ? [11, 7] : arco ? [9, 0] : [9, 2]);
           for (const s of [-1, 1]) { const [x, z] = P(e + s * (w / 2 + .1), .06); o.caixa(x, h0, z, .2, h1 - h0, .2, ang, friso, LISO, 4); }
           const [x, z] = P(e, .1); o.caixa(x, h1, z, w + .6, .24, .32, ang, friso, LISO, 4); if (!ab) o.caixa(x, h0 - .2, z, w + .5, .2, .34, ang, friso, LISO, 4);
@@ -476,8 +518,8 @@ window.MTAIlhaMarcos = (() => {
     { nome: "Mercado Público", x: -451, z: -12, erguer: mercado, pontos: [[-451.5, -11.6, 7.5]], caixas: [] },
     { nome: "Trapiche da Beira-Mar", x: -860, z: -1200, erguer: trapiche, pontos: [], caixas: [] },
   ];
-  for (const q of D.igrejas ?? []) lista.push({ nome: q[0], x: q[13][0][0], z: q[13][0][1], erguer: igreja(q), pontos: q[13].map(p => [...p, Math.min(22, 6 + q[3] * .8)]), caixas: [] });
-  for (const q of D.historicos ?? []) lista.push({ nome: q[0], x: q[7][0][0], z: q[7][0][1], erguer: casarao(q), pontos: q[7].map(p => [...p, q[3] * 4.6 + 1]), caixas: [] });
+  for (const [i, q] of (D.igrejas ?? []).entries()) lista.push({ nome: q[0], x: q[13][0][0], z: q[13][0][1], erguer: igreja(q, i), pontos: q[13].map(p => [...p, Math.min(22, 6 + q[3] * .8)]), caixas: [] });
+  for (const [i, q] of (D.historicos ?? []).entries()) lista.push({ nome: q[0], x: q[7][0][0], z: q[7][0][1], erguer: casarao(q, i), pontos: q[7].map(p => [...p, q[3] * 4.6 + 1]), caixas: [] });
   const porLadrilho = new Map();
   for (const q of lista) {
     const c = Math.floor(q.x / LADO) + "_" + Math.floor(q.z / LADO);
@@ -489,5 +531,5 @@ window.MTAIlhaMarcos = (() => {
     const faixa = (nome, a, b, w, y) => addSurface({ name: "ilha:" + nome, cx: (a[0] + b[0]) / 2 + OX, cz: (a[1] + b[1]) / 2, ang: Math.atan2(b[1] - a[1], b[0] - a[0]), hl: Math.hypot(b[0] - a[0], b[1] - a[1]) / 2, hw: w / 2, h: () => y, deck: true });
     faixa("trapiche", TR.a, TR.b, 6.4, TR.y); faixa("trapiche", TR.c, TR.d, 8.4, TR.y);
   }
-  return Object.freeze({ lista, porLadrilho, pisos, semPilar: [[-2160, -640, -1300, -300]] });
+  return Object.freeze({ lista, naves, dentroDe, porLadrilho, pisos, semPilar: [[-2160, -640, -1300, -300]] });
 })();

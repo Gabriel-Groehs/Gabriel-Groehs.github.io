@@ -28,7 +28,8 @@ RAIZ = Path.home() / 'mgta-fontes/ilha'
 E0, N0 = 742000.0, 6945000.0
 BLOCO = 2500
 BBOX = (-27.86, -48.62, -27.37, -48.34)              # sul, oeste, norte, leste
-CENTRO = (-3000, -2500, 2500, 1000)                  # do Continente, por enquanto só a cabeceira das pontes
+SAO_JOSE, ID_SJ = (-27.67, -48.755, -27.51, -48.615), 296626      # município vizinho, inteiro
+CENTRO = (-5600, -4900, 2500, 2900)                  # o Continente de Florianópolis, até a divisa com São José
 OVERPASS = ('https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass-api.de/api/interpreter')
 SIGSC = 'https://sigsc.sc.gov.br/sigserver/SIGSC/ows'
 PMF = 'https://geofloripa.pmf.sc.gov.br/geoserver/Geoportal/ows'
@@ -64,7 +65,7 @@ def baixar(destino, url, confere, tentativas=4, prazo=180):
         return destino
     for n in range(tentativas):
         try:
-            with urlopen(Request(url, headers={'User-Agent': 'Floripa3D-geodata/1.0 (maquete local)'}), timeout=prazo) as r:
+            with urlopen(Request(url, headers={'User-Agent': 'geodata-downloader/1.0'}), timeout=prazo) as r:
                 dado = r.read()
             confere(dado)
             parcial = destino.with_suffix('.parcial')
@@ -100,21 +101,25 @@ def ok_wfs(b):
 
 def osm():
     (RAIZ / 'osm').mkdir(parents=True, exist_ok=True)
-    s, o, n, l = BBOX
     faltas = 0
-    for nome, (faixas, seletores) in CAMADAS.items():
-        for f in range(faixas):
-            a, b = s + (n - s) * f / faixas, s + (n - s) * (f + 1) / faixas
-            q = f'[out:json][timeout:120];(' + ''.join(f'{x}({a:.5f},{o},{b:.5f},{l});' for x in seletores) + ');out geom;'
-            destino, feito = RAIZ / f'osm/{nome}-{f}.json', None
-            if not destino.exists():
-                time.sleep(12)                                  # o Overpass limita consultas seguidas
-            for servidor in OVERPASS:
-                feito = baixar(destino, servidor + '?' + urlencode({'data': q}), ok_osm, 2)
-                if feito:
-                    break
-            faltas += not feito
-            log(f'osm {nome} {f + 1}/{faixas}: {destino.stat().st_size / 1e6:.1f} MB' if feito else f'osm {nome}-{f} FALHOU')
+    limite = RAIZ / 'osm/limite-sj.json'
+    q = f'[out:json][timeout:90];rel({ID_SJ});out geom;'
+    any(baixar(limite, servidor + '?' + urlencode({'data': q}), ok_osm, 2) for servidor in OVERPASS)
+    pedidos = [(q, u, k, max(1, a // d), c, i) for q, u, d in ((BBOX, '', 1), (SAO_JOSE, 'sj', 2)) for k, (a, c) in CAMADAS.items() for i in range(max(1, a // d))]
+    # a costa do continente vai de ponta a ponta do quadro: interrompida, a baía inteira viraria terra
+    pedidos.append(((BBOX[0], SAO_JOSE[1], BBOX[2], BBOX[1]), 'oeste', 'costa', 1, CAMADAS['costa'][1], 0))
+    for (s, o, n, l), sufixo, nome, faixas, seletores, f in pedidos:
+        a, b = s + (n - s) * f / faixas, s + (n - s) * (f + 1) / faixas
+        q = f'[out:json][timeout:120];(' + ''.join(f'{x}({a:.5f},{o},{b:.5f},{l});' for x in seletores) + ');out geom;'
+        destino, feito = RAIZ / f'osm/{nome}-{sufixo}{f}.json', None
+        if not destino.exists():
+            time.sleep(12)                                  # o Overpass limita consultas seguidas
+        for servidor in OVERPASS:
+            feito = baixar(destino, servidor + '?' + urlencode({'data': q}), ok_osm, 2)
+            if feito:
+                break
+        faltas += not feito
+        log(f'osm {nome}{sufixo} {f + 1}/{faixas}: {destino.stat().st_size / 1e6:.1f} MB' if feito else f'osm {nome}-{f} FALHOU')
     return faltas
 
 
@@ -124,6 +129,9 @@ def ler_osm(nome):
     for p in sorted((RAIZ / 'osm').glob(f'{nome}-*.json')):
         for e in json.loads(p.read_bytes())['elements']:
             vistos.setdefault((e['type'], e['id']), e)
+    if nome == 'areas':                                           # praias que faltam no OSM (traçadas pela linha da costa)
+        for e in json.loads((Path(__file__).parent / 'praias_extra.json').read_text(encoding='utf-8')):
+            vistos[e['type'], e['id']] = e
     return list(vistos.values())
 
 
@@ -133,9 +141,16 @@ def xz(geometria):
     return np.c_[e - E0, N0 - n]
 
 
-def terra():
-    """Polígonos de terra: a ilha, as ilhotas próximas e a cabeceira do Continente."""
+def sao_jose():
+    from shapely.geometry import Polygon
+    linhas = [LineString(xz(m['geometry'])) for e in ler_osm('limite') for m in e['members'] if m['type'] == 'way' and m.get('role') != 'inner' and len(m.get('geometry') or []) > 1]
+    return max(shapely.get_parts(shapely.polygonize([shapely.union_all(linhas)])), key=lambda g: g.area)
+
+
+def terra(folga=0):
+    """Polígonos de terra: a ilha, as ilhotas próximas, o Continente e São José. `folga` alarga só os cortes de divisa."""
     s, o, n, l = BBOX
+    o = SAO_JOSE[1]
     cantos = np.array([UTM.transform(x, y) for x in (o, l) for y in (s, n)])
     quadro = box(cantos[:, 0].min() - E0 + 300, N0 - cantos[:, 1].max() + 300, cantos[:, 0].max() - E0 - 300, N0 - cantos[:, 1].min() - 300)
     linhas = [LineString(xz(e['geometry'])) for e in ler_osm('costa') if len(e.get('geometry', [])) > 1]
@@ -150,8 +165,12 @@ def terra():
             secos.append(c)
     ilha = next(c for c in secos if c.contains(Point(-119, 3)))
     perto = [c for c in secos if c is not ilha and c.area < 4e6 and c.distance(ilha) < 3500 and c.representative_point().x > -2700]
-    resto = shapely.union_all([c for c in secos if c is not ilha]).intersection(box(*CENTRO))
-    return shapely.union_all([ilha, *perto, resto])
+    resto = shapely.union_all([c for c in secos if c is not ilha]).intersection(shapely.union_all([box(*CENTRO), sao_jose()]).buffer(300).buffer(folga - 300))
+    tudo = shapely.union_all([ilha, *perto, resto])
+    molhados = [n for n, p in (('Baía Norte', (-2000, -5000)), ('Baía Sul', (-2500, 6000)), ('Beira-Mar', (-1000, -2500)), ('baía de São José', (-6500, 4500))) if tudo.contains(Point(p))]
+    if molhados:
+        raise SystemExit(f'costa aberta: {molhados} saíram como terra')
+    return tudo
 
 
 def blocos():
@@ -205,17 +224,50 @@ def predios(lista):
     return faltas
 
 
+def predios_sj(lista):
+    """São José não publica o cadastro: contornos abertos da Microsoft (ODbL), um arquivo por bloco (pmf/<bloco>_ms.json)."""
+    import csv
+    import gzip
+    (RAIZ / 'ms').mkdir(exist_ok=True)
+    guia = RAIZ / 'ms/guia.csv'
+    raiz = 'https://minedbuildings.z5.web.core.windows.net/global-buildings/dataset-links.csv'
+    if not any((RAIZ / 'ms').glob('ms_*.gz')):
+        baixar(guia, raiz, lambda b: None)
+        for r in csv.DictReader(open(guia, encoding='utf-8')):
+            if r['Location'] == 'Brazil' and r['QuadKey'] == '210313010':
+                baixar(RAIZ / f"ms/ms_{r['QuadKey']}_{r['Url'].split('/')[-1][:10]}.csv.gz", r['Url'], lambda b: None)
+    s, o, n, l = SAO_JOSE
+    casa = sao_jose()
+    shapely.prepare(casa)
+    por = {}
+    for arq in (RAIZ / 'ms').glob('ms_*.gz'):
+        for linha in gzip.open(arq, 'rt', encoding='utf-8'):
+            c = json.loads(linha)['geometry']['coordinates'][0]
+            if o < c[0][0] < l + .03 and s < c[0][1] < n:           # o município passa um pouco do quadro, a leste
+                e, m = UTM.transform([q[0] for q in c], [q[1] for q in c])
+                p = Point(e[0] - E0, N0 - m[0])
+                if casa.contains(p):
+                    por.setdefault((math.floor(p.x / BLOCO), math.floor(p.y / BLOCO)), []).append(
+                        {'geometry': {'type': 'Polygon', 'coordinates': [[[round(x, 2), round(y, 2)] for x, y in zip(e, m)]]}})
+    for (i, j), v in por.items():
+        (RAIZ / f'pmf/{i}_{j}_ms.json').write_text(json.dumps({'features': v}), encoding='utf-8')
+    log(f'São José: {sum(map(len, por.values()))} prédios em {len(por)} blocos')
+    return 0
+
+
 def fotos(lista):
     """2048 px por bloco (1,2 m) onde há prédios; metade na mata, que só é vista de longe."""
     (RAIZ / 'foto').mkdir(exist_ok=True)
     tarefas = []
     for i, j in lista:
         p = RAIZ / f'pmf/{i}_{j}_0.json'
-        lado = 2560 if p.exists() and p.stat().st_size > 60000 else 1280
+        lado = 2560 if any(q.exists() and q.stat().st_size > 60000 for q in (p, RAIZ / f'pmf/{i}_{j}_ms.json')) else 1280
         q = dict(service='WMS', version='1.1.1', request='GetMap', layers='Geoportal:201601MUN', styles='', srs='EPSG:32722',
                  bbox=quadro(i, j), width=lado, height=lado, format='image/jpeg')
         tarefas.append((RAIZ / f'foto/{i}_{j}.jpg', PMF + '?' + urlencode(q), ok_jpg))
-        q = dict(q, layers='SIGSC:OrtoRGB-Landsat-2012', width=1280, height=1280)
+        m = RAIZ / f'pmf/{i}_{j}_ms.json'                       # em São José só existe a foto estadual: vai nítida
+        lado = 2560 if m.exists() and m.stat().st_size > 60000 else 1280
+        q = dict(q, layers='SIGSC:OrtoRGB-Landsat-2012', width=lado, height=lado)
         tarefas.append((RAIZ / f'foto/{i}_{j}_sc.jpg', SIGSC + '?' + urlencode(q), ok_jpg))
     with ThreadPoolExecutor(2) as grupo:
         a = grupo.submit(em_fila, 'foto PMF', tarefas[::2], 3)
@@ -229,7 +281,7 @@ def main():
     faltas = osm() if 'osm' in pedido else 0
     t, lista = blocos()
     log(f'terra {t.area / 1e6:.0f} km², limites {[round(v) for v in t.bounds]}, {len(lista)} blocos')
-    etapas = [f for n, f in (('relevo', relevo), ('predios', predios)) if n in pedido]
+    etapas = [f for n, f in (('relevo', relevo), ('predios', predios), ('predios', predios_sj)) if n in pedido]
     with ThreadPoolExecutor(2) as grupo:
         faltas += sum(j.result() for j in [grupo.submit(f, lista) for f in etapas])
     if 'fotos' in pedido:
