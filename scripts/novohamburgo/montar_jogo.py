@@ -143,8 +143,6 @@ def main():
     # ---- progresso próprio: não mistura com o de Floripa
     s = regex(s, r'\boh=window\.MTACentroIntegrado\?[^,;]*', 'oh="novo-hamburgo-ta-v1"')
     (RAIZ / 'vale_dos_sinos_gta.html').write_bytes(s.encode('utf-8'))
-    # o nome antigo só encaminha para o novo
-    (RAIZ / 'novo_hamburgo_gta.html').write_text('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Vale dos Sinos GTA</title><meta http-equiv="refresh" content="0;url=vale_dos_sinos_gta.html"><p>O jogo mudou de nome: <a href="vale_dos_sinos_gta.html">Vale dos Sinos GTA</a>.</p></html>\n', encoding='utf-8')
     print(f'vale_dos_sinos_gta.html: {len(s) / 1e6:.1f} MB')
 
 
