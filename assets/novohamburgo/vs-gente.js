@@ -28,6 +28,10 @@ window.VSGente = (() => {
     ["prefsapucaia", 6, 8, 4, 0, ["Tão dizendo que o Dudu News vem a Sapucaia!", "Vem pelo zoológico, vai por mim.", "Será que ele tira foto com a capivara?"]],
     ["igrejasap", 9, 6, 5, 0, ["Casamento às cinco e o noivo sumiu.", "Tá na lancheria do zoo, eu vi.", "Avisa a noiva que ele volta com pastel."]],
     ["prefesteio", 6, 8, 4, 0, ["Esse ano eu vou de trem pra Expointer.", "E volta como, com um boi embaixo do braço?", "Com um só não, com o casal."]],
+    ["coreto", 5, 5, 5, 0, ["A bandinha toca aqui no domingo?", "Toca, se o Arno achar o trombone.", "O trombone tá no conserto desde 1998.", "Então vai de gaita mesmo!"]],
+    ["obeliscosetembro", 9, -5, 5, 1, ["Esse obelisco parece um lápis gigante.", "É pra assinar a lista dos farrapos.", "E a ponta, quem faz?", "O vento minuano, tchê."]],
+    ["monimigrante", 4, -7, 4, 0, ["Hundert Jahre! Cem anos, tá escrito ali na porta.", "Mein Gott, e a pintura tá mais nova que a minha.", "É que ele não come torresmo."]],
+    ["gruposinos", 13, 8, 4, 0, ["Hoje o Dudu News fecha a capa!", "Fecha nada, ele tá no lanche.", "Então a capa vai ser o lanche."]],
     ["largo", 7, 6, 5, 1, ["Campo Bom, a cidade da bicicleta!", "Eu vim a pé, a bicicleta tá no conserto.", "Típico. Passa o mate."]],
     ["mirante", 7, 7, 4, 0, ["Subi e desci esse mirante três vezes.", "Por esporte?", "Não, esqueci a chave lá em cima. Três vezes."]],
     ["ivotisp", 6, 7, 5, 1, ["A flor das flores é Ivoti!", "E a cuca das cucas também.", "Sehr gut! Corta mais um pedaço."]],
@@ -38,7 +42,7 @@ window.VSGente = (() => {
     ["plataforma", 6, 5, 4, 0, ["Pescou alguma coisa?", "Um resfriado.", "Então volta amanhã que tem mais."]],
     ["letreiroimbe", 6, 6, 5, 1, ["Imbé é mais sossegado que Tramandaí.", "É a mesma areia, Cláudio.", "Mas a cadeira aqui é mais confortável."]],
   ];
-  const alvo = ch => { if (ch === "zoo") return window.VSZoo?.pavilhao; const q = D.obras?.[ch]; if (q) return q; const s = D.soltos?.[ch]; return s && { c: [s[0], s[1]], n: [s[2], s[3]], w: 10, d: 3 }; };
+  const alvo = ch => { if (ch === "zoo") return window.VSZoo?.pavilhao; const q = D.obras?.[ch] ?? window.VSDetalhesNH?.pontos[ch]; if (q) return q; const s = D.soltos?.[ch]; return s && { c: [s[0], s[1]], n: [s[2], s[3]], w: 10, d: 3 }; };
   const em = (q, u, v) => [q.c[0] + q.n[1] * u + q.n[0] * v, q.c[1] - q.n[0] * u + q.n[1] * v], rodas = [];
   const rua = (x, z) => { const I = window.MTAIlha; return [[0, 0], [1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4]].some(([a, e]) => I.road(x + a + I.OX, z + e)); };
   /** Sai do asfalto: em volta do ponto pedido, a vaga mais perto que não seja rua. */

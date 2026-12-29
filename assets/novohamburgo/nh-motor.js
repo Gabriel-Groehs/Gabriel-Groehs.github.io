@@ -673,10 +673,11 @@ window.MTAIlha = (() => {
   }
   /** Capim ao redor do jogador: ralo no gramado, alto no mato. Refeito a cada poucos metros. */
   const CAPIM = 3600, RAIO_CAPIM = 27, VAO = .82;
-  let capimX = NaN, capimZ = NaN, capimEm = 0;
+  let capimX = NaN, capimZ = NaN, capimEm = 0, capimSala = null;
   function plantarCapim(X, z) {
-    if (Math.hypot(X - capimX, z - capimZ) < 3 && capimEm === est.montados) return;
-    capimX = X; capimZ = z; capimEm = est.montados;
+    const sala = window.VSPortas?.ativa ?? null, [sw, sd] = sala?.q.planta?.tam ?? [16, 16];
+    if (Math.hypot(X - capimX, z - capimZ) < 3 && capimEm === est.montados && capimSala === sala) return;
+    capimX = X; capimZ = z; capimEm = est.montados; capimSala = sala;
     const e = capim.instanceMatrix.array, a0 = Math.round(X / VAO), b0 = Math.round(z / VAO), n = Math.ceil(RAIO_CAPIM / VAO), tunel = z > 19070 && z < 19950 ? window.VSTunel : null;
     let k = 0;
     for (let b = b0 - n; b <= b0 + n; b++) for (let a = a0 - n; a <= a0 + n; a++) {
@@ -684,6 +685,7 @@ window.MTAIlha = (() => {
       if (d > RAIO_CAPIM || k >= CAPIM || tunel?.dentro(x - OX, y)) continue;
       const t = tiles.get(Math.floor((x - OX) / LADO) + "_" + Math.floor(y / LADO)), c = t?.classe?.[((y - t.z) / CLASSE | 0) * (LADO / CLASSE) + ((x - t.x) / CLASSE | 0)];
       if (c !== 2 && c !== 5 || c === 2 && h2 > .72 || height(x, y) < .75 || window.VSPraca?.limpo(x - OX, y) || window.VSZoo?.limpo(x - OX, y) || t.calcada?.[(y - t.z | 0) * LADO + (x - t.x | 0)]) continue;
+      if (sala) { const [l, f] = window.VSPortas.local(sala, x, y); if (f < .4 && f > -sd - 3 && Math.abs(l) < sw / 2 + 2) continue; }      // nem um fio dentro da sala aberta
       const some = Math.min(1, (RAIO_CAPIM - d) / 9), alt = (c === 2 ? .09 + .10 * h : .24 + .42 * h) * some, l = (c === 2 ? .5 : .8) * (.7 + .6 * h2) * (.5 + .5 * some), g = h * 6.28, co = Math.cos(g) * l, si = Math.sin(g) * l;
       e.set([co, 0, -si, 0, 0, alt, 0, 0, si, 0, co, 0, x, height(x, y) - SOLO - .01, y, 1], k++ * 16);
     }
