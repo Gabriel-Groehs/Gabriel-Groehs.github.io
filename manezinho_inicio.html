@@ -5,8 +5,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1220">
-<title>Manezinho TA</title>
-<meta name="description" content="Jogo 3D de mundo aberto em Florianópolis. Escolha entre a Ilha das Missões e a Floripa Completa, em tamanho real.">
+<title>Escolha seu jogo | Manezinho TA</title>
+<meta name="description" content="Escolha entre Manezinho TA, Floripa TA, Vale dos Sinos GTA e Corrida da Ilha.">
 <link rel="preload" as="image" href="assets/manezinho/fundo-floripa.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&amp;family=Shrikhand&amp;display=swap">
 <style>
@@ -22,27 +22,30 @@ h1{margin:0;font:400 clamp(56px,10.4vw,148px)/.9 Shrikhand,"Cooper Black",Georgi
 h1 small{display:block;margin-top:.5em;font:500 clamp(20px,2.1vw,28px)/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:#fff3dc;text-shadow:0 1px 8px rgba(10,18,32,.9)}
 main{margin-top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,28px);width:min(1180px,100%)}
 article{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);overflow:hidden;border-radius:10px;border:2px solid rgba(174,187,208,.35);background:rgba(15,28,46,.88);transition:border-color .25s,transform .25s;animation:sobe .7s .35s cubic-bezier(.2,.9,.3,1) both}
-article+article{animation-delay:.5s}
-article.ativo{border-color:#ffd166;transform:translateY(-4px)}
-article video{display:block;width:100%;height:100%;min-height:150px;object-fit:cover;background:#22365a;cursor:pointer}
-form{display:flex;flex-direction:column;gap:9px;padding:15px 18px 17px}
+article:nth-child(2){animation-delay:.42s}
+article:nth-child(3){animation-delay:.49s}
+article:nth-child(4){animation-delay:.56s}
+article:hover,article:focus-within,article.ativo{border-color:#ffd166}
+article.ativo{transform:translateY(-4px)}
+.capa{display:block;width:100%;height:100%;min-height:150px;object-fit:cover;background:#22365a}
+video.capa{cursor:pointer}
+.detalhes{display:flex;flex-direction:column;gap:9px;padding:15px 18px 17px}
 h2{margin:0;font:400 clamp(25px,2.3vw,33px)/1.05 Shrikhand,"Cooper Black",Georgia,serif}
 h2 small{display:block;margin-top:4px;font:700 18px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:#ffd166}
 p{margin:0;font-size:19px;line-height:1.24;color:#e6eaf1}
 .vai{display:flex;gap:10px;align-items:flex-end;margin-top:auto;padding-top:4px}
 label{flex:1;min-width:0;font-size:16px;color:#c3cddc}
 select{display:block;width:100%;margin-top:3px;padding:8px 10px;border-radius:6px;border:1px solid #5a6f92;background:#0f1c2e;color:#fff3dc;font:500 18px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
-button{flex:none;padding:8px 24px 10px;border:0;border-radius:6px;background:#ffd166;color:#14202f;font:700 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;cursor:pointer;transition:background .15s}
-button:hover{background:#ffe09a}
-button:focus-visible,select:focus-visible{outline:3px solid #fff3dc;outline-offset:2px}
-footer{font-size:16px;color:#c3cddc;text-align:center;text-shadow:0 1px 4px #0a1220}
+.jogar{flex:none;display:inline-block;padding:8px 24px 10px;border:0;border-radius:6px;background:#ffd166;color:#14202f;font:700 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;text-decoration:none;cursor:pointer;transition:background .15s}
+.jogar:hover{background:#ffe09a}
+.jogar:focus-visible,select:focus-visible{outline:3px solid #fff3dc;outline-offset:2px}
 #cortina{position:fixed;inset:0;background:#0a1220;opacity:0;pointer-events:none;transition:opacity .32s}
 body.saindo #cortina{opacity:1}
 @keyframes titulo{from{opacity:0;transform:translateY(38px) scale(.86) rotate(-2deg)}}
 @keyframes sobe{from{opacity:0;transform:translateY(60px)}}
-@media(min-width:1500px) and (min-height:850px){main{width:min(1420px,100%)}p{font-size:22px}h2{font-size:40px}h2 small,label{font-size:20px}select{font-size:21px}button{font-size:26px}form{padding:22px 26px 24px;gap:12px}article video{min-height:240px}}
-@media(max-width:1000px){article{grid-template-columns:1fr}article video{height:150px}}
-@media(max-width:760px){main{grid-template-columns:1fr}article video{height:120px;min-height:0}h1{font-size:clamp(44px,14.5vw,84px)}}
+@media(min-width:1500px) and (min-height:850px){main{width:min(1420px,100%)}p{font-size:22px}h2{font-size:40px}h2 small,label{font-size:20px}select{font-size:21px}.jogar{font-size:26px}.detalhes{padding:18px 24px 20px;gap:12px}}
+@media(max-width:1000px){article{grid-template-columns:1fr;grid-template-rows:130px 1fr}.capa{min-height:0}}
+@media(max-width:760px){main{grid-template-columns:1fr}h1{font-size:clamp(44px,14.5vw,84px)}}
 @media(max-height:560px) and (min-width:761px){h1{font-size:64px}p{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}article.ativo{transform:none}}
 </style>
@@ -52,36 +55,52 @@ body.saindo #cortina{opacity:1}
   <video data-id="completo" class="ativo" src="assets/manezinho/fundo-floripa.webm" poster="assets/manezinho/fundo-floripa.jpg" muted playsinline autoplay></video>
   <video data-id="reduzido" src="assets/manezinho/fundo-missoes.webm" poster="assets/manezinho/fundo-missoes.jpg" muted playsinline preload="metadata"></video>
 </div>
-<h1>Manezinho TA<small>Dois jogos na mesma Ilha. Escolha onde jogar.</small></h1>
+<h1>Manezinho TA<small>Escolha seu jogo</small></h1>
 <main>
   <article data-id="reduzido">
-    <video src="assets/manezinho/entrada-missoes.webm" poster="assets/manezinho/entrada-missoes.jpg" aria-label="Cenas do jogo: a mansão, a corrida, a praia e a baía" muted loop playsinline autoplay></video>
-    <form>
+    <video class="capa" src="assets/manezinho/entrada-missoes.webm" poster="assets/manezinho/entrada-missoes.jpg" aria-label="Cenas do jogo: a mansão, a corrida, a praia e a baía" muted loop playsinline autoplay></video>
+    <form class="detalhes" action="manezinhogta.html">
+      <input type="hidden" name="mapa" value="reduzido">
       <h2>Manezinho TA<small>Ilha das Missões · mapa reduzido</small></h2>
       <p>A Ilha encurtada e cheia do que fazer: missões, corridas, pesca, casas, garagem e 31 tainhas douradas para achar.</p>
       <div class="vai">
         <label>Nascer em<select name="nascer"><option value="">Onde eu parei</option><option value="centro">Centro</option><option value="lagoa">Lagoa</option><option value="joaquina">Joaquina</option><option value="jurere">Jurerê</option><option value="canasvieiras">Canasvieiras</option><option value="campeche">Campeche</option><option value="ribeirao">Ribeirão</option><option value="pantanodosul">Pântano do Sul</option><option value="estreito">Estreito</option><option value="capoeiras">Capoeiras</option><option value="campinas">Campinas</option><option value="kobrasol">Kobrasol</option><option value="centrohistoricodesaojose">Centro Histórico de São José</option></select></label>
-        <button>Jogar</button>
+        <button class="jogar" aria-label="Jogar Manezinho TA">Jogar</button>
       </div>
     </form>
   </article>
   <article data-id="completo">
-    <video src="assets/manezinho/entrada-floripa.webm" poster="assets/manezinho/entrada-floripa.jpg" aria-label="Cenas do jogo: a Ponte Hercílio Luz, o calçadão, a igreja da Lagoa e Canasvieiras" muted loop playsinline autoplay></video>
-    <form>
+    <video class="capa" src="assets/manezinho/entrada-floripa.webm" poster="assets/manezinho/entrada-floripa.jpg" aria-label="Cenas do jogo: a Ponte Hercílio Luz, o calçadão, a igreja da Lagoa e Canasvieiras" muted loop playsinline autoplay></video>
+    <form class="detalhes" action="floripa_gta.html">
       <h2>Floripa TA<small>Floripa Completa · mapa em tamanho real</small></h2>
       <p>Toda a cidade para passear, dirigir, navegar e voar. Tem um helicóptero em cada bairro. Ainda sem missões.</p>
       <div class="vai">
-        <label>Nascer em<select name="nascer"><option value="beiramarnorte">Beira-Mar Norte</option><option value="pracaxv">Praça XV</option><option value="ufsctrindade">UFSC / Trindade</option><option value="lagoadaconceicao">Lagoa da Conceição</option><option value="barradalagoa">Barra da Lagoa</option><option value="joaquina">Joaquina</option><option value="campeche">Campeche</option><option value="ribeiraodailha">Ribeirão da Ilha</option><option value="armacao">Armação</option><option value="acores">Açores</option><option value="pantanodosul">Pântano do Sul</option><option value="santoantoniodelisboa">Santo Antônio de Lisboa</option><option value="jurereinternacional">Jurerê Internacional</option><option value="canasvieiras">Canasvieiras</option><option value="ingleses">Ingleses</option><option value="santinho">Santinho</option><option value="riovermelho">Rio Vermelho</option><option value="jureretradicional">Jurerê Tradicional</option><option value="daniela">Daniela</option><option value="praiabrava">Praia Brava</option><option value="pontadascanas">Ponta das Canas</option><option value="sambaqui">Sambaqui</option><option value="cacupe">Cacupé</option><option value="itacorubi">Itacorubi</option><option value="agronomica">Agronômica</option><option value="praiamole">Praia Mole</option><option value="riotavares">Rio Tavares</option><option value="morrodaspedras">Morro das Pedras</option><option value="tapera">Tapera</option><option value="vargemgrande">Vargem Grande</option><option value="estreito">Estreito</option><option value="coqueiros">Coqueiros</option></select></label>
-        <button>Jogar</button>
+        <label>Nascer em<select name="ilha"><option value="beiramarnorte">Beira-Mar Norte</option><option value="pracaxv">Praça XV</option><option value="ufsctrindade">UFSC / Trindade</option><option value="lagoadaconceicao">Lagoa da Conceição</option><option value="barradalagoa">Barra da Lagoa</option><option value="joaquina">Joaquina</option><option value="campeche">Campeche</option><option value="ribeiraodailha">Ribeirão da Ilha</option><option value="armacao">Armação</option><option value="acores">Açores</option><option value="pantanodosul">Pântano do Sul</option><option value="santoantoniodelisboa">Santo Antônio de Lisboa</option><option value="jurereinternacional">Jurerê Internacional</option><option value="canasvieiras">Canasvieiras</option><option value="ingleses">Ingleses</option><option value="santinho">Santinho</option><option value="riovermelho">Rio Vermelho</option><option value="jureretradicional">Jurerê Tradicional</option><option value="daniela">Daniela</option><option value="praiabrava">Praia Brava</option><option value="pontadascanas">Ponta das Canas</option><option value="sambaqui">Sambaqui</option><option value="cacupe">Cacupé</option><option value="itacorubi">Itacorubi</option><option value="agronomica">Agronômica</option><option value="praiamole">Praia Mole</option><option value="riotavares">Rio Tavares</option><option value="morrodaspedras">Morro das Pedras</option><option value="tapera">Tapera</option><option value="vargemgrande">Vargem Grande</option><option value="estreito">Estreito</option><option value="coqueiros">Coqueiros</option></select></label>
+        <button class="jogar" aria-label="Jogar Floripa TA">Jogar</button>
       </div>
     </form>
   </article>
+  <article>
+    <img class="capa" src="assets/manezinho/entrada-vale.webp" alt="" width="480" height="320" decoding="async">
+    <div class="detalhes">
+      <h2>Vale dos Sinos GTA<small>Mundo aberto no Rio Grande do Sul</small></h2>
+      <p>Explore Novo Hamburgo e cidades vizinhas, visite prédios e faça missões pelas ruas do Vale.</p>
+      <div class="vai"><a class="jogar" href="vale_dos_sinos_gta.html" aria-label="Jogar Vale dos Sinos GTA">Jogar</a></div>
+    </div>
+  </article>
+  <article>
+    <img class="capa" src="assets/portfolio/previews/manezinho_corrida.webp" alt="" width="960" height="600" decoding="async">
+    <div class="detalhes">
+      <h2>Corrida da Ilha<small>Corrida 3D em Florianópolis</small></h2>
+      <p>Escolha o carro e corra no Centro à noite, no autódromo, na serra ou na Praia da Joaquina.</p>
+      <div class="vai"><a class="jogar" href="manezinho_corrida.html" aria-label="Jogar Corrida da Ilha">Jogar</a></div>
+    </div>
+  </article>
 </main>
-<footer>Dá para trocar de jogo quando quiser, no menu de pausa.</footer>
 <div id="cortina"></div>
 <script>
 {
-  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches, fundos = [...document.querySelectorAll("#fundo video")], cartoes = [...document.querySelectorAll("article")];
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches, fundos = [...document.querySelectorAll("#fundo video")], cartoes = [...document.querySelectorAll("article[data-id]")];
   let atual = "completo", preso = false;
   /** Mostra no fundo o vídeo do jogo `id`. */
   function mostrar(id) {
@@ -101,8 +120,15 @@ body.saindo #cortina{opacity:1}
   try { ultimo = localStorage.getItem("manezinho-ultimo-mapa"); } catch { /* navegação privada */ }
   for (const c of cartoes) {
     const f = c.querySelector("form"), id = c.dataset.id, chave = "manezinho-nascer-" + id;
-    if (id === ultimo) f.querySelector("button").textContent = "Continuar";
-    try { const v = localStorage.getItem(chave); if (v && f.nascer.querySelector(`[value="${v}"]`)) f.nascer.value = v; } catch { /* navegação privada */ }
+    const select = f.querySelector("select"), botao = f.querySelector("button");
+    if (id === ultimo) {
+      botao.textContent = "Continuar";
+      botao.setAttribute("aria-label", botao.getAttribute("aria-label").replace("Jogar", "Continuar"));
+    }
+    try {
+      const v = localStorage.getItem(chave);
+      if ([...select.options].some(opcao => opcao.value === v)) select.value = v;
+    } catch { /* navegação privada */ }
     c.addEventListener("pointerenter", () => marcar(c));
     c.addEventListener("pointerleave", () => { if (!c.contains(document.activeElement)) marcar(null); });
     c.addEventListener("focusin", () => marcar(c));
@@ -110,10 +136,12 @@ body.saindo #cortina{opacity:1}
     c.querySelector("video").addEventListener("click", () => f.requestSubmit());
     f.addEventListener("submit", e => {
       e.preventDefault();
-      const onde = f.nascer.value;
-      try { localStorage.setItem(chave, onde); } catch { /* navegação privada */ }
+      const destino = new URL(f.action);
+      destino.search = new URLSearchParams(new FormData(f));
+      if (select.name === "nascer" && !select.value) destino.searchParams.delete("nascer");
+      try { localStorage.setItem(chave, select.value); } catch { /* navegação privada */ }
       document.body.classList.add("saindo");
-      setTimeout(() => { location.href = id === "completo" ? "floripa_gta.html?ilha=" + onde : "manezinhogta.html?mapa=reduzido" + (onde ? "&nascer=" + onde : ""); }, calmo ? 0 : 330);
+      setTimeout(() => { location.href = destino.href; }, calmo ? 0 : 330);
     });
   }
   // ao voltar pelo navegador, a cortina abre de novo
