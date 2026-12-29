@@ -105,3 +105,49 @@ Aproximações deste lote: divisão interna do apartamento deduzida das escadas,
 - Quintais do Centro viraram piso (eram areia) e as palmeiras de praia saíram do Vale.
 
 Aproximações deste lote: preços e o que cada banca vende; fachadas do Royal Park, da Aldo, da Primeiro de Março e da Pedro Adams sem foto; nomes das lojas sem fonte; interiores; uso atual do casarão. Nenhuma fonte confirma a restauração da sede de 1929.
+
+## Plano de 8 horas (28/12/2026, noite): fachadas das avenidas, Sapucaia do Sul e gente na rua
+
+| Lote | O que era | Situação |
+|---|---|---|
+| L1 | Fachadas das avenidas | feito |
+| L2 | Marcos da Maurício Cardoso | feito em parte: Hospital Regina e Colégio Santa Catarina, sem foto; Madero e King's não foram refeitos |
+| L3 | Bourbon e Feevale | feito em parte: fundos do Bourbon; Feevale só conferida |
+| L4 | Mais gente e conversas | feito |
+| L5 | Missões novas | feito |
+| L6 | Mais marcos em São Leopoldo e Campo Bom | feito em parte: Colégio São José, a partir de foto (alpendre, escadaria dupla, letreiro ♥CSJ; número de pisos, telhado e posição do alpendre são reconstrução); em Campo Bom, só as fachadas do L1 |
+| L7 | Unisinos | feito; o Câmpus I da Feevale ficou de fora |
+| Pedido no meio | Adicionar Sapucaia | feito, com Esteio de brinde |
+| L8 | Auditoria | feita |
+
+- **Avenidas** (`vs-avenidas.js`, `dados/avenidas.js` gerado por `avenidas.py`): prédios de comércio com fachada própria em 36 ruas de Novo Hamburgo, São Leopoldo, Campo Bom, Sapucaia e Esteio, com portas em que se entra. `?avenidas=0` desliga.
+- **Mapa 5 km maior para o sul**: a divisa com o litoral passou de z = 14000 para z = 19000, e o túnel agora sai da BR-116 depois de Esteio. Trensurb com 10 estações, até Esteio.
+- **Zoológico** (`vs-zoo.js`, `dados/zoo.js` gerado por `zoo_nh.py`): 19 recintos no contorno do OpenStreetMap, 101 animais, pavilhão de entrada, pórtico da BR-116 e safári fotográfico.
+- **Unisinos** (`vs-sapucaia.js`): 40 prédios, a baleia e quatro prédios com hall e aulas.
+- **Marcos** (`vs-marcos-sul.js`): Igreja Nossa Senhora da Conceição, Banrisul e Banco do Brasil de Sapucaia a partir de fotos; Hospital Regina e Colégio Santa Catarina. Entra-se nos cinco.
+- **Rodas de conversa** (`vs-gente.js`): 30 grupos com chimarrão em frente aos marcos, com diálogos em balão. `E` entra na roda e recupera vida.
+- **Missões**: Plantão animal, A greve das pombas, Merenda atrasada e O doutor perdeu o trem. São 14 no total, e 48 cartões-postais.
+
+Ordem para regenerar tudo: `gerar_cidade.py` → `REGIAO=mar gerar_cidade.py` → `ligar_pistas.py` → `marcos_nh.py` → `REGIAO=mar marcos_nh.py` → `paradas_nh.py` → `avenidas.py` → `zoo_nh.py` → `montar_jogo.py`, com `python -X utf8` e sem `-P`.
+
+Aproximações deste lote: as fachadas das avenidas são geradas sobre contorno e altura reais, sem foto; a maioria dos nomes de loja é inventada. No zoológico, lugar e espécies vêm do OpenStreetMap e do Wikimedia Commons; cercas, abrigos e a divisão dos felinos são reconstrução. As duas prefeituras, o Hospital Regina e o Colégio Santa Catarina não têm foto livre da frente. A posição da igreja de Sapucaia foi deduzida da foto e da altura do prédio. Aulas da Unisinos e falas das rodas são inventadas.
+
+## Segundo plano de 8 horas (28/12/2026): Câmpus I, São Leopoldo, Campo Bom e detalhes de Novo Hamburgo
+
+| Lote | O que era | Situação |
+|---|---|---|
+| M1 | Tranco ao chegar às avenidas | feito: a pintura das placas saiu de um quadro só; pior etapa de 183 ms para 8 ms |
+| M2 | Feevale Câmpus I | feito: fachada, pátio, ginásio, Escola de Aplicação com duas aulas, Salão de Atos e Museu Nacional do Calçado |
+| M3 | São Leopoldo | feito: torre de vidro e torre amarela da Rua Presidente Roosevelt |
+| M4 | Campo Bom | feito: rodoviária, dinossauro-escorregador, túnel de brincar e fonte da espiral |
+| M5 | Detalhes de Novo Hamburgo | feito: pilares pintados do Trensurb, coreto da Praça da Bandeira, obelisco da Praça 20 de Setembro, rosa de Lutero, Monumento ao Imigrante e entrada do Grupo Sinos |
+| M6 | Redação do jornal | feito: recepção, mesas, estúdio do Dudu News e impressão |
+
+- **Módulos novos**: `vs-campus1.js`, `vs-marcos-vale.js` e `vs-detalhes-nh.js`. A planta `redacao` está em `vs-plantas.js`.
+- **Na redação**: escolher a manchete de capa (R$ 220 por dia), entrar no ar no estúdio e pegar o jornal do dia.
+- **Missão "Fecha a capa!"**: coreto, obelisco, Monumento ao Imigrante e volta à redação. São 15 missões, 57 cartões-postais e 34 rodas de conversa.
+- **Grama**: não nasce mais dentro da sala aberta (`nh-motor.js`).
+
+Aproximações deste plano: a cor do Câmpus I do lado da avenida, as janelas dos fundos e o interior; a profundidade, os fundos e os nomes nas portas das torres de São Leopoldo; a Praça Fernando Ferrari como lugar do túnel de brincar e da fonte. Em Novo Hamburgo, quais pilares são pintados (usei a curva depois da estação), o ponto do coreto na praça, o lugar do Monumento ao Imigrante no quarteirão do clube (o jornal dá Rua Oscar Emílio Müller, 49) e a posição da marquise do Grupo Sinos. O monumento está com as cores das fotos, anteriores ao restauro. O interior da redação é inventado.
+
+Medição: com outra sessão usando o computador e pouca memória livre, os quadros por segundo não servem de prova. O tempo de montagem serve: cada pilar leva até 1,3 ms e o Monumento ao Imigrante, o mais pesado dos novos, 33 ms.
