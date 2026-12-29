@@ -425,8 +425,8 @@ window.MTAIlhaMarcos = (() => {
   lista.push({ nome: "Monumento ao Sapateiro", x: 28, z: -283, erguer: sapateiro(28, -283), pontos: [], caixas: [[28, -283, 2.5, 2.5, 0, -1, 200]] });
   for (const q of D.igrejas ?? []) lista.push({ nome: q[0], x: q[13][0][0], z: q[13][0][1], erguer: igreja(q), pontos: q[13].map(p => [p[0], p[1], q[14] ? q[14] * .35 : Math.min(22, 6 + q[3] * .8)]), caixas: [] });
   for (const q of D.historicos ?? []) lista.push({ nome: q[0], x: q[7][0][0], z: q[7][0][1], erguer: casarao(q), pontos: q[7].map(p => [p[0], p[1], q[3] * 4.6 + 1]), caixas: [] });
-  // prédios que o mapa tem no caminho do trem e debaixo da cobertura dos postos: saem, sem colisão
-  for (const p of [...D.trem.troca, ...D.postos.flatMap(q => q[4])]) lista.push({ nome: "", x: p[0], z: p[1], erguer() { }, pontos: [[p[0], p[1], 0]], caixas: [] });
+  // prédios que o mapa tem no caminho do trem e debaixo da cobertura dos postos, e os que não existem (canteiro e asfalto, dados/falsos.js): saem, sem colisão
+  for (const p of [...D.trem.troca, ...D.postos.flatMap(q => q[4]), ...(window.VSFalsos ?? [])]) lista.push({ nome: "", x: p[0], z: p[1], erguer() { }, pontos: [[p[0], p[1], 0]], caixas: [] });
   const porLadrilho = new Map();
   for (const q of lista) {
     const c = Math.floor(q.x / LADO) + "_" + Math.floor(q.z / LADO);

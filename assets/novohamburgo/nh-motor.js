@@ -244,7 +244,7 @@ window.MTAIlha = (() => {
       return [nivel(1), nivel(4)];
     }
 
-    function vias(vi, vs, vy, vf, lado, altura, livres, riscos) {
+    function vias(vi, vs, vy, vf, lado, altura, livres, riscos, canteiro) {
       const chao = conta(), asfalto = conta(), pintura = conta(), passeio = conta(), fios = conta(), postes = [], alta = new Uint8Array(lado * lado);
       const LAJOTA = lin(0xd9d3c6), GUIA = lin(0xcfccc4), PE = lin(0xd8c9ae), BRANCO = [.72, .72, .69], AMARELO = lin(0xdca62c), CONC = lin(0xa9a9a3), FIO = [.012, .012, .014], TINTA = [1, 1, 1], BASE = [0, 2, 0, 0], uvB = [[0, 1], [0, 1], [0, 1], [0, 1]];
       let o = 0;
@@ -303,13 +303,16 @@ window.MTAIlha = (() => {
           if (tipo === 4 && piso === 5) { centro(k, L, s); s += L; continue; }
           if (tipo === 4 && piso === 4) { calcadao(k, L, s); s += L; continue; }
           if (tipo === 4) { const cic = piso === 3, u = [[s, w * 2], [s + L, w * 2], [s + L, 0], [s, 0]]; faixa(chao, k, w, -w, cic ? .075 : .06, piso === 2 ? PE : TINTA, u, [piso === 2 ? 0 : Math.round(w * 20), piso === 2 ? 2 : cic ? 4 : 3, qual, 0]); s += L; continue; }
-          if ((guia && !(F(k) & 1 && F(k + 1) & 1)) || ponte) faixa(chao, k, w + 2, -w - 2, F(k) & 1 || F(k + 1) & 1 ? .02 : .05, LAJOTA, uvB, BASE);
+          // canteiro central com desenho próprio (vs-mauricio.js): a calçada das duas pistas não se cruza no meio
+          const noMeio = l => canteiro.length > 0 && [.15, .5, .85].filter(f => { const e = entre(k, f, l * (w + 1), 0); return canteiro.some(q => Math.hypot(q[0] - e[0], q[1] - e[2]) < q[2] + .6); }).length > 1, meio = { 1: noMeio(1), [-1]: noMeio(-1) };
+          if ((guia && !(F(k) & 1 && F(k + 1) & 1)) || ponte) faixa(chao, k, w + (meio[1] ? .1 : 2), -w - (meio[-1] ? .1 : 2), F(k) & 1 || F(k + 1) & 1 ? .02 : .05, LAJOTA, uvB, BASE);
           const q0 = peso(k), q1 = peso(k + 1), aux = [piso, Math.max(1, faixas), tipo, Math.min(255, Math.round(w * 10))];
           for (const [a, b] of [[w, 0], [0, -w]]) faixa(asfalto, k, a, b, .08, TINTA, [[uvR(a), q0], [uvR(a), q1], [uvR(b), q1], [uvR(b), q0]], aux);
           // calçada elevada com meio-fio
           if (guia && !ponte) for (const l of [1, -1]) {
             const bit = l > 0 ? 2 : 4;
             if (F(k) & bit || F(k + 1) & bit || !reto) continue;
+            if (meio[l]) continue;
             const a = l * w, b = l * (w + 2), topo = .07 + self.FIO, dentro = [-NX(k) * l, 0, -NZ(k) * l];
             const v = [pt(k, a + l * .16, topo), pt(k + 1, a + l * .16, topo), pt(k + 1, b, topo), pt(k, b, topo)], g = [pt(k, a, topo), pt(k + 1, a, topo), v[1], v[0]];
             const uvP = tira(s, s + L, .16, 2), uvG = tira(s, s + L, 0, .16), lado1 = [tipo, 0, (qual + (l > 0 ? 0 : 97)) % 250, 0];
@@ -375,6 +378,7 @@ window.MTAIlha = (() => {
         const [a, b, c, d] = [0, 1, 2, 3].map(q => riscos[r + q] * .05), L = Math.hypot(c - a, d - b) || 1, x = -(d - b) / L * .055, z = (c - a) / L * .055, y0 = altura(a, b) + .02, y1 = altura(c, d) + .02;
         pintura.quad([a + x, y0, b + z], [c + x, y1, d + z], [c - x, y1, d - z], [a - x, y0, b - z], [0, 1, 0], BRANCO);
       }
+      for (const [x, z, m] of canteiro) for (let j = Math.floor(z - m - 1); j <= z + m + 1; j++) for (let i = Math.floor(x - m - 1); i <= x + m + 1; i++) if (i >= 0 && j >= 0 && i < lado && j < lado && Math.hypot(i + .5 - x, j + .5 - z) < m + .5) alta[j * lado + i] = 1;
       return { chao: fecha(chao), asfalto: fecha(asfalto), pintura: fecha(pintura), passeio: fecha(passeio), fios: fecha(fios), postes: postes.length ? new Float32Array(postes) : null, calcada: passeio.v ? alta : null };
     }
 
@@ -520,7 +524,25 @@ window.MTAIlha = (() => {
       }
     }
 
-    self.onmessage = async ({ data: { chave, b64, N, passo, marcos, livres, calcadao = [], obras = [] } }) => {
+    /** Prédio de contorno irregular só tem caixas nas paredes: retângulos por dentro dão telhado onde pousar. */
+    function miolo(bp, v, n, out, y0, y1, tipo) {
+      let l = 0, c = 1, s = 0, cx = 0, cz = 0;
+      const p = []; for (let k = 0; k < n; k++) { p.push([bp[(v + k) * 2] * .05, bp[(v + k) * 2 + 1] * .05]); cx += p[k][0] / n; cz += p[k][1] / n; }
+      p.forEach((a, k) => { const b = p[(k + 1) % n], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d > l) { l = d; c = (b[0] - a[0]) / d; s = (b[1] - a[1]) / d; } });
+      const q = p.map(([x, z]) => [(x - cx) * c + (z - cz) * s, (z - cz) * c - (x - cx) * s]), us = q.map(a => a[0]), vs = q.map(a => a[1]), u0 = Math.min(...us), v0 = Math.min(...vs), w = Math.max(...us) - u0, d = Math.max(...vs) - v0, e = Math.max(1.5, Math.max(w, d) / 24), nu = Math.max(1, Math.round(w / e)), nv = Math.max(1, Math.round(d / e)), eu = w / nu, ev = d / nv;
+      const ok = new Uint8Array(nu * nv), em = (x, z) => { let f = false; for (let k = 0, j = n - 1; k < n; j = k++) if (q[k][1] > z !== q[j][1] > z && x < (q[j][0] - q[k][0]) * (z - q[k][1]) / (q[j][1] - q[k][1]) + q[k][0]) f = !f; return f; };
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) ok[j * nu + i] = em(u0 + (i + .5) * eu, v0 + (j + .5) * ev) ? 1 : 0;
+      for (let vez = 0; vez < 8; vez++) {
+        // maior retângulo cheio que sobrou
+        const alto = new Int32Array(nu); let m = 0, r = null;
+        for (let j = 0; j < nv; j++) { for (let i = 0; i < nu; i++) alto[i] = ok[j * nu + i] ? alto[i] + 1 : 0; for (let i = 0; i < nu; i++) { let h = 1e9; for (let k = i; k < nu && alto[k]; k++) { h = Math.min(h, alto[k]); if (h * (k - i + 1) > m) { m = h * (k - i + 1); r = [i, j - h + 1, k + 1, j + 1]; } } } }
+        if (!r || m * eu * ev < 5) break;
+        const [a, b, f, g] = r; for (let j = b; j < g; j++) for (let i = a; i < f; i++) ok[j * nu + i] = 0;
+        const u = u0 + (a + f) / 2 * eu, z = v0 + (b + g) / 2 * ev; out.push(cx + u * c - z * s, cz + u * s + z * c, (f - a) * eu / 2, (g - b) * ev / 2, c, s, tipo, y0, y1);
+      }
+    }
+
+    self.onmessage = async ({ data: { chave, b64, N, passo, marcos, livres, calcadao = [], obras = [], canteiro = [] } }) => {
       const t0 = performance.now();
       try {
         const bin = atob(b64), z = new Uint8Array(bin.length);
@@ -538,7 +560,7 @@ window.MTAIlha = (() => {
         if (plantas && obras.length) { const l = []; for (let k = 0; k < plantas.length; k += 5) if (!noLote(plantas[k] * .05, plantas[k + 1] * .05)) for (let q = 0; q < 5; q++) l.push(plantas[k + q]); plantas = plantas.constructor.from(l); }
         const res = { chave, h: h.slice(), solo: relevo(h, N, passo), arvores: plantas, caixas: null };
         const altura = (x, z) => { const u = Math.max(0, Math.min(N - 1.001, x / passo)), v = Math.max(0, Math.min(N - 1.001, z / passo)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * N + i, h0 = h[k], h1 = h[k + 1], h2 = h[k + N], h3 = h[k + N + 1]; return (a + b <= 1 ? h0 + (h1 - h0) * a + (h2 - h0) * b : h3 + (h2 - h3) * (1 - a) + (h1 - h3) * (1 - b)) * HU + .07; };
-        if (s("vi") || s("e")) Object.assign(res, vias(s("vi") ?? [], s("vs"), s("vy"), s("vf"), (N - 1) * passo, altura, livres, s("e")));
+        if (s("vi") || s("e")) Object.assign(res, vias(s("vi") ?? [], s("vs"), s("vy"), s("vf"), (N - 1) * passo, altura, livres, s("e"), canteiro));
         const det = conta(), out = [], topos = [], terreo = [];
         if (s("bi")) {
           res.predio = casas(s("bi"), s("bp"), s("bt"), s("bc"), det, marcos, topos, calcadao, obras.length ? noLote : null, altura, terreo);
@@ -547,10 +569,15 @@ window.MTAIlha = (() => {
             const ok = []; for (let k = 0; k < terreo.length; k += 8) { const x = terreo[k] + terreo[k + 2] * 1.6, z = terreo[k + 1] + terreo[k + 3] * 1.6; if (!cx.some(q => x > q[0] && x < q[1] && z > q[2] && z < q[3] && dentro(x, z, bp, q[4], q[5]))) for (let q = 0; q < 8; q++) ok.push(terreo[k + q]); } if (ok.length) res.terreo = new Float32Array(ok); }
           // caixas de colisão: x, z, meia-largura, meia-profundidade, cos, sen, tipo, base, topo
           const bi = s("bi"), bc = s("bc");
-          for (let r = 0, c = 0, e = 0; r < bi.length; e++) {
-            const n = bi[r + 2], y0 = (bi[r + 4] << 16 >> 16) * HU, y1 = topos[e] ?? (bi[r + 5] << 16 >> 16) * HU;
-            for (let k = 0; k < n; k++, c += 7) if (y1 > y0) out.push(bc[c] * .05, bc[c + 1] * .05, bc[c + 2] * .05, bc[c + 3] * .05, bc[c + 4] * U, bc[c + 5] * U, bc[c + 6], y0, y1);
-            r += 6 * (1 + (bi[r] & 255));
+          // tipo: 1 prédio inteiro, 0 parede; +2 quando o prédio tem modelo próprio e a altura ainda vai ser medida nele
+          const bp = s("bp");
+          for (let r = 0, c = 0, e = 0, v = 0; r < bi.length; e++) {
+            const n = bi[r + 2], y0 = (bi[r + 4] << 16 >> 16) * HU, y1 = topos[e] ?? (bi[r + 5] << 16 >> 16) * HU, marco = topos[e] != null ? 2 : 0;
+            let cheio = false;
+            for (let k = 0; k < n; k++, c += 7) if (y1 > y0) { cheio ||= bc[c + 6] === 1; out.push(bc[c] * .05, bc[c + 1] * .05, bc[c + 2] * .05, bc[c + 3] * .05, bc[c + 4] * U, bc[c + 5] * U, bc[c + 6] + marco, y0, y1); }
+            if (n && !cheio && y1 > y0) miolo(bp, v, bi[r + 6], out, y0, y1, 1 + marco);
+            for (let a = bi[r] & 255; a--;) v += bi[r += 6];
+            r += 6;
           }
         }
         if (s("m")) muros(obras.length ? s("m").filter((_, k, m) => { k -= k % 5; return !noLote((m[k] + m[k + 2]) * .025, (m[k + 1] + m[k + 3]) * .025); }) : s("m"), altura, det, out);
@@ -785,21 +812,82 @@ window.MTAIlha = (() => {
         t[palma ? "palmeiras" : "arvores"] = m;
       }));
     }
-    for (const q of marcosDe(t.chave)) passo(() => q.erguer({ T, V, textura, material: M.predio, recorte: M.detalhe, grupo: t.grupo, ox: t.x - OX, oz: t.z, solo: (x, z) => height(x + OX, z) - SOLO }));
+    // a altura do que foi desenhado vira a altura da colisão: em cima do telhado o ar é livre
+    t.perfis = marcosDe(t.chave).flatMap(q => q.caixas.filter(c => c[6] >= SEM_TOPO)).map(perfil);
+    for (let c = t.caixas, k = 0; k < (c?.length ?? 0); k += 9) if (c[k + 6] >= 2) { const q = [t.x - OX + c[k], t.z + c[k + 1], c[k + 2], c[k + 3], Math.atan2(c[k + 5], c[k + 4]), c[k + 7], c[k + 8]]; q.doMapa = c[k + 6] === 3 ? "bld" : "parede"; t.perfis.push(perfil(q)); }
+    for (const q of marcosDe(t.chave)) passo(() => { const n = t.grupo.children.length; q.erguer({ T, V, textura, material: M.predio, recorte: M.detalhe, grupo: t.grupo, ox: t.x - OX, oz: t.z, Inst, planta: M.planta, solo: (x, z) => height(x + OX, z) - SOLO }); if (t.perfis.length) for (const m of t.grupo.children.slice(n)) medir(t.perfis, m, t.x - OX, t.z); });
+    if (t.perfis.length) passo(() => { t.telhados = new Map(t.perfis.filter(p => !p.caixa.doMapa).map(p => [p.caixa, degraus(p)])); t.doMapa = t.perfis.filter(p => p.caixa.doMapa).map(p => [p.caixa.doMapa, degraus(p)]); t.perfis = null; if (t.col) { descolidir(t); colidir(t); } });
     if (r.terreo && window.VSTerreos) passo(() => { window.MTAIlhaLugares?.chegaram?.(t.chave, window.VSTerreos.chegou(r.terreo, t.x, t.z)); });
     passo(() => { t.montado = true; est.montados++; detalhe(t); });
   }
 
+  // Os módulos registram a planta de cada prédio com topo "sem fim" (200 m ou mais). O perfil é uma grade sobre essa planta com a
+  // altura das faces viradas para cima; dela saem uma caixa até a parte mais baixa do telhado e outras para as torres.
+  const SEM_TOPO = 200;
+  function perfil(caixa) {
+    const [x, z, a, b, ang] = caixa, nu = Math.max(1, Math.min(32, Math.ceil(a * 2 / 1.5))), nv = Math.max(1, Math.min(32, Math.ceil(b * 2 / 1.5)));
+    return { caixa, x, z, a, b, c: Math.cos(ang), s: Math.sin(ang), r: Math.hypot(a, b), nu, nv, h: new Float32Array(nu * nv).fill(-1e9) };
+  }
+  function medir(l, m, ox, oz) {
+    const g = m.geometry, p = g?.attributes?.position?.array, idx = g?.index?.array;
+    if (!p || !idx || m.isInstancedMesh || !m.isMesh) return;
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    const e = g.boundingSphere, perto = l.filter(q => Math.hypot(q.x - ox - e.center.x, q.z - oz - e.center.z) < q.r + e.radius);
+    if (perto.length) for (let k = 0; k < idx.length; k += 3) {
+      const i = idx[k] * 3, j = idx[k + 1] * 3, n = idx[k + 2] * 3, ax = p[i], az = p[i + 2], bx = p[j], bz = p[j + 2], cx = p[n], cz = p[n + 2], area = Math.abs((bx - ax) * (cz - az) - (bz - az) * (cx - ax));
+      if (area < .02) continue;                                                  // parede: a beirada dela já é a beirada do telhado
+      const y = Math.max(p[i + 1], p[j + 1], p[n + 1]), x0 = Math.min(ax, bx, cx) + ox, x1 = Math.max(ax, bx, cx) + ox, z0 = Math.min(az, bz, cz) + oz, z1 = Math.max(az, bz, cz) + oz;
+      for (const q of perto) {
+        if (x0 > q.x + q.r || x1 < q.x - q.r || z0 > q.z + q.r || z1 < q.z - q.r) continue;
+        // triângulo em casas da grade
+        const du = q.nu / (2 * q.a), dv = q.nv / (2 * q.b), U = (x, z) => ((x + ox - q.x) * q.c + (z + oz - q.z) * q.s + q.a) * du, W = (x, z) => ((z + oz - q.z) * q.c - (x + ox - q.x) * q.s + q.b) * dv;
+        const u0 = U(ax, az), v0 = W(ax, az), u1 = U(bx, bz), v1 = W(bx, bz), u2 = U(cx, cz), v2 = W(cx, cz), i0 = Math.max(0, Math.floor(Math.min(u0, u1, u2) + .02)), i1 = Math.min(q.nu - 1, Math.floor(Math.max(u0, u1, u2) - .02)), j0 = Math.max(0, Math.floor(Math.min(v0, v1, v2) + .02)), j1 = Math.min(q.nv - 1, Math.floor(Math.max(v0, v1, v2) - .02));
+        if (i0 > i1 || j0 > j1) continue;
+        const D = (u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0), curto = i1 - i0 < 1 || j1 - j0 < 1;
+        for (let b = j0; b <= j1; b++) for (let a = i0; a <= i1; a++) {
+          if (!curto) { const s = ((a + .5 - u0) * (v2 - v0) - (u2 - u0) * (b + .5 - v0)) / D, r = ((u1 - u0) * (b + .5 - v0) - (a + .5 - u0) * (v1 - v0)) / D; if (s < -.02 || r < -.02 || s + r > 1.02) continue; }
+          if (y > q.h[b * q.nu + a]) q.h[b * q.nu + a] = y;
+        }
+      }
+    }
+  }
+  function degraus({ caixa, x, z, a, b, c, s, nu, nv, h }) {
+    const [, , , , ang, y0] = caixa, chao = height(x + OX, z), min = chao + 3;
+    const v = h.map(q => Math.max(min, q)), topo = Math.max(...v);
+    if (topo <= min) { est.semTelhado = (est.semTelhado ?? 0) + 1; return [[x, z, a, b, ang, y0, chao + 4]]; }
+    if (Math.min(a, b) < .8) return [[x, z, a, b, ang, y0, topo + .1]];
+    let base = topo; for (const q of v) base = Math.min(base, q);
+    const r = [[x, z, a, b, ang, y0, base]], feito = new Uint8Array(nu * nv);
+    // do ponto mais alto para baixo: o maior retângulo com quase a mesma altura
+    const ordem = [...v.keys()].sort((i, j) => v[j] - v[i]);
+    for (const k of ordem) {
+      const alto = v[k]; if (alto - base < .6) break; if (feito[k]) continue;
+      const serve = q => !feito[q] && v[q] > alto - 2 && v[q] <= alto;
+      let i0 = k % nu, i1 = i0, j0 = k / nu | 0, j1 = j0, anda = true;
+      while (anda) {
+        anda = false;
+        const col = i => { for (let j = j0; j <= j1; j++) if (!serve(j * nu + i)) return false; return true; }, lin = j => { for (let i = i0; i <= i1; i++) if (!serve(j * nu + i)) return false; return true; };
+        if (i0 > 0 && col(i0 - 1)) { i0--; anda = true; } if (i1 < nu - 1 && col(i1 + 1)) { i1++; anda = true; }
+        if (j0 > 0 && lin(j0 - 1)) { j0--; anda = true; } if (j1 < nv - 1 && lin(j1 + 1)) { j1++; anda = true; }
+      }
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) feito[j * nu + i] = 1;
+      const u = (i0 + i1 + 1) / nu * a - a, w = (j0 + j1 + 1) / nv * b - b;
+      r.push([x + u * c - w * s, z + u * s + w * c, (i1 - i0 + 1) / nu * a, (j1 - j0 + 1) / nv * b, ang, base - 1, alto]);
+    }
+    est.degraus = (est.degraus ?? 0) + r.length;
+    return r;
+  }
   function colidir(t) {
     const col = dbg.world.col, c = t.caixas;
     t.col = [];
-    for (const q of marcosDe(t.chave)) for (const [x, z, a, b, ang, y0, y1] of q.caixas) t.col.push(col.addBox(x + OX, z, a, b, ang, y0, y1, "bld"));
+    for (const q of marcosDe(t.chave)) for (const c of q.caixas) for (const [x, z, a, b, ang, y0, y1] of t.telhados?.get(c) ?? [c]) t.col.push(col.addBox(x + OX, z, a, b, ang, y0, y1, "bld"));
+    for (const [tag, l] of t.doMapa ?? []) for (const [x, z, a, b, ang, y0, y1] of l) t.col.push(col.addBox(x + OX, z, a, b, ang, y0, y1, tag));
     if (!c) return;
     const lote = 120 * 9;
     for (let o = 0; o < c.length; o += lote) fila.push({ t, f: () => {
       if (!t.col) return;
-      for (let k = o; k < Math.min(c.length, o + lote); k += 9)
-        t.col.push(col.addBox(t.x + c[k], t.z + c[k + 1], c[k + 2], c[k + 3], Math.atan2(c[k + 5], c[k + 4]), c[k + 7], c[k + 8], c[k + 6] ? "bld" : "parede"));
+      for (let k = o; k < Math.min(c.length, o + lote); k += 9) if (c[k + 6] < 2 || !t.doMapa)
+        t.col.push(col.addBox(t.x + c[k], t.z + c[k + 1], c[k + 2], c[k + 3], Math.atan2(c[k + 5], c[k + 4]), c[k + 7], c[k + 8], c[k + 6] & 1 ? "bld" : "parede"));
     } });
   }
   function descolidir(t) {
@@ -863,7 +951,7 @@ window.MTAIlha = (() => {
     if (!tiles.has(chave)) return;
     est.baixados++;
     const { x, z } = tiles.get(chave);
-    worker.postMessage({ chave, b64, N, passo: PASSO, marcos: marcosDe(chave).flatMap(q => q.pontos.map(p => [p[0] + OX - x, p[1] - z, p[2]])) , calcadao: trechosDeCalcadao(x - OX, z), livres: (window.MTAIlhaMarcos?.semPilar ?? []).map(q => [q[0] + OX - x, q[1] - z, q[2] + OX - x, q[3] - z]), obras: (window.MTAIlhaObras?.perto(x - OX, z, LADO) ?? []).map(o => [o.x + OX - x, o.z - z, o.hl, o.hw, o.ang, o.y, o.borda]) });
+    worker.postMessage({ chave, b64, N, passo: PASSO, marcos: marcosDe(chave).flatMap(q => q.pontos.map(p => [p[0] + OX - x, p[1] - z, p[2]])) , calcadao: trechosDeCalcadao(x - OX, z), canteiro: (window.VSCanteiro ?? []).flat().filter(p => p[2] >= .5 && p[0] + OX > x - 12 && p[0] + OX < x + LADO + 12 && p[1] > z - 12 && p[1] < z + LADO + 12).map(p => [p[0] + OX - x, p[1] - z, p[2]]), livres: (window.MTAIlhaMarcos?.semPilar ?? []).map(q => [q[0] + OX - x, q[1] - z, q[2] + OX - x, q[3] - z]), obras: (window.MTAIlhaObras?.perto(x - OX, z, LADO) ?? []).map(o => [o.x + OX - x, o.z - z, o.hl, o.hw, o.ang, o.y, o.borda]) });
   }
   worker.onmessage = ({ data: r }) => {
     const t = tiles.get(r.chave);

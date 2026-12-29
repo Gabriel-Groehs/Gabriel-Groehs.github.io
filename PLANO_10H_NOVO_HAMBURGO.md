@@ -151,3 +151,12 @@ Aproximações deste lote: as fachadas das avenidas são geradas sobre contorno 
 Aproximações deste plano: a cor do Câmpus I do lado da avenida, as janelas dos fundos e o interior; a profundidade, os fundos e os nomes nas portas das torres de São Leopoldo; a Praça Fernando Ferrari como lugar do túnel de brincar e da fonte. Em Novo Hamburgo, quais pilares são pintados (usei a curva depois da estação), o ponto do coreto na praça, o lugar do Monumento ao Imigrante no quarteirão do clube (o jornal dá Rua Oscar Emílio Müller, 49) e a posição da marquise do Grupo Sinos. O monumento está com as cores das fotos, anteriores ao restauro. O interior da redação é inventado.
 
 Medição: com outra sessão usando o computador e pouca memória livre, os quadros por segundo não servem de prova. O tempo de montagem serve: cada pilar leva até 1,3 ms e o Monumento ao Imigrante, o mais pesado dos novos, 33 ms.
+
+
+## Lote extra (29/12/2026): barreiras no ar e Av. Maurício Cardoso
+
+- **Barreiras transparentes**: as caixas de colisão dos prédios desenhados à mão não tinham topo (3.519 de 4.391 iam a 200 m ou mais). `nh-motor.js` agora mede o que foi desenhado e a colisão acaba no telhado, em degraus. Teste em 9 áreas: 4 toques sem prédio em 1.279, em peças finas perto do chão. Voo real: livre 5 m acima, bate no corpo, pousa no telhado.
+- **Pedaços de prédio na rua**: `falsos_nh.py` retira contornos falsos (entre pistas, sobre o asfalto e lascas na calçada): 141 na região das cidades e 20 no litoral.
+- **Canteiro central**: `canteiro_nh.py` + `vs-mauricio.js`: 744 m com grama, passeio contínuo e 52 árvores, sem construções. A calçada das pistas não invade mais o meio.
+- **17 torres** refeitas pela foto aérea (Esri, só referência). Supostos: portarias, faces que a foto não mostra, tons exatos e espécies das árvores.
+- Ordem de geração: … zoo_nh.py → falsos_nh.py → canteiro_nh.py → montar_jogo.py.

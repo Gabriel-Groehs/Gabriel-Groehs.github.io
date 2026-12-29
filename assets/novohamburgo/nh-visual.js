@@ -373,7 +373,7 @@ window.MTAIlhaVisual = (() => {
       p.fragmentShader = troca(`varying vec2 vChao; varying vec2 vAlto; uniform sampler2D uGrama, uTerra, uLaje, uTipo;${RUIDO}float mtaAlt;\n` + p.fragmentShader, [
         ["void main() {", PISO + "void main() {"],
         ["#include <map_fragment>", `{
-        vec3 f = texture2D(map, vMapUv).rgb, borrada = texture2D(map, vMapUv, 3.).rgb, k = texture2D(uTipo, vMapUv).rgb;
+        vec3 f = texture2D(map, vMapUv).rgb, borrada = texture2D(map, vMapUv, 3.).rgb; f *= mix(1., .5, smoothstep(.16, .5, dot(f, vec3(.3,.5,.2)))); borrada *= mix(1., .5, smoothstep(.16, .5, dot(borrada, vec3(.3,.5,.2)))); vec3 k = texture2D(uTipo, vMapUv).rgb;
         float d = length(vViewPosition), perto = 1. - smoothstep(70., 420., d), colado = 1. - smoothstep(10., 55., d);
         float n = mtaN(vChao * .16) * .6 + mtaN(vChao * .9) * .4, n2 = mtaN(vChao * 4.3), n3 = mtaN(vChao * 23.);
         float borda = (n - .5) * .55 + (n2 - .5) * .35;
