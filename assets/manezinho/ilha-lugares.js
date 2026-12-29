@@ -58,7 +58,7 @@ window.MTAIlhaLugares = (() => {
       if (m) Object.assign(m.q, { nome, cat: ["banco", "academia", "loja"][r], w: 7.6, ...r ? {} : { agencia: bairro } });
     }));
   }
-  const marcaDe = q => { if (["policia", "bombeiros", "igreja", "feira", "shopping", "posto", "publico"].includes(q.cat)) return null; const m = MARCAS.find(b => b[0].test(q.nome)); return m && q.w >= 3.4 && q.alt >= 3.9 ? [m[1], m[2]] : null; };
+  const marcaDe = q => { if (["policia", "bombeiros", "igreja", "feira", "shopping", "posto", "publico", "cultura", "escola"].includes(q.cat)) return null; const m = MARCAS.find(b => b[0].test(q.nome)); return m && q.w >= 3.4 && q.alt >= 3.9 ? [m[1], m[2]] : null; };
   if (window.MTAIlhaFachadas !== undefined || document.documentElement.dataset.jogo === "floripa") for (const q of lista) if (marcaDe(q) && !/empresarial|associa[cç][aã]o|edif[ií]cio/i.test(q.nome)) q.fachada = true;
   const CEL = 120, grade = new Map(), chave = (x, z) => Math.floor(x / CEL) + "_" + Math.floor(z / CEL);
   for (const q of lista) { const c = chave(q.x, q.z); (grade.get(c) ?? grade.set(c, []).get(c)).push(q); }
@@ -75,14 +75,15 @@ window.MTAIlhaLugares = (() => {
   let ctx = null, tela = null, g = null, tex = null, placas = null, portas = null, px = NaN, pz = NaN, assinatura = "";
   const vaga = new Map(), livres = Array.from({ length: VAGAS }, (_, k) => k);
   function preparar(c) { ctx = c; }        // { T, V, textura, material, raiz, altura, pronto }
+  const TABUA = ["#24352b", "#38281d", "#1d2838", "#45211f", "#2a2a2c"].map(c => [c, "#efe0b8"]);
   function pintar(q, v) {
-    const X = (v % 4) * 512, Y = (v / 4 | 0) * 64, m = MARCAS.find(b => b[0].test(q.nome)), [fundo, tinta] = m ? [m[1], m[2]] : CORES[q.cat] ?? CORES.loja;
+    const X = (v % 4) * 512, Y = (v / 4 | 0) * 64, m = MARCAS.find(b => b[0].test(q.nome)), [fundo, tinta] = m && q.cat !== "cultura" ? [m[1], m[2]] : antiga(q) ? TABUA[q.k % 5] : CORES[q.cat] ?? CORES.loja;
     g.save(); g.beginPath(); g.rect(X, Y, 512, 64); g.clip();
     g.fillStyle = fundo; g.fillRect(X, Y, 512, 64);
     g.fillStyle = "rgba(255,255,255,.10)"; g.fillRect(X, Y, 512, 3); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(X, Y + 60, 512, 4);
     g.fillStyle = tinta; g.textAlign = "center"; g.textBaseline = "middle";
     // a tela do letreiro tem 512 px para q.w metros: a letra é comprimida na mesma proporção da placa
-    const prop = (q.w / altPlaca(q)) / 8, nome = q.nome;
+    const prop = ((antiga(q) ? Math.min(q.w, 4.6) : q.w) / altPlaca(q)) / 8, nome = q.nome;
     // mede uma vez e calcula o corpo: medir a cada ponto travava o quadro quando várias placas chegavam juntas
     const fonte = t => g.font = `700 ${t}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`; fonte(44);
     const w44 = g.measureText(nome).width, t = Math.max(15, Math.min(44, Math.floor(44 * 486 * prop / w44))); if (t !== 44) fonte(t);
@@ -90,9 +91,11 @@ window.MTAIlhaLugares = (() => {
     g.fillText(nome, 0, 0);
     g.restore();
   }
-  const corDe = q => { const m = MARCAS.find(b => b[0].test(q.nome)); return m ? [m[1], m[2]] : CORES[q.cat] ?? CORES.loja; };
+  const corDe = q => { const m = MARCAS.find(b => b[0].test(q.nome)); return m && q.cat !== "cultura" ? [m[1], m[2]] : antiga(q) ? TABUA[q.k % 5] : CORES[q.cat] ?? CORES.loja; };
   const terreo = () => window.MTAIlhaTerreos;
-  const altPlaca = q => q.cat === "predio" ? .5 : Math.min(1, Math.max(.6, q.w * .16));
+  /** Em sobrado do centro histórico a placa é menor, de madeira escura com letra creme. */
+  const antiga = q => q.antiga ??= q.alt < 12.6 && !!window.MTAIlhaProjetos?.antigo(q.x - OX, q.z);
+  const altPlaca = q => q.cat === "predio" ? .5 : antiga(q) ? .55 : Math.min(1, Math.max(.6, q.w * .16));
   function montarPlacas(x, z) {
     const { T, V, raiz, altura } = ctx;
     const aqui = perto(x, z, LONGE).filter(q => !q.beiramar && !q.noShopping && !q.semPlaca && !q.fachada).slice(0, VAGAS), ids = new Set(aqui.map(q => q.k)), sig = aqui.map(q => q.k + (terreo()?.aberto(q) ? "a" : "")).sort().join();
@@ -114,7 +117,7 @@ window.MTAIlhaLugares = (() => {
     const P = [], U = [], N = [], X = [], PP = [], PN = [], PU = [], PA = [], PC = [], PX = [], bx = Math.round(x), bz = Math.round(z);
     for (const q of aqui) {
       const h = altura(q.x + q.nx * 1.2, q.z + q.nz * 1.2), rx = q.nz, rz = -q.nx, ap = altPlaca(q), v = vaga.get(q.k), u0 = (v % 4) / 4, v1 = 1 - (v / 4 | 0) / 16;
-      const y1 = h + (q.cat === "predio" ? 3.22 : Math.min(4.25, Math.max(3, q.alt - .3))), y0 = y1 - ap, W = (q.cat === "predio" ? 3.4 : q.w) / 2;
+      const y1 = h + (q.cat === "predio" ? 3.22 : Math.min(antiga(q) ? 3.45 : 4.25, Math.max(3, q.alt - .3))), y0 = y1 - ap, W = (q.cat === "predio" ? 3.4 : antiga(q) ? Math.min(q.w, 4.6) : q.w) / 2;
       const p = (l, y, f) => [q.x + rx * l + q.nx * f - bx, y, q.z + rz * l + q.nz * f - bz];
       const quad = (a, b, c, d, n, uv) => { const o = P.length / 3; P.push(...a, ...b, ...c, ...d); N.push(...n, ...n, ...n, ...n); U.push(...uv); X.push(o, o + 1, o + 2, o, o + 2, o + 3); };
       const e = .004, borda = [u0 + .002, v1 - .004, u0 + .002, v1 - .004, u0 + .002, v1 - .004, u0 + .002, v1 - .004];
@@ -380,5 +383,5 @@ window.MTAIlhaLugares = (() => {
   /** Ícones no mapa grande: só de perto, e primeiro os de serviço. */
   const LETRA = { casa: ["c", "#b7d6a3"], banco: ["$", "#e8c468"], policia: ["P", "#8fb4ff"], bombeiros: ["B", "#ff9d7a"], hospital: ["H", "#ff8f86"], shopping: ["S", "#f3a6d0"], mercado: ["M", "#ffc78a"], bar: ["b", "#ffcf5a"], restaurante: ["r", "#ffb37c"], hotel: ["h", "#c7d3e6"], cultura: ["c", "#d8a8e8"], posto: ["g", "#8fe0a0"], igreja: ["✝", "#f6efd9"], feira: ["M", "#ffc78a"] };
   const icones = m => [...lista, ...m < 1.2 ? window.MTAIlhaCasas?.lista ?? [] : []].filter(q => q.cat !== "predio" && LETRA[q.cat] && (q.agencia || m < 2 || m < 7 && ["banco", "policia", "bombeiros", "hospital", "shopping"].includes(q.cat) || q.cat === "shopping" || q.historica || q.k === 3e5)).map(q => ({ nome: q.nome, x: q.x, z: q.z, letra: q.agencia ? "U" : LETRA[q.cat][0], cor: q.agencia ? "#5fd0a4" : LETRA[q.cat][1] }));
-  return Object.freeze({ corDe, marcaDe, textura: (...a) => ctx.textura(...a), redesenhar: () => { assinatura = ""; }, lista, incluir, referencias, carimbar, pontos, preparar, quadro, perto, entrar, sair, subir, icones, feitos, get dentro() { return dentro; } });
+  return Object.freeze({ antiga, corDe, marcaDe, textura: (...a) => ctx.textura(...a), redesenhar: () => { assinatura = ""; }, lista, incluir, referencias, carimbar, pontos, preparar, quadro, perto, entrar, sair, subir, icones, feitos, get dentro() { return dentro; } });
 })();

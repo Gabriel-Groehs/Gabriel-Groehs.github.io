@@ -59,8 +59,20 @@ window.MTAIlhaProjetos = (() => {
     l(523, -1802, O, "B", "", { t: "janela", c: 0xefe9dc, d: 0xd9d0bd, topo: "caixa", l: 2 }),
     l(529, -1857, O, "B", "", { t: "bow", g: 1, c: 0xf4f1ea, d: 0xdcd6c8, topo: "caixa", l: 2 }),
   ];
+  // sobrados do Centro Histórico: cor, tipo de janela de cima (4 arco com balcão, 5 reta com balcão, 6 guilhotina, 7 arco) e telhado, das fotos públicas
+  const s = (x, z, c, jan, telha, nivel, nome) => lista.push({ x, z, nivel, nome, t: "sobrado", c, jan, telha });
+  s(-13, -45, 0xcfe2cb, 5, false, "A", "Esquina verde-menta da barbearia"); s(-18, -47, 0xb8452f, 5, false, "A", "Sobrado vermelho"); s(-23, -49, 0xf1ede2, 5, false, "A", "Sobrado branco");      // foto 37662449
+  s(-105, 37, 0xe6dcc4, 5, true, "A", "Esquina creme de balcões de ferro"); s(-111, 65, 0xb4a596, 4, false, "A", "Sobrado pardo de portas em arco"); s(-90, 54, 0xd9dcae, 4, false, "A", "Sobrado amarelo-claro de arcos");      // foto 58652172
+  s(-49, -24, 0xe9c9b4, 5, false, "A", "Casa de Teatro Armação");      // fotos 143833469 a 143833472
+  s(45, -24, 0xe8cf8a, 6, false, "B", "Casarão da esquina"); s(48, -33, 0xecd9a6, 6, false, "B", "");      // fotos 149566868 e 149566886
+  s(-307, -7, 0x9c4f38, 7, true, "B", "Casarão marrom-avermelhado do Largo"); s(-306, -12, 0xc9607c, 5, false, "B", ""); s(-308, -29, 0xe9e2cf, 4, false, "B", ""); s(-315, -36, 0x86a8c6, 5, false, "B", "");      // fotos 28378128 e 149566725
+  s(-335, -29, 0xb49ac4, 5, false, "B", ""); s(-343, -48, 0xeee6d3, 4, false, "B", ""); s(-360, -43, 0xe4c877, 4, false, "B", "");      // fotos 58652179 e 149566725
+  s(-40, 17, 0x9fb0bd, 5, true, "B", ""); s(-61, 4, 0x8c7563, 5, true, "B", "");      // foto 168519902
+  // núcleos históricos, onde prédio baixo é sobrado: Praça XV e João Pinto, Conselheiro Mafra e Felipe Schmidt, Hercílio Luz, São José, Santo Antônio de Lisboa, Ribeirão, Lagoa, Sambaqui
+  const antigos = [[-90, 40, 150], [-330, -40, 150], [-470, -120, 130], [40, 10, 120], [-215, -150, 90], [-7872, 1905, 260], [3044, -9925, 220], [-1700, 13500, 230], [-1853, 13558, 160]];
+  const antigo = (x, z) => antigos.some(q => Math.hypot(x - q[0], z - q[1]) < q[2]);
   const caixa = 520;
   /** Projetos que caem no ladrilho de canto (x, z), já nas coordenadas dele. */
   const no = (x, z, lado = 500) => lista.filter(q => q.x > x - caixa + lado && q.x < x + caixa && q.z > z - caixa + lado && q.z < z + caixa).map(q => ({ ...q, x: q.x - x, z: q.z - z }));
-  return Object.freeze({ lista, no });
+  return Object.freeze({ lista, no, antigos, antigo });
 })();

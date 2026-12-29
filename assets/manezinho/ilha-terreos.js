@@ -47,7 +47,10 @@ window.MTAIlhaTerreos = (() => {
     for (const b of perto) if (b !== cheio && b.hx > 1.4 && b.hz > 1.4) for (const [l, f] of [[0, -prof / 2], [-w * .4, -prof * .85], [w * .4, -prof * .85]]) { const [u, v] = local(b, ...em(l, f)); if (Math.abs(u) < b.hx && Math.abs(v) < b.hz && !alinhado(b)) return nega("prédio cruzado"); }
     if (q.alt < 2.9) return nega("baixo");
     const [cx, cz] = em(0, -prof / 2);
-    return { q, x: cx, z: cz, y, w, prof, c: q.nz, s: q.nx, cos: rx, sen: rz, tile: q.torre?.tile ?? Math.floor((q.x - I.OX) / I.LADO) + "_" + Math.floor(q.z / I.LADO) };
+    // prédio em L com uma só caixa de colisão: a porta fica dentro dela, então o corte vai até a calçada livre
+    let fora = .7; if (q.torre) for (let f = 1; f < 9 && perto.some(b => { const [u, v] = local(b, ...em(0, f)); return Math.abs(u) < b.hx + .3 && Math.abs(v) < b.hz + .3; }); f += .4) fora = f + .8;
+    const sobrado = !q.torre && !q.fachada && q.cat !== "casa" && L.antiga(q), [ax, az] = em(0, -.05);      // sobrado: a parede da rua fica, e só o vão da porta é recortado
+    return { q, fora, sobrado, ...sobrado ? { alt: ALT, recuo: .16, corte: [ax, az, .74, .5, y - .02, y + 2.5] } : {}, x: cx, z: cz, y, w, prof, c: q.nz, s: q.nx, cos: rx, sen: rz, tile: q.torre?.tile ?? Math.floor((q.x - I.OX) / I.LADO) + "_" + Math.floor(q.z / I.LADO) };
   }
 
   /** Igreja: a sala é a nave do modelo (ilha-marcos.js), com porta estreita na fachada e escadaria em que se sobe. */
@@ -201,13 +204,22 @@ window.MTAIlhaTerreos = (() => {
     // frente de vidro com porta de correr aberta
     const vao = Math.min(2.3, W * 1.05);
     if (lar) window.MTAIlhaCasas.fachada({ q, W, D, ALT, box, label });
+    else if (m.sobrado) {      // porta de madeira de duas folhas, moldura branca e janelas por dentro
+      const pw = .74, folha = [0x345a46, 0x5b3a26, 0x2f4a63, 0x6b2a2a][q.k % 4], RV = 0xf7f4ec;
+      for (const l of [-1, 1]) {
+        const larg = W - pw, cx = l * (pw + larg / 2); box(cx, ALT / 2, D - .24, larg, ALT, .12, parede, true); box(cx, .06, D - .32, larg, .12, .03, MADE);
+        if (larg > 1.3) { box(cx, 1.55, D - .31, 1.1, 1.5, .03, RV); box(cx, 1.55, D - .325, .94, 1.34, .02, 0xcfe0ea); for (const y of [1.2, 1.6, 2]) box(cx, y, D - .34, .94, .03, .02, RV); box(cx, 1.55, D - .34, .04, 1.34, .02, RV); }
+        box(l * (pw + .1), 1.3, D + .05, .2, 2.62, .16, RV); box(l * (pw - .03), 1.22, D - .62, .05, 2.4, .7, folha); for (const y of [.7, 1.75]) box(l * (pw - .06), y, D - .62, .02, .75, .46, 0x1f2a24);
+      }
+      box(0, 2.72, D + .05, pw * 2 + .4, .24, .16, RV); box(0, 2.88, D + .08, pw * 2 + .62, .08, .26, RV); box(0, 2.72, D - .24, pw * 2, ALT - 2.48, .12, parede); box(0, .01, D - .1, pw * 2, .03, .8, 0xb9b0a0);
+    }
     else for (const l of [-1, 1]) {
       const larg = W - vao / 2, cx = l * (vao / 2 + larg / 2);
       if (larg > .12) { box(cx, .2, D - .06, larg, .4, .14, cor, true); box(cx, .4 + (VAO - .4) / 2, D - .06, larg, VAO - .4, .03, null, true); for (let x = 0; x <= larg; x += Math.max(1.1, larg / 2)) box(l * (vao / 2 + x), VAO / 2 + .1, D - .06, .06, VAO - .2, .09, MET); }
       box(l * (vao / 2 + .5), VAO / 2, D - .2, .9, VAO - .1, .025, null); box(l * (vao / 2 + .06), VAO / 2, D - .2, .05, VAO - .1, .05, MET);
       box(l * (W - .03), ALT / 2, D - .06, .1, ALT, .2, cor);
     }
-    if (!lar) box(0, (VAO + ALT) / 2, D - .06, W * 2, ALT - VAO, .18, cor); if (!lar) { box(0, VAO + .01, D - .2, vao + 2, .06, .1, MET);
+    if (!lar && !m.sobrado) box(0, (VAO + ALT) / 2, D - .06, W * 2, ALT - VAO, .18, cor); if (!lar && !m.sobrado) { box(0, VAO + .01, D - .2, vao + 2, .06, .1, MET);
     box(0, .012, D - .75, Math.min(1.8, vao), .02, 1, PRETO); }                   // capacho
     room(0, 0, W * 2, D * 2, 0, ALT);
     if (q.nome !== "Edifício" && !lar) label(q.nome.toUpperCase().slice(0, 30), 0, ALT - .42, -D + .13, Math.min(W * 1.7, .8 + q.nome.length * .2), .36);
@@ -503,7 +515,7 @@ window.MTAIlhaTerreos = (() => {
     est.trocas++;
     const cortes = [...extras];
     for (const m of [...abertos].sort((a, b) => dist(a) - dist(b))) {
-      if (m.corte) cortes.push([m.x, m.z, m.w / 2, m.prof / 2, m.y - .02, m.y + m.alt, m], [...m.corte, m], ...m.corte2 ? [[...m.corte2, m]] : []);      // nave por dentro e só o vão da porta na fachada
+      if (m.corte) cortes.push([m.x - m.s * (m.recuo ?? 0), m.z - m.c * (m.recuo ?? 0), m.w / 2, m.prof / 2 - (m.recuo ?? 0), m.y - .02, m.y + m.alt, m], [...m.corte, m], ...m.corte2 ? [[...m.corte2, m]] : []);      // nave por dentro e só o vão da porta na fachada
       else cortes.push([m.x + m.s * .15, m.z + m.c * .15, m.w / 2, m.prof / 2 + .15, m.y - 1.2, m.y + ALT, m]);
     }
     cortes.length = Math.min(cortes.length, CORTES); N.value = cortes.length;
